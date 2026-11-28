@@ -123,28 +123,6 @@ jobs:
         # timeout/output/request limits run on every platform.
         run: node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
 
-  mirror:
-    # TRANSITION GUARD. Until the switchover, Brickwright's packages/crisp-basic
-    # is the source of truth and main may differ from the brickwright-mirror
-    # branch only in repository-only paths (.github/, tools/). A package edit
-    # made here instead of in Brickwright would be overwritten by the next
-    # tools/sync-from-brickwright.mjs run, so it is refused. Delete this job at
-    # the switchover, when this repository becomes the source of truth.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-      - name: Package files equal the Brickwright mirror
-        run: |
-          git fetch --quiet origin brickwright-mirror
-          git merge-base --is-ancestor FETCH_HEAD HEAD || { echo "::error::HEAD does not contain brickwright-mirror; merge it (tools/sync-from-brickwright.mjs --merge)"; exit 1; }
-          if ! git diff --quiet FETCH_HEAD HEAD -- . ':!.github' ':!tools'; then
-            git diff --stat FETCH_HEAD HEAD -- . ':!.github' ':!tools'
-            echo "::error::package files differ from brickwright-mirror; edit them in Brickwright packages/crisp-basic during the transition"
-            exit 1
-          fi
 
   release:
     # Tag pushes (v*) publish the qualified WASM runtime as release assets with

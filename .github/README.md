@@ -10,15 +10,9 @@ BASIC against its circuit simulator.
 
 The package documentation starts at the [package README](../README.md).
 
-> **Transition status (2026-11-28).** This repository was extracted, with its
-> history, from Brickwright's `packages/crisp-basic/`. Until the switchover,
-> Brickwright's copy remains the source of truth. The `brickwright-mirror`
-> branch is the package history split out of Brickwright, and `main` is that
-> mirror plus repository-only files (`.github/`, `tools/`). Make package changes
-> in Brickwright, then bring them in with
-> `node tools/sync-from-brickwright.mjs --brickwright <clone> --ref <ref> --merge`.
-> CI's `mirror` job refuses package edits made directly here. See
-> [Maintaining the mirror](#maintaining-the-mirror).
+This repository is the source of truth. Brickwright vendors it unmodified at the
+`crispbasic` commit in its `vendor-pins.json` (`scripts/sync-crispbasic.mjs`,
+held byte-identical by `test/crispbasic-vendor-identity.test.mjs`).
 
 ## Routes
 
@@ -56,15 +50,14 @@ npm ci --ignore-scripts && npx playwright install chromium
 npm run test:browser        # real browser workers
 ```
 
-`npm run test:brickwright` exists only inside Brickwright, because it imports
-Brickwright's generator, GUI adapter and packaging code.
+The integration tests that import Brickwright's generator, GUI adapter and
+packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
 
 ## CI
 
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
-  qualification of the built WASM on Linux ARM64, macOS and Windows. It also
-  runs the transition `mirror` guard. On a `v*` tag it publishes the qualified
+  qualification of the built WASM on Linux ARM64, macOS and Windows. On a `v*` tag it publishes the qualified
   WASM runtime as release assets with a `SHA256SUMS` file.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
@@ -73,27 +66,6 @@ The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production
 editor build.
 
-## Maintaining the mirror
-
-`tools/sync-from-brickwright.mjs` derives each mirror commit from one
-Brickwright commit by a pure function: the package subtree, the same author,
-committer, dates and message, and parents rewritten to their own derived
-commits. Re-running it on any Brickwright ref that contains the commits already
-mirrored reproduces them with the same SHAs and appends only the new ones. It
-refuses, without writing anything, when the ref does not extend the current
-mirror or when the result's tree differs from `<ref>:packages/crisp-basic`.
-A blobless Brickwright clone is enough. The script fetches only the package
-blobs it needs and writes no refs there.
-
-```sh
-git clone --bare --filter=blob:none https://github.com/CrispStrobe/brickwright.git ../bw.git
-node tools/sync-from-brickwright.mjs --brickwright ../bw.git --ref integ/followup-lanes-20261128 --merge
-git push origin brickwright-mirror main
-```
-
-At the switchover, this repository becomes the source of truth. The `mirror`
-job and this section are then removed, and Brickwright consumes a pinned commit
-through its `scripts/sync-crispbasic.mjs`.
 
 ## Licence
 
