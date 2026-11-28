@@ -50,7 +50,10 @@ const functions = new Set([
     'STRING$',
     'INSTR',
     'STR$',
-    'VAL'
+    'VAL',
+    'OPENIN',
+    'OPENOUT',
+    'OPENUP'
 ]);
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
@@ -73,18 +76,19 @@ const forbidden = new Map([
 // Vocabulary and delimiter behavior follow the pinned BBCSDL language surface;
 // recognition below is independent of its tokenizer and token representation.
 const unsupportedKeywords = [
-    'ADVAL', 'BGET', 'BPUT', 'BY', 'COLOUR', 'COLOR', 'CLEAR', 'CLOSE', 'CLG',
-    'CLS', 'COUNT', 'CIRCLE', 'DRAW', 'ENVELOPE', 'ERL', 'EOF', 'ERR', 'EXT',
-    'ELLIPSE', 'FILL', 'GCOL', 'MODE', 'MOVE', 'MOUSE', 'OFF', 'ORIGIN',
-    'OPENIN', 'OPENOUT', 'OPENUP', 'PRIVATE', 'PTR', 'PLOT', 'POINT', 'POS',
+    'ADVAL', 'BY', 'COLOUR', 'COLOR', 'CLEAR',
+    'COUNT', 'CIRCLE', 'ENVELOPE', 'ERL', 'ERR',
+    'ELLIPSE', 'FILL', 'MOUSE', 'ORIGIN',
+    'PRIVATE', 'POINT', 'POS',
     'REPORT', 'RECTANGLE', 'SPC', 'SOUND', 'SUM', 'SWAP', 'TAB', 'TINT',
-    'TRACE', 'VPOS', 'WAIT', 'WIDTH'
+    'TRACE', 'VPOS', 'WAIT'
 ];
 const delimitedKeywords = new Set([
-    'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'ENDPROC',
-    'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'ERL', 'EOF', 'ERR', 'EXIT', 'EXT',
-    'FALSE', 'HIMEM', 'LOMEM', 'OFF', 'OF', 'PAGE', 'PTR', 'PI', 'POS',
-    'QUIT', 'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
+    'AND', 'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'DIV',
+    'ENDPROC', 'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'EOR', 'ERL', 'EOF', 'ERR',
+    'EXIT', 'EXT', 'FALSE', 'HIMEM', 'LOMEM', 'MOD', 'MODE', 'NOT', 'OFF', 'OF',
+    'OPENIN', 'OPENOUT', 'OPENUP', 'OR', 'PAGE', 'PTR', 'PI', 'POS', 'QUIT',
+    'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
 ]);
 const parenthesizedKeywords = new Set(['INSTR', 'LEFT$', 'MID$', 'POINT', 'RIGHT$', 'STRING$', 'TAB']);
 const keywords = [
@@ -147,7 +151,24 @@ const keywords = [
         'GET',
         'GET$',
         'INKEY',
-        'INKEY$'
+        'INKEY$',
+        'BGET',
+        'BPUT',
+        'CLG',
+        'CLOSE',
+        'CLS',
+        'COLOR',
+        'COLOUR',
+        'DRAW',
+        'EOF',
+        'EXT',
+        'GCOL',
+        'MODE',
+        'MOVE',
+        'OFF',
+        'PLOT',
+        'PTR',
+        'WIDTH'
     ])
 ].sort((a, b) => b.length - a.length);
 
@@ -166,6 +187,11 @@ function tokenize(prepared) {
                 ch = text[i];
             if (ch === '\\' && /^[ \t]*$/.test(text.slice(i + 1))) {
                 break;
+            }
+            if (ch === '\\' && result.at(-1)?.kind === 'eol') {
+                result.pop();
+                i++;
+                continue;
             }
             if (ch === '"') {
                 let value = '';
@@ -219,8 +245,13 @@ function tokenize(prepared) {
                 i += m[0].length;
                 continue;
             }
+            if (ch === '@' && text[i + 1] === '%') {
+                add('name', '@%', start);
+                i += 2;
+                continue;
+            }
             if (/[A-Za-z_]/.test(ch)) {
-                const fn = /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#)?)/.exec(text.slice(i));
+                const fn = /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
                     add('name', fn[0], start);
                     i += fn[0].length;
@@ -241,12 +272,12 @@ function tokenize(prepared) {
                     i += kw.length;
                     continue;
                 }
-                const name = /^[A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#)?/.exec(text.slice(i))[0];
+                const name = /^[A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?/.exec(text.slice(i))[0];
                 add('name', name, start);
                 i += name.length;
                 continue;
             }
-            const op = /^(?:>>>|>>|<<|<=|>=|<>|\+=|-=|\*=|\/=|[+\-*/^=<>(),:;~'!?\[\]$|@])/.exec(
+            const op = /^(?:>>>|>>|<<|<=|>=|<>|\+=|-=|\*=|\/=|[+\-*/^=<>(),:;~'!?\[\]$|@#])/.exec(
                 text.slice(i)
             );
             if (!op)
@@ -298,6 +329,7 @@ class Parser {
         this.i = 0;
         this.filename = prepared.filename;
         this.definitions = [];
+        this.dataEntries = [];
         this.context = null;
         this.statementLevel = 0;
     }
@@ -357,6 +389,10 @@ class Parser {
         } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
             this.i++;
             left = {kind: 'constant', value: t.value, t};
+        } else if (t.kind === 'keyword' && ['BGET', 'EOF', 'EXT', 'PTR'].includes(t.value)) {
+            this.i++;
+            this.expect('#');
+            left = {kind: 'file-expr', op: t.value, ch: this.expression(9), t};
         } else if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -471,7 +507,31 @@ class Parser {
                 );
             return this.definition(t);
         }
+        if (this.take('CLOSE')) {
+            this.expect('#');
+            return {kind: 'file-close', ch: this.expression(), t};
+        }
+        if (this.take('BPUT')) {
+            this.expect('#');
+            const ch = this.expression();
+            this.expect(',');
+            const val = this.expression();
+            return {kind: 'file-bput', ch, val, t};
+        }
+        if (this.take('PTR')) {
+            this.expect('#');
+            const ch = this.expression(99);
+            this.expect('=');
+            const val = this.expression();
+            return {kind: 'file-ptr-set', ch, val, t};
+        }
         if (this.take('PRINT')) {
+            if (this.take('#')) {
+                const ch = this.expression();
+                const items = [];
+                while (this.take(',')) items.push(this.expression());
+                return {kind: 'file-print', ch, items, t};
+            }
             const items = [];
             while (!this.endStatement()) {
                 if (this.take(';')) items.push({kind: 'semicolon'});
@@ -484,7 +544,105 @@ class Parser {
             }
             return {kind: 'print', items, t};
         }
+        if (this.take('DATA')) {
+            const items = [];
+            for (;;) {
+                let neg = false;
+                if (this.take('-')) neg = true;
+                else this.take('+');
+                if (this.token.kind === 'string') {
+                    if (neg) this.error('invalid DATA item', this.token, 'syntax');
+                    items.push({string: true, value: this.tokens[this.i++].value});
+                } else if (this.token.kind === 'number') {
+                    const num = Number(this.tokens[this.i++].value);
+                    items.push({string: false, value: neg ? -num : num});
+                } else if (this.endStatement()) {
+                    break;
+                } else {
+                    // Unquoted DATA string token(s) up to ',' or end of statement
+                    let s = '';
+                    while (!this.endStatement() && this.token.value !== ',') {
+                        s += this.tokens[this.i++].value;
+                    }
+                    items.push({string: true, value: s});
+                }
+                if (!this.take(',')) break;
+            }
+            this.dataEntries.push({basicLine: t.basicLine, items});
+            return {kind: 'noop', t};
+        }
+        if (this.take('READ')) {
+            const variables = [];
+            do {
+                variables.push(this.variable());
+            } while (this.take(','));
+            return {kind: 'read', variables, t};
+        }
+        if (this.take('RESTORE')) {
+            const line = this.endStatement() ? null : this.expression();
+            return {kind: 'restore', line, t};
+        }
+        if (this.take('CLS')) return {kind: 'vdu-bytes', bytes: [12], resetCol: true, t};
+        if (this.take('CLG')) return {kind: 'vdu-bytes', bytes: [16], t};
+        if (this.take('OFF')) return {kind: 'vdu-bytes', bytes: [23, 1, 0, 0, 0, 0, 0, 0, 0, 0], t};
+        if (this.take('MODE')) return {kind: 'vdu-mode', mode: this.expression(), t};
+        if (this.take('WIDTH')) return {kind: 'vdu-width', width: this.expression(), t};
+        if (this.take('GCOL')) {
+            const args = [this.expression()];
+            while (this.take(',')) args.push(this.expression());
+            return {kind: 'vdu-gcol', args, t};
+        }
+        if (this.take('MOVE') || this.take('DRAW')) {
+            const isDraw = t.value === 'DRAW';
+            const rel = !!this.take('BY');
+            const x = this.expression();
+            this.expect(',');
+            const y = this.expression();
+            return {kind: 'vdu-plot', k: {kind: 'number', value: String((isDraw ? 5 : 4) - (rel ? 4 : 0)), t}, x, y, t};
+        }
+        if (this.take('PLOT')) {
+            const k = this.expression();
+            this.expect(',');
+            const x = this.expression();
+            this.expect(',');
+            const y = this.expression();
+            return {kind: 'vdu-plot', k, x, y, t};
+        }
+        if (this.take('VDU')) {
+            const items = [];
+            while (!this.endStatement()) {
+                const expr = this.expression();
+                if (this.take(';')) items.push({expr, kind: 'word'});
+                else if (this.take('|')) items.push({expr, kind: 'pad'});
+                else { this.take(','); items.push({expr, kind: 'byte'}); }
+            }
+            return {kind: 'vdu', items, t};
+        }
+        if (this.take('SWAP')) {
+            const left = this.variable();
+            this.expect(',');
+            const right = this.variable();
+            return {kind: 'swap', left, right, t};
+        }
+        if (this.take('LEFT$') || this.take('MID$') || this.take('RIGHT$')) {
+            const mode = t.value === 'LEFT$' ? 0 : t.value === 'MID$' ? 1 : 2;
+            this.expect('(');
+            const target = this.variable();
+            this.expect(',');
+            const a = this.expression();
+            const b = mode === 1 && this.take(',') ? this.expression() : null;
+            this.expect(')');
+            this.expect('=');
+            const value = this.expression();
+            return {kind: 'slice-assign', mode, target, a, b, value, t};
+        }
         if (this.take('INPUT')) {
+            if (this.take('#')) {
+                const ch = this.expression();
+                const variables = [];
+                while (this.take(',')) variables.push(this.variable());
+                return {kind: 'file-input', ch, variables, t};
+            }
             const lineMode = !!this.take('LINE');
             let prompt = null,
                 question = true;
@@ -656,7 +814,7 @@ function cstring(value) {
     );
 }
 const variableKind = (name) =>
-    name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : 0;
+    name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
 class Generator {
     constructor(prepared, parser, target, numericProfile) {
@@ -765,7 +923,21 @@ class Generator {
                     right = this.expression(e.right);
                 return this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
             }
+            case 'file-expr': {
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', e.t, 'target-capability');
+                const ch = `cb_as_int64(${this.expression(e.ch)})`;
+                const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get'}[e.op];
+                return this.temp(`${fn}(${ch})`);
+            }
             case 'builtin': {
+                if (['OPENIN', 'OPENOUT', 'OPENUP'].includes(e.name)) {
+                    if (this.target !== 'native')
+                        this.error('file I/O is only supported on the native target', e.t, 'target-capability');
+                    if (e.args.length !== 1) this.error(`wrong number of arguments to ${e.name}`, e.t, 'arity');
+                    const mode = e.name === 'OPENIN' ? '"rb"' : e.name === 'OPENOUT' ? '"wb"' : '"r+b"';
+                    return this.temp(`cb_file_open(${this.expression(e.args[0])}, ${mode})`);
+                }
                 const arities = {
                     LEFT$: [1, 2],
                     RIGHT$: [1, 2],
@@ -840,6 +1012,105 @@ class Generator {
                     value = this.temp(`cb_binary(${cstring(s.op[0])}, ${old}, ${value})`);
                 }
                 this.emit(time ? `cb_time_set(${value});` : `cb_set(${p}, ${value});`);
+                break;
+            }
+            case 'file-close':
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
+                this.emit(`cb_file_close(cb_as_int64(${this.expression(s.ch)}));`);
+                break;
+            case 'file-bput':
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
+                this.emit(`cb_file_bput(cb_as_int64(${this.expression(s.ch)}), ${this.expression(s.val)});`);
+                break;
+            case 'file-ptr-set':
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
+                this.emit(`cb_file_ptr_set(cb_as_int64(${this.expression(s.ch)}), cb_as_int64(${this.expression(s.val)}));`);
+                break;
+            case 'file-print': {
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
+                const ch = this.fresh('ch');
+                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
+                for (const item of s.items) this.emit(`cb_file_print_item(${ch}, ${this.expression(item)});`);
+                break;
+            }
+            case 'file-input': {
+                if (this.target !== 'native')
+                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
+                const ch = this.fresh('ch');
+                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
+                for (const v of s.variables) {
+                    const p = this.pointer(v);
+                    this.emit(`cb_set(${p}, cb_file_input_item(${ch}, ${variableKind(v.name)}));`);
+                }
+                break;
+            }
+            case 'read': {
+                for (const v of s.variables) {
+                    const p = this.pointer(v);
+                    this.emit(`cb_read_item(${p}, cb_data_items, sizeof(cb_data_items)/sizeof(cb_data_items[0]));`);
+                }
+                break;
+            }
+            case 'restore': {
+                const target = s.line ? `cb_as_int64(${this.expression(s.line)})` : '0';
+                this.emit(`cb_restore_line(${target}, cb_data_labels, sizeof(cb_data_labels)/sizeof(cb_data_labels[0]));`);
+                break;
+            }
+            case 'vdu-bytes':
+                for (const b of s.bytes) this.emit(`cb_put(${b});`);
+                if (s.resetCol) this.emit('cb_column = 0;');
+                break;
+            case 'vdu-mode':
+                this.emit(`cb_put(22); cb_put((unsigned char)cb_as_int64(${this.expression(s.mode)})); cb_column = 0;`);
+                break;
+            case 'vdu-width':
+                this.emit(`(void)cb_as_int64(${this.expression(s.width)});`);
+                break;
+            case 'vdu-colour':
+                if (s.args.length === 1) {
+                    this.emit(`cb_put(17); cb_put((unsigned char)cb_as_int64(${this.expression(s.args[0])}));`);
+                } else {
+                    this.emit('cb_put(19);');
+                    for (let i = 0; i < 5; i++) {
+                        this.emit(i < s.args.length ? `cb_put((unsigned char)cb_as_int64(${this.expression(s.args[i])}));` : 'cb_put(0);');
+                    }
+                }
+                break;
+            case 'vdu-gcol':
+                this.emit('cb_put(18);');
+                if (s.args.length === 1) {
+                    this.emit(`cb_put(0); cb_put((unsigned char)cb_as_int64(${this.expression(s.args[0])}));`);
+                } else {
+                    this.emit(`cb_put((unsigned char)cb_as_int64(${this.expression(s.args[0])})); cb_put((unsigned char)cb_as_int64(${this.expression(s.args[1])}));`);
+                }
+                break;
+            case 'vdu-plot':
+                this.emit(`cb_put(25); cb_put((unsigned char)cb_as_int64(${this.expression(s.k)})); cb_vdu_16(cb_as_int64(${this.expression(s.x)})); cb_vdu_16(cb_as_int64(${this.expression(s.y)}));`);
+                break;
+            case 'vdu':
+                for (const it of s.items) {
+                    const val = `cb_as_int64(${this.expression(it.expr)})`;
+                    if (it.kind === 'word') this.emit(`cb_vdu_16(${val});`);
+                    else if (it.kind === 'pad') this.emit(`cb_put((unsigned char)${val}); for (int cb_i = 0; cb_i < 9; cb_i++) cb_put(0);`);
+                    else this.emit(`cb_put((unsigned char)${val});`);
+                }
+                break;
+            case 'swap': {
+                const p1 = this.pointer(s.left),
+                    p2 = this.pointer(s.right);
+                this.emit(`cb_swap(${p1}, ${p2});`);
+                break;
+            }
+            case 'slice-assign': {
+                const p = this.pointer(s.target),
+                    a = `cb_as_int64(${this.expression(s.a)})`,
+                    b = s.b ? `cb_as_int64(${this.expression(s.b)})` : '0',
+                    rhs = this.expression(s.value);
+                this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
                 break;
             }
             case 'dim':
@@ -1057,9 +1328,32 @@ class Generator {
         const declarations = [...this.variables]
             .map(
                 ([name, c]) =>
-                    `static cb_var ${c} = {${variableKind(name)}, ${/^[A-Z]%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4].includes(variableKind(name)) ? 1 : 0}, 0}};`
+                    `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`));
+        const flatData = [];
+        const dataLabels = [];
+        for (const entry of this.parser.dataEntries) {
+            dataLabels.push(`{${entry.basicLine}u, ${flatData.length}u}`);
+            for (const it of entry.items) {
+                if (it.string) {
+                    flatData.push(`{1, 0.0L, ${cstring(it.value)}, ${it.value.length}u}`);
+                } else {
+                    const numStr = Object.is(it.value, -0) ? '-0.0L' : `${it.value}L`;
+                    flatData.push(`{0, ${numStr}, NULL, 0u}`);
+                }
+            }
+        }
+        declarations.push(
+            flatData.length
+                ? `static const cb_data_item cb_data_items[] = {${flatData.join(', ')}};`
+                : 'static const cb_data_item cb_data_items[1] = {{0, 0.0L, NULL, 0u}};'
+        );
+        declarations.push(
+            dataLabels.length
+                ? `static const cb_data_label cb_data_labels[] = {${dataLabels.join(', ')}};`
+                : 'static const cb_data_label cb_data_labels[1] = {{0u, 0u}};'
+        );
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.map(() => `cb_value`)].join(', ')});`

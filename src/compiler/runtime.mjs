@@ -349,6 +349,7 @@ static void cb_set(cb_var *variable, cb_value value) {
             value=cb_integer_value(integer);
         }
         else if(variable->kind==4)value=cb_integer_value(cb_as_int64(value));
+        else if(variable->kind==5)value=cb_integer_value((uint8_t)cb_as_int64(value));
         else if(variable->kind==3) {
             double stored=(double)value.number;uint64_t encoding;
             memcpy(&encoding,&stored,sizeof encoding);
@@ -361,6 +362,126 @@ static void cb_set(cb_var *variable, cb_value value) {
     }
     if(variable->defined)cb_release(variable->value);
     variable->value=value;variable->defined=1;
+}
+typedef struct { int string; long double num; const char *str; size_t len; } cb_data_item;
+typedef struct { unsigned int line; size_t index; } cb_data_label;
+static size_t cb_data_pos = 0;
+static void cb_read_item(cb_var *v, const cb_data_item *items, size_t count) {
+    if (cb_data_pos >= count) cb_fail("out of DATA");
+    const cb_data_item *it = &items[cb_data_pos++];
+    if (v->kind == 2) {
+        if (!it->string) cb_fail("type mismatch");
+        cb_set(v, cb_string_value((const unsigned char *)it->str, it->len));
+    } else {
+        if (it->string) cb_fail("type mismatch");
+        cb_set(v, cb_number_value(it->num));
+    }
+}
+static void cb_restore_line(int64_t target, const cb_data_label *labels, size_t count) {
+    if (target <= 0) { cb_data_pos = 0; return; }
+    for (size_t i = 0; i < count; i++) {
+        if ((int64_t)labels[i].line >= target) { cb_data_pos = labels[i].index; return; }
+    }
+    cb_data_pos = (size_t)-1;
+}
+#if !defined(__AVR__) && !defined(PICO_BOARD)
+static FILE *cb_files[64];
+static FILE *cb_file_ptr(int64_t ch) {
+    if (ch <= 0 || ch >= 64 || !cb_files[ch]) cb_fail("invalid channel");
+    return cb_files[ch];
+}
+static cb_value cb_file_open(cb_value path, const char *mode) {
+    if (!path.string) cb_fail("type mismatch");
+    char *cpath = cb_allocate(path.text->length + 1);
+    memcpy(cpath, path.text->data, path.text->length);
+    cpath[path.text->length] = 0;
+    cb_release(path);
+    int slot = 0;
+    for (int i = 1; i < 64; i++) { if (!cb_files[i]) { slot = i; break; } }
+    if (!slot) { free(cpath); return cb_integer_value(0); }
+    FILE *f = fopen(cpath, mode);
+    free(cpath);
+    if (!f) return cb_integer_value(0);
+    cb_files[slot] = f;
+    return cb_integer_value(slot);
+}
+static void cb_file_close(int64_t ch) {
+    if (ch == 0) {
+        for (int i = 1; i < 64; i++) { if (cb_files[i]) { fclose(cb_files[i]); cb_files[i] = NULL; } }
+        return;
+    }
+    FILE *f = cb_file_ptr(ch);
+    fclose(f);
+    cb_files[ch] = NULL;
+}
+static cb_value cb_file_bget(int64_t ch) {
+    int c = fgetc(cb_file_ptr(ch));
+    return cb_integer_value(c == EOF ? 0 : (unsigned char)c);
+}
+static void cb_file_bput(int64_t ch, cb_value val) {
+    if (val.string) {
+        FILE *f = cb_file_ptr(ch);
+        if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
+        cb_release(val);
+    } else {
+        fputc((unsigned char)cb_as_int64(val), cb_file_ptr(ch));
+    }
+}
+static cb_value cb_file_eof(int64_t ch) {
+    FILE *f = cb_file_ptr(ch);
+    int c = fgetc(f);
+    if (c == EOF) return cb_integer_value(-1);
+    ungetc(c, f);
+    return cb_integer_value(0);
+}
+static cb_value cb_file_ext(int64_t ch) {
+    FILE *f = cb_file_ptr(ch);
+    long cur = ftell(f);
+    fseek(f, 0, SEEK_END);
+    long end = ftell(f);
+    fseek(f, cur, SEEK_SET);
+    return cb_integer_value(end < 0 ? 0 : (int64_t)end);
+}
+static cb_value cb_file_ptr_get(int64_t ch) {
+    long cur = ftell(cb_file_ptr(ch));
+    return cb_integer_value(cur < 0 ? 0 : (int64_t)cur);
+}
+static void cb_file_ptr_set(int64_t ch, int64_t pos) {
+    fseek(cb_file_ptr(ch), (long)pos, SEEK_SET);
+}
+#endif
+static void cb_swap(cb_var *a,cb_var *b) {
+    if((a->kind==2)!=(b->kind==2))cb_fail("type mismatch");
+    cb_value va=cb_get(a),vb=cb_get(b);
+    cb_set(a,vb);cb_set(b,va);
+}
+static void cb_slice_assign(cb_var *target,int mode,int64_t a,int64_t b,int has_b,cb_value rhs) {
+    if(target->kind!=2||!rhs.string)cb_fail("type mismatch");
+    cb_value cur=cb_get(target);
+    size_t len=cur.text->length, rlen=rhs.text->length;
+    size_t start=0, count=0;
+    if(mode==0) { /* LEFT$(s$, n) */
+        count=a<0?len:(size_t)a;
+        if(count>len)count=len;
+    } else if(mode==2) { /* RIGHT$(s$, n) */
+        count=a<0?len:(size_t)a;
+        if(count>len)count=len;
+        start=len-count;
+    } else { /* MID$(s$, pos[, n]) */
+        start=a<1?0:(size_t)(a-1);
+        if(start>len)start=len;
+        size_t avail=len-start;
+        count=has_b?(b<0?0:(size_t)b):avail;
+        if(count>avail)count=avail;
+    }
+    if(rlen<count)count=rlen;
+    unsigned char *buf=cb_allocate(len);
+    memcpy(buf,cur.text->data,len);
+    if(count)memcpy(buf+start,rhs.text->data,count);
+    cb_value next=cb_string_value(buf,len);
+    free(buf);
+    cb_release(cur);cb_release(rhs);
+    cb_set(target,next);
 }
 static void cb_free_array(cb_array *array) {
     size_t i;
@@ -575,6 +696,7 @@ static void cb_put(unsigned char ch) {
 }
 static void cb_bytes(const unsigned char *bytes,size_t length){size_t i;for(i=0;i<length;i++)cb_put(bytes[i]);}
 static void cb_newline(void){cb_put(13);cb_put(10);}
+static void cb_vdu_16(int64_t v){cb_put((unsigned char)(v & 0xFF));cb_put((unsigned char)((v >> 8) & 0xFF));}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
 static size_t cb_format(char *buffer,size_t capacity,long double value,int hex) {
     char *exponent,*source,*destination;
@@ -630,6 +752,45 @@ static cb_value cb_random(int count,cb_value argument) {
     return cb_integer_value(count?(int64_t)(bits%(uint32_t)parameter+1):
         bits<=INT32_MAX?(int64_t)bits:(int64_t)bits-INT64_C(4294967296));
 }
+#if !defined(__AVR__) && !defined(PICO_BOARD)
+static void cb_file_print_item(int64_t ch, cb_value val) {
+    FILE *f = cb_file_ptr(ch);
+    if (val.string) {
+        if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
+        fputc('\n', f);
+        cb_release(val);
+    } else {
+        char buf[96];
+        size_t len = cb_format(buf, sizeof buf, val.number, 0);
+        if (len) fwrite(buf, 1, len, f);
+        fputc('\n', f);
+    }
+}
+static cb_value cb_file_input_item(int64_t ch, int kind) {
+    FILE *f = cb_file_ptr(ch);
+    size_t cap = 128, len = 0;
+    unsigned char *buf = cb_allocate(cap);
+    for (;;) {
+        int c = fgetc(f);
+        if (c == EOF || c == '\n' || c == '\r') {
+            if (c == '\r') { int nxt = fgetc(f); if (nxt != '\n' && nxt != EOF) ungetc(nxt, f); }
+            break;
+        }
+        if (len + 1 >= cap) { cap *= 2; buf = realloc(buf, cap); if (!buf) cb_fail("out of memory"); }
+        buf[len++] = (unsigned char)c;
+    }
+    buf[len] = 0;
+    if (kind == 2) {
+        cb_value v = cb_string_value(buf, len);
+        free(buf);
+        return v;
+    }
+    char *end = NULL;
+    long double n = strtold((const char *)buf, &end);
+    free(buf);
+    return cb_number_value(n);
+}
+#endif
 static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_value c,int hex) {
     cb_value result=cb_integer_value(0);long double n=0;cb_string *s;size_t start,length,i;
     if(!strcmp(name,"RND"))result=cb_random(count,a);
