@@ -76,7 +76,7 @@ const forbidden = new Map([
 // recognition below is independent of its tokenizer and token representation.
 const unsupportedKeywords = [
     'ADVAL', 'BY', 'COLOUR', 'COLOR', 'CLEAR',
-    'COUNT', 'CIRCLE', 'ENVELOPE', 'ERL', 'ERR',
+    'CIRCLE', 'ENVELOPE', 'ERL', 'ERR',
     'ELLIPSE', 'FILL', 'MOUSE', 'ORIGIN',
     'PRIVATE', 'POINT', 'POS',
     'REPORT', 'RECTANGLE', 'SPC', 'SOUND', 'SUM', 'SWAP', 'TAB', 'TINT',
@@ -156,6 +156,7 @@ const keywords = [
         'CLG',
         'CLOSE',
         'CLS',
+        'COUNT',
         'COLOR',
         'COLOUR',
         'DRAW',
@@ -409,9 +410,12 @@ class Parser {
         } else if (t.kind === 'number' || t.kind === 'string') {
             this.i++;
             left = {kind: t.kind, value: t.value, t};
-        } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
+        } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME', 'COUNT'].includes(t.value)) {
             this.i++;
             left = {kind: 'constant', value: t.value, t};
+        } else if (this.take('WIDTH')) {
+            if (this.is('(')) this.error('WIDTH(string$) requires graphics and is outside the compiled subset', t);
+            left = {kind: 'constant', value: 'WIDTH', t};
         } else if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -535,10 +539,8 @@ class Parser {
                 if (this.take(';')) items.push({kind: 'semicolon'});
                 else if (this.take(',')) items.push({kind: 'comma'});
                 else if (this.take("'")) items.push({kind: 'newline'});
-                else {
-                    const hex = !!this.take('~');
-                    items.push({kind: 'value', value: this.expression(), hex});
-                }
+                else if (this.take('~')) items.push({kind: 'hex'});
+                else items.push({kind: 'value', value: this.expression()});
             }
             return {kind: 'print', items, t};
         }
@@ -584,6 +586,7 @@ class Parser {
         if (this.take('GCOL')) {
             const args = [this.expression()];
             while (this.take(',')) args.push(this.expression());
+            if (args.length > 2) this.error('GCOL accepts one or two arguments in the compiled subset', t, 'arity');
             return {kind: 'vdu-gcol', args, t};
         }
         if (this.take('MOVE') || this.take('DRAW')) {
@@ -604,12 +607,12 @@ class Parser {
         }
         if (this.take('VDU')) {
             const items = [];
-            while (!this.endStatement()) {
+            do {
                 const expr = this.expression();
                 if (this.take(';')) items.push({expr, kind: 'word'});
                 else if (this.take('|')) items.push({expr, kind: 'pad'});
                 else { this.take(','); items.push({expr, kind: 'byte'}); }
-            }
+            } while (!this.endStatement());
             return {kind: 'vdu', items, t};
         }
         if (this.take('SWAP')) {
@@ -977,6 +980,10 @@ class Generator {
                 return this.temp(
                     e.value === 'TIME'
                         ? 'cb_time_get()'
+                        : e.value === 'COUNT'
+                          ? 'cb_integer_value(cb_column)'
+                          : e.value === 'WIDTH'
+                            ? 'cb_integer_value(cb_width)'
                         : e.value === 'PI'
                           ? 'cb_number_value(3.141592653589793238462643383279502884L)'
                           : `cb_integer_value(${e.value === 'TRUE' ? '-1' : '0'})`
@@ -1082,14 +1089,17 @@ class Generator {
                 break;
             }
             case 'vdu-bytes':
-                for (const b of s.bytes) this.emit(`cb_put(${b});`);
+                for (const b of s.bytes) this.emit(`cb_raw(${b});`);
                 if (s.resetCol) this.emit('cb_column = 0;');
                 break;
-            case 'vdu-mode':
-                this.emit(`cb_put(22); cb_put((unsigned char)cb_as_int64(${this.expression(s.mode)})); cb_column = 0;`);
+            case 'vdu-mode': {
+                const mode = this.fresh('mode');
+                this.emit(`int64_t ${mode} = cb_as_int64(${this.expression(s.mode)});`);
+                this.emit(`cb_raw(22); cb_raw((unsigned char)${mode}); cb_column = 0;`);
                 break;
+            }
             case 'vdu-width':
-                this.emit(`(void)cb_as_int64(${this.expression(s.width)});`);
+                this.emit(`cb_width = (unsigned char)cb_as_int64(${this.expression(s.width)});`);
                 break;
             case 'vdu-colour':
                 if (s.args.length === 1) {
@@ -1101,23 +1111,32 @@ class Generator {
                     }
                 }
                 break;
-            case 'vdu-gcol':
-                this.emit('cb_put(18);');
-                if (s.args.length === 1) {
-                    this.emit(`cb_put(0); cb_put((unsigned char)cb_as_int64(${this.expression(s.args[0])}));`);
-                } else {
-                    this.emit(`cb_put((unsigned char)cb_as_int64(${this.expression(s.args[0])})); cb_put((unsigned char)cb_as_int64(${this.expression(s.args[1])}));`);
-                }
+            case 'vdu-gcol': {
+                // BBCSDL evaluates and converts all arguments before issuing
+                // any command bytes. Preserve function output and failures.
+                const args = s.args.map(argument => {
+                    const value = this.fresh('gcol');
+                    this.emit(`int64_t ${value} = cb_as_int64(${this.expression(argument)});`);
+                    return value;
+                });
+                this.emit(`cb_raw(18); cb_raw((unsigned char)${args.length === 1 ? '0' : args[0]}); cb_raw((unsigned char)${args.at(-1)});`);
                 break;
-            case 'vdu-plot':
-                this.emit(`cb_put(25); cb_put((unsigned char)cb_as_int64(${this.expression(s.k)})); cb_vdu_16(cb_as_int64(${this.expression(s.x)})); cb_vdu_16(cb_as_int64(${this.expression(s.y)}));`);
+            }
+            case 'vdu-plot': {
+                const args = [s.k, s.x, s.y].map(argument => {
+                    const value = this.fresh('plot');
+                    this.emit(`int64_t ${value} = cb_as_int64(${this.expression(argument)});`);
+                    return value;
+                });
+                this.emit(`cb_raw(25); cb_raw((unsigned char)${args[0]}); cb_vdu_16(${args[1]}); cb_vdu_16(${args[2]});`);
                 break;
+            }
             case 'vdu':
                 for (const it of s.items) {
                     const val = `cb_as_int64(${this.expression(it.expr)})`;
                     if (it.kind === 'word') this.emit(`cb_vdu_16(${val});`);
-                    else if (it.kind === 'pad') this.emit(`cb_put((unsigned char)${val}); for (int cb_i = 0; cb_i < 9; cb_i++) cb_put(0);`);
-                    else this.emit(`cb_put((unsigned char)${val});`);
+                    else if (it.kind === 'pad') this.emit(`cb_raw((unsigned char)${val}); for (int cb_i = 0; cb_i < 9; cb_i++) cb_raw(0);`);
+                    else this.emit(`cb_raw((unsigned char)${val});`);
                 }
                 break;
             case 'swap': {
@@ -1170,13 +1189,18 @@ class Generator {
                 const savedWidth = this.fresh('print_width');
                 this.emit(`unsigned int ${savedWidth} = cb_print_width;`);
                 this.emit('cb_print_begin();');
+                let hex = false;
                 for (const item of s.items) {
-                    if (item.kind === 'value') {
+                    if (item.kind === 'hex') hex = true;
+                    else if (item.kind === 'value') {
                         const v = this.expression(item.value);
-                        this.emit(`cb_print(${v}, ${item.hex ? 1 : 0});`);
-                    } else this.emit(`cb_print_${item.kind}();`);
+                        this.emit(`cb_print(${v}, ${hex ? 1 : 0});`);
+                    } else {
+                        if (['semicolon', 'comma'].includes(item.kind)) hex = false;
+                        this.emit(`cb_print_${item.kind}();`);
+                    }
                 }
-                if (!['semicolon', 'comma'].includes(s.items.at(-1)?.kind)) this.emit('cb_newline();');
+                if (s.items.at(-1)?.kind !== 'semicolon') this.emit('cb_newline();');
                 this.emit(`cb_print_width = ${savedWidth};`);
                 break;
             }
