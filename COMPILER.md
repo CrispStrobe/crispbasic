@@ -54,6 +54,11 @@ interpreter frontend. Optional BASIC line numbers must be consistent and
 increasing. Keywords retain BBC BASIC's uppercase spelling; names retain their
 case. Decimal exponent syntax uses uppercase `E`.
 
+Reserved words are recognized even for unsupported features, so names such as
+`CLS` and `OPENOUT` cannot accidentally compile as ordinary variables. BBC word
+boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
+`LEFT$` is a string variable when it is not immediately followed by `(`.
+
 | Area | Compiled syntax and behavior |
 | --- | --- |
 | Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, and strings ending in `$`. Extended-profile native programs also accept `%%` integer variables. |

@@ -303,6 +303,7 @@ for (const statement of [
     'PRINT ~4294967296',
     'PRINT STR$~(4294967296)',
     'PRINT SQR(-1)',
+    'PRINT RND2',
     'DIM a%(1):DIM a%(2)'
 ]) {
     test(`compiled runtime keeps an interpreter failure: ${statement}`, async (t) => {

@@ -68,10 +68,30 @@ const forbidden = new Map([
     ['CHAIN', 'dynamic program loading is unsupported'],
     ['RUN', 'dynamic program loading is unsupported']
 ]);
+// Reserved words must remain tokens even when their feature is outside the
+// compiled subset. Otherwise e.g. CLS=1 silently becomes a variable assignment.
+// Vocabulary and delimiter behavior follow the pinned BBCSDL language surface;
+// recognition below is independent of its tokenizer and token representation.
+const unsupportedKeywords = [
+    'ADVAL', 'BGET', 'BPUT', 'BY', 'COLOUR', 'COLOR', 'CLEAR', 'CLOSE', 'CLG',
+    'CLS', 'COUNT', 'CIRCLE', 'DRAW', 'ENVELOPE', 'ERL', 'EOF', 'ERR', 'EXT',
+    'ELLIPSE', 'FILL', 'GCOL', 'MODE', 'MOVE', 'MOUSE', 'OFF', 'ORIGIN',
+    'OPENIN', 'OPENOUT', 'OPENUP', 'PRIVATE', 'PTR', 'PLOT', 'POINT', 'POS',
+    'REPORT', 'RECTANGLE', 'SPC', 'SOUND', 'SUM', 'SWAP', 'TAB', 'TINT',
+    'TRACE', 'VPOS', 'WAIT', 'WIDTH'
+];
+const delimitedKeywords = new Set([
+    'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'ENDPROC',
+    'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'ERL', 'EOF', 'ERR', 'EXIT', 'EXT',
+    'FALSE', 'HIMEM', 'LOMEM', 'OFF', 'OF', 'PAGE', 'PTR', 'PI', 'POS',
+    'QUIT', 'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
+]);
+const parenthesizedKeywords = new Set(['INSTR', 'LEFT$', 'MID$', 'POINT', 'RIGHT$', 'STRING$', 'TAB']);
 const keywords = [
     ...new Set([
         ...functions,
         ...forbidden.keys(),
+        ...unsupportedKeywords,
         'PRINT',
         'INPUT',
         'LINE',
@@ -203,7 +223,12 @@ function tokenize(prepared) {
                     i += fn[0].length;
                     continue;
                 }
-                const kw = keywords.find((word) => text.startsWith(word, i));
+                const kw = keywords.find((word) => {
+                    if (!text.startsWith(word, i)) return false;
+                    const next = text[i + word.length] ?? '';
+                    if (parenthesizedKeywords.has(word)) return next === '(';
+                    return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
+                });
                 if (kw) {
                     if (kw === 'REM') {
                         i = text.length;
@@ -326,10 +351,10 @@ class Parser {
         } else if (t.kind === 'number' || t.kind === 'string') {
             this.i++;
             left = {kind: t.kind, value: t.value, t};
-        } else if (['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
+        } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
             this.i++;
             left = {kind: 'constant', value: t.value, t};
-        } else if (functions.has(t.value)) {
+        } else if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
             let hex = false;
