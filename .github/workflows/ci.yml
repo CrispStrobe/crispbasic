@@ -1,0 +1,177 @@
+name: CrispBASIC native and WASM runtimes
+# Ported from Brickwright's .github/workflows/crispbasic.yml when the package
+# moved here. The Brickwright-only steps (GUI packaging, generator round trips,
+# CAD physics, the production editor build) stay in Brickwright, which consumes
+# this repository at a pinned commit.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+jobs:
+  native:
+    name: Native ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential nasm
+      - name: Check source preparation
+        run: npm test
+      - name: Build the pinned headless core
+        run: npm run build:native
+      - name: Run real native runtime and CLI tests
+        run: npm run test:native
+      - name: Run the standalone example
+        run: node bin/crispbasic.mjs examples/structured.bas --json
+
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Check out the pinned SDK installer
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: emscripten-core/emsdk
+          ref: a7c808831a666cc903fedb906c171a718cd97341
+          path: .build/emsdk
+          persist-credentials: false
+      - name: Install the validated Emscripten toolchain
+        run: |
+          .build/emsdk/emsdk install 3.1.64
+          .build/emsdk/emsdk activate 3.1.64
+      - name: Install native parity and browser test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential nasm
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build both real interpreter backends
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: |
+          npm run build:native
+          npm run build:wasm
+      - name: Retain the pinned WASM build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-wasm-${{ github.sha }}
+          path: |
+            .build/wasm/crispbasic.mjs
+            .build/wasm/crispbasic.wasm
+            .build/wasm/build.json
+            .build/wasm/BBCSDL-LICENSE.txt
+            .build/wasm/licenses/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify WASM lifecycle and restricted host operations
+        run: npm run test:wasm
+      - name: Compare both backends against fixed expected results
+        run: npm run test:parity
+      - name: Verify real browser workers and cleanup
+        run: npm run test:browser
+
+  portable-cli:
+    # Consumes the WASM artifact built above; nothing is compiled on these
+    # hosts. This is the qualification behind PORTABILITY.md's claim that the
+    # portable CLI runs on macOS and Windows as well as Linux.
+    name: Portable CLI ${{ matrix.runner }}
+    needs: wasm
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Restore this exact commit's qualified portable interpreter
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: crispbasic-wasm-${{ github.sha }}
+          path: .build/wasm
+      - name: Qualify capability discovery and real WASM CLI execution
+        # POSIX signal delivery is tested on POSIX; parent-owned
+        # timeout/output/request limits run on every platform.
+        run: node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
+
+  mirror:
+    # TRANSITION GUARD. Until the switchover, Brickwright's packages/crisp-basic
+    # is the source of truth and main may differ from the brickwright-mirror
+    # branch only in repository-only paths (.github/, tools/). A package edit
+    # made here instead of in Brickwright would be overwritten by the next
+    # tools/sync-from-brickwright.mjs run, so it is refused. Delete this job at
+    # the switchover, when this repository becomes the source of truth.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Package files equal the Brickwright mirror
+        run: |
+          git fetch --quiet origin brickwright-mirror
+          git merge-base --is-ancestor FETCH_HEAD HEAD || { echo "::error::HEAD does not contain brickwright-mirror; merge it (tools/sync-from-brickwright.mjs --merge)"; exit 1; }
+          if ! git diff --quiet FETCH_HEAD HEAD -- . ':!.github' ':!tools'; then
+            git diff --stat FETCH_HEAD HEAD -- . ':!.github' ':!tools'
+            echo "::error::package files differ from brickwright-mirror; edit them in Brickwright packages/crisp-basic during the transition"
+            exit 1
+          fi
+
+  release:
+    # Tag pushes (v*) publish the qualified WASM runtime as release assets with
+    # a SHA256SUMS file, so a consumer can pin the bytes by content hash
+    # instead of installing Emscripten. Nothing runs for ordinary pushes.
+    if: ${{ github.ref_type == 'tag' }}
+    needs: [native, wasm, portable-cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Restore this tag's qualified WASM build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: crispbasic-wasm-${{ github.sha }}
+          path: wasm
+      - name: Publish the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir assets
+          cp wasm/crispbasic.mjs wasm/crispbasic.wasm wasm/build.json wasm/BBCSDL-LICENSE.txt assets/
+          for f in wasm/licenses/*; do cp "$f" "assets/$(basename "$f")"; done
+          (cd assets && sha256sum * > SHA256SUMS)
+          cat assets/SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
+            --title "CrispBASIC $GITHUB_REF_NAME" \
+            --notes "Restricted WASM runtime built by CI from ${GITHUB_SHA}. build.json records the pinned BBCSDL commit, toolchain and input digests. Licences: BSD-3-Clause (CrispBASIC), zlib (BBCSDL, modified host integration), Emscripten/musl/compiler-rt notices included."
