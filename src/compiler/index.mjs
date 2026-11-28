@@ -84,11 +84,10 @@ const unsupportedKeywords = [
     'TRACE', 'VPOS', 'WAIT'
 ];
 const delimitedKeywords = new Set([
-    'AND', 'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'DIV',
-    'ENDPROC', 'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'EOR', 'ERL', 'EOF', 'ERR',
-    'EXIT', 'EXT', 'FALSE', 'HIMEM', 'LOMEM', 'MOD', 'MODE', 'NOT', 'OFF', 'OF',
-    'OPENIN', 'OPENOUT', 'OPENUP', 'OR', 'PAGE', 'PTR', 'PI', 'POS', 'QUIT',
-    'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
+    'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'ENDPROC',
+    'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'ERL', 'EOF', 'ERR', 'EXIT', 'EXT',
+    'FALSE', 'HIMEM', 'LOMEM', 'OFF', 'OF', 'PAGE', 'PTR', 'PI', 'POS',
+    'QUIT', 'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
 ]);
 const parenthesizedKeywords = new Set(['INSTR', 'LEFT$', 'MID$', 'POINT', 'RIGHT$', 'STRING$', 'TAB']);
 const keywords = [

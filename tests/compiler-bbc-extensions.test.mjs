@@ -38,12 +38,12 @@ END
     assert.equal(out.trim(), '30');
 });
 
-test('compiler supports @% assignment and delimited keyword variable names', async t => {
+test('compiler supports @% assignment and legal delimited keyword variable names', async t => {
     const out = await compileAndRun(t, `
 @% = &90A
-ORDER% = 7
+CLSx% = 7
 OFFSET% = 3
-PRINT ;ORDER%+OFFSET%
+PRINT ;CLSx%+OFFSET%
 END
 `);
     assert.equal(out.trim(), '10');
