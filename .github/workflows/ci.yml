@@ -197,13 +197,13 @@ jobs:
           git clone --filter=blob:none https://github.com/CrispStrobe/bw-board.git .build/bw-board
           git -C .build/bw-board checkout cda715c16d4b733ceb73f7720a236b5ea9e3f21d
           npm --prefix .build/bw-board ci --ignore-scripts --no-audit --no-fund
-      - name: Compare GPIO, UART, decimal boundaries and overflow on two cold boots
+      - name: Compare all five compiler fixtures on two cold boots
         env:
           COMPILER_BOARD_TARGET: ${{ matrix.target }}
         run: |
           node scripts/verify-compiler-boards.mjs --target "$COMPILER_BOARD_TARGET" --fixture all --board-root .build/bw-board --pico-sdk .build/pico-sdk
           # Local users may intentionally request a build-only receipt. CI
-          # requires all four actual simulator executions and both cold boots.
+          # requires all five fixtures to execute in the simulator on both cold boots.
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
@@ -211,7 +211,7 @@ jobs:
           const report = JSON.parse(readFileSync(`.build/compiler-board-proof/${target}.json`, 'utf8'));
           assert.equal(report.validation.status, 'simulator-pin-trace-passed');
           assert.deepEqual(report.fixtures.map(item => item.fixture),
-            ['pins', 'console', 'decimal', 'overflow'].map(name => `examples/compiler/${name}.bas`));
+            ['pins', 'console', 'decimal', 'overflow', 'formatted-data'].map(name => `examples/compiler/${name}.bas`));
           for (const fixture of report.fixtures) {
             assert.equal(fixture.validation.status, 'simulator-pin-trace-passed', fixture.fixture);
             assert.equal(fixture.coldBoots.length, 2, fixture.fixture);
