@@ -230,7 +230,7 @@ export async function auditCorpus(options = {}) {
         report.fixtures.push(entry);
         try {
             const prepared = prepareSource(fixture.source, {filename: fixture.filename});
-            entry.preparation = {status: 'prepared', physicalLines: prepared.lines.length,
+            entry.preparation = {status: 'prepared', preparedRecords: prepared.lines.length,
                 numberedSourceSha256: digest(prepared.numberedSource), sourceMap: prepared.sourceMap};
             if (!options.staticOnly) {
                 for (const backend of ['native', 'binary64']) {
