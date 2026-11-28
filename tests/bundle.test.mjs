@@ -4,7 +4,27 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import vm from 'node:vm';
-import {bundle, inspectNativeBundle} from '../src/bundle.mjs';
+import {bundle as createBundle, inspectNativeBundle} from '../src/bundle.mjs';
+import {NATIVE_CAPABILITIES} from '../src/capabilities.mjs';
+import {WASM_CAPABILITIES} from '../src/wasm-capabilities.mjs';
+const bundle = (source, options) => createBundle(source, {...options, profile: 'headless'});
+
+test('the public bundle API defaults to the SDL pack for each target family', async t => {
+    const directory = await temporary(t), runtimePack = join(directory, 'missing-pack');
+    await assert.rejects(createBundle('END', {target: 'linux-x64', runtimePack}), /Full SDL runtime pack not found/);
+    await assert.rejects(createBundle('END', {target: 'web', runtimePack}), /SDL web runtime/);
+    await assert.rejects(createBundle('PRINT "ok"\nPRINT "😃"', {filename: 'unicode.bas', runtimePack}),
+        error => error.line === 2 && error.filename === 'unicode.bas' && /Latin-1/.test(error.message));
+});
+
+test('bundle dispatch rejects mismatched profile options before opening runtime files', async () => {
+    await assert.rejects(createBundle('END', {profile: 'unknown'}), /Unsupported bundle profile/);
+    for (const name of ['runtime', 'modulePath', 'wasmPath']) {
+        await assert.rejects(createBundle('END', {[name]: 'not-opened'}), /profile headless/);
+    }
+    await assert.rejects(createBundle('END', {profile: 'headless', runtimePack: 'not-opened'}), /require the sdl profile/);
+    await assert.rejects(createBundle('END', {profile: 'headless', assets: [{source: 'not-opened', path: 'data'}]}), /require the sdl profile/);
+});
 
 async function temporary(t) {
     const path = await mkdtemp(join(tmpdir(), 'crisp-bundle-unit-'));
@@ -34,7 +54,15 @@ test('bundle retains Latin-1 source, line mapping, runtime bytes and notices', a
     assert.deepEqual(packed.metadata.sourceMap, {'1': 1, '2': 2});
     assert.match(packed.metadata.notices.find(item => item.path.includes('BBCSDL')).text, /Richard T\. Russell/);
     assert.equal(result.capabilities.profile, 'native-console');
+    assert.deepEqual(result.capabilities.platforms, ['linux-x64']);
+    assert.equal(result.capabilities.execution.timeout, false);
+    assert.equal(result.capabilities.execution.outputLimit, false);
+    assert.equal(result.capabilities.execution.cancellation, false);
     assert.equal(packed.metadata.execution.nodeRequired, false);
+    assert.deepEqual(result.capabilities.platforms, ['linux-x64']);
+    assert.deepEqual(result.capabilities.execution,
+        {run: true, input: true, cancellation: false, timeout: false, outputLimit: false});
+    assert.equal(NATIVE_CAPABILITIES.execution.timeout, true, 'session capability metadata must remain unchanged');
 });
 
 test('bundler verifies ELF target and rejects old hosts and already bundled inputs', async t => {
@@ -92,5 +120,11 @@ test('offline page embeds assets safely without external script or stylesheet re
     const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
     assert.doesNotThrow(() => new vm.Script(script));
     assert.equal(result.capabilities.profile, 'restricted-headless');
+    assert.deepEqual(result.capabilities.platforms, ['browser-worker']);
+    assert.deepEqual(result.capabilities.execution,
+        {run: true, input: true, cancellation: true, timeout: false, outputLimit: true});
+    assert.equal(result.capabilities.simulation.available, false);
+    assert.equal(WASM_CAPABILITIES.execution.timeout, true, 'session deadline metadata remains available');
+    assert.equal(WASM_CAPABILITIES.simulation.available, true, 'session simulation bridge remains available');
     assert.match(script, /window\.crispbasicBundle/);
 });

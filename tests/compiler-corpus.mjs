@@ -2,6 +2,47 @@
 // come from BBCSDL at test time; the compiler never consumes interpreter code.
 export const compilerCorpus = [
     {
+        name: 'default numeric storage preserves exact integer values',
+        source: `a=9007199254740993
+PRINT a-9007199254740992
+DIM values(1)
+values(1)=VAL("9007199254740993")
+PRINT values(1)-9007199254740992
+PRINT FNdelta(a)
+PROCscope
+PRINT a-9007199254740992
+END
+DEF FNdelta(x)=x-9007199254740992
+DEF PROCscope
+LOCAL a
+a=VAL("9007199254740995")
+PRINT a-9007199254740992
+ENDPROC
+`
+    },
+    {
+        name: 'VAL preserves exact integer tags and explicit real syntax',
+        source: `PRINT VAL("9007199254740993")-9007199254740992
+PRINT VAL("+0009007199254740993suffix")-9007199254740992
+PRINT VAL("9007199254740993.0")-9007199254740992
+PRINT VAL("9007199254740993E")-9007199254740992
+PRINT VAL("9007199254740993e0")-9007199254740992
+PRINT VAL("9223372036854775807")-9223372036854775806
+PRINT VAL("-9223372036854775808")+9223372036854775807
+PRINT VAL("18446744073709551616")=18446744073709551616
+END
+`
+    },
+    {
+        name: 'decimal source and VAL share BBC digit scaling and exponent conversion',
+        source: `PRINT 1E4294967296;VAL("1E4294967296");1E2147483648;VAL("1E-2147483648")
+PRINT 0.100000000000000005551115123125782702;VAL("0.100000000000000005551115123125782702")
+PRINT 1.7E308;VAL("1.7E308");1E-308;VAL("1E-308")
+PRINT 5E-324;VAL("5E-324");VAL("000.125E2")
+END
+`
+    },
+    {
         name: 'scalar types and numeric print fields',
         source: `i%=42
 x=1.25
@@ -195,5 +236,116 @@ PRINT MID$(a$,2,2)
 END
 `
     },
-    {name: 'empty program', source: ''}
+    {name: 'empty program', source: ''},
+    {
+        name: 'seeded RND integer results and parameter conversion',
+        source: `PRINT RND(-9)+9007199254740993-9007199254740992
+a%=RND(-9):x%=RND
+a%=RND(-9):PRINT (RND+9007199254740993-9007199254740992)-x%
+a%=RND(-9):x%=RND(99)
+a%=RND(-9):PRINT (RND(99)+9007199254740993-9007199254740992)-x%
+a%=RND(-9):x=RND(1)
+a%=RND(-9):PRINT RND(9007199254740993)-x
+END
+`
+    },
+    {
+        name: 'signed zero retains numeric profile semantics',
+        source: `PRINT -0.0;",";STR$(-0.0)
+PRINT -(1.0-1.0);",";(-1E-300)*0.0;",";0.0*(-1E-300)
+PRINT (-0.0)*-2;",";(-0.0)*0.0
+x#=-0.0:PRINT x#;",";x#+9007199254740993-9007199254740992
+PRINT STR$(0.0);",";STR$(-0.0)
+END
+`
+    },
+    {
+        name: 'integer exponentiation preserves arithmetic tags and order',
+        source: `PRINT 2^53+1-9007199254740992
+PRINT (2^63)-9223372036854775807
+PRINT 3^20;",";3^-7;",";3^0
+PRINT (1^2147483647)+9007199254740993-9007199254740992
+PRINT (1^-2147483648)+9007199254740993-9007199254740992
+PRINT (1^2147483648)+9007199254740993-9007199254740992
+PRINT (2^0.0)+9007199254740993-9007199254740992
+END
+`
+    },
+    {
+        name: 'fresh numeric zeros and double storage normalization',
+        source: `DIM a(1),b#(1)
+PRINT a(0)+9007199254740993-9007199254740992
+PRINT b#(0)+9007199254740993-9007199254740992
+PROCzeros
+x#=0.0:PRINT x#+9007199254740993-9007199254740992
+x#=1E-314:PRINT x#
+x#=2E-314:PRINT x#
+x#=3E-314:PRINT x#
+x#=5E-324:PRINT x#
+x#=-5E-324:PRINT x#
+x#=1E-308:PRINT x#
+END
+DEF PROCzeros
+LOCAL a,b#
+PRINT a+9007199254740993-9007199254740992
+PRINT b#+9007199254740993-9007199254740992
+ENDPROC
+`
+    },
+    {
+        name: 'integer results from builtins retain exact tags',
+        source: `PRINT SGN(1)+9007199254740993-9007199254740992
+PRINT LEN("a")+9007199254740993-9007199254740992
+PRINT ASC("A")+9007199254740993-9007199254740992
+PRINT ASC("")+9007199254740993-9007199254740992
+PRINT INSTR("abc","z")+9007199254740993-9007199254740992
+PRINT ABS(9007199254740993)-9007199254740992
+PRINT ABS(-9007199254740993)-9007199254740992
+PRINT ABS(-9223372036854775807-1)-9223372036854775807
+PRINT INT(1.2)+9007199254740993-9007199254740992
+PRINT INT(9007199254740993)-9007199254740992
+PRINT INT(-9223372036854775807-1)+9223372036854775807
+END
+`
+    },
+    {
+        name: 'shifts retain int64 intermediates and default result widths',
+        source: `PRINT (1<<0)+9007199254740993-9007199254740992
+PRINT 4294967296>>0;",";4294967296>>32;",";4294967296>>>0
+PRINT -1>>63;",";-1>>64;",";-1>>>0;",";-1>>>32
+PRINT 1<<32;",";1<<63;",";1<<64;",";1<<-1
+PRINT 1<<-64;",";1<<-65;",";-1>>>-64
+PRINT -4294967296>>32;",";-4294967296>>63
+END
+`
+    },
+    {
+        name: 'integer assignment truncates in-range fractional boundaries',
+        source: `a%=2147483647.9:b%=-2147483648.9
+PRINT a%;",";b%
+DIM n%(1)
+n%(0)=2147483647.9:n%(1)=-2147483648.9
+PRINT n%(0);",";n%(1)
+END
+`
+    },
+    {
+        name: 'FOR exact positive and negative integer bounds terminate',
+        source: `count%=0
+FOR i=9007199254740992 TO 9007199254740992
+PRINT i-9007199254740992
+count%+=1
+IF count%>3 THEN EXIT FOR
+NEXT
+PRINT count%
+count%=0
+FOR i=-9007199254740992 TO -9007199254740992 STEP -1
+PRINT i+9007199254740992
+count%+=1
+IF count%>3 THEN EXIT FOR
+NEXT
+PRINT count%
+END
+`
+    }
 ];

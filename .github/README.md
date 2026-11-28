@@ -8,6 +8,10 @@ provides a deterministic simulation bridge to logical pins and simulated time,
 which [Brickwright](https://github.com/CrispStrobe/brickwright) uses to run
 BASIC against its circuit simulator.
 
+It also provides full SDL executable/offline-page bundling and an independent
+BBC BASIC-to-C99 compiler. Compiler and bundler changes are developed here;
+Brickwright stages a pinned compiler revision into its existing C workflow.
+
 The package documentation starts at the [package README](../README.md).
 
 > **Compiler/bundler development.** This feature branch makes CrispBASIC the
@@ -31,10 +35,14 @@ details and the exact qualification runs.
 | Portable WASM CLI and Node worker | Linux, macOS, Windows | the built `.mjs`/`.wasm` only |
 | Simulation bridge ([SIMULATION.md](../SIMULATION.md)) | WASM worker plus a host adapter | as for WASM |
 | Brickwright Code tab and Circuit ([BRICKWRIGHT.md](../BRICKWRIGHT.md)) | Brickwright | Brickwright's build |
+| Full SDL native bundles ([SDL-BUNDLING.md](../SDL-BUNDLING.md)) | Linux x64, ARM64, ARMv7 with NEON | Matching GCC, SDL2/ttf/net, NASM on x64 |
+| Full SDL offline page ([SDL-WEB.md](../SDL-WEB.md)) | Isolated browser page served on loopback | Emscripten 3.1.64; all runtime assets embedded |
+| Independent C99 compilation ([COMPILER.md](../COMPILER.md)) | Native, Pico, Arduino Uno | GCC, pico-sdk or qualified AVR GCC14/libf7 |
 
-Native execution keeps host access and is for trusted local programs. The WASM
-backend has no filesystem, process, network, native-call or arbitrary
-JavaScript interface.
+Native execution keeps host access. The restricted session WASM backend has no
+filesystem, process, network, native-call or arbitrary JavaScript interface.
+The full SDL browser bundle has its separate upstream virtual filesystem and
+supported SYS-wrapper contract, recorded in the bundle manifest.
 
 ## Build and test
 
@@ -64,8 +72,15 @@ Brickwright's generator, GUI adapter and packaging code.
   qualification of the built WASM on Linux ARM64, macOS and Windows. It also
   verifies the extracted baseline remains in history. On a `v*` tag it publishes the qualified
   WASM runtime as release assets with a `SHA256SUMS` file.
+  The independent compiler runs against native and binary64 interpreter
+  references. Board jobs require four firmware fixtures, each run from two
+  cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
+- [`sdl-bundles.yml`](workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
+  ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
+  isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
+  matching runtime packs and single-file sample applications.
 
 The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production

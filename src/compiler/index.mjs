@@ -705,13 +705,13 @@ class Generator {
     expression(e) {
         switch (e.kind) {
             case 'number': {
-                if (/[.Ee]/.test(e.value)) return this.temp(`cb_number_value(${e.value}L)`);
+                if (/[.Ee]/.test(e.value)) return this.temp(`cb_numeric_text(${cstring(e.value)})`);
                 const value = BigInt(e.value);
                 if (value >= -9223372036854775808n && value <= 9223372036854775807n)
                     return this.temp(
                         `cb_integer_value(${value === -9223372036854775808n ? 'INT64_MIN' : `INT64_C(${value})`})`
                     );
-                return this.temp(`cb_number_value(${value}.0L)`);
+                return this.temp(`cb_numeric_text(${cstring(e.value)})`);
             }
             case 'string':
                 return this.temp(
@@ -788,7 +788,14 @@ class Generator {
         return result;
     }
     block(body) {
-        for (const s of body) this.statement(s);
+        for (const s of body) {
+            // Reuse temporary storage between BASIC statements, especially on AVR.
+            this.emit('{');
+            this.indent++;
+            this.statement(s);
+            this.indent--;
+            this.emit('}');
+        }
     }
     statement(s) {
         this.emit(`cb_line = ${s.t.line};`);
@@ -879,9 +886,10 @@ class Generator {
                 const p = this.pointer(s.variable),
                     start = this.expression(s.start);
                 this.emit(`cb_set(${p}, ${start});`);
-                const end = this.numeric(s.end),
-                    step = this.numeric(s.step),
+                const end = this.expression(s.end),
+                    step = this.expression(s.step),
                     label = this.fresh('exit_for');
+                this.emit(`cb_for_validate(${end}, ${step});`);
                 this.emit('{');
                 this.indent++;
                 this.emit('for (;;) {');
@@ -889,8 +897,7 @@ class Generator {
                 this.loops.push({kind: 'for', label, depth: this.loops.length + 1});
                 this.block(s.body);
                 this.loops.pop();
-                this.emit(`cb_for_step(${p}, ${step});`);
-                this.emit(`if (!cb_for_continue(${p}, ${end}, ${step})) break;`);
+                this.emit(`if (!cb_for_next(${p}, ${end}, ${step})) break;`);
                 this.indent--;
                 this.emit('}');
                 this.indent--;

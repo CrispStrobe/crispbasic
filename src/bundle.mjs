@@ -8,12 +8,15 @@ import {NATIVE_CAPABILITIES} from './capabilities.mjs';
 import {WASM_CAPABILITIES} from './wasm-capabilities.mjs';
 import {hostNativeTarget, nativeTarget, verifyNativeBinary} from '../scripts/native-targets.mjs';
 import {renderBundlePage} from './bundle-page.mjs';
+import {bundleSDL} from './bundle-sdl.mjs';
+import {bundleSDLWeb} from './bundle-sdl-web.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const MAGIC = Buffer.from('CRISPBASICBNDL1\0', 'ascii');
 const HOST_ABI = Buffer.from('CRISPBASIC-BUNDLE-HOST-V1', 'ascii');
 const MAX_SOURCE_BYTES = 4 * 1024 * 1024;
 export const BUNDLE_TARGETS = Object.freeze(['linux-x64', 'linux-arm64', 'linux-armv7', 'web']);
+export const BUNDLE_PROFILES = Object.freeze(['sdl', 'headless']);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function readAsset(path, build) {
@@ -63,9 +66,20 @@ async function atomicOutput(path, bytes, executable, overwrite) {
  */
 export async function bundle(source, {
     filename = 'main.bas', output, target = hostNativeTarget(), runtime, modulePath, wasmPath,
-    title = basename(filename), overwrite = false
+    title = basename(filename), overwrite = false, profile = 'sdl', runtimePack, assets = []
 } = {}) {
     if (!BUNDLE_TARGETS.includes(target)) throw new Error(`Unsupported bundle target ${target}; choose ${BUNDLE_TARGETS.join(', ')}`);
+    if (!BUNDLE_PROFILES.includes(profile)) throw new Error(`Unsupported bundle profile ${profile}; choose ${BUNDLE_PROFILES.join(', ')}`);
+    if (profile === 'sdl') {
+        if (runtime !== undefined || modulePath !== undefined || wasmPath !== undefined) {
+            throw new Error('runtime/modulePath/wasmPath select the headless host; use profile headless, or runtimePack for SDL');
+        }
+        return target === 'web' ? bundleSDLWeb(source, {filename, output, runtimePack, title, assets, overwrite}) :
+            bundleSDL(source, {filename, output, target, runtimePack, title, assets, overwrite});
+    }
+    if (runtimePack !== undefined || !Array.isArray(assets) || assets.length) {
+        throw new Error('runtimePack and assets require the sdl profile');
+    }
     if (typeof overwrite !== 'boolean') throw new TypeError('overwrite must be boolean');
     if (typeof title !== 'string' || !title || title.includes('\0')) throw new TypeError('title must be a nonempty string');
     if (target === 'web' && runtime !== undefined) throw new Error('runtime is a native option; use modulePath and wasmPath for web');
@@ -77,7 +91,7 @@ export async function bundle(source, {
     const destination = resolve(output ?? join(dirname(filename), target === 'web' ? `${stem}.html` : stem));
     if (destination === resolve(filename)) throw new Error('Bundle output must differ from the source filename');
     let bytes, metadata;
-    const base = {schemaVersion: 1, format: 'crispbasic-bundle', target,
+    const base = {schemaVersion: 1, format: 'crispbasic-bundle', target, profile,
         filename: basename(filename), sourceSha256: sha256(program), sourceMap: prepared.sourceMap,
         implementation: 'Pinned BBCSDL interpreter with the CrispBASIC host; original BASIC is embedded, not compiled',
         notices: await notices(target === 'web')};
@@ -98,7 +112,11 @@ export async function bundle(source, {
         if (manifest && (manifest.moduleSha256 !== sha256(moduleBytes) || manifest.wasmSha256 !== sha256(wasmBytes))) {
             throw new Error('WASM runtime does not match its build receipt; rebuild it before bundling');
         }
-        metadata = {...base, backend: 'bbcsdl-wasm', capabilities: WASM_CAPABILITIES,
+        metadata = {...base, backend: 'bbcsdl-wasm', capabilities: {
+            ...WASM_CAPABILITIES, platforms: ['browser-worker'],
+            execution: {...WASM_CAPABILITIES.execution, timeout: false},
+            simulation: {available: false, enabled: false, basicBridge: false}
+        },
             upstreamCommit: manifest?.upstreamCommit ?? null,
             runtimeSha256: sha256(wasmBytes), moduleSha256: sha256(moduleBytes),
             limits: {maxInputBytes: 1024 * 1024, maxOutputBytes: 16 * 1024 * 1024},
@@ -119,7 +137,10 @@ export async function bundle(source, {
         if (manifest && (manifest.binarySha256 !== sha256(binary) || manifest.target !== target)) {
             throw new Error('Native runtime does not match its build receipt or target; rebuild it before bundling');
         }
-        metadata = {...base, backend: 'bbcsdl-native', capabilities: NATIVE_CAPABILITIES,
+        metadata = {...base, backend: 'bbcsdl-native', capabilities: {
+            ...NATIVE_CAPABILITIES, platforms: [target],
+            execution: {...NATIVE_CAPABILITIES.execution, cancellation: false, timeout: false, outputLimit: false}
+        },
             upstreamCommit: manifest?.upstreamCommit ?? null, runtimeSha256: sha256(binary),
             execution: {nodeRequired: false, extractedSource: false, systemLibraries: true},
             evidence: 'Packaging retains the native console host. SDL graphics and sound are not supplied by this host.'};
@@ -132,7 +153,7 @@ export async function bundle(source, {
         bytes = Buffer.concat([binary, program, encodedMetadata, footer]);
     }
     await atomicOutput(destination, bytes, target !== 'web', overwrite);
-    return {path: destination, target, bytes: bytes.length, sha256: sha256(bytes),
+    return {path: destination, target, profile, bytes: bytes.length, sha256: sha256(bytes),
         backend: metadata.backend, capabilities: metadata.capabilities};
 }
 

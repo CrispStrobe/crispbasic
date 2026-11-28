@@ -2,16 +2,15 @@
 // Expected program bytes always come from the interpreter, not from compiler
 // internals. Refused syntax must fail before invoking a C compiler.
 import assert from 'node:assert/strict';
-import {execFile} from 'node:child_process';
-import {mkdtemp, rm, writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {promisify} from 'node:util';
 import test from 'node:test';
 import {createNativeSession} from '../index.mjs';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {nativeOptions} from './native-test-target.mjs';
 import {registerCompilerParity} from './compiler-parity-runner.mjs';
+import {workspace, build, execute} from './compiler-regression-helpers.mjs';
+import {registerCompilerNumericErrors} from './compiler-numeric-errors.mjs';
 
 const fixtures = [
     {
@@ -297,36 +296,10 @@ for (const fixture of refusals) {
     });
 }
 
-const exec = promisify(execFile);
-async function workspace(t) {
-    const directory = await mkdtemp(join(tmpdir(), 'crisp-compiler-regression-'));
-    t.after(() => rm(directory, {recursive: true, force: true}));
-    return directory;
-}
-async function build(directory, source, extra = []) {
-    const program = join(directory, 'program.c'),
-        binary = join(directory, 'program');
-    await writeFile(program, compileSource(source, {filename: 'regression.bas'}).c);
-    await exec(
-        process.env.CRISP_BASIC_C99_CC || 'gcc',
-        ['-std=c99', '-O2', program, ...extra, '-lm', '-o', binary],
-        {timeout: 30000, maxBuffer: 8 << 20}
-    );
-    return binary;
-}
-async function execute(binary) {
-    try {
-        return {
-            status: 0,
-            ...(await exec(binary, [], {encoding: 'buffer', timeout: 5000, maxBuffer: 1 << 20}))
-        };
-    } catch (error) {
-        if (!Number.isInteger(error.code)) throw error;
-        return {status: error.code, stdout: error.stdout, stderr: error.stderr};
-    }
-}
 
 for (const statement of [
+    'PRINT ~2147483648',
+    'PRINT STR$~(-2147483649)',
     'PRINT ~4294967296',
     'PRINT STR$~(4294967296)',
     'PRINT SQR(-1)',
@@ -384,3 +357,5 @@ __attribute__((constructor)) static void initialize(void){atexit(report);}
     }
     assert.equal(counts[1], counts[0], 'completed calls must release CASE selectors and parameter frames');
 });
+
+registerCompilerNumericErrors({name: 'native', createSession: () => createNativeSession(nativeOptions())});

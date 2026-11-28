@@ -95,6 +95,10 @@ pico_sdk_init()
 add_executable(crispbasic_program program.c)
 target_compile_options(crispbasic_program PRIVATE -Os -ffunction-sections -fdata-sections)
 target_link_libraries(crispbasic_program pico_stdlib hardware_gpio m)
+# The SDK's compact printf does not preserve C99 %g formatting semantics.
+pico_set_printf_implementation(crispbasic_program compiler)
+# The ROM-oriented fast double implementation flushes IEEE subnormals.
+pico_set_double_implementation(crispbasic_program compiler)
 pico_enable_stdio_uart(crispbasic_program 1)
 pico_enable_stdio_usb(crispbasic_program 0)
 pico_add_extra_outputs(crispbasic_program)

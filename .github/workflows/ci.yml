@@ -170,6 +170,17 @@ jobs:
           sha256sum --check SHA256SUMS
           for package in gcc-avr binutils-avr avr-libc; do dpkg-deb -x "$package.deb" root; done
           echo "$PWD/root/usr/bin" >> "$GITHUB_PATH"
+      - name: Require AVR GCC14 libf7 and verify temporary stack storage
+        if: matrix.target == 'arduino-uno'
+        env:
+          AVR_CC: ${{ github.workspace }}/.build/avr/root/usr/bin/avr-gcc
+          CRISPBASIC_REQUIRE_AVR_TOOLCHAIN: '1'
+        run: |
+          "$AVR_CC" --version
+          # The generated C enforces binary64/libf7 feature guards. This test
+          # compiles real AVR objects and reads GCC's stack-usage reports;
+          # missing or incompatible compilers must fail rather than skip.
+          node --test tests/compiler-stack.test.mjs
       - name: Install Pico cross toolchain
         if: matrix.target == 'pico'
         run: sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
@@ -186,8 +197,28 @@ jobs:
           git clone --filter=blob:none https://github.com/CrispStrobe/bw-board.git .build/bw-board
           git -C .build/bw-board checkout cda715c16d4b733ceb73f7720a236b5ea9e3f21d
           npm --prefix .build/bw-board ci --ignore-scripts --no-audit --no-fund
-      - name: Compare firmware pin transitions against BBCSDL on two cold boots
-        run: node scripts/verify-compiler-boards.mjs --target ${{ matrix.target }} --board-root .build/bw-board --pico-sdk .build/pico-sdk
+      - name: Compare GPIO, UART, decimal boundaries and overflow on two cold boots
+        env:
+          COMPILER_BOARD_TARGET: ${{ matrix.target }}
+        run: |
+          node scripts/verify-compiler-boards.mjs --target "$COMPILER_BOARD_TARGET" --fixture all --board-root .build/bw-board --pico-sdk .build/pico-sdk
+          # Local users may intentionally request a build-only receipt. CI
+          # requires all four actual simulator executions and both cold boots.
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const target = process.env.COMPILER_BOARD_TARGET;
+          const report = JSON.parse(readFileSync(`.build/compiler-board-proof/${target}.json`, 'utf8'));
+          assert.equal(report.validation.status, 'simulator-pin-trace-passed');
+          assert.deepEqual(report.fixtures.map(item => item.fixture),
+            ['pins', 'console', 'decimal', 'overflow'].map(name => `examples/compiler/${name}.bas`));
+          for (const fixture of report.fixtures) {
+            assert.equal(fixture.validation.status, 'simulator-pin-trace-passed', fixture.fixture);
+            assert.equal(fixture.coldBoots.length, 2, fixture.fixture);
+            assert.equal(fixture.validation.uartComparison, fixture.fixture.endsWith('/overflow.bas')
+              ? 'exact-prefix-and-runtime-error' : 'exact-bytes');
+          }
+          JS
       - name: Retain compiler, firmware and simulator evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

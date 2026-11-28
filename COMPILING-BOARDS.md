@@ -18,7 +18,10 @@ The CLI writes the generated C alongside the output. Uno produces Intel HEX
 plus ELF; Pico produces UF2 plus ELF and BIN. `--emit-c` can be used when the
 toolchain is installed elsewhere. Generated program logic is C99. Pico SDK
 2.x headers require a C11 compilation mode, so its CMake project selects C11
-without changing the emitted language subset.
+without changing the emitted language subset. Its CMake project selects the
+compiler's full printf and double implementations: the SDK's compact printf
+and ROM-oriented double implementation change decimal output and subnormal
+results.
 
 ## Platform contracts
 
@@ -49,15 +52,36 @@ reads, toggles and logical delays in the existing simulation host's format.
 Uno builds require `-mdouble=64 -mlong-double=64`, including matching
 avr-libc multilib support. Older AVR GCC installations that cannot provide
 these options fail with a toolchain diagnostic. Falling back silently to
-32-bit floating point would change program results. The checked build used
+32-bit floating point would change program results. Generated C also requires
+GCC's libf7 arithmetic and math-symbol feature macros, so a custom toolchain
+cannot silently bind incompatible math routines. The qualified build used
 AVR GCC 14.2.0 and avr-libc 2.2.1.
+
+The generated AVR runtime formats binary64 values itself because avr-libc's
+floating printf only handles binary32. Its original integer-ratio formatter
+uses 288 bytes of heap workspace and rounds nine significant digits to
+nearest, with ties to even. It includes an original replacement for libf7's
+weak `__f7_get_double` boundary, correcting halfway rounding and preserving
+subnormal results. This replacement uses libf7's ten-byte representation
+(flags, seven significand bytes, signed 16-bit exponent); that ABI is qualified
+against GCC 14.2.0. No GCC implementation is incorporated into the generated
+runtime. See the [GCC libf7 interface](https://github.com/gcc-mirror/gcc/blob/releases/gcc-14.2.0/libgcc/config/avr/libf7/libf7.h)
+for the ABI. Toolchain variants require the same firmware qualification;
+successful compilation alone retains `build-only` status.
+
+Decimal literals and `VAL` use the common runtime's BBC numeric conversion
+rules. They do not silently substitute libc's differently rounded `strtod`.
+Successful output and known numeric-overflow behavior are checked separately.
 
 The link gate limits application flash to 32,256 bytes and static SRAM to
 1,536 bytes, reserving 512 bytes for stack/working storage. This is a static
 capacity gate, not a bound on every possible allocation or recursive call.
 The Uno has limited RAM; the compiler/runtime's documented target numeric
 profile and diagnostic restrictions still apply. Board execution evidence
-below covers the named pin fixture, not all language features on an Uno.
+below covers the named GPIO, console, numeric and error fixtures. It does not
+bound the memory required by arbitrary arrays, strings or recursion. Generated
+statement scopes allow temporary stack storage to be reused between sequential
+BASIC statements; a GCC `-fstack-usage` regression checks this on real AVR code.
 
 ## Repeatable MCU trace verification
 
@@ -81,20 +105,33 @@ node scripts/verify-compiler-boards.mjs \
 `--cc`, `--objcopy`, `--size`, and `--cmake` select explicit tool executables.
 `--build-directory` preserves a CMake build directory for incremental Pico
 builds. `--output-directory` changes the default
-`.build/compiler-board-proof` destination.
+`.build/compiler-board-proof` destination. The default runs all four fixtures;
+`--fixture pins|console|decimal|overflow` selects one.
 
-The verifier executes `examples/compiler/pins.bas` through the independently
-implemented BBCSDL interpreter with its normal portable library. It then
-compiles the same source, builds actual MCU images, and cold-boots each image
-twice in Brickwright's corresponding AVR or RP2040 adapter. Pico runs its SDK
+| Fixture | Executed behavior |
+| --- | --- |
+| `pins.bas` | Pin mode, high/low/toggle transitions, 10 ms and 5 ms delays |
+| `console.bas` | Actual UART bytes for strings, integers, binary64 PRINT, SQR/ABS, LEFT$/RIGHT$ |
+| `decimal.bas` | Large exponents, subnormals including `5E-324`, rounding boundaries, VAL integer tags, long fractional input and trailing text |
+| `overflow.bas` | BBC numeric overflow near the largest binary64; matching output prefix, runtime source-line diagnostic and no unreachable output |
+
+The verifier executes each source in `examples/compiler/` through the
+independently implemented BBCSDL interpreter with its normal portable library.
+It then compiles the same source, builds actual MCU images, and cold-boots each
+image twice in Brickwright's corresponding AVR or RP2040 adapter. Pico runs its SDK
 flash image and boot2; the verifier does not patch CPU registers to skip SDK
 startup. It checks output edge count and levels exactly, UART bytes exactly,
 and the requested 10 ms and 5 ms intervals to within 1 ms. The tolerance
 accounts for the Uno's millisecond tick and instructions surrounding the
 calls; an instantaneous host operation and executed MCU instructions do not
-have identical timestamps.
+have identical timestamps. Successful console/numeric fixtures require
+byte-identical output. The overflow fixture requires BBCSDL error 20 on the
+expected line, identical program output before that error, and the compiled
+runtime's corresponding source-line error. Its diagnostics are recorded
+separately; the two implementations do not use identical error wording.
 
-Each run writes C, firmware and a JSON evidence report. The report records
+Each fixture writes C, firmware and a JSON evidence report; an all-fixture run
+also writes a target summary. The report records
 the BASIC/C/firmware digests, compiler commands, reference trace, adapter
 source digests, observed edges, timing error, and two cold boots. Missing
 simulator dependencies yield an explicit `build-only` report with the
@@ -102,7 +139,7 @@ reason. A trace mismatch is a failing verification, not a build-only pass.
 
 ### Observed qualification, 2026-11-28
 
-Both targets passed two cold boots against the same real BBCSDL source trace.
+Both targets passed two cold boots per fixture against the real BBCSDL oracle.
 The MCU dependency was Brickwright `bw-board`
 `cda715c16d4b733ceb73f7720a236b5ea9e3f21d`, with its locked AVR fork
 `feea84c43e36e578841b5fce640202823b69b7f7` and RP2040 dependency. Pico used
@@ -110,19 +147,39 @@ Pico SDK 2.2.0 with the actual ARM GNU toolchain.
 
 | Target | Requested intervals | Observed intervals | Result |
 | --- | --- | --- | --- |
-| Uno/ATmega328P, 16 MHz | 10 ms, 5 ms | 10.477437 ms, 4.816625 ms | Exact high/low/high transitions; both intervals inside 1 ms tolerance; two cold boots passed |
-| Pico/RP2040, 125 MHz | 10 ms, 5 ms | 10.014960 ms, 5.010968 ms | Exact high/low/high transitions; both intervals inside 1 ms tolerance; two cold boots passed |
+| Uno/ATmega328P, 16 MHz | 10 ms, 5 ms | 10.338500 ms, 5.781187 ms | Exact high/low/high transitions; both intervals inside 1 ms tolerance; two cold boots passed |
+| Pico/RP2040, 125 MHz | 10 ms, 5 ms | 10.027232 ms, 5.019216 ms | Exact high/low/high transitions; both intervals inside 1 ms tolerance; two cold boots passed |
 
-The measured Uno image used 7,240 flash bytes and 396 static SRAM bytes.
-The Pico UF2 container was 69,632 bytes. These figures describe that generated
-fixture at the recorded checkpoint; later runtime changes can change sizes
-and instruction overhead and must rerun the verifier.
+The independently compiled fixtures had these measured sizes:
 
-This proves a real firmware GPIO path through the pinned MCU simulators.
-The trace sink records the simulator's GPIO boundary; it is not an electrical
-circuit solver. The fixture exercises mode, write, delay and toggle; it emits
-no console bytes and does not qualify UART input or floating-point output.
-No physical board was flashed or measured.
+| Fixture | Uno flash | Uno static SRAM | Pico UF2 container |
+| --- | ---: | ---: | ---: |
+| Pins | 7,472 bytes | 396 bytes | 82,944 bytes |
+| Console | 24,080 bytes | 634 bytes | 132,096 bytes |
+| Decimal boundaries | 16,336 bytes | 564 bytes | 99,328 bytes |
+| Numeric overflow | 13,166 bytes | 406 bytes | 95,744 bytes |
+
+The decimal fixture includes the minimum binary64 subnormal, exponent and
+rounding transitions, and long decimal text. Its Uno execution finished
+within 513 simulated milliseconds including the final quiet interval. The
+288-byte decimal-format heap workspace is in addition to static SRAM and
+stack; these size figures do not prove a general bound on dynamic memory.
+The compiler stack regression measured 28 bytes for the combined program/main
+frames of 50 identical PRINT statements, versus 179 bytes when GCC inlined the
+one-statement program's helpers into main. These are fixture-specific compiler
+measurements, not whole-program worst-case stack bounds.
+
+These figures describe the generated fixtures at the recorded checkpoint.
+Later runtime changes can change sizes and instruction overhead and must rerun
+the verifier. Exact BASIC/C/image hashes and observations are emitted in
+`.build/compiler-board-proof/{arduino-uno,pico}.json` and the individual
+`<target>-<fixture>.json` reports.
+
+These results exercise actual firmware GPIO and UART output, including the
+binary64 formatter, arithmetic and decimal conversion paths. The trace sink
+records the simulator's GPIO boundary; it is not an electrical circuit solver.
+UART input and every combination of language features are not covered by these
+fixtures. No physical board was flashed or measured.
 
 ## Brickwright integration boundary
 

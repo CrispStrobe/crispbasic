@@ -37,8 +37,9 @@ inspection. `compile --help` lists all options.
 Pico uses an existing pico-sdk checkout and its GCC toolchain. Its SDK-facing
 project uses C11 because current SDK headers require it; the generated language
 and support runtime use C99. Uno uses AVR GCC/avr-libc with 64-bit `double`
-support (`-mdouble=64 -mlong-double=64`). Older toolchains that provide only
-32-bit floating point are refused with a toolchain diagnostic. The generated C
+support (`-mdouble=64 -mlong-double=64`) and GCC's libf7 arithmetic and math
+symbols; GCC 14.2 is the qualified AVR toolchain. Older toolchains that provide only
+32-bit floating point or omit that runtime are refused with a toolchain diagnostic. The generated C
 also contains C99-compatible floating-format and `sizeof(double)` checks,
 so compiling `--emit-c` output with incompatible defaults cannot
 silently reduce its precision. The Uno link checks flash and static RAM usage
@@ -57,12 +58,12 @@ case. Decimal exponent syntax uses uppercase `E`.
 | --- | --- |
 | Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, and strings ending in `$`. Extended-profile native programs also accept `%%` integer variables. |
 | Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons, `AND`/`OR`/`EOR`/`NOT`, and shifts. Operands are evaluated in source order. True is `-1`; false is `0`. |
-| Assignment | `=`, `+=`, `-=`, `*=`, `/=` and optional `LET`. Integer assignments have defined 32-bit wrap semantics rather than relying on C signed overflow. |
+| Assignment | `=`, `+=`, `-=`, `*=`, `/=` and optional `LET`. Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
 | Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer and string elements; computed subscripts; runtime dimension and bounds checks. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, multiline functions, recursion and scalar parameters. Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
 | Conditionals | Inline and block `IF ... THEN ... ELSE`, `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. The selector is evaluated once. |
-| Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` bounds and step are captured on entry; BBC's post-test entry behavior is preserved. |
+| Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. A nested `PRINT` inside a function retains its caller's formatting state. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
@@ -121,12 +122,29 @@ host's arithmetic as universal:
 | `binary64` | 64-bit IEEE `double`, including its math and number formatting paths | BBCSDL WASM's binary64 evaluator |
 | `extended` | Explicit host `long double` | Native x64 BBCSDL |
 
-Pico and Uno select `binary64`. `#` variables store a double in every profile.
-Integer expression values have a separate signed 64-bit representation, so
-ordinary `%` arithmetic can retain exact intermediate integers before its
+Pico and Uno select `binary64`. `#` variables store a double in every profile,
+including BBCSDL's stored-zero representation. Integer expression values have
+a separate signed 64-bit representation. Unsuffixed variables, arrays, scalar
+parameters and `LOCAL` bindings retain that integer tag; assigning an exact
+integer above 2^53 does not silently round it through binary64. Ordinary `%`
+arithmetic likewise retains exact intermediate integers before its checked
 32-bit assignment conversion. The explicit binary64 profile currently refuses
 `%%` variable declarations with a source diagnostic; it does not claim complete
 wide-integer variable/loop support on those targets.
+
+Decimal literals and `VAL` use the same original numeric-text routine. It
+preserves integer results and follows BBCSDL's separate whole/fraction scaling
+and exponent conversion. Substituting a host's `strtod` would change observable
+rounding and overflow boundaries. These cases, integer-returning functions,
+64-bit shift intermediates and typed `FOR` bounds have differential fixtures
+for both profiles.
+
+For Pico, the build selects the compiler's full double and `printf`
+implementations instead of the SDK's compact alternatives. For Uno, an original
+binary64 decimal formatter and GCC libf7 packing adapter preserve subnormals
+and nearest-even rounding. Independent host cases and actual MCU UART output
+check these paths; see [COMPILING-BOARDS.md](COMPILING-BOARDS.md). Generated
+statement scopes let AVR GCC reuse temporary stack storage between statements.
 
 Real wall-clock timing and unseeded randomness are not deterministic test
 outputs. Tests seed `RND` and check `TIME` invariants rather than comparing two
@@ -203,13 +221,12 @@ to execute firmware.
 npm run test:compiler
 npm run test:compiler:parity
 npm run test:compiler:wasm-parity
-node --test tests/compiler-regressions.test.mjs
 ```
 
 The differential suites compile generated C with GCC, execute it independently,
 execute the source in the real BBCSDL core, and compare stdout as bytes. The
 same core does not implement both sides. The native and binary64 suites have
-separate reference backends. Missing required runtime/toolchain artifacts are
+separate reference backends and backend-specific entrypoints. Missing required runtime/toolchain artifacts are
 failures, not passing skips. Regression tests cover source refusals, actual
 runtime failures and retained allocation counts around recursive/local and
 string `CASE` paths.

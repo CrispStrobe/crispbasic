@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import {isAbsolute, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test, {after, before} from 'node:test';
-import {bundle} from '../src/bundle.mjs';
+import {bundle as createBundle} from '../src/bundle.mjs';
+const bundle = (source, options) => createBundle(source, {...options, profile: 'headless'});
 import {createWasmSession} from '../src/wasm-session.mjs';
 import {corpus} from '../tests/wasm-corpus.mjs';
 

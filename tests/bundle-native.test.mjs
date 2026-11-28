@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {chmod, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
+import {chmod, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createNativeSession} from '../index.mjs';
-import {bundle} from '../src/bundle.mjs';
+import {bundle as createBundle} from '../src/bundle.mjs';
+const bundle = (source, options) => createBundle(source, {...options, profile: 'headless'});
 import {corpus} from './wasm-corpus.mjs';
-import {executable, target, runner, nativeOptions} from './native-test-target.mjs';
+import {executable, target, runner, nativeOptions, nativeCliArgs} from './native-test-target.mjs';
 
-function execute(path, args = [], input = '') {
+function execute(path, args = [], input = '', cwd) {
     return spawnSync(runner?.executable ?? path, runner ? [...(runner.args ?? []), path, ...args] : args,
-        {input: Buffer.from(input, 'latin1'), timeout: 10000,
+        {input: Buffer.from(input, 'latin1'), timeout: 10000, cwd,
             env: runner ? process.env : {...process.env, PATH: ''}});
 }
 
@@ -19,6 +21,41 @@ const fixtures = [...corpus, {
     name: 'EVAL remains an interpreter feature in bundles',
     source: 'x%=21\nPRINT STR$(EVAL("x%*2"))\nEND\n', text: '42\r\n'
 }];
+
+test('source CLI and native bundle use the caller directory for exact binary file I/O', async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'crispbasic-bundle-cwd-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    const filename = join(directory, 'files.bas');
+    const source = `f%=OPENIN("input.bin")
+WHILE NOT EOF#f%
+VDU BGET#f%
+ENDWHILE
+CLOSE#f%
+f%=OPENOUT("created.bin")
+BPUT#f%,0
+BPUT#f%,255
+CLOSE#f%
+END
+`;
+    await writeFile(filename, source);
+    const artifact = await bundle(source, {filename, target: target.name, runtime: executable, output: join(directory, 'files')});
+    for (const [name, contents] of [['a', [0, 1, 13, 10, 200, 255]], ['b', [34, 128, 0, 255]]]) {
+        const cwd = join(directory, name);
+        await mkdir(cwd);
+        await writeFile(join(cwd, 'input.bin'), Buffer.from(contents));
+        const direct = spawnSync(process.execPath,
+            [fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url)), ...nativeCliArgs([filename])],
+            {cwd, input: '', timeout: 10000});
+        assert.equal(direct.status, 0, direct.stderr?.toString());
+        const directFile = await readFile(join(cwd, 'created.bin'));
+        const packed = execute(artifact.path, [], '', cwd);
+        assert.equal(packed.status, 0, packed.stderr?.toString());
+        assert.deepEqual(packed.stdout, direct.stdout);
+        assert.deepEqual(packed.stdout, Buffer.from(contents));
+        assert.deepEqual(await readFile(join(cwd, 'created.bin')), directFile);
+        assert.deepEqual(directFile, Buffer.from([0, 255]));
+    }
+});
 
 for (const fixture of fixtures) {
     test(`native bundle byte parity: ${fixture.name}`, async t => {

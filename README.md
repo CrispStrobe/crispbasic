@@ -23,7 +23,8 @@ subset back into pseudocode, including digital pins, simulated time, reusable
 numeric procedures, checked computed waits, qualified math and simple pen
 paths. Saved source retains a CrispBASIC requirement; generic Blocks and
 other execution targets refuse that source before changing a project.
-Full graphics and source debugging remain subsequent work. The independent
+The session renderer remains partial; full SDL bundles use the upstream
+graphical hosts. Source debugging remains subsequent work. The independent
 compiler now builds Pico SDK and Arduino Uno firmware; see
 [COMPILING-BOARDS.md](COMPILING-BOARDS.md) for actual MCU simulator evidence
 and the distinction from the interpreted logical-board routes.
@@ -48,14 +49,15 @@ parses the supported structured subset independently and emits C99 plus a small
 runtime; the generated executable contains no BBCSDL parser or executor.
 
 ```sh
-# Interpreter and program in one Linux executable:
-npm run build:native
+# Full SDL interpreter and program in one Linux executable:
+npm run build:sdl:native
 node bin/crispbasic.mjs bundle examples/hello.bas -o .build/hello
 .build/hello
 
 # One offline HTML file, including all WASM/JavaScript/source/licence assets:
-npm run build:wasm
+npm run build:sdl:web
 node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html
+node bin/crispbasic.mjs serve .build/hello.html
 
 # Independent C99 and a GCC-built executable:
 node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
@@ -65,14 +67,17 @@ node bin/crispbasic.mjs compile examples/compiler/pins.bas --target pico --emit-
 
 | Route | Reference and evidence | Details |
 | --- | --- | --- |
-| Native bundles: Linux x64, ARM64, ARMv7 | Raw output and exit status compared with direct source execution, including relocation | [BUNDLING.md](BUNDLING.md) |
-| Single offline web page | Real browser opened by `file:`, networking disabled, exact byte comparisons | [BUNDLING.md](BUNDLING.md) |
+| Full SDL native bundles: Linux x64, ARM64, ARMv7 | Full upstream host, resources, raw VDU/exit parity, graphics readback and sound tests; architecture-specific execution gates | [SDL-BUNDLING.md](SDL-BUNDLING.md) |
+| Full SDL offline web page | One HTML document served locally; real Chromium graphics, audio, input, files and byte comparisons, with no external assets | [SDL-WEB.md](SDL-WEB.md) |
+| Explicit headless bundles | Console ELF or restricted single-file page; the latter also runs from `file:` with browser networking disabled | [BUNDLING.md](BUNDLING.md) |
 | Independent C99 compiler | Original lexer/parser/code generator; generated programs compared with BBCSDL native and binary64 WASM | [COMPILER.md](COMPILER.md) |
 | Pico SDK and Uno firmware | Real cross compilers; two cold boots and pin traces in Brickwright's MCU adapters | [COMPILING-BOARDS.md](COMPILING-BOARDS.md) |
 
-Bundling retains the current console/restricted-WASM capability profiles.
-**The requested full BBCSDL graphics/sound/OS feature parity is not yet supplied
-by these hosts.** The bundle manifest reports the actual profile. Compilation
+Bundling defaults to the full `sdl` profile; `--profile headless` selects the
+console/restricted-WASM host. Native SDL uses ordinary system libraries and
+drivers, and ARMv7 requires NEON. The browser retains upstream browser limits:
+virtual files and supported SYS wrappers, no native assembler/CALL/USR, and no
+optional Box2D export in this source build. Manifests report these boundaries. Compilation
 rejects excluded language features with source-line diagnostics; its supported
 syntax and target numeric profiles are specified in [COMPILER.md](COMPILER.md).
 
@@ -180,7 +185,7 @@ On Linux, `npx playwright install --with-deps chromium` also installs browser
 system dependencies. `CRISP_BASIC_PLAYWRIGHT` can select an existing Playwright
 module and `CRISP_BASIC_CHROMIUM` an existing browser executable. No root
 Brickwright GUI dependency installation is needed. The dedicated
-[workflow](../../.github/workflows/crispbasic.yml) tests both backends, parity,
+[workflow](.github/workflows/ci.yml) tests both backends, parity,
 and real Chromium workers on Ubuntu with Node 22 and the pinned SDK installer.
 Native qualification runs the same interpreter suite on Linux x64 and ARM64.
 The separate CPU-emulation workflow cross-builds ARMv7 and ARM64 executables
@@ -434,8 +439,8 @@ milliseconds.
 | App integration / physical boards | Planned | Code tab/VDU integration and opt-in Circuit board-solver connection; physical boards planned |
 
 **The native backend is for trusted local programs.** It retains upstream
-native memory, `SYS`/`CALL`, filesystem and OS facilities. A temporary working
-directory, process isolation, and execution limits are useful lifecycle
+native memory, `SYS`/`CALL`, filesystem and OS facilities. Temporary source/input
+files, process isolation, and execution limits are useful lifecycle
 controls; they do not create a security sandbox. It is not exposed as a web
 service or wired into the learner-facing application.
 
@@ -495,10 +500,14 @@ Original wrapper code follows [BSD-3-Clause](LICENSE). BBCSDL retains its
 original zlib notice, and generated modified files are marked. Read
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before redistributing a build.
 
-## Moving into its own repository
+## Repository coordination
 
-Keep core implementation, fixtures, notices and build logic inside this
-directory. It does not import Scratch, React, `bw-board`, or root build tools.
-When the separate repository is wanted, this subtree can be extracted with
-its history; the small host CI workflow then needs its working-directory and
-path filters adjusted. Until then, all work stays on the feature branch.
+The extracted package history is retained here. Compiler and bundler development
+lives in this repository; Brickwright consumes an immutable compiler revision
+with per-file integrity checks. Core implementation does not import Scratch,
+React or `bw-board`. The optional board verifier takes an explicit `bw-board`
+checkout to execute generated firmware through its AVR and RP2040 adapters.
+
+Interpreter changes from the separate Pico/board route can be imported and
+reviewed normally without replacing compiler work. See [.github/README.md](.github/README.md)
+for the retained history, mirror-import workflow and CI ownership.

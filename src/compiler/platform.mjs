@@ -144,6 +144,9 @@ static void cb_platform_delay(int32_t milliseconds) {
 `;
 
 const avr = String.raw`
+#if !defined(__WITH_LIBF7_LIBGCC__) || !defined(__WITH_LIBF7_MATH_SYMBOLS__)
+#error "CrispBASIC AVR binary64 target requires GCC libf7 arithmetic and math symbols"
+#endif
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <util/atomic.h>

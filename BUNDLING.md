@@ -5,13 +5,43 @@ does not compile BASIC statements or introduce a second BASIC implementation.
 Output comparisons therefore establish **packaging parity**, separately from
 the independent implementation evidence required for `crispbasic compile`.
 
-## Native executable
+## Default full SDL profile
+
+`bundle` defaults to the upstream graphical SDL host. It embeds the interpreter
+and source in a Linux application, or all JavaScript/WASM/source/resources in
+one offline HTML document:
+
+```sh
+npm run build:sdl:native
+node bin/crispbasic.mjs bundle prog.bas -o prog
+./prog
+
+EMCC=/path/to/emcc npm run build:sdl:web
+node bin/crispbasic.mjs bundle prog.bas --target web -o prog.html
+node bin/crispbasic.mjs serve prog.html
+```
+
+Use `--runtime-pack DIR` for a verified target pack and repeat
+`--asset FILE=PATH` to embed resources relative to the program directory.
+Native applications require ordinary system libraries and drivers; their
+embedded runtime extracts into a private directory that permits execution.
+The threaded browser host requires loopback HTTP with isolation headers, supplied
+by `serve`; no Internet access is required after building. It retains upstream
+browser platform limits, including no native assembler or unrestricted native
+OS calls. The absent optional upstream Box2D module is reported explicitly.
+
+[SDL-BUNDLING.md](SDL-BUNDLING.md) and [SDL-WEB.md](SDL-WEB.md) describe full-host
+builds, resource resolution, direct-source comparison, graphics/audio evidence
+and platform limits. The following sections describe the explicit `headless`
+profile, which remains useful for raw console and `file:` execution.
+
+## Explicit headless native executable
 
 Build the native interpreter once, then create a program executable:
 
 ```sh
 npm run build:native
-node bin/crispbasic.mjs bundle examples/hello.bas -o hello
+node bin/crispbasic.mjs bundle examples/hello.bas --profile headless -o hello
 ./hello
 ./hello --bundle-info
 ```
@@ -40,10 +70,10 @@ GCC and its target system libraries, as described in [CPU-EMULATION.md](CPU-EMUL
 
 ```sh
 CRISP_BASIC_TARGET=linux-arm64 CC=aarch64-linux-gnu-gcc npm run build:native
-node bin/crispbasic.mjs bundle prog.bas --target linux-arm64 -o prog-arm64
+node bin/crispbasic.mjs bundle prog.bas --profile headless --target linux-arm64 -o prog-arm64
 
 CRISP_BASIC_TARGET=linux-armv7 CC=arm-linux-gnueabihf-gcc npm run build:native
-node bin/crispbasic.mjs bundle prog.bas --target linux-armv7 -o prog-armv7
+node bin/crispbasic.mjs bundle prog.bas --profile headless --target linux-armv7 -o prog-armv7
 ```
 
 The bundler checks ELF class, machine identity, and the ARMv7 hard-float flag.
@@ -51,11 +81,11 @@ It rejects an interpreter without bundle ABI v1, an already bundled executable,
 and a binary that disagrees with its adjacent build receipt. `--runtime PATH`
 selects an explicit built interpreter; it cannot silently select another CPU.
 
-## One offline HTML page
+## Explicit headless offline HTML page
 
 ```sh
 npm run build:wasm
-node bin/crispbasic.mjs bundle prog.bas --target web -o prog.html
+node bin/crispbasic.mjs bundle prog.bas --profile headless --target web -o prog.html
 ```
 
 Open `prog.html` directly in a modern browser. The single file contains the
@@ -83,9 +113,9 @@ Stop terminates a blocked or looping worker. `--module PATH` and `--wasm PATH`
 select explicitly supplied trusted runtime assets. An adjacent `build.json`
 receipt, when present, must match both assets.
 
-## Capability boundary
+## Headless capability boundary
 
-The current artifacts retain the existing CrispBASIC runtime profiles:
+Explicit headless artifacts retain the existing console/restricted profiles:
 
 | Feature | Native bundle | Web bundle |
 | --- | --- | --- |
@@ -96,21 +126,19 @@ The current artifacts retain the existing CrispBASIC runtime profiles:
 | Separate interpreter or Node.js at run time | No | No |
 | Separate program file | No | No |
 
-**The requirement that every BBCSDL feature work is not yet met by these host
-profiles.** Bundling must not be described as delivering the full BBCSDL SDL
-application. SOUND/ENVELOPE and other documented unsupported features keep the
+The headless profiles do not provide the full SDL application.
+SOUND/ENVELOPE and other documented unsupported features keep the
 same explicit errors as direct execution. See [native/README.md](native/README.md)
 and [wasm/README.md](wasm/README.md) for the complete host boundaries.
 
-The permitted BBCSDL full application is a different host: its
-`src/bbcsdl.c` startup loads tokenized `.bbc` data through SDL, and the native
-build links SDL2, SDL2_ttf, SDL2_net and the image/audio helper library. Its
-`bin/wasm/makefile` uses pthread workers and preloaded library resources. A full
-application bundle would need that host, resource packaging, graphics/audio
-verification, and a browser threading/deployment solution. The upstream
-pthread-based web build cannot simply be substituted into this `file:` page:
-it depends on cross-origin-isolated browser deployment. These are further host
-implementation tasks, rather than BASIC-to-C compilation tasks.
+Use the default `sdl` profile for the full upstream graphical host. Its browser
+threading requirements are why it uses the isolated local server instead of
+the headless page's `file:` route. Manifests distinguish these profiles.
+
+Bundled headless native execution has no session wrapper deadline, output
+budget or cancellation API. Its metadata reports all three as unavailable.
+The headless page reports its actual Stop/output-limit controls and no deadline;
+neither bundle advertises an unavailable simulation bridge.
 
 ## Output safety and reproducibility
 
@@ -133,6 +161,8 @@ is explicitly recorded with `upstreamCommit: null`.
 node --test tests/bundle.test.mjs
 node --test tests/bundle-native.test.mjs
 node scripts/test-bundle-browser.mjs
+npm run test:bundle:sdl-native
+npm run test:bundle:sdl-web
 ```
 
 Native tests run both the source and the bundle and compare raw output bytes
