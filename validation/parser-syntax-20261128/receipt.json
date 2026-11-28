@@ -76,7 +76,7 @@
     },
     {
       "path": "tests/parser-native.test.mjs",
-      "sha256": "ff68d2fa451615b5cc793f0912ec0f9ff5e4674e052129807aeb8420a29665c4"
+      "sha256": "ab30cfb0e68abeb6fc546d0887a5b24ac3fd8cf96f1883ba13bfa698a67c0afd"
     },
     {
       "path": "tests/parser-wasm.test.mjs",
@@ -86,7 +86,7 @@
   "evidence": [
     {
       "path": "validation/parser-syntax-20261128/native.log",
-      "sha256": "03e4563e4406415f114e7212c4de5ec464fa30572d1beac4d20e49015155823d"
+      "sha256": "541418c84b019346a3a39742616efd9636398716f54d1b63dab6970a1b47879b"
     },
     {
       "path": "validation/parser-syntax-20261128/unit.log",
@@ -110,8 +110,8 @@
       "cancelled": 0
     },
     "native": {
-      "tests": 80,
-      "pass": 80,
+      "tests": 81,
+      "pass": 81,
       "fail": 0,
       "skipped": 0,
       "cancelled": 0

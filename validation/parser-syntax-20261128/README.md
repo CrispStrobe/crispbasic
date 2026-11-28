@@ -32,9 +32,11 @@ not an interpreter execution claim.
 
 - `unit.log`: **28/28**, covering source preparation, binary decoding and
   compiler CLI behavior, including binary refusal and the E1 case.
-- `native.log`: **80/80**, covering the full native runtime, CLI, native corpus,
-  native bundles and **11 new parser/bundle checks**. These execute the freshly
-  rebuilt x64 interpreter. There are no failed, cancelled or skipped tests.
+- `native.log`: **81/81**, covering the full native runtime, CLI, native corpus,
+  native bundles and **12 new parser/bundle checks**. These execute the freshly
+  rebuilt x64 interpreter. The crunched binary is also loaded directly through
+  BBCSDL `CHAIN`, bypassing the JavaScript detokenizer, and its output matches
+  the decoded path exactly. There are no failed, cancelled or skipped tests.
 - `receipt.json` binds these logs, source inputs and the native executable.
 - `baseline-guard.jsonl` records actual old-WASM behavior for the original
   loader bug. It contains expected failures and must not be counted as a
@@ -43,7 +45,7 @@ not an interpreter execution claim.
 The executable implementation is the code at `b91541faf56cb5b580fb4f8c4e1a2d105474dd2c`.
 The subsequent checkpoint corrects the test abbreviation (`R.` is RETURN,
 so the comment fixture uses `REM.`), adds actual binary bundle API/CLI
-execution, and records evidence. Source-input digests are authoritative for
+execution and direct raw-binary `CHAIN` parity, and records evidence. Source-input digests are authoritative for
 the final tested composition.
 
 Fresh WASM and ARM execution of the changed tokenizer wrapper requires the
