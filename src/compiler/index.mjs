@@ -171,7 +171,7 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
-function tokenize(prepared) {
+function tokenize(prepared, {dataExpression = false} = {}) {
     const result = [];
     for (const record of prepared.lines) {
         const {text, line, basicLine} = record;
@@ -196,13 +196,19 @@ function tokenize(prepared) {
                 let value = '';
                 i++;
                 for (;;) {
-                    if (i === text.length)
+                    if (i === text.length) {
+                        if (dataExpression) {
+                            add('invalid', 'unterminated string', start);
+                            value = null;
+                            break;
+                        }
                         throw new CompileError(
                             'unterminated string',
                             {line, basicLine, column: start + 1},
                             prepared.filename,
                             'syntax'
                         );
+                    }
                     if (text[i] === '"') {
                         if (text[i + 1] === '"') {
                             value += '"';
@@ -214,7 +220,7 @@ function tokenize(prepared) {
                     }
                     value += text[i++];
                 }
-                add('string', value, start);
+                if (value !== null) add('string', value, start);
                 continue;
             }
             const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/.exec(text.slice(i));
@@ -250,13 +256,13 @@ function tokenize(prepared) {
                 continue;
             }
             if (/[A-Za-z_]/.test(ch)) {
-                const fn = /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
+                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
                     add('name', fn[0], start);
                     i += fn[0].length;
                     continue;
                 }
-                const kw = keywords.find((word) => {
+                const kw = !dataExpression && keywords.find((word) => {
                     if (!text.startsWith(word, i)) return false;
                     const next = text[i + word.length] ?? '';
                     if (parenthesizedKeywords.has(word)) return next === '(';
@@ -269,6 +275,19 @@ function tokenize(prepared) {
                     }
                     add('keyword', kw, start);
                     i += kw.length;
+                    if (kw === 'DATA') {
+                        let quoted = false;
+                        for (let j = i; j < text.length; j++) {
+                            const dataCh = text[j];
+                            if (dataCh === '"') quoted = !quoted;
+                            if (!quoted && (dataCh === '\\' || dataCh === '\t' || dataCh.charCodeAt(0) >= 128))
+                                throw new CompileError('unquoted DATA requires ASCII text without tabs or line continuation; quote string data',
+                                    {line, basicLine, column: j + 1}, prepared.filename);
+                        }
+                        add('data', text.slice(i), i);
+                        i = text.length;
+                        break;
+                    }
                     continue;
                 }
                 const name = /^[A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?/.exec(text.slice(i))[0];
@@ -279,6 +298,11 @@ function tokenize(prepared) {
             const op = /^(?:>>>|>>|<<|<=|>=|<>|\+=|-=|\*=|\/=|[+\-*/^=<>(),:;~'!?\[\]$|@#])/.exec(
                 text.slice(i)
             );
+            if (!op && dataExpression) {
+                add('invalid', ch, start);
+                i++;
+                continue;
+            }
             if (!op)
                 throw new CompileError(
                     `unsupported source character ${JSON.stringify(ch)}`,
@@ -323,8 +347,10 @@ const precedence = new Map([
 ]);
 
 class Parser {
-    constructor(prepared) {
-        this.tokens = tokenize(prepared);
+    constructor(prepared, {dataExpression = false} = {}) {
+        this.tokens = tokenize(prepared, {dataExpression});
+        this.dataExpression = dataExpression;
+        this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
         this.definitions = [];
@@ -336,7 +362,7 @@ class Parser {
         return this.tokens[this.i];
     }
     is(value) {
-        return !['string', 'number', 'name'].includes(this.token.kind) && this.token.value === value;
+        return !['string', 'number', 'name', 'data'].includes(this.token.kind) && this.token.value === value;
     }
     take(value) {
         if (this.is(value)) return this.tokens[this.i++];
@@ -402,10 +428,10 @@ class Parser {
             left = {kind: 'builtin', name: t.value, args, hex, t};
         } else if (t.kind === 'name') {
             this.i++;
-            if (t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
+            if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             const hasArgs = !!this.take('('),
                 args = hasArgs ? this.list(')', () => this.expression()) : [];
-            if (t.value.startsWith('FN')) left = {kind: 'call', name: t.value, args, t};
+            if (!this.dataExpression && t.value.startsWith('FN')) left = {kind: 'call', name: t.value, args, t};
             else left = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, t};
         } else this.error(`unsupported expression ${t.value}`, t);
         while (
@@ -544,30 +570,12 @@ class Parser {
             return {kind: 'print', items, t};
         }
         if (this.take('DATA')) {
-            const items = [];
-            for (;;) {
-                let neg = false;
-                if (this.take('-')) neg = true;
-                else this.take('+');
-                if (this.token.kind === 'string') {
-                    if (neg) this.error('invalid DATA item', this.token, 'syntax');
-                    items.push({string: true, value: this.tokens[this.i++].value});
-                } else if (this.token.kind === 'number') {
-                    const num = Number(this.tokens[this.i++].value);
-                    items.push({string: false, value: neg ? -num : num});
-                } else if (this.endStatement()) {
-                    break;
-                } else {
-                    // Unquoted DATA string token(s) up to ',' or end of statement
-                    let s = '';
-                    while (!this.endStatement() && this.token.value !== ',') {
-                        s += this.tokens[this.i++].value;
-                    }
-                    items.push({string: true, value: s});
-                }
-                if (!this.take(',')) break;
-            }
-            this.dataEntries.push({basicLine: t.basicLine, items});
+            const raw = this.tokens[this.i++];
+            if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
+            // BBCSDL searches DATA only at the start of a BASIC line. DATA
+            // encountered elsewhere still skips the rest of its source line.
+            const line = this.prepared.lines.find(record => record.line === t.line);
+            if (!line.text.slice(0, t.column - 1).trim()) this.dataEntries.push({...raw, t});
             return {kind: 'noop', t};
         }
         if (this.take('READ')) {
@@ -578,6 +586,19 @@ class Parser {
             return {kind: 'read', variables, t};
         }
         if (this.take('RESTORE')) {
+            if (this.is('+'))
+                this.error('relative RESTORE is outside the compiled subset; use an absolute line expression', this.token);
+            const first = this.token;
+            const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
+            if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
+                this.error('fractional or exponent RESTORE literals require parentheses', first);
+            if ((first.kind === 'number' && /^0+$/.test(first.value) && /^0/.test(source)) ||
+                (this.is('-') && /^-0/.test(source) && this.tokens[this.i + 1]?.kind === 'number' && /^0+$/.test(this.tokens[this.i + 1].value))) {
+                this.i += this.is('-') ? 2 : 1;
+                if (!this.endStatement())
+                    this.error('RESTORE expressions beginning with literal zero require parentheses', first);
+                return {kind: 'restore', line: null, t};
+            }
             const line = this.endStatement() ? null : this.expression();
             return {kind: 'restore', line, t};
         }
@@ -815,6 +836,65 @@ function cstring(value) {
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
+// DATA is text until a READ chooses its interpretation. Build the possible
+// source cursor transitions now; generated C never parses BASIC at run time.
+function dataStates(parser) {
+    const records = parser.dataEntries, states = [], indices = new Map();
+    const at = (record, offset = 0, invalid = false) => {
+        if (record >= records.length) return -1;
+        const key = `${record}:${offset}:${invalid}`;
+        if (!indices.has(key)) {
+            indices.set(key, states.length);
+            states.push({record, offset, invalid});
+        }
+        return indices.get(key);
+    };
+    const starts = records.map((_, i) => at(i));
+    const after = (record, offset) => {
+        const text = records[record].value;
+        while (text[offset] === ' ') offset++;
+        if (offset === text.length || text[offset] === ':') return at(record + 1);
+        if (text[offset] === ',') return at(record, offset + 1);
+        return at(record, offset, true);
+    };
+    for (let i = 0; i < states.length; i++) {
+        const state = states[i], record = records[state.record], text = record.value;
+        if (state.invalid) continue;
+        let cursor = state.offset;
+        while (text[cursor] === ' ') cursor++;
+        if (text[cursor] === '"') {
+            state.string = '';
+            cursor++;
+            for (;;) {
+                if (cursor === text.length)
+                    parser.error('unterminated DATA string', record, 'syntax');
+                const ch = text[cursor++];
+                if (ch !== '"') { state.string += ch; continue; }
+                if (text[cursor] === '"') { state.string += '"'; cursor++; continue; }
+                break;
+            }
+            state.stringNext = after(state.record, cursor);
+        } else {
+            const end = text.indexOf(',', cursor);
+            state.string = text.slice(cursor, end < 0 ? text.length : end);
+            state.stringNext = end < 0 ? at(state.record + 1) : at(state.record, end + 1);
+        }
+        const column = record.column + state.offset;
+        const expressionParser = new Parser({filename: parser.filename, lines: [{
+            line: record.line, basicLine: record.basicLine,
+            text: ' '.repeat(column - 1) + text.slice(state.offset)
+        }]}, {dataExpression: true});
+        try {
+            state.expression = expressionParser.expression();
+            state.numericNext = after(state.record, expressionParser.token.column - record.column);
+        } catch (error) {
+            if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
+            state.expression = null;
+        }
+    }
+    return {records, states, starts};
+}
+
 class Generator {
     constructor(prepared, parser, target, numericProfile) {
         this.prepared = prepared;
@@ -1050,13 +1130,13 @@ class Generator {
             case 'read': {
                 for (const v of s.variables) {
                     const p = this.pointer(v);
-                    this.emit(`cb_read_item(${p}, cb_data_items, sizeof(cb_data_items)/sizeof(cb_data_items[0]));`);
+                    this.emit(`cb_read_item(${p});`);
                 }
                 break;
             }
             case 'restore': {
-                const target = s.line ? `cb_as_int64(${this.expression(s.line)})` : '0';
-                this.emit(`cb_restore_line(${target}, cb_data_labels, sizeof(cb_data_labels)/sizeof(cb_data_labels[0]));`);
+                if (s.line) this.emit(`cb_restore_line((uint16_t)cb_as_int64(${this.expression(s.line)}));`);
+                else this.emit('cb_data_pos = 0;');
                 break;
             }
             case 'vdu-bytes':
@@ -1324,35 +1404,66 @@ class Generator {
             this.indent--;
             this.emit('}');
         }
+        const data = dataStates(this.parser);
+        this.emit('static void cb_read_item(cb_var *target) {');
+        this.indent++;
+        this.emit('unsigned long saved_line = cb_line;');
+        this.emit('switch (cb_data_pos) {');
+        this.indent++;
+        data.states.forEach((state, i) => {
+            const record = data.records[state.record];
+            this.emit(`case ${i}: {`);
+            this.indent++;
+            this.emit(`cb_line = ${record.line};`);
+            if (state.invalid) this.emit('cb_fail("invalid DATA separator");');
+            else {
+                this.emit('if (target->kind == 2) {');
+                this.indent++;
+                this.emit(`cb_set(target, cb_string_value((const unsigned char *)${cstring(state.string)}, ${state.string.length}u));`);
+                this.emit(`cb_data_pos = ${state.stringNext < 0 ? 'SIZE_MAX' : state.stringNext};`);
+                this.indent--;
+                this.emit('} else {');
+                this.indent++;
+                if (state.expression) {
+                    const value = this.expression(state.expression);
+                    this.emit(`cb_set(target, ${value});`);
+                    this.emit(`cb_data_pos = ${state.numericNext < 0 ? 'SIZE_MAX' : state.numericNext};`);
+                } else this.emit('cb_fail("invalid numeric DATA expression");');
+                this.indent--;
+                this.emit('}');
+            }
+            this.emit('cb_line = saved_line;');
+            this.emit('return;');
+            this.indent--;
+            this.emit('}');
+        });
+        this.emit('default: cb_fail("out of DATA");');
+        this.indent--;
+        this.emit('}');
+        this.indent--;
+        this.emit('}');
+        this.emit('static void cb_restore_line(uint16_t target) {');
+        this.indent++;
+        this.emit('switch (target) {');
+        this.indent++;
+        for (const line of this.prepared.lines) {
+            const next = data.records.findIndex(record => record.basicLine >= line.basicLine);
+            this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
+        }
+        this.emit('default: cb_fail("no such line");');
+        this.indent--;
+        this.emit('}');
+        this.indent--;
+        this.emit('}');
         const declarations = [...this.variables]
             .map(
                 ([name, c]) =>
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`));
-        const flatData = [];
-        const dataLabels = [];
-        for (const entry of this.parser.dataEntries) {
-            dataLabels.push(`{${entry.basicLine}u, ${flatData.length}u}`);
-            for (const it of entry.items) {
-                if (it.string) {
-                    flatData.push(`{1, 0.0L, ${cstring(it.value)}, ${it.value.length}u}`);
-                } else {
-                    const numStr = Object.is(it.value, -0) ? '-0.0L' : `${it.value}L`;
-                    flatData.push(`{0, ${numStr}, NULL, 0u}`);
-                }
-            }
-        }
-        declarations.push(
-            flatData.length
-                ? `static const cb_data_item cb_data_items[] = {${flatData.join(', ')}};`
-                : 'static const cb_data_item cb_data_items[1] = {{0, 0.0L, NULL, 0u}};'
-        );
-        declarations.push(
-            dataLabels.length
-                ? `static const cb_data_label cb_data_labels[] = {${dataLabels.join(', ')}};`
-                : 'static const cb_data_label cb_data_labels[1] = {{0u, 0u}};'
-        );
+        declarations.push('static size_t cb_data_pos = 0;',
+            'static void cb_read_item(cb_var *target);',
+            'static void cb_restore_line(uint16_t target);');
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.map(() => `cb_value`)].join(', ')});`

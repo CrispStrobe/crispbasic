@@ -363,27 +363,6 @@ static void cb_set(cb_var *variable, cb_value value) {
     if(variable->defined)cb_release(variable->value);
     variable->value=value;variable->defined=1;
 }
-typedef struct { int string; long double num; const char *str; size_t len; } cb_data_item;
-typedef struct { unsigned int line; size_t index; } cb_data_label;
-static size_t cb_data_pos = 0;
-static void cb_read_item(cb_var *v, const cb_data_item *items, size_t count) {
-    if (cb_data_pos >= count) cb_fail("out of DATA");
-    const cb_data_item *it = &items[cb_data_pos++];
-    if (v->kind == 2) {
-        if (!it->string) cb_fail("type mismatch");
-        cb_set(v, cb_string_value((const unsigned char *)it->str, it->len));
-    } else {
-        if (it->string) cb_fail("type mismatch");
-        cb_set(v, cb_number_value(it->num));
-    }
-}
-static void cb_restore_line(int64_t target, const cb_data_label *labels, size_t count) {
-    if (target <= 0) { cb_data_pos = 0; return; }
-    for (size_t i = 0; i < count; i++) {
-        if ((int64_t)labels[i].line >= target) { cb_data_pos = labels[i].index; return; }
-    }
-    cb_data_pos = (size_t)-1;
-}
 #if !defined(__AVR__) && !defined(PICO_BOARD)
 static FILE *cb_files[64];
 static FILE *cb_file_ptr(int64_t ch) {

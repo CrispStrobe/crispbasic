@@ -71,6 +71,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. A nested `PRINT` inside a function retains its caller's formatting state. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
+| Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
 | Maths | `ABS`, `ACS`, `ASN`, `ATN`, `COS`, `DEG`, `EXP`, `INT`, `LN`, `LOG`, `PI`, `RAD`, `SGN`, `SIN`, `SQR`, `TAN`, and `RND`. Seeded random sequences can be compared deterministically. |
 | Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
@@ -87,6 +88,21 @@ Definitions must follow an unconditional top-level `END` or `QUIT`. This avoids
 silently changing a program that actually executes into a definition in the
 interpreter. An `END` inside a conditional is not taken as proof of termination.
 
+`DATA` retains BBCSDL's un-tokenized contents: spellings such as `SIN` are
+variable names there, rather than tokens for built-in functions. The compiler
+builds the possible typed read positions and numeric expressions ahead of time;
+it does not embed a BASIC parser in the executable. Only `DATA` at the start of a
+source line participates in the data stream. A `DATA` statement elsewhere still
+ends execution of the remainder of its line, as in BBCSDL.
+
+Relative `RESTORE +n`, `LOCAL DATA` and `RESTORE DATA` are not supported. Put
+fractional/exponent expressions or expressions beginning with literal zero in
+parentheses after `RESTORE`; the unparenthesized zero literal follows BBCSDL's
+tokenization and resets the stream. Unquoted data requires ASCII text without
+tabs or continuation backslashes; quote string data containing those characters.
+Numeric DATA indirection remains forbidden. These unsupported forms receive a
+source-line diagnostic before C is emitted.
+
 ## Refusals and current boundaries
 
 Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
@@ -96,7 +112,7 @@ does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 
 Other syntax outside the table also receives a source diagnostic. Current
-examples include `GOTO`/`GOSUB`, `DATA`/`READ`/`RESTORE`, `ON ERROR`, file/graphics/
+examples include `GOTO`/`GOSUB`, `ON ERROR`, file/graphics/
 sound operations, interpreter formatting-system variables, whole-array
 expressions and array parameters. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
