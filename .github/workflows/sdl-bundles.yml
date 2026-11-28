@@ -1,0 +1,143 @@
+name: Full BBCSDL executable and offline page bundles
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    name: Full SDL ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install the SDL host and software display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev xvfb xauth
+      - name: Build the pinned full host and launcher
+        env:
+          CRISP_BASIC_TARGET: ${{ matrix.target }}
+        run: npm run build:sdl:native
+      - name: Compare real SDL source and embedded application bytes
+        env:
+          CRISP_BASIC_TEST_NATIVE_TARGET: ${{ matrix.target }}
+          SDL_VIDEODRIVER: x11
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: xvfb-run -a npm run test:bundle:sdl-native
+      - name: Exercise the default CLI profile
+        run: |
+          node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs
+          node bin/crispbasic.mjs bundle examples/hello.bas --target ${{ matrix.target }} -o .build/hello-${{ matrix.target }} --json > .build/sdl-cli.json
+          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'${{ matrix.target }}');console.log(r.path,r.bytes)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-full-sdl-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            .build/sdl/native/${{ matrix.target }}/runtime/
+            .build/hello-${{ matrix.target }}
+            .build/sdl-cli.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  armv7:
+    name: Full SDL ARMv7 CPU execution
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install the ARMv7 toolchain, target SDL libraries and CPU emulator
+        run: |
+          sudo dpkg --add-architecture armhf
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf libc6-dev-armhf-cross libsdl2-dev:armhf libsdl2-ttf-dev:armhf libsdl2-net-dev:armhf zlib1g-dev:armhf qemu-user xvfb xauth
+      - name: Cross-build the full ARMv7 host and launcher
+        env:
+          CC: arm-linux-gnueabihf-gcc
+          CRISP_BASIC_TARGET: linux-armv7
+        run: npm run build:sdl:native
+      - name: Execute both real ARM executables through QEMU
+        env:
+          CRISP_BASIC_TEST_NATIVE_TARGET: linux-armv7
+          CRISP_BASIC_TEST_NATIVE_RUNNER: '{"executable":"qemu-arm","args":["-cpu","cortex-a7","-L","/"]}'
+          SDL_VIDEODRIVER: x11
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: xvfb-run -a npm run test:bundle:sdl-native
+      - name: Package the actual ARMv7 runtime
+        run: |
+          node bin/crispbasic.mjs bundle examples/hello.bas --target linux-armv7 -o .build/hello-linux-armv7 --json > .build/sdl-cli.json
+          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'linux-armv7');console.log(r.path,r.bytes)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-full-sdl-linux-armv7-${{ github.sha }}
+          path: |
+            .build/sdl/native/linux-armv7/runtime/
+            .build/hello-linux-armv7
+            .build/sdl-cli.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  web:
+    name: Full SDL single offline HTML page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: emscripten-core/emsdk
+          ref: a7c808831a666cc903fedb906c171a718cd97341
+          path: .build/emsdk
+          persist-credentials: false
+      - name: Install the pinned SDK and real browser
+        run: |
+          .build/emsdk/emsdk install 3.1.64
+          .build/emsdk/emsdk activate 3.1.64
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build the complete graphical WASM host
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: npm run build:sdl:web
+      - name: Verify packaging boundaries and actual isolated browser execution
+        run: |
+          node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs
+          npm run test:bundle:sdl-web
+          node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json
+          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'web');console.log(r.path,r.bytes)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-full-sdl-web-${{ github.sha }}
+          path: |
+            .build/hello.html
+            .build/sdl-web/build.json
+            .build/sdl-cli.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

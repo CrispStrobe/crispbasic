@@ -5,7 +5,7 @@ export default {
   "schemaVersion": 1,
   "provenance": {
     "repository": "CrispStrobe/bw-board",
-    "commit": "52ca68b6ccc9895300ec1d3a6bd9d6b4b79182e5",
+    "commit": "cda715c16d4b733ceb73f7720a236b5ea9e3f21d",
     "path": "src/portable-gpio.js",
     "blobSha": "36ae842f33b5b9a7831b4d6b28a10da3f7c61943"
   },
