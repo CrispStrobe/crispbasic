@@ -32,7 +32,7 @@ _Static_assert(sizeof(void *) == 8, "x64 and ARM64 require the 64-bit upstream l
 #include "bundle.h"
 
 extern int entry(void *);
-extern char *lexan(char *, char *, unsigned char);
+extern char *crisp_lexan_text(char *, char *, unsigned char);
 extern void error(int, const char *);
 extern unsigned char errnum;
 extern intptr_t MaximumRAM;
@@ -238,19 +238,11 @@ static int load_source_stream(FILE *source)
         }
         previous = (unsigned int)number;
         while (*body == ' ' || *body == '\t') ++body;
-        int quoted = 0, comment = 0;
         for (char *p = body; *p; ++p) {
             unsigned char c = (unsigned char)*p;
             if ((c < 32 && c != '\t') || c == 127) {
                 ok = source_error(16, "Control byte in BASIC source", (unsigned short)number); break;
             }
-            if (!comment && c == '"') quoted = !quoted;
-            if (!quoted && !comment && strncmp(p, "REM", 3) == 0 &&
-                (p == body || p[-1] == ' ' || p[-1] == ':')) comment = 1;
-            if (!quoted && !comment && c >= 128) {
-                ok = source_error(16, "Non-ASCII byte outside a string or comment", (unsigned short)number); break;
-            }
-            if (!quoted && !comment && c == '\t') *p = ' ';
         }
         if (!ok) break;
         char input[SOURCE_LINE_LIMIT + 2];
@@ -258,7 +250,11 @@ static int load_source_stream(FILE *source)
         size_t body_length = strlen(body);
         memcpy(input, body, body_length);
         input[body_length] = '\r'; input[body_length + 1] = 0;
-        size_t token_length = (size_t)(lexan(input, tokenized, 1) - tokenized);
+        char *token_end = crisp_lexan_text(input, tokenized, 1);
+        if (!token_end) {
+            ok = source_error(16, "Non-ASCII byte outside a string, DATA, REM or star command", (unsigned short)number); break;
+        }
+        size_t token_length = (size_t)(token_end - tokenized);
         if (token_length + 3 > 255) {
             ok = source_error(19, "Tokenized BASIC line exceeds 255 bytes", (unsigned short)number); break;
         }
