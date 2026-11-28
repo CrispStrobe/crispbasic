@@ -144,6 +144,9 @@ function tokenize(prepared) {
             }
             const start = i,
                 ch = text[i];
+            if (ch === '\\' && /^[ \t]*$/.test(text.slice(i + 1))) {
+                break;
+            }
             if (ch === '"') {
                 let value = '';
                 i++;
@@ -203,7 +206,10 @@ function tokenize(prepared) {
                     i += fn[0].length;
                     continue;
                 }
-                const kw = keywords.find((word) => text.startsWith(word, i));
+                const kw = keywords.find((word) =>
+                    text.startsWith(word, i) &&
+                    (word.endsWith('$') || word.endsWith('(') || !/[A-Za-z0-9_]/.test(text[i + word.length] ?? ''))
+                );
                 if (kw) {
                     if (kw === 'REM') {
                         i = text.length;
@@ -500,14 +506,15 @@ class Parser {
         }
         if (this.take('IF')) {
             const condition = this.expression();
-            this.expect('THEN');
+            const hasThen = this.take('THEN');
             let yes,
                 no = [];
-            if (this.token.kind === 'eol') {
+            if (hasThen && this.token.kind === 'eol') {
                 yes = this.sequence(['ELSE', 'ENDIF']);
                 if (this.take('ELSE')) no = this.sequence(['ENDIF']);
                 this.expect('ENDIF');
             } else {
+                if (!hasThen && this.token.kind === 'eol') this.expect('THEN');
                 yes = this.inline();
                 if (this.take('ELSE')) no = this.inline([]);
             }
