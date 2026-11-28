@@ -231,6 +231,21 @@ numbers must increase and lie in `1..65279`. Source preparation allows up to
 255-byte tokenized record limit. The native loader bounds total prepared
 source at 4 MiB. Unicode source beyond Latin-1 is a future capability.
 
+For files, run, bundle and compile give text precedence when the bytes decode
+losslessly as UTF-8 without forbidden source controls (TAB, CR and LF are
+allowed). Otherwise a complete BBC BASIC record sequence selects tokenized
+input; run and bundle detokenize it, while compile refuses it. A filename
+extension does not override this rule. Printable Unicode outside Latin-1 still
+receives the normal source-character diagnostic. Other malformed input retains
+the source controls and encoding diagnostics.
+
+This rule is deterministic rather than a perfect binary/text distinction:
+CR-only numbered text can itself satisfy the binary record framing. Such
+ambiguous files are treated as text. To interpret deliberately ambiguous bytes
+as binary, pass a `Uint8Array` explicitly to the interpreter or bundle API;
+those APIs retain binary semantics. `isTokenizedBbc` tests record structure,
+not the automatic file policy.
+
 ## CLI
 
 ```sh

@@ -8,6 +8,8 @@
  * plain-text `.bas` source only and does not import this module.
  */
 import {SourceError} from './source.mjs';
+import {isTokenizedBbc} from './file-source.mjs';
+export {isTokenizedBbc} from './file-source.mjs';
 
 const TOKEN_MAP = new Map([
     [0x80, 'AND'], [0x81, 'DIV'], [0x82, 'EOR'], [0x83, 'MOD'],
@@ -71,25 +73,6 @@ const DELIMITED_TOKENS = new Set([
 ]);
 const isRange1Byte = (b) =>
     (b >= 0x30 && b <= 0x39) || (b >= 0x40 && b <= 0x5A) || (b >= 0x5F && b <= 0x7A);
-
-/**
- * Returns true if `bytes` is a valid BBC BASIC (Z80/x86/SDL) tokenized
- * binary program: sequence of `[len, lino_lo, lino_hi, ...body..., 0x0D]`
- * records terminated by `len === 0` (or exact EOF after at least one record).
- */
-export function isTokenizedBbc(bytes) {
-    if (!(bytes instanceof Uint8Array) || bytes.length < 4) return false;
-    let pos = 0;
-    let lines = 0;
-    while (pos < bytes.length) {
-        const len = bytes[pos];
-        if (len === 0) return lines > 0;
-        if (len < 4 || pos + len > bytes.length || bytes[pos + len - 1] !== 0x0D) return false;
-        lines++;
-        pos += len;
-    }
-    return lines > 0;
-}
 
 /**
  * Detokenize a BBC BASIC tokenized binary program into plain-text Latin-1
