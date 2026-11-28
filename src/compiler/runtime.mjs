@@ -420,6 +420,22 @@ static int cb_integer_math(char op,int64_t a,int64_t b,int64_t *result) {
     }
     return 0;
 }
+static cb_value cb_multiply(cb_value a,cb_value b) {
+    long double x=cb_number(a),y=cb_number(b);int64_t integral;
+    /* BBC multiplication returns a zero operand before floating promotion.
+     * Binary64 negative zero has a nonzero payload; extended zero does not. */
+#ifdef CB_REAL_BINARY64
+    if(x==0&&!signbit(x)){cb_release(b);return a;}
+    if(y==0&&!signbit(y)){cb_release(a);return b;}
+#else
+    if(x==0){cb_release(b);return a;}
+    if(y==0){cb_release(a);return b;}
+#endif
+    if(a.integer&&b.integer&&cb_integer_math('*',a.whole,b.whole,&integral)) {
+        cb_release(a);cb_release(b);return cb_integer_value(integral);
+    }
+    cb_release(a);cb_release(b);return cb_number_value(x*y);
+}
 static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     cb_value result;long double x,y,n=0;int comparison;
     if(!strcmp(operation,"+")&&a.string&&b.string) {
@@ -442,34 +458,26 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
         cb_release(a);cb_release(b);return cb_integer_value((int64_t)-n);
     }
     x=cb_number(a);y=cb_number(b);
-    if(!strcmp(operation,"*")) {
-        /* BBC multiplication returns a zero operand before floating promotion.
-         * Binary64 negative zero has a nonzero payload; extended zero does not. */
-#ifdef CB_REAL_BINARY64
-        if(x==0&&!signbit(x)){cb_release(b);return a;}
-        if(y==0&&!signbit(y)){cb_release(a);return b;}
-#else
-        if(x==0){cb_release(b);return a;}
-        if(y==0){cb_release(a);return b;}
-#endif
-    }
-    if(a.integer&&b.integer&&strlen(operation)==1&&strchr("+-*",operation[0])){int64_t integral;if(cb_integer_math(operation[0],a.whole,b.whole,&integral)){cb_release(a);cb_release(b);return cb_integer_value(integral);}}
+    if(!strcmp(operation,"*"))return cb_multiply(a,b);
+    if(a.integer&&b.integer&&strlen(operation)==1&&strchr("+-",operation[0])){int64_t integral;if(cb_integer_math(operation[0],a.whole,b.whole,&integral)){cb_release(a);cb_release(b);return cb_integer_value(integral);}}
     if(!strcmp(operation,"+"))n=x+y;
     else if(!strcmp(operation,"-"))n=x-y;
-    else if(!strcmp(operation,"*"))n=x*y;
     else if(!strcmp(operation,"/")){if(y==0)cb_fail("division by zero");n=x/y;}
     else if(!strcmp(operation,"^")) {
         if(b.integer&&b.whole>=INT32_MIN&&b.whole<=INT32_MAX) {
             uint32_t exponent=(uint32_t)(b.whole<0?-b.whole:b.whole),bit=1;
             result=cb_integer_value(1);
-            if(b.whole<0)a=cb_binary("/",cb_integer_value(1),a);
+            if(b.whole<0) {
+                if(x==0)cb_fail("division by zero");
+                cb_release(a);a=cb_number_value(1/x);
+            }
             /* Scan exponent bits from most significant to least significant.
              * Each operation retains integer tags until actual overflow. */
             if(exponent) {
                 while(bit<=exponent/2)bit<<=1;
                 for(;bit;bit>>=1) {
-                    result=cb_binary("*",result,cb_copy(result));
-                    if(exponent&bit)result=cb_binary("*",result,cb_copy(a));
+                    result=cb_multiply(result,cb_copy(result));
+                    if(exponent&bit)result=cb_multiply(result,cb_copy(a));
                 }
             }
             cb_release(a);cb_release(b);return result;

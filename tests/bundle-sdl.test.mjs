@@ -48,8 +48,13 @@ const corpus = [
     {name: 'relative external file write and read', source: 'f%=OPENOUT("caller-data.bin")\nBPUT#f%,81\nCLOSE#f%\nf%=OPENIN("caller-data.bin")\nPRINT BGET#f%\nCLOSE#f%\nEND', expected: /81\r\n/},
     {name: 'QUIT preserves exit code', source: 'PRINT "EXIT"\nQUIT 7', expected: /EXIT\r\n/, status: 7}
 ];
-if (target === 'linux-x64') corpus.push({name: 'x64 inline assembly and USR execution',
-    source: 'DIM machine% 64\nP%=machine%\n[OPT 2\nmov eax,42\nret\n]\nPRINT USR machine%\nEND', expected: /42\r\n/});
+const machineCode = {
+    'linux-x64': 'mov eax,42\nret',
+    'linux-armv7': 'mov r0,#42\nbx lr',
+    'linux-arm64': 'mov w0,#42\nret'
+}[target];
+corpus.push({name: target + ' inline assembly and USR execution',
+    source: 'DIM machine% 64\nmachine%=(machine%+3)AND-4\nP%=machine%\n[OPT 2\n' + machineCode + '\n]\nPRINT USR machine%\nEND', expected: /42\r\n/});
 for (const entry of corpus) test('full SDL source/bundle bytes: ' + entry.name, async t => {
     const directory = await fixture(t), filename = join(directory, 'main.bas'), output = join(directory, 'relocated-app');
     await writeFile(filename, prepareSource(entry.source).numberedSource, 'latin1');

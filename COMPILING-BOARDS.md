@@ -112,7 +112,7 @@ builds. `--output-directory` changes the default
 | --- | --- |
 | `pins.bas` | Pin mode, high/low/toggle transitions, 10 ms and 5 ms delays |
 | `console.bas` | Actual UART bytes for strings, integers, binary64 PRINT, SQR/ABS, LEFT$/RIGHT$ |
-| `decimal.bas` | Large exponents, subnormals including `5E-324`, rounding boundaries, VAL integer tags, long fractional input and trailing text |
+| `decimal.bas` | Large exponents, subnormals including `5E-324`, signed zero, rounding boundaries, VAL integer tags, long fractional input and trailing text |
 | `overflow.bas` | BBC numeric overflow near the largest binary64; matching output prefix, runtime source-line diagnostic and no unreachable output |
 
 The verifier executes each source in `examples/compiler/` through the
@@ -155,17 +155,18 @@ The independently compiled fixtures had these measured sizes:
 | Fixture | Uno flash | Uno static SRAM | Pico UF2 container |
 | --- | ---: | ---: | ---: |
 | Pins | 7,472 bytes | 396 bytes | 82,944 bytes |
-| Console | 24,080 bytes | 634 bytes | 132,096 bytes |
-| Decimal boundaries | 16,336 bytes | 564 bytes | 99,328 bytes |
-| Numeric overflow | 13,166 bytes | 406 bytes | 95,744 bytes |
+| Console | 24,304 bytes | 646 bytes | 133,120 bytes |
+| Decimal boundaries | 16,958 bytes | 574 bytes | 100,352 bytes |
+| Numeric overflow | 13,416 bytes | 380 bytes | 96,256 bytes |
 
 The decimal fixture includes the minimum binary64 subnormal, exponent and
-rounding transitions, and long decimal text. Its Uno execution finished
-within 513 simulated milliseconds including the final quiet interval. The
+rounding transitions, signed zero, and long decimal text. Its Uno execution
+finished
+within 509 simulated milliseconds including the final quiet interval. The
 288-byte decimal-format heap workspace is in addition to static SRAM and
 stack; these size figures do not prove a general bound on dynamic memory.
 The compiler stack regression measured 28 bytes for the combined program/main
-frames of 50 identical PRINT statements, versus 179 bytes when GCC inlined the
+frames of 50 identical PRINT statements, versus 185 bytes when GCC inlined the
 one-statement program's helpers into main. These are fixture-specific compiler
 measurements, not whole-program worst-case stack bounds.
 
@@ -173,7 +174,12 @@ These figures describe the generated fixtures at the recorded checkpoint.
 Later runtime changes can change sizes and instruction overhead and must rerun
 the verifier. Exact BASIC/C/image hashes and observations are emitted in
 `.build/compiler-board-proof/{arduino-uno,pico}.json` and the individual
-`<target>-<fixture>.json` reports.
+`<target>-<fixture>.json` reports. The checked-in
+[qualification summary](validation/compiler-boards.json) preserves the observed
+results and hashes of the restored compiler sources. The original firmware
+files and their recorded hashes were not retained after an executor reset;
+those fields are explicitly unavailable in that summary. Rerunning the verifier
+produces fresh complete artifact receipts.
 
 These results exercise actual firmware GPIO and UART output, including the
 binary64 formatter, arithmetic and decimal conversion paths. The trace sink
