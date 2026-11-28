@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 
@@ -93,6 +97,39 @@ test('binary64 profile is explicit, browser safe and rejects wide integer variab
         );
     }
     assert.throws(() => compileSource('END', {numericProfile: 'guess'}), /unknown numeric profile/);
+});
+
+test('emitted binary64 C refuses an incompatible floating format at C compilation', async (t) => {
+    const directory = await mkdtemp(join(tmpdir(), 'crisp-binary64-guard-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    const program = join(directory, 'program.c');
+    const executable = join(directory, 'program');
+    await writeFile(program, compileSource('PRINT 1.25\nEND\n', {numericProfile: 'binary64'}).c);
+    const compiler = process.env.CRISP_BASIC_C99_CC || 'gcc';
+    const build = (args) => spawnSync(compiler, ['-std=c99', '-pedantic-errors', ...args], {
+        encoding: 'utf8', timeout: 30000
+    });
+    const compatible = build([program, '-lm', '-o', executable]);
+    assert.ifError(compatible.error);
+    assert.equal(compatible.status, 0, compatible.stderr);
+    const run = spawnSync(executable, [], {encoding: 'latin1', timeout: 5000});
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, '      1.25\r\n');
+
+    // Exercise the emitted C guard through the real compiler. A deliberately
+    // incompatible float.h models toolchains that ignore a requested ABI flag;
+    // no AVR cross compiler is needed for this regression on each CI host.
+    const headers = join(directory, 'headers');
+    await mkdir(headers);
+    const binary64 = {FLT_RADIX: 2, DBL_MANT_DIG: 53, DBL_MIN_EXP: -1021, DBL_MAX_EXP: 1024};
+    for (const [field, value] of Object.entries({FLT_RADIX: 10, DBL_MANT_DIG: 24, DBL_MIN_EXP: -125, DBL_MAX_EXP: 128})) {
+        const profile = {...binary64, [field]: value};
+        await writeFile(join(headers, 'float.h'), Object.entries(profile).map(([key, number]) => `#define ${key} ${number}\n`).join(''));
+        const rejected = build(['-I', headers, '-fsyntax-only', program]);
+        assert.ifError(rejected.error);
+        assert.notEqual(rejected.status, 0, `${field}=${value} must not compile silently`);
+        assert.match(rejected.stderr, /CrispBASIC binary64 profile requires IEEE binary64 double/);
+    }
 });
 
 test('source mapping and compiler output are deterministic', () => {

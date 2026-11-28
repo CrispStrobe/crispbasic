@@ -38,8 +38,11 @@ Pico uses an existing pico-sdk checkout and its GCC toolchain. Its SDK-facing
 project uses C11 because current SDK headers require it; the generated language
 and support runtime use C99. Uno uses AVR GCC/avr-libc with 64-bit `double`
 support (`-mdouble=64 -mlong-double=64`). Older toolchains that provide only
-32-bit floating point are refused with a toolchain diagnostic. The Uno build
-also checks flash and static RAM usage and reserves 512 bytes for stack; that
+32-bit floating point are refused with a toolchain diagnostic. The generated C
+also contains C99-compatible floating-format and `sizeof(double)` checks,
+so compiling `--emit-c` output with incompatible defaults cannot
+silently reduce its precision. The Uno link checks flash and static RAM usage
+and reserves 512 bytes for stack; that
 reservation is not proof that an arbitrary recursive or allocation-heavy
 program fits the board.
 
