@@ -1,6 +1,6 @@
 # CrispBASIC on native hosts and portable Node workers
 
-The CLI selects either of the two existing interpreter implementations.
+Running a source file selects either of the two existing interpreter backends.
 Both execute the same BBC BASIC-compatible source through the pinned BBCSDL
 core. Backend selection is explicit; a failed native launch never silently
 changes to a runtime with different host capabilities.
@@ -22,9 +22,37 @@ microcontrollers and retro CPU emulators need separate target runtimes.
 The WASM runner needs its built `.mjs` and `.wasm` assets but no native BASIC
 executable. Its logical-pin fixture is independent of the GUI Circuit solver.
 
+## Bundle and compile commands
+
+The existing interpreter command remains `crispbasic [options] program.bas`.
+Two explicit subcommands produce artifacts:
+
+```sh
+crispbasic bundle program.bas --target linux-x64 -o program
+crispbasic bundle program.bas --target web -o program.html
+crispbasic compile program.bas -o program
+crispbasic compile program.bas --emit-c -o program.c
+crispbasic compile program.bas --target arduino-uno -o program.hex
+crispbasic compile program.bas --target pico --pico-sdk /path/to/pico-sdk -o program.uf2
+```
+
+`bundle` requires a built runtime for the selected architecture; `--runtime`
+selects it explicitly. The web output includes its complete restricted WASM
+runtime and runs offline from a local HTML file. See [BUNDLING.md](BUNDLING.md)
+for notices, exact output tests and the full-host capability gap.
+
+`compile` writes a self-contained C99 translation unit and invokes the target
+C toolchain unless `--emit-c` is given. `--cc` selects GCC/AVR GCC by executable
+path, without a shell. `--json` returns artifact hashes, target information and
+validation status; a successful build is labelled `build-only` until a separate
+simulation or hardware test has actually run. Unsupported BASIC is rejected
+before output is written. See [COMPILER.md](COMPILER.md) and
+[COMPILING-BOARDS.md](COMPILING-BOARDS.md) for the subset, numeric profiles and
+board toolchain requirements.
+
 ## Run and inspect
 
-From `packages/crisp-basic`:
+From the repository root:
 
 ```sh
 npm run build:native

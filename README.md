@@ -1,7 +1,8 @@
 # CrispBASIC
 
-CrispBASIC is a BBC BASIC-compatible runtime project maintained in Brickwright's
-`packages/crisp-basic` directory. It is intended to become an independent repository.
+CrispBASIC is a BBC BASIC-compatible runtime, bundler and C99 compiler developed
+in this repository. It was extracted with its history from Brickwright, which
+consumes a pinned package revision.
 
 **CrispBASIC runs real BASIC through the pinned BBCSDL C interpreter in native
 processes and restricted WebAssembly workers.** Both use the original tokenizer
@@ -22,7 +23,10 @@ subset back into pseudocode, including digital pins, simulated time, reusable
 numeric procedures, checked computed waits, qualified math and simple pen
 paths. Saved source retains a CrispBASIC requirement; generic Blocks and
 other execution targets refuse that source before changing a project.
-Full graphics, source debugging and physical-board targets remain subsequent work.
+Full graphics and source debugging remain subsequent work. The independent
+compiler now builds Pico SDK and Arduino Uno firmware; see
+[COMPILING-BOARDS.md](COMPILING-BOARDS.md) for actual MCU simulator evidence
+and the distinction from the interpreted logical-board routes.
 
 The optional **Connect CAD motors** path coordinates the Circuit clock with
 the saved CAD motor/joint connections and preserves the paused physical world
@@ -37,6 +41,41 @@ classic Nano, ESP8266, micro:bit and the other admitted Circuit profiles.
 Use `--list-targets` to discover exact pads and `--backend wasm --target NAME`
 to execute against a fresh profile-constrained logical host.
 
+## Bundle or compile
+
+`bundle` embeds the original source and an already built interpreter. `compile`
+parses the supported structured subset independently and emits C99 plus a small
+runtime; the generated executable contains no BBCSDL parser or executor.
+
+```sh
+# Interpreter and program in one Linux executable:
+npm run build:native
+node bin/crispbasic.mjs bundle examples/hello.bas -o .build/hello
+.build/hello
+
+# One offline HTML file, including all WASM/JavaScript/source/licence assets:
+npm run build:wasm
+node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html
+
+# Independent C99 and a GCC-built executable:
+node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
+.build/structured
+node bin/crispbasic.mjs compile examples/compiler/pins.bas --target pico --emit-c -o .build/pico.c
+```
+
+| Route | Reference and evidence | Details |
+| --- | --- | --- |
+| Native bundles: Linux x64, ARM64, ARMv7 | Raw output and exit status compared with direct source execution, including relocation | [BUNDLING.md](BUNDLING.md) |
+| Single offline web page | Real browser opened by `file:`, networking disabled, exact byte comparisons | [BUNDLING.md](BUNDLING.md) |
+| Independent C99 compiler | Original lexer/parser/code generator; generated programs compared with BBCSDL native and binary64 WASM | [COMPILER.md](COMPILER.md) |
+| Pico SDK and Uno firmware | Real cross compilers; two cold boots and pin traces in Brickwright's MCU adapters | [COMPILING-BOARDS.md](COMPILING-BOARDS.md) |
+
+Bundling retains the current console/restricted-WASM capability profiles.
+**The requested full BBCSDL graphics/sound/OS feature parity is not yet supplied
+by these hosts.** The bundle manifest reports the actual profile. Compilation
+rejects excluded language features with source-line diagnostics; its supported
+syntax and target numeric profiles are specified in [COMPILER.md](COMPILER.md).
+
 ## Try it
 
 ### Native CLI
@@ -46,7 +85,7 @@ The x86-64 build also requires NASM. On Debian/Ubuntu the native build tools
 are available as `build-essential` and (for x64) `nasm`.
 
 ```sh
-cd packages/crisp-basic
+cd crispbasic
 npm run build:native
 node bin/crispbasic.mjs examples/hello.bas
 node bin/crispbasic.mjs examples/structured.bas --json

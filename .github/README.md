@@ -10,15 +10,13 @@ BASIC against its circuit simulator.
 
 The package documentation starts at the [package README](../README.md).
 
-> **Transition status (2026-11-28).** This repository was extracted, with its
-> history, from Brickwright's `packages/crisp-basic/`. Until the switchover,
-> Brickwright's copy remains the source of truth. The `brickwright-mirror`
-> branch is the package history split out of Brickwright, and `main` is that
-> mirror plus repository-only files (`.github/`, `tools/`). Make package changes
-> in Brickwright, then bring them in with
-> `node tools/sync-from-brickwright.mjs --brickwright <clone> --ref <ref> --merge`.
-> CI's `mirror` job refuses package edits made directly here. See
-> [Maintaining the mirror](#maintaining-the-mirror).
+> **Compiler/bundler development.** This feature branch makes CrispBASIC the
+> home of the new compiler and bundler, as requested for the extracted repository.
+> The original Brickwright history remains reachable. CI verifies that ancestry
+> instead of requiring package files to stay identical to the old mirror.
+> `brickwright-mirror` and the import tool remain available for explicitly reviewed
+> imports; merge conflicts must be reconciled normally. Brickwright consumes the
+> compiler through a pinned package revision and a companion integration change.
 
 ## Routes
 
@@ -64,7 +62,7 @@ Brickwright's generator, GUI adapter and packaging code.
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
   qualification of the built WASM on Linux ARM64, macOS and Windows. It also
-  runs the transition `mirror` guard. On a `v*` tag it publishes the qualified
+  verifies the extracted baseline remains in history. On a `v*` tag it publishes the qualified
   WASM runtime as release assets with a `SHA256SUMS` file.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
@@ -91,9 +89,9 @@ node tools/sync-from-brickwright.mjs --brickwright ../bw.git --ref integ/followu
 git push origin brickwright-mirror main
 ```
 
-At the switchover, this repository becomes the source of truth. The `mirror`
-job and this section are then removed, and Brickwright consumes a pinned commit
-through its `scripts/sync-crispbasic.mjs`.
+New compiler and bundler changes are authored here. Imports from a separate
+interpreter lane are explicit merges, never tree replacement. Brickwright should
+consume the reviewed revision through its `scripts/sync-crispbasic.mjs`.
 
 ## Licence
 
