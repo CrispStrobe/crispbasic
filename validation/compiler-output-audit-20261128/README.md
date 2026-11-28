@@ -124,3 +124,24 @@ supported string-storage write form. The conservative scope is documented in
 COMPILER.md. `slice-evaluation-tests.log` records the native/WASM comparisons
 and refusal regressions; the subsequent complete matrix supersedes the
 earlier 403-check source qualification.
+
+The reviewer independently reran all ten original probes against correction
+commit `6bec1d123c82f6ae4856dff84806155d2fa9bed4`: both early-target errors now
+precede function output, count-side mutation remains byte-identical, and all
+seven allocation-sensitive RHS forms receive the explicit diagnostic. Those
+observations are preserved in `slice-review-corrected.jsonl`.
+
+### Final compiler matrix: 433/433
+
+The final complete compiler run on that corrected source passed **433/433**
+checks: 55 compiler/CLI/target/decimal/refusal tests and 378 native/WASM
+differential and regression tests. There were zero failures, skips or
+cancellations. `receipt-final.json` records the exact source commit/tree,
+commands, inputs and tool/runtime hashes; `compiler-core-final.log` and
+`compiler-parity-final.log` contain the complete outputs.
+
+This run used the freshly built WASM from hosted PR run 46196782662, including
+the sibling parser's C-loader corrections. Native and WASM artifact hashes
+were checked before and after the complete run and were identical. Earlier
+focused runs and the earlier 403-check matrix remain historical evidence;
+their overlapping counts are not added to this final total.
