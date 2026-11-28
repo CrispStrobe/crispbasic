@@ -77,6 +77,21 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
 | Portable pins | `PROCpinMode`, `PROCdigitalWrite`, `PROCdigitalToggle`, `FNdigitalRead`, `PROCdelay` and `FNmillis`. |
 
+
+`WIDTH` controls logical line wrapping for text output; `WIDTH` and `COUNT`
+can be read as numeric values. Raw `VDU`, `MODE`, `CLS`, `CLG`, `OFF`, `GCOL`,
+`MOVE`, `DRAW` and `PLOT` emit their BBCSDL byte sequences without text wrapping
+or advancing `COUNT`; `MODE` and `CLS` reset `COUNT`. These commands do not add
+an independent graphical renderer to generated programs. `GCOL` accepts one
+or two arguments. Empty `VDU` is a source error; BBCSDL's optional commas and
+trailing comma, semicolon and vertical-bar forms remain accepted.
+
+Within `PRINT`, a comma restores the numeric field width and retains the final
+newline, while a final semicolon suppresses it. Hexadecimal mode introduced by
+`~` lasts across adjacent expressions and apostrophe newlines, permits string
+items, and is reset by a semicolon or comma. `STR$~` retains its separate numeric
+conversion rules. These forms are covered by native and WASM differential tests.
+
 Byte variables and array elements ending in `&` first use the target's checked
 signed-32 assignment conversion, then retain the low eight bits. Values outside
 that checked range do not silently wrap. `SWAP` requires matching variable
