@@ -1,5 +1,3 @@
-import {isTokenizedBbc, detokenizeBbc} from './detokenize.mjs';
-
 /**
  * Prepare source for the CrispBASIC native loader without changing its dialect.
  * The loader receives Latin-1 bytes. Source positions refer to physical editor
@@ -62,12 +60,6 @@ export function prepareSource(source, {filename = 'main.bas'} = {}) {
     const fail = (message, code, line = null, column = null) => {
         throw new SourceError(message, {code, filename, line, column});
     };
-    if (source instanceof Uint8Array) {
-        if (!isTokenizedBbc(source)) {
-            fail('binary source is not a valid tokenized BBC BASIC program', 'invalid-source-type');
-        }
-        source = detokenizeBbc(source);
-    }
     if (typeof source !== 'string') fail('source must be a string', 'invalid-source-type');
 
     const normalized = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');

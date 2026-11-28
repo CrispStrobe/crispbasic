@@ -210,6 +210,110 @@ ENDCASE
 PRINT "after"
 END
 `
+    },
+    {
+        name: 'byte variables and arrays match BBCSDL 8-bit storage and arithmetic',
+        source: `a&=-1:b&=257:c&=1073741824
+DIM d&(3)
+d&(0)=255:d&(1)=256:d&(2)=-128
+PRINT a&;b&;c&;d&(0);d&(1);d&(2)
+END
+`
+    },
+    {
+        name: '@% formatting modes, commas, field width, STR$, and LOCAL @%',
+        source: `PRINT ~@%
+@%=&00020208
+PRINT 1.5,-2.25;STR$(1.5)
+@%=&01820308
+PRINT 1.5;STR$(1.5)
+@%=&0001040A
+PRINT 123.456
+PROCfmt
+PRINT 123.456
+END
+DEF PROCfmt
+LOCAL @%
+@%=&90A
+PRINT 1.5
+ENDPROC
+`
+    },
+    {
+        name: 'WIDTH wrapping, COUNT, and non-wrapping VDU/PLOT stream bytes',
+        source: `WIDTH 5
+PRINT "12345678";
+PRINT "AB"
+PRINT COUNT;WIDTH
+WIDTH 0
+MODE7
+CLS
+CLG
+OFF
+GCOL 3
+GCOL 1,2
+MOVE 10,20
+DRAW BY -3,4
+PLOT 69,100,200
+VDU 65,300;12|
+PRINT COUNT
+END
+`
+    },
+    {
+        name: 'paired backslash continuation and keyword boundary rules',
+        source: `x% = 100 \\ trailing comment ignored on continued line
+\\ + 23
+IF NOT0 PRINT ;x%
+END
+`
+    },
+    {
+        name: 'SWAP on matching scalars, array elements, and whole arrays',
+        source: `a%=10:b%=20:SWAP a%,b%
+s$="hello":t$="world":SWAP s$,t$
+SWAP s$,s$
+DIM p%(2),q%(2)
+p%(1)=77:q%(1)=88
+SWAP p%(),q%()
+PRINT a%;b%;s$;t$;p%(1);q%(1)
+END
+`
+    },
+    {
+        name: 'LEFT$, MID$, and RIGHT$ slice assignment boundary semantics',
+        source: `a$="abcdef":LEFT$(a$)="123456":PRINT a$
+b$="abcdef":RIGHT$(b$)="XYZ":PRINT b$
+c$="":LEFT$(c$)="X":RIGHT$(c$)="Y":PRINT LEN(c$)
+d$="abcdef":LEFT$(d$,-1)="XY":RIGHT$(d$,-1)="ZW":PRINT d$
+e$="abcdef":MID$(e$,0,2)="!!":MID$(e$,7,2)="!!":PRINT e$
+f$="abcdef":MID$(f$,2,-1)="XYZ":PRINT f$
+g$="abcdef":MID$(g$,3,2)="Q":PRINT g$
+END
+`
+    },
+    {
+        name: 'DATA, READ, RESTORE line/+offset, expressions, and LOCAL DATA',
+        source: `10 scale%=6
+20 READ a$,b$,n%,r,e%
+30 PROCinner
+40 READ after$
+50 RESTORE +1
+60 READ rel%
+70 DATA 42, hello world, -17, 3.25, scale%*7
+80 DATA "resumed"
+90 DATA 321
+100 PRINT a$;"|";b$;"|";n%;"|";r;"|";e%;"|";after$;"|";rel%
+110 END
+120 DEF PROCinner
+130 LOCAL v%
+140 LOCAL DATA
+150 RESTORE 90
+160 READ v%
+170 PRINT v%
+180 RESTORE DATA
+190 ENDPROC
+`
     }
 ];
 
@@ -304,7 +408,13 @@ for (const statement of [
     'PRINT STR$~(4294967296)',
     'PRINT SQR(-1)',
     'PRINT RND2',
-    'DIM a%(1):DIM a%(2)'
+    'DIM a%(1):DIM a%(2)',
+    'a&=2147483648',
+    'a&=-2147483649',
+    'a%=1:b=2:SWAP a%,b',
+    'a&=1:b%=2:SWAP a&,b%',
+    'RESTORE 999',
+    'READ missing%'
 ]) {
     test(`compiled runtime keeps an interpreter failure: ${statement}`, async (t) => {
         const directory = await workspace(t);
@@ -364,4 +474,60 @@ registerCompilerNumericErrors({
     createSession: () => createNativeSession(nativeOptions()),
     saturatingIntegerConversions: target.name === 'linux-arm64',
     armv7Native: target.name === 'linux-armv7'
+});
+
+test('bidirectional binary PRINT#/INPUT#/BPUT#/GET$# interop between BBCSDL and compiled C99', async (t) => {
+    const directory = await workspace(t);
+    const bbcWritten = join(directory, 'from_bbc.dat');
+    const cWritten = join(directory, 'from_c.dat');
+    const textWritten = join(directory, 'lines.txt');
+    const session = createNativeSession(nativeOptions());
+    t.after(() => session.dispose());
+
+    // 1. BBCSDL writes binary PRINT# record + BPUT# lines; compiled C99 reads them.
+    const writerBasic = `
+f% = OPENOUT("${bbcWritten}")
+PRINT#f%, "Alpha", 42, -3.25, 0
+CLOSE#f%
+t% = OPENOUT("${textWritten}")
+BPUT#t%, "one";
+BPUT#t%, "-two"
+BPUT#t%, "three";
+CLOSE#t%
+END
+`;
+    const wRes = await session.run(writerBasic);
+    assert.equal(wRes.status, 'completed', JSON.stringify(wRes.error));
+
+    const readerCBasic = `
+f% = OPENIN("${bbcWritten}")
+INPUT#f%, s$, i%, r, z%
+eof1% = EOF#f%
+CLOSE#f%
+t% = OPENIN("${textWritten}")
+a$ = GET$#t%
+b$ = GET$#t%
+eof2% = EOF#t%
+CLOSE#t%
+g% = OPENOUT("${cWritten}")
+PRINT#g%, "Beta", -99, 6.5, 0
+CLOSE#g%
+PRINT ;s$;"|";i%;"|";r;"|";z%;"|";eof1%;"|";a$;"|";b$;"|";eof2%
+END
+`;
+    const cExec = await execute(await build(directory, readerCBasic));
+    assert.equal(cExec.status, 0, cExec.stderr.toString());
+    assert.equal(cExec.stdout.toString('latin1'), 'Alpha|42|-3.25|0|-1|one-two|three|-1\r\n');
+
+    // 2. BBCSDL reads the binary PRINT# record written by compiled C99!
+    const readerBbc = await session.run(`
+g% = OPENIN("${cWritten}")
+INPUT#g%, s$, i%, r, z%
+e% = EOF#g%
+CLOSE#g%
+PRINT ;s$;"|";i%;"|";r;"|";z%;"|";e%
+END
+`);
+    assert.equal(readerBbc.status, 'completed', JSON.stringify(readerBbc.error));
+    assert.equal(readerBbc.text, 'Beta|-99|6.5|0|-1\r\n');
 });

@@ -61,16 +61,18 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 
 | Area | Compiled syntax and behavior |
 | --- | --- |
-| Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, and strings ending in `$`. Extended-profile native programs also accept `%%` integer variables. |
-| Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons, `AND`/`OR`/`EOR`/`NOT`, and shifts. Operands are evaluated in source order. True is `-1`; false is `0`. |
-| Assignment | `=`, `+=`, `-=`, `*=`, `/=` and optional `LET`. Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
-| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer and string elements; computed subscripts; runtime dimension and bounds checks. |
+| Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, unsigned byte variables ending in `&`, and strings ending in `$`. Extended-profile native programs also accept `%%` integer variables. `@%` controls `PRINT` and `STR$` formatting on `native` and `pico` (and is explicitly refused on `arduino-uno`). |
+| Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons, `AND`/`OR`/`EOR`/`NOT`, shifts, `COUNT`, and `WIDTH`. Operands are evaluated in source order. True is `-1`; false is `0`. Paired `\` at end of line and start of continuation line joins lines. |
+| Assignment | `=`, `+=`, `-=`, `*=`, `/=`, optional `LET`, `SWAP` (requiring matching variable or whole-array types), and `LEFT$`/`MID$`/`RIGHT$` substring slice assignment. Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
+| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; whole-array `SWAP`; runtime dimension and bounds checks. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, multiline functions, recursion and scalar parameters. Zero-argument calls may omit parentheses. |
-| Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
-| Conditionals | Inline and block `IF ... THEN ... ELSE`, `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. The selector is evaluated once. |
+| Local scope | Scalar `LOCAL` (including `LOCAL @%` on `native`/`pico`), `LOCAL array%()` followed by `DIM`, and `LOCAL DATA` / `RESTORE DATA`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
+| Conditionals | Inline and block `IF ... THEN ... ELSE` (including single-line `IF` without `THEN`), `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. The selector is evaluated once. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
-| Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. A nested `PRINT` inside a function retains its caller's formatting state. |
+| DATA | `DATA`, `READ`, `RESTORE`, `RESTORE line`, `RESTORE +offset`, `LOCAL DATA`, and `RESTORE DATA`. Programs that do not use `READ`/`RESTORE` emit zero `DATA` state or tables. |
+| Output & VDU | `PRINT`, semicolon/comma separators, apostrophe newlines, hexadecimal `~`, `WIDTH` auto-wrapping, `VDU` (`expr`, `expr;`, `expr|`), `CLS`, `CLG`, `OFF`, `MODE`, `GCOL`, `MOVE [BY]`, `DRAW [BY]`, and `PLOT`. Raw VDU bytes do not advance `COUNT` or trigger `WIDTH` wraps. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
+| Native File I/O | On `native` only: `OPENIN`, `OPENOUT`, `OPENUP`, `CLOSE#`, `BGET#`, `BPUT#` (with optional `;`), `GET$#` (including `TO` and `BY`), binary `PRINT#` and `INPUT#` (BBCSDL 5-byte numeric / CR-string records), `PTR#` (read/write), `EXT#`, and `EOF#`. Refused at compile time on `pico` and `arduino-uno`. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
 | Maths | `ABS`, `ACS`, `ASN`, `ATN`, `COS`, `DEG`, `EXP`, `INT`, `LN`, `LOG`, `PI`, `RAD`, `SGN`, `SIN`, `SQR`, `TAN`, and `RND`. Seeded random sequences can be compared deterministically. |
 | Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
@@ -96,8 +98,9 @@ does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 
 Other syntax outside the table also receives a source diagnostic. Current
-examples include `GOTO`/`GOSUB`, `DATA`/`READ`/`RESTORE`, `ON ERROR`, file/graphics/
-sound operations, interpreter formatting-system variables, whole-array
+examples include `GOTO`/`GOSUB`, `ON ERROR`, `TAB(...)`/`SPC(...)`, `COLOUR`,
+higher-level SDL graphics (`CIRCLE`/`ELLIPSE`/`RECTANGLE`/`FILL`/`ORIGIN`/`TINT`),
+sound operations, `@%` on `arduino-uno`, file I/O on board targets, whole-array
 expressions and array parameters. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
