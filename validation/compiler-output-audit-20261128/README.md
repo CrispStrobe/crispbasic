@@ -91,4 +91,13 @@ including when the LOCAL declaration is in an otherwise unused definition.
 At output-source commit `8d04885d8874aa0abceab09043d8d9a3e4ddaa3b`, the dedicated
 native and WASM test entrypoints completed **60/60** checks with zero failures,
 skips or cancellations. `output-tests.log` preserves the complete output.
-The later storage-addition run is recorded separately in `storage-tests.log`.
+The later storage-addition run completed **56/56** checks and is recorded
+separately in `storage-tests.log`.
+
+The complete local compiler run at source commit
+`ea632a58cc76d4271fdf275f82e4e349012ddef5` then passed **403/403** unique checks:
+55 compiler/CLI/target/decimal/refusal checks and 348 native/WASM differential
+and regression checks, all with zero failures, skips or cancellations.
+`receipt.json` binds that commit/tree, compiler/test inputs, GCC/Node versions,
+native/WASM executable hashes, commands and the two complete logs. The earlier
+60/60 and 56/56 focused runs repeat subsets and are not added to 403.
