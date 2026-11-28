@@ -841,6 +841,11 @@ class Generator {
         return `cb_${prefix}_${++this.serial}`;
     }
     name(variable) {
+        if (variable.name === '@%') {
+            if (variable.indices !== null)
+                this.error('@% is the scalar numeric formatting control, not an array', variable.t);
+            return 'cb_format_control';
+        }
         if (this.numericProfile === 'binary64' && variable.name.endsWith('%%'))
             this.error(
                 '64-bit integer variables are not yet supported by the binary64 target profile',

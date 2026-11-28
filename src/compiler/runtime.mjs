@@ -32,6 +32,9 @@ typedef struct cb_scope_record {
 static const long double cb_pi = 3.141592653589793238462643383279502884L;
 static uint32_t cb_time_offset;
 static unsigned int cb_column, cb_print_width;
+/* @% is an ordinary localizable integer binding, with observable formatting
+ * effects and the BBC initial value. It must not become an unrelated user var. */
+static cb_var cb_format_control = {1, 1, {0, 2314, NULL, 1, 2314}};
 static void cb_fail(const char *message) {
     fprintf(stderr, "BASIC line %lu: %s\n", cb_line, message);
     exit(1);
@@ -135,67 +138,85 @@ static void cb_decimal_subtract(cb_decimal_big *a, const cb_decimal_big *b) {
     }
     cb_decimal_trim(a);
 }
-static size_t cb_decimal_format(char *buffer, size_t capacity, double value) {
-    uint64_t encoding, mantissa; int exponent2, exponent10 = 0, negative, comparison, i, length = 9;
-    cb_decimal_big numerator, denominator; char digits[9], result[32], exponent_digits[4]; size_t used = 0;
-    memcpy(&encoding, &value, sizeof encoding); negative = (int)(encoding >> 63);
-    exponent2 = (int)((encoding >> 52) & 2047);
-    mantissa = encoding & UINT64_C(0xfffffffffffff);
-    if (!exponent2 && !mantissa) {
-        size_t length=negative?2:1;
-        if(capacity<=length)cb_fail("number format buffer too small");
-        strcpy(buffer,negative?"-0":"0");return length;
-    }
-    if (exponent2 == 2047) cb_fail("nonfinite number cannot be formatted");
-    if (exponent2) { mantissa |= UINT64_C(1) << 52; exponent2 -= 1075; } else exponent2 = -1074;
-    numerator = cb_decimal_new(36); denominator = cb_decimal_new(36);
-    cb_decimal_set(&numerator, mantissa); cb_decimal_set(&denominator, 1);
-    if (exponent2 >= 0) cb_decimal_left(&numerator, (size_t)exponent2);
-    else cb_decimal_left(&denominator, (size_t)-exponent2);
-    if (cb_decimal_compare(&numerator, &denominator) >= 0) {
-        cb_decimal_small(&denominator, 10, 0);
-        while (cb_decimal_compare(&numerator, &denominator) >= 0) {
-            ++exponent10; cb_decimal_small(&denominator, 10, 0);
-        }
-        cb_decimal_small(&numerator, 10, 0);
-    } else while (cb_decimal_compare(&numerator, &denominator) < 0) {
-        --exponent10; cb_decimal_small(&numerator, 10, 0);
-    }
-    for (i = 0; i < 9; ++i) {
-        digits[i] = '0';
-        while (cb_decimal_compare(&numerator, &denominator) >= 0) {
-            cb_decimal_subtract(&numerator, &denominator); ++digits[i];
-        }
-        if (i != 8) cb_decimal_small(&numerator, 10, 0);
-    }
-    cb_decimal_left(&numerator, 1); comparison = cb_decimal_compare(&numerator, &denominator);
-    free(numerator.word); free(denominator.word);
-    if (comparison > 0 || (comparison == 0 && ((digits[8] - '0') & 1))) {
-        for (i = 8; i >= 0 && digits[i] == '9'; --i) digits[i] = '0';
-        if (i >= 0) ++digits[i]; else { digits[0] = '1'; ++exponent10; }
-    }
-    while (length > 1 && digits[length - 1] == '0') --length;
-    if (negative) result[used++] = '-';
-    if (exponent10 >= -4 && exponent10 < 9) {
-        if (exponent10 < 0) {
-            result[used++] = '0'; result[used++] = '.';
-            for (i = -1; i > exponent10; --i) result[used++] = '0';
-            for (i = 0; i < length; ++i) result[used++] = digits[i];
-        } else {
-            for (i = 0; i <= exponent10; ++i) result[used++] = i < length ? digits[i] : '0';
-            if (i < length) { result[used++] = '.'; for (; i < length; ++i) result[used++] = digits[i]; }
-        }
+/* Exact binary64 conversion for the BBC numeric format modes. Precision is
+ * significant digits for general output and fractional digits for E/F. The
+ * integer ratio is rounded once, including ties to even and negative zero. */
+static void cb_decimal_character(char *buffer,size_t capacity,size_t *used,char ch) {
+    if(*used+1<capacity)buffer[*used]=ch;
+    ++*used;
+}
+static size_t cb_decimal_format_control(char *buffer,size_t capacity,double value,unsigned int mode,unsigned int precision) {
+    uint64_t encoding,mantissa;int exponent2,exponent10=0,negative,comparison,i,requested,length;
+    cb_decimal_big numerator,denominator;char *digits;size_t used=0;
+    int scientific;
+    memcpy(&encoding,&value,sizeof encoding);negative=(int)(encoding>>63);
+    exponent2=(int)((encoding>>52)&2047);mantissa=encoding&UINT64_C(0xfffffffffffff);
+    if(exponent2==2047)cb_fail("nonfinite number cannot be formatted");
+    if(!exponent2&&!mantissa) {
+        digits=cb_allocate(1);digits[0]='0';length=1;
     } else {
-        int count = 0;
-        result[used++] = digits[0];
-        if (length > 1) { result[used++] = '.'; for (i = 1; i < length; ++i) result[used++] = digits[i]; }
-        result[used++] = 'E';
-        if (exponent10 < 0) { result[used++] = '-'; exponent10 = -exponent10; }
-        do { exponent_digits[count++] = (char)('0' + exponent10 % 10); exponent10 /= 10; } while (exponent10);
-        while (count) result[used++] = exponent_digits[--count];
+        if(exponent2){mantissa|=UINT64_C(1)<<52;exponent2-=1075;}else exponent2=-1074;
+        numerator=cb_decimal_new(36);denominator=cb_decimal_new(36);
+        cb_decimal_set(&numerator,mantissa);cb_decimal_set(&denominator,1);
+        if(exponent2>=0)cb_decimal_left(&numerator,(size_t)exponent2);
+        else cb_decimal_left(&denominator,(size_t)-exponent2);
+        if(cb_decimal_compare(&numerator,&denominator)>=0) {
+            cb_decimal_small(&denominator,10,0);
+            while(cb_decimal_compare(&numerator,&denominator)>=0){++exponent10;cb_decimal_small(&denominator,10,0);}
+            cb_decimal_small(&numerator,10,0);
+        } else while(cb_decimal_compare(&numerator,&denominator)<0){--exponent10;cb_decimal_small(&numerator,10,0);}
+        requested=mode==2?exponent10+(int)precision+1:mode==1?(int)precision+1:(int)precision;
+        length=requested>0?requested:1;digits=cb_allocate((size_t)length);
+        if(requested<=0) {
+            /* Less than one retained significant digit: compare to half of
+             * the last fixed decimal place. An exact halfway rounds to 0. */
+            comparison=-1;
+            if(!requested){cb_decimal_left(&numerator,1);cb_decimal_small(&denominator,10,0);comparison=cb_decimal_compare(&numerator,&denominator);}
+            digits[0]=comparison>0?'1':'0';exponent10=comparison>0?-(int)precision:0;
+        } else {
+            for(i=0;i<length;++i) {
+                digits[i]='0';
+                while(cb_decimal_compare(&numerator,&denominator)>=0){cb_decimal_subtract(&numerator,&denominator);++digits[i];}
+                if(i+1<length)cb_decimal_small(&numerator,10,0);
+            }
+            cb_decimal_left(&numerator,1);comparison=cb_decimal_compare(&numerator,&denominator);
+            if(comparison>0||(comparison==0&&((digits[length-1]-'0')&1))) {
+                for(i=length-1;i>=0&&digits[i]=='9';--i)digits[i]='0';
+                if(i>=0)++digits[i];else{digits[0]='1';++exponent10;}
+            }
+        }
+        free(numerator.word);free(denominator.word);
     }
-    if (used >= capacity) cb_fail("number format buffer too small");
-    memcpy(buffer, result, used); buffer[used] = 0; return used;
+    if(mode==0||mode==3)while(length>1&&digits[length-1]=='0')--length;
+    scientific=mode==1||((mode==0||mode==3)&&(exponent10<-4||exponent10>=(int)precision));
+    if(negative)cb_decimal_character(buffer,capacity,&used,'-');
+    if(scientific) {
+        int places=mode==1?(int)precision:length-1,exponent=exponent10,count=0;
+        size_t exponent_start;char exponent_digits[4];
+        cb_decimal_character(buffer,capacity,&used,digits[0]);
+        if(places)cb_decimal_character(buffer,capacity,&used,'.');
+        for(i=1;i<=places;++i)cb_decimal_character(buffer,capacity,&used,i<length?digits[i]:'0');
+        cb_decimal_character(buffer,capacity,&used,'E');exponent_start=used;
+        if(exponent<0){cb_decimal_character(buffer,capacity,&used,'-');exponent=-exponent;}
+        do{exponent_digits[count++]=(char)('0'+exponent%10);exponent/=10;}while(exponent);
+        while(count)cb_decimal_character(buffer,capacity,&used,exponent_digits[--count]);
+        if(mode==1)while(used-exponent_start<3)cb_decimal_character(buffer,capacity,&used,' ');
+    } else {
+        int places=mode==2?(int)precision:length-exponent10-1;
+        if(exponent10<0)cb_decimal_character(buffer,capacity,&used,'0');
+        else for(i=0;i<=exponent10;++i)cb_decimal_character(buffer,capacity,&used,i<length?digits[i]:'0');
+        if(places>0)cb_decimal_character(buffer,capacity,&used,'.');
+        for(i=1;i<=places;++i) {
+            int index=exponent10+i;
+            cb_decimal_character(buffer,capacity,&used,index>=0&&index<length?digits[index]:'0');
+        }
+    }
+    free(digits);
+    if(capacity)buffer[used<capacity?used:capacity-1]=0;
+    return used;
+}
+static size_t cb_decimal_format(char *buffer,size_t capacity,double value) {
+    return cb_decimal_format_control(buffer,capacity,value,0,9);
 }
 #endif
 static cb_value cb_number_value(long double number) {
@@ -698,37 +719,79 @@ static void cb_bytes(const unsigned char *bytes,size_t length){size_t i;for(i=0;
 static void cb_newline(void){cb_put(13);cb_put(10);}
 static void cb_vdu_16(int64_t v){cb_put((unsigned char)(v & 0xFF));cb_put((unsigned char)((v >> 8) & 0xFF));}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
-static size_t cb_format(char *buffer,size_t capacity,long double value,int hex) {
-    char *exponent,*source,*destination;
+static size_t cb_integer_decimal(char *buffer,int64_t value) {
+    char reversed[20];size_t count=0,length=0;
+    uint64_t magnitude=value<0?UINT64_C(0)-(uint64_t)value:(uint64_t)value;
+    do{reversed[count++]=(char)('0'+magnitude%10);magnitude/=10;}while(magnitude);
+    if(value<0)buffer[length++]='-';
+    while(count)buffer[length++]=reversed[--count];
+    buffer[length]=0;return length;
+}
+static size_t cb_format_value(char *buffer,size_t capacity,cb_value value,int hex,uint32_t control) {
+    unsigned int mode=(control>>16)&3u,precision=(control>>8)&255u;
+    char *exponent,*source,*destination;size_t length;int written;
     if(hex) {
-        value=truncl(value);
-        if(value<INT32_MIN||value>INT32_MAX)cb_fail("number too big for hexadecimal conversion");
-        uint32_t n=(uint32_t)cb_int32(value);char digits[8];size_t i=0;
+        int64_t number=cb_as_int64(value);
+        if(number<INT32_MIN||number>INT32_MAX)cb_fail("number too big for hexadecimal conversion");
+        uint32_t n=(uint32_t)number;char digits[8];size_t i=0;
         do{digits[i++]="0123456789ABCDEF"[n&15];n>>=4;}while(n);
+        if(i>=capacity)return i;
         {size_t j;for(j=0;j<i;j++)buffer[j]=digits[i-1-j];buffer[i]=0;}return i;
     }
+    if(mode==0||mode==3) {
+        if(!precision)precision=9;
+        if(value.integer) {
+            char integer[21];length=cb_integer_decimal(integer,value.whole);
+            if(length<=precision){if(length<capacity)memcpy(buffer,integer,length+1);return length;}
+        }
+    } else if(mode==1)precision=precision?precision-1:0;
 #ifdef CB_EXACT_DECIMAL_FORMAT
-    cb_decimal_format(buffer,capacity,(double)value);
+    length=cb_decimal_format_control(buffer,capacity,(double)value.number,mode,precision);
+    if(length>=capacity)return length;
 #elif defined(CB_REAL_BINARY64)
-    snprintf(buffer,capacity,"%.9g",(double)value);
+    written=snprintf(buffer,capacity,mode==1?"%.*E":mode==2?"%.*f":"%.*G",(int)precision,(double)value.number);
+    if(written<0)cb_fail("number formatting failed");
+    if((size_t)written>=capacity)return (size_t)written;
 #else
-    snprintf(buffer,capacity,"%.9Lg",value);
+    written=snprintf(buffer,capacity,mode==1?"%.*LE":mode==2?"%.*Lf":"%.*LG",(int)precision,value.number);
+    if(written<0)cb_fail("number formatting failed");
+    if((size_t)written>=capacity)return (size_t)written;
 #endif
+#ifndef CB_EXACT_DECIMAL_FORMAT
     exponent=strchr(buffer,'e');if(!exponent)exponent=strchr(buffer,'E');
     if(exponent){*exponent='E';source=exponent+1;destination=source;
         if(*source=='-')*destination++=*source++;else if(*source=='+')source++;
         while(*source=='0'&&source[1])source++;
         while((*destination++=*source++)){}
+        if(mode==1){length=strlen(exponent+1);while(length<3)exponent[1+length++]=' ';exponent[1+length]=0;}
     }
+#endif
+    if(control&UINT32_C(0x800000)){char *decimal=strchr(buffer,'.');if(decimal)*decimal=',';}
     return strlen(buffer);
 }
-static void cb_print_begin(void){cb_print_width=10;}
+/* Retain the default conversion entry point for non-screen consumers. */
+static size_t cb_format(char *buffer,size_t capacity,long double value,int hex) {
+    return cb_format_value(buffer,capacity,cb_number_value(value),hex,UINT32_C(0x900));
+}
+static cb_value cb_formatted_number(cb_value value,int hex,uint32_t control) {
+    char local[96];size_t length=cb_format_value(local,sizeof local,value,hex,control);
+    cb_value result;
+    if(length<sizeof local)return cb_string_value((const unsigned char *)local,length);
+    result=cb_integer_value(0);result.string=1;
+    result.text=cb_allocate(sizeof(cb_string)+length+1);
+    result.text->references=1;
+    result.text->length=cb_format_value((char *)result.text->data,length+1,value,hex,control);
+    if(result.text->length>length)cb_fail("number format size changed");
+    return result;
+}
+static uint32_t cb_format_flags(void){return(uint32_t)cb_format_control.value.whole;}
+static void cb_print_begin(void){cb_print_width=cb_format_flags()&255u;}
 static void cb_print_semicolon(void){cb_print_width=0;}
-static void cb_print_comma(void){cb_spaces((10-cb_column%10)%10);cb_print_width=10;}
+static void cb_print_comma(void){cb_print_width=cb_format_flags()&255u;if(cb_print_width)cb_spaces((cb_print_width-cb_column%cb_print_width)%cb_print_width);}
 static void cb_print_newline(void){cb_newline();}
 static void cb_print(cb_value value,int hex) {
     if(value.string){if(hex)cb_fail("hexadecimal PRINT requires a number");cb_bytes(value.text->data,value.text->length);}
-    else{char buffer[96];size_t length=cb_format(buffer,sizeof buffer,value.number,hex);if(length<cb_print_width)cb_spaces(cb_print_width-(unsigned int)length);cb_bytes((unsigned char *)buffer,length);}
+    else{cb_value text=cb_formatted_number(value,hex,cb_format_flags()&UINT32_C(0xffff00));size_t length=text.text->length;if(length<cb_print_width)cb_spaces(cb_print_width-(unsigned int)length);cb_bytes(text.text->data,length);cb_release(text);}
     cb_release(value);
 }
 /* BBC-compatible RND sequence, independently expressed as a 33-bit state
@@ -797,7 +860,7 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
     else if(!strcmp(name,"LEN"))result=cb_integer_value((int64_t)cb_text(a)->length);
     else if(!strcmp(name,"ASC")){s=cb_text(a);result=cb_integer_value(s->length?s->data[0]:-1);}
     else if(!strcmp(name,"CHR$")){unsigned char ch=(unsigned char)(uint32_t)cb_int32(cb_number(a));result=cb_string_value(&ch,1);}
-    else if(!strcmp(name,"STR$")){char buffer[96];length=cb_format(buffer,sizeof buffer,cb_number(a),hex);result=cb_string_value((unsigned char *)buffer,length);}
+    else if(!strcmp(name,"STR$")){uint32_t control=cb_format_flags();cb_number(a);result=cb_formatted_number(a,hex,control&UINT32_C(0xff000000)?control&UINT32_C(0xffff00):UINT32_C(0x900));}
     else if(!strcmp(name,"VAL"))result=cb_numeric_text((const char *)cb_text(a)->data);
     else if(!strcmp(name,"LEFT$")||!strcmp(name,"RIGHT$")||!strcmp(name,"MID$")) {
         s=cb_text(a);start=0;length=s->length;
