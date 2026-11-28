@@ -279,6 +279,22 @@ static int load_source(const char *filename)
     return ok;
 }
 
+static void set_dir_from_env(char *dest, const char *env_name)
+{
+    const char *val = getenv(env_name);
+    if (val && *val) {
+        size_t len = strlen(val);
+        int needs_slash = val[len - 1] != '/';
+        if (len + (size_t)needs_slash < 0x100) {
+            memcpy(dest, val, len);
+            if (needs_slash) dest[len++] = '/';
+            dest[len] = 0;
+            return;
+        }
+    }
+    strcpy(dest, "./");
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) {
@@ -306,7 +322,8 @@ int main(int argc, char **argv)
     szUserDir = szTempDir - 0x100;
     szLibrary = szUserDir - 0x100;
     szLoadDir = szLibrary - 0x100;
-    strcpy(szLoadDir, "./"); strcpy(szLibrary, "./");
+    set_dir_from_env(szLoadDir, "CRISPBASIC_LOAD_DIR");
+    set_dir_from_env(szLibrary, "CRISPBASIC_LIB_DIR");
     strcpy(szUserDir, "./"); strcpy(szTempDir, "./");
     *szCmdLine = 0;
     platform = sizeof(void *) == 8 ? 0x41 : 1; /* Linux; upstream bit 6 denotes 64-bit. */

@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process';
 import {mkdtemp, open, writeFile, rm} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -8,6 +9,7 @@ import {prepareSource} from './source.mjs';
 import {BACKEND, NATIVE_CAPABILITIES} from './capabilities.mjs';
 
 const DEFAULT_EXECUTABLE = fileURLToPath(new URL('../.build/crispbasic-native', import.meta.url));
+const DEFAULT_LIB_DIR = fileURLToPath(new URL('../.build/lib', import.meta.url));
 const MAX_DIAGNOSTIC_BYTES = 16 * 1024;
 const MAX_CONTROL_LINE_BYTES = 64 * 1024;
 const MAX_INPUT_BYTES = 1024 * 1024;
@@ -110,7 +112,7 @@ export class NativeSession {
 
     run(source, {filename = 'main.bas', input = '', interactive = false,
         timeoutMs = this.#options.timeoutMs, maxOutputBytes = this.#options.maxOutputBytes,
-        signal} = {}) {
+        loadDir, libraryDir, signal} = {}) {
         let prepared;
         let bytes;
         try {
@@ -137,7 +139,7 @@ export class NativeSession {
         this.#active = active;
         this.#state = 'running';
         active.done = Promise.resolve().then(() =>
-            this.#execute(active, prepared, {timeoutMs, maxOutputBytes, signal})
+            this.#execute(active, prepared, {timeoutMs, maxOutputBytes, loadDir, libraryDir, signal})
         ).then(result => {
             if (this.#active === active) this.#active = null;
             this.#state = this.#disposed ? 'disposed' : 'idle';
@@ -201,7 +203,7 @@ export class NativeSession {
         this.#state = 'disposed';
     }
 
-    async #execute(active, prepared, {timeoutMs, maxOutputBytes, signal}) {
+    async #execute(active, prepared, {timeoutMs, maxOutputBytes, loadDir, libraryDir, signal}) {
         const started = performance.now();
         const output = [];
         let outputLength = 0;
@@ -267,9 +269,18 @@ export class NativeSession {
                 }
                 if (!active.reason) {
                     const runner = this.#options.runner;
+                    const resolvedLib = libraryDir !== undefined ? resolve(libraryDir) :
+                        (existsSync(DEFAULT_LIB_DIR) ? DEFAULT_LIB_DIR : undefined);
+                    const resolvedLoad = loadDir !== undefined ? resolve(loadDir) : undefined;
+                    const env = {
+                        ...process.env,
+                        ...(resolvedLib ? {CRISPBASIC_LIB_DIR: resolvedLib} : {}),
+                        ...(resolvedLoad ? {CRISPBASIC_LOAD_DIR: resolvedLoad} : {})
+                    };
                     const child = spawn(runner?.executable || this.#options.executable,
                         runner ? [...runner.args, this.#options.executable, program] : [program], {
                         cwd: directory,
+                        env,
                         stdio: [inputHandle?.fd ?? 'pipe', 'pipe', 'pipe', 'pipe'],
                         detached: process.platform !== 'win32',
                         windowsHide: true
