@@ -96,7 +96,7 @@ CLOSE#g%
 PRINT ;s$;":";n%;":";b%;":";e%;":";p%;":";s2$
 END
 `);
-    assert.equal(out.trim(), 'hello:123:65:11:11:hello');
+    assert.equal(out.trim(), 'hello:123:65:12:12:hello');
     assert.throws(() => compileSource('f% = OPENIN("x")\nEND\n', {target: 'pico'}), /native target/);
 });
 

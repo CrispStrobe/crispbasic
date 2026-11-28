@@ -422,6 +422,7 @@ static void cb_file_bput(int64_t ch, cb_value val) {
     if (val.string) {
         FILE *f = cb_file_ptr(ch);
         if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
+        fputc('\n', f);
         cb_release(val);
     } else {
         fputc((unsigned char)cb_as_int64(val), cb_file_ptr(ch));
@@ -753,42 +754,82 @@ static cb_value cb_random(int count,cb_value argument) {
         bits<=INT32_MAX?(int64_t)bits:(int64_t)bits-INT64_C(4294967296));
 }
 #if !defined(__AVR__) && !defined(PICO_BOARD)
+/* Default BBC file records use a little-endian 31-bit fraction/sign word
+ * followed by an exponent biased by 128. Numeric expressions first narrow
+ * to binary64, then round to 32 significant bits (halfway away from zero).
+ * This arithmetic encoder is original; the permitted BBCSDL implementation
+ * and independently produced files establish the interoperability contract.
+ * Alternate interpreter file formats require unsupported OS commands. */
 static void cb_file_print_item(int64_t ch, cb_value val) {
     FILE *f = cb_file_ptr(ch);
     if (val.string) {
         if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
-        fputc('\n', f);
+        fputc('\r', f);
         cb_release(val);
     } else {
-        char buf[96];
-        size_t len = cb_format(buf, sizeof buf, val.number, 0);
-        if (len) fwrite(buf, 1, len, f);
-        fputc('\n', f);
+        double number = (double)val.number;
+        uint32_t word = 0;
+        int exponent = 0;
+        if (!isfinite(number)) cb_fail("number too big for file record");
+        if (number != 0) {
+            int power;
+            double fraction = frexp(fabs(number), &power);
+            uint64_t significant = (uint64_t)floor(fraction * 4294967296.0 + 0.5);
+            if (significant == UINT64_C(4294967296)) {
+                significant >>= 1;
+                ++power;
+            }
+            exponent = power + 127;
+            if (exponent > 255) cb_fail("number too big for file record");
+            if (exponent <= 0) exponent = 0;
+            else {
+                word = (uint32_t)(significant - UINT64_C(2147483648));
+                if (number < 0) word |= UINT32_C(0x80000000);
+            }
+        }
+        for (unsigned int byte = 0; byte < 4; ++byte)
+            fputc((unsigned char)(word >> (byte * 8)), f);
+        fputc(exponent, f);
     }
 }
 static cb_value cb_file_input_item(int64_t ch, int kind) {
     FILE *f = cb_file_ptr(ch);
+    if (kind != 2) {
+        uint32_t word = 0;
+        unsigned int exponent;
+        /* BBC byte reads beyond EOF return zero, including partial records. */
+        for (unsigned int byte = 0; byte < 4; ++byte) {
+            int c = fgetc(f);
+            if (c != EOF) word |= (uint32_t)(unsigned char)c << (byte * 8);
+        }
+        int c = fgetc(f);
+        exponent = c == EOF ? 0 : (unsigned char)c;
+        if (!exponent) {
+            /* An exponent of zero also admits the legacy signed integer
+             * representation; it does not discard the first four bytes. */
+            return cb_integer_value(word <= INT32_MAX ? (int64_t)word :
+                (int64_t)word - INT64_C(4294967296));
+        }
+        double magnitude = ldexp(1.0 + (double)(word & UINT32_C(0x7fffffff)) /
+            2147483648.0, (int)exponent - 128);
+        return cb_number_value(word & UINT32_C(0x80000000) ? -magnitude : magnitude);
+    }
     size_t cap = 128, len = 0;
     unsigned char *buf = cb_allocate(cap);
     for (;;) {
         int c = fgetc(f);
-        if (c == EOF || c == '\n' || c == '\r') {
-            if (c == '\r') { int nxt = fgetc(f); if (nxt != '\n' && nxt != EOF) ungetc(nxt, f); }
-            break;
+        if (c == EOF || c == '\r') break;
+        if (len == cap) {
+            if (cap > SIZE_MAX / 2) cb_fail("string too long");
+            cap *= 2;
+            buf = realloc(buf, cap);
+            if (!buf) cb_fail("out of memory");
         }
-        if (len + 1 >= cap) { cap *= 2; buf = realloc(buf, cap); if (!buf) cb_fail("out of memory"); }
         buf[len++] = (unsigned char)c;
     }
-    buf[len] = 0;
-    if (kind == 2) {
-        cb_value v = cb_string_value(buf, len);
-        free(buf);
-        return v;
-    }
-    char *end = NULL;
-    long double n = strtold((const char *)buf, &end);
+    cb_value value = cb_string_value(buf, len);
     free(buf);
-    return cb_number_value(n);
+    return value;
 }
 #endif
 static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_value c,int hex) {
