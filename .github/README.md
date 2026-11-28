@@ -8,17 +8,19 @@ provides a deterministic simulation bridge to logical pins and simulated time,
 which [Brickwright](https://github.com/CrispStrobe/brickwright) uses to run
 BASIC against its circuit simulator.
 
+It also provides full SDL executable/offline-page bundling and an independent
+BBC BASIC-to-C99 compiler. Compiler and bundler changes are developed here;
+Brickwright stages a pinned compiler revision into its existing C workflow.
+
 The package documentation starts at the [package README](../README.md).
 
-> **Transition status (2026-11-28).** This repository was extracted, with its
-> history, from Brickwright's `packages/crisp-basic/`. Until the switchover,
-> Brickwright's copy remains the source of truth. The `brickwright-mirror`
-> branch is the package history split out of Brickwright, and `main` is that
-> mirror plus repository-only files (`.github/`, `tools/`). Make package changes
-> in Brickwright, then bring them in with
-> `node tools/sync-from-brickwright.mjs --brickwright <clone> --ref <ref> --merge`.
-> CI's `mirror` job refuses package edits made directly here. See
-> [Maintaining the mirror](#maintaining-the-mirror).
+> **Compiler/bundler development.** This feature branch makes CrispBASIC the
+> home of the new compiler and bundler, as requested for the extracted repository.
+> The original Brickwright history remains reachable. CI verifies that ancestry
+> instead of requiring package files to stay identical to the old mirror.
+> `brickwright-mirror` and the import tool remain available for explicitly reviewed
+> imports; merge conflicts must be reconciled normally. Brickwright consumes the
+> compiler through a pinned package revision and a companion integration change.
 
 ## Routes
 
@@ -33,10 +35,14 @@ details and the exact qualification runs.
 | Portable WASM CLI and Node worker | Linux, macOS, Windows | the built `.mjs`/`.wasm` only |
 | Simulation bridge ([SIMULATION.md](../SIMULATION.md)) | WASM worker plus a host adapter | as for WASM |
 | Brickwright Code tab and Circuit ([BRICKWRIGHT.md](../BRICKWRIGHT.md)) | Brickwright | Brickwright's build |
+| Full SDL native bundles ([SDL-BUNDLING.md](../SDL-BUNDLING.md)) | Linux x64, ARM64, ARMv7 with NEON | Matching GCC, SDL2/ttf/net, NASM on x64 |
+| Full SDL offline page ([SDL-WEB.md](../SDL-WEB.md)) | Isolated browser page served on loopback | Emscripten 3.1.64; all runtime assets embedded |
+| Independent C99 compilation ([COMPILER.md](../COMPILER.md)) | Native, Pico, Arduino Uno | GCC, pico-sdk or qualified AVR GCC14/libf7 |
 
-Native execution keeps host access and is for trusted local programs. The WASM
-backend has no filesystem, process, network, native-call or arbitrary
-JavaScript interface.
+Native execution keeps host access. The restricted session WASM backend has no
+filesystem, process, network, native-call or arbitrary JavaScript interface.
+The full SDL browser bundle has its separate upstream virtual filesystem and
+supported SYS-wrapper contract, recorded in the bundle manifest.
 
 ## Build and test
 
@@ -64,10 +70,17 @@ Brickwright's generator, GUI adapter and packaging code.
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
   qualification of the built WASM on Linux ARM64, macOS and Windows. It also
-  runs the transition `mirror` guard. On a `v*` tag it publishes the qualified
+  verifies the extracted baseline remains in history. On a `v*` tag it publishes the qualified
   WASM runtime as release assets with a `SHA256SUMS` file.
+  The independent compiler runs against native and binary64 interpreter
+  references. Board jobs require four firmware fixtures, each run from two
+  cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
+- [`sdl-bundles.yml`](workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
+  ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
+  isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
+  matching runtime packs and single-file sample applications.
 
 The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production
@@ -91,9 +104,9 @@ node tools/sync-from-brickwright.mjs --brickwright ../bw.git --ref integ/followu
 git push origin brickwright-mirror main
 ```
 
-At the switchover, this repository becomes the source of truth. The `mirror`
-job and this section are then removed, and Brickwright consumes a pinned commit
-through its `scripts/sync-crispbasic.mjs`.
+New compiler and bundler changes are authored here. Imports from a separate
+interpreter lane are explicit merges, never tree replacement. Brickwright should
+consume the reviewed revision through its `scripts/sync-crispbasic.mjs`.
 
 ## Licence
 
