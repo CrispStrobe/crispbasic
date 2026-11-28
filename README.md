@@ -121,7 +121,7 @@ executable path. Node 22+ and Git are also required. GCC and NASM are only neede
 when building the native backend for comparison.
 
 ```sh
-cd packages/crisp-basic
+cd crispbasic
 npm run build:wasm
 node examples/run-wasm.mjs
 node bin/crispbasic.mjs --backend wasm examples/hello.bas
@@ -148,7 +148,7 @@ for commands, fixture semantics and platform qualification.
 
 ### Brickwright Code tab
 
-From the repository root, `npm run build:crispbasic` builds and packages the
+From the Brickwright repository root, `npm run build:crispbasic` builds and packages the
 engine for the GUI. Select **BAS → BBC BASIC → CrispBASIC (browser)**; the
 separate Z80 engine remains available for retrocomputing. See
 [BRICKWRIGHT.md](BRICKWRIGHT.md) for build order, controls, asset integrity,
@@ -170,7 +170,7 @@ reads, clock ownership and cancellation. Physical hardware is not connected.
 | `npm run test:parity` | Both builds; the same corpus checked against fixed expected bytes |
 | `npm run test:all` | All of the above |
 | `npm run test:browser` | WASM build, Playwright and Chromium; real browser workers |
-| `npm run test:brickwright` | WASM build and root dependencies; actual generator, GUI adapter, controls and packaging |
+| `npm run test:crispbasic-integration` (Brickwright root) | WASM build and Brickwright dependencies; actual generator, GUI adapter, controls and packaging |
 
 Missing required binaries are failures, never passing skips. To install only
 the package's browser test dependencies and run the browser suite:
@@ -185,7 +185,7 @@ On Linux, `npx playwright install --with-deps chromium` also installs browser
 system dependencies. `CRISP_BASIC_PLAYWRIGHT` can select an existing Playwright
 module and `CRISP_BASIC_CHROMIUM` an existing browser executable. No root
 Brickwright GUI dependency installation is needed. The dedicated
-[workflow](.github/workflows/ci.yml) tests both backends, parity,
+[workflow](https://github.com/CrispStrobe/crispbasic/blob/main/.github/workflows/ci.yml) tests both backends, parity,
 and real Chromium workers on Ubuntu with Node 22 and the pinned SDK installer.
 Native qualification runs the same interpreter suite on Linux x64 and ARM64.
 The separate CPU-emulation workflow cross-builds ARMv7 and ARM64 executables

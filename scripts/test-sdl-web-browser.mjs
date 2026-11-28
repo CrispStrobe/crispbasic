@@ -113,7 +113,7 @@ for (const [index, fixture] of fixtures.entries()) {
             const page = await referenceContext.newPage();
             await page.goto(reference.url);
             await page.locator('#start').click();
-            await page.waitForFunction(() => window.referenceResult, {timeout: 20000});
+            await page.waitForFunction(() => window.referenceResult, undefined, {timeout: 20000});
             expected = await page.evaluate(() => window.referenceResult);
             assert.equal(expected.status, 'completed', expected.error);
             assert.equal(expected.exitCode, 0);
@@ -141,7 +141,7 @@ for (const [index, fixture] of fixtures.entries()) {
             await page.locator('#capture').check();
             await page.locator('#start').click();
             if (fixture.input) await page.evaluate(input => window.crispbasicSDL.writeInput(input), fixture.input);
-            await page.waitForFunction(() => ['completed', 'failed'].includes(window.crispbasicSDL.status), {timeout: 20000});
+            await page.waitForFunction(() => ['completed', 'failed'].includes(window.crispbasicSDL.status), undefined, {timeout: 20000});
             const actual = await page.evaluate(() => ({status: crispbasicSDL.status, exitCode: crispbasicSDL.exitCode,
                 output: [...crispbasicSDL.output], errors: crispbasicSDL.errors}));
             assert.equal(actual.status, 'completed', JSON.stringify(actual.errors));

@@ -54,10 +54,6 @@ test('bundle retains Latin-1 source, line mapping, runtime bytes and notices', a
     assert.deepEqual(packed.metadata.sourceMap, {'1': 1, '2': 2});
     assert.match(packed.metadata.notices.find(item => item.path.includes('BBCSDL')).text, /Richard T\. Russell/);
     assert.equal(result.capabilities.profile, 'native-console');
-    assert.deepEqual(result.capabilities.platforms, ['linux-x64']);
-    assert.equal(result.capabilities.execution.timeout, false);
-    assert.equal(result.capabilities.execution.outputLimit, false);
-    assert.equal(result.capabilities.execution.cancellation, false);
     assert.equal(packed.metadata.execution.nodeRequired, false);
     assert.deepEqual(result.capabilities.platforms, ['linux-x64']);
     assert.deepEqual(result.capabilities.execution,

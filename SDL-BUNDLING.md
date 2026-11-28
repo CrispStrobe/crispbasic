@@ -141,8 +141,24 @@ node --test tests/bundle-sdl.test.mjs
 The dedicated suite fails if its selected runtime pack is absent. It compares
 direct source and relocated single-file applications, checking drawing and
 `POINT`, real sound/envelope queue completion, SDL `SYS`, `EVAL`, memory access,
-x64 inline assembly/`USR`, `TIME$`, mouse access, error trapping, external files,
+the target's inline assembly/`USR`, `TIME$`, mouse access, error trapping, external files,
 embedded resources, direct source runner semantics, exit statuses and cleanup.
+
+The recorded qualification on 2026-11-28 is **36 tests passed, zero failures and
+zero skips**:
+
+| Target | Execution environment | Result |
+| --- | --- | --- |
+| Linux x64 | Native x86-64 | 12/12 passed |
+| Linux ARMv7 | QEMU 10.0.13, Cortex-A7 | 12/12 passed |
+| Linux ARM64 | QEMU 10.0.13, Cortex-A53 | 12/12 passed |
+
+All three suites assemble and execute target machine code through `USR`, using
+an explicitly four-byte-aligned entry address. The builds used Debian GCC
+14.2.0-19 and the pinned BBCSDL revision. The tracked
+[`validation/native-bundles.json`](validation/native-bundles.json) records the
+input hashes, runtime and launcher hashes, target CPUs, results and limits.
+ARM execution is CPU emulation; physical ARM hardware was not used.
 
 Tests default to SDL's offscreen video driver, software renderer and dummy audio
 device. Applications retain upstream's normal desktop renderer selection. The
@@ -151,25 +167,23 @@ was unstable even for direct source execution. Dummy audio verifies queue and
 mixer behavior without claiming audible speaker output. Physical keyboard,
 pointer and speaker behavior requires desktop/hardware qualification.
 
-Cross-target execution uses the native suite's explicit runner settings:
+Cross-target execution uses the native suite's explicit runner settings. When
+matching ARMhf dependencies are installed in normal system multiarch locations:
 
 ```sh
 CRISP_BASIC_TEST_NATIVE_TARGET=linux-armv7 \
 CRISP_BASIC_SDL_RUNTIME_PACK=.build/sdl/native/linux-armv7/runtime \
-CRISP_BASIC_TEST_NATIVE_RUNNER='{"executable":"qemu-arm","args":["-L","/usr/arm-linux-gnueabihf"]}' \
+CRISP_BASIC_TEST_NATIVE_RUNNER='{"executable":"qemu-arm","args":["-cpu","cortex-a7","-L","/"]}' \
   node --test tests/bundle-sdl.test.mjs
 ```
 
+For an isolated target filesystem, replace the `-L` argument with that root;
+it must contain the target loader and the runtime's shared-library dependencies.
 The harness passes the emulator's argument vector to both the outer launcher
 and its extracted interpreter, without requiring global binfmt registration.
 For the direct source runner, `CRISP_BASIC_SDL_RUNNER` accepts the same JSON
 object; set `CRISP_BASIC_TARGET` or the explicit pack. These are testing and
 development inputs. Native applications execute their interpreter directly.
-
-Local x64 execution has verified this suite. Target-specific build selection
-and ELF validation are implemented for ARM64 and ARMv7; execution qualification
-must be reported separately after actually running the target's suite under
-QEMU or on hardware.
 
 The adaptations in `sdl/patch-upstream.mjs` are limited to source transport,
 optional program/caller directory overrides, optional raw VDU capture and
