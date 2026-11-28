@@ -384,72 +384,6 @@ static void cb_restore_line(int64_t target, const cb_data_label *labels, size_t 
     }
     cb_data_pos = (size_t)-1;
 }
-#if !defined(__AVR__) && !defined(PICO_BOARD)
-static FILE *cb_files[64];
-static FILE *cb_file_ptr(int64_t ch) {
-    if (ch <= 0 || ch >= 64 || !cb_files[ch]) cb_fail("invalid channel");
-    return cb_files[ch];
-}
-static cb_value cb_file_open(cb_value path, const char *mode) {
-    if (!path.string) cb_fail("type mismatch");
-    char *cpath = cb_allocate(path.text->length + 1);
-    memcpy(cpath, path.text->data, path.text->length);
-    cpath[path.text->length] = 0;
-    cb_release(path);
-    int slot = 0;
-    for (int i = 1; i < 64; i++) { if (!cb_files[i]) { slot = i; break; } }
-    if (!slot) { free(cpath); return cb_integer_value(0); }
-    FILE *f = fopen(cpath, mode);
-    free(cpath);
-    if (!f) return cb_integer_value(0);
-    cb_files[slot] = f;
-    return cb_integer_value(slot);
-}
-static void cb_file_close(int64_t ch) {
-    if (ch == 0) {
-        for (int i = 1; i < 64; i++) { if (cb_files[i]) { fclose(cb_files[i]); cb_files[i] = NULL; } }
-        return;
-    }
-    FILE *f = cb_file_ptr(ch);
-    fclose(f);
-    cb_files[ch] = NULL;
-}
-static cb_value cb_file_bget(int64_t ch) {
-    int c = fgetc(cb_file_ptr(ch));
-    return cb_integer_value(c == EOF ? 0 : (unsigned char)c);
-}
-static void cb_file_bput(int64_t ch, cb_value val) {
-    if (val.string) {
-        FILE *f = cb_file_ptr(ch);
-        if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
-        cb_release(val);
-    } else {
-        fputc((unsigned char)cb_as_int64(val), cb_file_ptr(ch));
-    }
-}
-static cb_value cb_file_eof(int64_t ch) {
-    FILE *f = cb_file_ptr(ch);
-    int c = fgetc(f);
-    if (c == EOF) return cb_integer_value(-1);
-    ungetc(c, f);
-    return cb_integer_value(0);
-}
-static cb_value cb_file_ext(int64_t ch) {
-    FILE *f = cb_file_ptr(ch);
-    long cur = ftell(f);
-    fseek(f, 0, SEEK_END);
-    long end = ftell(f);
-    fseek(f, cur, SEEK_SET);
-    return cb_integer_value(end < 0 ? 0 : (int64_t)end);
-}
-static cb_value cb_file_ptr_get(int64_t ch) {
-    long cur = ftell(cb_file_ptr(ch));
-    return cb_integer_value(cur < 0 ? 0 : (int64_t)cur);
-}
-static void cb_file_ptr_set(int64_t ch, int64_t pos) {
-    fseek(cb_file_ptr(ch), (long)pos, SEEK_SET);
-}
-#endif
 static void cb_swap(cb_var *a,cb_var *b) {
     if((a->kind==2)!=(b->kind==2))cb_fail("type mismatch");
     cb_value va=cb_get(a),vb=cb_get(b);
@@ -752,45 +686,6 @@ static cb_value cb_random(int count,cb_value argument) {
     return cb_integer_value(count?(int64_t)(bits%(uint32_t)parameter+1):
         bits<=INT32_MAX?(int64_t)bits:(int64_t)bits-INT64_C(4294967296));
 }
-#if !defined(__AVR__) && !defined(PICO_BOARD)
-static void cb_file_print_item(int64_t ch, cb_value val) {
-    FILE *f = cb_file_ptr(ch);
-    if (val.string) {
-        if (val.text->length) fwrite(val.text->data, 1, val.text->length, f);
-        fputc('\n', f);
-        cb_release(val);
-    } else {
-        char buf[96];
-        size_t len = cb_format(buf, sizeof buf, val.number, 0);
-        if (len) fwrite(buf, 1, len, f);
-        fputc('\n', f);
-    }
-}
-static cb_value cb_file_input_item(int64_t ch, int kind) {
-    FILE *f = cb_file_ptr(ch);
-    size_t cap = 128, len = 0;
-    unsigned char *buf = cb_allocate(cap);
-    for (;;) {
-        int c = fgetc(f);
-        if (c == EOF || c == '\n' || c == '\r') {
-            if (c == '\r') { int nxt = fgetc(f); if (nxt != '\n' && nxt != EOF) ungetc(nxt, f); }
-            break;
-        }
-        if (len + 1 >= cap) { cap *= 2; buf = realloc(buf, cap); if (!buf) cb_fail("out of memory"); }
-        buf[len++] = (unsigned char)c;
-    }
-    buf[len] = 0;
-    if (kind == 2) {
-        cb_value v = cb_string_value(buf, len);
-        free(buf);
-        return v;
-    }
-    char *end = NULL;
-    long double n = strtold((const char *)buf, &end);
-    free(buf);
-    return cb_number_value(n);
-}
-#endif
 static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_value c,int hex) {
     cb_value result=cb_integer_value(0);long double n=0;cb_string *s;size_t start,length,i;
     if(!strcmp(name,"RND"))result=cb_random(count,a);

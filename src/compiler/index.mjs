@@ -50,11 +50,10 @@ const functions = new Set([
     'STRING$',
     'INSTR',
     'STR$',
-    'VAL',
-    'OPENIN',
-    'OPENOUT',
-    'OPENUP'
+    'VAL'
 ]);
+const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
+const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
     ['SYS', 'OS calls are not portable'],
@@ -94,6 +93,7 @@ const parenthesizedKeywords = new Set(['INSTR', 'LEFT$', 'MID$', 'POINT', 'RIGHT
 const keywords = [
     ...new Set([
         ...functions,
+        ...fileIOKeywords,
         ...forbidden.keys(),
         ...unsupportedKeywords,
         'PRINT',
@@ -370,6 +370,8 @@ class Parser {
     expression(min = 0) {
         let t = this.token,
             left;
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+            this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && ['!', '?', '$', '|', '[', ']', '@'].includes(t.value))
@@ -389,10 +391,6 @@ class Parser {
         } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
             this.i++;
             left = {kind: 'constant', value: t.value, t};
-        } else if (t.kind === 'keyword' && ['BGET', 'EOF', 'EXT', 'PTR'].includes(t.value)) {
-            this.i++;
-            this.expect('#');
-            left = {kind: 'file-expr', op: t.value, ch: this.expression(9), t};
         } else if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -491,6 +489,8 @@ class Parser {
     }
     parseStatement() {
         const t = this.token;
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+            this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -507,31 +507,8 @@ class Parser {
                 );
             return this.definition(t);
         }
-        if (this.take('CLOSE')) {
-            this.expect('#');
-            return {kind: 'file-close', ch: this.expression(), t};
-        }
-        if (this.take('BPUT')) {
-            this.expect('#');
-            const ch = this.expression();
-            this.expect(',');
-            const val = this.expression();
-            return {kind: 'file-bput', ch, val, t};
-        }
-        if (this.take('PTR')) {
-            this.expect('#');
-            const ch = this.expression(99);
-            this.expect('=');
-            const val = this.expression();
-            return {kind: 'file-ptr-set', ch, val, t};
-        }
         if (this.take('PRINT')) {
-            if (this.take('#')) {
-                const ch = this.expression();
-                const items = [];
-                while (this.take(',')) items.push(this.expression());
-                return {kind: 'file-print', ch, items, t};
-            }
+            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
             const items = [];
             while (!this.endStatement()) {
                 if (this.take(';')) items.push({kind: 'semicolon'});
@@ -637,12 +614,7 @@ class Parser {
             return {kind: 'slice-assign', mode, target, a, b, value, t};
         }
         if (this.take('INPUT')) {
-            if (this.take('#')) {
-                const ch = this.expression();
-                const variables = [];
-                while (this.take(',')) variables.push(this.variable());
-                return {kind: 'file-input', ch, variables, t};
-            }
+            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
             const lineMode = !!this.take('LINE');
             let prompt = null,
                 question = true;
@@ -923,21 +895,7 @@ class Generator {
                     right = this.expression(e.right);
                 return this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
             }
-            case 'file-expr': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', e.t, 'target-capability');
-                const ch = `cb_as_int64(${this.expression(e.ch)})`;
-                const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get'}[e.op];
-                return this.temp(`${fn}(${ch})`);
-            }
             case 'builtin': {
-                if (['OPENIN', 'OPENOUT', 'OPENUP'].includes(e.name)) {
-                    if (this.target !== 'native')
-                        this.error('file I/O is only supported on the native target', e.t, 'target-capability');
-                    if (e.args.length !== 1) this.error(`wrong number of arguments to ${e.name}`, e.t, 'arity');
-                    const mode = e.name === 'OPENIN' ? '"rb"' : e.name === 'OPENOUT' ? '"wb"' : '"r+b"';
-                    return this.temp(`cb_file_open(${this.expression(e.args[0])}, ${mode})`);
-                }
                 const arities = {
                     LEFT$: [1, 2],
                     RIGHT$: [1, 2],
@@ -1012,40 +970,6 @@ class Generator {
                     value = this.temp(`cb_binary(${cstring(s.op[0])}, ${old}, ${value})`);
                 }
                 this.emit(time ? `cb_time_set(${value});` : `cb_set(${p}, ${value});`);
-                break;
-            }
-            case 'file-close':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_close(cb_as_int64(${this.expression(s.ch)}));`);
-                break;
-            case 'file-bput':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_bput(cb_as_int64(${this.expression(s.ch)}), ${this.expression(s.val)});`);
-                break;
-            case 'file-ptr-set':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_ptr_set(cb_as_int64(${this.expression(s.ch)}), cb_as_int64(${this.expression(s.val)}));`);
-                break;
-            case 'file-print': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                const ch = this.fresh('ch');
-                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
-                for (const item of s.items) this.emit(`cb_file_print_item(${ch}, ${this.expression(item)});`);
-                break;
-            }
-            case 'file-input': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                const ch = this.fresh('ch');
-                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
-                for (const v of s.variables) {
-                    const p = this.pointer(v);
-                    this.emit(`cb_set(${p}, cb_file_input_item(${ch}, ${variableKind(v.name)}));`);
-                }
                 break;
             }
             case 'read': {

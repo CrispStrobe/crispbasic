@@ -95,6 +95,23 @@ or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, or star OS commands. It
 does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 
+File I/O is refused on every compiler target with the `unsupported-file-io`
+diagnostic at its original source line. This includes `OPENIN`, `OPENOUT`,
+`OPENUP`, `BGET#`, `BPUT#`, `PRINT#`, `INPUT#`, `CLOSE#`, `PTR#` reads and
+assignments, `EXT#` and `EOF#`. Console `PRINT` and `INPUT` remain supported;
+use the interpreter or a full native bundle for programs that need files.
+
+This boundary follows an observed compatibility failure in the attempted
+native extension: BBCSDL's default records use five-byte numeric values and
+CR-terminated strings, while the extension wrote LF-delimited decimal text.
+An independent codec corrected completed records and cross-reader tests, but
+fatal-error probes exposed BBCSDL's additional 256-byte file-cache semantics.
+A console-flushing `_Exit` experiment also lost already completed blocks.
+The incomplete implementation, unchanged failing tests and measurements are
+preserved in the [separate file-I/O work-in-progress checkpoint](https://github.com/CrispStrobe/crispbasic/tree/48bb900f9379241d833dd0f4a91d1dcb4f263552).
+They are not passing qualification for this compiler. The interpreter and
+bundler file routes retain their existing behavior.
+
 Other syntax outside the table also receives a source diagnostic. Current
 examples include `GOTO`/`GOSUB`, `DATA`/`READ`/`RESTORE`, `ON ERROR`, file/graphics/
 sound operations, interpreter formatting-system variables, whole-array
