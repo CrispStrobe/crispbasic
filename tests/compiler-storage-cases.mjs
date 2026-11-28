@@ -42,6 +42,57 @@ END
 `
         },
         {
+            name: 'slice count functions may change the string before RHS evaluation',
+            source: `s$="abcdef":LEFT$(s$,FNcount)="AB":PRINT s$
+s$="abcdef":RIGHT$(s$,FNcount)="AB":PRINT s$
+s$="abcdef":MID$(s$,FNcount,2)="AB":PRINT s$
+s$="abcdef":LEFT$(s$)=FNpure$(2):PRINT s$
+END
+DEF FNcount
+s$="UVWXYZ123"
+=2
+DEF FNpure$(n%)
+PRINT "safe RHS"
+=LEFT$("XYZZ",n%)
+`
+        },
+        {
+            name: 'slice array target identity survives a count function swapping arrays',
+            source: `DIM a$(0),b$(0)
+a$(0)="abcdef":b$(0)="UVWXYZ123"
+LEFT$(a$(0),FNcount)="XY"
+PRINT a$(0);":";b$(0)
+END
+DEF FNcount
+SWAP a$(),b$()
+=2
+`
+        },
+        {
+            name: 'optional LEFT and RIGHT assignment counts retain BBCSDL defaults',
+            source: `s$="abcdef":LEFT$(s$)="12345678":PRINT s$
+s$="abcdef":RIGHT$(s$)="12345678":PRINT s$
+s$="a":LEFT$(s$)="XY":PRINT s$
+s$="a":RIGHT$(s$)="XY":PRINT s$
+s$="":LEFT$(s$)="X":RIGHT$(s$)="Y":PRINT LEN(s$)
+DIM a$(1):a$(1)="abcdef":LEFT$(a$(1))="XY":RIGHT$(a$(1))="!":PRINT a$(1)
+END
+`
+        },
+        {
+            name: 'whole-array SWAP retains descriptors bounds values and self-swap',
+            source: `DIM a%(1),b%(2,1),s$(1),t$(2),x&(0),y&(2)
+a%(1)=11:b%(2,1)=21:s$(1)="A":t$(2)="B":x&(0)=7:y&(2)=255
+SWAP a%(),b%():PRINT ;a%(2,1);":";b%(1)
+SWAP a%(),a%():PRINT ;a%(2,1)
+SWAP s$(),t$():PRINT s$(2);t$(1)
+SWAP s$(),s$():PRINT s$(2)
+SWAP x&(),y&():PRINT ;x&(2);":";y&(0)
+SWAP a%(),b%():PRINT ;a%(1);":";b%(2,1)
+END
+`
+        },
+        {
             name: 'short and clipped LEFT and RIGHT replacements',
             source: sliceProgram([
                 ['LEFT$', '4', 'X'], ['RIGHT$', '4', 'X'],
@@ -145,6 +196,78 @@ for (const statement of [
 
 testCase('SWAP checks undefined operands before comparing their types', async t => {
     await compareError(t, 'PRINT "before"\na%=7:SWAP a%,missing\nEND\n', 26, 'no such variable');
+});
+
+testCase('whole-array SWAP preserves undefined-array and type errors', async t => {
+    await compareError(t, 'PRINT "before"\nDIM a%(1):SWAP a%(),missing%()\nEND\n', 26, 'no such variable');
+    await compareError(t, 'PRINT "before"\nDIM a%(1),b(1):SWAP a%(),b()\nEND\n', 6, 'type mismatch');
+});
+
+testCase('whole-array SWAP refuses unqualified LOCAL lifetimes and mixed operands', () => {
+    const source = '10 DIM a$(1),b$(2)\n20 SWAP a$(),b$()\n30 END\n40 DEF PROCunused\n50 LOCAL a$()\n60 ENDPROC\n';
+    assert.throws(() => compileSource(source, {filename: 'local-swap.bas'}), error => {
+        assert.equal(error.code, 'unsupported-array-swap');
+        assert.equal(error.line, 2);
+        assert.equal(error.basicLine, 20);
+        return true;
+    });
+    assert.throws(() => compileSource('DIM a%(1)\nSWAP a%(),a%(0)\nEND\n'), error => error.code === 'type');
+});
+
+for (const [statement, code, message] of [
+    ['LEFT$(missing$)=FNside$', 26, 'no such variable'],
+    ['RIGHT$(missing$)=FNside$', 26, 'no such variable'],
+    ['LEFT$(missing$,FNcount)=FNside$', 26, 'no such variable'],
+    ['MID$(missing$,FNcount,2)=FNside$', 26, 'no such variable'],
+    ['n%=1:LEFT$(n%,FNcount)=FNside$', 6, 'type mismatch']
+]) {
+    testCase(`slice validates target before count and RHS side effects: ${statement}`, async t => {
+        await compareError(t, `PRINT "before"\n${statement}\nEND\nDEF FNcount\nPRINT "COUNT"\n=2\nDEF FNside$\nPRINT "RHS"\n="X"\n`, code, message);
+    });
+}
+
+for (const target of ['LEFT$(s$)', 'RIGHT$(s$)', 'LEFT$(s$,2)', 'RIGHT$(s$,2)', 'MID$(s$,2,2)']) {
+    testCase(`slice refuses allocation-sensitive RHS mutation: ${target}`, async t => {
+        const source = `s$="abcdef"\n${target}=FNchange$\nPRINT s$\nEND\nDEF FNchange$\ns$="UVWXYZ123"\n="AB"\n`;
+        const session = createSession();
+        t.after(() => session.dispose());
+        const reference = await session.run(source);
+        assert.equal(reference.status, 'completed', JSON.stringify(reference));
+        assert.equal(reference.text, 'UVWXYZ123\r\n');
+        for (const target of ['native', 'pico', 'arduino-uno']) {
+            assert.throws(() => compileSource(source, {filename: 'slice-rhs.bas', target}), error => {
+                assert.equal(error.code, 'reentrant-slice');
+                assert.equal(error.line, 2);
+                return true;
+            });
+        }
+    });
+}
+
+testCase('slice refuses RHS SWAP aliases before emitting incorrect assignments', async t => {
+    const source = 's$="abcdef":t$="UVWXYZ123"\nLEFT$(s$)=FNchange$\nPRINT s$;":";t$\nEND\nDEF FNchange$\nSWAP s$,t$\n="AB"\n';
+    const session = createSession();
+    t.after(() => session.dispose());
+    const reference = await session.run(source);
+    assert.equal(reference.status, 'completed', JSON.stringify(reference));
+    assert.equal(reference.text, 'UVWXYZ123:ABcdef\r\n');
+    assert.throws(() => compileSource(source), error => error.code === 'reentrant-slice');
+});
+
+testCase('slice RHS analysis follows nested expressions and transitive PROC calls', () => {
+    for (const expression of ['FNouter$', 'LEFT$(FNouter$,1)', 'STR$(LEN(FNouter$))', 'values$(FNindex)']) {
+        const source = `s$="abcdef":DIM values$(1):values$(0)="X"\nLEFT$(s$)=${expression}\nEND\nDEF FNouter$\nPROCchange\n="X"\nDEF FNindex\nPROCchange\n=0\nDEF PROCchange\ns$="UVWXYZ123"\nENDPROC\n`;
+        assert.throws(() => compileSource(source), error => error.code === 'reentrant-slice');
+    }
+});
+
+testCase('slice RHS analysis conservatively includes every string-storage write form', () => {
+    for (const body of ['LOCAL other$', 'DIM other$(1)', 'READ other$', 'INPUT other$', 'SWAP s$,s$', 'LEFT$(s$,1)="X"']) {
+        const source = `s$="abcdef"\nLEFT$(s$)=FNchange$\nEND\nDEF FNchange$\n${body}\n="X"\n`;
+        assert.throws(() => compileSource(source), error => error.code === 'reentrant-slice');
+    }
+    assert.throws(() => compileSource('s$="abcdef"\nLEFT$(s$)=FNbound$(s$)\nEND\nDEF FNbound$(value$)=value$\n'),
+        error => error.code === 'reentrant-slice');
 });
 
 for (const target of ['LEFT$(s$,1E100)', 'MID$(s$,1,1E100)']) {

@@ -5,7 +5,15 @@
 CrispBASIC's native and restricted WASM backends build the BBCSDL interpreter by R. T.
 Russell, pinned to commit `6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f` of
 <https://github.com/rtrussell/BBCSDL>. The exact compiled inputs and SHA-256
-digests are recorded in `upstream.lock.json`.
+digests are recorded in `upstream.lock.json`. Native standard `lib/*.bbc`
+libraries are additionally verified against `native/libraries.lock.json`, whose
+entries must cover the pinned library census exactly once. Other library
+resources remain pinned to that same Git commit. External binary `.bbc` programs
+passed to the interpreter or bundler are decoded to plain-text Latin-1 source
+by `src/detokenize.mjs`, using the BBC BASIC (Z80/x86/SDL) token assignments and
+the pinned BBCSDL tokenizer/listing format as a compatibility reference. The
+independent C99 compiler accepts plain-text source only and does not import
+the binary detokenizer.
 
 The upstream interpreter is distributed under the zlib licence. Its complete,
 unmodified notice is preserved in `native/BBCSDL-LICENSE.txt` and copied next

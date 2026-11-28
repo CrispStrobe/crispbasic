@@ -1,10 +1,14 @@
+// SPDX-License-Identifier: BSD-3-Clause
 /**
- * Detokenize BBCSDL / BBC BASIC (Z80/x86/SDL) binary `.bbc` programs
- * into plain-text Latin-1 BBC BASIC source for CrispBASIC.
+ * Detokenize external BBC BASIC (Z80/x86/SDL) binary `.bbc` programs into
+ * plain-text Latin-1 BBC BASIC source for the CrispBASIC interpreter and
+ * bundler paths. The pinned BBCSDL `LIST` detokenizer (`src/bbmain.c`,
+ * recorded in `THIRD-PARTY-NOTICES.md`) was consulted for binary format
+ * compatibility. The independent C99 compiler (`src/compiler/`) accepts
+ * plain-text `.bas` source only and does not import this module.
  */
+import {SourceError} from './source.mjs';
 
-// Exact token -> keyword mapping from BBCSDL src/bbmain.c (`keywds[]` + `BBC.h`),
-// using unsigned byte values (0x80..0xFF and 0x01..0x10).
 const TOKEN_MAP = new Map([
     [0x80, 'AND'], [0x81, 'DIV'], [0x82, 'EOR'], [0x83, 'MOD'],
     [0x84, 'OR'], [0x85, 'ERROR'], [0x86, 'LINE'], [0x87, 'OFF'],
@@ -43,7 +47,7 @@ const TOKEN_MAP = new Map([
     [0x01, 'CIRCLE'], [0x02, 'ELLIPSE'], [0x03, 'FILL'], [0x04, 'MOUSE'],
     [0x05, 'ORIGIN'], [0x06, 'QUIT'], [0x07, 'RECTANGLE'], [0x08, 'SWAP'],
     [0x09, 'SYS'], [0x0A, 'TINT'], [0x0B, 'WAIT'], [0x0C, 'INSTALL'],
-    [0x0E, 'PRIVATE'], [0x0F, 'BY'], [0x10, 'EXIT'],
+    [0x0E, 'PRIVATE'], [0x0F, 'BY'], [0x10, 'EXIT']
 ]);
 
 const TLINO = 0x8D;
@@ -57,12 +61,21 @@ const TCLOSE = 0xD9;
 const TMOUSE = 0x04;
 const TMOVE = 0xEC;
 const TSYS = 0x09;
-const LEFT_MODE_TOKENS = new Set([TTHEN, TELSE, TREPEAT, TERROR, TCLOSE, TMOUSE, TMOVE, TSYS, 0x3A /* ':' */]);
+const LEFT_MODE_TOKENS = new Set([TTHEN, TELSE, TREPEAT, TERROR, TCLOSE, TMOUSE, TMOVE, TSYS, 0x3A]);
+// Tokens whose keyword table entry in BBCSDL requires a non-range1 delimiter.
+const DELIMITED_TOKENS = new Set([
+    0x9A, 0xD5, 0x0F, 0xD8, 0xD9, 0xDA, 0xDB, 0x9C, 0xE1, 0xCE, 0xCB, 0xCD, 0xE0,
+    0x9E, 0xC5, 0x9F, 0x10, 0xA2, 0xA3, 0x93, 0xD3, 0x92, 0xD2, 0x87, 0xCA,
+    0x90, 0xD0, 0x8F, 0xCF, 0xAF, 0xB1, 0x06, 0xF8, 0xF6, 0xF9, 0xB3, 0xFA,
+    0x91, 0xD1, 0xB9, 0xBC, 0x0B
+]);
+const isRange1Byte = (b) =>
+    (b >= 0x30 && b <= 0x39) || (b >= 0x40 && b <= 0x5A) || (b >= 0x5F && b <= 0x7A);
 
 /**
- * Returns true if `bytes` is a valid BBCSDL / BBC BASIC (Z80/x86/SDL) tokenized
- * binary program: sequence of `[len, lino_lo, lino_hi, ...body..., 0x0D]` records
- * terminated by `len === 0` (or exact EOF after at least one valid record).
+ * Returns true if `bytes` is a valid BBC BASIC (Z80/x86/SDL) tokenized
+ * binary program: sequence of `[len, lino_lo, lino_hi, ...body..., 0x0D]`
+ * records terminated by `len === 0` (or exact EOF after at least one record).
  */
 export function isTokenizedBbc(bytes) {
     if (!(bytes instanceof Uint8Array) || bytes.length < 4) return false;
@@ -79,11 +92,10 @@ export function isTokenizedBbc(bytes) {
 }
 
 /**
- * Detokenize a BBCSDL / BBC BASIC tokenized binary program into plain-text Latin-1 source.
- * If the program mixes `lino === 0` and `lino > 0` (e.g., an unnumbered `ON ERROR` preamble
- * followed by numbered lines), unnumbered lines are omitted or renumbered? No: we preserve
- * line numbers when all lines are numbered (>0), omit numbers when all lines are 0, and
- * renumber sequentially if mixed so `prepareSource` can load it cleanly.
+ * Detokenize a BBC BASIC tokenized binary program into plain-text Latin-1
+ * source. Explicit line numbers (`lino > 0`) are preserved verbatim and
+ * unnumbered lines (`lino === 0`) remain unnumbered; fake line numbers are
+ * never invented.
  */
 export function detokenizeBbc(bytes) {
     if (!isTokenizedBbc(bytes)) {
@@ -96,60 +108,69 @@ export function detokenizeBbc(bytes) {
         if (len === 0) break;
         const lino = bytes[pos + 1] | (bytes[pos + 2] << 8);
         let p = pos + 3;
-        const end = pos + len - 1; // points to trailing 0x0D
+        const end = pos + len - 1;
         let out = '';
-        let mode = 0x01; // BIT0: left mode; BIT4: *cmd; BIT5: DATA; BIT6: REM; BIT7: quoted
+        let mode = 0x01; // BIT0: left; BIT4: *cmd; BIT5: DATA; BIT6: REM; BIT7: quoted
+        let prevRawAlnum = false;
         while (p < end) {
             const b = bytes[p++];
-            if (b === 0x22 /* '"' */ && !(mode & 0x60)) {
+            if (b === 0x22 && !(mode & 0x70)) {
                 mode ^= 0x80;
             }
-            if (mode & 0xE0) {
-                // Inside DATA, REM, or string literal: emit raw byte (Latin-1),
-                // except strip raw control bytes other than TAB inside REM/strings if needed?
-                // Keep exact Latin-1 byte; prepareSource validates control bytes.
+            if (mode & 0xF0) {
                 out += String.fromCharCode(b);
+                prevRawAlnum = false;
             } else {
-                if (b === 0x2A /* '*' */ && (mode & 0x01)) mode |= 0x10;
+                if (b === 0x2A && (mode & 0x01)) mode |= 0x10;
                 if (b === TDATA && (mode & 0x01)) mode |= 0x20;
                 if (b === TREM) mode |= 0x40;
                 if (b !== 0x20) mode &= ~0x03;
                 if (LEFT_MODE_TOKENS.has(b)) mode |= 0x01;
-                if (b === TLINO && p + 2 < end) {
+                if (b === TLINO && p + 3 <= end) {
+                    if (prevRawAlnum) out += ' ';
                     const ah = bytes[p++];
                     const lo = bytes[p++] ^ ((ah << 2) & 0xC0);
                     const hi = bytes[p++] ^ ((ah << 4) & 0xC0);
                     out += String(lo + hi * 256);
+                    if (p < end && ((bytes[p] >= 0x30 && bytes[p] <= 0x39) || bytes[p] === 0x2E || bytes[p] === 0x45)) {
+                        out += ' ';
+                    }
+                    prevRawAlnum = false;
                 } else if (b >= 0x20 && b <= 0x7E) {
                     out += String.fromCharCode(b);
+                    prevRawAlnum = isRange1Byte(b) || b === 0x26 || b === 0x2E;
                 } else {
                     const kw = TOKEN_MAP.get(b);
-                    out += kw !== undefined ? kw : String.fromCharCode(b);
+                    if (kw !== undefined) {
+                        if (prevRawAlnum) out += ' ';
+                        out += kw;
+                        const nxt = p < end ? bytes[p] : 0x0D;
+                        if (DELIMITED_TOKENS.has(b) && (isRange1Byte(nxt) || nxt === TLINO || TOKEN_MAP.has(nxt))) {
+                            out += ' ';
+                        }
+                        prevRawAlnum = false;
+                    } else {
+                        out += String.fromCharCode(b);
+                        prevRawAlnum = false;
+                    }
                 }
             }
         }
         records.push({lino, body: out});
         pos += len;
     }
+    return records.map(r => (r.lino > 0 ? `${r.lino} ${r.body}` : r.body)).join('\n') + '\n';
+}
 
-    const hasZero = records.some(r => r.lino === 0);
-    const hasPos = records.some(r => r.lino > 0);
-    if (!hasPos) {
-        return records.map(r => r.body).join('\n') + '\n';
+export function decodeInterpreterSource(source, {filename = 'main.bas'} = {}) {
+    if (source instanceof Uint8Array) {
+        if (!isTokenizedBbc(source)) {
+            throw new SourceError('binary source is not a valid tokenized BBC BASIC program', {
+                code: 'invalid-source-type',
+                filename
+            });
+        }
+        return detokenizeBbc(source);
     }
-    if (!hasZero) {
-        return records.map(r => `${r.lino} ${r.body}`).join('\n') + '\n';
-    }
-    // Mixed lino=0 and lino>0: drop leading/unnumbered lines? No, only if no GOTO/GOSUB targets?
-    // Wait: if we assign lino=1..N only when no explicit lino>0, vs keeping lino>0 and
-    // assigning unused numbers before the next line!
-    const used = new Set(records.map(r => r.lino).filter(n => n > 0));
-    let nextFree = 1;
-    return records.map(r => {
-        if (r.lino > 0) return `${r.lino} ${r.body}`;
-        while (used.has(nextFree)) nextFree++;
-        const assigned = nextFree++;
-        used.add(assigned);
-        return `${assigned} ${r.body}`;
-    }).join('\n') + '\n';
+    return source;
 }

@@ -32,6 +32,7 @@ typedef struct cb_scope_record {
 static const long double cb_pi = 3.141592653589793238462643383279502884L;
 static uint32_t cb_time_offset;
 static unsigned int cb_column, cb_print_width;
+static unsigned char cb_width;
 /* @% is an ordinary localizable integer binding, with observable formatting
  * effects and the BBC initial value. It must not become an unrelated user var. */
 static cb_var cb_format_control = {1, 1, {0, 2314, NULL, 1, 2314}};
@@ -392,6 +393,12 @@ static void cb_swap(cb_var *a,cb_var *b) {
     if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
     cb_set(a,vb);cb_set(b,va);
 }
+static void cb_swap_array(cb_array *a,cb_array *b) {
+    cb_array saved;
+    if(!a->dimensions||!b->dimensions)cb_fail("no such variable");
+    if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
+    saved=*a;*a=*b;*b=saved;
+}
 static int32_t cb_slice_parameter(cb_value value) {
     /* Native AArch64 uses its saturating real conversion here as well as in
      * bitwise expressions. The other qualified profiles check the int64 range
@@ -404,6 +411,10 @@ static int32_t cb_slice_parameter(cb_value value) {
     }
 #endif
     return cb_as_int32(value);
+}
+static void cb_slice_target(cb_var *target) {
+    if(!target->defined)cb_fail("no such variable");
+    if(target->kind!=2)cb_fail("type mismatch");
 }
 static void cb_slice_assign(cb_var *target,int mode,int32_t a,int32_t b,int has_b,cb_value rhs) {
     if(target->kind!=2||!rhs.string)cb_fail("type mismatch");
@@ -639,13 +650,16 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     else cb_fail("unknown generated operator");
     cb_release(a);cb_release(b);return cb_number_value(n);
 }
+/* Raw VDU/graphics output bypasses PRINT's count and logical line width. */
+static void cb_raw(unsigned char ch){cb_platform_putchar(ch);}
 static void cb_put(unsigned char ch) {
-    cb_platform_putchar(ch);
-    if(ch==13)cb_column=0;else if(ch>=32)cb_column++;
+    cb_raw(ch);
+    if(ch==13)cb_column=0;
+    else if(ch>=32){++cb_column;if(cb_width&&cb_column==cb_width){cb_raw(13);cb_raw(10);cb_column=0;}}
 }
 static void cb_bytes(const unsigned char *bytes,size_t length){size_t i;for(i=0;i<length;i++)cb_put(bytes[i]);}
 static void cb_newline(void){cb_put(13);cb_put(10);}
-static void cb_vdu_16(int64_t v){cb_put((unsigned char)(v & 0xFF));cb_put((unsigned char)((v >> 8) & 0xFF));}
+static void cb_vdu_16(int64_t v){uint16_t word=(uint16_t)v;cb_raw((unsigned char)word);cb_raw((unsigned char)(word>>8));}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
 static size_t cb_integer_decimal(char *buffer,int64_t value) {
     char reversed[20];size_t count=0,length=0;
@@ -715,10 +729,10 @@ static cb_value cb_formatted_number(cb_value value,int hex,uint32_t control) {
 static uint32_t cb_format_flags(void){return(uint32_t)cb_format_control.value.whole;}
 static void cb_print_begin(void){cb_print_width=cb_format_flags()&255u;}
 static void cb_print_semicolon(void){cb_print_width=0;}
-static void cb_print_comma(void){cb_print_width=cb_format_flags()&255u;if(cb_print_width)cb_spaces((cb_print_width-cb_column%cb_print_width)%cb_print_width);}
+static void cb_print_comma(void){cb_print_width=cb_format_flags()&255u;if(cb_print_width)while(cb_column%cb_print_width)cb_put(' ');}
 static void cb_print_newline(void){cb_newline();}
 static void cb_print(cb_value value,int hex) {
-    if(value.string){if(hex)cb_fail("hexadecimal PRINT requires a number");cb_bytes(value.text->data,value.text->length);}
+    if(value.string)cb_bytes(value.text->data,value.text->length);
     else{cb_value text=cb_formatted_number(value,hex,cb_format_flags()&UINT32_C(0xffff00));size_t length=text.text->length;if(length<cb_print_width)cb_spaces(cb_print_width-(unsigned int)length);cb_bytes(text.text->data,length);cb_release(text);}
     cb_release(value);
 }

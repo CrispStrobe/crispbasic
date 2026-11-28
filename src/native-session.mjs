@@ -6,6 +6,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {performance} from 'node:perf_hooks';
 import {prepareSource} from './source.mjs';
+import {decodeInterpreterSource} from './detokenize.mjs';
 import {BACKEND, NATIVE_CAPABILITIES} from './capabilities.mjs';
 
 const DEFAULT_EXECUTABLE = fileURLToPath(new URL('../.build/crispbasic-native', import.meta.url));
@@ -127,7 +128,7 @@ export class NativeSession {
         try {
             if (this.#disposed) throw new Error('CrispBASIC session is disposed');
             if (this.#active) throw new Error('CrispBASIC session is already running');
-            prepared = prepareSource(source, {filename});
+            prepared = prepareSource(decodeInterpreterSource(source, {filename}), {filename});
             runCwd = workingDirectory(cwd);
             positiveInteger(timeoutMs, 'timeoutMs');
             positiveInteger(maxOutputBytes, 'maxOutputBytes');
