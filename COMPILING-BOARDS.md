@@ -105,8 +105,8 @@ node scripts/verify-compiler-boards.mjs \
 `--cc`, `--objcopy`, `--size`, and `--cmake` select explicit tool executables.
 `--build-directory` preserves a CMake build directory for incremental Pico
 builds. `--output-directory` changes the default
-`.build/compiler-board-proof` destination. The default runs all four fixtures;
-`--fixture pins|console|decimal|overflow` selects one.
+`.build/compiler-board-proof` destination. The default runs all five fixtures;
+`--fixture pins|console|decimal|overflow|formatted-data` selects one.
 
 | Fixture | Executed behavior |
 | --- | --- |
@@ -114,6 +114,7 @@ builds. `--output-directory` changes the default
 | `console.bas` | Actual UART bytes for strings, integers, binary64 PRINT, SQR/ABS, LEFT$/RIGHT$ |
 | `decimal.bas` | Large exponents, subnormals including `5E-324`, signed zero, rounding boundaries, VAL integer tags, long fractional input and trailing text |
 | `overflow.bas` | BBC numeric overflow near the largest binary64; matching output prefix, runtime source-line diagnostic and no unreachable output |
+| `formatted-data.bas` | Spaced DATA strings, typed READ, RESTORE, fixed numeric formatting, and LOCAL restoration of `@%` across a PROC call |
 
 The verifier executes each source in `examples/compiler/` through the
 independently implemented BBCSDL interpreter with its normal portable library.
@@ -139,7 +140,9 @@ reason. A trace mismatch is a failing verification, not a build-only pass.
 
 ### Observed qualification, 2026-11-28
 
-Both targets passed two cold boots per fixture against the real BBCSDL oracle.
+These earlier measurements cover the original four fixtures, before the
+`formatted-data.bas` fixture was added. Both targets passed two cold boots per
+original fixture against the real BBCSDL oracle.
 The MCU dependency was Brickwright `bw-board`
 `cda715c16d4b733ceb73f7720a236b5ea9e3f21d`, with its locked AVR fork
 `feea84c43e36e578841b5fce640202823b69b7f7` and RP2040 dependency. Pico used
