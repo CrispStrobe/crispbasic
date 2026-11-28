@@ -53,3 +53,22 @@ The rebuilt current loader passes all four without changing their tests.
 Local execution here is Linux x64. This receipt does not claim new ARM,
 WASM/browser, board or hardware execution, or requalify the full language.
 Brickwright's immutable `550f8396` package/compiler pin is unchanged.
+
+## ARM hosted fixture-path follow-up
+
+The first exact-head ARM push run (`46202759636`, source `fbca57a4`) passed
+187 core tests and 86 of 87 native tests on each of ARM64 and ARMv7. All five
+new actual execution/refusal cases passed. The remaining library fixture
+incorrectly looked beside the cross-target executable, while the builder and
+native session use the shared repository `.build/lib` directory. The failure
+and exact checkout/job evidence are retained in
+`arm-fixture-hosted-failure.json`.
+
+The narrow correction changes that fixture lookup and removes the unused
+`dirname` import. Its SHA-256, terminal-byte and binary-routing assertions are
+unchanged. All six native file-route tests pass locally again. Two additional
+single-fixture invocations pass with the exact ARM executable-path settings;
+these path checks are not ARM execution evidence. Their commands, scope and
+current test fingerprint are in `arm-fixture-path-correction.json`.
+The original qualification remains bound to its original source checkpoint.
+Fresh hosted ARM execution must qualify the successor head.
