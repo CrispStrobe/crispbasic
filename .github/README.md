@@ -14,13 +14,12 @@ Brickwright stages a pinned compiler revision into its existing C workflow.
 
 The package documentation starts at the [package README](../README.md).
 
-> **Compiler/bundler development.** This feature branch makes CrispBASIC the
-> home of the new compiler and bundler, as requested for the extracted repository.
-> The original Brickwright history remains reachable. CI verifies that ancestry
-> instead of requiring package files to stay identical to the old mirror.
-> `brickwright-mirror` and the import tool remain available for explicitly reviewed
-> imports; merge conflicts must be reconciled normally. Brickwright consumes the
-> compiler through a pinned package revision and a companion integration change.
+This repository is the source of truth. Brickwright vendors it unmodified at the
+`crispbasic` commit in its `vendor-pins.json` (`scripts/sync-crispbasic.mjs`,
+held byte-identical by `test/crispbasic-vendor-identity.test.mjs`). The extracted
+Brickwright history and the prepared switchover history remain reachable; CI
+checks the imported baseline ancestry. New work is authored here and adopted
+in Brickwright by an immutable commit pin.
 
 ## Routes
 
@@ -62,8 +61,8 @@ npm ci --ignore-scripts && npx playwright install chromium
 npm run test:browser        # real browser workers
 ```
 
-`npm run test:brickwright` exists only inside Brickwright, because it imports
-Brickwright's generator, GUI adapter and packaging code.
+The integration tests that import Brickwright's generator, GUI adapter and
+packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
 
 ## CI
 
@@ -86,27 +85,6 @@ The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production
 editor build.
 
-## Maintaining the mirror
-
-`tools/sync-from-brickwright.mjs` derives each mirror commit from one
-Brickwright commit by a pure function: the package subtree, the same author,
-committer, dates and message, and parents rewritten to their own derived
-commits. Re-running it on any Brickwright ref that contains the commits already
-mirrored reproduces them with the same SHAs and appends only the new ones. It
-refuses, without writing anything, when the ref does not extend the current
-mirror or when the result's tree differs from `<ref>:packages/crisp-basic`.
-A blobless Brickwright clone is enough. The script fetches only the package
-blobs it needs and writes no refs there.
-
-```sh
-git clone --bare --filter=blob:none https://github.com/CrispStrobe/brickwright.git ../bw.git
-node tools/sync-from-brickwright.mjs --brickwright ../bw.git --ref integ/followup-lanes-20261128 --merge
-git push origin brickwright-mirror main
-```
-
-New compiler and bundler changes are authored here. Imports from a separate
-interpreter lane are explicit merges, never tree replacement. Brickwright should
-consume the reviewed revision through its `scripts/sync-crispbasic.mjs`.
 
 ## Licence
 
