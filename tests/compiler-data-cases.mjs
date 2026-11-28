@@ -66,7 +66,8 @@ export function registerCompilerData({name, createSession, numericProfile}) {
     test(`${name}: relative RESTORE and numeric DATA indirection have source-line refusals`, () => {
         for (const source of ['10 END\n20 RESTORE +2\n', '10 END\n20 DATA !P%\n',
             '10 END\n20 RESTORE 1.5\n', '10 END\n20 RESTORE 0+1\n',
-            '10 END\n20 DATA hello\tworld\n', '10 READ a\n20 DATA 1\\\n'])
+            '10 END\n20 DATA hello\tworld\n', '10 READ a\n20 DATA 1\\\n',
+            '10 READ s$\n20 DATA "literal"\\\n'])
             assert.throws(() => compileSource(source, {filename:'data-refusal.bas', numericProfile}), error => {
                 assert.ok(error instanceof CompileError);
                 assert.equal(error.line, 2);

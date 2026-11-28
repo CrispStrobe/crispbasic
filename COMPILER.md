@@ -77,6 +77,25 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
 | Portable pins | `PROCpinMode`, `PROCdigitalWrite`, `PROCdigitalToggle`, `FNdigitalRead`, `PROCdelay` and `FNmillis`. |
 
+Byte variables and array elements ending in `&` first use the target's checked
+signed-32 assignment conversion, then retain the low eight bits. Values outside
+that checked range do not silently wrap. `SWAP` requires matching variable
+types; it does not convert between a byte, integer, default number, double or
+string. Scalar and individual array-element swaps are supported.
+
+`LEFT$`, `RIGHT$` and `MID$` assignments convert their position and length
+arguments through checked integer expressions and then signed-32 narrowing.
+The replacement is limited by the right-hand string and available target
+space; `RIGHT$` aligns the actual replacement with the target's end. A `MID$`
+position outside the existing string leaves it unchanged. Exactly `-1` as a
+length means one less than the complete target string length, including in
+`MID$` assignments. Counts below `-1` after signed-32 conversion are outside
+this compiled subset: known integer literals receive an
+`unsupported-slice-bound` compile diagnostic, and dynamic counts receive a
+runtime source-line diagnostic. This boundary follows an observed native
+BBCSDL crash for `RIGHT$(s$,-2)`; that crash is not emulated or claimed as a
+passing comparison. Read-side string functions retain their separate semantics.
+
 The compiler's parser is independent of the BBCSDL tokenizer/parser. In
 particular, it preserves BBC's unary-operator binding and left-associative
 exponentiation, signed radix literals, predefined zero-valued `A%` through
