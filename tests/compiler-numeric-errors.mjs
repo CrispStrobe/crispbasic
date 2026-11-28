@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Runtime range errors must preserve the already-produced bytes and stop at
-// the source statement, rather than silently wrap a typed BASIC assignment.
+// Runtime conversions must preserve the target reference's result or range
+// error, including already-produced bytes and the source statement.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 
-export function registerCompilerNumericErrors({name, createSession, numericProfile, saturatingIntegerConversions = false}) {
+export function registerCompilerNumericErrors({name, createSession, numericProfile, saturatingIntegerConversions = false, armv7Native = false}) {
     const statements = [
         'a%=2147483648',
         'a%=-2147483649',
         'a%=2147483647:a%+=1',
         'a%=-2147483648:a%-=1',
         'a%=4294967296.0',
-        'a%=1E100',
         'FOR i%=2147483647 TO 2147483647:PRINT ;i%:NEXT',
         'FOR i%=-2147483648 TO -2147483648 STEP -1:PRINT ;i%:NEXT'
     ];
@@ -30,6 +29,33 @@ export function registerCompilerNumericErrors({name, createSession, numericProfi
             assert.equal(result.status, 1);
             assert.deepEqual(result.stdout, Buffer.from(reference.output));
             assert.match(result.stderr.toString(), /BASIC line 2: number too big/);
+        });
+    }
+
+    for (const [value, armv7Value] of [
+        ['1E100', '-1'], ['-1E100', '1'],
+        ['18446744073709551616.0', '-1'], ['-18446744073709551616.0', '1'],
+        ['18446744073709549568.0', '-2048'], ['-18446744073709549568.0', '2048']
+    ]) {
+        test(`independent C99 / BBCSDL ${name} real assignment conversion: ${value}`, async t => {
+            const directory = await workspace(t);
+            const source = `PRINT "before"\na%=${value}:PRINT ;a%\nPRINT "after"\nEND\n`;
+            const session = createSession();
+            t.after(() => session.dispose());
+            const reference = await session.run(source, {filename: 'assignment-conversion.bas'});
+            assert.equal(reference.status, armv7Native ? 'completed' : 'error', JSON.stringify(reference));
+            const result = await execute(await build(directory, source, [], numericProfile));
+            assert.deepEqual(result.stdout, Buffer.from(reference.output));
+            if (armv7Native) {
+                assert.equal(result.status, 0);
+                assert.equal(result.stdout.toString('latin1'), `before\r\n${armv7Value}\r\nafter\r\n`);
+                assert.equal(result.stderr.length, 0);
+            } else {
+                assert.equal(reference.error.code, 20);
+                assert.equal(reference.error.line, 2);
+                assert.equal(result.status, 1);
+                assert.match(result.stderr.toString(), /BASIC line 2: number too big/);
+            }
         });
     }
 

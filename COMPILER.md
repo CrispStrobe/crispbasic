@@ -130,9 +130,14 @@ host's arithmetic as universal:
 The native AArch64 profile also preserves the qualified interpreter build's
 saturating conversion of out-of-range real expression operands to signed
 64-bit integers. This is distinct from the explicit `binary64` profile, whose
-WASM reference reports a range error. Both profiles still reject values that
-cannot fit a `%` variable. Differential tests retain the boundary and overflow
-cases on each host, with explicit expected results for that host.
+WASM reference reports a range error. Native ARMv7 has its own qualified GCC
+ARM EABI conversion for real values assigned to `%` variables, including
+wrapped results near or beyond 2^64, and register-specific behavior for
+negative shift counts. The generated C implements these results with defined
+unsigned operations and explicit range checks, without depending on undefined
+C casts or shifts. Differential tests retain the boundary and overflow cases
+on each host, with explicit expected results for that host. The portable
+`binary64` profile used on Pico and Uno keeps the WASM conversion semantics.
 
 Pico and Uno select `binary64`. `#` variables store a double in every profile,
 including BBCSDL's stored-zero representation. Integer expression values have
