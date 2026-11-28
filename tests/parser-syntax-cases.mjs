@@ -33,8 +33,8 @@ const syntaxCases = [
         text: 'one\ttwo:café\r\n'
     },
     {
-        name: 'compact THEN REM and abbreviated comments keep Latin-1',
-        source: 'IFTRUE THENREM café\nR. £ÿ\nPRINT "ok"\nEND\n',
+        name: 'compact THEN REM and dotted comments keep Latin-1',
+        source: 'IFTRUE THENREM café\nIFTRUE THENREM. £ÿ\nPRINT "ok"\nEND\n',
         text: 'ok\r\n'
     },
     {
