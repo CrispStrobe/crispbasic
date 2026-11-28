@@ -99,6 +99,17 @@ jobs:
         run: npm run test:parity
       - name: Compare binary64 compiled C against the independent WASM interpreter
         run: npm run test:compiler:wasm-parity
+      - name: Audit every repository BASIC program through interpreter and compiler routes
+        run: npm run audit:corpus
+      - name: Retain the complete source census and execution receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-repository-corpus-${{ github.sha }}
+          path: .build/repository-corpus-audit.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify real browser workers and offline single-file bundles
         run: |
           npm run test:browser
