@@ -2,7 +2,8 @@
 import {readFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {createNativeSession, createWasmSession, isTokenizedBbc, SourceError, VERSION} from '../index.mjs';
+import {createNativeSession, createWasmSession, SourceError, VERSION} from '../index.mjs';
+import {sourceFromFileBytes} from '../src/file-source.mjs';
 import {prepareCliSimulation} from '../src/cli-simulation.mjs';
 import {listBoardTargets, prepareTargetSimulation} from '../src/board-targets.mjs';
 
@@ -182,7 +183,7 @@ async function main() {
     process.on('SIGTERM', interrupt);
     try {
         const raw = await readFile(filename);
-        const source = isTokenizedBbc(raw) ? raw : raw.toString('utf8');
+        const source = sourceFromFileBytes(raw);
         const input = values.input === undefined ? '' : await readFile(values.input);
         const pending = session.run(source, {filename, input, interactive: values.input === undefined,
             ...(backend === 'native' ? {loadDir: dirname(resolve(filename))} : {}),
