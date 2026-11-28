@@ -102,5 +102,5 @@
     }
   ],
   "resolutionPolicy": "Preserve every initial branch in Git ancestry without reinstating demonstrated incompatibilities. Compiler exclusions are documented, diagnosed, and covered by refusal tests.",
-  "candidateStatus": "All initial branch tips reconciled. Independently reviewed slice correction included; final combined test execution and hosted gates pending."
+  "candidateStatus": "All initial branches reconciled and the complete local 904-test suite plus 72-program corpus passed. Fresh hosted gates and the final merge state are recorded in PR #4."
 }
