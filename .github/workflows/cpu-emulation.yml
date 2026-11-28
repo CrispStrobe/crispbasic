@@ -13,7 +13,7 @@ jobs:
   arm-cpu:
     name: ${{ matrix.target }} on ${{ matrix.cpu }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -38,7 +38,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-${{ matrix.triplet }} ${{ matrix.libc }} qemu-user
       - name: Verify source, target and launch contracts
-        run: npm test
+        run: |
+          npm test
+          python3 -m unittest discover -s tests -p 'test_compiler_cpu_runner.py' -v
       - name: Cross-build the pinned interpreter for the guest CPU
         env:
           CC: ${{ matrix.triplet }}-gcc
@@ -50,6 +52,21 @@ jobs:
           CRISP_BASIC_TEST_NATIVE_EXECUTABLE: .build/targets/${{ matrix.target }}/crispbasic-native
           CRISP_BASIC_TEST_NATIVE_RUNNER: '{"executable":"${{ matrix.emulator }}","args":["-cpu","${{ matrix.cpu }}","-L","/usr/${{ matrix.triplet }}"]}'
         run: npm run test:native
+      - name: Compare independent compiled guest programs with BBCSDL on the same CPU
+        run: |
+          python3 scripts/run-compiler-cpu-tests.py --target ${{ matrix.target }} \
+            --cc ${{ matrix.triplet }}-gcc --emulator ${{ matrix.emulator }} \
+            --cpu ${{ matrix.cpu }} --sysroot /usr/${{ matrix.triplet }} \
+            --native-executable .build/targets/${{ matrix.target }}/crispbasic-native
+      - name: Retain compiler CPU comparisons and verified ELF identities
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-compiler-${{ matrix.target }}-${{ github.sha }}
+          path: .build/compiler-cpu-${{ matrix.target }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       - name: Run the documented emulator CLI route
         run: |
           node bin/crispbasic.mjs --native-executable .build/targets/${{ matrix.target }}/crispbasic-native \

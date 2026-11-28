@@ -352,6 +352,7 @@ class Parser {
         this.definitions = [];
         this.dataEntries = [];
         this.numericDataRead = false;
+        this.localizedArrays = new Set();
         this.context = null;
         this.statementLevel = 0;
     }
@@ -616,17 +617,20 @@ class Parser {
             return {kind: 'vdu', items, t};
         }
         if (this.take('SWAP')) {
-            const left = this.variable();
+            const left = this.variable(false, true);
             this.expect(',');
-            const right = this.variable();
+            const right = this.variable(false, true);
             return {kind: 'swap', left, right, t};
         }
         if (this.take('LEFT$') || this.take('MID$') || this.take('RIGHT$')) {
             const mode = t.value === 'LEFT$' ? 0 : t.value === 'MID$' ? 1 : 2;
             this.expect('(');
             const target = this.variable();
-            this.expect(',');
-            const a = this.expression();
+            let a;
+            if (mode === 1) {
+                this.expect(',');
+                a = this.expression();
+            } else a = this.take(',') ? this.expression() : {kind: 'number', value: mode === 0 ? '-1' : '1', t};
             const b = mode === 1 && this.take(',') ? this.expression() : null;
             this.expect(')');
             this.expect('=');
@@ -674,6 +678,8 @@ class Parser {
             } while (this.take(','));
             if (variables.some((v) => v.indices?.length))
                 this.error('LOCAL array declarations must use empty ()', t, 'syntax');
+            for (const variable of variables)
+                if (variable.indices !== null) this.localizedArrays.add(variable.name);
             return {kind: 'local', variables, t};
         }
         if (this.take('IF')) {
@@ -943,6 +949,26 @@ class Generator {
         }
         return Object.entries(node).some(([key, value]) => key !== 't' && this.mayInput(value, seen));
     }
+    mayWriteString(node, seen = new Set()) {
+        if (!node || typeof node !== 'object') return false;
+        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
+        const writes = node.kind === 'assign' ? [node.variable]
+            : node.kind === 'slice-assign' ? [node.target]
+            : node.kind === 'swap' ? [node.left, node.right]
+            : ['local', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
+        if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
+            const definition = this.parser.definitions.find(def => def.name === node.name);
+            if (definition) {
+                // Parameter binding is itself a dynamically scoped write.
+                if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
+                const next = new Set(seen);
+                next.add(node.name);
+                if (this.mayWriteString(definition.body, next)) return true;
+            }
+        }
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+    }
     numeric(value) {
         const v = this.expression(value);
         const n = this.fresh('n');
@@ -1140,12 +1166,25 @@ class Generator {
                 }
                 break;
             case 'swap': {
+                const leftWhole = s.left.indices?.length === 0;
+                const rightWhole = s.right.indices?.length === 0;
+                if (leftWhole || rightWhole) {
+                    if (leftWhole !== rightWhole)
+                        this.error('SWAP cannot mix whole arrays with scalar or element operands', s.t, 'type');
+                    if ([s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
+                        this.error('whole-array SWAP of a LOCAL array is outside the compiled subset', s.t, 'unsupported-array-swap');
+                    this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)});`);
+                    break;
+                }
                 const p1 = this.pointer(s.left),
                     p2 = this.pointer(s.right);
                 this.emit(`cb_swap(${p1}, ${p2});`);
                 break;
             }
             case 'slice-assign': {
+                if (this.mayWriteString(s.value))
+                    this.error('slice RHS functions that can bind or modify string storage are outside the compiled subset',
+                        s.value.t, 'reentrant-slice');
                 const count = s.mode === 1 ? s.b : s.a,
                     constant = literalInteger(count);
                 if (constant !== null && constant >= -9223372036854775808n &&
@@ -1153,6 +1192,9 @@ class Generator {
                     this.error('slice lengths below -1 are outside the compiled subset',
                         count.t, 'unsupported-slice-bound');
                 const p = this.pointer(s.target), a = this.fresh('slice_a');
+                // BBCSDL resolves and checks the target before evaluating any
+                // count expressions, then loads its string before the RHS.
+                this.emit(`cb_slice_target(${p});`);
                 this.emit(`int32_t ${a} = cb_slice_parameter(${this.expression(s.a)});`);
                 let b = '0';
                 if (s.b) {

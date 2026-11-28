@@ -96,8 +96,15 @@ Byte variables and array elements ending in `&` first use the target's checked
 signed-32 assignment conversion, then retain the low eight bits. Values outside
 that checked range do not silently wrap. `SWAP` requires matching variable
 types; it does not convert between a byte, integer, default number, double or
-string. Scalar and individual array-element swaps are supported.
+string. Scalar, individual array-element and whole-array swaps are supported.
+Whole-array swaps exchange the bounds and elements, including arrays with
+different shapes. Whole-array operands that are declared `LOCAL` anywhere in
+the source are explicitly refused: BBCSDL's local-array allocation lifetime
+cannot be reproduced by exchanging the compiler's owned array descriptors.
+Scalar and individual-element swaps inside procedures retain their support.
 
+In a one-argument assignment, `LEFT$(s$)` replaces at most one less than the
+target's complete length, and `RIGHT$(s$)` replaces at most one character.
 `LEFT$`, `RIGHT$` and `MID$` assignments convert their position and length
 arguments through checked integer expressions and then signed-32 narrowing.
 The replacement is limited by the right-hand string and available target
@@ -110,6 +117,18 @@ this compiled subset: known integer literals receive an
 runtime source-line diagnostic. This boundary follows an observed native
 BBCSDL crash for `RIGHT$(s$,-2)`; that crash is not emulated or claimed as a
 passing comparison. Read-side string functions retain their separate semantics.
+
+Slice assignment validates the target before evaluating count expressions.
+Count functions may change the target; BBCSDL captures the resulting string
+descriptor after those counts and before evaluating the right-hand side.
+Right-hand-side functions that can bind or modify string storage are explicitly
+refused with `reentrant-slice`, because a change of allocation or a SWAP can
+make BBCSDL write into an earlier string allocation. The compiler does not
+guess at that allocation-sensitive behavior. The conservative check follows
+transitive FN/PROC calls, nested expressions, string parameter bindings, and
+string assignment, LOCAL, DIM, READ, INPUT, SWAP and slice writes, even when the
+string has a different name. Pure built-in expressions and user functions
+without such writes remain supported, including functions that print output.
 
 The compiler's parser is independent of the BBCSDL tokenizer/parser. In
 particular, it preserves BBC's unary-operator binding and left-associative

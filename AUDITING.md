@@ -98,6 +98,16 @@ additional dependencies. The CI workflows retain those gates. For the AVR
 stack-storage check alone, `npm run test:compiler:avr` requires an actual
 binary64-capable AVR compiler and fails when it is unavailable.
 
+The ARM CPU workflow also runs the independent compiler differential suite on
+both ARMv7 and AArch64. `scripts/run-compiler-cpu-tests.py --target linux-armv7`
+(or `linux-arm64`) uses the installed cross GCC and QEMU, verifies each linked
+ELF's architecture, and executes both the interpreter and generated C as guest
+instructions. Its receipt retains tool identities, interpreter and generated
+ELF hashes, complete logs and test counts. Missing tools, the wrong ELF
+architecture, failed comparisons or skipped tests fail that gate. The wrapper's
+local unit tests use real host GCC and a transparent process stub to check
+stream/argument/exit handling; those unit tests are not ARM execution evidence.
+
 The WASM CI job runs the complete corpus after building both interpreter
 backends and uploads its JSON receipt, including a failed or interrupted
 receipt when available. Passing these tests establishes the recorded cases;

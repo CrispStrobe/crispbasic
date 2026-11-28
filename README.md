@@ -81,6 +81,12 @@ optional Box2D export in this source build. Manifests report these boundaries. C
 rejects excluded language features with source-line diagnostics; its supported
 syntax and target numeric profiles are specified in [COMPILER.md](COMPILER.md).
 
+The repeatable [repository audit](AUDITING.md) sends every tracked BASIC program
+and the shared fixture corpora through both interpreter paths and four compiler
+profiles. Run `npm run audit:corpus` after building the native and WASM runtimes;
+its receipt distinguishes executable comparisons, explicit compiler exclusions,
+and host facilities that are unavailable on a selected route.
+
 ## Try it
 
 ### Native CLI
