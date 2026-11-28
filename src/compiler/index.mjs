@@ -184,14 +184,9 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             }
             const start = i,
                 ch = text[i];
-            if (ch === '\\' && /^[ \t]*$/.test(text.slice(i + 1))) {
-                break;
-            }
-            if (ch === '\\' && result.at(-1)?.kind === 'eol') {
-                result.pop();
-                i++;
-                continue;
-            }
+            if (ch === '\\' && !dataExpression)
+                throw new CompileError('backslash line continuation is outside the compiled subset',
+                    {line, basicLine, column: start + 1}, prepared.filename);
             if (ch === '"') {
                 let value = '';
                 i++;
@@ -280,8 +275,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                         for (let j = i; j < text.length; j++) {
                             const dataCh = text[j];
                             if (dataCh === '"') quoted = !quoted;
-                            if (!quoted && (dataCh === '\\' || dataCh === '\t' || dataCh.charCodeAt(0) >= 128))
-                                throw new CompileError('unquoted DATA requires ASCII text without tabs or line continuation; quote string data',
+                            if (!quoted && (dataCh === '\t' || dataCh.charCodeAt(0) >= 128))
+                                throw new CompileError('unquoted DATA requires ASCII text without tabs; quote string data',
                                     {line, basicLine, column: j + 1}, prepared.filename);
                         }
                         add('data', text.slice(i), i);
@@ -355,6 +350,7 @@ class Parser {
         this.filename = prepared.filename;
         this.definitions = [];
         this.dataEntries = [];
+        this.numericDataRead = false;
         this.context = null;
         this.statementLevel = 0;
     }
@@ -583,6 +579,7 @@ class Parser {
             do {
                 variables.push(this.variable());
             } while (this.take(','));
+            if (variables.some(variable => !variable.name.endsWith('$'))) this.numericDataRead = true;
             return {kind: 'read', variables, t};
         }
         if (this.take('RESTORE')) {
@@ -891,6 +888,8 @@ function dataStates(parser) {
             if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
             state.expression = null;
         }
+        if (parser.numericDataRead && expressionParser.token.value === '\\')
+            parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
     }
     return {records, states, starts};
 }

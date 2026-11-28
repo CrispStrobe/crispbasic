@@ -99,7 +99,9 @@ Relative `RESTORE +n`, `LOCAL DATA` and `RESTORE DATA` are not supported. Put
 fractional/exponent expressions or expressions beginning with literal zero in
 parentheses after `RESTORE`; the unparenthesized zero literal follows BBCSDL's
 tokenization and resets the stream. Unquoted data requires ASCII text without
-tabs or continuation backslashes; quote string data containing those characters.
+tabs; quote string data containing those characters. Literal backslashes survive
+string reads. If a possible numeric read would interpret a backslash as line
+continuation, quote the literal string field instead.
 Numeric DATA indirection remains forbidden. These unsupported forms receive a
 source-line diagnostic before C is emitted.
 
@@ -118,6 +120,11 @@ expressions and array parameters. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
 segments are outside the supported input grammar.
+
+Backslash line continuation is refused with a source position, including paired
+and leading-only forms. Backslashes in quoted strings, comments and literal DATA
+remain data. This compiler boundary does not restrict interpreter execution or
+bundled programs.
 
 An `INPUT` target subscript may call an ordinary function. If that function (or
 a function/procedure it calls) can itself execute `INPUT`, compilation refuses

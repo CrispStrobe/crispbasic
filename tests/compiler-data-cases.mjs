@@ -27,6 +27,8 @@ export function registerCompilerData({name, createSession, numericProfile}) {
             'READ a$,b$:PRINT "[";a$;"][";b$;"]"\nEND\nDATA\nDATA "next"\n'},
         {name:'DATA text does not tokenize function names', source:
             'READ a$,b$:PRINT a$;"|";b$\nEND\nDATA SIN(0),REM text\n'},
+        {name:'literal DATA backslashes survive string reads', source:
+            'READ a$,b$,c$:PRINT a$;"|";b$;"|";c$\nEND\nDATA C:\\path,raw\\text,"quoted\\text"\n'},
         {name:'numeric DATA array expressions retain argument commas', source:
             'DIM a(1,1):a(1,1)=77\nREAD x,s$:PRINT x;s$\nEND\nDATA a(1,1), last\n'},
         {name:'RESTORE evaluates an absolute expression and retains line-number wrapping', source:
@@ -64,7 +66,7 @@ export function registerCompilerData({name, createSession, numericProfile}) {
     test(`${name}: relative RESTORE and numeric DATA indirection have source-line refusals`, () => {
         for (const source of ['10 END\n20 RESTORE +2\n', '10 END\n20 DATA !P%\n',
             '10 END\n20 RESTORE 1.5\n', '10 END\n20 RESTORE 0+1\n',
-            '10 END\n20 DATA hello\tworld\n', '10 END\n20 DATA 1\\\n'])
+            '10 END\n20 DATA hello\tworld\n', '10 READ a\n20 DATA 1\\\n'])
             assert.throws(() => compileSource(source, {filename:'data-refusal.bas', numericProfile}), error => {
                 assert.ok(error instanceof CompileError);
                 assert.equal(error.line, 2);

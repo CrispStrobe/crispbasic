@@ -28,14 +28,24 @@ END
     assert.equal(out.trim(), '1,44');
 });
 
-test('compiler supports leading \\ line continuation and single-line IF without THEN', async t => {
+test('compiler supports single-line IF without THEN', async t => {
     const out = await compileAndRun(t, `
-x% = 10 +
-\\ 20
+x% = 10 + 20
 IF x% = 30 PRINT ;x%
 END
 `);
     assert.equal(out.trim(), '30');
+});
+
+test('compiler refuses both unpaired and paired backslash continuations with source positions', () => {
+    for (const source of ['x%=10+\n\\20\nEND\n', 'x%=10+\\\n\\20\nEND\n', 'x%=10\\\nPRINT x%\nEND\n']) {
+        assert.throws(() => compileSource(source, {filename:'continuation.bas'}), error => {
+            assert.match(error.message, /line continuation is outside/);
+            assert.equal(error.filename, 'continuation.bas');
+            assert.ok(error.line === 1 || error.line === 2);
+            return true;
+        });
+    }
 });
 
 test('compiler supports @% assignment and legal delimited keyword variable names', async t => {

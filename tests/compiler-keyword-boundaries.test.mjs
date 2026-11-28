@@ -30,5 +30,7 @@ registerCompilerParity({
     name: 'native keyword delimiters',
     createSession: () => createNativeSession(nativeOptions()),
     fixtures: [{name:'legal delimited keyword prefixes remain variables', source:
-        'CLSx%=7:OFFSET%=3:RND2=11:TRUEvalue=13\nPRINT CLSx%;OFFSET%;RND2;TRUEvalue\nEND\n'}]
+        'CLSx%=7:OFFSET%=3:RND2=11:TRUEvalue=13\nPRINT CLSx%;OFFSET%;RND2;TRUEvalue\nEND\n'},
+    {name:'literal backslashes in strings and comments remain data', source:
+        'PRINT "C:\\path"\nREM \\ continuation is only comment data\nEND\n'}]
 });
