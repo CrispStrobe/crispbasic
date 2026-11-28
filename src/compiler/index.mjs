@@ -50,11 +50,10 @@ const functions = new Set([
     'STRING$',
     'INSTR',
     'STR$',
-    'VAL',
-    'OPENIN',
-    'OPENOUT',
-    'OPENUP'
+    'VAL'
 ]);
+const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
+const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
     ['SYS', 'OS calls are not portable'],
@@ -84,16 +83,16 @@ const unsupportedKeywords = [
     'TRACE', 'VPOS', 'WAIT'
 ];
 const delimitedKeywords = new Set([
-    'AND', 'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'DIV',
-    'ENDPROC', 'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'EOR', 'ERL', 'EOF', 'ERR',
-    'EXIT', 'EXT', 'FALSE', 'HIMEM', 'LOMEM', 'MOD', 'MODE', 'NOT', 'OFF', 'OF',
-    'OPENIN', 'OPENOUT', 'OPENUP', 'OR', 'PAGE', 'PTR', 'PI', 'POS', 'QUIT',
-    'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
+    'BGET', 'BPUT', 'BY', 'CLEAR', 'CLOSE', 'CLG', 'CLS', 'COUNT', 'ENDPROC',
+    'ENDWHILE', 'ENDCASE', 'ENDIF', 'END', 'ERL', 'EOF', 'ERR', 'EXIT', 'EXT',
+    'FALSE', 'HIMEM', 'LOMEM', 'OFF', 'OF', 'PAGE', 'PTR', 'PI', 'POS',
+    'QUIT', 'RETURN', 'REPORT', 'RUN', 'RND', 'STOP', 'TIME', 'TRUE', 'VPOS', 'WAIT'
 ]);
 const parenthesizedKeywords = new Set(['INSTR', 'LEFT$', 'MID$', 'POINT', 'RIGHT$', 'STRING$', 'TAB']);
 const keywords = [
     ...new Set([
         ...functions,
+        ...fileIOKeywords,
         ...forbidden.keys(),
         ...unsupportedKeywords,
         'PRINT',
@@ -172,7 +171,7 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
-function tokenize(prepared) {
+function tokenize(prepared, {dataExpression = false} = {}) {
     const result = [];
     for (const record of prepared.lines) {
         const {text, line, basicLine} = record;
@@ -185,25 +184,26 @@ function tokenize(prepared) {
             }
             const start = i,
                 ch = text[i];
-            if (ch === '\\' && /^[ \t]*$/.test(text.slice(i + 1))) {
-                break;
-            }
-            if (ch === '\\' && result.at(-1)?.kind === 'eol') {
-                result.pop();
-                i++;
-                continue;
-            }
+            if (ch === '\\' && !dataExpression)
+                throw new CompileError('backslash line continuation is outside the compiled subset',
+                    {line, basicLine, column: start + 1}, prepared.filename);
             if (ch === '"') {
                 let value = '';
                 i++;
                 for (;;) {
-                    if (i === text.length)
+                    if (i === text.length) {
+                        if (dataExpression) {
+                            add('invalid', 'unterminated string', start);
+                            value = null;
+                            break;
+                        }
                         throw new CompileError(
                             'unterminated string',
                             {line, basicLine, column: start + 1},
                             prepared.filename,
                             'syntax'
                         );
+                    }
                     if (text[i] === '"') {
                         if (text[i + 1] === '"') {
                             value += '"';
@@ -215,7 +215,7 @@ function tokenize(prepared) {
                     }
                     value += text[i++];
                 }
-                add('string', value, start);
+                if (value !== null) add('string', value, start);
                 continue;
             }
             const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/.exec(text.slice(i));
@@ -251,13 +251,13 @@ function tokenize(prepared) {
                 continue;
             }
             if (/[A-Za-z_]/.test(ch)) {
-                const fn = /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
+                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
                     add('name', fn[0], start);
                     i += fn[0].length;
                     continue;
                 }
-                const kw = keywords.find((word) => {
+                const kw = !dataExpression && keywords.find((word) => {
                     if (!text.startsWith(word, i)) return false;
                     const next = text[i + word.length] ?? '';
                     if (parenthesizedKeywords.has(word)) return next === '(';
@@ -270,6 +270,19 @@ function tokenize(prepared) {
                     }
                     add('keyword', kw, start);
                     i += kw.length;
+                    if (kw === 'DATA') {
+                        let quoted = false;
+                        for (let j = i; j < text.length; j++) {
+                            const dataCh = text[j];
+                            if (dataCh === '"') quoted = !quoted;
+                            if (!quoted && (dataCh === '\t' || dataCh.charCodeAt(0) >= 128))
+                                throw new CompileError('unquoted DATA requires ASCII text without tabs; quote string data',
+                                    {line, basicLine, column: j + 1}, prepared.filename);
+                        }
+                        add('data', text.slice(i), i);
+                        i = text.length;
+                        break;
+                    }
                     continue;
                 }
                 const name = /^[A-Za-z_][A-Za-z_0-9]*(?:\$|%%|%|#|&)?/.exec(text.slice(i))[0];
@@ -280,6 +293,11 @@ function tokenize(prepared) {
             const op = /^(?:>>>|>>|<<|<=|>=|<>|\+=|-=|\*=|\/=|[+\-*/^=<>(),:;~'!?\[\]$|@#])/.exec(
                 text.slice(i)
             );
+            if (!op && dataExpression) {
+                add('invalid', ch, start);
+                i++;
+                continue;
+            }
             if (!op)
                 throw new CompileError(
                     `unsupported source character ${JSON.stringify(ch)}`,
@@ -324,12 +342,15 @@ const precedence = new Map([
 ]);
 
 class Parser {
-    constructor(prepared) {
-        this.tokens = tokenize(prepared);
+    constructor(prepared, {dataExpression = false} = {}) {
+        this.tokens = tokenize(prepared, {dataExpression});
+        this.dataExpression = dataExpression;
+        this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
         this.definitions = [];
         this.dataEntries = [];
+        this.numericDataRead = false;
         this.context = null;
         this.statementLevel = 0;
     }
@@ -337,7 +358,7 @@ class Parser {
         return this.tokens[this.i];
     }
     is(value) {
-        return !['string', 'number', 'name'].includes(this.token.kind) && this.token.value === value;
+        return !['string', 'number', 'name', 'data'].includes(this.token.kind) && this.token.value === value;
     }
     take(value) {
         if (this.is(value)) return this.tokens[this.i++];
@@ -370,6 +391,8 @@ class Parser {
     expression(min = 0) {
         let t = this.token,
             left;
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+            this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && ['!', '?', '$', '|', '[', ']', '@'].includes(t.value))
@@ -389,10 +412,6 @@ class Parser {
         } else if (t.kind === 'keyword' && ['TRUE', 'FALSE', 'PI', 'TIME'].includes(t.value)) {
             this.i++;
             left = {kind: 'constant', value: t.value, t};
-        } else if (t.kind === 'keyword' && ['BGET', 'EOF', 'EXT', 'PTR'].includes(t.value)) {
-            this.i++;
-            this.expect('#');
-            left = {kind: 'file-expr', op: t.value, ch: this.expression(9), t};
         } else if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -403,10 +422,10 @@ class Parser {
             left = {kind: 'builtin', name: t.value, args, hex, t};
         } else if (t.kind === 'name') {
             this.i++;
-            if (t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
+            if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             const hasArgs = !!this.take('('),
                 args = hasArgs ? this.list(')', () => this.expression()) : [];
-            if (t.value.startsWith('FN')) left = {kind: 'call', name: t.value, args, t};
+            if (!this.dataExpression && t.value.startsWith('FN')) left = {kind: 'call', name: t.value, args, t};
             else left = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, t};
         } else this.error(`unsupported expression ${t.value}`, t);
         while (
@@ -491,6 +510,8 @@ class Parser {
     }
     parseStatement() {
         const t = this.token;
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+            this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -507,31 +528,8 @@ class Parser {
                 );
             return this.definition(t);
         }
-        if (this.take('CLOSE')) {
-            this.expect('#');
-            return {kind: 'file-close', ch: this.expression(), t};
-        }
-        if (this.take('BPUT')) {
-            this.expect('#');
-            const ch = this.expression();
-            this.expect(',');
-            const val = this.expression();
-            return {kind: 'file-bput', ch, val, t};
-        }
-        if (this.take('PTR')) {
-            this.expect('#');
-            const ch = this.expression(99);
-            this.expect('=');
-            const val = this.expression();
-            return {kind: 'file-ptr-set', ch, val, t};
-        }
         if (this.take('PRINT')) {
-            if (this.take('#')) {
-                const ch = this.expression();
-                const items = [];
-                while (this.take(',')) items.push(this.expression());
-                return {kind: 'file-print', ch, items, t};
-            }
+            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
             const items = [];
             while (!this.endStatement()) {
                 if (this.take(';')) items.push({kind: 'semicolon'});
@@ -545,30 +543,12 @@ class Parser {
             return {kind: 'print', items, t};
         }
         if (this.take('DATA')) {
-            const items = [];
-            for (;;) {
-                let neg = false;
-                if (this.take('-')) neg = true;
-                else this.take('+');
-                if (this.token.kind === 'string') {
-                    if (neg) this.error('invalid DATA item', this.token, 'syntax');
-                    items.push({string: true, value: this.tokens[this.i++].value});
-                } else if (this.token.kind === 'number') {
-                    const num = Number(this.tokens[this.i++].value);
-                    items.push({string: false, value: neg ? -num : num});
-                } else if (this.endStatement()) {
-                    break;
-                } else {
-                    // Unquoted DATA string token(s) up to ',' or end of statement
-                    let s = '';
-                    while (!this.endStatement() && this.token.value !== ',') {
-                        s += this.tokens[this.i++].value;
-                    }
-                    items.push({string: true, value: s});
-                }
-                if (!this.take(',')) break;
-            }
-            this.dataEntries.push({basicLine: t.basicLine, items});
+            const raw = this.tokens[this.i++];
+            if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
+            // BBCSDL searches DATA only at the start of a BASIC line. DATA
+            // encountered elsewhere still skips the rest of its source line.
+            const line = this.prepared.lines.find(record => record.line === t.line);
+            if (!line.text.slice(0, t.column - 1).trim()) this.dataEntries.push({...raw, t});
             return {kind: 'noop', t};
         }
         if (this.take('READ')) {
@@ -576,9 +556,23 @@ class Parser {
             do {
                 variables.push(this.variable());
             } while (this.take(','));
+            if (variables.some(variable => !variable.name.endsWith('$'))) this.numericDataRead = true;
             return {kind: 'read', variables, t};
         }
         if (this.take('RESTORE')) {
+            if (this.is('+'))
+                this.error('relative RESTORE is outside the compiled subset; use an absolute line expression', this.token);
+            const first = this.token;
+            const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
+            if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
+                this.error('fractional or exponent RESTORE literals require parentheses', first);
+            if ((first.kind === 'number' && /^0+$/.test(first.value) && /^0/.test(source)) ||
+                (this.is('-') && /^-0/.test(source) && this.tokens[this.i + 1]?.kind === 'number' && /^0+$/.test(this.tokens[this.i + 1].value))) {
+                this.i += this.is('-') ? 2 : 1;
+                if (!this.endStatement())
+                    this.error('RESTORE expressions beginning with literal zero require parentheses', first);
+                return {kind: 'restore', line: null, t};
+            }
             const line = this.endStatement() ? null : this.expression();
             return {kind: 'restore', line, t};
         }
@@ -637,12 +631,7 @@ class Parser {
             return {kind: 'slice-assign', mode, target, a, b, value, t};
         }
         if (this.take('INPUT')) {
-            if (this.take('#')) {
-                const ch = this.expression();
-                const variables = [];
-                while (this.take(',')) variables.push(this.variable());
-                return {kind: 'file-input', ch, variables, t};
-            }
+            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
             const lineMode = !!this.take('LINE');
             let prompt = null,
                 question = true;
@@ -813,8 +802,83 @@ function cstring(value) {
         '"' + Array.from(value, (ch) => `\\${ch.charCodeAt(0).toString(8).padStart(3, '0')}`).join('') + '"'
     );
 }
+function literalInteger(expression) {
+    if (expression?.kind === 'number' && /^-?\d+$/.test(expression.value))
+        return BigInt(expression.value);
+    if (expression?.kind === 'unary' && ['+', '-'].includes(expression.op)) {
+        const value = literalInteger(expression.value);
+        return value === null ? null : expression.op === '-' ? -value : value;
+    }
+    return null;
+}
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
+
+// DATA is text until a READ chooses its interpretation. Build the possible
+// source cursor transitions now; generated C never parses BASIC at run time.
+function dataStates(parser) {
+    const records = parser.dataEntries, states = [], indices = new Map();
+    const at = (record, offset = 0, invalid = false) => {
+        if (record >= records.length) return -1;
+        const key = `${record}:${offset}:${invalid}`;
+        if (!indices.has(key)) {
+            indices.set(key, states.length);
+            states.push({record, offset, invalid});
+        }
+        return indices.get(key);
+    };
+    const starts = records.map((_, i) => at(i));
+    const after = (record, offset) => {
+        const text = records[record].value;
+        while (text[offset] === ' ') offset++;
+        if (offset === text.length || text[offset] === ':') return at(record + 1);
+        if (text[offset] === ',') return at(record, offset + 1);
+        return at(record, offset, true);
+    };
+    for (let i = 0; i < states.length; i++) {
+        const state = states[i], record = records[state.record], text = record.value;
+        if (state.invalid) continue;
+        let cursor = state.offset;
+        while (text[cursor] === ' ') cursor++;
+        if (text[cursor] === '"') {
+            state.string = '';
+            cursor++;
+            for (;;) {
+                if (cursor === text.length)
+                    parser.error('unterminated DATA string', record, 'syntax');
+                const ch = text[cursor++];
+                if (ch !== '"') { state.string += ch; continue; }
+                if (text[cursor] === '"') { state.string += '"'; cursor++; continue; }
+                break;
+            }
+            let next = cursor;
+            while (text[next] === ' ') next++;
+            if (text[next] === '\\')
+                parser.error('DATA line continuation after a quoted field is outside the compiled subset',
+                    {...record, column: record.column + next});
+            state.stringNext = after(state.record, cursor);
+        } else {
+            const end = text.indexOf(',', cursor);
+            state.string = text.slice(cursor, end < 0 ? text.length : end);
+            state.stringNext = end < 0 ? at(state.record + 1) : at(state.record, end + 1);
+        }
+        const column = record.column + state.offset;
+        const expressionParser = new Parser({filename: parser.filename, lines: [{
+            line: record.line, basicLine: record.basicLine,
+            text: ' '.repeat(column - 1) + text.slice(state.offset)
+        }]}, {dataExpression: true});
+        try {
+            state.expression = expressionParser.expression();
+            state.numericNext = after(state.record, expressionParser.token.column - record.column);
+        } catch (error) {
+            if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
+            state.expression = null;
+        }
+        if (parser.numericDataRead && expressionParser.token.value === '\\')
+            parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
+    }
+    return {records, states, starts};
+}
 
 class Generator {
     constructor(prepared, parser, target, numericProfile) {
@@ -841,6 +905,11 @@ class Generator {
         return `cb_${prefix}_${++this.serial}`;
     }
     name(variable) {
+        if (variable.name === '@%') {
+            if (variable.indices !== null)
+                this.error('@% is the scalar numeric formatting control, not an array', variable.t);
+            return 'cb_format_control';
+        }
         if (this.numericProfile === 'binary64' && variable.name.endsWith('%%'))
             this.error(
                 '64-bit integer variables are not yet supported by the binary64 target profile',
@@ -923,21 +992,7 @@ class Generator {
                     right = this.expression(e.right);
                 return this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
             }
-            case 'file-expr': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', e.t, 'target-capability');
-                const ch = `cb_as_int64(${this.expression(e.ch)})`;
-                const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get'}[e.op];
-                return this.temp(`${fn}(${ch})`);
-            }
             case 'builtin': {
-                if (['OPENIN', 'OPENOUT', 'OPENUP'].includes(e.name)) {
-                    if (this.target !== 'native')
-                        this.error('file I/O is only supported on the native target', e.t, 'target-capability');
-                    if (e.args.length !== 1) this.error(`wrong number of arguments to ${e.name}`, e.t, 'arity');
-                    const mode = e.name === 'OPENIN' ? '"rb"' : e.name === 'OPENOUT' ? '"wb"' : '"r+b"';
-                    return this.temp(`cb_file_open(${this.expression(e.args[0])}, ${mode})`);
-                }
                 const arities = {
                     LEFT$: [1, 2],
                     RIGHT$: [1, 2],
@@ -1014,50 +1069,16 @@ class Generator {
                 this.emit(time ? `cb_time_set(${value});` : `cb_set(${p}, ${value});`);
                 break;
             }
-            case 'file-close':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_close(cb_as_int64(${this.expression(s.ch)}));`);
-                break;
-            case 'file-bput':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_bput(cb_as_int64(${this.expression(s.ch)}), ${this.expression(s.val)});`);
-                break;
-            case 'file-ptr-set':
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                this.emit(`cb_file_ptr_set(cb_as_int64(${this.expression(s.ch)}), cb_as_int64(${this.expression(s.val)}));`);
-                break;
-            case 'file-print': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                const ch = this.fresh('ch');
-                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
-                for (const item of s.items) this.emit(`cb_file_print_item(${ch}, ${this.expression(item)});`);
-                break;
-            }
-            case 'file-input': {
-                if (this.target !== 'native')
-                    this.error('file I/O is only supported on the native target', s.t, 'target-capability');
-                const ch = this.fresh('ch');
-                this.emit(`int64_t ${ch} = cb_as_int64(${this.expression(s.ch)});`);
-                for (const v of s.variables) {
-                    const p = this.pointer(v);
-                    this.emit(`cb_set(${p}, cb_file_input_item(${ch}, ${variableKind(v.name)}));`);
-                }
-                break;
-            }
             case 'read': {
                 for (const v of s.variables) {
                     const p = this.pointer(v);
-                    this.emit(`cb_read_item(${p}, cb_data_items, sizeof(cb_data_items)/sizeof(cb_data_items[0]));`);
+                    this.emit(`cb_read_item(${p});`);
                 }
                 break;
             }
             case 'restore': {
-                const target = s.line ? `cb_as_int64(${this.expression(s.line)})` : '0';
-                this.emit(`cb_restore_line(${target}, cb_data_labels, sizeof(cb_data_labels)/sizeof(cb_data_labels[0]));`);
+                if (s.line) this.emit(`cb_restore_line((uint16_t)cb_as_int64(${this.expression(s.line)}));`);
+                else this.emit('cb_data_pos = 0;');
                 break;
             }
             case 'vdu-bytes':
@@ -1106,10 +1127,20 @@ class Generator {
                 break;
             }
             case 'slice-assign': {
-                const p = this.pointer(s.target),
-                    a = `cb_as_int64(${this.expression(s.a)})`,
-                    b = s.b ? `cb_as_int64(${this.expression(s.b)})` : '0',
-                    rhs = this.expression(s.value);
+                const count = s.mode === 1 ? s.b : s.a,
+                    constant = literalInteger(count);
+                if (constant !== null && constant >= -9223372036854775808n &&
+                    constant <= 9223372036854775807n && BigInt.asIntN(32, constant) < -1n)
+                    this.error('slice lengths below -1 are outside the compiled subset',
+                        count.t, 'unsupported-slice-bound');
+                const p = this.pointer(s.target), a = this.fresh('slice_a');
+                this.emit(`int32_t ${a} = cb_slice_parameter(${this.expression(s.a)});`);
+                let b = '0';
+                if (s.b) {
+                    b = this.fresh('slice_b');
+                    this.emit(`int32_t ${b} = cb_slice_parameter(${this.expression(s.b)});`);
+                }
+                const rhs = this.expression(s.value);
                 this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
                 break;
             }
@@ -1325,35 +1356,66 @@ class Generator {
             this.indent--;
             this.emit('}');
         }
+        const data = dataStates(this.parser);
+        this.emit('static void cb_read_item(cb_var *target) {');
+        this.indent++;
+        this.emit('unsigned long saved_line = cb_line;');
+        this.emit('switch (cb_data_pos) {');
+        this.indent++;
+        data.states.forEach((state, i) => {
+            const record = data.records[state.record];
+            this.emit(`case ${i}: {`);
+            this.indent++;
+            this.emit(`cb_line = ${record.line};`);
+            if (state.invalid) this.emit('cb_fail("invalid DATA separator");');
+            else {
+                this.emit('if (target->kind == 2) {');
+                this.indent++;
+                this.emit(`cb_set(target, cb_string_value((const unsigned char *)${cstring(state.string)}, ${state.string.length}u));`);
+                this.emit(`cb_data_pos = ${state.stringNext < 0 ? 'SIZE_MAX' : state.stringNext};`);
+                this.indent--;
+                this.emit('} else {');
+                this.indent++;
+                if (state.expression) {
+                    const value = this.expression(state.expression);
+                    this.emit(`cb_set(target, ${value});`);
+                    this.emit(`cb_data_pos = ${state.numericNext < 0 ? 'SIZE_MAX' : state.numericNext};`);
+                } else this.emit('cb_fail("invalid numeric DATA expression");');
+                this.indent--;
+                this.emit('}');
+            }
+            this.emit('cb_line = saved_line;');
+            this.emit('return;');
+            this.indent--;
+            this.emit('}');
+        });
+        this.emit('default: cb_fail("out of DATA");');
+        this.indent--;
+        this.emit('}');
+        this.indent--;
+        this.emit('}');
+        this.emit('static void cb_restore_line(uint16_t target) {');
+        this.indent++;
+        this.emit('switch (target) {');
+        this.indent++;
+        for (const line of this.prepared.lines) {
+            const next = data.records.findIndex(record => record.basicLine >= line.basicLine);
+            this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
+        }
+        this.emit('default: cb_fail("no such line");');
+        this.indent--;
+        this.emit('}');
+        this.indent--;
+        this.emit('}');
         const declarations = [...this.variables]
             .map(
                 ([name, c]) =>
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`));
-        const flatData = [];
-        const dataLabels = [];
-        for (const entry of this.parser.dataEntries) {
-            dataLabels.push(`{${entry.basicLine}u, ${flatData.length}u}`);
-            for (const it of entry.items) {
-                if (it.string) {
-                    flatData.push(`{1, 0.0L, ${cstring(it.value)}, ${it.value.length}u}`);
-                } else {
-                    const numStr = Object.is(it.value, -0) ? '-0.0L' : `${it.value}L`;
-                    flatData.push(`{0, ${numStr}, NULL, 0u}`);
-                }
-            }
-        }
-        declarations.push(
-            flatData.length
-                ? `static const cb_data_item cb_data_items[] = {${flatData.join(', ')}};`
-                : 'static const cb_data_item cb_data_items[1] = {{0, 0.0L, NULL, 0u}};'
-        );
-        declarations.push(
-            dataLabels.length
-                ? `static const cb_data_label cb_data_labels[] = {${dataLabels.join(', ')}};`
-                : 'static const cb_data_label cb_data_labels[1] = {{0u, 0u}};'
-        );
+        declarations.push('static size_t cb_data_pos = 0;',
+            'static void cb_read_item(cb_var *target);',
+            'static void cb_restore_line(uint16_t target);');
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.map(() => `cb_value`)].join(', ')});`

@@ -69,12 +69,32 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
 | Conditionals | Inline and block `IF ... THEN ... ELSE`, `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. The selector is evaluated once. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
-| Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. A nested `PRINT` inside a function retains its caller's formatting state. |
+| Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
+| Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
 | Maths | `ABS`, `ACS`, `ASN`, `ATN`, `COS`, `DEG`, `EXP`, `INT`, `LN`, `LOG`, `PI`, `RAD`, `SGN`, `SIN`, `SQR`, `TAN`, and `RND`. Seeded random sequences can be compared deterministically. |
 | Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
 | Portable pins | `PROCpinMode`, `PROCdigitalWrite`, `PROCdigitalToggle`, `FNdigitalRead`, `PROCdelay` and `FNmillis`. |
+
+Byte variables and array elements ending in `&` first use the target's checked
+signed-32 assignment conversion, then retain the low eight bits. Values outside
+that checked range do not silently wrap. `SWAP` requires matching variable
+types; it does not convert between a byte, integer, default number, double or
+string. Scalar and individual array-element swaps are supported.
+
+`LEFT$`, `RIGHT$` and `MID$` assignments convert their position and length
+arguments through checked integer expressions and then signed-32 narrowing.
+The replacement is limited by the right-hand string and available target
+space; `RIGHT$` aligns the actual replacement with the target's end. A `MID$`
+position outside the existing string leaves it unchanged. Exactly `-1` as a
+length means one less than the complete target string length, including in
+`MID$` assignments. Counts below `-1` after signed-32 conversion are outside
+this compiled subset: known integer literals receive an
+`unsupported-slice-bound` compile diagnostic, and dynamic counts receive a
+runtime source-line diagnostic. This boundary follows an observed native
+BBCSDL crash for `RIGHT$(s$,-2)`; that crash is not emulated or claimed as a
+passing comparison. Read-side string functions retain their separate semantics.
 
 The compiler's parser is independent of the BBCSDL tokenizer/parser. In
 particular, it preserves BBC's unary-operator binding and left-associative
@@ -87,6 +107,23 @@ Definitions must follow an unconditional top-level `END` or `QUIT`. This avoids
 silently changing a program that actually executes into a definition in the
 interpreter. An `END` inside a conditional is not taken as proof of termination.
 
+`DATA` retains BBCSDL's un-tokenized contents: spellings such as `SIN` are
+variable names there, rather than tokens for built-in functions. The compiler
+builds the possible typed read positions and numeric expressions ahead of time;
+it does not embed a BASIC parser in the executable. Only `DATA` at the start of a
+source line participates in the data stream. A `DATA` statement elsewhere still
+ends execution of the remainder of its line, as in BBCSDL.
+
+Relative `RESTORE +n`, `LOCAL DATA` and `RESTORE DATA` are not supported. Put
+fractional/exponent expressions or expressions beginning with literal zero in
+parentheses after `RESTORE`; the unparenthesized zero literal follows BBCSDL's
+tokenization and resets the stream. Unquoted data requires ASCII text without
+tabs; quote string data containing those characters. Literal backslashes survive
+string reads. If a possible numeric read would interpret a backslash as line
+continuation, quote the literal string field instead.
+Numeric DATA indirection remains forbidden. These unsupported forms receive a
+source-line diagnostic before C is emitted.
+
 ## Refusals and current boundaries
 
 Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
@@ -95,13 +132,35 @@ or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, or star OS commands. It
 does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 
+File I/O is refused on every compiler target with the `unsupported-file-io`
+diagnostic at its original source line. This includes `OPENIN`, `OPENOUT`,
+`OPENUP`, `BGET#`, `BPUT#`, `PRINT#`, `INPUT#`, `CLOSE#`, `PTR#` reads and
+assignments, `EXT#` and `EOF#`. Console `PRINT` and `INPUT` remain supported;
+use the interpreter or a full native bundle for programs that need files.
+
+This boundary follows an observed compatibility failure in the attempted
+native extension: BBCSDL's default records use five-byte numeric values and
+CR-terminated strings, while the extension wrote LF-delimited decimal text.
+An independent codec corrected completed records and cross-reader tests, but
+fatal-error probes exposed BBCSDL's additional 256-byte file-cache semantics.
+A console-flushing `_Exit` experiment also lost already completed blocks.
+The incomplete implementation, unchanged failing tests and measurements are
+preserved in the [separate file-I/O work-in-progress checkpoint](https://github.com/CrispStrobe/crispbasic/tree/48bb900f9379241d833dd0f4a91d1dcb4f263552).
+They are not passing qualification for this compiler. The interpreter and
+bundler file routes retain their existing behavior.
+
 Other syntax outside the table also receives a source diagnostic. Current
-examples include `GOTO`/`GOSUB`, `DATA`/`READ`/`RESTORE`, `ON ERROR`, file/graphics/
+examples include `GOTO`/`GOSUB`, `ON ERROR`, file/graphics/
 sound operations, interpreter formatting-system variables, whole-array
 expressions and array parameters. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
 segments are outside the supported input grammar.
+
+Backslash line continuation is refused with a source position, including paired
+and leading-only forms. Backslashes in quoted strings, comments and literal DATA
+remain data. This compiler boundary does not restrict interpreter execution or
+bundled programs.
 
 An `INPUT` target subscript may call an ordinary function. If that function (or
 a function/procedure it calls) can itself execute `INPUT`, compilation refuses
