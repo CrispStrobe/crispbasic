@@ -339,17 +339,19 @@ static cb_value cb_get(cb_var *variable) {
 static void cb_set(cb_var *variable, cb_value value) {
     if((variable->kind==2)!=value.string)cb_fail("type mismatch in assignment");
     if(!value.string) {
-        if(variable->kind==1) {
+        if(variable->kind==1||variable->kind==5) {
 #ifdef CB_NATIVE_ARMV7
             int64_t integer=cb_armv7_assignment_integer(value);
 #else
             int64_t integer=cb_as_int64(value);
 #endif
             if(integer<INT32_MIN||integer>INT32_MAX)cb_fail("number too big for integer assignment");
-            value=cb_integer_value(integer);
+            /* Byte stores first require the same checked signed-32 value as
+             * integer stores, then retain its low eight bits. This is not a
+             * bitwise conversion that silently wraps an out-of-range input. */
+            value=cb_integer_value(variable->kind==5?(uint8_t)integer:integer);
         }
         else if(variable->kind==4)value=cb_integer_value(cb_as_int64(value));
-        else if(variable->kind==5)value=cb_integer_value((uint8_t)cb_as_int64(value));
         else if(variable->kind==3) {
             double stored=(double)value.number;uint64_t encoding;
             memcpy(&encoding,&stored,sizeof encoding);
@@ -451,30 +453,40 @@ static void cb_file_ptr_set(int64_t ch, int64_t pos) {
 }
 #endif
 static void cb_swap(cb_var *a,cb_var *b) {
-    if((a->kind==2)!=(b->kind==2))cb_fail("type mismatch");
     cb_value va=cb_get(a),vb=cb_get(b);
+    if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
     cb_set(a,vb);cb_set(b,va);
 }
-static void cb_slice_assign(cb_var *target,int mode,int64_t a,int64_t b,int has_b,cb_value rhs) {
+static int32_t cb_slice_parameter(cb_value value) {
+    /* BBC slice syntax performs a checked integer expression conversion,
+     * then narrows to signed 32 bits. Native ARM bitwise operations may
+     * saturate instead, so reject overflow before reusing their narrowing. */
+    if(!value.integer) {
+        long double whole=truncl(cb_number(value));
+        if(whole < -9223372036854775808.0L || whole >= 9223372036854775808.0L)
+            cb_fail("number too big for slice parameter");
+    }
+    return cb_as_int32(value);
+}
+static void cb_slice_assign(cb_var *target,int mode,int32_t a,int32_t b,int has_b,cb_value rhs) {
     if(target->kind!=2||!rhs.string)cb_fail("type mismatch");
     cb_value cur=cb_get(target);
     size_t len=cur.text->length, rlen=rhs.text->length;
-    size_t start=0, count=0;
-    if(mode==0) { /* LEFT$(s$, n) */
-        count=a<0?len:(size_t)a;
-        if(count>len)count=len;
-    } else if(mode==2) { /* RIGHT$(s$, n) */
-        count=a<0?len:(size_t)a;
-        if(count>len)count=len;
-        start=len-count;
-    } else { /* MID$(s$, pos[, n]) */
-        start=a<1?0:(size_t)(a-1);
-        if(start>len)start=len;
-        size_t avail=len-start;
-        count=has_b?(b<0?0:(size_t)b):avail;
-        if(count>avail)count=avail;
+    int32_t requested=mode==1?(has_b?b:INT32_MAX):a;
+    size_t start=0, count;
+    if(requested < -1)cb_fail("slice lengths below -1 are outside the compiled subset");
+    if(mode==1) {
+        if(a<1 || (uint64_t)a>len) {
+            cb_release(cur);cb_release(rhs);return;
+        }
+        start=(size_t)a-1;
     }
+    /* Exactly -1 means one less than the complete target string length. */
+    count=requested==-1?(len?len-1:0):(size_t)requested;
     if(rlen<count)count=rlen;
+    if(count>len-start)count=len-start;
+    /* RIGHT$ aligns the actual replacement, including a short RHS. */
+    if(mode==2)start=len-count;
     unsigned char *buf=cb_allocate(len);
     memcpy(buf,cur.text->data,len);
     if(count)memcpy(buf+start,rhs.text->data,count);

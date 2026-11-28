@@ -813,6 +813,15 @@ function cstring(value) {
         '"' + Array.from(value, (ch) => `\\${ch.charCodeAt(0).toString(8).padStart(3, '0')}`).join('') + '"'
     );
 }
+function literalInteger(expression) {
+    if (expression?.kind === 'number' && /^-?\d+$/.test(expression.value))
+        return BigInt(expression.value);
+    if (expression?.kind === 'unary' && ['+', '-'].includes(expression.op)) {
+        const value = literalInteger(expression.value);
+        return value === null ? null : expression.op === '-' ? -value : value;
+    }
+    return null;
+}
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
@@ -1106,10 +1115,20 @@ class Generator {
                 break;
             }
             case 'slice-assign': {
-                const p = this.pointer(s.target),
-                    a = `cb_as_int64(${this.expression(s.a)})`,
-                    b = s.b ? `cb_as_int64(${this.expression(s.b)})` : '0',
-                    rhs = this.expression(s.value);
+                const count = s.mode === 1 ? s.b : s.a,
+                    constant = literalInteger(count);
+                if (constant !== null && constant >= -9223372036854775808n &&
+                    constant <= 9223372036854775807n && BigInt.asIntN(32, constant) < -1n)
+                    this.error('slice lengths below -1 are outside the compiled subset',
+                        count.t, 'unsupported-slice-bound');
+                const p = this.pointer(s.target), a = this.fresh('slice_a');
+                this.emit(`int32_t ${a} = cb_slice_parameter(${this.expression(s.a)});`);
+                let b = '0';
+                if (s.b) {
+                    b = this.fresh('slice_b');
+                    this.emit(`int32_t ${b} = cb_slice_parameter(${this.expression(s.b)});`);
+                }
+                const rhs = this.expression(s.value);
                 this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
                 break;
             }
