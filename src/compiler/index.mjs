@@ -352,6 +352,7 @@ class Parser {
         this.definitions = [];
         this.dataEntries = [];
         this.numericDataRead = false;
+        this.localizedArrays = new Set();
         this.context = null;
         this.statementLevel = 0;
     }
@@ -616,17 +617,20 @@ class Parser {
             return {kind: 'vdu', items, t};
         }
         if (this.take('SWAP')) {
-            const left = this.variable();
+            const left = this.variable(false, true);
             this.expect(',');
-            const right = this.variable();
+            const right = this.variable(false, true);
             return {kind: 'swap', left, right, t};
         }
         if (this.take('LEFT$') || this.take('MID$') || this.take('RIGHT$')) {
             const mode = t.value === 'LEFT$' ? 0 : t.value === 'MID$' ? 1 : 2;
             this.expect('(');
             const target = this.variable();
-            this.expect(',');
-            const a = this.expression();
+            let a;
+            if (mode === 1) {
+                this.expect(',');
+                a = this.expression();
+            } else a = this.take(',') ? this.expression() : {kind: 'number', value: mode === 0 ? '-1' : '1', t};
             const b = mode === 1 && this.take(',') ? this.expression() : null;
             this.expect(')');
             this.expect('=');
@@ -674,6 +678,8 @@ class Parser {
             } while (this.take(','));
             if (variables.some((v) => v.indices?.length))
                 this.error('LOCAL array declarations must use empty ()', t, 'syntax');
+            for (const variable of variables)
+                if (variable.indices !== null) this.localizedArrays.add(variable.name);
             return {kind: 'local', variables, t};
         }
         if (this.take('IF')) {
@@ -1140,6 +1146,16 @@ class Generator {
                 }
                 break;
             case 'swap': {
+                const leftWhole = s.left.indices?.length === 0;
+                const rightWhole = s.right.indices?.length === 0;
+                if (leftWhole || rightWhole) {
+                    if (leftWhole !== rightWhole)
+                        this.error('SWAP cannot mix whole arrays with scalar or element operands', s.t, 'type');
+                    if ([s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
+                        this.error('whole-array SWAP of a LOCAL array is outside the compiled subset', s.t, 'unsupported-array-swap');
+                    this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)});`);
+                    break;
+                }
                 const p1 = this.pointer(s.left),
                     p2 = this.pointer(s.right);
                 this.emit(`cb_swap(${p1}, ${p2});`);

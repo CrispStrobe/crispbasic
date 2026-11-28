@@ -60,3 +60,35 @@ branch has been imported. Existing DATA, formatting-control, storage and
 numeric-profile corrections remain. Native file operations and unsupported
 graphics-dependent WIDTH(string$) still receive explicit compiler diagnostics.
 Raw VDU support does not provide a graphical renderer or physical board proof.
+
+## Disposition of the unmerged compiler remediation branch
+
+The compiler changes at `89695da25f0cf565ac0ea039772c708641dbcf11` were reviewed
+against the already merged correction series and the independent probes.
+
+| Area | Disposition |
+| --- | --- |
+| WIDTH, COUNT, raw VDU, empty-VDU refusal and GCOL argument/output order | Retained selectively, with independent native/WASM tests; additional PRINT bugs were fixed during this audit. |
+| Optional LEFT$/RIGHT$ assignment counts | Retained, using the current checked slice conversions and unsafe-negative-count guard. |
+| Whole-array SWAP | Retained for global operands with native/WASM comparisons; operands declared LOCAL anywhere in source are explicitly refused because the orphan descriptor exchange changes lifetime behavior. |
+| Keyword boundaries, checked byte storage, same-type scalar SWAP and source diagnostics | Qualified equivalents already arrived through merged PR #2; those versions remain. |
+| DATA parsing and absolute RESTORE | The current generated cursor-state implementation remains. It preserves typed READ positions, raw spaces and expression timing that a flat list of DATA items does not. |
+| LOCAL DATA, RESTORE DATA and relative RESTORE | Remain explicitly unsupported. The orphan proposals depend on the replaced DATA representation and have not been independently qualified against the current cursor model. Their source remains in the original branch history. |
+| Native file I/O and its binary record helpers | Superseded by the qualified explicit refusal after observed BBCSDL file-cache/fatal-error incompatibilities. The separate WIP and its evidence remain preserved. |
+| Backslash continuation | Superseded by the current explicit refusal; interpreter and bundle support are unaffected. |
+| Numeric formatting and AVR output | The merged, independently qualified @% implementation, precision modes and exact AVR formatter remain; the orphan version would remove these routines or restrict @% on Uno. |
+| Omission of unused DATA C declarations | A source-size optimization, not a semantic fix. The current generated declarations are unused and removed by the optimizing C toolchains when DATA is unused; this optimization was not imported with the incompatible DATA rewrite. |
+| Formatting and C-warning cleanup | No wholesale formatting/runtime replacement: it would obscure the semantic review and reintroduce the superseded implementations above. |
+
+An independent native probe demonstrated the LOCAL-array distinction: after a
+local string array is swapped with a global array, BBCSDL clears the moved
+local element at return. A simple descriptor exchange retains it and frees
+different storage. That case therefore receives `unsupported-array-swap`,
+including when the LOCAL declaration is in an otherwise unused definition.
+
+## Fresh focused execution
+
+At output-source commit `8d04885d8874aa0abceab09043d8d9a3e4ddaa3b`, the dedicated
+native and WASM test entrypoints completed **60/60** checks with zero failures,
+skips or cancellations. `output-tests.log` preserves the complete output.
+The later storage-addition run is recorded separately in `storage-tests.log`.

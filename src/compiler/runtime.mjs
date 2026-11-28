@@ -393,6 +393,12 @@ static void cb_swap(cb_var *a,cb_var *b) {
     if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
     cb_set(a,vb);cb_set(b,va);
 }
+static void cb_swap_array(cb_array *a,cb_array *b) {
+    cb_array saved;
+    if(!a->dimensions||!b->dimensions)cb_fail("no such variable");
+    if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
+    saved=*a;*a=*b;*b=saved;
+}
 static int32_t cb_slice_parameter(cb_value value) {
     /* Native AArch64 uses its saturating real conversion here as well as in
      * bitwise expressions. The other qualified profiles check the int64 range

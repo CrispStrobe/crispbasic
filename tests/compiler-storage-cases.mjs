@@ -42,6 +42,30 @@ END
 `
         },
         {
+            name: 'optional LEFT and RIGHT assignment counts retain BBCSDL defaults',
+            source: `s$="abcdef":LEFT$(s$)="12345678":PRINT s$
+s$="abcdef":RIGHT$(s$)="12345678":PRINT s$
+s$="a":LEFT$(s$)="XY":PRINT s$
+s$="a":RIGHT$(s$)="XY":PRINT s$
+s$="":LEFT$(s$)="X":RIGHT$(s$)="Y":PRINT LEN(s$)
+DIM a$(1):a$(1)="abcdef":LEFT$(a$(1))="XY":RIGHT$(a$(1))="!":PRINT a$(1)
+END
+`
+        },
+        {
+            name: 'whole-array SWAP retains descriptors bounds values and self-swap',
+            source: `DIM a%(1),b%(2,1),s$(1),t$(2),x&(0),y&(2)
+a%(1)=11:b%(2,1)=21:s$(1)="A":t$(2)="B":x&(0)=7:y&(2)=255
+SWAP a%(),b%():PRINT ;a%(2,1);":";b%(1)
+SWAP a%(),a%():PRINT ;a%(2,1)
+SWAP s$(),t$():PRINT s$(2);t$(1)
+SWAP s$(),s$():PRINT s$(2)
+SWAP x&(),y&():PRINT ;x&(2);":";y&(0)
+SWAP a%(),b%():PRINT ;a%(1);":";b%(2,1)
+END
+`
+        },
+        {
             name: 'short and clipped LEFT and RIGHT replacements',
             source: sliceProgram([
                 ['LEFT$', '4', 'X'], ['RIGHT$', '4', 'X'],
@@ -145,6 +169,22 @@ for (const statement of [
 
 testCase('SWAP checks undefined operands before comparing their types', async t => {
     await compareError(t, 'PRINT "before"\na%=7:SWAP a%,missing\nEND\n', 26, 'no such variable');
+});
+
+testCase('whole-array SWAP preserves undefined-array and type errors', async t => {
+    await compareError(t, 'PRINT "before"\nDIM a%(1):SWAP a%(),missing%()\nEND\n', 26, 'no such variable');
+    await compareError(t, 'PRINT "before"\nDIM a%(1),b(1):SWAP a%(),b()\nEND\n', 6, 'type mismatch');
+});
+
+testCase('whole-array SWAP refuses unqualified LOCAL lifetimes and mixed operands', () => {
+    const source = '10 DIM a$(1),b$(2)\n20 SWAP a$(),b$()\n30 END\n40 DEF PROCunused\n50 LOCAL a$()\n60 ENDPROC\n';
+    assert.throws(() => compileSource(source, {filename: 'local-swap.bas'}), error => {
+        assert.equal(error.code, 'unsupported-array-swap');
+        assert.equal(error.line, 2);
+        assert.equal(error.basicLine, 20);
+        return true;
+    });
+    assert.throws(() => compileSource('DIM a%(1)\nSWAP a%(),a%(0)\nEND\n'), error => error.code === 'type');
 });
 
 for (const target of ['LEFT$(s$,1E100)', 'MID$(s$,1,1E100)']) {

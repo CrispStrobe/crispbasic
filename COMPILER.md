@@ -96,8 +96,15 @@ Byte variables and array elements ending in `&` first use the target's checked
 signed-32 assignment conversion, then retain the low eight bits. Values outside
 that checked range do not silently wrap. `SWAP` requires matching variable
 types; it does not convert between a byte, integer, default number, double or
-string. Scalar and individual array-element swaps are supported.
+string. Scalar, individual array-element and whole-array swaps are supported.
+Whole-array swaps exchange the bounds and elements, including arrays with
+different shapes. Whole-array operands that are declared `LOCAL` anywhere in
+the source are explicitly refused: BBCSDL's local-array allocation lifetime
+cannot be reproduced by exchanging the compiler's owned array descriptors.
+Scalar and individual-element swaps inside procedures retain their support.
 
+In a one-argument assignment, `LEFT$(s$)` replaces at most one less than the
+target's complete length, and `RIGHT$(s$)` replaces at most one character.
 `LEFT$`, `RIGHT$` and `MID$` assignments convert their position and length
 arguments through checked integer expressions and then signed-32 narrowing.
 The replacement is limited by the right-hand string and available target
