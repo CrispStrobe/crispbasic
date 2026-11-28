@@ -412,6 +412,10 @@ static int32_t cb_slice_parameter(cb_value value) {
 #endif
     return cb_as_int32(value);
 }
+static void cb_slice_target(cb_var *target) {
+    if(!target->defined)cb_fail("no such variable");
+    if(target->kind!=2)cb_fail("type mismatch");
+}
 static void cb_slice_assign(cb_var *target,int mode,int32_t a,int32_t b,int has_b,cb_value rhs) {
     if(target->kind!=2||!rhs.string)cb_fail("type mismatch");
     cb_value cur=cb_get(target);

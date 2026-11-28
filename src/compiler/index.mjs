@@ -949,6 +949,26 @@ class Generator {
         }
         return Object.entries(node).some(([key, value]) => key !== 't' && this.mayInput(value, seen));
     }
+    mayWriteString(node, seen = new Set()) {
+        if (!node || typeof node !== 'object') return false;
+        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
+        const writes = node.kind === 'assign' ? [node.variable]
+            : node.kind === 'slice-assign' ? [node.target]
+            : node.kind === 'swap' ? [node.left, node.right]
+            : ['local', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
+        if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
+            const definition = this.parser.definitions.find(def => def.name === node.name);
+            if (definition) {
+                // Parameter binding is itself a dynamically scoped write.
+                if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
+                const next = new Set(seen);
+                next.add(node.name);
+                if (this.mayWriteString(definition.body, next)) return true;
+            }
+        }
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+    }
     numeric(value) {
         const v = this.expression(value);
         const n = this.fresh('n');
@@ -1162,6 +1182,9 @@ class Generator {
                 break;
             }
             case 'slice-assign': {
+                if (this.mayWriteString(s.value))
+                    this.error('slice RHS functions that can bind or modify string storage are outside the compiled subset',
+                        s.value.t, 'reentrant-slice');
                 const count = s.mode === 1 ? s.b : s.a,
                     constant = literalInteger(count);
                 if (constant !== null && constant >= -9223372036854775808n &&
@@ -1169,6 +1192,9 @@ class Generator {
                     this.error('slice lengths below -1 are outside the compiled subset',
                         count.t, 'unsupported-slice-bound');
                 const p = this.pointer(s.target), a = this.fresh('slice_a');
+                // BBCSDL resolves and checks the target before evaluating any
+                // count expressions, then loads its string before the RHS.
+                this.emit(`cb_slice_target(${p});`);
                 this.emit(`int32_t ${a} = cb_slice_parameter(${this.expression(s.a)});`);
                 let b = '0';
                 if (s.b) {

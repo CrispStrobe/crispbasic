@@ -118,6 +118,18 @@ runtime source-line diagnostic. This boundary follows an observed native
 BBCSDL crash for `RIGHT$(s$,-2)`; that crash is not emulated or claimed as a
 passing comparison. Read-side string functions retain their separate semantics.
 
+Slice assignment validates the target before evaluating count expressions.
+Count functions may change the target; BBCSDL captures the resulting string
+descriptor after those counts and before evaluating the right-hand side.
+Right-hand-side functions that can bind or modify string storage are explicitly
+refused with `reentrant-slice`, because a change of allocation or a SWAP can
+make BBCSDL write into an earlier string allocation. The compiler does not
+guess at that allocation-sensitive behavior. The conservative check follows
+transitive FN/PROC calls, nested expressions, string parameter bindings, and
+string assignment, LOCAL, DIM, READ, INPUT, SWAP and slice writes, even when the
+string has a different name. Pure built-in expressions and user functions
+without such writes remain supported, including functions that print output.
+
 The compiler's parser is independent of the BBCSDL tokenizer/parser. In
 particular, it preserves BBC's unary-operator binding and left-associative
 exponentiation, signed radix literals, predefined zero-valued `A%` through

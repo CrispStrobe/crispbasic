@@ -101,3 +101,26 @@ and regression checks, all with zero failures, skips or cancellations.
 `receipt.json` binds that commit/tree, compiler/test inputs, GCC/Node versions,
 native/WASM executable hashes, commands and the two complete logs. The earlier
 60/60 and 56/56 focused runs repeat subsets and are not added to 403.
+
+## Independent review correction: slice evaluation order
+
+Review of the new optional slice forms also exposed a defect in the existing
+explicit-count forms. BBCSDL validates the target before evaluating counts,
+then captures its string descriptor before evaluating the RHS. The generated
+runtime validated and loaded the target only after evaluating the RHS.
+
+`slice-review-baseline.jsonl` preserves the reviewer's actual before-fix native
+probes. An undefined target incorrectly allowed COUNT/RHS function output
+before the failure. A reallocating RHS or a RHS SWAP could modify a different
+string from the BBCSDL result; a same-length reassignment happened to agree,
+demonstrating why an unconditional snapshot or post-RHS reload is insufficient.
+
+The correction validates the target early and retains count-side mutation.
+RHS function call graphs that can bind or write string storage are explicitly
+refused with `reentrant-slice`; pure built-ins and user functions without such
+writes remain supported. The analysis includes nested subscript/builtin
+expressions, transitive PROC calls, string parameter binding and every
+supported string-storage write form. The conservative scope is documented in
+COMPILER.md. `slice-evaluation-tests.log` records the native/WASM comparisons
+and refusal regressions; the subsequent complete matrix supersedes the
+earlier 403-check source qualification.
