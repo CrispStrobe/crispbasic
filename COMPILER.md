@@ -122,6 +122,13 @@ host's arithmetic as universal:
 | `binary64` | 64-bit IEEE `double`, including its math and number formatting paths | BBCSDL WASM's binary64 evaluator |
 | `extended` | Explicit host `long double` | Native x64 BBCSDL |
 
+The native AArch64 profile also preserves the qualified interpreter build's
+saturating conversion of out-of-range real expression operands to signed
+64-bit integers. This is distinct from the explicit `binary64` profile, whose
+WASM reference reports a range error. Both profiles still reject values that
+cannot fit a `%` variable. Differential tests retain the boundary and overflow
+cases on each host, with explicit expected results for that host.
+
 Pico and Uno select `binary64`. `#` variables store a double in every profile,
 including BBCSDL's stored-zero representation. Integer expression values have
 a separate signed 64-bit representation. Unsuffixed variables, arrays, scalar

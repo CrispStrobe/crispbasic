@@ -301,8 +301,17 @@ static int64_t cb_int64(long double value) {
     long double r;
     if(!isfinite(value)) cb_fail("integer conversion overflow");
     r=truncl(value);
+#ifdef CB_NATIVE_AARCH64
+    /* The qualified native AArch64 BBCSDL build saturates real-to-integer
+     * expression conversions. Spell that result explicitly, without using
+     * an out-of-range C cast. The portable binary64 profile instead keeps
+     * the WASM reference's checked conversion, including on Pico and Uno. */
+    if(r >= 9223372036854775808.0L)return INT64_MAX;
+    if(r < -9223372036854775808.0L)return INT64_MIN;
+#else
     if(r < -9223372036854775808.0L || r >= 9223372036854775808.0L)
         cb_fail("number too big for integer conversion");
+#endif
     return (int64_t)r;
 }
 static int64_t cb_as_int64(cb_value value){if(value.string)cb_fail("number required");return value.integer?value.whole:cb_int64(value.number);}

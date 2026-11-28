@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {createNativeSession} from '../index.mjs';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
-import {nativeOptions} from './native-test-target.mjs';
+import {nativeOptions, target} from './native-test-target.mjs';
 import {registerCompilerParity} from './compiler-parity-runner.mjs';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 import {registerCompilerNumericErrors} from './compiler-numeric-errors.mjs';
@@ -358,4 +358,8 @@ __attribute__((constructor)) static void initialize(void){atexit(report);}
     assert.equal(counts[1], counts[0], 'completed calls must release CASE selectors and parameter frames');
 });
 
-registerCompilerNumericErrors({name: 'native', createSession: () => createNativeSession(nativeOptions())});
+registerCompilerNumericErrors({
+    name: 'native',
+    createSession: () => createNativeSession(nativeOptions()),
+    saturatingIntegerConversions: target.name === 'linux-arm64'
+});
