@@ -41,7 +41,8 @@ const pinFiles = new Set([
     ...['8051', 'esp8266', 'microbit-breakout', 'microbit', 'nano', 'pico', 'stc15', 'stm32']
         .map(name => `examples/board-targets/${name}.bas`),
     'examples/cad-robot/source.bas', 'examples/circuit-blink.bas', 'examples/compiler/pins.bas',
-    'examples/procedure-pulses.bas', 'examples/robot-motor/source.bas', 'examples/simulation.bas'
+    'examples/procedure-pulses.bas', 'examples/robot-motor/source.bas', 'examples/simulation.bas',
+    'pico/examples/errors.bas', 'pico/examples/latch.bas'
 ]);
 
 export async function trackedFiles(directory = root) {
