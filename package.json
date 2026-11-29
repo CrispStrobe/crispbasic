@@ -25,7 +25,7 @@
   },
   "scripts": {
     "build:native": "node scripts/build-native.mjs",
-    "test": "node --test tests/source.test.mjs tests/detokenize.test.mjs tests/file-source.test.mjs tests/cli-options.test.mjs tests/simulation-host.test.mjs tests/simulation-bridge.test.mjs tests/native-targets.test.mjs tests/board-targets.test.mjs tests/board-target-cli.test.mjs tests/board-target-pins.test.mjs tests/stage-release.test.mjs tests/release-workflow.test.mjs tests/bundle.test.mjs tests/serve-bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/corpus-audit.test.mjs",
+    "test": "node --test tests/source.test.mjs tests/detokenize.test.mjs tests/file-source.test.mjs tests/cli-options.test.mjs tests/simulation-host.test.mjs tests/simulation-bridge.test.mjs tests/native-targets.test.mjs tests/board-targets.test.mjs tests/board-target-cli.test.mjs tests/board-target-pins.test.mjs tests/stage-release.test.mjs tests/bundle.test.mjs tests/serve-bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/corpus-audit.test.mjs",
     "test:native": "node --test tests/runtime.test.mjs tests/cli.test.mjs tests/file-source-native.test.mjs tests/native-corpus.test.mjs tests/bundle-native.test.mjs tests/parser-native.test.mjs",
     "test:all": "npm test && npm run test:native && npm run test:wasm && npm run test:parity && npm run test:compiler && npm run test:compiler:parity && npm run test:compiler:wasm-parity && npm run audit:corpus",
     "start": "node bin/crispbasic.mjs",

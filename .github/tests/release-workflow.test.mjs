@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../workflows/ci.yml', import.meta.url), 'utf8');
 const releaseParts = workflow.split(/^  release:[ \t]*$/m);
 assert.equal(releaseParts.length, 2, 'exactly one release job');
 const release = releaseParts[1].split(/^  [\w-]+:[ \t]*$/m)[0];

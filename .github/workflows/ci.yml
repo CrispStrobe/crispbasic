@@ -41,8 +41,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm
-      - name: Check source preparation
-        run: npm test
+      - name: Check source preparation and release workflow
+        run: |
+          npm test
+          node --test .github/tests/release-workflow.test.mjs
+          node .github/scripts/check-vendor-export.mjs
       - name: Build the pinned headless core
         run: npm run build:native
       - name: Run real native runtime and CLI tests

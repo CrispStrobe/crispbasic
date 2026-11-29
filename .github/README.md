@@ -50,6 +50,8 @@ commit recorded in `upstream.lock.json` and verify the SHA-256 of every input.
 
 ```sh
 npm test                    # source, CLI options, simulation contract; no build needed
+node --test .github/tests/release-workflow.test.mjs # upstream repository CI contracts
+node .github/scripts/check-vendor-export.mjs # exact tracked consumer export at HEAD
 npm run build:native        # .build/crispbasic-native
 npm run test:native
 node bin/crispbasic.mjs examples/structured.bas --json
@@ -63,6 +65,13 @@ npm run test:browser        # real browser workers
 
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
+The portable `npm test` suite includes release-asset integrity checks. The ten
+release-event policy checks live under `.github/tests/` with the workflow they
+inspect; native and CPU-emulation CI run them explicitly. Brickwright's unchanged
+vendor policy excludes `.github/`, so its package tests remain self-contained.
+Both CI routes also export the committed package under the consumer's exact
+`.github/` and `tools/` exclusions, verify every exported Git blob and mode,
+create a local index for the tracked BASIC census, and run its real `npm test`.
 
 ## CI
 
