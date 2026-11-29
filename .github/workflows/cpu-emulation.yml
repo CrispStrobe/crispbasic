@@ -40,6 +40,8 @@ jobs:
       - name: Verify source, target and launch contracts
         run: |
           npm test
+          node --test .github/tests/release-workflow.test.mjs
+          node .github/scripts/check-vendor-export.mjs
           python3 -m unittest discover -s tests -p 'test_compiler_cpu_runner.py' -v
       - name: Cross-build the pinned interpreter for the guest CPU
         env:

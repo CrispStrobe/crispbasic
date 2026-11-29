@@ -50,6 +50,8 @@ commit recorded in `upstream.lock.json` and verify the SHA-256 of every input.
 
 ```sh
 npm test                    # source, CLI options, simulation contract; no build needed
+node --test .github/tests/release-workflow.test.mjs # upstream repository CI contracts
+node .github/scripts/check-vendor-export.mjs # exact tracked consumer export at HEAD
 npm run build:native        # .build/crispbasic-native
 npm run test:native
 node bin/crispbasic.mjs examples/structured.bas --json
@@ -63,16 +65,26 @@ npm run test:browser        # real browser workers
 
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
+The portable `npm test` suite includes release-asset integrity checks. The ten
+release-event policy checks live under `.github/tests/` with the workflow they
+inspect; native and CPU-emulation CI run them explicitly. Brickwright's unchanged
+vendor policy excludes `.github/`, so its package tests remain self-contained.
+Both CI routes also export the committed package under the consumer's exact
+`.github/` and `tools/` exclusions, verify every exported Git blob and mode,
+create a local index for the tracked BASIC census, and run its real `npm test`.
 
 ## CI
 
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
   qualification of the built WASM on Linux ARM64, macOS and Windows. It also
-  verifies the extracted baseline remains in history. On a `v*` tag it publishes the qualified
-  WASM runtime as release assets with a `SHA256SUMS` file.
+  verifies the extracted baseline remains in history, and checks the generated
+  board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag push
+  it publishes the qualified WASM runtime as release assets with a `SHA256SUMS`
+  file; `workflow_dispatch` with `release_dry_run` stages the same assets as an
+  Actions artifact without publishing, including when dispatched against a tag.
   The independent compiler runs against native and binary64 interpreter
-  references. Board jobs require four firmware fixtures, each run from two
+  references. Board jobs require five firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
@@ -84,6 +96,21 @@ packaging code live in Brickwright (`npm run test:crispbasic-integration` there)
 The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production
 editor build.
+
+## Cutting a release
+
+1. Set `package.json` `version` to the release version (for example `0.1.0`)
+   on `main`, and let CI pass.
+2. Dry run: `gh workflow run ci.yml --ref main -f release_dry_run=true`. Check
+   that the `release` job is green and that the `crispbasic-release-<sha>`
+   artifact holds the expected files and `SHA256SUMS`.
+   Dispatching against an existing version tag also only stages assets; manual
+   dispatch never publishes, and omitting `release_dry_run` skips release staging.
+3. Tag that same commit and push the tag:
+   `git tag -a v0.1.0 -m "CrispBASIC 0.1.0" <sha> && git push origin v0.1.0`.
+   The tag run rebuilds, qualifies and publishes the release. It refuses a tag
+   that differs from `v` + `package.json` `version`.
+4. Consumers pin each asset by its `SHA256SUMS` line.
 
 
 ## Licence
