@@ -45,7 +45,8 @@ const pinFiles = new Set([
     'pico/examples/errors.bas', 'pico/examples/latch.bas'
 ]);
 const fileInputs = new Map([
-    ['examples/compiler/input.bas', 'Ada\r\n7,1.25\r\none,two,three\r\n']
+    ['examples/compiler/input.bas', 'Ada\r\n7,1.25\r\none,two,three\r\n'],
+    ['examples/compiler/targets/numeric.bas', '2\r\n']
 ]);
 
 export async function trackedFiles(directory = root) {

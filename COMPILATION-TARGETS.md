@@ -159,8 +159,17 @@ been executed. See the [legacy runtime contract](compiler-platforms/legacy/READM
 
 Typical Linux host dependencies are a C/C++ compiler, Python 3, GNU make,
 Ninja, bison, flex, gawk, NASM and the relevant cross compilers. For compact
-targets, install cc65, SDCC and uCsim; the pinned installers build the remaining
-small C toolchains into a chosen prefix:
+targets, install cc65, SDCC and uCsim.
+
+ACK's host build also needs `m4`, Lua 5.4, `pkg-config` and `libconfig-dev`.
+The emulator builders need `patch`. On Debian/Ubuntu, install
+`gcc-m68k-linux-gnu` and `libc6-dev-m68k-cross` together: the latter supplies
+the standard C headers even though CP/M-68K and Atari binaries do not link
+glibc. The [compact CI workflow](.github/workflows/compact-targets.yml)
+contains the complete tested package-install command.
+
+The pinned installers build the remaining small C toolchains into a chosen
+prefix:
 
 ```sh
 sh scripts/install-ack-c.sh "$PWD/.build/toolchains/ack"
