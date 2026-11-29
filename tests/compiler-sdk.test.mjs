@@ -21,6 +21,8 @@ for (const [target, board] of Object.entries(SDK_BOARDS)) {
             const host = `
 #undef main
 #undef fprintf
+#undef fputc
+#undef fwrite
 #undef exit
 #include <setjmp.h>
 static jmp_buf finished;

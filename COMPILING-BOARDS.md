@@ -1,7 +1,10 @@
-# Compiled C99 board targets
+# Compiled board targets
 
-The independent BASIC compiler can emit a single C translation unit for
-native GCC, Raspberry Pi Pico, or Arduino Uno. Board compilation uses the
+The independent BASIC compiler supports Pico UF2, four AVR profiles, seven
+SDK boards, RP2040 SRAM, RV32 and compact 8051/6502 systems. The complete
+[target and profile map](COMPILATION-TARGETS.md) covers these additions and the
+desktop/retro operating-system targets. This page retains the detailed Pico
+and Uno qualification contract and its historical receipts. Board compilation uses the
 real SDK/compiler; it never substitutes the host interpreter for firmware.
 `src/compiler-targets.mjs` returns explicit artifact hashes and a
 `validation.status: "build-only"` receipt. A successful link alone does not

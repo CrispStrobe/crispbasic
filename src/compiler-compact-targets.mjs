@@ -256,8 +256,9 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
         return {schemaVersion: 1, status: 'built', target: target.id, backend: 'crispbasic-c89',
             numericProfile: 'portable-integer', toolchain: target.toolchain,
             artifacts: [{path: destination, ...resources}], commands,
+            ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
-    } finally { await rm(work, {recursive: true, force: true}); }
+    } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }
 
 export const buildCompactCompiledC = buildCompactC;

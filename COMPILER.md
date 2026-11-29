@@ -1,10 +1,16 @@
-# Compiling BBC BASIC to C99
+# Compiling BBC BASIC with CrispBASIC
 
 `crispbasic compile` translates a defined, structured BBC BASIC subset into a
-self-contained C translation unit and invokes a real C toolchain. Generated
+C translation unit and invokes a real C toolchain. Generated
 programs contain C statements, C functions, and a small support runtime. They do
 not contain the BBCSDL interpreter, tokenized BASIC, an evaluator, or a bytecode
 dispatch loop.
+
+The established C99 profile is described below. Small systems also have an
+explicit checked-integer C89 profile. The [compilation target guide](COMPILATION-TARGETS.md)
+lists all 34 targets, toolchains, formats, numeric profiles and boundaries.
+Both code generators belong to CrispBASIC and share its parser; compilation
+does not pass through another language compiler.
 
 Use [`bundle`](BUNDLING.md) when the program needs the interpreter's broader
 language surface. Compilation and interpreter bundling are separate routes.
@@ -358,8 +364,10 @@ try {
 }
 ```
 
-`target` is `native`, `pico` or `arduino-uno`. Omit `numericProfile` to use the
-target default. `numericProfile: 'binary64'` with the native platform also lets
+`target` is a canonical name from `compile --list-targets --json`. Omit
+`numericProfile` to use that target's default. Small C89 targets require
+`portable-integer`; the frontend reports unsupported features explicitly.
+`numericProfile: 'binary64'` with the native platform also lets
 the host test runner execute the board arithmetic profile without pretending
 to execute firmware.
 

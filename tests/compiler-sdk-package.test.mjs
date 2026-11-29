@@ -59,6 +59,9 @@ class FlashPackage(unittest.TestCase):
   self.assertIn(b'extra_scripts = post:capture.py',files['platformio.ini'])
   self.assertIn('capture.py',files)
   self.assertIn(b'FLASH_EXTRA_IMAGES',files['capture.py'])
+  stm32=sdk.project_files(source,sdk.CONFIG['boards']['stm32'])['platformio.ini']
+  self.assertIn(b'_printf_float',stm32)
+  self.assertNotIn(b'_scanf_float',stm32)
  def test_esp8266_ram_accounting_uses_addresses_instead_of_flash_write_flags(self):
   board=sdk.CONFIG['boards']['esp8266'];header=bytearray(52)
   header[:6]=b'\x7fELF\x01\x01';struct.pack_into('<H',header,18,94)

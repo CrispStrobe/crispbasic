@@ -68,7 +68,20 @@ static int cb_sdk_fprintf(FILE *stream, const char *format, ...) {
     for (i = 0; i < count && i < (int)sizeof buffer - 1; ++i) crispbasic_sdk_putchar((unsigned char)buffer[i]);
     return count;
 }
+static int cb_sdk_fputc(int byte, FILE *stream) {
+    (void)stream; crispbasic_sdk_putchar((unsigned char)byte); return (unsigned char)byte;
+}
+static size_t cb_sdk_fwrite(const void *data, size_t size, size_t count, FILE *stream) {
+    const unsigned char *bytes = (const unsigned char *)data; size_t i, length;
+    (void)stream;
+    if (!size || !count || count > SIZE_MAX / size) return 0;
+    length = size * count;
+    for (i = 0; i < length; ++i) crispbasic_sdk_putchar(bytes[i]);
+    return count;
+}
 #define fprintf cb_sdk_fprintf
+#define fputc cb_sdk_fputc
+#define fwrite cb_sdk_fwrite
 #define exit crispbasic_sdk_exit
 #define main crispbasic_sdk_main
 `;

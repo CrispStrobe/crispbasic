@@ -30,7 +30,7 @@ int main(void) { return crispbasic_sdk_main(); }
 `;
 
 for (const [target, board] of Object.entries(SDK_BOARDS)) {
-    test(`${target}: invalid portable I/O is rejected before hardware side effects`, async t => {
+    test(`${target}: SDK failures retain console messages and reject invalid hardware operations`, async t => {
         const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-sdk-guards-'));
         t.after(() => rm(directory, {recursive: true, force: true}));
         const pin = board.outputPins[0];
@@ -45,6 +45,7 @@ for (const [target, board] of Object.entries(SDK_BOARDS)) {
             [`PROCdigitalToggle(${pin})`, 'not configured as an output', '0,0,0,0'],
             [`PROCpinMode(${pin},"output")\nPROCdigitalWrite(${pin},2)`, 'digital level must be 0 or 1', '1,0,0,0'],
             ['PROCdelay(-1)', 'nonnegative integers', '0,0,0,0'],
+            ['ERROR 42,"SDK deliberate failure"', 'error 42: SDK deliberate failure', '0,0,0,0'],
         ];
         if (target === 'esp32') {
             cases.push(['PROCpinMode(34,"output")', 'input-only', '0,0,0,0'],

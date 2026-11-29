@@ -37,9 +37,10 @@ def project_files(source, board):
     flags = ["-fno-strict-aliasing", "-ffunction-sections", "-fdata-sections"]
     if board['id'].startswith('esp32'):
         flags += ["-DARDUINO_USB_CDC_ON_BOOT=0"]
-    # STM32's default newlib-nano disables %g in snprintf without this symbol.
+    # STM32's newlib-nano needs floating output, but BASIC INPUT uses our own
+    # parser. Forcing the unused scanf engine wastes several KiB of 64-KiB flash.
     if board['id'] == 'stm32':
-        flags += ["-Wl,-u,_printf_float", "-Wl,-u,_scanf_float"]
+        flags += ["-Wl,-u,_printf_float"]
     config = ("[platformio]\ndefault_envs = crispbasic\n\n[env:crispbasic]\n"
               f"platform = {board['platform']}\nboard = {board['board']}\nframework = arduino\n"
               "extra_scripts = post:capture.py\n"

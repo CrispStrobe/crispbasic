@@ -103,7 +103,11 @@ function execute(bytes, {input = '', maxSteps = 20_000_000} = {}) {
 
 function executeRiscv(bytes) {
     const metadata = inspectCompiledElf(bytes, 'riscv32');
-    const machine = new RiscV32Machine({memSize: metadata.ramSize, resetPc: metadata.entry,
+    // The reference console machine has 4 MiB. Do not enlarge the oracle's RAM
+    // from compiler-produced metadata, which could hide an invalid target map.
+    assert.equal(metadata.ramSize, 0x400000);
+    assert.equal(metadata.stackTop, 0x400000);
+    const machine = new RiscV32Machine({memSize: 0x400000, resetPc: metadata.entry,
         clint: false, plic: false, uart: false});
     machine.mem.fill(0xa5);
     for (const segment of metadata.segments) machine.load(Buffer.from(segment.bytes, 'base64'), segment.addr);
@@ -211,13 +215,13 @@ test('actual RP2040 bounds errors return failure instead of a successful halt',
         assert.match(actual.output, /array.*(bound|range|subscript)/i);
     }));
 
-test('RV32 C99 binary64 builds a real 32 MiB console image with checked load bounds',
+test('RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds',
     {skip: !haveRiscvLibc}, async () => temporary(async directory => {
         const result = await build('PRINT "RV32 binary64"\nPRINT SQR(2)\nEND', directory, 'rv32', 'riscv32');
         const metadata = inspectCompiledElf(result.bytes, 'riscv32');
         assert.equal(metadata.architecture, 'rv32imac');
         assert.equal(metadata.entry, 0x1000);
-        assert.equal(metadata.ramSize, 32 * 1024 * 1024);
+        assert.equal(metadata.ramSize, 4 * 1024 * 1024);
         assert.equal(metadata.stackTop - metadata.stackBottom, 32768);
         const corrupt = Buffer.from(result.bytes);
         let header = corrupt.readUInt32LE(28);

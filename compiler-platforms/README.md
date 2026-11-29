@@ -13,7 +13,7 @@ formatting and double-precision math. A missing target libc is a build error.
 | Target | Toolchain and runtime | Artifact and memory contract |
 | --- | --- | --- |
 | `rp2040-sram` | ARM GCC, soft-float Cortex-M0+, newlib or picolibc | ELF, raw BIN and image JSON. Load into SRAM at `0x20000000`; 264 KiB total SRAM, 16 KiB reserved stack and a separate completion mailbox. The vector table identifies MSP and the Thumb entry. |
-| `riscv32` | RISC-V GCC, RV32IMAC/ILP32, newlib or picolibc | ELF, raw BIN and image JSON. Console-machine entry `0x1000`, 32 MiB machine RAM and 32 KiB reserved stack. The ABI uses ECALL 64 for output and ECALL 93 for exit. |
+| `riscv32` | RISC-V GCC, RV32IMAC/ILP32, newlib or picolibc | ELF, raw BIN and image JSON. Console-machine entry `0x1000`, 4 MiB machine RAM and 32 KiB reserved stack. The ABI uses ECALL 64 for output and ECALL 93 for exit. |
 | `lx386` | `i686-linux-gnu-gcc`, static Linux libc/libm | ELF32, machine 80386. Compiler flags select 32-bit i386 code. Target libc must also support the intended CPU. |
 | `lxthumb2` | `arm-linux-gnueabihf-gcc`, static Linux libc/libm | ELF32, ARMv7-A Thumb-2 with VFPv3-D16 and hard-float EABI. |
 | `lxppc` | `powerpc-linux-gnu-gcc`, static Linux libc/libm | Big-endian ELF32 PowerPC. |

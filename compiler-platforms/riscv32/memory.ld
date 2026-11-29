@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: BSD-3-Clause. Original CrispBASIC RV32 layout. */
 OUTPUT_ARCH(riscv)
 ENTRY(_start)
-MEMORY { RAM (rwx) : ORIGIN = 0x1000, LENGTH = 32M - 0x1000 }
+MEMORY { RAM (rwx) : ORIGIN = 0x1000, LENGTH = 4M - 0x1000 }
 PHDRS { code PT_LOAD FLAGS(5); data PT_LOAD FLAGS(6); tls PT_TLS FLAGS(4); }
 SECTIONS {
     .text ORIGIN(RAM) : {

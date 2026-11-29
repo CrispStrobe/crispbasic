@@ -4,7 +4,7 @@
 
 CrispBASIC is an open-source programming system for writing new software in BASIC, not just running historical programs. Write ordinary structured BBC BASIC, run it directly, distribute it as a standalone application, or compile a supported subset into C and native machine code. A portable digital-I/O and timing interface connects programs to logical devices, electrical circuit simulation and supported MCU runtimes.
 
-The project has two deliberately independent language implementations: a hosted interpreter based on the real [BBCSDL](https://github.com/rtrussell/BBCSDL) engine, and an original BASIC-to-C99 compiler developed here. The interpreter is also a reference for differential testing of the compiler. We aim for observable BBC BASIC semantics, not simply syntax that looks like BASIC.
+The project has two deliberately independent language implementations: a hosted interpreter based on the real [BBCSDL](https://github.com/rtrussell/BBCSDL) engine, and an original BASIC compiler developed here, with C99 and compact C89 code generators. The interpreter is also a reference for differential testing of the compiler. We aim for observable BBC BASIC semantics, not simply syntax that looks like BASIC.
 
 CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickwright), which remains an important integration and test environment. The compiler, runtime, CLI, bundler and simulation interfaces are independently usable; they do not require the Brickwright GUI.
 
@@ -13,7 +13,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 - **Run real BBC BASIC.** Native Linux processes and restricted WebAssembly workers use the upstream tokenizer and executor. Our host adapters provide source maps, raw VDU byte streams, interactive input, structured errors, cancellation, and bounded execution sessions.
 - **Compile BASIC, rather than package an interpreter.** Our independent lexer, parser, C99 code generator and support runtime translate a documented language subset. Generated programs contain compiled control flow and functions, not a BASIC parser, evaluator or bytecode dispatch loop.
 - **Distribute applications.** Produce native Linux executables containing the full SDL interpreter and program, or a single self-contained offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
-- **Program embedded systems.** Compile BASIC into actual Raspberry Pi Pico (RP2040) and Arduino Uno firmware, or use the separate PicoBB interpreter route with our portable BASIC library.
+- **Compile for modern and historical machines.** The [34 compiler targets](COMPILATION-TARGETS.md) cover native hosts, AVR, RP2040, Espressif, STM32, micro:bit, PyBadge, WASM, Linux cross targets, CP/M, DOS, BBC/Eater 6502, FUZIX, BK, Atari TOS and CP/M-68K. Small targets use an explicit checked-integer profile.
 - **Connect software to physical-computing models.** The opt-in simulation bridge supports 18 named logical controller profiles, deterministic pin and clock traces, and custom host adapters. Brickwright can connect it to its electrical solver and CAD motor/physics world.
 - **Test compatibility against real implementations.** Compare generated programs with pinned native and WASM BBCSDL, including numeric behavior, string operations, error locations, exact output bytes and GPIO traces. Record unsupported features rather than silently accepting different semantics.
 
@@ -27,6 +27,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 | `bundle --profile headless` | Original source plus restricted/console interpreter | Native console executable; restricted single-file web page |
 | `compile` | Independently generated C99 and support runtime | Native executable or C source |
 | `compile --target pico` / `arduino-uno` | Generated C and a real MCU cross toolchain | Pico UF2/ELF/BIN; Uno HEX/ELF |
+| `compile --target NAME` | CrispBASIC C99 or compact C89 plus the selected C toolchain | [Target-specific firmware and OS executables](COMPILATION-TARGETS.md) |
 | PicoBB | Unmodified pinned PicoBB firmware executing BASIC plus our library | RP2040 console interpreter |
 
 The [portability guide](PORTABILITY.md) and [compiler specification](COMPILER.md) define the exact platform, language and host boundaries. A logical GPIO target is **not** a firmware target, and a successful build is not proof of execution on a physical board.
@@ -127,6 +128,12 @@ node bin/crispbasic.mjs compile examples/compiler/pins.bas --target pico --emit-
 ```
 
 The Uno requires a binary64-capable AVR toolchain (GCC 14.2 is qualified); older tools that only offer 32-bit doubles are rejected. The compiler includes its own qualified decimal formatting and arithmetic support for the constrained AVR environment. Firmware builds check toolchain, flash and static RAM limits. They do not prove that every possible program will fit the MCU.
+
+Use `node bin/crispbasic.mjs compile --list-targets --json` to discover every
+compiler route. The [target guide](COMPILATION-TARGETS.md) documents installation,
+the compact profile's language limits, real executable formats and repeatable
+CPU execution tests. The target inventory is compared with the Cowgol
+repository; all compilation and runtime code for BASIC remains in CrispBASIC.
 
 [COMPILING-BOARDS.md](COMPILING-BOARDS.md) covers dependencies, artifact formats, UART/GPIO contracts and execution of actual generated firmware in AVR and RP2040 machine adapters.
 
@@ -267,6 +274,7 @@ Start with the [documentation index](docs/README.md) for a task-oriented map of 
 | Topic | Guide |
 | --- | --- |
 | BASIC language and independent compilation | [COMPILER.md](COMPILER.md) |
+| All compiler targets, C toolchains and executable formats | [COMPILATION-TARGETS.md](COMPILATION-TARGETS.md) |
 | Commands, source/input handling, sessions | [CLI.md](CLI.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Native and web applications | [SDL-BUNDLING.md](SDL-BUNDLING.md), [SDL-WEB.md](SDL-WEB.md), [BUNDLING.md](BUNDLING.md) |
 | Embedded targets and simulation | [COMPILING-BOARDS.md](COMPILING-BOARDS.md), [BOARD-TARGETS.md](BOARD-TARGETS.md), [SIMULATION.md](SIMULATION.md), [PicoBB guide](docs/picobb.md) |

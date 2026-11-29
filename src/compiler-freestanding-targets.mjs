@@ -12,7 +12,7 @@ export const FREESTANDING_COMPILER_TARGETS = Object.freeze([
         machine: 40, endian: 1, origin: 0x20000000, memoryEnd: 0x20042000, stackBytes: 16384,
         flags: ['-mcpu=cortex-m0plus', '-mthumb', '-mfloat-abi=soft'], bareMetal: true},
     {id: 'riscv32', aliases: ['rv32', 'rv32imac'], toolchain: 'riscv64-unknown-elf-gcc', format: 'elf',
-        machine: 243, endian: 1, origin: 0x1000, memoryEnd: 0x2000000, stackBytes: 32768,
+        machine: 243, endian: 1, origin: 0x1000, memoryEnd: 0x400000, stackBytes: 32768,
         flags: ['-march=rv32imac', '-mabi=ilp32', '-msmall-data-limit=0'], bareMetal: true},
     {id: 'lx386', aliases: ['linux-i386', 'linux-x86'], toolchain: 'i686-linux-gnu-gcc', format: 'elf',
         machine: 3, endian: 1, flags: ['-m32', '-march=i386'], bareMetal: false},
