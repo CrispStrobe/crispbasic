@@ -15,6 +15,32 @@ registerCompilerParity({
     name, createSession, numericProfile,
     fixtures: [
         {
+            name: 'STRING$ returns empty for nonpositive counts and truncates fractional counts',
+            source: `PRINT "[";STRING$(-2,"ab");"][";STRING$(-0.9,"ab");"][";STRING$(0,"ab");"]"
+PRINT "[";STRING$(1.9,"ab");"][";STRING$(2.9,"ab");"]"
+PRINT LEN(STRING$(-4294967295,"x"));LEN(STRING$(-9223372036854775808,"x"))
+PRINT STRING$(2,CHR$(0)+CHR$(255))
+END
+`
+        },
+        {
+            name: 'STRING$ returns an empty source immediately for full-width integer counts',
+            source: `PRINT LEN(STRING$(2147483648,""));LEN(STRING$(4294967296,""))
+PRINT LEN(STRING$(9223372036854775807,""));LEN(STRING$(-1,""))
+END
+`
+        },
+        {
+            name: 'substring and CHR$ narrowing retains exact integer low bits',
+            source: `PRINT LEFT$("abc",9007199254740993);RIGHT$("abc",9007199254740993);MID$("abc",1,9007199254740993)
+PRINT LEFT$("abc",9223372036854775807);RIGHT$("abc",9223372036854775807);MID$("abc",1,9223372036854775807)
+PRINT ASC(CHR$(9007199254740993));ASC(CHR$(9223372036854775807))
+PRINT LEFT$("abc",4294967296);RIGHT$("abc",4294967297);MID$("abc",1,4294967297)
+PRINT LEFT$("abc",-1.9);RIGHT$("abc",1.9);MID$("abc",1,1.9);ASC(CHR$(257.9))
+END
+`
+        },
+        {
             name: 'byte storage uses checked integer conversion before low-byte wrap',
             source: `a&=257:b&=-1:DIM c&(1):c&(1)=300
 PRINT ;a&;":";b&;":";c&(1)
@@ -169,6 +195,44 @@ async function compareError(t, source, code, message, line = 2) {
     assert.equal(compiled.status, 1);
     assert.deepEqual(compiled.stdout, Buffer.from(reference.output));
     assert.match(compiled.stderr.toString(), new RegExp(`BASIC line ${line}: ${message}`));
+}
+
+for (const statement of [
+    'PRINT LEN(STRING$(2147483648,"x"))',
+    'PRINT LEN(STRING$(1073741824,"ab"))',
+    'PRINT LEN(STRING$(9223372036854775807,"abc"))'
+]) {
+    testCase(`STRING$ rejects an oversized result before allocating it: ${statement}`, async t => {
+        await compareError(t, `10 PRINT "before"\n\n120 ${statement}\n130 PRINT "unreachable"\n140 END\n`,
+            19, 'string too long', 3);
+    });
+}
+
+for (const value of ['1E100', '-1E100']) {
+    for (const expression of [
+        `CHR$(${value})`, `LEFT$("abc",${value})`, `RIGHT$("abc",${value})`,
+        `MID$("abc",1,${value})`, `STRING$(${value},"")`
+    ]) {
+        testCase(`string argument conversion retains the target integer range: ${expression}`, async t => {
+            const source = `10 PRINT "before"\n\n120 PRINT ${expression}\n130 PRINT "after"\n140 END\n`;
+            const session = createSession();
+            t.after(() => session.dispose());
+            const reference = await session.run(source);
+            assert.equal(reference.status, saturatingSlice ? 'completed' : 'error', JSON.stringify(reference));
+            const compiled = await execute(await build(await workspace(t), source, [], numericProfile));
+            assert.deepEqual(compiled.stdout, Buffer.from(reference.output));
+            if (saturatingSlice) {
+                assert.equal(compiled.status, 0);
+                assert.equal(compiled.stderr.length, 0);
+            } else {
+                assert.equal(reference.error.code, 20);
+                assert.equal(reference.error.line, 3);
+                assert.equal(reference.error.basicLine, 120);
+                assert.equal(compiled.status, 1);
+                assert.match(compiled.stderr.toString(), /^BASIC line 3: number too big/);
+            }
+        });
+    }
 }
 
 for (const statement of [
