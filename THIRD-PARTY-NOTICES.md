@@ -72,8 +72,8 @@ records and notices when implemented.
 The generated `src/board-target-catalog.mjs` contains the canonical GPIO profile
 data from `CrispStrobe/bw-board`, commit
 `cda715c16d4b733ceb73f7720a236b5ea9e3f21d`, source `src/portable-gpio.js`.
-The catalog records that source's exact Git blob identity and is verified by
-`scripts/sync-board-targets.mjs`. The standalone runtime does not include the
+The commit is recorded in this repository's `pins.json`. The catalog records that
+source's exact Git blob identity and is verified by `scripts/sync-board-targets.mjs`. The standalone runtime does not include the
 upstream electrical solver. The upstream MIT notice is reproduced unmodified:
 
 ```text
