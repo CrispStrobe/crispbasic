@@ -162,6 +162,23 @@ source-line diagnostic before C is emitted.
 
 ## Refusals and current boundaries
 
+Function names do not constrain their result types: `DEF FNvalue$=5` returns a
+number despite its `$` suffix. The compiler infers possible successful result
+types from the function's return expressions, including forward and recursive
+calls. A function whose returns are consistently strings therefore retains
+string-expression boundaries with or without `$` in its name.
+
+When a function may return either a number or a string, an operator can consume
+different tokens depending on the returned type. Such a boundary receives an
+`ambiguous-function-boundary` diagnostic before C is emitted. For example,
+`PRINT FNmixed(0)-1` is refused if `FNmixed` has both string and numeric returns,
+even when that argument would select the numeric path. Analysis includes all
+return statements, including unreachable branches; it does not specialize
+functions for particular argument values. Assign a result with a known intended
+type to an explicitly typed variable before the expression, or use the
+interpreter. Bare `PRINT FNmixed(0)`, explicit PRINT separators, and expressions
+whose successful result type is unambiguous remain supported.
+
 Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
 indirection (`!`, `?`, `$` and related forms), raw-memory `DIM`, dynamic program
 or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, or star OS commands. It
