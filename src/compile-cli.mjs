@@ -17,7 +17,7 @@ By default write program.c and build a native executable with GCC.
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
-  --cc PATH           Native GCC or avr-gcc executable (passed without a shell)
+  --cc PATH           Target C compiler executable (passed without a shell)
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT
   --wasm-ld PATH      WebAssembly linker; also accepts WASM_LD
@@ -150,7 +150,8 @@ export async function runCompileCli(
         }
         if (json) writeOut(`${JSON.stringify(result)}\n`);
         else {
-            writeOut(`Wrote C99: ${cPath}\n`);
+            const dialect = compiled.metadata.numericProfile === 'portable-integer' ? 'C89' : 'C99';
+            writeOut(`Wrote ${dialect}: ${cPath}\n`);
             if (result.status === 'built') writeOut(`Built ${target}: ${output}\n`);
         }
         return result;

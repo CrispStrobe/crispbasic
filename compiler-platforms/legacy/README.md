@@ -68,9 +68,21 @@ an explicit qualification gap.
 ## Building programs
 
 Install ACK with `pdpv7` support and a GCC/binutils cross compiler for m68k.
+On Debian or Ubuntu, install the cross headers explicitly as well:
+
+```sh
+sudo apt-get install --no-install-recommends \
+  gcc-m68k-linux-gnu binutils-m68k-linux-gnu libc6-dev-m68k-cross
+```
+
+The GCC cross compiler needs `libc6-dev-m68k-cross` to resolve standard C
+headers such as `<limits.h>`. Without the explicit package name,
+`--no-install-recommends` leaves those headers uninstalled. The generated
+executables use CrispBASIC's own startup and integer helpers and do not link
+glibc, an Atari SDK or a CP/M C runtime.
+
 For nonstandard installations, set `ACK`, `ACK_ROOT` and `M68K_CC` to the
-corresponding executables/prefix. No m68k libc, Atari SDK or CP/M C runtime is
-required by the two 68000 routes.
+corresponding executables/prefix.
 
 ```sh
 node bin/crispbasic.mjs compile examples/compiler/targets/compact.bas \

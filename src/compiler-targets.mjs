@@ -185,10 +185,10 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
     }
 }
 
-/** Build an already generated, self-contained C99 file through a real toolchain.
+/** Build an already generated C99 or compact C89 file through a real toolchain.
  * This API never flashes hardware or labels host execution as an MCU emulator.
- * output is the executable, Uno .hex, or Pico .uf2; board .elf companions are
- * retained for the same existing Brickwright flash/debug/emulation routes.
+ * output uses the selected target's executable/firmware format. Target metadata
+ * lists the companion artifacts retained for loading, debugging and emulation.
  */
 export async function buildCompiledC({sourcePath, target: targetName = 'native', output,
     cc, picoSdkPath = process.env.PICO_SDK_PATH, buildDirectory, timeoutMs = 120000,
