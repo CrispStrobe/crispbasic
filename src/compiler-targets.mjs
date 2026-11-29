@@ -159,11 +159,16 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
     const source = path.resolve(sourcePath);
     const writes = generatedCPath ? [path.resolve(generatedCPath)] : [];
     if (!emitCOnly) writes.push(...artifactPaths(target, path.resolve(output)));
-    if (!emitCOnly && buildDirectory) {
+    // Original and freestanding builders use fixed names in the supplied work
+    // directory. The newer AVR/WASM, compact and SDK builders create their own
+    // unique subdirectory, so files in the parent are not planned writes.
+    const fixedWorkDirectory = ['native', 'pico', 'arduino-uno'].includes(target) ||
+        FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target);
+    if (!emitCOnly && buildDirectory && fixedWorkDirectory) {
         const work = path.resolve(buildDirectory), input = path.join(work, 'program.c');
         if (generatedCPath || !await sameFile(source, input)) writes.push(input);
         const scratch = target === 'native' ? ['program'] : target === 'arduino-uno'
-            ? ['program.elf', 'program.hex'] : ['CMakeLists.txt'];
+            ? ['program.elf', 'program.hex'] : target === 'pico' ? ['CMakeLists.txt'] : ['program.elf'];
         writes.push(...scratch.map(filename => path.join(work, filename)));
         if (target === 'pico') {
             const build = await canonicalPath(path.join(work, 'build'));

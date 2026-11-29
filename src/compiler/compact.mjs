@@ -39,7 +39,7 @@ static cb_int cb_from_bits(cb_uint bits) {
 static cb_uint cb_magnitude(cb_int value) {
     return value < 0 ? (cb_uint)0 - (cb_uint)value : (cb_uint)value;
 }
-static cb_int cb_signed_magnitude(cb_uint magnitude, int negative) {
+static cb_int cb_signed(cb_uint magnitude, int negative) {
     if (negative) {
         if (magnitude > CB_SIGN) cb_fail("portable-integer overflow");
         if (magnitude == CB_SIGN) return CB_MIN;
@@ -61,20 +61,28 @@ static cb_int cb_neg(cb_int value) {
     return -value;
 }
 static cb_int cb_mul(cb_int a, cb_int b) {
-    cb_uint left, right, limit;
+    cb_uint left, right, limit, product;
     int negative;
     left = cb_magnitude(a); right = cb_magnitude(b); negative = (a < 0) != (b < 0);
     limit = negative ? CB_SIGN : (cb_uint)CB_MAX;
     if (right && left > limit / right) cb_fail("portable-integer overflow");
-    return cb_signed_magnitude(left * right, negative);
+    /* Some old C runtime multiply helpers mishandle unsigned low words with
+     * bit 15 set. Own shift/add multiplication also avoids that dependency. */
+    product = 0;
+    while (right) {
+        if (right & 1) product += left;
+        right >>= 1;
+        if (right) left <<= 1;
+    }
+    return cb_signed(product, negative);
 }
 static cb_int cb_div(cb_int a, cb_int b) {
     if (!b) cb_fail("division by zero");
-    return cb_signed_magnitude(cb_magnitude(a) / cb_magnitude(b), (a < 0) != (b < 0));
+    return cb_signed(cb_magnitude(a) / cb_magnitude(b), (a < 0) != (b < 0));
 }
 static cb_int cb_mod(cb_int a, cb_int b) {
     if (!b) cb_fail("division by zero");
-    return cb_signed_magnitude(cb_magnitude(a) % cb_magnitude(b), a < 0);
+    return cb_signed(cb_magnitude(a) % cb_magnitude(b), a < 0);
 }
 static cb_int cb_shift(cb_int value, cb_int amount, int mode) {
     cb_uint bits;
@@ -154,7 +162,7 @@ class CompactGenerator {
     }
     emit(text) { this.lines.push('    '.repeat(this.indent) + text); }
     fresh(prefix = 't', type = 'cb_int') {
-        const name = `cb_${prefix}_${this.serial++}`;
+        const name = `cb_t${this.serial++}`; // Short enough for 16-character legacy assemblers.
         if (type) this.declarations.push(`${type} ${name};`);
         return name;
     }
@@ -192,11 +200,11 @@ class CompactGenerator {
             if (this.arrays.has(variable.name)) {
                 if (JSON.stringify(this.arrays.get(variable.name).bounds) !== JSON.stringify(bounds))
                     this.error('static DIM declarations for one array must have the same shape', variable);
-            } else this.arrays.set(variable.name, {name: `cb_array_${this.arrays.size}`, bounds, count, variable});
+            } else this.arrays.set(variable.name, {name: `cb_a${this.arrays.size}`, bounds, count, variable});
         }
         if (node.kind === 'variable') {
             this.validateName(node);
-            if (node.indices === null && !this.variables.has(node.name)) this.variables.set(node.name, `cb_variable_${this.variables.size}`);
+            if (node.indices === null && !this.variables.has(node.name)) this.variables.set(node.name, `cb_v${this.variables.size}`);
         }
         for (const [key, value] of Object.entries(node)) if (key !== 't') {
             if (Array.isArray(value)) for (const item of value) this.discover(item);
@@ -211,7 +219,7 @@ class CompactGenerator {
         if (array.bounds.length !== variable.indices.length) this.error(`array ${variable.name} has a different number of dimensions`, variable);
         const indices = variable.indices.map(index => this.expression(index));
         const pointer = this.fresh('pointer', 'cb_int *');
-        this.emit(`${pointer} = ${array.name}_reference(${indices.join(', ')});`);
+        this.emit(`${pointer} = ${array.name}_ref(${indices.join(', ')});`);
         return pointer;
     }
     binary(op, left, right, node) {
@@ -268,9 +276,9 @@ class CompactGenerator {
             case 'dim':
                 for (const variable of s.variables) {
                     const array = this.arrays.get(variable.name), index = this.fresh('clear', 'unsigned int');
-                    this.emit(`if (!${array.name}_dimensioned) {`); ++this.indent;
+                    this.emit(`if (!${array.name}_d) {`); ++this.indent;
                     this.emit(`for (${index} = 0; ${index} < ${array.count}u; ++${index}) ${array.name}[${index}] = 0;`);
-                    this.emit(`${array.name}_dimensioned = 1;`);
+                    this.emit(`${array.name}_d = 1;`);
                     --this.indent; this.emit('}');
                 }
                 return;
@@ -366,9 +374,9 @@ class CompactGenerator {
         this.block(this.main);
         const declarations = [...this.variables.values()].map(name => `static cb_int ${name};`);
         for (const array of this.arrays.values()) {
-            declarations.push(`static cb_int ${array.name}[${array.count}];`, `static unsigned char ${array.name}_dimensioned;`);
-            declarations.push(`static cb_int *${array.name}_reference(${array.bounds.map((_, index) => `cb_int i${index}`).join(', ')}) {`);
-            declarations.push(`    if (!${array.name}_dimensioned) cb_fail("array not dimensioned");`);
+            declarations.push(`static cb_int ${array.name}[${array.count}];`, `static unsigned char ${array.name}_d;`);
+            declarations.push(`static cb_int *${array.name}_ref(${array.bounds.map((_, index) => `cb_int i${index}`).join(', ')}) {`);
+            declarations.push(`    if (!${array.name}_d) cb_fail("array not dimensioned");`);
             const offset = array.bounds.map((bound, index) => {
                 const stride = array.bounds.slice(index + 1).reduce((value, item) => value * (item + 1), 1);
                 return `cb_index(i${index}, ${bound}L)${stride === 1 ? '' : ` * ${stride}u`}`;

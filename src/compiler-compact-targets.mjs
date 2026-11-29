@@ -7,6 +7,7 @@ import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFil
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
+import {packDosAckOut, validateDosMz} from './compiler-mz.mjs';
 
 export {COMPACT_COMPILER_TARGETS};
 const support = fileURLToPath(new URL('../compiler-platforms/retro/', import.meta.url));
@@ -110,8 +111,7 @@ export function validateCompactArtifact(targetName, bytes) {
         return {...info, loadAddress: 0x100};
     }
     if (target.format === 'mz') {
-        assert.ok(bytes.length >= 28 && bytes.subarray(0, 2).toString() === 'MZ', 'MS-DOS target requires an MZ EXE');
-        assert.ok(bytes.readUInt16LE(8) * 16 >= 28 && bytes.readUInt16LE(8) * 16 <= bytes.length, 'Invalid MZ header size');
+        return {...info, ...validateDosMz(bytes)};
     } else if (target.format === 'rom') {
         assert.equal(bytes.length, 32768, 'Eater ROM must cover $8000..$ffff');
         const resetVector = bytes.readUInt16LE(0x7ffc);
@@ -150,9 +150,13 @@ async function protectSource(source, output) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
-export async function buildCompactC({sourcePath, target: name, output, cc, buildDirectory,
+export async function buildCompactC({sourcePath, target: name, output, cc, buildDirectory, ackRoot,
     timeoutMs = 120000, signal, assembler} = {}) {
     const target = resolveCompactCompilerTarget(typeof name === 'string' ? name : name?.id);
+    if (['amigacpm', 'ataritos', 'bk10dx'].includes(target.id)) {
+        const {buildLegacyC} = await import('./compiler-legacy-targets.mjs');
+        return buildLegacyC({sourcePath, target: target.id, output, cc, buildDirectory, ackRoot, timeoutMs, signal});
+    }
     assert.ok(Number.isSafeInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 3600000, 'Invalid build timeout');
     const source = path.resolve(sourcePath), destination = path.resolve(output);
     await protectSource(source, destination);
@@ -212,13 +216,15 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
             await run(compiler, [...await cc65Paths(compiler), '-t', 'none', '--cpu',
                 target.id === 'bbct6502' ? '6502' : '65c02', '-O', '-C',
                 path.join(support, 'bbc-mos.cfg'), startup, cfile, '-o', binary], options, commands);
-        } else if (['cpm8080', 'msdos', 'unixv7'].includes(target.id)) {
-            const platform = {cpm8080: 'cpm', msdos: 'msdos86', unixv7: 'pdpv7'}[target.id];
+        } else if (target.id === 'msdos') {
+            const linked = path.join(work, 'program.out');
+            await run(cc || executable(process.env.ACK) || 'ack', ['-mmsdos86', '-ansi', '-O',
+                '-c.out', cfile, '-o', linked], options, commands);
+            await writeFile(binary, packDosAckOut(await readFile(linked)).bytes);
+        } else if (['cpm8080', 'unixv7'].includes(target.id)) {
+            const platform = {cpm8080: 'cpm', unixv7: 'pdpv7'}[target.id];
             await run(cc || executable(process.env.ACK) || 'ack', ['-m' + platform, '-ansi', '-O',
-                ...(target.id === 'msdos' ? ['-i'] : []), cfile, '-o', binary], options, commands);
-        } else if (target.id === 'ataritos') {
-            await run(cc || executable(process.env.TOS_CC) || 'm68k-atari-mint-gcc',
-                ['-std=c89', '-Os', '-m68000', cfile, '-o', binary], options, commands);
+                cfile, '-o', binary], options, commands);
         } else if (target.id === 'fuzix6303') {
             const startup = path.join(work, 'crt0.s');
             await copyFile(path.join(support, 'fuzix6303-crt0.s'), startup);
@@ -241,9 +247,7 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
             image.writeUInt16BE(address('__data') - 0x100, 6);
             await writeFile(binary, image);
         } else {
-            throw failure('toolchain-unavailable', target.id === 'bk10dx'
-                ? 'BK-0010 DX requires an independent PDP-11 C linker/startup/monitor binding; this route is not yet build-qualified.'
-                : 'CP/M-68K requires an independent 68000 C linker, BDOS runtime and relocatable executable writer; this route is not yet build-qualified.');
+            throw failure('toolchain-unavailable', 'No direct C toolchain recipe exists for ' + target.id);
         }
         const bytes = await readFile(binary), resources = validateCompactArtifact(target.id, bytes);
         const temporary = destination + '.' + randomUUID() + '.tmp';

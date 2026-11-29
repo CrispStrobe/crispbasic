@@ -40,7 +40,12 @@ test('CLI protects BASIC sources from all firmware companion outputs before writ
     for (const [target, filename, output] of [
         ['uno', 'program.elf', 'program.hex'],
         ['pico', 'program.elf', 'program.uf2'],
-        ['pico', 'program.bin', 'program.uf2']
+        ['pico', 'program.bin', 'program.uf2'],
+        ['bk10dx', 'program.ack', 'program.bin'],
+        ['amigacpm', 'program.elf', 'program.68k'],
+        ['ataritos', 'program.elf', 'program.tos'],
+        ['rp2040-sram', 'program.image.json', 'program.elf'],
+        ['riscv32', 'program.bin', 'program.elf']
     ]) {
         const dir = await workspace(t);
         await writeFile(join(dir, filename), basic);
@@ -55,7 +60,9 @@ test('CLI protects sources from firmware build scratch files and the CMake build
         ['uno', 'program.elf', 'out.hex'],
         ['uno', 'program.hex', 'out.hex'],
         ['pico', 'CMakeLists.txt', 'out.uf2'],
-        ['pico', 'build/original.bas', 'out.uf2']
+        ['pico', 'build/original.bas', 'out.uf2'],
+        ['rp2040-sram', 'program.elf', 'out.elf'],
+        ['lx386', 'program.elf', 'out.elf']
     ]) {
         const dir = await workspace(t);
         if (filename.includes('/')) await mkdir(join(dir, 'build'));

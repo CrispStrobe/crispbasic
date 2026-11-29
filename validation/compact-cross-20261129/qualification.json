@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent direct C89 cross builds and CPU plus console ABI execution",
+  "compiler": "CrispBASIC",
+  "numericProfile": "portable-integer",
+  "fixture": "tests/fixtures/compact-cross.bas",
+  "expectedOutputHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a",
+  "hardware": "not-run",
+  "required": true,
+  "selected": [
+    "cpm8080",
+    "cpmz80",
+    "bbct",
+    "bbctiny",
+    "bbct6502",
+    "eater6502",
+    "fuzix6303",
+    "stc89c52rc"
+  ],
+  "counts": {
+    "selected": 8,
+    "executed": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "results": [
+    {
+      "target": "cpm8080",
+      "status": "passed",
+      "artifact": {
+        "path": "program.com",
+        "format": "com",
+        "bytes": 7604,
+        "sha256": "90a4d9c998bda3cdedeaebff5a2ef5eec1a0921a567732c0555d0ec2d73783d1",
+        "loadAddress": 256
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulatecpm",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "cpmz80",
+      "status": "passed",
+      "artifact": {
+        "path": "program.com",
+        "format": "com",
+        "bytes": 3821,
+        "sha256": "163d99ee7d7e9711e48fe3a03d2dc0f951fb6f3e6f57a7b465f6ccf059e797cb",
+        "loadAddress": 256
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulatecpm",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbct",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 5262,
+        "sha256": "6d3dd5fcd5b642ae694cfeccc4c84dcfa0df61d0b010b8b5d583fecf233d45be",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbctiny",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 5262,
+        "sha256": "6d3dd5fcd5b642ae694cfeccc4c84dcfa0df61d0b010b8b5d583fecf233d45be",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbct6502",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 5328,
+        "sha256": "be5cf2bfd34d2821d248d681adc59ae0f7be4807e90c02fe920974485e5f5540",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "eater6502",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "rom",
+        "bytes": 32768,
+        "sha256": "88d217207bddb898dc244f4a90cc9a6f91a9af2dfb4794e63de7a3aa446b4d52",
+        "loadAddress": 32768,
+        "resetVector": 32768,
+        "stackBytes": 1024
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "fuzix6303",
+      "status": "passed",
+      "artifact": {
+        "path": "program.exe",
+        "format": "fuzix",
+        "bytes": 5377,
+        "sha256": "5fd6b5609727910f326d4087c3274d70a44292b97f5cc551e8ccd9c7e5b63e70",
+        "loadAddress": 256,
+        "executionAddress": 274,
+        "textBytes": 5377,
+        "dataBytes": 0,
+        "bssBytes": 42
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6303",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "stc89c52rc",
+      "status": "passed",
+      "artifact": {
+        "path": "program.ihx",
+        "format": "ihex",
+        "bytes": 14738,
+        "sha256": "105a463a728dd04afd8a233dc8098b7b3103142ac65e91f58d5aef62ef04134a",
+        "flashBytes": 6157,
+        "flashLimitBytes": 8192
+      },
+      "execution": {
+        "kind": "uCsim C52 UART",
+        "clockHz": 11059200,
+        "instructions": 3000000,
+        "guestExit": "bare-metal-idle",
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    }
+  ]
+}

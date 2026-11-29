@@ -9,7 +9,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "com",
         "extension": ".com",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "cpmz80",
@@ -18,7 +19,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "com",
         "extension": ".com",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "msdos",
@@ -27,7 +29,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "mz",
         "extension": ".exe",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "unixv7",
@@ -36,7 +39,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "aout",
         "extension": ".exe",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "eater6502",
@@ -45,7 +49,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "rom",
         "extension": ".bin",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "bbct",
@@ -54,7 +59,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "bbc-tube",
         "extension": ".bin",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "bbctiny",
@@ -63,7 +69,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "bbc-tube",
         "extension": ".bin",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "bbct6502",
@@ -72,7 +79,8 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "bbc-tube",
         "extension": ".bin",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "stc89c52rc",
@@ -81,25 +89,32 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "ihex",
         "extension": ".ihx",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "ataritos",
         "aliases": [],
-        "toolchain": "m68k-atari-mint-gcc",
+        "toolchain": "m68k-gcc-68000",
         "format": "tos",
         "extension": ".tos",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": [
+            ".elf"
+        ]
     },
     {
         "id": "amigacpm",
         "aliases": [],
-        "toolchain": "cpm68k-c",
+        "toolchain": "m68k-gcc-68000",
         "format": "cpm68k",
         "extension": ".68k",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": [
+            ".elf"
+        ]
     },
     {
         "id": "fuzix6303",
@@ -108,16 +123,20 @@ export const COMPACT_COMPILER_TARGETS = Object.freeze([
         "format": "fuzix",
         "extension": ".exe",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": []
     },
     {
         "id": "bk10dx",
         "aliases": [],
-        "toolchain": "pdp11-c",
+        "toolchain": "ack-pdp11",
         "format": "bk-load-image",
         "extension": ".bin",
         "numericProfile": "portable-integer",
-        "backend": "crispbasic-c89"
+        "backend": "crispbasic-c89",
+        "artifactExtensions": [
+            ".ack"
+        ]
     }
 ].map(Object.freeze));
 
@@ -126,8 +145,8 @@ const platforms = {
     "compact-host": "host",
     "cpm8080": "ack-cpm",
     "cpmz80": "sdcc-cpm",
-    "msdos": "host",
-    "unixv7": "host",
+    "msdos": "msdos",
+    "unixv7": "unixv7",
     "bbct": "bbc-mos",
     "bbctiny": "bbc-mos",
     "bbct6502": "bbc-mos",
@@ -140,8 +159,9 @@ const platforms = {
 };
 
 const sources = {
+    "unixv7": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* V7 syscalls keep the compact profile independent of stdio and heap state. */\nextern int write(int fd, const void *buffer, unsigned int length);\nextern int read(int fd, void *buffer, unsigned int length);\nextern void _exit(int status);\nstatic unsigned char cb_v7_byte;\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) {\n    cb_v7_byte = value;\n    if (write(1, &cb_v7_byte, 1) != 1) _exit(1);\n}\nstatic int cb_getchar(void) {\n    return read(0, &cb_v7_byte, 1) == 1 ? cb_v7_byte : -1;\n}\nstatic void cb_exit(int status) { _exit(status); for (;;) {} }\n",
     "ack-cpm": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* Direct BDOS calls preserve bytes; ACK stdio adds CR before LF. */\n#include <cpm.h>\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { cpm_conout(value); }\nstatic int cb_getchar(void) { return (int)cpm_conin(); }\nstatic void cb_exit(int status) { (void)status; cpm_exit(); for (;;) {} }\n",
-    "ataritos": "/* SPDX-License-Identifier: BSD-3-Clause */\n#include <mint/osbind.h>\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { (void)Cconout((short)value); }\nstatic int cb_getchar(void) { return (int)(Crawcin() & 255); }\nstatic void cb_exit(int status) { Pterm((short)status); for (;;) {} }\n",
+    "ataritos": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* Direct 68000 C bindings supplied by our GEMDOS startup. */\nextern void crispbasic_tos_putchar(int value);\nextern int crispbasic_tos_getchar(void);\nextern void crispbasic_tos_exit(int status);\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { crispbasic_tos_putchar((int)value); }\nstatic int cb_getchar(void) { return crispbasic_tos_getchar(); }\nstatic void cb_exit(int status) { crispbasic_tos_exit(status); for (;;) {} }\n",
     "bbc-mos": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* BBC MOS byte calls also apply to the Tube MOS interface. */\n#ifndef __CC65__\n#error \"The BBC MOS adapter requires cc65\"\n#endif\n#include <stdlib.h>\nstatic unsigned char cb_mos_byte;\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) {\n    cb_mos_byte = value;\n    __asm__(\"lda %v\", cb_mos_byte);\n    __asm__(\"jsr $ffee\");\n}\nstatic int cb_getchar(void) {\n    __asm__(\"jsr $ffe0\");\n    __asm__(\"sta %v\", cb_mos_byte);\n    return (int)cb_mos_byte;\n}\nstatic void cb_exit(int status) { exit(status); }\n",
     "bk10dx": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* The BK-0010 monitor binding is linked by the direct PDP-11 C driver. */\nextern void crispbasic_bk_putchar(unsigned char value);\nextern int crispbasic_bk_getchar(void);\nextern void crispbasic_bk_exit(int status);\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { crispbasic_bk_putchar(value); }\nstatic int cb_getchar(void) { return crispbasic_bk_getchar(); }\nstatic void cb_exit(int status) { crispbasic_bk_exit(status); for (;;) {} }\n",
     "cpm68k": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* Supplied by the independent CP/M-68K C toolchain's BDOS binding. */\nextern long bdos(short function, long parameter);\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { (void)bdos(2, (long)value); }\nstatic int cb_getchar(void) { return (int)(bdos(1, 0L) & 255); }\nstatic void cb_exit(int status) { (void)status; (void)bdos(0, 0L); for (;;) {} }\n",
@@ -149,7 +169,8 @@ const sources = {
     "host": "/* SPDX-License-Identifier: BSD-3-Clause */\n#include <stdio.h>\n#include <stdlib.h>\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) { (void)putchar(value); }\nstatic int cb_getchar(void) { return getchar(); }\nstatic void cb_exit(int status) { exit(status); }\n",
     "sdcc-cpm": "/* SPDX-License-Identifier: BSD-3-Clause */\n#ifndef __SDCC_z80\n#error \"The CP/M Z80 byte adapter requires SDCC's Z80 target\"\n#endif\n/* Specify the stack ABI explicitly, independently of the compiler default. */\nstatic void cb_putchar(unsigned char value) __naked __sdcccall(0) {\n    value;\n    __asm\n        ld hl, #2\n        add hl, sp\n        ld e, (hl)\n        ld c, #2\n        call 5\n        ret\n    __endasm;\n}\nstatic int cb_getchar(void) __naked __sdcccall(0) {\n    __asm\n        ld c, #1\n        call 5\n        ld l, a\n        ld h, #0\n        ret\n    __endasm;\n}\nstatic void cb_exit(int status) __naked __sdcccall(0) {\n    status;\n    __asm\n        jp 0\n    __endasm;\n}\nstatic void cb_init(void) {}\n",
     "stc89c52rc": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* STC89C52RC, 11.0592 MHz crystal, 12T, UART 9600 8N1. */\n#ifndef __SDCC_mcs51\n#error \"The STC89C52RC adapter requires SDCC's MCS-51 target\"\n#endif\n#include <8052.h>\nstatic void cb_init(void) {\n    SCON = 0x50;\n    PCON &= 0x7f;\n    TMOD = (TMOD & 0x0f) | 0x20;\n    TH1 = 0xfd;\n    TL1 = 0xfd;\n    TR1 = 1;\n    TI = 1;\n}\nstatic void cb_putchar(unsigned char value) {\n    while (!TI) {}\n    TI = 0;\n    SBUF = value;\n}\nstatic int cb_getchar(void) {\n    unsigned char value;\n    while (!RI) {}\n    value = SBUF;\n    RI = 0;\n    return (int)value;\n}\nstatic void cb_exit(int status) {\n    (void)status;\n    while (!TI) {}\n    for (;;) {}\n}\n",
-    "fuzix6303": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* Direct FUZIX read/write/_exit bindings; no stdio translation or buffering. */\nextern int cb_oswrite(int fd, const void *buffer, unsigned int length);\nextern int cb_osread(int fd, void *buffer, unsigned int length);\nextern void cb_osexit(int status);\nstatic unsigned char cb_fuzix_byte;\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) {\n    cb_fuzix_byte = value;\n    if (cb_oswrite(1, &cb_fuzix_byte, 1) != 1)\n        cb_osexit(1);\n}\nstatic int cb_getchar(void) {\n    return cb_osread(0, &cb_fuzix_byte, 1) == 1 ? cb_fuzix_byte : -1;\n}\nstatic void cb_exit(int status) { cb_osexit(status); for (;;) {} }\n"
+    "fuzix6303": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* Direct FUZIX read/write/_exit bindings; no stdio translation or buffering. */\nextern int cb_oswrite(int fd, const void *buffer, unsigned int length);\nextern int cb_osread(int fd, void *buffer, unsigned int length);\nextern void cb_osexit(int status);\nstatic unsigned char cb_fuzix_byte;\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) {\n    cb_fuzix_byte = value;\n    if (cb_oswrite(1, &cb_fuzix_byte, 1) != 1)\n        cb_osexit(1);\n}\nstatic int cb_getchar(void) {\n    return cb_osread(0, &cb_fuzix_byte, 1) == 1 ? cb_fuzix_byte : -1;\n}\nstatic void cb_exit(int status) { cb_osexit(status); for (;;) {} }\n",
+    "msdos": "/* SPDX-License-Identifier: BSD-3-Clause */\n/* ACK raw DOS handle I/O avoids a second CRLF translation in stdio. */\n#include <stdlib.h>\nextern int _sys_rawwrite(int fd, const char *buffer, unsigned int length);\nextern int _sys_rawread(int fd, char *buffer, unsigned int length);\nstatic void cb_init(void) {}\nstatic void cb_putchar(unsigned char value) {\n    char byte = (char)value;\n    if (_sys_rawwrite(1, &byte, 1) != 1) exit(1);\n}\nstatic int cb_getchar(void) {\n    unsigned char byte;\n    return _sys_rawread(0, (char *)&byte, 1) == 1 ? byte : -1;\n}\nstatic void cb_exit(int status) { exit(status); }\n"
 };
 
 export function isCompactTarget(target) {
