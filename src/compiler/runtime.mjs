@@ -562,7 +562,9 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     cb_value result;long double x,y,n=0;int comparison;
     if(!strcmp(operation,"+")&&a.string&&b.string) {
         size_t length=a.text->length+b.text->length;
-        if(length<a.text->length)cb_fail("string too long");
+        /* The character sum may fit size_t while the allocation header and
+         * trailing NUL do not, particularly with AVR's 16-bit size_t. */
+        if(length<a.text->length||length>SIZE_MAX-sizeof(cb_string)-1)cb_fail("string too long");
         result=cb_string_value((const unsigned char *)"",0);
         free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);
         result.text->references=1;result.text->length=length;
