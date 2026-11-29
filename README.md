@@ -262,12 +262,14 @@ See [BRICKWRIGHT.md](BRICKWRIGHT.md), [BOARD-SIMULATION.md](BOARD-SIMULATION.md)
 
 ## Documentation
 
+Start with the [documentation index](docs/README.md) for a task-oriented map of the manuals.
+
 | Topic | Guide |
 | --- | --- |
 | BASIC language and independent compilation | [COMPILER.md](COMPILER.md) |
 | Commands, source/input handling, sessions | [CLI.md](CLI.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Native and web applications | [SDL-BUNDLING.md](SDL-BUNDLING.md), [SDL-WEB.md](SDL-WEB.md), [BUNDLING.md](BUNDLING.md) |
-| Embedded targets and simulation | [COMPILING-BOARDS.md](COMPILING-BOARDS.md), [BOARD-TARGETS.md](BOARD-TARGETS.md), [SIMULATION.md](SIMULATION.md) |
+| Embedded targets and simulation | [COMPILING-BOARDS.md](COMPILING-BOARDS.md), [BOARD-TARGETS.md](BOARD-TARGETS.md), [SIMULATION.md](SIMULATION.md), [PicoBB guide](docs/picobb.md) |
 | Host portability and CPU emulation | [PORTABILITY.md](PORTABILITY.md), [CPU-EMULATION.md](CPU-EMULATION.md) |
 | Verification | [AUDITING.md](AUDITING.md), [VALIDATION.md](VALIDATION.md) |
 | Consumer integration and repository coordination | [BRICKWRIGHT.md](BRICKWRIGHT.md), [.github/README.md](.github/README.md), [ACK-INTEGRATION.md](ACK-INTEGRATION.md) |

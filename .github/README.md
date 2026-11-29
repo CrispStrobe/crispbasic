@@ -12,7 +12,7 @@ It also provides full SDL executable/offline-page bundling and an independent
 BBC BASIC-to-C99 compiler. Compiler and bundler changes are developed here;
 Brickwright stages a pinned compiler revision into its existing C workflow.
 
-The package documentation starts at the [package README](../README.md).
+The package documentation starts at the [package README](../README.md) and [documentation index](../docs/README.md).
 
 This repository is the source of truth. Brickwright vendors it unmodified at the
 `crispbasic` commit in its `vendor-pins.json` (`scripts/sync-crispbasic.mjs`,
@@ -37,6 +37,7 @@ details and the exact qualification runs.
 | Full SDL native bundles ([SDL-BUNDLING.md](../SDL-BUNDLING.md)) | Linux x64, ARM64, ARMv7 with NEON | Matching GCC, SDL2/ttf/net, NASM on x64 |
 | Full SDL offline page ([SDL-WEB.md](../SDL-WEB.md)) | Isolated browser page served on loopback | Emscripten 3.1.64; all runtime assets embedded |
 | Independent C99 compilation ([COMPILER.md](../COMPILER.md)) | Native, Pico, Arduino Uno | GCC, pico-sdk or qualified AVR GCC14/libf7 |
+| [PicoBB interpreter](../docs/picobb.md) | RP2040 console firmware plus portable BASIC library | Locked PicoBB sources/SDK/ARM toolchain; consumer machine tests |
 
 Native execution keeps host access. The restricted session WASM backend has no
 filesystem, process, network, native-call or arbitrary JavaScript interface.
@@ -65,8 +66,8 @@ npm run test:browser        # real browser workers
 
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
-The portable `npm test` suite includes release-asset integrity checks. The ten
-release-event policy checks live under `.github/tests/` with the workflow they
+The portable `npm test` suite includes release-asset integrity checks. The
+release-event and hardware-selection policy checks live under `.github/tests/` with the workflow they
 inspect; native and CPU-emulation CI run them explicitly. Brickwright's unchanged
 vendor policy excludes `.github/`, so its package tests remain self-contained.
 Both CI routes also export the committed package under the consumer's exact
@@ -74,6 +75,19 @@ Both CI routes also export the committed package under the consumer's exact
 create a local index for the tracked BASIC census, and run its real `npm test`.
 
 ## CI
+
+Ordinary branch pushes and unlabelled PRs run the baseline source/contract,
+imported-history and board-catalog checks. Expanded jobs are selected explicitly:
+
+| Request | Expanded scope |
+| --- | --- |
+| PR `ci:compiler` | Native, WASM, portable CLI, CPU-emulation and SDL bundle jobs |
+| PR `ci:hardware` | WASM prerequisite and compiled MCU board jobs |
+| PR `ci:full` | All of the above |
+| Manual dispatch | Selected workflow's expanded jobs; `release_dry_run` only stages assets |
+| Version tag push | Main `ci.yml` qualification and release publication gates; CPU/SDL workflows have separate selectors |
+
+Unrelated label events do not select expanded jobs. See the [hardware selection regression](validation/hardware-selection-20261129.md) and actual workflow expressions. A source-only run or skipped job is not target-execution evidence.
 
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
