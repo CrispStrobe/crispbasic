@@ -160,6 +160,16 @@ continuation, quote the literal string field instead.
 Numeric DATA indirection remains forbidden. These unsupported forms receive a
 source-line diagnostic before C is emitted.
 
+`QUIT`, `TIME` assignment and `ERROR` codes retain exact integer values before
+narrowing. `ERROR` evaluates and type-checks its message for ordinary errors and
+termination codes. Negative codes terminate with `(-code-1)` modulo 256; code
+256 terminates with zero. Code zero reports the reference host fatal code:
+512 for native/extended and 255 for binary64/WASM/board profiles. Positive codes
+above 256, after signed-32 narrowing, address interpreter-internal facilities
+and are excluded: known integer literals receive `unsupported-error-code`
+before C generation, while dynamic values receive a source-line runtime
+diagnostic before message evaluation.
+
 ## Refusals and current boundaries
 
 Function names do not constrain their result types: `DEF FNvalue$=5` returns a

@@ -7,7 +7,7 @@ import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {compileSource} from '../src/compiler/index.mjs';
+import {CompileError, compileSource} from '../src/compiler/index.mjs';
 
 async function run(t, source, numericProfile) {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-statement-conversion-'));
@@ -28,6 +28,21 @@ async function run(t, source, numericProfile) {
     assert.equal(result.signal, null);
     return result;
 }
+
+test('interpreter-internal positive ERROR codes are diagnosed on every compiler target', () => {
+    for (const target of ['native', 'pico', 'arduino-uno']) {
+        for (const code of ['257', '4294967553', '-4294967039']) {
+            assert.throws(() => compileSource(`10 REM header\n120 ERROR ${code},"detail"\n`,
+                {filename: 'error-code.bas', target}), error => {
+                assert.ok(error instanceof CompileError);
+                assert.equal(error.code, 'unsupported-error-code');
+                assert.equal(error.line, 2);
+                assert.equal(error.basicLine, 120);
+                return true;
+            });
+        }
+    }
+});
 
 for (const numericProfile of ['extended', 'binary64']) {
     test(`${numericProfile}: QUIT keeps exact integer low bits`, async t => {
@@ -67,5 +82,12 @@ for (const numericProfile of ['extended', 'binary64']) {
         assert.equal(result.status, 1);
         assert.equal(result.stdout, '');
         assert.match(result.stderr, /BASIC line 1:.*number required/);
+    });
+
+    test(`${numericProfile}: dynamic interpreter-internal ERROR codes fail before the message`, async t => {
+        const result = await run(t, 'code%=257\nERROR code%,FNmessage\nEND\nDEF FNmessage\nPRINT "unreachable"\n="detail"\n', numericProfile);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout, '');
+        assert.match(result.stderr, /BASIC line 2: positive ERROR codes above 256 are outside the compiled subset/);
     });
 }

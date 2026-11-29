@@ -906,5 +906,11 @@ static cb_value cb_input(int kind) {
     return value;
 }
 static void cb_input_end(void){free(cb_input_buffer);cb_input_buffer=NULL;cb_input_length=cb_input_position=0;}
-static void cb_basic_error(int32_t code,cb_value message){cb_string *s=cb_text(message);fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)code);fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);}
+static void cb_basic_error(int32_t code,cb_value message){
+    cb_string *s=cb_text(message);
+    /* BBCSDL uses negative codes and 256 for normal process termination.
+     * The message expression is still evaluated and type-checked first. */
+    if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);exit((int)status);}
+    fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);
+}
 `;

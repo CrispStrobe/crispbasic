@@ -1,4 +1,7 @@
 import {createNativeSession} from '../index.mjs';
-import {nativeOptions} from './native-test-target.mjs';
+import {nativeOptions, target} from './native-test-target.mjs';
 import {registerCompilerTargetRegressions} from './compiler-target-regressions.mjs';
-registerCompilerTargetRegressions({name: 'native', createSession: () => createNativeSession(nativeOptions())});
+registerCompilerTargetRegressions({
+    name: 'native', createSession: () => createNativeSession(nativeOptions()),
+    saturatingIntegerConversions: target.name === 'linux-arm64'
+});
