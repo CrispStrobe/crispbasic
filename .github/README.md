@@ -70,12 +70,12 @@ packaging code live in Brickwright (`npm run test:crispbasic-integration` there)
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
   qualification of the built WASM on Linux ARM64, macOS and Windows. It also
   verifies the extracted baseline remains in history, and checks the generated
-  board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag
+  board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag push
   it publishes the qualified WASM runtime as release assets with a `SHA256SUMS`
   file; `workflow_dispatch` with `release_dry_run` stages the same assets as an
-  Actions artifact without publishing.
+  Actions artifact without publishing, including when dispatched against a tag.
   The independent compiler runs against native and binary64 interpreter
-  references. Board jobs require four firmware fixtures, each run from two
+  references. Board jobs require five firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
@@ -95,6 +95,8 @@ editor build.
 2. Dry run: `gh workflow run ci.yml --ref main -f release_dry_run=true`. Check
    that the `release` job is green and that the `crispbasic-release-<sha>`
    artifact holds the expected files and `SHA256SUMS`.
+   Dispatching against an existing version tag also only stages assets; manual
+   dispatch never publishes, and omitting `release_dry_run` skips release staging.
 3. Tag that same commit and push the tag:
    `git tag -a v0.1.0 -m "CrispBASIC 0.1.0" <sha> && git push origin v0.1.0`.
    The tag run rebuilds, qualifies and publishes the release. It refuses a tag

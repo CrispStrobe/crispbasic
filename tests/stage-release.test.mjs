@@ -29,8 +29,33 @@ function fakeBuild(t) {
         moduleSha256: sha256(module), wasmSha256: sha256(wasm)}));
     copyFileSync(join(repo, 'native/BBCSDL-LICENSE.txt'), join(from, 'BBCSDL-LICENSE.txt'));
     for (const n of toolchain.notices) copyFileSync(join(repo, n.path), join(from, 'licenses', basename(n.path)));
-    return {from, out: join(dir, 'assets')};
+    const fixtureRepo = join(dir, 'repo');
+    mkdirSync(join(fixtureRepo, 'wasm'), {recursive: true});
+    for (const path of ['package.json', 'upstream.lock.json', 'wasm/toolchain.lock.json']) {
+        copyFileSync(join(repo, path), join(fixtureRepo, path));
+    }
+    return {from, out: join(dir, 'assets'), repo: fixtureRepo};
 }
+
+function editJSON(path, edit) {
+    const value = JSON.parse(readFileSync(path, 'utf8'));
+    edit(value);
+    writeFileSync(path, JSON.stringify(value));
+}
+
+const recordedAssets = [
+    ...[['crispbasic.mjs', 'moduleSha256'], ['crispbasic.wasm', 'wasmSha256']].map(([path, field]) => ({
+        path, record: fixture => join(fixture.from, 'build.json'),
+        entry: value => value, field
+    })),
+    {path: 'BBCSDL-LICENSE.txt', record: fixture => join(fixture.repo, 'upstream.lock.json'),
+        entry: value => value.bbcSDL.files.find(file => file.path === 'licence.txt'), field: 'sha256'},
+    ...toolchain.notices.map(notice => ({
+        path: join('licenses', basename(notice.path)),
+        record: fixture => join(fixture.repo, 'wasm/toolchain.lock.json'),
+        entry: value => value.emscripten.notices.find(item => item.path === notice.path), field: 'sha256'
+    }))
+];
 
 test('a valid build stages the fixed layout with matching SHA256SUMS', t => {
     const {from, out} = fakeBuild(t);
@@ -55,4 +80,59 @@ test('a tampered binary, a wrong licence or a mismatched tag is refused before w
     const third = fakeBuild(t);
     assert.throws(() => stageRelease({...third, tag: 'v9.9.9'}), /does not match package.json version/);
     for (const d of [out, second.out, third.out]) assert.throws(() => readdirSync(d), /ENOENT/);
+});
+
+for (const asset of recordedAssets) {
+    test(`missing digest cannot authorize changed ${asset.path}`, t => {
+        const fixture = fakeBuild(t);
+        writeFileSync(join(fixture.from, asset.path), 'changed bytes with no integrity record\n');
+        editJSON(asset.record(fixture), value => { delete asset.entry(value)[asset.field]; });
+        assert.throws(() => stageRelease(fixture), /requires a recorded .* SHA-256/);
+        assert.throws(() => readdirSync(fixture.out), /ENOENT/, 'no output is created');
+    });
+
+    test(`mismatched digest rejects changed ${asset.path}`, t => {
+        const fixture = fakeBuild(t);
+        writeFileSync(join(fixture.from, asset.path), 'changed bytes with the original integrity record\n');
+        assert.throws(() => stageRelease(fixture), /SHA-256 does not match its record/);
+        assert.throws(() => readdirSync(fixture.out), /ENOENT/, 'no output is created');
+    });
+}
+
+test('malformed digest records are refused before output is created', t => {
+    const invalidDigests = [null, '', 7, [], 'a'.repeat(63), 'g'.repeat(64), 'A'.repeat(64)];
+    for (const digest of invalidDigests) {
+        const fixture = fakeBuild(t);
+        editJSON(join(fixture.from, 'build.json'), value => { value.moduleSha256 = digest; });
+        assert.throws(() => stageRelease(fixture), /crispbasic\.mjs requires a recorded .* SHA-256/,
+            JSON.stringify(digest));
+        assert.throws(() => readdirSync(fixture.out), /ENOENT/);
+    }
+});
+
+test('an absent licence record cannot authorize a changed licence', t => {
+    const fixture = fakeBuild(t);
+    writeFileSync(join(fixture.from, 'BBCSDL-LICENSE.txt'), 'changed licence\n');
+    editJSON(join(fixture.repo, 'upstream.lock.json'), value => {
+        value.bbcSDL.files = value.bbcSDL.files.filter(file => file.path !== 'licence.txt');
+    });
+    assert.throws(() => stageRelease(fixture), /BBCSDL licence requires a recorded .* SHA-256/);
+    assert.throws(() => readdirSync(fixture.out), /ENOENT/);
+});
+
+test('a failed restaging preserves every previously staged byte', t => {
+    const fixture = fakeBuild(t);
+    stageRelease(fixture);
+    const before = readdirSync(fixture.out).map(name => [name, readFileSync(join(fixture.out, name))]);
+    // A late failing notice must not partially replace an otherwise valid
+    // changed module or metadata in the existing output directory.
+    const module = Buffer.from('export default 2;\n');
+    writeFileSync(join(fixture.from, 'crispbasic.mjs'), module);
+    editJSON(join(fixture.from, 'build.json'), value => { value.moduleSha256 = sha256(module); });
+    editJSON(join(fixture.repo, 'wasm/toolchain.lock.json'), value => {
+        delete value.emscripten.notices.at(-1).sha256;
+    });
+    assert.throws(() => stageRelease(fixture), /requires a recorded .* SHA-256/);
+    assert.deepEqual(readdirSync(fixture.out), before.map(([name]) => name));
+    for (const [name, bytes] of before) assert.deepEqual(readFileSync(join(fixture.out, name)), bytes, name);
 });
