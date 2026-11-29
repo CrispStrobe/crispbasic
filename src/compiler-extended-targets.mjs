@@ -2,7 +2,8 @@
 // Real AVR and standalone WASI builds; no host-executable fallback.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
+import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
+import {constants as fsConstants} from 'node:fs';
 import path from 'node:path';
 
 const definitions = [
@@ -28,6 +29,15 @@ class ExtendedBuildError extends Error {
 }
 
 const executablePath = value => value && /[\\/]/.test(value) ? path.resolve(value) : value;
+async function linkerPath(value, BuildError) {
+    if (!value) return null;
+    const candidates = /[\\/]/.test(value) ? [path.resolve(value)]
+        : (process.env.PATH || '').split(path.delimiter).map(directory => path.resolve(directory || '.', value));
+    for (const candidate of candidates) {
+        try { await access(candidate, fsConstants.X_OK); return candidate; } catch { /* try next PATH directory */ }
+    }
+    throw new BuildError('toolchain-unavailable', `WebAssembly linker ${value} is not executable or not on PATH`);
+}
 const companion = output => path.join(path.dirname(output), `${path.parse(output).name}.elf`);
 
 async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, BuildError) {
@@ -222,7 +232,7 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
                 `-sINITIAL_MEMORY=${memoryBytes}`, `-sSTACK_SIZE=${stackBytes}`, '-sERROR_ON_UNDEFINED_SYMBOLS=0', '-sWARN_ON_UNDEFINED_SYMBOLS=0');
             else flags.push('--target=wasm32-wasi',
                 ...((wasiSysroot || wasiSdkPath) ? [`--sysroot=${path.resolve(wasiSysroot || path.join(wasiSdkPath, 'share', 'wasi-sysroot'))}`] : []),
-                ...(wasmLd ? [`-fuse-ld=${executablePath(wasmLd)}`] : []),
+                ...(wasmLd ? [`-fuse-ld=${await linkerPath(wasmLd, BuildError)}`] : []),
                 '-Wl,--allow-undefined', '-Wl,--export-memory', `-Wl,--initial-memory=${memoryBytes}`, `-Wl,--max-memory=${memoryBytes}`, `-Wl,-z,stack-size=${stackBytes}`);
             await run(compiler, [...flags, 'program.c', '-lm', '-o', 'program.wasm']);
             try { abi = verifyCompiledWasm(await readFile(path.join(work, 'program.wasm')), target.id, memoryBytes); }

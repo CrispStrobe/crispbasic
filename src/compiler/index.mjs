@@ -4,6 +4,8 @@
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime from './runtime.mjs';
+import {generateCompactC} from './compact.mjs';
+import {isCompactTarget} from './compact-platforms.mjs';
 
 export class CompileError extends SourceError {
     constructor(message, token, filename, code = 'unsupported-syntax') {
@@ -846,8 +848,7 @@ class Parser {
             if (this.token.kind === 'string') {
                 prompt = this.primary();
                 question = false;
-                if (this.take(',')) question = true;
-                else this.take(';');
+                if (this.take(',') || this.take(';')) question = true;
             }
             const variables = [];
             do {
@@ -1889,9 +1890,11 @@ export function compileSource(
     {
         filename = 'main.bas',
         target = 'native',
-        numericProfile = target === 'native' ? 'native-bbcsdl' : 'binary64'
+        numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64'
     } = {}
 ) {
+    if (numericProfile === 'portable-integer') return generateCompactC({...parseCompilerSource(source, {filename}), target, numericProfile});
+    if (isCompactTarget(target)) throw new TypeError(`${target} requires the explicitly bounded portable-integer numeric profile`);
     const platform = compilerPlatform(target);
     if (!['native-bbcsdl', 'binary64', 'extended'].includes(numericProfile))
         throw new TypeError(`unknown numeric profile ${numericProfile}`);

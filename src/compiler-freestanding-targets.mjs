@@ -21,7 +21,9 @@ export const FREESTANDING_COMPILER_TARGETS = Object.freeze([
     {id: 'lxppc', aliases: ['linux-ppc', 'linux-powerpc'], toolchain: 'powerpc-linux-gnu-gcc', format: 'elf',
         machine: 20, endian: 2, flags: ['-m32', '-mbig-endian'], bareMetal: false},
     {id: 'lx68k', aliases: ['linux-m68k'], toolchain: 'm68k-linux-gnu-gcc', format: 'elf',
-        machine: 4, endian: 2, flags: ['-m68000', '-msoft-float'], bareMetal: false}
+        // Linux m68k libc uses FP0 for floating return values. A soft-float
+        // caller silently misreads those returns even when linking succeeds.
+        machine: 4, endian: 2, flags: ['-m68020', '-m68881'], bareMetal: false}
 ].map(target => Object.freeze({...target, numericProfile: 'binary64', extension: '.elf',
     artifactExtensions: Object.freeze(target.bareMetal ? ['.image.json', '.bin'] : ['.image.json']),
     aliases: Object.freeze(target.aliases), flags: Object.freeze(target.flags)})));
@@ -127,8 +129,10 @@ export function inspectCompiledElf(bytes, targetOrName) {
         if (vectors.length < 192 || vectors.readUInt32LE(0) !== target.memoryEnd || vectors.readUInt32LE(4) !== entry || !(entry & 1))
             fail('SRAM vector table does not match the ELF entry and initial stack');
     }
-    return {schemaVersion: 1, target: target.id, architecture: target.machine, elfFlags, entry,
-        ...(target.bareMetal ? {ramOrigin: target.origin, ramEnd: target.memoryEnd, stackBottom,
+    const architecture = {40: target.bareMetal ? 'armv6-m' : 'armv7-a', 243: 'rv32imac', 3: 'i386', 20: 'powerpc', 4: 'm68k'}[target.machine];
+    return {schemaVersion: 1, target: target.id, architecture, elfMachine: target.machine, elfFlags, entry,
+        ...(target.bareMetal ? {ramOrigin: target.origin, ramEnd: target.memoryEnd,
+            ramSize: target.id === 'riscv32' ? target.memoryEnd : target.memoryEnd - target.origin, stackBottom,
             stackTop: target.memoryEnd, staticEnd,
             ...(target.id === 'rp2040-sram' ? {vectorTable: target.origin, statusMailbox: staticEnd,
                 haltedMagic: 0x43524953, loadMode: 'sram', clockHz: 12000000, console: 'uart0', baud: 9600} :

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // CrispBASIC's original C ABI for Arduino SDK hosts. The generated C unit
 // contains the BASIC program and runtime; host.cpp only implements device I/O.
-import configuration from '../../compiler-platforms/sdk/boards.json' with {type: 'json'};
+import configuration from './sdk-boards.json' with {type: 'json'};
 
 export const SDK_BOARDS = configuration.boards;
 

@@ -33,7 +33,7 @@
     "test:wasm": "node --test tests/wasm-runtime.test.mjs tests/wasm-policy.test.mjs tests/wasm-simulation.test.mjs tests/wasm-cli.test.mjs tests/board-targets-wasm.test.mjs tests/parser-wasm.test.mjs tests/picobb-reference.test.mjs",
     "test:parity": "node --test tests/parity.test.mjs",
     "test:browser": "node scripts/test-browser.mjs",
-    "test:compiler": "node --test tests/compiler.test.mjs tests/compiler-cli.test.mjs tests/compiler-targets.test.mjs tests/compiler-decimal.test.mjs tests/compiler-bbc-extensions.test.mjs tests/compiler-allocation-limits.test.mjs tests/compiler-target-output-safety.test.mjs tests/compiler-statement-conversions.test.mjs tests/compiler-board-source.test.mjs",
+    "test:compiler": "node --test tests/compiler.test.mjs tests/compiler-cli.test.mjs tests/compiler-targets.test.mjs tests/compiler-decimal.test.mjs tests/compiler-bbc-extensions.test.mjs tests/compiler-allocation-limits.test.mjs tests/compiler-target-output-safety.test.mjs tests/compiler-statement-conversions.test.mjs tests/compiler-board-source.test.mjs tests/compiler-extended-targets.test.mjs tests/compiler-freestanding.test.mjs tests/compiler-sdk.test.mjs tests/compiler-compact.test.mjs",
     "test:compiler:parity": "node --test tests/compiler-parity.test.mjs tests/compiler-regressions.test.mjs tests/compiler-for.test.mjs tests/compiler-keyword-boundaries.test.mjs tests/compiler-data.test.mjs tests/compiler-format.test.mjs tests/compiler-storage-extensions.test.mjs tests/compiler-output.test.mjs tests/compiler-target-regressions.test.mjs",
     "test:compiler:wasm-parity": "node --test tests/compiler-wasm-parity.test.mjs tests/compiler-for-wasm.test.mjs tests/compiler-wasm-regressions.test.mjs tests/compiler-data-wasm.test.mjs tests/compiler-format-wasm.test.mjs tests/compiler-storage-extensions-wasm.test.mjs tests/compiler-output-wasm.test.mjs tests/compiler-target-regressions-wasm.test.mjs",
     "test:bundle:browser": "node scripts/test-bundle-browser.mjs",
@@ -45,7 +45,8 @@
     "test:external-corpus:parity": "CRISPBASIC_TEST_EXTERNAL_ORACLES=1 node --test tests/external-corpus-audit.test.mjs",
     "audit:external": "node scripts/audit-external-corpus.mjs",
     "audit:corpus": "node scripts/audit-corpus.mjs",
-    "test:compiler:avr": "CRISPBASIC_REQUIRE_AVR_TOOLCHAIN=1 node --test tests/compiler-stack.test.mjs"
+    "test:compiler:avr": "CRISPBASIC_REQUIRE_AVR_TOOLCHAIN=1 node --test tests/compiler-stack.test.mjs",
+    "test:compiler:targets": "node --test tests/compiler-extended-targets.test.mjs tests/compiler-freestanding.test.mjs tests/compiler-sdk.test.mjs tests/compiler-compact.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

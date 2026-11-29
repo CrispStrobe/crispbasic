@@ -8,15 +8,15 @@ import {sourceFromFileBytes} from './file-source.mjs';
 
 const HELP = `Usage: crispbasic compile program.bas [options]
 
-Compile BBC BASIC's supported structured subset to independent C99.
+Compile BBC BASIC's supported subset with CrispBASIC's own C code generators.
 By default write program.c and build a native executable with GCC.
 
   --target NAME       Compilation target (native by default)
   --list-targets      List compiler targets, toolchains and numeric profiles
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
-  --emit-c            Write self-contained C99 without invoking a toolchain
+  --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
-  --numeric-profile NAME  native-bbcsdl (native default), binary64, or extended
+  --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
   --cc PATH           Native GCC or avr-gcc executable (passed without a shell)
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT

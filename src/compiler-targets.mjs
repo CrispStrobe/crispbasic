@@ -7,6 +7,8 @@ import path from 'node:path';
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
 import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
+import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
+import {buildCompactC} from './compiler-compact-targets.mjs';
 
 const targets = Object.freeze({
     native: Object.freeze({id: 'native', aliases: ['host', 'cgen-host', 'cgen-console'], toolchain: 'gcc', format: 'executable', extension: '', numericProfile: 'native-bbcsdl'}),
@@ -14,7 +16,7 @@ const targets = Object.freeze({
     'arduino-uno': Object.freeze({id: 'arduino-uno', aliases: ['uno', 'arduino_uno', 'atmega328p'], toolchain: 'avr-gcc', format: 'ihex', extension: '.hex', numericProfile: 'binary64'})
 });
 
-export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
+export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS, ...COMPACT_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
 export function resolveCompilerTarget(name = 'native') {
     const key = typeof name === 'string' ? name.toLowerCase() : '';
     const target = listCompilerTargets().find(entry => entry.id === key || entry.aliases.includes(key));
@@ -187,6 +189,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     cc, picoSdkPath = process.env.PICO_SDK_PATH, buildDirectory, timeoutMs = 120000,
     signal, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
     const target = resolveCompilerTarget(targetName);
+    if (COMPACT_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildCompactC({sourcePath, target: target.id, output,
+        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
     if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
         timeoutMs, signal, ...extraOptions});
     if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,

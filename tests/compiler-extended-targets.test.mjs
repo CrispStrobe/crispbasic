@@ -24,14 +24,8 @@ async function workspace(t) {
     return directory;
 }
 
-// This independent adapter composition also permits exercising a newly added
-// platform before a CLI has been wired to its target registry.
 function generated(source, target) {
-    const original = compileSource(source, {target: 'native', numericProfile: 'binary64'});
-    const native = compilerPlatform('native');
-    const shared = native.slice(0, native.indexOf('#include <sys/time.h>'));
-    const avr = compilerPlatform('arduino-uno').slice(shared.length);
-    return original.c.replace(native, shared + extendedCompilerPlatform(target, {avr}));
+    return compileSource(source, {target, numericProfile: 'binary64'}).c;
 }
 
 test('extended compiler targets expose actual toolchain formats and separate AVR capacity limits', () => {

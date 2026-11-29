@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import test from 'node:test';
 import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC, resolveCompilerTarget} from '../src/compiler-targets.mjs';
@@ -23,6 +24,23 @@ try {
     if (process.env.CRISPBASIC_REQUIRE_FREESTANDING === '1') throw error;
 }
 if (process.env.CRISPBASIC_REQUIRE_FREESTANDING === '1') assert.ok(haveArm, 'ARM GCC is required');
+const riscvCompiler = process.env.RISCV_CC || 'riscv64-unknown-elf-gcc';
+const haveRiscvLibc = Boolean(process.env.RISCV_LIBC_SPECS) || ['libc.a', 'picolibc.specs'].some(file => {
+    const probe = spawnSync(riscvCompiler, ['-march=rv32imac', '-mabi=ilp32', '-print-file-name=' + file], {encoding: 'utf8'});
+    return probe.status === 0 && probe.stdout.trim() !== file;
+});
+let RiscV32Machine;
+if (process.env.BW_BOARD_ROOT) {
+    const expected = JSON.parse(await readFile(new URL('../pins.json', import.meta.url), 'utf8'))['bw-board'];
+    const revision = spawnSync('git', ['-C', process.env.BW_BOARD_ROOT, 'rev-parse', 'HEAD'], {encoding: 'utf8'});
+    assert.equal(revision.status, 0, 'BW_BOARD_ROOT must be a git checkout');
+    assert.equal(revision.stdout.trim(), expected, 'RV32 execution uses the exact repository machine pin');
+    ({RiscV32Machine} = await import(pathToFileURL(path.resolve(process.env.BW_BOARD_ROOT, 'src/riscv32-machine.js'))));
+}
+if (process.env.CRISPBASIC_REQUIRE_RISCV === '1') {
+    assert.ok(haveRiscvLibc, 'RV32 GCC with newlib/picolibc is required');
+    assert.ok(RiscV32Machine, 'the pinned RV32 machine checkout is required');
+}
 
 async function temporary(callback) {
     const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-direct-cross-'));
@@ -81,6 +99,32 @@ function execute(bytes, {input = '', maxSteps = 20_000_000} = {}) {
     assert.equal(machine.uart[0].wordLength, 8);
     return {output, status: machine.readUint32(metadata.statusMailbox + 4), gpio,
         steps, stackBytes: metadata.stackTop - minimumStack};
+}
+
+function executeRiscv(bytes) {
+    const metadata = inspectCompiledElf(bytes, 'riscv32');
+    const machine = new RiscV32Machine({memSize: metadata.ramSize, resetPc: metadata.entry,
+        clint: false, plic: false, uart: false});
+    machine.mem.fill(0xa5);
+    for (const segment of metadata.segments) machine.load(Buffer.from(segment.bytes, 'base64'), segment.addr);
+    let steps = 0, minimumStack = metadata.stackTop;
+    for (; steps < 50_000_000 && !machine.halted; ++steps) {
+        machine.step();
+        const stack = machine.cpu.x[2] >>> 0;
+        if (stack) {
+            assert.ok(stack >= metadata.stackBottom && stack <= metadata.stackTop, 'RV32 stack remains in its reserved range');
+            minimumStack = Math.min(minimumStack, stack);
+        }
+    }
+    assert.equal(machine.halted, true, 'RV32 guest must halt within the instruction budget');
+    assert.notEqual(machine.exitCode, null, 'a CPU trap is not a successful guest exit');
+    assert.ok(machine.mem.subarray(0, metadata.ramOrigin).every(byte => byte === 0xa5), 'guest leaves reserved low memory intact');
+    for (const segment of metadata.segments.filter(segment => segment.flags & 1)) {
+        const original = Buffer.from(segment.bytes, 'base64');
+        assert.deepEqual(Buffer.from(machine.mem.subarray(segment.addr, segment.addr + original.length)), original,
+            'guest does not mutate its executable code');
+    }
+    return {output: machine.output, status: machine.exitCode, steps, stackBytes: metadata.stackTop - minimumStack};
 }
 
 test('cross target aliases select concrete C toolchains', () => {
@@ -163,6 +207,47 @@ test('actual RP2040 bounds errors return failure instead of a successful halt',
     {skip: !haveArm || !RP2040}, async () => temporary(async directory => {
         const result = await build('DIM A(1)\nPRINT A(2)\nEND', directory, 'bounds');
         const actual = execute(result.bytes);
+        assert.notEqual(actual.status, 0);
+        assert.match(actual.output, /array.*(bound|range|subscript)/i);
+    }));
+
+test('RV32 C99 binary64 builds a real 32 MiB console image with checked load bounds',
+    {skip: !haveRiscvLibc}, async () => temporary(async directory => {
+        const result = await build('PRINT "RV32 binary64"\nPRINT SQR(2)\nEND', directory, 'rv32', 'riscv32');
+        const metadata = inspectCompiledElf(result.bytes, 'riscv32');
+        assert.equal(metadata.architecture, 'rv32imac');
+        assert.equal(metadata.entry, 0x1000);
+        assert.equal(metadata.ramSize, 32 * 1024 * 1024);
+        assert.equal(metadata.stackTop - metadata.stackBottom, 32768);
+        const corrupt = Buffer.from(result.bytes);
+        let header = corrupt.readUInt32LE(28);
+        const stop = header + corrupt.readUInt16LE(42) * corrupt.readUInt16LE(44);
+        while (header < stop && corrupt.readUInt32LE(header) !== 1) header += 32;
+        assert.ok(header < stop, 'real ELF must contain a load segment to corrupt');
+        corrupt.writeUInt32LE(metadata.stackTop, header + 8);
+        corrupt.writeUInt32LE(metadata.stackTop, header + 12);
+        assert.throws(() => inspectCompiledElf(corrupt, 'riscv32'), /SRAM|stack|alignment/);
+    }));
+
+test('actual RV32 binary64 machine code matches the independent host C output',
+    {skip: !haveRiscvLibc || !RiscV32Machine}, async () => temporary(async directory => {
+        const source = 'PRINT "CrispBASIC RV32"\nDIM A(3)\nFOR I%=0 TO 3\nA(I%)=I%*1.25\nNEXT\n' +
+            'FOR I%=0 TO 3\nPRINT A(I%)\nNEXT\nA$="compiler"\nPRINT MID$(A$,2,4)\n' +
+            'PRINT SQR(2)\nPRINT 0.1+0.2\nPRINT -2147483648\nEND';
+        const host = await build(source, directory, 'host', 'native');
+        const reference = spawnSync(host.output, [], {encoding: 'utf8'});
+        assert.equal(reference.status, 0);
+        const compiled = await build(source, directory, 'rv32', 'riscv32');
+        const actual = executeRiscv(compiled.bytes);
+        assert.equal(actual.status, 0);
+        assert.equal(actual.output, reference.stdout);
+        assert.ok(actual.stackBytes < 32768);
+    }));
+
+test('actual RV32 runtime bounds failures cannot count as execution success',
+    {skip: !haveRiscvLibc || !RiscV32Machine}, async () => temporary(async directory => {
+        const compiled = await build('DIM A(1)\nPRINT A(2)\nEND', directory, 'bounds', 'riscv32');
+        const actual = executeRiscv(compiled.bytes);
         assert.notEqual(actual.status, 0);
         assert.match(actual.output, /array.*(bound|range|subscript)/i);
     }));
