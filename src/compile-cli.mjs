@@ -3,7 +3,7 @@ import {parseArgs} from 'node:util';
 import {basename, dirname, extname, resolve, join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {CompileError, compileSource} from './compiler/index.mjs';
-import {buildCompiledC, resolveCompilerTarget} from './compiler-targets.mjs';
+import {buildCompiledC, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
 
 const HELP = `Usage: crispbasic compile program.bas [options]
@@ -85,6 +85,10 @@ export async function runCompileCli(
             throw new Error('Output would overwrite the BASIC source file.');
         if (!values['emit-c'] && output === cPath)
             throw new Error('Executable and C output paths must differ; use --emit-c for a .c output.');
+        await validateCompilerOutputPaths({
+            sourcePath: filename, generatedCPath: cPath, target, output,
+            buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c']
+        });
         const raw = await readFile(filename);
         const source = sourceFromFileBytes(raw);
         if (source instanceof Uint8Array) {

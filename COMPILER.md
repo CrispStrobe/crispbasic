@@ -64,7 +64,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, 8-bit unsigned byte variables ending in `&`, and strings ending in `$`. Identifiers may contain letters, digits, `_`, and `` ` `` (starting with a letter, `_`, or `` ` ``). Extended-profile native programs also accept `%%` integer variables. |
 | Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons (`=`, `==`, `<>`, `><`, `<`, `>`, `<=`, `=<`, `>=`, `=>`), `AND`/`OR`/`EOR`/`NOT`, and shifts (`<<`, `>>`, `>>>`). Comparisons and shifts share BBCSDL's non-chaining relational precedence level below `+`/`-`, and string expressions terminate before non-concatenation arithmetic operators (so `PRINT "a"-1` prints two items). Operands are evaluated in source order. True is `-1`; false is `0`. |
 | Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `^=`, `AND=`, `DIV=`, `EOR=`, `MOD=`, `OR=` (for strings, `=` and `+=`) and optional `LET`. Scalar assignment targets are created initialized to zero/empty before RHS evaluation (`getput` semantics). Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
-| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. |
+| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion and scalar parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
@@ -159,6 +159,25 @@ string reads. If a possible numeric read would interpret a backslash as line
 continuation, quote the literal string field instead.
 Numeric DATA indirection remains forbidden. These unsupported forms receive a
 source-line diagnostic before C is emitted.
+
+`QUIT`, `TIME` assignment and `ERROR` codes retain exact integer values before
+narrowing. `ERROR` evaluates and type-checks its message for ordinary errors and
+termination codes. Negative codes terminate with `(-code-1)` modulo 256; code
+256 terminates with zero. Code zero reports the reference host fatal code:
+512 for native/extended and 255 for binary64/WASM/board profiles. Positive codes
+above 256, after signed-32 narrowing, address interpreter-internal facilities
+and are excluded: known integer literals receive `unsupported-error-code`
+before C generation, while dynamic values receive a source-line runtime
+diagnostic before message evaluation.
+
+`QUIT` first narrows its checked integer argument to signed 32 bits. Nonnegative
+values terminate with their low eight bits. Negative values are interpreter
+error controls: -257 terminates with zero, while -256 through -1 report a
+source-mapped runtime error (including the reference host fatal error for -1).
+Values below -257 invoke interpreter internals and receive
+`unsupported-quit-code` for known integer literals, or a runtime source-line
+diagnostic for computed values. Wrapped integers and the native ARM targets'
+integer-conversion rules feed this same signed-32 mapping.
 
 ## Refusals and current boundaries
 

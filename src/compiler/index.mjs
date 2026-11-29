@@ -1204,11 +1204,20 @@ class Generator {
         const name = this.name(variable);
         if (variable.indices === null) return `&${name}`;
         if (!variable.indices.length) this.error('whole-array value is unsupported', variable.t);
-        const indices = variable.indices.map((v) => this.numeric(v));
-        const arr = this.fresh('indices');
-        this.emit(`long double ${arr}[] = {${indices.join(', ')}};`);
+        // Resolve the array before evaluating subscripts. An index FN may
+        // SWAP global arrays; its caller still addresses the original storage.
+        const arr = this.fresh('array'), index = this.fresh('index');
+        this.emit(`cb_array ${arr} = cb_array_snapshot(&${name});`);
+        this.emit(`size_t ${index} = 0;`);
+        variable.indices.forEach((expression, dimension) => {
+            // The interpreter stops before evaluating an extra dimension or
+            // any later expression following a bad earlier subscript.
+            this.emit(`cb_index_dimension(&${arr}, ${dimension});`);
+            const value = this.expression(expression);
+            this.emit(`${index} = cb_index(&${arr}, ${dimension}, ${index}, ${value});`);
+        });
         const p = this.fresh('element');
-        this.emit(`cb_var *${p} = cb_element(&${name}, ${indices.length}, ${arr});`);
+        this.emit(`cb_var *${p} = cb_element(&${arr}, ${variable.indices.length}, ${index});`);
         return p;
     }
     expression(e) {
@@ -1499,9 +1508,13 @@ class Generator {
             case 'dim':
                 for (const v of s.variables) {
                     const name = this.name(v),
-                        dims = v.indices.map((x) => this.numeric(x));
+                        dims = v.indices.map(x => {
+                            const value = this.expression(x), bound = this.fresh('bound');
+                            this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
+                            return bound;
+                        });
                     const b = this.fresh('bounds');
-                    this.emit(`long double ${b}[] = {${dims.join(', ')}};`);
+                    this.emit(`int32_t ${b}[] = {${dims.join(', ')}};`);
                     this.emit(`cb_dimension(&${name}, ${variableKind(v.name)}, ${dims.length}, ${b});`);
                 }
                 break;
@@ -1613,8 +1626,11 @@ class Generator {
                 const p = this.pointer(s.variable),
                     start = this.expression(s.start);
                 this.emit(`cb_set(${p}, ${start});`);
-                const end = this.expression(s.end),
-                    step = this.expression(s.step),
+                const end = this.expression(s.end);
+                // BBCSDL checks TO before it parses/evaluates STEP. A STEP
+                // function must not run after a TO type failure.
+                this.emit(`(void)cb_number(${end});`);
+                const step = this.expression(s.step),
                     label = this.fresh('exit_for');
                 this.emit(`cb_for_validate(${end}, ${step});`);
                 this.emit('{');
@@ -1714,13 +1730,27 @@ class Generator {
                 this.emit('exit(0);');
                 break;
             case 'quit': {
-                const v = this.numeric(s.value);
-                this.emit(`exit((int)cb_int32(${v}) & 255);`);
+                const constant = literalInteger(s.value);
+                if (constant !== null && constant >= -9223372036854775808n &&
+                    constant <= 9223372036854775807n && BigInt.asIntN(32, constant) < -257n)
+                    this.error('QUIT statuses below -257 after signed-32 conversion use interpreter internals and are outside the compiled subset',
+                        s.value.t, 'unsupported-quit-code');
+                const v = this.expression(s.value);
+                this.emit(`cb_quit(${v});`);
                 break;
             }
             case 'error': {
-                const code = this.numeric(s.code),
-                    value = this.expression(s.value);
+                const constant = literalInteger(s.code);
+                if (constant !== null && constant >= -9223372036854775808n &&
+                    constant <= 9223372036854775807n && BigInt.asIntN(32, constant) > 256n)
+                    this.error('positive ERROR codes above 256 use interpreter internals and are outside the compiled subset',
+                        s.code.t, 'unsupported-error-code');
+                const code = this.fresh('error_code');
+                // Keep integer values exact on binary64 targets, and perform
+                // the checked conversion before any message FN side effects.
+                this.emit(`int32_t ${code} = cb_as_int32(${this.expression(s.code)});`);
+                this.emit(`if (${code} > 256) cb_fail("positive ERROR codes above 256 are outside the compiled subset");`);
+                const value = this.expression(s.value);
                 this.emit(`cb_basic_error(${code}, ${value});`);
                 break;
             }
@@ -1866,7 +1896,8 @@ export function compileSource(
     const generator = new Generator(prepared, parser, target, numericProfile),
         body = generator.build(main);
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
+    const numeric = `\n#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
 #error "CrispBASIC binary64 profile requires IEEE binary64 double; AVR builds need -mdouble=64 -mlong-double=64 and matching avr-libc"
