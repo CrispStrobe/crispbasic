@@ -44,6 +44,33 @@ reviewed `2\r\n` input fixes that audit setup; the local full-audit receipt
 above records the rerun and its actual source hashes. The numeric example
 produces 203 identical bytes in both interpreters and both compiled profiles.
 
+## Final hosted verification
+
+The final [general workflow](https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909)
+passed all nine required jobs at feature head
+`344c1b43ba5125852b86dedaa8b1a6d306175c7c`. The
+[durable CI receipt](../general-ci-20261129/run-46317591909.json) records each
+job, test totals, source identities and artifact digests. All 185 source hashes
+in the hosted corpus report match the saved feature head; the receipt also
+identifies GitHub's synthetic PR merge checkout separately.
+
+| Hosted suite | Result |
+| --- | --- |
+| Native runtime, each of x64 and ARM64 | 87 passed, zero skips |
+| Native compiler, each architecture | 150 passed; 34 optional cross-tool cases skipped on these host-only runners |
+| Independent native compiler differential, each architecture | 315 passed, zero skips |
+| WASM runtime / native-WASM parity | 204 / 11 passed, zero skips |
+| Binary64 compiled C versus WASM reference | 273 passed, zero skips |
+| External corpus parity | 14 passed, zero skips |
+| Real browser workers / offline browser bundles | 18 / 12 passed, zero skips |
+| Portable CLI, macOS / Linux ARM64 / Windows | 15 / 15 / 14 passed, zero skips |
+
+The full repository audit also passed in that hosted run with the same
+80-program counts shown above. Optional cross-tool skips in the two native
+jobs do not replace target qualification: the required compact workflow and
+the separate SDK, WASM, Linux and local cross receipts provide that evidence.
+Windows does not register the POSIX SIGTERM-only test.
+
 ## Private original-source qualification
 
 The private [bbcbasic PR](https://github.com/CrispStrobe/bbcbasic/pull/2)

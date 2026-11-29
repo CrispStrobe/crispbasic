@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 1,
+  "kind": "general-native-wasm-compiler-ci",
+  "status": "passed",
+  "recordedAt": "2026-11-29T22:32:06.857Z",
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 15,
+  "sourceCommit": "344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+  "checkoutCommit": "b51a80fb5ddf57af99d4f95035c167f949fc234a",
+  "checkoutNote": "GitHub pull_request jobs tested the synthetic merge commit. All 185 source-file hashes in its corpus receipt match the saved feature head.",
+  "sourceVerification": {
+    "checkedFiles": 185,
+    "mismatches": [],
+    "sha256": {
+      ".github/workflows/ci.yml": "5b2a13e5bed4dccee23d195796af4d34c1dd80f3da98fb8c1387d859b3df97c0",
+      "scripts/audit-corpus.mjs": "69f8675f3ceb17c5cdd83e80561865c01c0944741fc1b4e2b347016be9095661",
+      "examples/compiler/targets/numeric.bas": "b7177e1f285c711bd726a33e9ec31c0f72b7861d170fa5b7a2f7a8e775300a79",
+      "upstream.lock.json": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35"
+    }
+  },
+  "workflow": {
+    "id": 433915507,
+    "path": ".github/workflows/ci.yml",
+    "runId": 46317591909,
+    "runAttempt": 1,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "startedAt": "2026-11-29T22:24:17Z",
+    "completedAt": "2026-11-29T22:29:43Z",
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909"
+  },
+  "requiredJobs": [
+    {
+      "id": 141517948321,
+      "name": "imported-history",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948321"
+    },
+    {
+      "id": 141517948484,
+      "name": "Native arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948484",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "suites": 0,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4381.187033
+        },
+        {
+          "name": "release-workflow",
+          "tests": 11,
+          "suites": 0,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 85.860679
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "suites": 0,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4267.062197
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1501.592728
+        },
+        {
+          "name": "compiler",
+          "tests": 184,
+          "suites": 0,
+          "pass": 150,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0,
+          "duration_ms": 6962.47915
+        },
+        {
+          "name": "native-compiler-parity",
+          "tests": 315,
+          "suites": 0,
+          "pass": 315,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 23674.597256
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Build the pinned headless core",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run real native runtime and CLI tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the independent C99 compiler",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the standalone example",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141517948537,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948537"
+    },
+    {
+      "id": 141517948573,
+      "name": "wasm",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948573",
+      "suites": [
+        {
+          "name": "wasm-runtime",
+          "tests": 204,
+          "suites": 0,
+          "pass": 204,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 12546.641437
+        },
+        {
+          "name": "native-wasm-parity",
+          "tests": 11,
+          "suites": 0,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 781.325745
+        },
+        {
+          "name": "binary64-compiler-wasm-parity",
+          "tests": 273,
+          "suites": 0,
+          "pass": 273,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 36414.554199
+        },
+        {
+          "name": "external-corpus-parity",
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1680.194487
+        },
+        {
+          "name": "browser-worker",
+          "tests": 18,
+          "suites": 0,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 10676.534627
+        },
+        {
+          "name": "offline-browser-bundle",
+          "tests": 12,
+          "suites": 0,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3223.233701
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Build both real interpreter backends",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify WASM lifecycle and restricted host operations",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare both backends against fixed expected results",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare binary64 compiled C against the independent WASM interpreter",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify external corpus execution with both real references",
+          "conclusion": "success"
+        },
+        {
+          "name": "Audit every repository BASIC program through interpreter and compiler routes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify real browser workers and offline single-file bundles",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141517948606,
+      "name": "board-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948606"
+    },
+    {
+      "id": 141517948610,
+      "name": "Native x64",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141517948610",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "suites": 0,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3762.437447
+        },
+        {
+          "name": "release-workflow",
+          "tests": 11,
+          "suites": 0,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 65.192401
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "suites": 0,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3812.842579
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1368.213275
+        },
+        {
+          "name": "compiler",
+          "tests": 184,
+          "suites": 0,
+          "pass": 150,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0,
+          "duration_ms": 6500.163912
+        },
+        {
+          "name": "native-compiler-parity",
+          "tests": 315,
+          "suites": 0,
+          "pass": 315,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 21575.085265
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Build the pinned headless core",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run real native runtime and CLI tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the independent C99 compiler",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the standalone example",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141519423536,
+      "name": "Portable CLI macos-15",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141519423536",
+      "suites": [
+        {
+          "name": "cli-options-and-wasm-cli",
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1284.283292
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "conclusion": "success"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141519423553,
+      "name": "Portable CLI windows-2025",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141519423553",
+      "suites": [
+        {
+          "name": "cli-options-and-wasm-cli",
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2522.3723
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "conclusion": "success"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "conclusion": "success"
+        }
+      ],
+      "platformOmission": "The POSIX SIGTERM handler test is not registered on Windows. Windows reports 14 passed, zero failed and zero skipped; macOS and Linux run 15 tests."
+    },
+    {
+      "id": 141519423595,
+      "name": "Portable CLI ubuntu-24.04-arm",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46317591909/job/141519423595",
+      "suites": [
+        {
+          "name": "cli-options-and-wasm-cli",
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1913.219049
+        }
+      ],
+      "executedSteps": [
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "conclusion": "success"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "nativeCompilerOptionalSkips": {
+    "perArchitecture": 34,
+    "architectures": [
+      "arm64",
+      "x64"
+    ],
+    "note": "The generic native CI hosts do not install the dedicated AVR, WASI, bare-metal, DOS or legacy toolchains/emulators. These optional cases are not counted as passes here; dedicated target qualification receipts are separate. Null reasons preserve boolean skips that emitted no textual reason.",
+    "tests": [
+      {
+        "test": "real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes",
+        "reason": "ACK C and an independent DOS CPU emulator are required"
+      },
+      {
+        "test": "real binary64 firmware builds for arduino-nano with bounded resources",
+        "reason": "AVR binary64 compiler unavailable"
+      },
+      {
+        "test": "real binary64 firmware builds for arduino-mega with bounded resources",
+        "reason": "AVR binary64 compiler unavailable"
+      },
+      {
+        "test": "real binary64 firmware builds for atmega168p with bounded resources",
+        "reason": "AVR binary64 compiler unavailable"
+      },
+      {
+        "test": "ATmega168P rejects an oversized real ELF before replacing an existing HEX",
+        "reason": "AVR binary64 compiler unavailable"
+      },
+      {
+        "test": "real wasm32-wasi command executes independent BASIC string, number and control flow",
+        "reason": "WASI compiler unavailable"
+      },
+      {
+        "test": "real wasm32-brickwright command executes independent BASIC string, number and control flow",
+        "reason": "WASI compiler unavailable"
+      },
+      {
+        "test": "Brickwright WASM uses independent typed host callbacks and refuses missing hosts",
+        "reason": "WASI compiler unavailable"
+      },
+      {
+        "test": "WASI console GPIO reports an execution failure instead of simulated hardware",
+        "reason": "WASI compiler unavailable"
+      },
+      {
+        "test": "unexpected WASM imports and invalid memory bounds cannot replace an existing artifact",
+        "reason": "WASI compiler unavailable"
+      },
+      {
+        "test": "direct cross API accepts an existing build-directory C input without replacing it",
+        "reason": null
+      },
+      {
+        "test": "RP2040 binary64 C99 builds validated ELF and raw SRAM image",
+        "reason": null
+      },
+      {
+        "test": "actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic",
+        "reason": null
+      },
+      {
+        "test": "actual RP2040 execution exposes GPIO writes, toggle and blocking delay",
+        "reason": null
+      },
+      {
+        "test": "actual RP2040 bounds errors return failure instead of a successful halt",
+        "reason": null
+      },
+      {
+        "test": "RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds",
+        "reason": null
+      },
+      {
+        "test": "actual RV32 binary64 machine code matches the independent host C output",
+        "reason": null
+      },
+      {
+        "test": "actual RV32 runtime bounds failures cannot count as execution success",
+        "reason": null
+      },
+      {
+        "test": "amigacpm directly compiles and executes array/control flow on its CPU",
+        "reason": "amigacpm compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "ataritos directly compiles and executes array/control flow on its CPU",
+        "reason": "ataritos compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "bk10dx directly compiles and executes array/control flow on its CPU",
+        "reason": "bk10dx compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "unixv7 directly compiles and executes array/control flow on its CPU",
+        "reason": "unixv7 compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "amigacpm signed32 arithmetic agrees with the real BBC interpreter",
+        "reason": "amigacpm compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "ataritos signed32 arithmetic agrees with the real BBC interpreter",
+        "reason": "ataritos compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "bk10dx signed32 arithmetic agrees with the real BBC interpreter",
+        "reason": "bk10dx compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "unixv7 signed32 arithmetic agrees with the real BBC interpreter",
+        "reason": "unixv7 compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "amigacpm rejects arithmetic failures explicitly at runtime",
+        "reason": "amigacpm compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "ataritos rejects arithmetic failures explicitly at runtime",
+        "reason": "ataritos compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "bk10dx rejects arithmetic failures explicitly at runtime",
+        "reason": "bk10dx compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "unixv7 rejects arithmetic failures explicitly at runtime",
+        "reason": "unixv7 compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "TOS packer requires retained relocations and rejects misaligned fixups",
+        "reason": "ataritos compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "BK packer rejects unresolved ACK objects and a stack-overlapping image",
+        "reason": "bk10dx compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "the UnixV7 CPU oracle aligns its initial stack for both filename lengths",
+        "reason": "unixv7 compiler/CPU oracle unavailable"
+      },
+      {
+        "test": "BK startup reports its EIS ROM prerequisite before running on an unsupported machine",
+        "reason": "bk10dx compiler/CPU oracle unavailable"
+      }
+    ]
+  },
+  "repositoryCorpus": {
+    "status": "passed",
+    "sourceCommit": "b51a80fb5ddf57af99d4f95035c167f949fc234a",
+    "trackedChanges": "",
+    "reportSha256": "e16b5280ad17dcc46c70bb65a7a43ba21818d6204c506224b3624f57021cf3dd",
+    "startedAt": "2026-11-29T22:28:19.689Z",
+    "finishedAt": "2026-11-29T22:29:00.955Z",
+    "census": {
+      "trackedBasicFiles": 29,
+      "reusableFixtures": 51,
+      "programs": 80,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 80,
+      "emitted": 308,
+      "expectedRefusals": 12,
+      "interpreterExecutions": 144,
+      "unavailableNativePinReferences": 16,
+      "compiledExecutions": 154,
+      "exactComparisons": 139,
+      "failures": 0
+    },
+    "numericFixture": {
+      "sourceSha256": "b7177e1f285c711bd726a33e9ec31c0f72b7861d170fa5b7a2f7a8e775300a79",
+      "references": {
+        "native": {
+          "status": "completed",
+          "outputBytes": 203,
+          "outputSha256": "610507eb8ab771cdb321f39b2dc8dce1e9f94729b22c06bb26cbf33b9f93f4dd"
+        },
+        "binary64": {
+          "status": "completed",
+          "outputBytes": 203,
+          "outputSha256": "610507eb8ab771cdb321f39b2dc8dce1e9f94729b22c06bb26cbf33b9f93f4dd"
+        }
+      },
+      "compiler": {
+        "native": {
+          "status": "emitted",
+          "comparison": "exact-output-and-exit"
+        },
+        "binary64": {
+          "status": "emitted",
+          "comparison": "exact-output-and-exit"
+        },
+        "pico": {
+          "status": "emitted",
+          "comparison": null
+        },
+        "arduino-uno": {
+          "status": "emitted",
+          "comparison": null
+        }
+      },
+      "input": "2\r\n"
+    },
+    "reviewedCompilerRefusals": [
+      {
+        "id": "file:pico/examples/errors.bas",
+        "profiles": [
+          "native",
+          "binary64",
+          "pico",
+          "arduino-uno"
+        ],
+        "diagnostic": {
+          "severity": "error",
+          "code": "unsupported-syntax",
+          "message": "statement ON is outside the compiled subset",
+          "filename": "pico/examples/errors.bas",
+          "line": 8,
+          "column": 1,
+          "basicLine": 8
+        }
+      },
+      {
+        "id": "interpreter:fixed line input and byte input",
+        "profiles": [
+          "native",
+          "binary64",
+          "pico",
+          "arduino-uno"
+        ],
+        "diagnostic": {
+          "severity": "error",
+          "code": "unsupported-syntax",
+          "message": "unsupported expression GET",
+          "filename": "interpreter-65.bas",
+          "line": 3,
+          "column": 12,
+          "basicLine": 3
+        }
+      },
+      {
+        "id": "interpreter:handled BASIC errors",
+        "profiles": [
+          "native",
+          "binary64",
+          "pico",
+          "arduino-uno"
+        ],
+        "diagnostic": {
+          "severity": "error",
+          "code": "unsupported-syntax",
+          "message": "statement ON is outside the compiled subset",
+          "filename": "interpreter-67.bas",
+          "line": 1,
+          "column": 1,
+          "basicLine": 1
+        }
+      }
+    ],
+    "tools": {
+      "node": "v22.23.5",
+      "platform": "linux",
+      "architecture": "x64",
+      "nativeInterpreter": {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/crispbasic-native",
+        "sha256": "48357e9b048490bc4a5c56c5369a8571dae3c7403c592c96eb0edbc26cba16ad"
+      },
+      "wasmModule": {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/wasm/crispbasic.mjs",
+        "sha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+      },
+      "wasmInterpreter": {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/wasm/crispbasic.wasm",
+        "sha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+      },
+      "cCompiler": {
+        "command": "gcc",
+        "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15332597083,
+      "name": "crispbasic-wasm-b51a80fb5ddf57af99d4f95035c167f949fc234a",
+      "bytes": 123056,
+      "digest": "sha256:031f14a1d5c79f15c29abc6db50257c2ec8563f3fa4a92de9d32dd551c094daa",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15332597083",
+      "createdAt": "2026-11-29T22:27:27Z",
+      "expiresAt": "2026-12-29T22:27:26Z"
+    },
+    {
+      "id": 15332219377,
+      "name": "crispbasic-repository-corpus-b51a80fb5ddf57af99d4f95035c167f949fc234a",
+      "bytes": 55726,
+      "digest": "sha256:f0edced42d7956d992e9cfc416f721521a0a909afcd46687e0462b9481ce90c8",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15332219377",
+      "createdAt": "2026-11-29T22:29:01Z",
+      "expiresAt": "2026-12-29T22:29:01Z",
+      "archiveDigestVerified": true,
+      "extractedReportSha256": "e16b5280ad17dcc46c70bb65a7a43ba21818d6204c506224b3624f57021cf3dd"
+    }
+  ],
+  "supersededRun": {
+    "id": 46315588148,
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46315588148",
+    "sourceCommit": "d4910ff3da8e4af99416038998e89d08674d5f89",
+    "conclusion": "failure",
+    "failedGate": "repository-corpus audit",
+    "failure": "The new numeric SDK fixture requested INPUT, but the audit did not supply its required value. Both references correctly reported End of input. Native/WASM/compiler differential suites had passed; browser and portable CLI were blocked.",
+    "repair": "The saved feature head adds deterministic input 2 followed by CRLF for examples/compiler/targets/numeric.bas. This final run passes the full audit, browser checks and all portable CLI jobs."
+  },
+  "intentionallyUnselectedJobs": [
+    {
+      "id": 141519424756,
+      "name": "Compiled BASIC on ${{ matrix.target }}",
+      "conclusion": "skipped",
+      "reason": "The hardware matrix requires ci:hardware or ci:full; dedicated target qualification is recorded separately."
+    },
+    {
+      "id": 141519544422,
+      "name": "release",
+      "conclusion": "skipped",
+      "reason": "Release publication is not selected for this pull-request qualification."
+    }
+  ],
+  "limits": [
+    "Counts are per suite and host, not unique language programs. The vendor export source suite repeats the source-package tests.",
+    "The corpus has 12 reviewed source refusals across four profiles (three source fixtures), not 12 successful compilations.",
+    "The corpus records 16 unavailable native pin references; compiled static logical pin hosts and the WASM logical host do not simulate physical hardware.",
+    "Pico and Uno corpus C generation is not a firmware build or MCU execution. Dedicated SDK, Linux, freestanding and legacy receipts qualify their respective routes.",
+    "This run did not execute physical boards or publish a release."
+  ]
+}
