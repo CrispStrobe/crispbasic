@@ -2,7 +2,7 @@
 // Invoke real C toolchains. A successful build is never a simulation result.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const targets = Object.freeze({
@@ -110,6 +110,67 @@ function companionOutput(output, extension) {
     return path.join(parsed.dir, `${parsed.name}${extension}`);
 }
 
+// Resolve existing directory aliases even when the output file does not exist
+// yet. Comparing path.resolve() alone misses e.g. output-dir -> source-dir.
+async function canonicalPath(filename) {
+    try { return await realpath(filename); }
+    catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        const parent = path.dirname(filename);
+        if (parent === filename) return filename;
+        return path.join(await canonicalPath(parent), path.basename(filename));
+    }
+}
+
+async function sameFile(first, second) {
+    if (await canonicalPath(first) === await canonicalPath(second)) return true;
+    try {
+        const [a, b] = await Promise.all([stat(first), stat(second)]);
+        return a.dev === b.dev && a.ino === b.ino;
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        return false;
+    }
+}
+
+function artifactPaths(target, destination) {
+    if (target === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
+    if (target === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
+    return [destination, ...(target === 'native' ? [] : [companionOutput(destination, '.elf')]),
+        ...(target === 'pico' ? [companionOutput(destination, '.bin')] : [])];
+}
+
+/** Check every planned write before emitting C or invoking a toolchain.
+ * generatedCPath identifies the CLI's generated output; without it the source
+ * is already C and may itself be the build directory's program.c input.
+ */
+export async function validateCompilerOutputPaths({sourcePath, generatedCPath, target: targetName = 'native',
+    output, buildDirectory, emitCOnly = false}) {
+    const target = resolveCompilerTarget(targetName).id;
+    const source = path.resolve(sourcePath);
+    const writes = generatedCPath ? [path.resolve(generatedCPath)] : [];
+    if (!emitCOnly) writes.push(...artifactPaths(target, path.resolve(output)));
+    if (!emitCOnly && buildDirectory) {
+        const work = path.resolve(buildDirectory), input = path.join(work, 'program.c');
+        if (generatedCPath || !await sameFile(source, input)) writes.push(input);
+        const scratch = target === 'native' ? ['program'] : target === 'arduino-uno'
+            ? ['program.elf', 'program.hex'] : ['CMakeLists.txt'];
+        writes.push(...scratch.map(filename => path.join(work, filename)));
+        if (target === 'pico') {
+            const build = await canonicalPath(path.join(work, 'build'));
+            const relative = path.relative(build, await canonicalPath(source));
+            if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
+                throw new TypeError('Compiler build directory must not replace the source file');
+            }
+        }
+    }
+    for (const destination of writes) {
+        if (await sameFile(source, destination)) {
+            throw new TypeError(`Compiler output must not replace the source file: ${destination}`);
+        }
+    }
+}
+
 /** Build an already generated, self-contained C99 file through a real toolchain.
  * This API never flashes hardware or labels host execution as an MCU emulator.
  * output is the executable, Uno .hex, or Pico .uf2; board .elf companions are
@@ -126,9 +187,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         throw new TypeError('sourcePath and output are required file paths');
     }
     const source = path.resolve(sourcePath), destination = path.resolve(output);
-    if (source === destination) throw new TypeError('Compiler output must not replace its generated C input');
-    if (target.id === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
-    if (target.id === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
+    await validateCompilerOutputPaths({sourcePath: source, target: target.id, output: destination, buildDirectory});
     cc = resolveExecutable(cc);
     objcopy = resolveExecutable(objcopy);
     size = resolveExecutable(size);
@@ -141,7 +200,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     const runOptions = {cwd: work, timeoutMs, signal};
     let resources;
     try {
-        if (source !== path.join(work, 'program.c')) await copyFile(source, path.join(work, 'program.c'));
+        if (!await sameFile(source, path.join(work, 'program.c'))) await copyFile(source, path.join(work, 'program.c'));
         if (target.id === 'native') {
             const executable = cc || resolveExecutable(process.env.CC) || 'gcc';
             await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', '-Wl,--gc-sections', '-lm', '-o', 'program'], runOptions, commands);
