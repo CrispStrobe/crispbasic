@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "compiler-platforms/sdk"
-CONFIG = json.loads((RUNTIME / "boards.json").read_text())
+CONFIG = json.loads((ROOT / "src/compiler/sdk-boards.json").read_text())
 
 
 def archive(destination, files):
@@ -42,6 +42,7 @@ def project_files(source, board):
         flags += ["-Wl,-u,_printf_float", "-Wl,-u,_scanf_float"]
     config = ("[platformio]\ndefault_envs = crispbasic\n\n[env:crispbasic]\n"
               f"platform = {board['platform']}\nboard = {board['board']}\nframework = arduino\n"
+              "extra_scripts = post:capture.py\n"
               "monitor_speed = 115200\n"
               f"board_upload.maximum_size = {board['applicationFlash']}\n"
               f"board_upload.maximum_ram_size = {board['ram'] - board['stackReservation']}\n"
@@ -49,6 +50,7 @@ def project_files(source, board):
     return {
         "src/program.c": source.read_bytes(),
         "src/host.cpp": (RUNTIME / "host.cpp").read_bytes(),
+        "capture.py": (RUNTIME / "capture.py").read_bytes(),
         "include/profile.h": profile.encode(),
         "platformio.ini": config.encode(),
         "board.json": (json.dumps(board, indent=2) + "\n").encode(),
@@ -62,6 +64,67 @@ def project_files(source, board):
     }
 
 
+def firmware_files(build, board):
+    """Package every image in the SDK upload contract, including external files."""
+    try:
+        manifest = json.loads((build / "crispbasic-flash.json").read_text())
+    except OSError as error:
+        raise ValueError('SDK did not emit its required flash manifest') from error
+    if manifest.get('schemaVersion') != 1 or manifest.get('target') != board['id'] or manifest.get('mcu') != board['mcu']:
+        raise ValueError('SDK flash manifest does not match the selected board')
+    files, images, ranges = {}, [], []
+    application_count = 0
+    for entry in manifest.get('images', []):
+        filename = Path(entry['path'])
+        name = filename.name
+        kind, role, offset = entry.get('format'), entry.get('role'), entry.get('offset')
+        if kind not in ('bin', 'hex', 'uf2') or filename.suffix != '.' + kind or role not in ('application', 'boot-support'):
+            raise ValueError('SDK flash manifest contains an invalid image descriptor')
+        if name in files:
+            raise ValueError('SDK flash images have colliding archive names')
+        try:
+            data = filename.read_bytes()
+        except OSError as error:
+            raise ValueError(f'SDK required flash image is missing: {name}') from error
+        if not data:
+            raise ValueError('SDK emitted an empty flash image')
+        if role == 'application':
+            application_count += 1
+            if kind not in board['formats']:
+                raise ValueError('SDK application image has an unexpected format')
+            if kind == 'bin' and len(data) > board['applicationFlash']:
+                raise ValueError('board-capacity: application image exceeds the flash allocation')
+        if kind == 'bin':
+            if type(offset) is not int or not 0 <= offset <= 0xffffffff or offset + len(data) > 0x100000000:
+                raise ValueError('SDK binary image has an invalid flash address')
+            ranges.append((offset, offset + len(data), name))
+        elif offset is not None:
+            raise ValueError('addressed image formats must retain their embedded addresses')
+        files[name] = data
+        images.append({'file': name, 'offset': offset, 'format': kind, 'role': role,
+                       'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+    if application_count != 1:
+        raise ValueError('SDK flash manifest must contain exactly one application image')
+    ranges.sort()
+    for left, right in zip(ranges, ranges[1:]):
+        if left[1] > right[0]:
+            raise ValueError(f'SDK flash images overlap: {left[2]} and {right[2]}')
+    images.sort(key=lambda image: (image['offset'] is None, image['offset'] or 0, image['file']))
+    portable = {'schemaVersion': 1, 'target': board['id'], 'mcu': board['mcu'],
+                'sdkPlatform': board['platform'], 'images': images,
+                'validation': {'status': 'build-only', 'hardware': 'not-run'}}
+    if board['id'].startswith('esp32'):
+        if len(images) < 4:
+            raise ValueError('ESP32 SDK omitted required boot-support flash images')
+        arguments = ['--chip', board['mcu'], 'write_flash']
+        for image in images:
+            arguments += [hex(image['offset']), image['file']]
+        portable['upload'] = {'tool': 'esptool', 'args': arguments,
+                              'note': 'Supply --port for the intended board before write_flash.'}
+    files['flash.json'] = (json.dumps(portable, indent=2) + '\n').encode()
+    return files
+
+
 def inspect_elf(data, board):
     if len(data) < 52 or data[:6] != b'\x7fELF\x01\x01' or struct.unpack_from('<H', data, 18)[0] != board['machine']:
         raise ValueError('SDK produced an ELF for an unexpected CPU or byte order')
@@ -71,12 +134,22 @@ def inspect_elf(data, board):
         raise ValueError('SDK produced a malformed ELF section table')
     flash = ram = 0
     for i in range(count):
-        _, kind, flags, _, position, length = struct.unpack_from('<6I', data, offset + i * size)
+        _, kind, flags, address, position, length = struct.unpack_from('<6I', data, offset + i * size)
         if kind != 8 and position + length > len(data):
             raise ValueError('ELF section points outside the artifact')
         if flags & 2:
             if kind != 8: flash += length
-            if flags & 1: ram += length
+            if 'ramOrigin' in board:
+                # ESP8266 SDK flash sections may carry SHF_WRITE. Conversely,
+                # constants in DRAM consume RAM without requiring SHF_WRITE.
+                # Use the SDK linker address window for this separate DRAM bank.
+                start, end = board['ramOrigin'], board['ramOrigin'] + board['ram']
+                if address < end and address + length > start:
+                    if address < start or address + length > end:
+                        raise ValueError('board-capacity: allocated section crosses the DRAM bank')
+                    ram += length
+            elif flags & 1:
+                ram += length
     if flash > board['applicationFlash'] or ram > board['ram'] - board['stackReservation']:
         raise ValueError(f"board-capacity: {flash} flash bytes and {ram} static RAM bytes exceed board limits")
     return {'flashBytes': flash, 'staticRamBytes': ram, 'flashLimitBytes': board['applicationFlash'],
@@ -125,11 +198,14 @@ def main():
             build = work / '.pio/build/crispbasic'
             elf = build / 'firmware.elf'
             resources = inspect_elf(elf.read_bytes(), board)
-            firmware = {file.name: file.read_bytes() for file in build.iterdir()
-                        if file.is_file() and file.suffix in ('.bin', '.hex', '.uf2')}
-            if not firmware: raise ValueError('SDK emitted no loadable firmware image')
+            firmware = firmware_files(build, board)
             firmware['board.json'] = files['board.json']
             firmware['LICENSE.crispbasic'] = files['LICENSE.crispbasic']
+            firmware['README.txt'] = files['README.txt'] + (
+                '\nflash.json lists all required images, addresses and SHA-256 digests.\n'
+                'The matching .project.zip can rebuild and upload using: pio run -e crispbasic -t upload\n'
+                'For an ESP32-family board, flash.json also records esptool arguments; select the serial port explicitly.\n'
+            ).encode()
             bundle = work / 'firmware.zip'; archive(bundle, firmware)
             products = [(bundle, output, 'firmware-zip'), (elf, output.with_suffix('.elf'), 'elf'),
                         (project, output.with_suffix('.project.zip'), 'project-zip'),

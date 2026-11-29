@@ -55,6 +55,7 @@
       "board": "nodemcuv2",
       "mcu": "esp8266",
       "machine": 94,
+      "ramOrigin": 1073643520,
       "ram": 81920,
       "applicationFlash": 1044464,
       "stackReservation": 4096,
@@ -86,7 +87,8 @@
         16
       ],
       "sources": [
-        "https://github.com/platformio/platform-espressif8266/blob/v4.2.1/boards/nodemcuv2.json"
+        "https://github.com/platformio/platform-espressif8266/blob/v4.2.1/boards/nodemcuv2.json",
+        "https://github.com/esp8266/Arduino/blob/3.1.2/tools/sdk/ld/eagle.flash.4m1m.ld"
       ]
     },
     "stm32": {
