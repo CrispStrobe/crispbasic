@@ -1204,11 +1204,20 @@ class Generator {
         const name = this.name(variable);
         if (variable.indices === null) return `&${name}`;
         if (!variable.indices.length) this.error('whole-array value is unsupported', variable.t);
-        const indices = variable.indices.map((v) => this.numeric(v));
-        const arr = this.fresh('indices');
-        this.emit(`long double ${arr}[] = {${indices.join(', ')}};`);
+        // Resolve the array before evaluating subscripts. An index FN may
+        // SWAP global arrays; its caller still addresses the original storage.
+        const arr = this.fresh('array'), index = this.fresh('index');
+        this.emit(`cb_array ${arr} = cb_array_snapshot(&${name});`);
+        this.emit(`size_t ${index} = 0;`);
+        variable.indices.forEach((expression, dimension) => {
+            // The interpreter stops before evaluating an extra dimension or
+            // any later expression following a bad earlier subscript.
+            this.emit(`cb_index_dimension(&${arr}, ${dimension});`);
+            const value = this.expression(expression);
+            this.emit(`${index} = cb_index(&${arr}, ${dimension}, ${index}, ${value});`);
+        });
         const p = this.fresh('element');
-        this.emit(`cb_var *${p} = cb_element(&${name}, ${indices.length}, ${arr});`);
+        this.emit(`cb_var *${p} = cb_element(&${arr}, ${variable.indices.length}, ${index});`);
         return p;
     }
     expression(e) {
@@ -1499,9 +1508,13 @@ class Generator {
             case 'dim':
                 for (const v of s.variables) {
                     const name = this.name(v),
-                        dims = v.indices.map((x) => this.numeric(x));
+                        dims = v.indices.map(x => {
+                            const value = this.expression(x), bound = this.fresh('bound');
+                            this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
+                            return bound;
+                        });
                     const b = this.fresh('bounds');
-                    this.emit(`long double ${b}[] = {${dims.join(', ')}};`);
+                    this.emit(`int32_t ${b}[] = {${dims.join(', ')}};`);
                     this.emit(`cb_dimension(&${name}, ${variableKind(v.name)}, ${dims.length}, ${b});`);
                 }
                 break;

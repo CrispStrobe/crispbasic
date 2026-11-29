@@ -452,14 +452,26 @@ static void cb_free_array(cb_array *array) {
     free(array->items);free(array->bounds);
     array->items=NULL;array->bounds=NULL;array->count=array->dimensions=0;
 }
-static void cb_dimension(cb_array *array,int kind,size_t dimensions,const long double *bounds) {
+static int32_t cb_dimension_bound(cb_value value) {
+    int32_t bound=cb_as_int32(value);cb_release(value);
+    if(bound<0)cb_fail("bad array bound");
+    return bound;
+}
+static void cb_dimension(cb_array *array,int kind,size_t dimensions,const int32_t *bounds) {
     size_t i,count=1;
-    if(array->dimensions)cb_fail("array already dimensioned");
     if(!dimensions||dimensions>32)cb_fail("bad array dimensions");
+    /* Repeating exactly the same DIM retains the original values. BBCSDL
+     * evaluates every bound before checking an existing array's shape. */
+    if(array->dimensions) {
+        if(dimensions!=array->dimensions||kind!=array->kind)cb_fail("array already dimensioned with a different shape");
+        for(i=0;i<dimensions;i++)
+            if(bounds[i]<0||(uint64_t)bounds[i]+1!=array->bounds[i])cb_fail("array already dimensioned with a different shape");
+        return;
+    }
     array->bounds=cb_allocate(dimensions*sizeof(size_t));
     for(i=0;i<dimensions;i++) {
-        long double b=truncl(bounds[i]);size_t extent;
-        if(b<0||b>2147483646.0L||b>(long double)(SIZE_MAX-1))cb_fail("bad array bound");
+        int32_t b=bounds[i];size_t extent;
+        if(b<0||b>INT32_MAX-1||(uint64_t)b>SIZE_MAX-1)cb_fail("bad array bound");
         extent=(size_t)b+1;
         if(extent>SIZE_MAX/count)cb_fail("array too large");
         array->bounds[i]=extent;count*=extent;
@@ -468,15 +480,21 @@ static void cb_dimension(cb_array *array,int kind,size_t dimensions,const long d
     array->items=cb_allocate(count*sizeof(cb_var));array->count=count;array->dimensions=dimensions;array->kind=kind;
     for(i=0;i<count;i++){array->items[i].kind=kind;array->items[i].defined=1;array->items[i].value=cb_zero(kind);}
 }
-static cb_var *cb_element(cb_array *array,size_t dimensions,const long double *indices) {
-    size_t i,index=0;
+static cb_array cb_array_snapshot(const cb_array *array) {
     if(!array->dimensions)cb_fail("array not dimensioned");
+    return *array;
+}
+static void cb_index_dimension(const cb_array *array,size_t dimension) {
+    if(dimension>=array->dimensions)cb_fail("wrong number of array subscripts");
+}
+static size_t cb_index(const cb_array *array,size_t dimension,size_t index,cb_value value) {
+    int32_t n=cb_as_int32(value);cb_release(value);
+    cb_index_dimension(array,dimension);
+    if(n<0||(uint64_t)n>=array->bounds[dimension])cb_fail("array subscript out of range");
+    return index*array->bounds[dimension]+(size_t)n;
+}
+static cb_var *cb_element(const cb_array *array,size_t dimensions,size_t index) {
     if(dimensions!=array->dimensions)cb_fail("wrong number of array subscripts");
-    for(i=0;i<dimensions;i++) {
-        long double n=truncl(indices[i]);
-        if(n<0||n>=(long double)array->bounds[i])cb_fail("array subscript out of range");
-        index=index*array->bounds[i]+(size_t)n;
-    }
     return &array->items[index];
 }
 static void cb_local(cb_scope_record **scope,cb_var *variable) {
