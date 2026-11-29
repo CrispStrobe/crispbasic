@@ -94,9 +94,9 @@
     "compiler-platforms/rp2040-sram/board.c": "bd74365ab604488825dcc2fc552acdfcdb6225720ac032e2554ff221743d6e01",
     "compiler-platforms/rp2040-sram/memory.ld": "68a37774f94c9a97c4f43e10ba91fe6a3740ffa3756b843344e7150e15f559b3",
     "compiler-platforms/rp2040-sram/start.S": "7f605de717f1176594608fa9597d4ac8faf42277cd8222c5dbdf9038f367a4ff",
-    "src/compiler-freestanding-targets.mjs": "6b8f7b417626cfa72f96f2367eab0606ecfa7d97f9bd89fbeb90c216dd6a19f2",
+    "src/compiler-freestanding-targets.mjs": "cd3b9361a4d62c3840fddfe77b5ba1fadb67d260337995f5cf08659672ea0eaa",
     "src/compiler/freestanding-platforms.mjs": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484",
-    "tests/compiler-freestanding.test.mjs": "3bb976672e0387602c6353503972a04d19a4a6d37a724e7db411707b500ccd3f",
+    "tests/compiler-freestanding.test.mjs": "5d49f37e85cf3d5407823f78aab6726458495c715bb917daf71512a266d2509f",
     "tests/compiler-linux-cross.test.mjs": "27682aa873a11c5d157fc80cf5959ccb1bcd08cfc21335695827ac1e48dfb99e"
   },
   "linuxCrossAbiRegression": {
@@ -119,5 +119,16 @@
     "stackBytes": 32768,
     "oracleMemory": "Fixed independently to 4 MiB, never derived from compiler metadata.",
     "referenceContract": "https://github.com/CrispStrobe/cowgol/blob/7c2d493b968cb84006df270712671080257f9a29/doc/brickwright-targets.json"
+  },
+  "directApiSafetyFollowup": {
+    "reproduced": "The direct freestanding build API overwrote C source named program.elf inside a supplied build directory with its linker scratch ELF.",
+    "fix": "Reject fixed scratch-ELF source aliases, including hard links, before starting tools; skip copying an already-shared program.c input.",
+    "command": "node --test --test-name-pattern=\"direct cross API\" tests/compiler-freestanding.test.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 399.736941,
+    "scope": "All six cross targets reject the source collision; ARM GCC successfully builds from a shared C-input hard link while preserving both paths."
   }
 }

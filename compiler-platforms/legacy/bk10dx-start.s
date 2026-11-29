@@ -6,10 +6,14 @@
 .define EXIT,trp~,fat~,retar,retend
 _start:
     mov $040000,sp
-    ! On machines with the standard ROM EIS emulator, install its vector.
+    ! VM1 has no hardware EIS. Require and enable the system ROM emulator.
     cmp *$0160016,$0167
-    bne 1f
+    bne bk_no_eis
     mov $0160016,*$010
+    ! Select the EIS emulator in the SMK00 ROM when that controller is present.
+    cmp *$0167776,$0176000
+    bge 1f
+    clr *$0175774
 1:
     jsr pc,_main
 _crispbasic_bk_exit:
@@ -19,6 +23,23 @@ fat~:
     iot
     .data2 0
     br _crispbasic_bk_exit
+
+bk_no_eis:
+    mov $bk_eis_message,r1
+1:
+    clr r0
+    bisb (r1)+,r0
+    beq _crispbasic_bk_exit
+    mov r1,-(sp)
+    iot
+    .data2 2
+    mov (sp)+,r1
+    br 1b
+
+.sect .rom
+bk_eis_message:
+    .ascii "CrispBASIC BK requires EIS ROM\r\n\0"
+.sect .text
 
 _crispbasic_bk_putchar:
     mov r1,-(sp)

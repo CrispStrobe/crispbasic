@@ -172,6 +172,8 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
         ...(target.bareMetal ? [companion(destination, '.bin')] : [])];
     for (const pathName of destinations) if (await aliasesSource(source, pathName))
         throw new TypeError('Compiler artifacts must not replace the generated C source');
+    if (buildDirectory && await aliasesSource(source, path.join(path.resolve(buildDirectory), 'program.elf')))
+        throw new TypeError('Compiler build directory must not replace the generated C source');
     if (new Set(destinations).size !== destinations.length) throw new TypeError('Compiler artifact paths must be distinct');
     const executable = executablePath(cc || process.env[target.id === 'riscv32' ? 'RISCV_CC' : target.id === 'rp2040-sram' ? 'ARM_CC' : 'CROSS_CC'] || target.toolchain);
     await mkdir(path.dirname(destination), {recursive: true});
@@ -180,7 +182,7 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     const options = {cwd: work, timeoutMs, signal}, commands = [];
     try {
         const generated = path.join(work, 'program.c');
-        if (source !== generated) await copyFile(source, generated);
+        if (!await aliasesSource(source, generated)) await copyFile(source, generated);
         const selectedSpecs = libcSpecs || process.env[target.id === 'riscv32' ? 'RISCV_LIBC_SPECS' : 'ARM_LIBC_SPECS'];
         let specs = selectedSpecs ? [`--specs=${executablePath(selectedSpecs)}`] : [];
         if (target.id === 'riscv32' && !specs.length) {

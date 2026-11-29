@@ -4,6 +4,8 @@ DIM a%(3)
 PRINT "ARRAY ";a%(3);",";a%(0)
 left%=-17:right%=5
 PRINT "ARITH ";left%+right%;",";left%-right%;",";left%*right%;",";left% DIV right%;",";left% MOD right%
+left%=-46336:right%=46301
+PRINT "MUL ";left%*right%;",";(-left%)*right%
 PRINT ;~(-1 >>> 1)
 PRINT ;~(1 << 31)
 PRINT "SHIFT ";(-8 >> 2)

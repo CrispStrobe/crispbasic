@@ -148,7 +148,8 @@ export function packBkAckOut(input) {
     image.writeUInt16LE(0x200, 0); image.writeUInt16LE(image.length - 4, 2);
     for (const section of sections) bytes.copy(image, 4 + section.address - 0x200, section.offset, section.offset + section.fileSize);
     return {bytes: image, resources: {loadAddress: 0x200, executionAddress: 0x200, imageBytes: image.length - 4,
-        stackBytes: 1024, memoryLimitBytes: 0x4000 - 0x200, cpu: 'pdp11-eis', os: 'DX-DOS'}};
+        stackBytes: 1024, memoryLimitBytes: 0x4000 - 0x200, cpu: '1801vm1', os: 'DX-DOS',
+        prerequisite: 'system EIS emulator ROM at octal 160016 (SMK selection supported)'}};
 }
 
 async function run(command, args, options, commands) {

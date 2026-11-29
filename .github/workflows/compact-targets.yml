@@ -1,0 +1,69 @@
+name: Compact CrispBASIC CPU qualification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  compact:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:compact'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Install C tools and CPU simulator dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu
+      - name: Build the pinned direct C toolchains
+        run: |
+          sh scripts/install-ack-c.sh "$GITHUB_WORKSPACE/.build/toolchains/ack"
+          sh scripts/install-fcc6303.sh "$GITHUB_WORKSPACE/.build/toolchains/fcc"
+      - name: Build independent CPU execution tools and the BBC language reference
+        env:
+          FCC_SOURCE_DIR: ${{ github.workspace }}/.build/toolchains/fcc/src/fcc
+        run: |
+          sh scripts/build-compact-emulators.sh "$GITHUB_WORKSPACE/.build/compact-emulators"
+          bash scripts/build-legacy-emulators.sh "$GITHUB_WORKSPACE/.build/legacy-emulators"
+          bash scripts/build-dos-emulator.sh "$GITHUB_WORKSPACE/.build/dos-emulator"
+          npm run build:native
+          echo "CRISPBASIC_UCSIM51=$(command -v ucsim_51 || command -v s51)" >> "$GITHUB_ENV"
+      - name: Require actual compilation and CPU execution on all thirteen compact targets
+        env:
+          ACK: ${{ github.workspace }}/.build/toolchains/ack/bin/ack
+          ACK_ROOT: ${{ github.workspace }}/.build/toolchains/ack
+          FUZIX_CC: ${{ github.workspace }}/.build/toolchains/fcc/bin/fcc
+          CRISPBASIC_REQUIRE_COMPACT_CROSS: '1'
+          CRISPBASIC_COMPACT_EMULATORS: ${{ github.workspace }}/.build/compact-emulators
+          CRISPBASIC_COMPACT_REPORT: ${{ github.workspace }}/.build/compact-proof/compact.json
+          CRISP_BASIC_REQUIRE_LEGACY_TOOLCHAINS: '1'
+          CRISP_BASIC_M68000_ORACLE: ${{ github.workspace }}/.build/legacy-emulators/bin/m68000-oracle
+          CRISP_BASIC_BK_ORACLE: ${{ github.workspace }}/.build/legacy-emulators/bin/bk-oracle
+          CRISP_BASIC_V7_ORACLE: ${{ github.workspace }}/.build/legacy-emulators/bin/apout-v7
+          CRISPBASIC_REQUIRE_DOS: '1'
+          DOS_EMULATOR: ${{ github.workspace }}/.build/dos-emulator/bin/emu2
+        run: |
+          mkdir -p .build/compact-proof
+          set -o pipefail
+          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs | tee .build/compact-proof/tests.tap
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: crispbasic-compact-cpus-${{ github.sha }}
+          path: |
+            .build/compact-proof/
+            .build/toolchains/ack/toolchain-provenance.json
+            .build/toolchains/fcc/toolchain-provenance.json
+            .build/legacy-emulators/manifest.json
+            .build/dos-emulator/manifest.json
+          include-hidden-files: true
+          if-no-files-found: warn

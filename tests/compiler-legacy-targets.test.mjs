@@ -43,7 +43,8 @@ async function build(directory, source, target, stem = target) {
 }
 function execute(target, file, base) {
     const command = target === 'bk10dx' ? bkOracle : target === 'unixv7' ? v7Oracle : m68kOracle;
-    const args = ['bk10dx', 'unixv7'].includes(target) ? [file] : [target === 'amigacpm' ? 'cpm' : 'tos', file, ...(base ? [base] : [])];
+    const args = ['unixv7', 'bk10dx'].includes(target) ? [file] :
+        [target === 'amigacpm' ? 'cpm' : 'tos', file, ...(base ? [base] : [])];
     const result = spawnSync(command, args, {timeout: 20000, encoding: 'latin1', maxBuffer: 1024 * 1024,
         env: {...process.env, ...(target === 'unixv7' ? {APOUT_UNIX_VERSION: 'V7'} : {})}});
     assert.ifError(result.error); assert.equal(result.signal, null); assert.equal(result.stderr, '');
@@ -177,4 +178,24 @@ test('a failed legacy compiler leaves existing outputs unchanged', async t => {
     await writeFile(input, 'not valid C\n'); await writeFile(output, 'saved executable'); await writeFile(debug, 'saved debug');
     await assert.rejects(buildLegacyC({sourcePath: input, target: 'ataritos', output, cc: path.join(dir, 'no-compiler')}), error => error.code === 'toolchain-unavailable');
     assert.equal(await readFile(output, 'utf8'), 'saved executable'); assert.equal(await readFile(debug, 'utf8'), 'saved debug');
+});
+
+test('the UnixV7 CPU oracle aligns its initial stack for both filename lengths', async t => {
+    if (!targetReady(t, 'unixv7')) return;
+    const dir = await directory(t), built = await build(dir, 'PRINT "stack alignment"\nEND', 'unixv7');
+    const bytes = await readFile(built.output);
+    for (const name of ['odd.exe', 'even.exe']) {
+        const file = path.join(dir, name); await writeFile(file, bytes);
+        const run = execute('unixv7', file);
+        assert.equal(run.status, 0); assert.equal(run.stdout, 'stack alignment\r\n');
+    }
+});
+
+test('BK startup reports its EIS ROM prerequisite before running on an unsupported machine', async t => {
+    if (!targetReady(t, 'bk10dx')) return;
+    const dir = await directory(t), built = await build(dir, 'PRINT "must not run"\nEND', 'bk10dx');
+    assert.match(built.result.resources.prerequisite, /EIS emulator ROM/);
+    const run = spawnSync(bkOracle, [built.output, '--no-eis-rom'], {encoding: 'latin1', timeout: 10000});
+    assert.ifError(run.error); assert.equal(run.status, 0); assert.equal(run.stderr, '');
+    assert.equal(run.stdout, 'CrispBASIC BK requires EIS ROM\r\n');
 });

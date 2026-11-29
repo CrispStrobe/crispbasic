@@ -147,6 +147,14 @@ Tests load that image at several addresses. CP/M-68K uses its own absolute
 header and BDOS startup. ELF companions are debug artifacts, not substitute
 OS executables.
 
+BK DX-DOS requires the system's EIS emulator ROM, because the original 1801VM1
+CPU lacks instructions used by ACK's PDP-11 backend. Startup checks the ROM
+signature, installs its trap vector and selects the SMK ROM page where needed.
+It prints an explicit diagnostic before running BASIC if the ROM is absent.
+Tests cover those startup paths and execute the program's instructions in a
+separate PDP-11 CPU model; vendor ROM and physical BK peripherals have not
+been executed. See the [legacy runtime contract](compiler-platforms/legacy/README.md).
+
 ## Install and reproduce
 
 Typical Linux host dependencies are a C/C++ compiler, Python 3, GNU make,

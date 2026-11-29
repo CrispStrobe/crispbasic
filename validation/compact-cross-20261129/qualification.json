@@ -4,7 +4,7 @@
   "compiler": "CrispBASIC",
   "numericProfile": "portable-integer",
   "fixture": "tests/fixtures/compact-cross.bas",
-  "expectedOutputHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a",
+  "expectedOutputHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a",
   "hardware": "not-run",
   "required": true,
   "selected": [
@@ -30,8 +30,8 @@
       "artifact": {
         "path": "program.com",
         "format": "com",
-        "bytes": 7604,
-        "sha256": "90a4d9c998bda3cdedeaebff5a2ef5eec1a0921a567732c0555d0ec2d73783d1",
+        "bytes": 8037,
+        "sha256": "3e2e87cf8463025efd5d71ea181e99a63a19474e4a0643d58e84669c837cd582",
         "loadAddress": 256
       },
       "execution": {
@@ -40,7 +40,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "cpmz80",
@@ -48,8 +48,8 @@
       "artifact": {
         "path": "program.com",
         "format": "com",
-        "bytes": 3821,
-        "sha256": "163d99ee7d7e9711e48fe3a03d2dc0f951fb6f3e6f57a7b465f6ccf059e797cb",
+        "bytes": 4057,
+        "sha256": "7c4cb1c55d0780a95a23537e0675cb3512a6ab9ffb592317ca32816d3fc1bc3a",
         "loadAddress": 256
       },
       "execution": {
@@ -58,7 +58,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "bbct",
@@ -66,8 +66,8 @@
       "artifact": {
         "path": "program.bin",
         "format": "bbc-tube",
-        "bytes": 5262,
-        "sha256": "6d3dd5fcd5b642ae694cfeccc4c84dcfa0df61d0b010b8b5d583fecf233d45be",
+        "bytes": 5578,
+        "sha256": "17e498a8ce4ffbab6fbd47c640719503b1fe1e41c3f6ec76e9bbe68a362b405a",
         "loadAddress": 3584,
         "executionAddress": 3584,
         "stackBytes": 2048
@@ -78,7 +78,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "bbctiny",
@@ -86,8 +86,8 @@
       "artifact": {
         "path": "program.bin",
         "format": "bbc-tube",
-        "bytes": 5262,
-        "sha256": "6d3dd5fcd5b642ae694cfeccc4c84dcfa0df61d0b010b8b5d583fecf233d45be",
+        "bytes": 5578,
+        "sha256": "17e498a8ce4ffbab6fbd47c640719503b1fe1e41c3f6ec76e9bbe68a362b405a",
         "loadAddress": 3584,
         "executionAddress": 3584,
         "stackBytes": 2048
@@ -98,7 +98,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "bbct6502",
@@ -106,8 +106,8 @@
       "artifact": {
         "path": "program.bin",
         "format": "bbc-tube",
-        "bytes": 5328,
-        "sha256": "be5cf2bfd34d2821d248d681adc59ae0f7be4807e90c02fe920974485e5f5540",
+        "bytes": 5652,
+        "sha256": "721ca7a399c00fd15c9b94e5a8c15451a3ef7a07f0628f0fce8510ed902aae74",
         "loadAddress": 3584,
         "executionAddress": 3584,
         "stackBytes": 2048
@@ -118,7 +118,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "eater6502",
@@ -127,7 +127,7 @@
         "path": "program.bin",
         "format": "rom",
         "bytes": 32768,
-        "sha256": "88d217207bddb898dc244f4a90cc9a6f91a9af2dfb4794e63de7a3aa446b4d52",
+        "sha256": "f4ea0f21d3186482d260d8a6d698db39bd9c2b2539a77ee6fdbe58be3bf10a0d",
         "loadAddress": 32768,
         "resetVector": 32768,
         "stackBytes": 1024
@@ -138,7 +138,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "fuzix6303",
@@ -146,11 +146,11 @@
       "artifact": {
         "path": "program.exe",
         "format": "fuzix",
-        "bytes": 5377,
-        "sha256": "5fd6b5609727910f326d4087c3274d70a44292b97f5cc551e8ccd9c7e5b63e70",
+        "bytes": 5703,
+        "sha256": "0784fcabfc80b56b165296efa2b2eaf16e9a6de6490aa1dc0c44b3edec9491c9",
         "loadAddress": 256,
         "executionAddress": 274,
-        "textBytes": 5377,
+        "textBytes": 5703,
         "dataBytes": 0,
         "bssBytes": 42
       },
@@ -160,7 +160,7 @@
         "exitCode": 0,
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     },
     {
       "target": "stc89c52rc",
@@ -168,9 +168,9 @@
       "artifact": {
         "path": "program.ihx",
         "format": "ihex",
-        "bytes": 14738,
-        "sha256": "105a463a728dd04afd8a233dc8098b7b3103142ac65e91f58d5aef62ef04134a",
-        "flashBytes": 6157,
+        "bytes": 15390,
+        "sha256": "27d40ce95858bddd95ef92a92377d8ffad6b86b410c98ab14fccdde92faa03dd",
+        "flashBytes": 6423,
         "flashLimitBytes": 8192
       },
       "execution": {
@@ -180,7 +180,7 @@
         "guestExit": "bare-metal-idle",
         "hardware": "not-run"
       },
-      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      "stdoutHex": "41525241592034322c300d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
     }
   ]
 }

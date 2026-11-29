@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {link, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -154,6 +154,38 @@ test('companion metadata cannot overwrite the source', async () => temporary(asy
     await assert.rejects(buildFreestandingC({sourcePath, output: path.join(directory, 'program.elf'),
         target: 'rp2040-sram'}), /must not replace/);
     assert.equal(await readFile(sourcePath, 'utf8'), 'int main(void) { return 0; }\n');
+}));
+
+test('direct cross API protects sources from fixed build-directory scratch files and hard links', async () => temporary(async directory => {
+    const source = 'int main(void) { return 0; }\n';
+    for (const target of ['rp2040-sram', 'riscv32', 'lx386', 'lxthumb2', 'lxppc', 'lx68k']) {
+        const work = path.join(directory, target);
+        await mkdir(work);
+        const sourcePath = path.join(work, 'program.elf');
+        await writeFile(sourcePath, source);
+        await assert.rejects(buildCompiledC({sourcePath, target, output: path.join(work, 'out.elf'),
+            buildDirectory: work, cc: path.join(directory, 'missing-compiler')}), /must not replace.*source/);
+        assert.equal(await readFile(sourcePath, 'utf8'), source);
+    }
+    const original = path.join(directory, 'original.c'), work = path.join(directory, 'alias');
+    await mkdir(work); await writeFile(original, source);
+    await link(original, path.join(work, 'program.elf'));
+    await assert.rejects(buildFreestandingC({sourcePath: original, target: 'lx386',
+        output: path.join(directory, 'aliased.elf'), buildDirectory: work,
+        cc: path.join(directory, 'missing-compiler')}), /must not replace.*source/);
+    assert.equal(await readFile(original, 'utf8'), source);
+}));
+
+test('direct cross API accepts an existing build-directory C input without replacing it', {skip: !haveArm}, async () => temporary(async directory => {
+    const source = compileSource('END\n', {target: 'rp2040-sram'}).c;
+    const sourcePath = path.join(directory, 'program.c');
+    await writeFile(sourcePath, source);
+    const alias = path.join(directory, 'input.c'); await link(sourcePath, alias);
+    const result = await buildFreestandingC({sourcePath: alias, target: 'rp2040-sram',
+        output: path.join(directory, 'output.elf'), buildDirectory: directory, cc: armCompiler});
+    assert.equal(result.validation.status, 'build-only');
+    assert.equal(await readFile(sourcePath, 'utf8'), source);
+    assert.equal(await readFile(alias, 'utf8'), source);
 }));
 
 test('RP2040 binary64 C99 builds validated ELF and raw SRAM image', {skip: !haveArm}, async () => temporary(async directory => {
