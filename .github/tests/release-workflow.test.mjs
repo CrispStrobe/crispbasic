@@ -48,3 +48,58 @@ for (const item of cases) {
         assert.equal(publishRelease(context), item.published, 'publication step selection');
     });
 }
+
+// Follow the actual job gates and dependency, rather than a second selector.
+// This is the fixed boolean/string subset used by these qualification gates;
+// future syntax outside it must fail rather than silently change the model.
+test('qualification labels select the required WASM prerequisite and requested jobs', () => {
+    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards'];
+    const blocks = Object.fromEntries(jobNames.map(name => {
+        const parts = workflow.split(new RegExp(`^  ${name}:[ \\t]*$`, 'm'));
+        assert.equal(parts.length, 2, `exactly one ${name} job`);
+        return [name, parts[1].split(/^  [\w-]+:[ \t]*$/m)[0]];
+    }));
+    const dependency = blocks['compiled-boards'].match(/^    needs: ([\w-]+)[ \t]*$/m);
+    assert.equal(dependency?.[1], 'wasm', 'boards consume the actual WASM prerequisite');
+    const gates = Object.fromEntries(jobNames.map(name => {
+        const match = blocks[name].match(/^    if: \$\{\{ (.+) \}\}$/m);
+        assert.ok(match, `${name} has one explicit selection condition`);
+        const expression = match[1].replaceAll('github.event.pull_request.labels.*.name', 'labelNames');
+        const unsupported = expression.replace(
+            /github\.(?:event_name|ref_type|event\.(?:action|label\.name))\b|labelNames|contains|'[^']*'|[\s(),&|=!]/g, '');
+        assert.equal(unsupported, '', `${name} condition stays in the tested subset`);
+        return [name, context => Boolean(runInNewContext(expression, context, {timeout: 100}))];
+    }));
+    const none = [false, false, false, false];
+    const hardware = [false, true, false, true];
+    const compiler = [true, true, true, false];
+    const all = [true, true, true, true];
+    const selections = [
+        {name: 'hardware-only synchronize', labels: ['ci:hardware'], action: 'synchronize', want: hardware},
+        {name: 'new hardware label', labels: ['ci:hardware'], action: 'labeled', label: 'ci:hardware', want: hardware},
+        {name: 'hardware label on a compiler-labelled PR', labels: ['ci:compiler', 'ci:hardware'],
+            action: 'labeled', label: 'ci:hardware', want: hardware},
+        {name: 'unlabelled PR', labels: [], action: 'opened', want: none},
+        {name: 'ordinary branch push', event: 'push', labels: [], want: none},
+        {name: 'unrelated new label', labels: ['ci:full', 'ci:hardware', 'documentation'],
+            action: 'labeled', label: 'documentation', want: none},
+        {name: 'compiler-only synchronize', labels: ['ci:compiler'], action: 'synchronize', want: compiler},
+        {name: 'new compiler label', labels: ['ci:compiler'], action: 'labeled', label: 'ci:compiler', want: compiler},
+        {name: 'full synchronize', labels: ['ci:full'], action: 'synchronize', want: all},
+        {name: 'new full label', labels: ['ci:full'], action: 'labeled', label: 'ci:full', want: all},
+        {name: 'release tag push', event: 'push', ref: 'tag', labels: [], want: all},
+        {name: 'manual qualification', event: 'workflow_dispatch', labels: [], want: all}
+    ];
+    for (const item of selections) {
+        const context = {
+            github: {event_name: item.event || 'pull_request', ref_type: item.ref || 'branch',
+                event: {action: item.action || '', label: {name: item.label || ''}}},
+            labelNames: item.labels,
+            contains: (values, value) => values.includes(value)
+        };
+        const selected = Object.fromEntries(jobNames.map(name => [name, gates[name](context)]));
+        assert.deepEqual(jobNames.map(name => selected[name]), item.want, item.name);
+        assert.equal(selected['compiled-boards'] && selected[dependency[1]], item.want[3],
+            `${item.name}: selected boards can actually run after their dependency`);
+    }
+});
