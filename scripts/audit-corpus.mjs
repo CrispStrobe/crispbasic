@@ -44,6 +44,9 @@ const pinFiles = new Set([
     'examples/procedure-pulses.bas', 'examples/robot-motor/source.bas', 'examples/simulation.bas',
     'pico/examples/errors.bas', 'pico/examples/latch.bas'
 ]);
+const fileInputs = new Map([
+    ['examples/compiler/input.bas', 'Ada\r\n7,1.25\r\none,two,three\r\n']
+]);
 
 export async function trackedFiles(directory = root) {
     const result = await exec('git', ['ls-files', '-z'], {cwd: directory, maxBuffer: 8 << 20});
@@ -58,7 +61,8 @@ export async function discoverCorpus(directory = root) {
         const bytes = await readFile(path.join(directory, filename));
         fixtures.push({id: `file:${filename}`, filename, sourcePath: filename,
             source: /\.bbc$/i.test(filename) ? bytes : bytes.toString('utf8'),
-            fileSha256: digest(bytes), logicalPins: pinFiles.has(filename)});
+            fileSha256: digest(bytes), logicalPins: pinFiles.has(filename),
+            ...(fileInputs.has(filename) ? {input: fileInputs.get(filename)} : {})});
     }
     for (const [group, sourcePath, entries] of [
         ['compiler', 'tests/compiler-corpus.mjs', compilerCorpus],
