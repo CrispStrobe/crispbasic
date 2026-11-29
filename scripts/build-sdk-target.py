@@ -18,6 +18,10 @@ RUNTIME = ROOT / "compiler-platforms/sdk"
 CONFIG = json.loads((ROOT / "src/compiler/sdk-boards.json").read_text())
 
 
+def static_ram_limit(board):
+    return min(board['ram'], board.get('ramLength', board['ram'])) - board['stackReservation']
+
+
 def archive(destination, files):
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in sorted(files.items()):
@@ -46,7 +50,7 @@ def project_files(source, board):
               "extra_scripts = post:capture.py\n"
               "monitor_speed = 115200\n"
               f"board_upload.maximum_size = {board['applicationFlash']}\n"
-              f"board_upload.maximum_ram_size = {board['ram'] - board['stackReservation']}\n"
+              f"board_upload.maximum_ram_size = {static_ram_limit(board)}\n"
               "build_flags =\n    " + "\n    ".join(flags) + "\n")
     return {
         "src/program.c": source.read_bytes(),
@@ -141,20 +145,21 @@ def inspect_elf(data, board):
         if flags & 2:
             if kind != 8: flash += length
             if 'ramOrigin' in board:
-                # ESP8266 SDK flash sections may carry SHF_WRITE. Conversely,
+                # ESP SDK flash sections may carry SHF_WRITE. Conversely,
                 # constants in DRAM consume RAM without requiring SHF_WRITE.
                 # Use the SDK linker address window for this separate DRAM bank.
-                start, end = board['ramOrigin'], board['ramOrigin'] + board['ram']
+                start = board['ramOrigin']
+                end = start + board.get('ramLength', board['ram'])
                 if address < end and address + length > start:
                     if address < start or address + length > end:
                         raise ValueError('board-capacity: allocated section crosses the DRAM bank')
                     ram += length
             elif flags & 1:
                 ram += length
-    if flash > board['applicationFlash'] or ram > board['ram'] - board['stackReservation']:
+    if flash > board['applicationFlash'] or ram > static_ram_limit(board):
         raise ValueError(f"board-capacity: {flash} flash bytes and {ram} static RAM bytes exceed board limits")
     return {'flashBytes': flash, 'staticRamBytes': ram, 'flashLimitBytes': board['applicationFlash'],
-            'staticRamLimitBytes': board['ram'] - board['stackReservation'],
+            'staticRamLimitBytes': static_ram_limit(board),
             'reservedStackBytes': board['stackReservation'], 'numericFormat': 'binary64'}
 
 

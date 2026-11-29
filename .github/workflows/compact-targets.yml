@@ -23,7 +23,7 @@ jobs:
       - name: Install C tools and CPU simulator dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm m4 lua5.4 libconfig-dev pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu
       - name: Build the pinned direct C toolchains
         run: |
           sh scripts/install-ack-c.sh "$GITHUB_WORKSPACE/.build/toolchains/ack"

@@ -76,6 +76,20 @@ class FlashPackage(unittest.TestCase):
   sections[-1]=struct.pack('<10I',0,8,3,0x3fffb000,0,8192,0,0,4,0)
   with self.assertRaisesRegex(ValueError,'crosses the DRAM bank'):
    sdk.inspect_elf(bytes(header)+payload+b''.join(sections),board)
+ def test_esp32_flash_dummy_sections_do_not_consume_data_ram(self):
+  for target in ('esp32','esp32-c3','esp32-s3'):
+   board=sdk.CONFIG['boards'][target];header=bytearray(52);header[:6]=b'\x7fELF\x01\x01'
+   struct.pack_into('<H',header,18,board['machine'])
+   flash=0x3f400020 if target=='esp32' else 0x3c000020
+   payload=bytes(8256);offset=52+len(payload);sections=[]
+   for kind,flags,address,position,length in [(1,3,flash,52,8192),(8,3,flash+8192,0,196608),
+      (1,2,board['ramOrigin'],8244,64),(8,3,board['ramOrigin']+64,0,4096)]:
+    sections.append(struct.pack('<10I',0,kind,flags,address,position,length,0,0,4,0))
+   struct.pack_into('<I',header,32,offset);struct.pack_into('<HH',header,46,40,len(sections))
+   result=sdk.inspect_elf(bytes(header)+payload+b''.join(sections),board)
+   self.assertEqual(result['flashBytes'],8256,target)
+   self.assertEqual(result['staticRamBytes'],4160,target)
+   self.assertEqual(result['staticRamLimitBytes'],min(board['ram'],board['ramLength'])-4096,target)
 
 unittest.main(argv=['sdk-package'],verbosity=2)
 `;
