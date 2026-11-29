@@ -354,6 +354,9 @@ static int64_t cb_armv7_assignment_integer(cb_value value) {
 static cb_value cb_zero(int kind) {
     return kind==2 ? cb_string_value((const unsigned char *)"",0) : cb_integer_value(0);
 }
+static void cb_ensure(cb_var *variable) {
+    if(!variable->defined){variable->value=cb_zero(variable->kind);variable->defined=1;}
+}
 static cb_value cb_get(cb_var *variable) {
     if(!variable->defined)cb_fail("no such variable");
     return cb_copy(variable->value);
@@ -506,7 +509,7 @@ static int cb_compare(cb_value a,cb_value b) {
     return (a.number>b.number)-(a.number<b.number);
 }
 static int cb_equal(cb_value a,cb_value b){return cb_compare(a,b)==0;}
-static int cb_truth(cb_value value){int yes=cb_number(value)!=0;cb_release(value);return yes;}
+static int cb_truth(cb_value value){int yes=cb_as_int64(value)!=0;cb_release(value);return yes;}
 static cb_value cb_unary(const char *operation,cb_value value) {
     long double n=cb_number(value);
     if(!strcmp(operation,"NOT")){int64_t i=cb_as_int64(value);cb_release(value);return cb_integer_value(~i);}
@@ -660,6 +663,7 @@ static void cb_put(unsigned char ch) {
 static void cb_bytes(const unsigned char *bytes,size_t length){size_t i;for(i=0;i<length;i++)cb_put(bytes[i]);}
 static void cb_newline(void){cb_put(13);cb_put(10);}
 static void cb_vdu_16(int64_t v){uint16_t word=(uint16_t)v;cb_raw((unsigned char)word);cb_raw((unsigned char)(word>>8));}
+static void cb_plot(unsigned char n,int64_t x,int64_t y){cb_raw(25);cb_raw(n);cb_vdu_16(x);cb_vdu_16(y);}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
 static size_t cb_integer_decimal(char *buffer,int64_t value) {
     char reversed[20];size_t count=0,length=0;
