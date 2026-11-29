@@ -326,11 +326,59 @@ function tokenize(prepared, {dataExpression = false} = {}) {
     return result;
 }
 
-function isStringExpr(node) {
-    if (node.kind === 'string') return true;
-    if (['builtin', 'variable', 'call'].includes(node.kind)) return node.name.endsWith('$');
-    if (node.kind === 'binary') return node.op === '+' && isStringExpr(node.left);
-    return false;
+const NUMBER_RESULT = 1, STRING_RESULT = 2;
+const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
+
+// Possible types of a successfully returned value. Zero is the recursive
+// bottom (no result established), not a guess that an FN returns a number.
+function expressionTypes(node, functionTypes = null) {
+    if (node.kind === 'string') return STRING_RESULT;
+    if (['number', 'constant'].includes(node.kind)) return NUMBER_RESULT;
+    if (['builtin', 'variable'].includes(node.kind))
+        return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
+    if (node.kind === 'call') {
+        if (functionTypes?.has(node.name)) return functionTypes.get(node.name);
+        if (Object.hasOwn(pinFns, node.name)) return NUMBER_RESULT;
+        // The discovery parse leaves calls unknown. In the final parse an
+        // undefined FN retains the generator's existing undefined diagnostic.
+        return functionTypes ? 0 : NUMBER_RESULT | STRING_RESULT;
+    }
+    if (node.kind === 'unary') return expressionTypes(node.value, functionTypes) & NUMBER_RESULT;
+    if (node.kind === 'binary') {
+        const compatible = expressionTypes(node.left, functionTypes) & expressionTypes(node.right, functionTypes);
+        if (node.op === '+') return compatible;
+        if (['=', '<>', '<', '>', '<=', '>='].includes(node.op)) return compatible ? NUMBER_RESULT : 0;
+        return compatible & NUMBER_RESULT;
+    }
+    return 0;
+}
+
+function inferFunctionTypes(definitions) {
+    const returns = new Map();
+    const collect = (node, values) => {
+        if (!node || typeof node !== 'object') return;
+        if (node.kind === 'return') { if (node.value) values.push(node.value); return; }
+        for (const [key, value] of Object.entries(node)) if (key !== 't') collect(value, values);
+    };
+    for (const def of definitions.filter(def => def.name.startsWith('FN'))) {
+        const values = [];
+        collect(def.body, values);
+        returns.set(def.name, values);
+    }
+    const types = new Map([...returns.keys()].map(name => [name, 0]));
+    let changed;
+    do {
+        changed = false;
+        for (const [name, values] of returns) {
+            const next = values.reduce((result, value) => result | expressionTypes(value, types), 0);
+            if (next !== types.get(name)) { types.set(name, next); changed = true; }
+        }
+    } while (changed);
+    return types;
+}
+
+function isStringExpr(node, functionTypes) {
+    return expressionTypes(node, functionTypes) === STRING_RESULT;
 }
 
 const relops = {
@@ -350,9 +398,10 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.dataExpression = dataExpression;
+        this.functionTypes = functionTypes;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -449,10 +498,16 @@ class Parser {
         }
         this.error(`unsupported expression ${t.value}`, t);
     }
+    checkExpressionBoundary(left) {
+        if (this.functionTypes && expressionTypes(left, this.functionTypes) === (NUMBER_RESULT | STRING_RESULT))
+            this.error('FN result may be a number or string here; use an explicitly typed variable or the interpreter',
+                this.token, 'ambiguous-function-boundary');
+    }
     expr5() {
         let left = this.primary();
-        if (isStringExpr(left)) return left;
+        if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('^')) {
+            this.checkExpressionBoundary(left);
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: '^', left, right: this.primary(), t};
         }
@@ -460,8 +515,9 @@ class Parser {
     }
     expr4() {
         let left = this.expr5();
-        if (isStringExpr(left)) return left;
+        if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('*') || this.is('/') || this.is('MOD') || this.is('DIV')) {
+            this.checkExpressionBoundary(left);
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: t.value, left, right: this.expr5(), t};
         }
@@ -469,14 +525,11 @@ class Parser {
     }
     expr3() {
         let left = this.expr4();
-        if (isStringExpr(left)) {
-            while (this.is('+')) {
-                const t = this.tokens[this.i++];
-                left = {kind: 'binary', op: '+', left, right: this.expr4(), t};
-            }
-            return left;
-        }
         while (this.is('+') || this.is('-')) {
+            if (this.is('-')) {
+                if (isStringExpr(left, this.functionTypes)) break;
+                this.checkExpressionBoundary(left);
+            }
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: t.value, left, right: this.expr4(), t};
         }
@@ -487,9 +540,9 @@ class Parser {
         if (this.token.kind === 'operator' && Object.hasOwn(relops, this.token.value)) {
             const t = this.tokens[this.i++],
                 op = relops[t.value],
-                strLeft = isStringExpr(left),
+                strLeft = isStringExpr(left, this.functionTypes),
                 right = this.expr3();
-            if (strLeft && ['<<', '>>', '>>>'].includes(op) && isStringExpr(right))
+            if (strLeft && ['<<', '>>', '>>>'].includes(op) && isStringExpr(right, this.functionTypes))
                 this.error('shift operators do not apply to strings', t, 'syntax');
             return {kind: 'binary', op, left, right, t};
         }
@@ -497,8 +550,9 @@ class Parser {
     }
     expr1() {
         let left = this.expr2();
-        if (isStringExpr(left)) return left;
+        if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('AND')) {
+            this.checkExpressionBoundary(left);
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: 'AND', left, right: this.expr2(), t};
         }
@@ -506,8 +560,9 @@ class Parser {
     }
     expression() {
         let left = this.expr1();
-        if (isStringExpr(left)) return left;
+        if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('OR') || this.is('EOR')) {
+            this.checkExpressionBoundary(left);
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: t.value, left, right: this.expr1(), t};
         }
@@ -1232,7 +1287,6 @@ class Generator {
         }
     }
     call(e) {
-        const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
         const pinProcs = {
             PROCpinMode: [2, 'cb_pin_mode'],
             PROCdigitalWrite: [2, 'cb_pin_write'],
@@ -1792,7 +1846,10 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const prepared = prepareSource(source, {filename});
-    const parser = new Parser(prepared),
+    const discovery = new Parser(prepared);
+    discovery.sequence();
+    const functionTypes = inferFunctionTypes(discovery.definitions);
+    const parser = new Parser(prepared, {functionTypes}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -1801,6 +1858,11 @@ export function compileSource(
             'syntax'
         );
     if (parser.token.kind !== 'eof') parser.error(`unexpected ${parser.token.value}`, parser.token, 'syntax');
+    const checkedTypes = inferFunctionTypes(parser.definitions);
+    for (const def of parser.definitions)
+        if (checkedTypes.get(def.name) !== functionTypes.get(def.name))
+            parser.error('FN return type changes with expression boundaries; use an explicitly typed variable or the interpreter',
+                def.t, 'ambiguous-function-boundary');
     const generator = new Generator(prepared, parser, target, numericProfile),
         body = generator.build(main);
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
