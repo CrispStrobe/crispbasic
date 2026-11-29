@@ -279,12 +279,13 @@ jobs:
         run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
 
   release:
-    # A v* tag publishes the qualified WASM runtime as flat release assets with
+    # A v* tag push publishes the qualified WASM runtime as flat release assets with
     # SHA256SUMS, so a consumer can pin each file by content hash instead of
     # installing Emscripten. workflow_dispatch with release_dry_run stages and
     # verifies exactly the same assets and keeps them as an Actions artifact,
-    # without creating a release. Ordinary pushes skip this job.
-    if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
+    # without creating a release, even when dispatched against a tag. Ordinary
+    # branch pushes and dispatches without the dry-run input skip this job.
+    if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
     needs: [native, wasm, portable-cli, board-targets]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -315,7 +316,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish the release
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
