@@ -529,6 +529,11 @@ with per-file integrity checks. Core implementation does not import Scratch,
 React or `bw-board`. The optional board verifier takes an explicit `bw-board`
 checkout to execute generated firmware through its AVR and RP2040 adapters.
 
+[ACK integration boundaries](ACK-INTEGRATION.md) connect this package to the
+coordinated retro-language plan. BBCSDL interpretation and the qualified C99
+compiler remain distinct from ACK BASIC and ACK's ANSI-era C runtime; a future
+compatibility port requires its own semantic and execution evidence.
+
 Interpreter changes from the separate Pico/board route can be imported and
 reviewed normally without replacing compiler work. See [.github/README.md](.github/README.md)
 for the retained history, mirror-import workflow and CI ownership.
