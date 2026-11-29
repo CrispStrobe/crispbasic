@@ -102,7 +102,7 @@ function expectedOutcome(fixture, backend) {
     // The generic audit leaves inputs undriven. The PicoBB reference suite separately
     // supplies the timed button input and verifies the complete latch program.
     if (fixture.id === 'file:pico/examples/latch.bas')
-        return {status: 'error', simulationCode: 'floating-input', line: 15};
+        return {status: 'error', simulationCode: 'floating-input', line: 16};
     return {status: 'completed', exitCode: fixture.exitCode ?? 0};
 }
 
