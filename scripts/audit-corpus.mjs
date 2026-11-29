@@ -34,13 +34,15 @@ export const compilerProfiles = [
 // A newly rejected fixture, or a newly accepted boundary, requires review.
 const compilerRefusals = new Map([
     ['interpreter:fixed line input and byte input', {code: 'unsupported-syntax', line: 3, token: 'GET'}],
-    ['interpreter:handled BASIC errors', {code: 'unsupported-syntax', line: 1, token: 'ON'}]
+    ['interpreter:handled BASIC errors', {code: 'unsupported-syntax', line: 1, token: 'ON'}],
+    ['file:pico/examples/errors.bas', {code: 'unsupported-syntax', line: 8, token: 'ON'}]
 ]);
 const pinFiles = new Set([
     ...['8051', 'esp8266', 'microbit-breakout', 'microbit', 'nano', 'pico', 'stc15', 'stm32']
         .map(name => `examples/board-targets/${name}.bas`),
     'examples/cad-robot/source.bas', 'examples/circuit-blink.bas', 'examples/compiler/pins.bas',
-    'examples/procedure-pulses.bas', 'examples/robot-motor/source.bas', 'examples/simulation.bas'
+    'examples/procedure-pulses.bas', 'examples/robot-motor/source.bas', 'examples/simulation.bas',
+    'pico/examples/errors.bas', 'pico/examples/latch.bas'
 ]);
 
 export async function trackedFiles(directory = root) {
@@ -97,6 +99,10 @@ function expectedOutcome(fixture, backend) {
         return {status: 'error', code: 20, line: 3};
     if (fixture.id === 'file:examples/cad-robot/source.bas')
         return {status: 'error', simulationCode: 'floating-input', line: 21};
+    // The generic audit leaves inputs undriven. The PicoBB reference suite separately
+    // supplies the timed button input and verifies the complete latch program.
+    if (fixture.id === 'file:pico/examples/latch.bas')
+        return {status: 'error', simulationCode: 'floating-input', line: 16};
     return {status: 'completed', exitCode: fixture.exitCode ?? 0};
 }
 
