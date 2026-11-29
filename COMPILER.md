@@ -170,6 +170,15 @@ and are excluded: known integer literals receive `unsupported-error-code`
 before C generation, while dynamic values receive a source-line runtime
 diagnostic before message evaluation.
 
+`QUIT` first narrows its checked integer argument to signed 32 bits. Nonnegative
+values terminate with their low eight bits. Negative values are interpreter
+error controls: -257 terminates with zero, while -256 through -1 report a
+source-mapped runtime error (including the reference host fatal error for -1).
+Values below -257 invoke interpreter internals and receive
+`unsupported-quit-code` for known integer literals, or a runtime source-line
+diagnostic for computed values. Wrapped integers and the native ARM targets'
+integer-conversion rules feed this same signed-32 mapping.
+
 ## Refusals and current boundaries
 
 Function names do not constrain their result types: `DEF FNvalue$=5` returns a

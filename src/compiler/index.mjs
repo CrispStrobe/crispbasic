@@ -1730,8 +1730,13 @@ class Generator {
                 this.emit('exit(0);');
                 break;
             case 'quit': {
+                const constant = literalInteger(s.value);
+                if (constant !== null && constant >= -9223372036854775808n &&
+                    constant <= 9223372036854775807n && BigInt.asIntN(32, constant) < -257n)
+                    this.error('QUIT statuses below -257 after signed-32 conversion use interpreter internals and are outside the compiled subset',
+                        s.value.t, 'unsupported-quit-code');
                 const v = this.expression(s.value);
-                this.emit(`exit((int)((uint64_t)cb_as_int64(${v}) & 255u));`);
+                this.emit(`cb_quit(${v});`);
                 break;
             }
             case 'error': {

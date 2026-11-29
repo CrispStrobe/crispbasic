@@ -913,4 +913,17 @@ static void cb_basic_error(int32_t code,cb_value message){
     if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);exit((int)status);}
     fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);
 }
+static void cb_quit(cb_value value){
+    int32_t status=cb_as_int32(value),code;cb_release(value);
+    /* QUIT narrows to signed 32 bits before inverting the status into the
+     * interpreter's error-control domain. Negative statuses are therefore
+     * observable errors or control codes, not ordinary modulo-256 exits. */
+    if(status>=0)exit((int)((uint32_t)status&255u));
+    if(status==-257)exit(0);
+    if(status < -257)cb_fail("QUIT statuses below -257 after signed-32 conversion are outside the compiled subset");
+    code=(int32_t)(-(int64_t)status-1);
+    fprintf(stderr,"BASIC line %lu: error %ld: %s\n",cb_line,
+        (long)(code?code:CB_FATAL_ERROR_CODE),code?"QUIT requested an interpreter error":"No room");
+    exit(1);
+}
 `;

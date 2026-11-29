@@ -5,7 +5,19 @@ import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 
 export const targetRegressions = [
     {name: 'QUIT preserves exact integer low bits', source: 'QUIT 9007199254740993\n', exitCode: 1},
-    {name: 'QUIT uses the target integer overflow conversion', source: 'QUIT 1E300\n', errorLine: 1, saturating: {errorLine: null, exitCode: 255}},
+    {name: 'QUIT uses the target integer overflow conversion', source: 'QUIT 1E300\n', errorLine: 1, saturating: {errorCode: 512}},
+    ...[
+        ['-1', 255, 512], ['-2', 1], ['-17', 16], ['-256', 255],
+        ['4294967295', 255, 512], ['4294967294', 1]
+    ].map(([status, errorCode, nativeErrorCode]) => ({
+        name: `QUIT ${status} retains its signed-32 error control`,
+        source: `PRINT "before"\nQUIT ${status}\nPRINT "unreachable"\n`,
+        errorLine: 2, errorCode, nativeErrorCode
+    })),
+    ...[['-257', 0], ['4294967039', 0], ['-4294967295', 1], ['256', 0]].map(([status, exitCode]) => ({
+        name: `QUIT ${status} retains its signed-32 normal termination`,
+        source: `PRINT "before"\nQUIT ${status}\nPRINT "unreachable"\n`, exitCode
+    })),
     {name: 'TIME uses the target integer overflow conversion', source: 'TIME=1E300\nEND\n', errorLine: 1, saturating: {errorLine: null, exitCode: 0}},
     {name: 'ERROR preserves exact integer low bits', source: 'ERROR 9007199254740993,"detail"\n', errorLine: 1, errorCode: 1},
     {name: 'ERROR converts its code before message functions', source: 'ERROR 1E300,FNmessage\nEND\nDEF FNmessage\nPRINT "message"\n="detail"\n', errorLine: 1, saturating: {errorLine: null, exitCode: 0}},

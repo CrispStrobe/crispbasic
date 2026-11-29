@@ -44,6 +44,21 @@ test('interpreter-internal positive ERROR codes are diagnosed on every compiler 
     }
 });
 
+test('interpreter-internal QUIT controls are diagnosed on every compiler target', () => {
+    for (const target of ['native', 'pico', 'arduino-uno']) {
+        for (const status of ['-258', '4294967038', '-4294967554']) {
+            assert.throws(() => compileSource(`10 REM header\n120 QUIT ${status}\n`,
+                {filename: 'quit-code.bas', target}), error => {
+                assert.ok(error instanceof CompileError);
+                assert.equal(error.code, 'unsupported-quit-code');
+                assert.equal(error.line, 2);
+                assert.equal(error.basicLine, 120);
+                return true;
+            });
+        }
+    }
+});
+
 for (const numericProfile of ['extended', 'binary64']) {
     test(`${numericProfile}: QUIT keeps exact integer low bits`, async t => {
         const result = await run(t, 'QUIT 9007199254740993\n', numericProfile);
@@ -89,5 +104,12 @@ for (const numericProfile of ['extended', 'binary64']) {
         assert.equal(result.status, 1);
         assert.equal(result.stdout, '');
         assert.match(result.stderr, /BASIC line 2: positive ERROR codes above 256 are outside the compiled subset/);
+    });
+
+    test(`${numericProfile}: dynamic interpreter-internal QUIT controls fail at their source line`, async t => {
+        const result = await run(t, 'status%=-258\nQUIT status%\nPRINT "unreachable"\n', numericProfile);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout, '');
+        assert.match(result.stderr, /BASIC line 2: QUIT statuses below -257 after signed-32 conversion are outside the compiled subset/);
     });
 }
