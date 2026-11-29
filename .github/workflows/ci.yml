@@ -9,6 +9,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_dry_run:
+        description: Stage and verify the release assets without publishing a release
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -252,32 +257,69 @@ jobs:
       - name: Preserve the extracted package baseline
         run: git merge-base --is-ancestor 7626346440b7dad4691b2e9e782ad2bf3e1e083e HEAD
 
+  board-targets:
+    # The generated board-target catalog is judged against the real bw-board
+    # source at this repository's own pin (pins.json), not a consumer's.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Check out bw-board at the pins.json commit
+        run: |
+          set -euo pipefail
+          PIN=$(node -p "require('./pins.json')['bw-board']")
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/CrispStrobe/bw-board.git "$RUNNER_TEMP/bw-board"
+          git -C "$RUNNER_TEMP/bw-board" sparse-checkout set src
+          git -C "$RUNNER_TEMP/bw-board" checkout --quiet "$PIN"
+          test "$(git -C "$RUNNER_TEMP/bw-board" rev-parse HEAD)" = "$PIN"
+      - name: The committed catalog equals the pinned supplier source
+        run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
+
   release:
-    # Tag pushes (v*) publish the qualified WASM runtime as release assets with
-    # a SHA256SUMS file, so a consumer can pin the bytes by content hash
-    # instead of installing Emscripten. Nothing runs for ordinary pushes.
-    if: ${{ github.ref_type == 'tag' }}
-    needs: [native, wasm, portable-cli]
+    # A v* tag publishes the qualified WASM runtime as flat release assets with
+    # SHA256SUMS, so a consumer can pin each file by content hash instead of
+    # installing Emscripten. workflow_dispatch with release_dry_run stages and
+    # verifies exactly the same assets and keeps them as an Actions artifact,
+    # without creating a release. Ordinary pushes skip this job.
+    if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
+    needs: [native, wasm, portable-cli, board-targets]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Restore this tag's qualified WASM build
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Restore this commit's qualified WASM build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: crispbasic-wasm-${{ github.sha }}
-          path: wasm
-      - name: Publish the release assets
+          path: ${{ runner.temp }}/wasm
+      - name: Stage and authenticate the release assets
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+          node scripts/stage-release.mjs --from "$RUNNER_TEMP/wasm" --out "$RUNNER_TEMP/assets" ${TAG:+--tag "$TAG"}
+          (cd "$RUNNER_TEMP/assets" && sha256sum --check --strict SHA256SUMS && ls -l)
+      - name: Retain the staged assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-release-${{ github.sha }}
+          path: ${{ runner.temp }}/assets/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the release
+        if: ${{ github.ref_type == 'tag' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir assets
-          cp wasm/crispbasic.mjs wasm/crispbasic.wasm wasm/build.json wasm/BBCSDL-LICENSE.txt assets/
-          for f in wasm/licenses/*; do cp "$f" "assets/$(basename "$f")"; done
-          (cd assets && sha256sum * > SHA256SUMS)
-          cat assets/SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/assets/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "CrispBASIC $GITHUB_REF_NAME" \
-            --notes "Restricted WASM runtime built by CI from ${GITHUB_SHA}. build.json records the pinned BBCSDL commit, toolchain and input digests. Licences: BSD-3-Clause (CrispBASIC), zlib (BBCSDL, modified host integration), Emscripten/musl/compiler-rt notices included."
+            --notes "Restricted WASM runtime built by CI from ${GITHUB_SHA}. Pin each file by its SHA256SUMS line. build.json records the pinned BBCSDL commit, toolchain and input digests. Licences: BSD-3-Clause (CrispBASIC); zlib (BBCSDL, modified host integration; BBCSDL-LICENSE.txt); Emscripten, musl and compiler-rt notices included."
