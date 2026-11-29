@@ -847,7 +847,7 @@ static int cb_for_next(cb_var *variable,cb_value end,cb_value step){
     return cb_number(step)<0?comparison>=0:comparison<=0;
 }
 static cb_value cb_time_get(void){return cb_integer_value(cb_int32((long double)(uint32_t)(cb_platform_time_cs()+cb_time_offset)));}
-static void cb_time_set(cb_value value){cb_time_offset=(uint32_t)cb_int32(cb_number(value))-cb_platform_time_cs();cb_release(value);}
+static void cb_time_set(cb_value value){cb_time_offset=(uint32_t)cb_as_int32(value)-cb_platform_time_cs();cb_release(value);}
 static int32_t cb_pin_argument(cb_value value){long double n=cb_number(value);int32_t i;if(n<0||n>INT32_MAX||n!=truncl(n))cb_fail("portable pin arguments must be nonnegative integers");i=(int32_t)n;cb_release(value);return i;}
 static void cb_pin_mode(cb_value pin,cb_value mode){int32_t p=cb_pin_argument(pin),m;cb_string*s=cb_text(mode);if(s->length==5&&!memcmp(s->data,"input",5))m=0;else if(s->length==6&&!memcmp(s->data,"output",6))m=1;else if(s->length==12&&!memcmp(s->data,"input-pullup",12))m=2;else{cb_fail("invalid pin mode");m=0;}cb_release(mode);cb_platform_pin_mode(p,m);}
 static void cb_pin_write(cb_value pin,cb_value value){int32_t p=cb_pin_argument(pin),v=cb_pin_argument(value);cb_platform_write(p,v);}
@@ -888,5 +888,5 @@ static cb_value cb_input(int kind) {
     return value;
 }
 static void cb_input_end(void){free(cb_input_buffer);cb_input_buffer=NULL;cb_input_length=cb_input_position=0;}
-static void cb_basic_error(long double code,cb_value message){cb_string *s=cb_text(message);fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)cb_int32(code));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);}
+static void cb_basic_error(int32_t code,cb_value message){cb_string *s=cb_text(message);fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)code);fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);}
 `;

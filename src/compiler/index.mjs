@@ -1613,8 +1613,11 @@ class Generator {
                 const p = this.pointer(s.variable),
                     start = this.expression(s.start);
                 this.emit(`cb_set(${p}, ${start});`);
-                const end = this.expression(s.end),
-                    step = this.expression(s.step),
+                const end = this.expression(s.end);
+                // BBCSDL checks TO before it parses/evaluates STEP. A STEP
+                // function must not run after a TO type failure.
+                this.emit(`(void)cb_number(${end});`);
+                const step = this.expression(s.step),
                     label = this.fresh('exit_for');
                 this.emit(`cb_for_validate(${end}, ${step});`);
                 this.emit('{');
@@ -1714,13 +1717,16 @@ class Generator {
                 this.emit('exit(0);');
                 break;
             case 'quit': {
-                const v = this.numeric(s.value);
-                this.emit(`exit((int)cb_int32(${v}) & 255);`);
+                const v = this.expression(s.value);
+                this.emit(`exit((int)((uint64_t)cb_as_int64(${v}) & 255u));`);
                 break;
             }
             case 'error': {
-                const code = this.numeric(s.code),
-                    value = this.expression(s.value);
+                const code = this.fresh('error_code');
+                // Keep integer values exact on binary64 targets, and perform
+                // the checked conversion before any message FN side effects.
+                this.emit(`int32_t ${code} = cb_as_int32(${this.expression(s.code)});`);
+                const value = this.expression(s.value);
                 this.emit(`cb_basic_error(${code}, ${value});`);
                 break;
             }
