@@ -122,6 +122,8 @@ jobs:
         run: npm run test:parity
       - name: Compare binary64 compiled C against the independent WASM interpreter
         run: npm run test:compiler:wasm-parity
+      - name: Verify external corpus execution with both real references
+        run: npm run test:external-corpus:parity
       - name: Audit every repository BASIC program through interpreter and compiler routes
         run: npm run audit:corpus
       - name: Retain the complete source census and execution receipt
