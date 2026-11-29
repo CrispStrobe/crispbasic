@@ -762,26 +762,33 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
     if(!strcmp(name,"RND"))result=cb_random(count,a);
     else if(!strcmp(name,"LEN"))result=cb_integer_value((int64_t)cb_text(a)->length);
     else if(!strcmp(name,"ASC")){s=cb_text(a);result=cb_integer_value(s->length?s->data[0]:-1);}
-    else if(!strcmp(name,"CHR$")){unsigned char ch=(unsigned char)(uint32_t)cb_int32(cb_number(a));result=cb_string_value(&ch,1);}
+    else if(!strcmp(name,"CHR$")){unsigned char ch=(unsigned char)cb_as_int64(a);result=cb_string_value(&ch,1);}
     else if(!strcmp(name,"STR$")){uint32_t control=cb_format_flags();cb_number(a);result=cb_formatted_number(a,hex,control&UINT32_C(0xff000000)?control&UINT32_C(0xffff00):UINT32_C(0x900));}
     else if(!strcmp(name,"VAL"))result=cb_numeric_text((const char *)cb_text(a)->data);
     else if(!strcmp(name,"LEFT$")||!strcmp(name,"RIGHT$")||!strcmp(name,"MID$")) {
         s=cb_text(a);start=0;length=s->length;
         if(!strcmp(name,"MID$")) {
             long double position=cb_as_int32(b);start=position<=1?0:position>(long double)s->length?s->length:(size_t)position-1;
-            length=s->length-start;if(count==3){n=cb_int32(cb_number(c));if(n>=0&&n<(long double)length)length=(size_t)n;}
+            length=s->length-start;if(count==3){n=cb_as_int32(c);if(n>=0&&n<(long double)length)length=(size_t)n;}
         } else {
-            n=count==1?(!strcmp(name,"LEFT$")?(long double)(s->length?s->length-1:0):1):cb_int32(cb_number(b));
+            n=count==1?(!strcmp(name,"LEFT$")?(long double)(s->length?s->length-1:0):1):cb_as_int32(b);
             if(n>=0&&n<(long double)length)length=(size_t)n;if(!strcmp(name,"RIGHT$"))start=s->length-length;
         }
         result=cb_string_value(s->data+start,length);
     }
     else if(!strcmp(name,"STRING$")) {
-        long double repeat=truncl(cb_number(a));s=cb_text(b);
-        if(repeat<0||repeat>(long double)SIZE_MAX||(s->length&&repeat>(long double)(SIZE_MAX/s->length)))cb_fail("bad string repetition count");
-        length=(size_t)repeat*s->length;
-        result=cb_string_value((const unsigned char *)"",0);free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);result.text->references=1;result.text->length=length;
-        for(i=0;i<(size_t)repeat;i++)memcpy(result.text->data+i*s->length,s->data,s->length);result.text->data[length]=0;
+        int64_t repeat=cb_as_int64(a);s=cb_text(b);
+        /* BBCSDL converts the count before checking for an empty result. Its
+         * repeat count is a full integer, while result lengths stop at INT32_MAX.
+         * Include our allocation header in the host/MCU size_t overflow check. */
+        if(repeat<=0||s->length==0)result=cb_string_value((const unsigned char *)"",0);
+        else {
+            if((uint64_t)repeat>INT32_MAX/s->length||
+                (uint64_t)repeat>(SIZE_MAX-sizeof(cb_string)-1)/s->length)cb_fail("string too long");
+            length=(size_t)repeat*s->length;
+            result=cb_string_value((const unsigned char *)"",0);free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);result.text->references=1;result.text->length=length;
+            for(i=0;i<(size_t)repeat;i++)memcpy(result.text->data+i*s->length,s->data,s->length);result.text->data[length]=0;
+        }
     }
     else if(!strcmp(name,"INSTR")) {
         cb_string *needle=cb_text(b);s=cb_text(a);n=count==3?cb_as_int32(c):1;

@@ -1036,7 +1036,22 @@ class Generator {
                 };
                 if (!(arities[e.name] ?? [1]).includes(e.args.length))
                     this.error(`wrong number of arguments to ${e.name}`, e.t, 'arity');
-                const values = e.args.map((a) => this.expression(a));
+                const argumentChecks = {
+                    LEFT$: ['cb_text'],
+                    RIGHT$: ['cb_text'],
+                    MID$: ['cb_text', 'cb_as_int32'],
+                    STRING$: ['cb_as_int64'],
+                    INSTR: ['cb_text', 'cb_text']
+                };
+                const values = e.args.map((argument, index) => {
+                    const value = this.expression(argument);
+                    // BBCSDL validates each string-function argument before
+                    // evaluating the next one. A later FN must not run after
+                    // an earlier type or integer-conversion failure.
+                    const check = argumentChecks[e.name]?.[index];
+                    if (check && index + 1 < e.args.length) this.emit(`(void)${check}(${value});`);
+                    return value;
+                });
                 return this.temp(
                     `cb_builtin(${cstring(e.name)}, ${e.args.length}, ${values[0] ?? 'cb_number_value(0)'}, ${values[1] ?? 'cb_number_value(0)'}, ${values[2] ?? 'cb_number_value(0)'}, ${e.hex ? 1 : 0})`
                 );
