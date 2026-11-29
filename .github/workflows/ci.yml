@@ -8,6 +8,7 @@ on:
     branches: ['**']
     tags: ['v*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
     inputs:
       release_dry_run:
@@ -20,7 +21,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 jobs:
+  source:
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22 }
+      - run: npm test
+      - run: node --test .github/tests/release-workflow.test.mjs
+      - run: node .github/scripts/check-vendor-export.mjs
+
   native:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: Native ${{ matrix.arch }}
     strategy:
       fail-fast: false
@@ -58,6 +72,7 @@ jobs:
         run: node bin/crispbasic.mjs examples/structured.bas --json
 
   wasm:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -124,6 +139,7 @@ jobs:
           npm run test:bundle:browser
 
   portable-cli:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # Consumes the WASM artifact built above; nothing is compiled on these
     # hosts. This is the qualification behind PORTABILITY.md's claim that the
     # portable CLI runs on macOS and Windows as well as Linux.
@@ -151,6 +167,7 @@ jobs:
         run: node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
 
   compiled-boards:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:hardware')) }}
     name: Compiled BASIC on ${{ matrix.target }}
     needs: wasm
     runs-on: ubuntu-24.04
