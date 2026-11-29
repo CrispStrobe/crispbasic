@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
+import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
+import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
 
 const targets = Object.freeze({
     native: Object.freeze({id: 'native', aliases: ['host', 'cgen-host', 'cgen-console'], toolchain: 'gcc', format: 'executable', extension: '', numericProfile: 'native-bbcsdl'}),
@@ -12,7 +14,7 @@ const targets = Object.freeze({
     'arduino-uno': Object.freeze({id: 'arduino-uno', aliases: ['uno', 'arduino_uno', 'atmega328p'], toolchain: 'avr-gcc', format: 'ihex', extension: '.hex', numericProfile: 'binary64'})
 });
 
-export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets()].map(entry => ({backend: 'crispbasic-c99', ...entry, extension: entry.extension ?? ({ihex: '.hex', wasm: '.wasm'}[entry.format] || '')})); }
+export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
 export function resolveCompilerTarget(name = 'native') {
     const key = typeof name === 'string' ? name.toLowerCase() : '';
     const target = listCompilerTargets().find(entry => entry.id === key || entry.aliases.includes(key));
@@ -138,8 +140,10 @@ function artifactPaths(target, destination) {
     if (target === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
     if (target === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
     const record = resolveCompilerTarget(target);
+    if (record.extension && !destination.endsWith(record.extension)) throw new TypeError(`${target} output must use the ${record.extension} extension`);
+    if (record.artifactExtensions) return [destination, ...record.artifactExtensions.map(extension => companionOutput(destination, extension))];
     if (record.format === 'wasm') return [destination];
-    return [destination, ...(target === 'native' ? [] : [companionOutput(destination, '.elf')]),
+    return [destination, ...(target === 'native' || record.format === 'elf' || record.format === 'executable' ? [] : [companionOutput(destination, '.elf')]),
         ...(target === 'pico' ? [companionOutput(destination, '.bin')] : [])];
 }
 
@@ -183,6 +187,10 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     cc, picoSdkPath = process.env.PICO_SDK_PATH, buildDirectory, timeoutMs = 120000,
     signal, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
     const target = resolveCompilerTarget(targetName);
+    if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
+        timeoutMs, signal, ...extraOptions});
+    if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,
+        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
     if (resolveExtendedCompilerTarget(target.id)) return buildExtendedCompiledC({sourcePath, target: target.id, output,
         cc, buildDirectory, timeoutMs, signal, objcopy, size, ...extraOptions}, {CompilerBuildError});
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) {
