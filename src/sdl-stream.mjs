@@ -141,7 +141,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             } else if (runtime._crisp_sdl_finished()) {
                 const exitCode = runtime._crisp_sdl_exit_code();
                 if (state !== 'closing' || exitCode !== 0) {
-                    fail(error('runtime-exit', `SDL stream exited before successful drain (exit ${exitCode})`));
+                    fail(exitCode === 17 ? error('escape', 'SDL graphics execution was interrupted by Escape') :
+                        error('runtime-exit', `SDL stream exited before successful drain (exit ${exitCode})`));
                 } else {
                     output = capturedOutput();
                     state = 'completed';

@@ -36,11 +36,23 @@ size_t waitev (void)
 \tSDL_SemWait (Sema4) ;
     return iResult;
 }
+void trap (void)
+{
+    while (bBackground)
+\t\t\tSDL_Delay (5) ;
+    if (flags & KILL) error(-1, NULL);
+    if (flags & ESCFLG) {
+        flags &= ~ESCFLG;
+        quiet();
+        error(17, NULL);
+    }
+}
 void oswrch (unsigned char vdu)
 {
 }
 int fixture_loader(void) {
     int crisp_result = basic(progRAM, userTOP, 0);
+    pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));
     return crisp_result;
 }
 `;
@@ -57,15 +69,17 @@ test('production graphics cancellation releases pending queries and consumed shu
     const source = fixture
         .replace('/* PRODUCTION_DISPATCH */',
             between(host, 'static int32_t crisp_request_buffer', '\nvoid crisp_sdl_capture') +
-            between(host, 'int crisp_sdl_stream_run(void)', '\nEMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer') +
+            between(host, 'static int crisp_sdl_stream_finish(int code)', '\nEMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer') +
             between(host, 'EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer', '\nEMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_stream_buffer'))
         .replace('/* PATCHED_EVENT_QUEUE */', between(patched,
-            'extern void crisp_sdl_stream_check_cancelled(void);', '\nextern void crisp_sdl_capture'));
+            'extern void crisp_sdl_stream_check_cancelled(void);', '\nextern void crisp_sdl_capture') +
+            between(patched, 'void crisp_sdl_stream_notify_exit(int code)', '\nvoid oswrch') +
+            patched.slice(patched.indexOf('int fixture_loader(void)')));
     const path = join(directory, 'probe.c'), binary = join(directory, 'probe');
     await writeFile(path, source);
     await exec(process.env.CC || 'cc', ['-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
         '-pthread', '-I', join(root, 'sdl'), path, '-o', binary]);
     const result = await exec(binary, [], {timeout: 15000});
-    assert.equal(result.stdout, 'VDU rollover order; query timeout; SOUND fence; consumed wake; full queues; owning-thread cancellation\n');
+    assert.equal(result.stdout, 'VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation\n');
     assert.equal(result.stderr, '');
 });

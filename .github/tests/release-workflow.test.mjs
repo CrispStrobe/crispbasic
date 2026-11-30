@@ -336,3 +336,17 @@ test('native desktop SDL requires both macOS CPUs and actual Windows runtime exe
     assert.match(desktop, /tests\/sdl-desktop\.test\.mjs/);
     assert.match(desktop, /if-no-files-found: error/);
 });
+
+test('compiled SDL interaction requires every engine and physical Escape regression results', () => {
+    const web = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'web');
+    assert.match(web, /CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics/);
+    assert.match(web, /node --test tests\/sdl-graphics-cancellation\.test\.mjs/);
+    assert.match(web, /CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts\/test-sdl-interaction-browser\.mjs/);
+    assert.match(web, /CRISPBASIC_BROWSER=webkit node scripts\/test-sdl-interaction-browser\.mjs/);
+    assert.match(web, /assert\.equal\(interaction\.expectedTests, 14\)/);
+    assert.match(web, /assert\.equal\(interaction\.tests\.length, 14\)/);
+    assert.match(web, /interaction\.tests\.every\(test => test\.status === 'passed'\)/);
+    assert.match(web, /assert\.equal\(interaction\.runtime\[key\], result\.runtime\[key\]/);
+    assert.match(web, /\.build\/sdl-interaction-\*\.json/);
+    assert.match(web, /\.build\/sdl-interactive-applications\//);
+});

@@ -39,7 +39,7 @@ async function canonical(path) {
     try { return await realpath(path); }
     catch (error) { if (error.code === 'ENOENT') return resolve(path); throw error; }
 }
-/** Package the full SDL host as one self-extracting Linux application.
+/** Package the full SDL host as a native executable or relocatable macOS app.
  * Receipts and hashes are mandatory; resources are addressed through @dir$.
  */
 export async function bundleSDL(source, {

@@ -12,7 +12,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 
 - **Run real BBC BASIC.** Native Linux processes and restricted WebAssembly workers use the upstream tokenizer and executor. Our host adapters provide source maps, raw VDU byte streams, interactive input, structured errors, cancellation, and bounded execution sessions.
 - **Compile BASIC, rather than package an interpreter.** Our independent lexer, parser, C99 code generator and support runtime translate a documented language subset. Generated programs contain compiled control flow and functions, not a BASIC parser, evaluator or bytecode dispatch loop.
-- **Distribute applications.** Produce native Linux executables containing the full SDL interpreter and program, or a single self-contained offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
+- **Distribute applications.** Produce Linux executables, macOS ARM64/x64 `.app` ZIPs, or Windows x64 executables containing the full SDL interpreter and program. The web route produces a single offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
 - **Share the SDL graphics path.** Stream compiled WASM output into the full SDL browser renderer, with ordered `POINT`/`TINT` readback, keyboard/mouse input, waits, `SOUND` and `ENVELOPE`. Captured VDU output can also use `render` for a viewer or offline web page. [The shared interface, supported operations and target boundaries are explicit](GRAPHICS.md).
 - **Compile for modern and historical machines.** The [34 compiler targets](COMPILATION-TARGETS.md) cover native hosts, AVR, RP2040, Espressif, STM32, micro:bit, PyBadge, WASM, Linux cross targets, CP/M, DOS, BBC/Eater 6502, FUZIX, BK, Atari TOS and CP/M-68K. Small targets use an explicit checked-integer profile.
 - **Use the compiler and compiled WASM in browser applications.** Browser code can discover every compiler target and generate its C. The [portable application host](COMPILED-WASM.md) executes generated WASI and Brickwright WASM in Node or browser workers, with exact byte I/O, fresh state, cancellation and all 18 logical board profiles. Final C compilation still uses the selected external toolchain.
@@ -99,6 +99,12 @@ node bin/crispbasic.mjs serve .build/hello.html
 ```
 
 Install the route-specific dependencies in [SDL-BUNDLING.md](SDL-BUNDLING.md) and [SDL-WEB.md](SDL-WEB.md). The web bundle has no external assets; full SDL web uses a local HTTP server. The explicit headless web profile can also run from `file:` with networking disabled. See [BUNDLING.md](BUNDLING.md).
+
+On macOS, the native builder selects the host's ARM64 or x64 target and `bundle`
+defaults to an `.app.zip`; on Windows x64 it produces an `.exe`. These packages
+include pinned static SDL/font/network dependencies and retained notices.
+[PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) separates these full-interpreter
+packages from independent compilation and records the remaining target gaps.
 
 ### Compile to C and native code
 

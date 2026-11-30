@@ -12,15 +12,15 @@ graphics distinctions that a target count alone cannot describe.
 
 ## Desktop and browser hosts
 
-| Host / architecture | Independent compiled application | Native interpreter | Full SDL application | Restricted WASM interpreter |
+| Host / architecture | Independent compiled application | `--backend native` CLI | Full SDL application | Restricted WASM interpreter |
 | --- | --- | --- | --- | --- |
 | Linux x86-64 | `native`, actual executable tests | Yes | Native pack and replay viewer | Node and browser |
 | Linux ARM64 | `native`, actual ARM64 CI and CPU-emulation comparisons | Yes | Native pack and replay viewer | Node; browser uses the common restricted WASM artifact |
 | Linux ARMv7 hard-float | `native` / `lxthumb2`, CPU-emulated execution | Yes, VFPv3-D16 | Native pack, requires NEON; CPU-emulated qualification | Common WASM artifact; no separate ARMv7 Node/browser qualification claim |
-| macOS ARM64 | `native`, actual Mach-O compiler CI | No native host in this repository | Full SDL through the web pack | Actual macOS Node CLI CI |
-| macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No | Web pack; no native package | Dedicated Intel Node CLI gate |
-| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack; fresh Windows SDK build gate | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
-| Windows ARM64 | No qualified native C compiler route | No | Web pack; no native package | Dedicated ARM64 Node CLI execution gate |
+| macOS ARM64 | `native`, actual Mach-O compiler CI | No headless native CLI backend | Native `.app` ZIP and replay viewer; dedicated native execution gate | Actual macOS Node CLI CI |
+| macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No headless native CLI backend | Native `.app` ZIP and replay viewer; dedicated Intel execution gate | Dedicated Intel Node CLI gate |
+| Windows x86-64 | `native`, MinGW C99; real PE execution gate | No headless native CLI backend | Native self-extracting `.exe` and replay viewer; dedicated native execution gate | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
+| Windows ARM64 | `native`, pinned native LLVM-MinGW; dedicated ARM64 PE execution gate | No | Web pack; no native ARM64 SDL package | Dedicated ARM64 Node CLI execution gate |
 | Browser with required WASM features | Portable compiled WASI/Brickwright application host, page or disposable worker; C generation for all 34 targets | Not applicable | Full SDL WASM pack, captured replay and live VDU stream | Interpreter worker runtime; separate compiled-application browser gate |
 
 Windows native compiled programs use binary C standard streams, preserving
@@ -31,12 +31,20 @@ WASM interpreter. Read the
 [current qualification record](validation/shared-graphics-platforms-20261130/README.md)
 for that job's observed result; the presence of a job is not a passing result.
 
-`native` uses the host C toolchain; it is not a cross-OS alias. Native SDL
-packaging remains Linux-specific. A macOS or Windows user can produce the web
-SDL artifact, but cannot select `linux-x64` and expect a native macOS/Windows
-application. The SDL web qualification runs Chromium, Firefox and Linux
-WebKit. Android/iOS packaging, native desktop SDL ports and actual Safari/device
-qualification remain separate work.
+`native` uses the host C toolchain; it is not a cross-OS alias. The SDL package
+targets are `linux-x64`, `linux-arm64`, `linux-armv7`, `macos-arm64`,
+`macos-x64`, `windows-x64` and `web`. Native macOS/Windows packs embed the full
+interpreter but do not add a headless `--backend native` CLI backend. Their
+SDL, font and networking dependencies are statically built from pinned source;
+operating-system drivers/frameworks remain required. See
+[SDL-BUNDLING.md](SDL-BUNDLING.md) for the formats and dependencies and the
+[desktop qualification record](validation/native-desktop-sdl-20261130/README.md)
+for observed execution evidence. A native job definition or a successful
+cross-build alone does not establish native execution.
+
+SDL web qualification runs Chromium, Firefox and Linux WebKit. Windows ARM64
+native SDL, Android/iOS packaging, Developer ID/notarized macOS distribution,
+and actual Safari/device qualification remain separate work.
 
 ## Native artifact and Windows toolchain contracts
 
@@ -149,16 +157,17 @@ also remains a separate consumer.
 
 ## Work still needed for broader parity
 
-- Native SDL packs and launchers for macOS and Windows, with platform library
-  packaging, artifact validation and real desktop execution.
+- Native Windows ARM64 SDL packages and broader desktop distribution work,
+  including Developer ID/notarized macOS applications. The new macOS ARM64/x64
+  and Windows x64 packages have dedicated native execution gates; use the
+  qualification records to distinguish implemented gates from observed passes.
 - Extend the typed compiled graphics interface beyond the two WASM targets,
   and add the remaining compiler forms such as `WIDTH(string$)` and
   screen-character `GET(x,y)`. Ordinary compiled `INPUT` still uses finite
   supplied input; graphical key requests are a separate route.
-- Native C compiler qualification for Windows ARM64 and execution on further
-  browser/device environments. The ARM64 portable CLI and both macOS native compiler
-  architectures have dedicated hosted gates; their successful runs qualify
-  those specific routes.
+- Execution on further browser/device environments. Windows ARM64 now has a
+  separate native C compiler gate in addition to its portable CLI gate; neither
+  establishes a native ARM64 SDL package or physical desktop device behavior.
 - Display/peripheral adapters for boards that have hardware beyond the
   documented digital-I/O/timing and console interfaces.
 - Physical-board and desktop-device qualification where only build or

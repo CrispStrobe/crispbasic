@@ -266,6 +266,11 @@ It also tests every byte value, fragmented commands, ring wrap, input-buffer
 ownership, EOF and lifecycle cleanup. The C transport stress test crosses
 32-bit counter rollover with independent producer and consumer threads.
 
-Missing runtimes fail these execution suites. The session's
-[qualification record](validation/shared-graphics-platforms-20261130/README.md)
+The interactive browser suite additionally compares keyboard/mouse replies,
+`POINT`/`TINT`, timing and nonzero synthesized PCM with direct full SDL BASIC.
+It covers physical Escape during blocked input/waits and cancellation during
+readback and a full sound queue, retaining source and artifact identities.
+
+Missing runtimes fail these execution suites. The
+[current qualification record](validation/compiled-sdl-interaction-20261130/README.md)
 distinguishes completed executions from pending hosted jobs.

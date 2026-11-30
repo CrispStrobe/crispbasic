@@ -50,6 +50,22 @@ local-source hashes, native artifact identities and dynamic dependency census.
 Execution receipts additionally record current source hashes and worktree
 state; a revision alone is not used to attribute a run of modified files.
 
+## Retained local evidence
+
+`evidence.json` binds the saved logs and receipts to implementation commit
+`5329ff0c589b5e98553d4eb4f38914a86e662799` and its exact tree. The final Linux
+execution receipt records a clean worktree, all relevant source hashes and
+the precise runtime identities. Its nine fixtures use paths containing spaces
+and non-ASCII characters, and `linux-x64-program-output.json` preserves the raw
+program stdout/stderr as base64 alongside byte counts and SHA-256 values.
+
+`linux-x64-runtime.json` and `windows-x64-runtime.json` retain the complete
+build commands, source locks, artifact hashes and system import census. The
+Windows receipt explicitly records `crossCompiled: true`. Build logs and the
+46-test native suite log are included; the final desktop/workflow contract
+rerun passed all 28 tests without skips. Generated executables and dependency
+checkouts are not stored in Git; the hosted workflow retains those artifacts.
+
 ## Remaining limits
 
 - Windows ARM64 full SDL is not advertised: this increment qualifies its C

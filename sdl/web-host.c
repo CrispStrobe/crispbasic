@@ -19,6 +19,7 @@ extern void getcsr(int *, int *), mouse(int *, int *, int *);
 extern void mouseon(int), mouseoff(void), mouseto(int, int);
 extern void sound(short, signed char, unsigned char, unsigned char), quiet(void);
 extern void envel(signed char *);
+extern void trap(void), crisp_sdl_stream_notify_exit(int);
 extern jmp_buf env;
 
 /* SDL 2.28.4 uses the literal selector #canvas. Bind that selector inside this
@@ -76,6 +77,8 @@ static int crisp_request_key(int32_t wait, int indefinitely) {
         if (crisp_request_cancelled()) return -1;
         if (!indefinitely && SDL_GetTicks64() - start >= (uint64_t)(uint32_t)wait * 10u) return -1;
         SDL_Delay(5);
+        crisp_sdl_stream_check_cancelled();
+        trap();
     }
 }
 
@@ -96,7 +99,7 @@ static void crisp_request_run(void) {
             if (a[0] < 0) SDL_Delay(0);
             else {
                 const uint64_t start = SDL_GetTicks64(), duration = (uint64_t)(uint32_t)a[0] * 10u;
-                do { if (crisp_request_cancelled()) break; SDL_Delay(1); }
+                do { crisp_sdl_stream_check_cancelled(); trap(); SDL_Delay(1); }
                 while (SDL_GetTicks64() - start < duration);
             }
             break;
@@ -161,23 +164,31 @@ int crisp_sdl_stream_enabled(void) {
 /* This runs on the interpreter worker after the full SDL host initializes.
  * It shares oswrch and its display event queue with ordinary source execution.
  * It does not interpret producer bytes as BASIC, keys, strings or UTF-8. */
+static int crisp_sdl_stream_finish(int code) {
+    /* Keep the owning jump frame live through the final queue push. Shutdown
+     * may cancel the main loop while that queue is full, just as for a query. */
+    if (!crisp_request_cancelled()) crisp_sdl_stream_notify_exit(code);
+    __atomic_store_n(&crisp_dispatch_active, 0, __ATOMIC_RELEASE);
+    return code;
+}
+
 int crisp_sdl_stream_run(void) {
     /* Upstream SOUND and display calls can trap during shutdown. The normal
      * BASIC evaluator owns this jump target in source mode; the compiled
      * bridge establishes its own target without running a BASIC program. */
     const int trapped = setjmp(env);
     if (trapped) {
-        __atomic_store_n(&crisp_dispatch_active, 0, __ATOMIC_RELEASE);
-        return crisp_request_cancelled() ? 130 : 1;
+        return crisp_sdl_stream_finish(crisp_request_cancelled() ? 130 :
+            trapped > 0 && trapped < 256 ? trapped : 1);
     }
     crisp_dispatch_thread = SDL_ThreadID();
     __atomic_store_n(&crisp_dispatch_active, 1, __ATOMIC_RELEASE);
     __atomic_store_n(&crisp_stream_ready, 1, __ATOMIC_RELEASE);
     for (;;) {
         if (crisp_request_cancelled()) {
-            __atomic_store_n(&crisp_dispatch_active, 0, __ATOMIC_RELEASE);
-            return 130;
+            return crisp_sdl_stream_finish(130);
         }
+        trap();
         if (__atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE) == 1 &&
             __atomic_load_n(&crisp_stream_tail, __ATOMIC_RELAXED) == crisp_request_boundary)
             crisp_request_run();
@@ -185,8 +196,7 @@ int crisp_sdl_stream_run(void) {
         if (byte >= 0) oswrch((unsigned char)byte);
         else if (byte == -1) SDL_Delay(1);
         else {
-            __atomic_store_n(&crisp_dispatch_active, 0, __ATOMIC_RELEASE);
-            return byte == -2 ? 0 : 130;
+            return crisp_sdl_stream_finish(byte == -2 ? 0 : 130);
         }
     }
 }

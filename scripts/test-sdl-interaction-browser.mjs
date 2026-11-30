@@ -21,7 +21,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', ...fixtureNames.map(name =>
@@ -139,7 +139,8 @@ window.run=async(target,cancelOperation=0)=>{
  const wasm=new Uint8Array(await(await fetch('/'+target+'-'+fixture+'.wasm')).arrayBuffer());
  window.producer=session.run(wasm,{onStdout:bytes=>stream.write(bytes),onGraphics:async(operation,args,options)=>{
   const request={operation,args:[...args],startedAt:performance.now(),ticksBefore:timerTicks};requests.push(request);
-  request.results=await stream.request(operation,args,options);
+  try{request.results=await stream.request(operation,args,options);}
+  catch(error){request.failure={code:error.code,message:String(error)};throw error;}
   request.elapsedMs=performance.now()-request.startedAt;request.ticksAfter=timerTicks;
   return request.results;
  }}).then(async application=>{
@@ -344,6 +345,13 @@ async function keyboard(page) {
 
 async function mouse(page) {
     await marker(page, 'MOUSE:');
+    // Source stdout can become visible before SDL handles MODE's resize event.
+    // Wait for MODE 8's real backing dimensions before fixing the CSS size;
+    // otherwise a stale 500px style scales input against the later 512px canvas.
+    await page.waitForFunction(() => {
+        const canvas = document.getElementById('canvas');
+        return canvas.width === 640 && canvas.height === 512;
+    });
     await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
         width: `${canvas.width}px`, height: `${canvas.height}px`, maxWidth: 'none', border: 'none',
         padding: '0', margin: '0', display: 'block', position: 'fixed', left: '0', top: '0'}));
@@ -404,8 +412,8 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             if (fixture === 'keyboard') await keyboard(page);
             if (fixture === 'mouse') await mouse(page);
             const actual = await finished(page);
-            assert.deepEqual(actual.stdout, expected.stdout, 'complete binary output matches independent source');
             record.compiled = actual;
+            assert.deepEqual(actual.stdout, expected.stdout, 'complete binary output matches independent source');
             const text = Buffer.from(actual.stdout).toString('latin1');
             if (fixture === 'readback') {
                 assert.deepEqual(actual.requests.map(request => request.results[0]), [1,255,2,65280,2,65280,-1,-1]);
@@ -464,6 +472,42 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             }
             released(outcome.cleanup, fixture);
             record.cases.push({fixture, ...outcome});
+        }
+    });
+
+    verify(`${target} physical Escape stops pending input and timing requests`, async (record, t) => {
+        record.cases = [];
+        for (const [fixture, operation] of [['cancel-get', 4], ['escape-inkey', 3], ['cancel-wait', 6]]) {
+            const reference = await open(t, fixture, {reference: true});
+            await marker(reference, 'waiting');
+            await reference.keyboard.press('Escape');
+            await reference.waitForFunction(() => window.result || window.failure, undefined, {timeout: 5000});
+            const source = await reference.evaluate(() => ({result: window.result, failure: window.failure}));
+            assert.equal(source.failure, undefined);
+            assert.equal(source.result.exitCode, 17);
+            assert.equal(Buffer.from(source.result.stdout).toString('latin1'), 'waiting\r\nEscape at line 2\r\n');
+            await bounded(reference.evaluate(() => disposeDisplay()), 'Escape reference disposal');
+
+            const page = await open(t, fixture);
+            await page.evaluate(target => run(target), target);
+            await page.waitForFunction(operation => requests.some(request => request.operation === operation &&
+                !request.results && !request.failure), operation, {timeout: 5000});
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => window.producerFinished, undefined, {timeout: 5000});
+            const outcome = await page.evaluate(() => ({result: window.result, failure: window.failure,
+                requests: window.requests, state: stream.state, displayed: byteOutput()}));
+            assert.equal(outcome.result, undefined, 'Escape must not produce a successful result');
+            assert.equal(outcome.failure?.code, 'graphics-callback');
+            assert.match(outcome.failure.message, /Escape/);
+            assert.deepEqual(outcome.failure.stdout, [...Buffer.from('waiting')]);
+            assert.equal(outcome.state, 'failed');
+            assert.equal(outcome.requests.at(-1).operation, operation);
+            assert.equal(outcome.requests.at(-1).results, undefined);
+            assert.equal(outcome.requests.at(-1).failure?.code, 'escape');
+            assert.match(outcome.requests.at(-1).failure.message, /Escape/);
+            const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'Escape compiled disposal');
+            released(cleanup, fixture + ' Escape');
+            record.cases.push({fixture, reference: source.result, ...outcome, cleanup});
         }
     });
 }
