@@ -235,10 +235,41 @@ diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
 segments are outside the supported input grammar.
 
-Backslash line continuation is refused with a source position, including paired
-and leading-only forms. Backslashes in quoted strings, comments and literal DATA
-remain data. This compiler boundary does not restrict interpreter execution or
-bundled programs.
+Conventional paired backslash continuations are supported in assignments,
+`PRINT` and `PROC` calls. The outgoing backslash must be the final character of
+its physical line, and the next source record must begin with a backslash
+(indentation before that marker is allowed). Operands, parenthesized
+expressions, array indices and call arguments can span these records:
+
+```basic
+message$ = "first part " + \
+  \ "second part"
+PRINT message$; \
+  \ "!"
+END
+```
+
+The shared parser retains the original token positions and never merges names,
+numbers or operators across a join. Both C99 and compact C89 emission support
+this syntax within their existing language profiles. Runtime error positions
+also follow expression evaluation: a failing variable or built-in keeps its
+original line, while an arithmetic operation whose lookahead has crossed a join
+uses the continuation line. Function calls restore the caller's physical line
+after their arguments.
+
+Continuation support remains deliberately bounded. Control statements and
+definitions (`IF`/`ELSE`, loops, `CASE`, `DEF`, and related forms), `INPUT`,
+`DIM`, `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
+logical line. Ordinary continued assignments and output are allowed inside
+otherwise uncontinued loop, conditional and procedure bodies. Trailing spaces
+or text after an active backslash, unpaired markers, split compound operators,
+incomplete decimal exponents, a name separated from its opening parenthesis,
+and `LET` separated from its target receive source-position
+diagnostics. These forms can have different physical-record behavior in the
+interpreter; in particular, a skipped IF branch does not see an ELSE on a
+continuation record. Backslashes inside strings, comments and literal DATA
+retain their existing meaning. These compiler boundaries do not restrict
+interpreter execution or bundled programs.
 
 An `INPUT` target subscript may call an ordinary function. If that function (or
 a function/procedure it calls) can itself execute `INPUT`, compilation refuses

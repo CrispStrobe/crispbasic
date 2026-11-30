@@ -182,10 +182,21 @@ const keywords = [
 
 function tokenize(prepared, {dataExpression = false} = {}) {
     const result = [];
-    for (const record of prepared.lines) {
+    let pendingContinuation = null;
+    for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
+        const record = prepared.lines[recordIndex];
         const {text, line, basicLine} = record;
         let i = 0;
         const add = (kind, value, column) => result.push({kind, value, line, basicLine, column: column + 1});
+        const continued = pendingContinuation !== null;
+        if (continued) {
+            const prefix = /^[ \t]*\\/.exec(text);
+            if (!prefix)
+                throw new CompileError('a continued line must begin with a matching backslash',
+                    pendingContinuation, prepared.filename, 'unsupported-continuation');
+            i = prefix[0].length;
+            pendingContinuation = null;
+        }
         while (i < text.length) {
             if (/\s/.test(text[i])) {
                 i++;
@@ -193,9 +204,21 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             }
             const start = i,
                 ch = text[i];
-            if (ch === '\\' && !dataExpression)
-                throw new CompileError('backslash line continuation is outside the compiled subset',
-                    {line, basicLine, column: start + 1}, prepared.filename);
+            if (ch === '\\' && !dataExpression) {
+                const t = {line, basicLine, column: start + 1};
+                if (!text.slice(0, start).trim() && !continued)
+                    throw new CompileError('a leading backslash requires a preceding paired continuation',
+                        t, prepared.filename, 'unsupported-continuation');
+                if (start + 1 !== text.length)
+                    throw new CompileError('a continuation backslash must be the final character; trailing text and spaces have control-flow-dependent behavior',
+                        t, prepared.filename, 'unsupported-continuation');
+                if (!/^[ \t]*\\/.test(prepared.lines[recordIndex + 1]?.text ?? ''))
+                    throw new CompileError('a continued line must begin with a matching backslash',
+                        t, prepared.filename, 'unsupported-continuation');
+                add('continuation', '\\', start);
+                pendingContinuation = t;
+                break;
+            }
             if (ch === '"') {
                 let value = '';
                 i++;
@@ -231,6 +254,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (number) {
                 i += number[0].length;
                 add('number', number[0], start);
+                if (!dataExpression && text[i] === 'E') result.at(-1).incompleteExponent = true;
                 continue;
             }
             if (ch === '&' || (ch === '%' && /[01]/.test(text[i + 1] ?? ''))) {
@@ -274,6 +298,9 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 });
                 if (kw) {
                     if (kw === 'REM') {
+                        if (continued)
+                            throw new CompileError('REM on a continued line has physical-line semantics outside the compiled continuation subset',
+                                {line, basicLine, column: start + 1}, prepared.filename, 'unsupported-continuation');
                         i = text.length;
                         break;
                     }
@@ -316,7 +343,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             add('operator', op[0], start);
             i += op[0].length;
         }
-        add('eol', '\n', text.length);
+        if (!pendingContinuation) add('eol', '\n', text.length);
     }
     result.push({
         kind: 'eof',
@@ -325,7 +352,54 @@ function tokenize(prepared, {dataExpression = false} = {}) {
         basicLine: prepared.lines.at(-1)?.basicLine ?? 1,
         column: 1
     });
-    return result;
+    if (dataExpression) return result;
+    // Keep each token's original physical position. Only conventional paired
+    // continuations are joined, and never the structural forms whose skipped
+    // branches BBC BASIC scans by physical record rather than with nxt().
+    const tokens = [], group = [];
+    const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
+        'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
+        'REPEAT', 'UNTIL', 'EXIT', 'DEF', 'ENDPROC', 'RETURN', 'END', 'QUIT',
+        'ERROR', 'LOCAL', 'DATA', 'READ', 'RESTORE', 'DIM', 'INPUT', 'ON', 'GOTO', 'GOSUB']);
+    const flush = () => {
+        const marker = group.find(t => t.kind === 'continuation');
+        if (marker) {
+            const exponent = group.find(t => t.incompleteExponent);
+            if (exponent)
+                throw new CompileError('a decimal exponent must be complete before a continuation boundary',
+                    exponent, prepared.filename, 'unsupported-continuation');
+            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value));
+            if (control)
+                throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
+                    marker, prepared.filename, 'unsupported-continuation');
+            for (let index = 0; index < group.length; index++) {
+                const t = group[index];
+                t.continued = true;
+                if (t.kind !== 'continuation') continue;
+                const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
+                const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
+                if (before?.kind === 'keyword' && before.value === 'LET')
+                    throw new CompileError('LET and its assignment target must begin on the same physical line',
+                        t, prepared.filename, 'unsupported-continuation');
+                if (before?.kind === 'name' && after?.kind === 'operator' && after.value === '(')
+                    throw new CompileError('a name and its opening parenthesis must be on the same physical line',
+                        t, prepared.filename, 'unsupported-continuation');
+                if ((before?.kind === 'operator' || (before?.kind === 'keyword' && ['AND', 'DIV', 'EOR', 'MOD', 'OR'].includes(before.value))) &&
+                    after?.kind === 'operator' &&
+                    /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|AND=|DIV=|EOR=|MOD=|OR=)$/.test(before.value + after.value))
+                    throw new CompileError('the parts of a compound operator must be on the same physical line',
+                        t, prepared.filename, 'unsupported-continuation');
+                if (after) after.continuedBefore = true;
+            }
+        }
+        for (const t of group) if (t.kind !== 'continuation') tokens.push(t);
+        group.length = 0;
+    };
+    for (const t of result) {
+        group.push(t);
+        if (t.kind === 'eol' || t.kind === 'eof') flush();
+    }
+    return tokens;
 }
 
 const NUMBER_RESULT = 1, STRING_RESULT = 2;
@@ -402,6 +476,7 @@ const relops = {
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
+        this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
         this.functionTypes = functionTypes;
         this.prepared = prepared;
@@ -488,14 +563,15 @@ class Parser {
             if (t.value === 'STR$') hex = !!this.take('~');
             if (this.take('(')) args = this.list(')', () => this.expression());
             else if (t.value !== 'RND') args = [this.primary()];
-            return {kind: 'builtin', name: t.value, args, hex, t};
+            return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name') {
             this.i++;
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             const hasArgs = !!this.take('('),
                 args = hasArgs ? this.list(')', () => this.expression()) : [];
-            if (!this.dataExpression && t.value.startsWith('FN')) return {kind: 'call', name: t.value, args, t};
+            if (!this.dataExpression && t.value.startsWith('FN'))
+                return {kind: 'call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
             return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, t};
         }
         this.error(`unsupported expression ${t.value}`, t);
@@ -507,11 +583,16 @@ class Parser {
     }
     expr5() {
         let left = this.primary();
+        // BBC BASIC advances across a continuation when looking for ^, after
+        // the primary has evaluated. A failing primary keeps its old line;
+        // a later DIV or assignment conversion sees the advanced cursor.
+        if (this.token.continuedBefore) left = {...left, afterLine: this.token.line};
         if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('^')) {
             this.checkExpressionBoundary(left);
             const t = this.tokens[this.i++];
             left = {kind: 'binary', op: '^', left, right: this.primary(), t};
+            if (this.token.continuedBefore) left = {...left, afterLine: this.token.line};
         }
         return left;
     }
@@ -655,6 +736,8 @@ class Parser {
     }
     parseStatement() {
         const t = this.token;
+        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME'].includes(t.value))))
+            this.error('continued statements are limited to assignments, PRINT and PROC calls', t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
@@ -1006,7 +1089,7 @@ class Parser {
         if (t.kind === 'name' && t.value.startsWith('PROC')) {
             this.i++;
             const args = this.take('(') ? this.list(')', () => this.expression()) : [];
-            return {kind: 'procedure', name: t.value, args, t};
+            return {kind: 'procedure', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
         }
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
@@ -1222,6 +1305,12 @@ class Generator {
         return p;
     }
     expression(e) {
+        if (this.parser.hasContinuations) this.emit(`cb_line = ${e.t.line};`);
+        const value = this.expressionValue(e);
+        if (e.afterLine !== undefined) this.emit(`cb_line = ${e.afterLine};`);
+        return value;
+    }
+    expressionValue(e) {
         switch (e.kind) {
             case 'number': {
                 if (/[.Ee]/.test(e.value)) return this.temp(`cb_numeric_text(${cstring(e.value)})`);
@@ -1286,6 +1375,7 @@ class Generator {
                     if (check && index + 1 < e.args.length) this.emit(`(void)${check}(${value});`);
                     return value;
                 });
+                if (this.parser.hasContinuations) this.emit(`cb_line = ${e.endLine};`);
                 return this.temp(
                     `cb_builtin(${cstring(e.name)}, ${e.args.length}, ${values[0] ?? 'cb_number_value(0)'}, ${values[1] ?? 'cb_number_value(0)'}, ${values[2] ?? 'cb_number_value(0)'}, ${e.hex ? 1 : 0})`
                 );
@@ -1321,7 +1411,7 @@ class Generator {
             return null;
         }
         const result = this.temp(call);
-        this.emit(`cb_line = ${e.t.line};`);
+        this.emit(`cb_line = ${this.parser.hasContinuations ? e.endLine : e.t.line};`);
         return result;
     }
     block(body) {

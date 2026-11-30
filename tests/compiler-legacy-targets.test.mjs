@@ -55,7 +55,8 @@ function execute(target, file, base) {
 const doors = `DIM state%(100)
 FOR stride%=1 TO 100
 FOR index%=stride% TO 100 STEP stride%
-state%(index%)=NOT state%(index%)
+state%(index%)=NOT\\
+\\state%(index%)
 NEXT
 NEXT
 FOR index%=1 TO 100
