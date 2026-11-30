@@ -17,8 +17,9 @@ on:
         default: false
 permissions:
   contents: read
+# Label events cannot cancel updates or another selected qualification tier.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 jobs:
   source:
@@ -30,11 +31,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with: { node-version: 22 }
       - run: npm test
-      - run: node --test .github/tests/release-workflow.test.mjs
+      - run: node --test .github/tests/*.test.mjs
       - run: node .github/scripts/check-vendor-export.mjs
 
   native:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: Native ${{ matrix.arch }}
     strategy:
       fail-fast: false
@@ -58,7 +59,7 @@ jobs:
       - name: Check source preparation and release workflow
         run: |
           npm test
-          node --test .github/tests/release-workflow.test.mjs
+          node --test .github/tests/*.test.mjs
           node .github/scripts/check-vendor-export.mjs
       - name: Build the pinned headless core
         run: npm run build:native
@@ -72,7 +73,7 @@ jobs:
         run: node bin/crispbasic.mjs examples/structured.bas --json
 
   wasm:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:hardware')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:hardware')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -141,7 +142,7 @@ jobs:
           npm run test:bundle:browser
 
   portable-cli:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # Consumes the WASM artifact built above; nothing is compiled on these
     # hosts. This is the qualification behind PORTABILITY.md's claim that the
     # portable CLI runs on macOS and Windows as well as Linux.
@@ -150,7 +151,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-15, windows-2025]
+        runner: [ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
@@ -169,16 +170,23 @@ jobs:
         run: node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
 
   macos-compiler:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # This job builds and executes generated native Mach-O programs. The WASM
     # artifact supplies an independent oracle, not the programs under test.
-    name: Native compiled C on macOS
+    name: Native compiled C on macOS ${{ matrix.arch }}
     needs: wasm
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, arch: arm64}
+          - {runner: macos-15-intel, arch: x64}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     env:
       CC: clang
       CRISP_BASIC_C99_CC: clang
+      CRISPBASIC_EXPECTED_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -203,14 +211,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: crispbasic-macos-compiler-${{ github.sha }}
+          name: crispbasic-macos-compiler-${{ matrix.arch }}-${{ github.sha }}
           path: .build/macos-compiler
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 
   windows-compiler:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: Native compiled C on Windows x64
     needs: wasm
     runs-on: windows-2025
@@ -228,7 +236,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
@@ -242,7 +250,7 @@ jobs:
           retention-days: 30
 
   compiled-boards:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:hardware')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:hardware')) }}
     name: Compiled BASIC on ${{ matrix.target }}
     needs: wasm
     runs-on: ubuntu-24.04

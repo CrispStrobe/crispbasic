@@ -9,14 +9,19 @@ on:
         default: all
         options: [all, sdk, wasm, linux, riscv32]
   pull_request:
-    types: [labeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 permissions:
   contents: read
 
+# Label events cannot cancel updates or another selected qualification tier.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+  cancel-in-progress: true
+
 jobs:
   riscv32:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'riscv32')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:riscv32'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'riscv32')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:riscv32')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:riscv32')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -60,7 +65,7 @@ jobs:
           if-no-files-found: error
 
   sdk:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'sdk')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:sdk'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'sdk')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:sdk')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:sdk')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -88,7 +93,7 @@ jobs:
           if-no-files-found: error
 
   wasm:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'wasm')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'wasm')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm')) }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -124,7 +129,7 @@ jobs:
           if-no-files-found: error
 
   linux:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'linux')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:linux'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'linux')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:linux')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:linux')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
