@@ -31,8 +31,8 @@ const inlineAssembly=target.platform==='darwin' && target.architecture==='arm64'
     '[OPT 2\nmov w0,#42\nret\n]\n'+
     'SYS "pthread_jit_write_protect_np",1\nanswer%=USR machine%%\n'+
     'SYS "munmap",machine%%,4096 TO released%\nIF released%<>0 ERROR 255,"munmap failed"\nPRINT answer%\nEND' :
-    'DIM machine% 64\nmachine%=(machine%+3)AND-4\nP%=machine%\n[OPT 2\n'+
-    (target.architecture==='arm64'?'mov w0,#42\nret':'mov eax,42\nret')+'\n]\nPRINT USR machine%\nEND';
+    'DIM machine%% 64\nmachine%%=(machine%%+3)AND-4\nP%=(machine%% <<<32) >>32\nQ%=machine%%>>32\n[OPT 2\n'+
+    (target.architecture==='arm64'?'mov w0,#42\nret':'mov eax,42\nret')+'\n]\nPRINT USR machine%%\nEND';
 const cases=[
     {name:'graphics-and-readback',source:'MODE 8\nGCOL 0,1\nRECTANGLE FILL 0,0,80,80\nGCOL 0,2\nRECTANGLE FILL 120,0,80,80\nPRINT "POINT=";POINT(20,20);":";POINT(140,20);":";POINT(220,20)\nPRINT "RGB=";TINT(20,20)<>TINT(140,20)\nEND',expected:/POINT=1:2:0\r\nRGB=-1\r\n/},
     {name:'sound-envelope',source:'ENVELOPE 1,1,0,0,0,0,0,0,126,0,0,-126,126,126\nSOUND 1,1,100,1\nWAIT 10\nPRINT "AUDIO=";ADVAL(-6)\nEND',expected:/AUDIO=16\r\n/},
