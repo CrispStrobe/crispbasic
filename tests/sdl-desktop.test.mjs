@@ -75,3 +75,10 @@ test('desktop packs refuse altered launchers and incomplete static dependencies 
     await assert.rejects(bundleSDL('END',options),/Incomplete SDL runtime pack/);
     await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
 });
+
+
+test('desktop pack rejects case-folding resource aliases before writing a package',async t=>{
+    const {directory,pack}=await fixture(t,'windows-x64');const asset=join(directory,'asset');await writeFile(asset,'a');
+    await assert.rejects(bundleSDL('END',{filename:join(directory,'program.bas'),target:'windows-x64',runtimePack:pack,
+        assets:[{source:asset,path:'Data/a.bin'},{source:asset,path:'data/A.BIN'}]}),/Duplicate SDL archive path/);
+});

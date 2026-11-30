@@ -32,7 +32,14 @@
       "license": "FTL",
       "notices": [
         "docs/FTL.TXT",
-        "LICENSE.TXT"
+        "LICENSE.TXT",
+        "src/bdf/README",
+        "src/pcf/README",
+        "src/base/fthash.c",
+        "include/freetype/internal/fthash.h",
+        "src/gzip/zlib.h",
+        "src/autofit/ft-hb.c",
+        "src/autofit/ft-hb.h"
       ]
     },
     {

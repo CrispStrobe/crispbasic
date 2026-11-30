@@ -155,10 +155,16 @@ int wmain(int argc,wchar_t **argv) {
     for(int i=1;i<argc;i++)if(!argument(command,&used,argv[i]))goto fail;
     STARTUPINFOW startup={0};PROCESS_INFORMATION process={0};startup.cb=sizeof(startup);
     startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
-    if(!CreateProcessW(runtime,command,NULL,NULL,TRUE,0,NULL,NULL,&startup,&process))goto fail;
+    HANDLE job=CreateJobObjectW(NULL,NULL);if(!job)goto fail;
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits={0};limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if(!SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits))) {CloseHandle(job);goto fail;}
+    if(!CreateProcessW(runtime,command,NULL,NULL,TRUE,CREATE_SUSPENDED,NULL,NULL,&startup,&process)) {CloseHandle(job);goto fail;}
+    if(!AssignProcessToJobObject(job,process.hProcess) || ResumeThread(process.hThread)==(DWORD)-1) {
+        TerminateProcess(process.hProcess,126);CloseHandle(process.hThread);CloseHandle(process.hProcess);CloseHandle(job);goto fail;
+    }
     CloseHandle(process.hThread);DWORD status;
     if(WaitForSingleObject(process.hProcess,INFINITE)==WAIT_OBJECT_0 && GetExitCodeProcess(process.hProcess,&status))result=(int)status;
-    CloseHandle(process.hProcess);goto done;
+    CloseHandle(process.hProcess);CloseHandle(job);goto done;
 fail:
     fprintf(stderr,"CrispBASIC: invalid full SDL bundle or failed extraction/launch (Windows %lu)\n",GetLastError());
 done:

@@ -196,6 +196,11 @@ jobs:
           node scripts/test-sdl-stream-browser.mjs
           CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-stream-browser.mjs
           CRISPBASIC_BROWSER=webkit node scripts/test-sdl-stream-browser.mjs
+          CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics
+          node --test tests/sdl-graphics-cancellation.test.mjs
+          node scripts/test-sdl-interaction-browser.mjs
+          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-interaction-browser.mjs
+          CRISPBASIC_BROWSER=webkit node scripts/test-sdl-interaction-browser.mjs
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {readFile} from 'node:fs/promises';
@@ -217,6 +222,14 @@ jobs:
             assert.ok(live.tests.every(test => test.status === 'passed'));
             for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
               assert.equal(live.runtime[key], result.runtime[key], 'offline and live suites must execute the same graphical runtime');
+            const interaction = JSON.parse(await readFile(`.build/sdl-interaction-${engine}.json`, 'utf8'));
+            assert.equal(interaction.engine, engine);
+            assert.equal(interaction.passed, true);
+            assert.equal(interaction.expectedTests, 12);
+            assert.equal(interaction.tests.length, 12);
+            assert.ok(interaction.tests.every(test => test.status === 'passed'));
+            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
+              assert.equal(interaction.runtime[key], result.runtime[key], 'offline, live and interactive suites must execute the same graphical runtime');
           }
           JS
           node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json
@@ -231,6 +244,8 @@ jobs:
             .build/sdl-web-browser-results/
             .build/sdl-stream-*.json
             .build/sdl-live-applications/
+            .build/sdl-interaction-*.json
+            .build/sdl-interactive-applications/
             .build/sdl-cli.json
           include-hidden-files: true
           if-no-files-found: error

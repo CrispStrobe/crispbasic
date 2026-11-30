@@ -75,7 +75,7 @@ export async function bundleSDL(source, {
     const add = entry => {
         validatePath(entry.path);
         const normalized = configuration.platform === 'linux' ? entry.path : entry.path.normalize('NFC').toLowerCase();
-        if (normalizedPaths.has(normalized)) throw new Error('Duplicate or colliding SDL archive path: ' + entry.path);
+        if (normalizedPaths.has(normalized)) throw new Error('Duplicate SDL archive path (case or normalization collision): ' + entry.path);
         for (const existing of normalizedPaths) if (existing.startsWith(normalized + '/') || normalized.startsWith(existing + '/'))
             throw new Error('Conflicting SDL file and directory paths: ' + entry.path);
         normalizedPaths.add(normalized);

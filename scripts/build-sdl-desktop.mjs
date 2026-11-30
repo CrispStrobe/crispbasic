@@ -5,7 +5,7 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchSDLSource} from '../sdl/patch-upstream.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from './sdl-native-targets.mjs';
@@ -80,6 +80,25 @@ run(cmake,['-S',join(root,'sdl/desktop'),'-B',join(work,'cmake'),'-G','Ninja','-
 run(cmake,['--build',join(work,'cmake'),'--target','bbcsdl','launcher','--parallel','4']);
 if(target.platform==='darwin')for(const name of [target.runtime,target.launcher])run('codesign',['--force','--sign','-',join(output,name)]);
 for(const name of [target.runtime,target.launcher])verifySDLNativeBinary(readFileSync(join(output,name)),target);
+const nativeDependencies={};
+for(const name of [target.runtime,target.launcher]){
+    if(target.platform==='darwin'){
+        const listing=run('otool',['-L',join(output,name)],{stdio:'pipe'}).toString();
+        const libraries=listing.split('\n').slice(1).map(line=>line.trim().split(' (')[0]).filter(Boolean);
+        if(!libraries.length || libraries.some(path=>!path.startsWith('/System/Library/') && !path.startsWith('/usr/lib/')))
+            throw new Error('macOS SDL artifact retains a non-system dynamic dependency: '+name);
+        nativeDependencies[name]=libraries;
+    }else if(target.platform==='win32'){
+        const objdump=process.env.OBJDUMP || (cc.includes('/') || cc.includes('\\') ? join(dirname(cc),basename(cc).replace(/gcc(?:-[^.]+)?(?:\.exe)?$/, 'objdump')) : 'objdump');
+        const listing=run(objdump,['-p',join(output,name)],{stdio:'pipe'}).toString();
+        const libraries=[...listing.matchAll(/DLL Name:\s*(\S+)/g)].map(match=>match[1]);
+        const system=/^(?:KERNEL32|msvcrt|USER32|GDI32|ADVAPI32|SHELL32|WINMM|IMM32|VERSION|OLE32|OLEAUT32|SETUPAPI|HID|WS2_32|IPHLPAPI|DINPUT8|DWMAPI|SHCORE|ucrtbase|bcrypt|ntdll|cfgmgr32|psapi|d3d9|d3d11|dxgi|d3dcompiler_47)\.dll$/i;
+        if(!libraries.length || libraries.some(path=>!system.test(path) && !/^api-ms-win-crt-[a-z0-9-]+\.dll$/i.test(path)))
+            throw new Error('Windows SDL artifact retains a non-system DLL dependency: '+JSON.stringify(libraries));
+        nativeDependencies[name]=libraries;
+    }
+}
+
 const entries=[];
 const add=(path,bytes,executable=false)=>{
     const saved=join(output,path);mkdirSync(dirname(saved),{recursive:true});writeFileSync(saved,bytes);
@@ -103,7 +122,7 @@ const receipt={schemaVersion:1,format:'crispbasic-sdl-runtime',target:target.nam
         target.platform==='darwin'?['macOS system libraries and frameworks; no Homebrew or SDL installation required']:
             ['Linux loader and C library, display/audio drivers selected by SDL'],
     excludedOptionalLibraries:['HarfBuzz text shaping','Optional Box2D and application-selected native libraries'],
-    abi:verifySDLNativeBinary(runtime,target) || null,commands,
+    abi:verifySDLNativeBinary(runtime,target) || null,nativeDependencies,commands,
     localInputs:Object.fromEntries(['scripts/build-sdl-desktop.mjs','scripts/sdl-native-targets.mjs','sdl/desktop/CMakeLists.txt',
         'sdl/desktop-dependencies.lock.json','sdl/upstream.lock.json','sdl/patch-upstream.mjs','sdl/source-loader.h',
         'sdl/launcher.c','sdl/launcher-macos.c','sdl/launcher-windows.c'].map(path=>[path,digest(readFileSync(join(root,path)))]))};

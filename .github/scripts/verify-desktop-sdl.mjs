@@ -37,7 +37,7 @@ const run=(executable,args,options={})=>{
 };
 const records=[];
 for(const fixture of cases){
-    const directory=await mkdtemp(join(tmpdir(),'cb-sdl-desktop-'));
+    const directory=await mkdtemp(join(tmpdir(),'cb sdl ä-'));
     try{
         const source=join(directory,'main.bas'),resources=join(directory,'payload.bin'),caller=join(directory,'caller'),extract=join(directory,'extract');
         await mkdir(caller);await mkdir(extract);await writeFile(source,prepareSource(fixture.source).numberedSource,'latin1');
@@ -73,8 +73,11 @@ for(const fixture of cases){
     }finally{await rm(directory,{recursive:true,force:true});}
 }
 assert.equal(records.length,9);assert.ok(records.every(record=>record.runs.length===2));
+const sourcePaths=execFileSync('git',['ls-files','src/','scripts/','sdl/','.github/scripts/verify-desktop-sdl.mjs'],{encoding:'utf8'}).trim().split('\n');
+const sourceInputs=Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,digest(await readFile(path))])));
 const result={schemaVersion:1,passed:true,target:target.name,host:{platform:process.platform,architecture:process.arch,node:process.version},
-    revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),expectedCases:9,cases:records,
+    revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+    worktreeStatus:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}),sourceInputs,expectedCases:9,cases:records,
     runtime:{receiptSha256:digest(await readFile(join(pack,'runtime.json'))),runtimeSha256:digest(runtimeBytes)},
     limits:['Software rendering and dummy audio verify native graphics/readback and sound queues, not physical speakers or human device input.',
         'macOS images are ad-hoc signed; notarization and Developer ID distribution are not established.']};
