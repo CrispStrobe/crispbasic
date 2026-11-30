@@ -263,3 +263,21 @@ test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () =
         /run: node --test tests\/compiler-windows\.test\.mjs tests\/compiler-native-artifacts\.test\.mjs/,
         'actual Windows compilation retains both behavior and binary-identity checks');
 });
+
+test('Pico qualification requires the separate RP2040 SRAM route and retains its actual CPU images', () => {
+    const boards = jobBlock(workflow, 'compiled-boards');
+    const installAt = boards.indexOf('      - name: Install the exact Brickwright CPU adapters');
+    const stepAt = boards.indexOf('      - name: Require actual RP2040 SRAM compilation and CPU execution');
+    assert.ok(installAt >= 0 && stepAt > installAt, 'the pinned CPU dependency is installed before SRAM execution');
+    const step = boards.slice(stepAt).split(/^      - name: /m)[1];
+    assert.match(step, /^        if: matrix\.target == 'pico'$/m);
+    assert.match(step, /^          ARM_CC: arm-none-eabi-gcc$/m);
+    assert.match(step, /^          CRISPBASIC_REQUIRE_FREESTANDING: '1'$/m,
+        'missing compiler or emulator fails instead of skipping the target');
+    assert.match(step, /CRISPBASIC_RP2040JS_ROOT:.*\/\.build\/bw-board\/node_modules\/rp2040js/);
+    assert.match(step, /CRISPBASIC_FREESTANDING_ARTIFACTS:.*\/\.build\/compiler-board-proof\/rp2040-sram\/artifacts/);
+    assert.match(step, /set -o pipefail/);
+    assert.match(step, /node --test --test-reporter=tap --test-name-pattern=RP2040 tests\/compiler-freestanding\.test\.mjs \| tee \.build\/compiler-board-proof\/rp2040-sram\/tests\.tap/);
+    assert.match(boards, /^          path: \.build\/compiler-board-proof\/$/m,
+        'the existing board artifact includes the SRAM log, actual images and execution receipts');
+});

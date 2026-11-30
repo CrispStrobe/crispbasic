@@ -317,6 +317,18 @@ jobs:
           git clone --filter=blob:none https://github.com/CrispStrobe/bw-board.git .build/bw-board
           git -C .build/bw-board checkout cda715c16d4b733ceb73f7720a236b5ea9e3f21d
           npm --prefix .build/bw-board ci --ignore-scripts --no-audit --no-fund
+      - name: Require actual RP2040 SRAM compilation and CPU execution
+        if: matrix.target == 'pico'
+        shell: bash
+        env:
+          ARM_CC: arm-none-eabi-gcc
+          CRISPBASIC_REQUIRE_FREESTANDING: '1'
+          CRISPBASIC_RP2040JS_ROOT: ${{ github.workspace }}/.build/bw-board/node_modules/rp2040js
+          CRISPBASIC_FREESTANDING_ARTIFACTS: ${{ github.workspace }}/.build/compiler-board-proof/rp2040-sram/artifacts
+        run: |
+          mkdir -p .build/compiler-board-proof/rp2040-sram
+          set -o pipefail
+          node --test --test-reporter=tap --test-name-pattern=RP2040 tests/compiler-freestanding.test.mjs | tee .build/compiler-board-proof/rp2040-sram/tests.tap
       - name: Compare all ten compiler fixtures on two cold boots
         env:
           COMPILER_BOARD_TARGET: ${{ matrix.target }}
