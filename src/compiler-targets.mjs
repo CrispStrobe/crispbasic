@@ -4,6 +4,8 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {endianness} from 'node:os';
+import {verifyElfNativeExecutable, verifyMachONativeExecutable} from './compiler-native-artifacts.mjs';
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
 import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
@@ -50,6 +52,20 @@ export function verifyWindowsCompiledExecutable(bytes, architecture = process.ar
         bytes.readUInt16LE(offset + 24) !== expected[1] ||
         !(bytes.readUInt16LE(offset + 22) & 0x0002) || (bytes.readUInt16LE(offset + 22) & 0x2000)) invalid();
     return {format: expected[1] === 0x020b ? 'pe32+' : 'pe32', architecture, machine: expected[0]};
+}
+
+/** Check the real host image before it can replace an existing application. */
+export function verifyNativeCompiledExecutable(bytes, {platform = process.platform,
+    architecture = process.arch, byteOrder = endianness()} = {}) {
+    try {
+        if (platform === 'win32') return verifyWindowsCompiledExecutable(bytes, architecture);
+        if (platform === 'linux') return verifyElfNativeExecutable(bytes, architecture, byteOrder);
+        if (platform === 'darwin') return verifyMachONativeExecutable(bytes, architecture);
+        throw new Error('Native executable validation is unavailable for ' + platform);
+    } catch (error) {
+        if (error instanceof CompilerBuildError) throw error;
+        throw new CompilerBuildError('invalid-artifact', error.message);
+    }
 }
 
 async function runTool(executable, args, {cwd, timeoutMs, signal}, commands) {
@@ -251,9 +267,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
             // Use the exact staging name for validation, invocation and copy.
             const stagedExecutable = process.platform === 'win32' ? 'program.exe' : 'program';
             await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', stagedExecutable], runOptions, commands);
-            const nativeAbi = process.platform === 'win32'
-                ? verifyWindowsCompiledExecutable(await readFile(path.join(work, stagedExecutable))) : null;
-            artifacts.push({...await publish(path.join(work, stagedExecutable), destination), format: 'executable', ...(nativeAbi ? {abi: nativeAbi} : {})});
+            const nativeAbi = verifyNativeCompiledExecutable(await readFile(path.join(work, stagedExecutable)));
+            artifacts.push({...await publish(path.join(work, stagedExecutable), destination), format: 'executable', abi: nativeAbi});
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
             try {
