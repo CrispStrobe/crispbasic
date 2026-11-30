@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Europe/Berlin",
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 19,
+  "implementationHead": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+  "finalHead": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "base": "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+  "mergeTreeComparisons": [
+    {
+      "headCommit": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "headTree": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+      "testedMergeCommit": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "testedMergeTree": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+      "treesIdentical": true,
+      "mergeParents": [
+        "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+        "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd"
+      ]
+    },
+    {
+      "headCommit": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+      "headTree": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+      "testedMergeCommit": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+      "testedMergeTree": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+      "treesIdentical": true,
+      "mergeParents": [
+        "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+        "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd"
+      ]
+    }
+  ],
+  "headComparison": {
+    "trackedEntries": 560,
+    "identicalEntries": 558,
+    "changedFiles": [
+      "tests/compiler-array-parameter-cases.mjs",
+      "tests/compiler-decimal.test.mjs"
+    ],
+    "productionChanges": [],
+    "scope": "Direct and Compact ran on the implementation merge checkout. The final follow-up changes only two test files outside those workflows selected inputs; production sources, examples, target fixtures and workflows are byte-identical."
+  },
+  "evidence": {
+    "sourceEquivalence": "revision/source-equivalence.json",
+    "sourceFingerprints": "revision/source-fingerprints.json",
+    "completeHeadComparison": "revision/test-only-followup.json",
+    "testOnlyPatch": "revision/test-only-followup.patch",
+    "mergeCommitApiProof": "revision/merge-tree-proof.json",
+    "bothHeadMergeApiProof": "revision/head-merge-tree-identities.json"
+  },
+  "testOnlyCorrections": [
+    {
+      "file": "tests/compiler-decimal.test.mjs",
+      "problem": "The host hexadecimal strtod reference did not round one value above the half-minimum-subnormal boundary correctly on the hosted Ubuntu runtime.",
+      "correction": "Generate an exact decimal expansion from the finite mantissa/exponent using JavaScript BigInt, convert that exact value once to Number, and supply expected binary64 bits to the C harness.",
+      "coverage": {
+        "formattingAndPackerRows": 1077,
+        "fixedBoundaryAnchors": 10
+      },
+      "productionChanged": false
+    },
+    {
+      "file": "tests/compiler-array-parameter-cases.mjs",
+      "problem": "The new continued PROC/FN call fixtures assumed that converting 1E300 to signed32 always errors; the pinned ARMv7 reference accepts that conversion as zero.",
+      "correction": "Use exact integer 2147483648, preserving delayed signed32 storage overflow at the call-closing line on all tested profiles.",
+      "fixturesChanged": 2,
+      "productionChanged": false
+    }
+  ]
+}

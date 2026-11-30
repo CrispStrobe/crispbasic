@@ -1,0 +1,2036 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 19,
+  "finalHeadSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "finalTreeSha": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+  "testedMergeSha": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+  "allFinalExecutedJobsPassed": true,
+  "main": {
+    "schemaVersion": 1,
+    "repository": "CrispStrobe/crispbasic",
+    "pullRequest": 19,
+    "runId": 46393197107,
+    "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46393197107",
+    "event": "pull_request",
+    "runAttempt": 1,
+    "headSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+    "checkoutSha": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+    "checkoutTreeSha": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+    "status": "completed",
+    "conclusion": "success",
+    "jobCount": 13,
+    "executedJobs": 12,
+    "passedJobs": 12,
+    "intentionallySkippedJobs": 1,
+    "jobs": [
+      {
+        "id": 141760660821,
+        "name": "board-targets",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760660821.log",
+        "logRetained": true,
+        "logBytes": 13610,
+        "logSha256": "7ce1e095aa6b1ee8026aaa7b0a98fa76ab24295f77e762362fe46db99a114f54",
+        "tapSuites": []
+      },
+      {
+        "id": 141760661112,
+        "name": "Native arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760661112.log",
+        "logRetained": true,
+        "logBytes": 547892,
+        "logSha256": "94b0158ea16c1cfa9c095617fa1fe4154d4bf52c1b6987c53d48391419840259",
+        "tapSuites": [
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm test",
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:native",
+            "tests": 87,
+            "pass": 87,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:compiler",
+            "tests": 235,
+            "pass": 201,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 34,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:compiler",
+            "tests": 499,
+            "pass": 499,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ],
+        "skipReasons": {
+          "ACK C and an independent DOS CPU emulator are required": 1,
+          "AVR binary64 compiler unavailable": 4,
+          "WASI compiler unavailable": 5,
+          "conditional selection": 8,
+          "amigacpm compiler/CPU oracle unavailable": 3,
+          "ataritos compiler/CPU oracle unavailable": 4,
+          "bk10dx compiler/CPU oracle unavailable": 5,
+          "unixv7 compiler/CPU oracle unavailable": 4
+        }
+      },
+      {
+        "id": 141760661176,
+        "name": "imported-history",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760661176.log",
+        "logRetained": true,
+        "logBytes": 17355,
+        "logSha256": "53dc8020962d7ced11912e2ddd2ddfb4652d211f997187050b55f7af8044d37f",
+        "tapSuites": []
+      },
+      {
+        "id": 141760661263,
+        "name": "source",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760661263.log",
+        "logRetained": true,
+        "logBytes": 197027,
+        "logSha256": "655f0fc04b09439d73d24af3f72b05f96a4d0b8c24f75baeb952715b6b3be301",
+        "tapSuites": [
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "node --test .github/tests/release-workflow.test.mjs",
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "node .github/scripts/check-vendor-export.mjs",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141760661273,
+        "name": "Native x64",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760661273.log",
+        "logRetained": true,
+        "logBytes": 547288,
+        "logSha256": "958f95b162bbe6394669373653e53c655c50a6e3aee5b7d59c848ea2ca0478e0",
+        "tapSuites": [
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm test",
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:native",
+            "tests": 87,
+            "pass": 87,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:compiler",
+            "tests": 235,
+            "pass": 201,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 34,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:compiler",
+            "tests": 499,
+            "pass": 499,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ],
+        "skipReasons": {
+          "ACK C and an independent DOS CPU emulator are required": 1,
+          "AVR binary64 compiler unavailable": 4,
+          "WASI compiler unavailable": 5,
+          "conditional selection": 8,
+          "amigacpm compiler/CPU oracle unavailable": 3,
+          "ataritos compiler/CPU oracle unavailable": 4,
+          "bk10dx compiler/CPU oracle unavailable": 5,
+          "unixv7 compiler/CPU oracle unavailable": 4
+        }
+      },
+      {
+        "id": 141760661347,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760661347.log",
+        "logRetained": true,
+        "logBytes": 362615,
+        "logSha256": "e75499ffbed937839c3c8aefa255892fd0bf5781222e943b4c4b747b0ba1761a",
+        "tapSuites": [
+          {
+            "command": "npm run test:wasm",
+            "tests": 204,
+            "pass": 204,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:parity",
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:compiler:wasm-parity",
+            "tests": 454,
+            "pass": 454,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:external-corpus:parity",
+            "tests": 14,
+            "pass": 14,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:browser",
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "npm run test:browser",
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141764984723,
+        "name": "Native compiled C on macOS",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984723.log",
+        "logRetained": true,
+        "logBytes": 312704,
+        "logSha256": "8ec43068cfe99b7660d64865effbf3d8a46aaf9bd2ab3294c38d02af8a5489c0",
+        "tapSuites": [
+          {
+            "command": "set -o pipefail",
+            "tests": 235,
+            "pass": 199,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 36,
+            "todo": 0
+          },
+          {
+            "command": "set -o pipefail",
+            "tests": 454,
+            "pass": 454,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ],
+        "skipReasons": {
+          "native interpreter unavailable": 2,
+          "ACK C and an independent DOS CPU emulator are required": 1,
+          "AVR binary64 compiler unavailable": 4,
+          "WASI compiler unavailable": 5,
+          "conditional selection": 8,
+          "amigacpm compiler/CPU oracle unavailable": 3,
+          "ataritos compiler/CPU oracle unavailable": 4,
+          "bk10dx compiler/CPU oracle unavailable": 5,
+          "unixv7 compiler/CPU oracle unavailable": 4
+        }
+      },
+      {
+        "id": 141764984759,
+        "name": "Portable CLI windows-2025",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984759.log",
+        "logRetained": true,
+        "logBytes": 20511,
+        "logSha256": "237779fbf430e3e3def3b987c978a3a913954e6c29ed3f42b4902d1e5a3896cb",
+        "tapSuites": [
+          {
+            "command": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+            "tests": 14,
+            "pass": 14,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141764984777,
+        "name": "Portable CLI ubuntu-24.04-arm",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984777.log",
+        "logRetained": true,
+        "logBytes": 21313,
+        "logSha256": "8dc49e2d4d3f0f5319c4ee3ea9a5b8f7fb001e603a5fa1862b63f17ccee44409",
+        "tapSuites": [
+          {
+            "command": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+            "tests": 15,
+            "pass": 15,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141764984798,
+        "name": "Compiled BASIC on pico",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984798.log",
+        "logRetained": true,
+        "logBytes": 54158,
+        "logSha256": "a694996834b6c5773cf2c88dd70ba875a1c94bef1e1e2971f5cf297c999a1124",
+        "tapSuites": []
+      },
+      {
+        "id": 141764984802,
+        "name": "Compiled BASIC on arduino-uno",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984802.log",
+        "logRetained": true,
+        "logBytes": 48858,
+        "logSha256": "e4c414c007a5d47e02760874c043f159307073ec3e716eeb4380ceae32a6f0c6",
+        "tapSuites": [
+          {
+            "command": "\"$AVR_CC\" --version",
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "\"$AVR_CC\" --version",
+            "tests": 13,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 5,
+            "todo": 0
+          }
+        ],
+        "skipReasons": {
+          "WASI compiler unavailable": 5
+        }
+      },
+      {
+        "id": 141764984803,
+        "name": "Portable CLI macos-15",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141764984803.log",
+        "logRetained": true,
+        "logBytes": 20773,
+        "logSha256": "81b2de126c2247d1c733da6d50445af58a47deb8faed180eb7b414b0ed0bc041",
+        "tapSuites": [
+          {
+            "command": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+            "tests": 15,
+            "pass": 15,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141767942004,
+        "name": "release",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      }
+    ],
+    "publishedArtifacts": [
+      {
+        "id": 15366055527,
+        "name": "crispbasic-compiled-pico-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "archive": "general/head-a08c3e4/artifact-15366055527/artifact.zip",
+        "verification": "general/head-a08c3e4/artifact-15366055527/verified.json",
+        "bytes": 3290154,
+        "sha256": "c3a15de10ba0f1f39e8676f66a91f2a910e6f400a9eab4b1b90b7c678d368570",
+        "memberCount": 46,
+        "allZipCRCsPassed": true
+      },
+      {
+        "id": 15365960390,
+        "name": "crispbasic-compiled-arduino-uno-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "archive": "general/head-a08c3e4/artifact-15365960390/artifact.zip",
+        "verification": "general/head-a08c3e4/artifact-15365960390/verified.json",
+        "bytes": 582420,
+        "sha256": "763fb4e903c4b055ebc232e74255fdd3a5590cb5f9c1bc6add3a45c8cb2241b3",
+        "memberCount": 37,
+        "allZipCRCsPassed": true
+      },
+      {
+        "id": 15365573703,
+        "name": "crispbasic-repository-corpus-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "archive": "general/head-a08c3e4/artifact-15365573703/artifact.zip",
+        "verification": "general/head-a08c3e4/artifact-15365573703/verified.json",
+        "bytes": 58443,
+        "sha256": "e6f9eab47b809f3b507a1c443f21d607c603c029bdeadec86988968a7db23ce4",
+        "memberCount": 1,
+        "allZipCRCsPassed": true
+      },
+      {
+        "id": 15365524149,
+        "name": "crispbasic-macos-compiler-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "archive": "general/head-a08c3e4/artifact-15365524149/artifact.zip",
+        "verification": "general/head-a08c3e4/artifact-15365524149/verified.json",
+        "bytes": 53377,
+        "sha256": "b5d10653b95392df6f756f2a4d0df4a710d1974ab4cd4a733a03a76ad38fae62",
+        "memberCount": 15,
+        "allZipCRCsPassed": true
+      },
+      {
+        "id": 15364233700,
+        "name": "crispbasic-wasm-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "archive": "general/head-a08c3e4/artifact-15364233700/artifact.zip",
+        "verification": "general/head-a08c3e4/artifact-15364233700/verified.json",
+        "bytes": 123056,
+        "sha256": "34cf29fa137795dfa6767615a931add8fb4fe1a6f1eb3903b8f48c129f0ec03c",
+        "memberCount": 9,
+        "allZipCRCsPassed": true
+      }
+    ],
+    "completeExecutedJobLogsRetained": true,
+    "completePublishedArtifactsRetained": true,
+    "advertisedZipByteLengthsAndSha256Matched": true,
+    "allZipCRCsPassed": true,
+    "treeIdentityProof": "head-merge-tree-identities.json"
+  },
+  "sourcePush": {
+    "schemaVersion": 1,
+    "repository": "CrispStrobe/crispbasic",
+    "pullRequest": 19,
+    "runId": 46393185232,
+    "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46393185232",
+    "event": "push",
+    "runAttempt": 1,
+    "headSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+    "checkoutSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+    "checkoutTreeSha": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+    "status": "completed",
+    "conclusion": "success",
+    "jobCount": 9,
+    "executedJobs": 3,
+    "passedJobs": 3,
+    "intentionallySkippedJobs": 6,
+    "jobs": [
+      {
+        "id": 141760474253,
+        "name": "imported-history",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760474253.log",
+        "logRetained": true,
+        "logBytes": 16426,
+        "logSha256": "373126c3852429cb9f73cc0af86422ad24d5ddb396029e10db546d95d29595f0",
+        "tapSuites": []
+      },
+      {
+        "id": 141760474740,
+        "name": "source",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760474740.log",
+        "logRetained": true,
+        "logBytes": 196240,
+        "logSha256": "964d28b06fe3e17706adf2546e81ae91db3f80e8cdf4beb43b499d74f108a4bc",
+        "tapSuites": [
+          {
+            "command": "npm test",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "node --test .github/tests/release-workflow.test.mjs",
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "command": "node .github/scripts/check-vendor-export.mjs",
+            "tests": 230,
+            "pass": 230,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 141760474762,
+        "name": "board-targets",
+        "status": "completed",
+        "conclusion": "success",
+        "failedSteps": [],
+        "log": "general/head-a08c3e4/job-141760474762.log",
+        "logRetained": true,
+        "logBytes": 12786,
+        "logSha256": "33b79bdc3f171242da19853b0a4abadebdc488939ee4b794eb89ddc4ec281898",
+        "tapSuites": []
+      },
+      {
+        "id": 141760476770,
+        "name": "Native compiled C on macOS",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      },
+      {
+        "id": 141760476826,
+        "name": "Portable CLI ${{ matrix.runner }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      },
+      {
+        "id": 141760476859,
+        "name": "Native ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      },
+      {
+        "id": 141760476886,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      },
+      {
+        "id": 141760477270,
+        "name": "Compiled BASIC on ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      },
+      {
+        "id": 141762101568,
+        "name": "release",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": [],
+        "log": null,
+        "logRetained": false
+      }
+    ],
+    "publishedArtifacts": [],
+    "completeExecutedJobLogsRetained": true,
+    "completePublishedArtifactsRetained": true,
+    "advertisedZipByteLengthsAndSha256Matched": true,
+    "allZipCRCsPassed": true,
+    "treeIdentityProof": "head-merge-tree-identities.json"
+  },
+  "darwin": {
+    "artifactId": 15365524149,
+    "qualification": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "sourceSha256": "db5165a1fa9fedbfc8794254174746df3c8aa4e207bb603c071aa0d7f7365170",
+      "binaryBytes": 35368,
+      "binarySha256": "b4392aa31ed34c22eb6208f6e85b00717f59d781b45dbe25b8510a05b00a29ee",
+      "format": "mach-o-64",
+      "reference": "pinned BBCSDL WASM interpreter",
+      "executions": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "outputBytes": 15,
+          "outputSha256": "ca458c7f3f14d188b9072548ab8dfe51e894683399bfb416f41bca3987994786",
+          "stderrBytes": 0
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "outputBytes": 15,
+          "outputSha256": "ca458c7f3f14d188b9072548ab8dfe51e894683399bfb416f41bca3987994786",
+          "stderrBytes": 0
+        }
+      ]
+    },
+    "compilerCore": {
+      "tests": 235,
+      "pass": 199,
+      "fail": 0,
+      "skipped": 36
+    },
+    "compilerWasmDifferential": {
+      "tests": 454,
+      "pass": 454,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "native": [
+    {
+      "target": "linux-x64",
+      "runtime": {
+        "tests": 87,
+        "pass": 87,
+        "fail": 0,
+        "skipped": 0
+      },
+      "compilerCore": {
+        "tests": 235,
+        "pass": 201,
+        "fail": 0,
+        "skipped": 34
+      },
+      "compilerDifferential": {
+        "tests": 499,
+        "pass": 499,
+        "fail": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "target": "linux-arm64",
+      "runtime": {
+        "tests": 87,
+        "pass": 87,
+        "fail": 0,
+        "skipped": 0
+      },
+      "compilerCore": {
+        "tests": 235,
+        "pass": 201,
+        "fail": 0,
+        "skipped": 34
+      },
+      "compilerDifferential": {
+        "tests": 499,
+        "pass": 499,
+        "fail": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "wasm": {
+    "runtime": 204,
+    "nativeWasmParity": 11,
+    "compiledCDifferential": 454,
+    "externalCorpus": 14,
+    "browser": 18,
+    "bundledBrowser": 12,
+    "allPassed": true,
+    "failures": 0,
+    "skipped": 0
+  },
+  "repositoryCorpusAudit": {
+    "artifactId": 15365573703,
+    "status": "passed",
+    "mode": "execution",
+    "census": {
+      "trackedBasicFiles": 32,
+      "reusableFixtures": 51,
+      "programs": 83,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 83,
+      "emitted": 320,
+      "expectedRefusals": 12,
+      "interpreterExecutions": 150,
+      "unavailableNativePinReferences": 16,
+      "compiledExecutions": 160,
+      "exactComparisons": 145,
+      "failures": 0
+    },
+    "limits": [
+      "Source preparation validates loading and mapping; actual interpreter execution and independent compiler parsing are recorded separately.",
+      "Only named reusable corpora are included here. Other embedded test programs remain covered by their owning test suites.",
+      "Pico and Uno C generation is not a firmware build or MCU execution.",
+      "Portable pin comparisons use matching static logical hosts; they do not simulate electrical circuits, CAD physics or scheduled external inputs.",
+      "The CAD robot requires external encoder input; its floating-input failure is recorded, not a completed robot simulation.",
+      "No physical hardware or full SDL graphics/audio host is executed by this audit."
+    ]
+  },
+  "portableCli": {
+    "macos-15": 15,
+    "ubuntu-24.04-arm": 15,
+    "windows-2025": 14,
+    "allPassed": true
+  },
+  "boards": {
+    "targets": [
+      {
+        "target": "pico",
+        "artifactId": 15366055527,
+        "validation": {
+          "status": "simulator-pin-trace-passed",
+          "simulator": "Brickwright/rp2040js",
+          "hardware": "not-run",
+          "circuitPhysics": false,
+          "fixtures": 9,
+          "coldBootsPerFixture": 2,
+          "timingToleranceMs": 1
+        },
+        "fixtureBuilds": 9,
+        "coldBoots": 18,
+        "fixtures": [
+          {
+            "fixture": "examples/compiler/pins.bas",
+            "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+            "generatedCSha256": "d7945b321355f7da8885d1c3172501fe2045fd4274023af901667e2668551fdf",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 81920,
+                "sha256": "221c4d3040b9c5ec90ee1bb2eaf99ab7a171c7fc9000a2d2cf63d7b51ac86e9e",
+                "file": "pico-pins.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 595552,
+                "sha256": "4774fafe952a60235525d07c6c291a7d2adb01f886ee134f83c48aff67c36079",
+                "file": "pico-pins.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 40748,
+                "sha256": "a4017fb7853a4741bc9d1bc599e30e313af1c4f2e92c58246ecf93fa670b07aa",
+                "file": "pico-pins.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "",
+              ""
+            ]
+          },
+          {
+            "fixture": "examples/compiler/console.bas",
+            "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+            "generatedCSha256": "7c63e1ca90c6e0926c7ed95adab8d8a0249d3c91c0285437f42fc4a77c611a47",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 130560,
+                "sha256": "6944f2b006fdf1c645f090d19f05417dd9a4e67d0fbc8f696d5944af5481e023",
+                "file": "pico-console.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 763344,
+                "sha256": "7d9bc7941ef35a272a41a982b246d718d82db8565b6e0d5f114502b527894e52",
+                "file": "pico-console.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 65172,
+                "sha256": "a386cc71369b29e752ec72fb83311dc342e169d72f70a11e29bb563a109434ff",
+                "file": "pico-console.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+              "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/decimal.bas",
+            "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+            "generatedCSha256": "f5f37fcbed278fa0a1bd008511ac7f9720b0b55efff68cf0a4351d99d03acada",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 100352,
+                "sha256": "561a9b70935c15ecab4beb5b0fa0888b6fb5631859c7d8715628b5b5b66972c3",
+                "file": "pico-decimal.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 666912,
+                "sha256": "f2b16a7ca5acbc5c034d697586207eac9d1d040f54085ebf836f5c90ecd8c418",
+                "file": "pico-decimal.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 50108,
+                "sha256": "976904ee51814efd1beaf077601bcf3f191ba9457d1125786abfcc28b3df7a15",
+                "file": "pico-decimal.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+              "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/overflow.bas",
+            "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+            "generatedCSha256": "6ae5fcb0b8743adcd43a824e39e5e3330ec7ad475788a21fc3fd96b2e308a491",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 96256,
+                "sha256": "841f86ef9458a51f9534671dd5adc32ef3e8c2cffcd7132ac5fb267af06fc071",
+                "file": "pico-overflow.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 648552,
+                "sha256": "51a49a3a3009ae48f2da680568125fa5a0cb72b6f23cc9bf8f403d71ad4d3aba",
+                "file": "pico-overflow.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 47916,
+                "sha256": "a953dc27db3586ece7fa91893781a725a95974dfbd5fa29456447fdfb785e94d",
+                "file": "pico-overflow.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-prefix-and-runtime-error"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "before overflow\r\nBASIC line 3: numeric overflow or domain error\r\n",
+              "before overflow\r\nBASIC line 3: numeric overflow or domain error\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/formatted-data.bas",
+            "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+            "generatedCSha256": "27ac12a1fc0d88e696cb3b874c6c1589187ee2d54a8cb9317ce1a445d2d20d89",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 100352,
+                "sha256": "e48bc47608c51b59a90332a36958677f875b7e9b74bc8d1d4e1af03a90d0e03f",
+                "file": "pico-formatted-data.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 666368,
+                "sha256": "2c34ed49afdaf8c41b57ed903ade00f137b7df3a6312328745ddf0c7803bc7b2",
+                "file": "pico-formatted-data.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 50068,
+                "sha256": "740841e96d6680137a350104843d513e979e48ac94ea77a632e1d97cde845c10",
+                "file": "pico-formatted-data.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+              "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/input.bas",
+            "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+            "generatedCSha256": "7c4b3fe7f8d617d01bc72200ae963123ec7e5a2a4ca3c29b0a28a0bcea39f3f0",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 100864,
+                "sha256": "efd8c51055e232cb0ab214ae47af5c3c1273ded7f7e4bea0a4d122e52677cdf4",
+                "file": "pico-input.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 667432,
+                "sha256": "78bd7b075bad402661b384e66271573aeb3590562c9dc91d7264152730aea638",
+                "file": "pico-input.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 50324,
+                "sha256": "c2e081dae49aaad87598f8343d0caf525550d3099544cb2cdbdaf375fc780a32",
+                "file": "pico-input.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes",
+              "uartInputBytes": 28
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+              "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/arrays.bas",
+            "sourceSha256": "aaea1e436607418a3f244f96339e3ad7ef3717b8fac195bda4549d79673859f0",
+            "generatedCSha256": "df4d74b9afe92468c55dba2ab065a5e1f3c748c4983fd4b24bf10351bd8bf6e4",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 133120,
+                "sha256": "c0b496c98bc1e689a3a390fc7971b5d0b671462eb27a1ef6b021eedaf9c5a52a",
+                "file": "pico-arrays.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 773048,
+                "sha256": "7a63b0698140e84b09abced10d216d955a4962893dbcc0378db51452d4dcdfc7",
+                "file": "pico-arrays.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 66516,
+                "sha256": "8c40ec395283b988183cd52e3a4d1b5d5c9d90ae6f11de4ce8c2266b3e84367e",
+                "file": "pico-arrays.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "strck\r\n",
+              "strck\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/array-queries.bas",
+            "sourceSha256": "6b069433725dc3e463ba7f168ee8689018c28fe8567334e41011f84df12574a2",
+            "generatedCSha256": "933883c2db3ba8aebf6323bfdebc5fcc2ef5f0892ca25b3a6cbf35ceb163e5dd",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 101376,
+                "sha256": "7107ed0d764786c0ca5a1521673d4fa1bf284d763f623a360575ad9918d71cd4",
+                "file": "pico-array-queries.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 665920,
+                "sha256": "edccde6c80a8f42671a1e29e12a056784d404ec52bcdcfc79a693aa4658ec9ce",
+                "file": "pico-array-queries.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 50588,
+                "sha256": "5b17306c1ae8c51d14721d1c911cde876402e98075f873bb18f2461d0d40edf8",
+                "file": "pico-array-queries.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "1,1,7:abc:3\r\n",
+              "1,1,7:abc:3\r\n"
+            ]
+          },
+          {
+            "fixture": "examples/compiler/array-parameters.bas",
+            "sourceSha256": "4d417dfae8347b6000d9078fe57c6f3b1cc3cc8697681d892447a093b0f0f64c",
+            "generatedCSha256": "1dd328336fe40a633167b5275a9199501478ca405e3afb782fc35ba5f140006b",
+            "artifacts": [
+              {
+                "format": "uf2",
+                "bytes": 103936,
+                "sha256": "6c81a155a810db15f33d00ce0201b67a2f5b72320954d42a25a575211704f6a9",
+                "file": "pico-array-parameters.uf2"
+              },
+              {
+                "format": "elf",
+                "bytes": 676884,
+                "sha256": "1bf7c691b3095113856911e42c899f2aedc480fa5c56f982079b8819ccbc1d65",
+                "file": "pico-array-parameters.elf"
+              },
+              {
+                "format": "bin",
+                "bytes": 51732,
+                "sha256": "ccff5d50e0bb2a44e977327c94cd455e9da74439ab49a718538523520725d064",
+                "file": "pico-array-parameters.bin"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/rp2040js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "1,1,12:abc!:4\r\n",
+              "1,1,12:abc!:4\r\n"
+            ],
+            "exactArrayParameterOutputBytes": 15
+          }
+        ]
+      },
+      {
+        "target": "arduino-uno",
+        "artifactId": 15365960390,
+        "validation": {
+          "status": "simulator-pin-trace-passed",
+          "simulator": "Brickwright/avr8js",
+          "hardware": "not-run",
+          "circuitPhysics": false,
+          "fixtures": 9,
+          "coldBootsPerFixture": 2,
+          "timingToleranceMs": 1
+        },
+        "fixtureBuilds": 9,
+        "coldBoots": 18,
+        "fixtures": [
+          {
+            "fixture": "examples/compiler/pins.bas",
+            "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+            "generatedCSha256": "07f023db2ef5bdb50480e582965e4364dbc541cf22fb6758d5b3834009e619f8",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 21041,
+                "sha256": "61e32f0ad959ee4668c858a5278fbfb3200d2feea9cf94f1d61e404246284b9c",
+                "file": "arduino-uno-pins.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 31508,
+                "sha256": "f08bdfd19a863b639f9d0379cecc85318b41fd61e88dc320ce0e2d74be03306b",
+                "file": "arduino-uno-pins.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "",
+              ""
+            ],
+            "resources": {
+              "flashBytes": 7472,
+              "staticRamBytes": 396,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/console.bas",
+            "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+            "generatedCSha256": "e30c233082c29cbd058120524391ff42d4ac1d0d1e7cc4ab65c581c526de5004",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 70574,
+                "sha256": "2c0da7c2500e480c248e1729a71e32f09bafc7c8a3aaa8b693c4a72559601a05",
+                "file": "arduino-uno-console.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 72684,
+                "sha256": "bf9d1997ca76925d73f89e70a919dc1f1d153b726d9543c59bca67e86491712a",
+                "file": "arduino-uno-console.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+              "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n"
+            ],
+            "resources": {
+              "flashBytes": 25082,
+              "staticRamBytes": 610,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/decimal.bas",
+            "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+            "generatedCSha256": "204a7756998350e2392dfe639251ec590cbf26bdea218ae06eb1bb5525c22828",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 53289,
+                "sha256": "3c13475f724cbc9fac4d5fe1edf8894ce67cd8eda22033a53f8479a27df47bfe",
+                "file": "arduino-uno-decimal.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 54348,
+                "sha256": "492c16af3f5ad1fcb1e996383d3a3ac81d14cb09bac02c86829320aacbabef12",
+                "file": "arduino-uno-decimal.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+              "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n"
+            ],
+            "resources": {
+              "flashBytes": 18942,
+              "staticRamBytes": 566,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/overflow.bas",
+            "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+            "generatedCSha256": "dfc8b448d514cd3ae99189f945618e764de6b1ed6ea6a4c28caa3e120cc32de4",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 43770,
+                "sha256": "3dc4f563f663b7e4a2a9237814ff17cefd4aef9c5225508d11ced6152a2a2a0b",
+                "file": "arduino-uno-overflow.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 47536,
+                "sha256": "9dd4f3bbe032a7075e6ad86716af729c5dfc77caab0bc1ed754a5106f9ec1ec5",
+                "file": "arduino-uno-overflow.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-prefix-and-runtime-error"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "before overflow\r\nBASIC line 3: numeric overflow or domain error\n",
+              "before overflow\r\nBASIC line 3: numeric overflow or domain error\n"
+            ],
+            "resources": {
+              "flashBytes": 15554,
+              "staticRamBytes": 372,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/formatted-data.bas",
+            "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+            "generatedCSha256": "a2d7ff438cdbbfbaf78602db1e32d419cc0264681a7922407f61310a2497a6a7",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 53445,
+                "sha256": "501130767fe0519f0cba8b7bddc7c5c47e2b7f732363904cb65754ad4082cc73",
+                "file": "arduino-uno-formatted-data.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 55160,
+                "sha256": "d716f9c6c9bc1b16c3bab0b2e344269b81f86301da91f6b4d2bb7087df437566",
+                "file": "arduino-uno-formatted-data.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+              "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n"
+            ],
+            "resources": {
+              "flashBytes": 18994,
+              "staticRamBytes": 710,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/input.bas",
+            "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+            "generatedCSha256": "6c47c641420de6e4c58b7f9b69410d6cc89f15b34a28d7af199d0b3ee1f60480",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 51862,
+                "sha256": "e5196df96c99c72e8a7eca457ad48175b45b6db02bb42c6f8f2c1f454e0fbe1c",
+                "file": "arduino-uno-input.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 55368,
+                "sha256": "584b5bfb8da87e95481689d597ccf39eb5c91905359bac4883cbbc5efeaec40b",
+                "file": "arduino-uno-input.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes",
+              "uartInputBytes": 28
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+              "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n"
+            ],
+            "resources": {
+              "flashBytes": 18430,
+              "staticRamBytes": 656,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/arrays.bas",
+            "sourceSha256": "aaea1e436607418a3f244f96339e3ad7ef3717b8fac195bda4549d79673859f0",
+            "generatedCSha256": "234d3a4645622320934f13d7ab2a02a057a6316734adbe349830268cd14dc284",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 78510,
+                "sha256": "5270bfb2ec590368e28d1027b4a6c1c5ffde476c363ab9838e3397d5682078d2",
+                "file": "arduino-uno-arrays.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 76660,
+                "sha256": "63af12e3f0efe70bc6dba35afe2361aeb45583a7b8139a17cb968e966b365111",
+                "file": "arduino-uno-arrays.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "strck\r\n",
+              "strck\r\n"
+            ],
+            "resources": {
+              "flashBytes": 27906,
+              "staticRamBytes": 878,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/array-queries.bas",
+            "sourceSha256": "6b069433725dc3e463ba7f168ee8689018c28fe8567334e41011f84df12574a2",
+            "generatedCSha256": "c924a697c765ebda09d079a2871defbf30f914fb23e866871edeaa550aee2daf",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 51379,
+                "sha256": "51e7571d15ff90f30037770333af396698f0662974a903b667d78a481644202b",
+                "file": "arduino-uno-array-queries.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 51384,
+                "sha256": "b754d0fa9c303bc589026925bac49e1c637d77ef4a509a22fc79d55e46b0fd64",
+                "file": "arduino-uno-array-queries.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "1,1,7:abc:3\r\n",
+              "1,1,7:abc:3\r\n"
+            ],
+            "resources": {
+              "flashBytes": 18260,
+              "staticRamBytes": 712,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            }
+          },
+          {
+            "fixture": "examples/compiler/array-parameters.bas",
+            "sourceSha256": "4d417dfae8347b6000d9078fe57c6f3b1cc3cc8697681d892447a093b0f0f64c",
+            "generatedCSha256": "1b2444e045a363b462acb1eafec23e307ff38ba83667f870156668f5e00f6a4f",
+            "artifacts": [
+              {
+                "format": "ihex",
+                "bytes": 58497,
+                "sha256": "eb903457fedbf69e09205f786fb23dcc9b86f584f8f9d9beb5b92727b6d16f4d",
+                "file": "arduino-uno-array-parameters.hex"
+              },
+              {
+                "format": "elf",
+                "bytes": 55296,
+                "sha256": "9f4ce1802d73554991b5fe2402fbd65466867f99b846ed54060e6abdbf6d6bd0",
+                "file": "arduino-uno-array-parameters.elf"
+              }
+            ],
+            "validation": {
+              "status": "simulator-pin-trace-passed",
+              "simulator": "Brickwright/avr8js",
+              "hardware": "not-run",
+              "circuitPhysics": false,
+              "coldBoots": 2,
+              "timingToleranceMs": 1,
+              "uartComparison": "exact-bytes"
+            },
+            "coldBoots": 2,
+            "coldBootOutputs": [
+              "1,1,12:abc!:4\r\n",
+              "1,1,12:abc!:4\r\n"
+            ],
+            "resources": {
+              "flashBytes": 20792,
+              "staticRamBytes": 822,
+              "flashLimitBytes": 32256,
+              "staticRamLimitBytes": 1536,
+              "reservedStackBytes": 512,
+              "numericFormat": "binary64"
+            },
+            "exactArrayParameterOutputBytes": 15,
+            "capacityMargins": {
+              "flashHeadroomBytes": 11464,
+              "staticRamHeadroomBytes": 714,
+              "reservedStackBytes": 512
+            }
+          }
+        ]
+      }
+    ],
+    "totalFixtureBuilds": 18,
+    "totalColdBoots": 36,
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "unoAdditionalSuites": [
+      {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 13,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 5
+      }
+    ],
+    "skipScope": "Native/Darwin compiler-core optional toolchain routes and five nonselected Uno build routes are reported as skips, not passes. Pico verification uses the fixture receipt rather than a TAP suite."
+  },
+  "mergeTreeProof": "head-merge-tree-identities.json",
+  "history": {
+    "main": {
+      "schemaVersion": 1,
+      "runId": 46391361590,
+      "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46391361590",
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "checkoutMergeSha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "checkoutTreeSha": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+      "conclusion": "cancelled",
+      "jobConclusions": {
+        "success": 4,
+        "failure": 2,
+        "skipped": 1,
+        "cancelled": 6
+      },
+      "jobs": [
+        {
+          "id": 141754344491,
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": [],
+          "log": "general/attempt-1-wasm.log",
+          "logRetained": true,
+          "logBytes": 362498,
+          "logSha256": "7c4afe82cac8d8b8af5bf390d7ef6b10dc92922db37a69e543dd98cd10d59bea",
+          "tapSuites": [
+            {
+              "command": "npm run test:wasm",
+              "tests": 204,
+              "pass": 204,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:parity",
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:compiler:wasm-parity",
+              "tests": 454,
+              "pass": 454,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:external-corpus:parity",
+              "tests": 14,
+              "pass": 14,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:browser",
+              "tests": 18,
+              "pass": 18,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:browser",
+              "tests": 12,
+              "pass": 12,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          ]
+        },
+        {
+          "id": 141754344571,
+          "name": "Native arm64",
+          "status": "completed",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Verify the independent C99 compiler"
+          ],
+          "log": "general/attempt-1-native-arm64.log",
+          "logRetained": true,
+          "logBytes": 333194,
+          "logSha256": "f351a9a62025a151e914e1deae90d69e700f3e37aeee912913b0d73161f6fc0e",
+          "tapSuites": [
+            {
+              "command": "npm test",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm test",
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm test",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:native",
+              "tests": 87,
+              "pass": 87,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:compiler",
+              "tests": 235,
+              "pass": 200,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 34,
+              "todo": 0
+            }
+          ],
+          "skipReasons": {
+            "ACK C and an independent DOS CPU emulator are required": 1,
+            "AVR binary64 compiler unavailable": 4,
+            "WASI compiler unavailable": 5,
+            "conditional selection": 8,
+            "amigacpm compiler/CPU oracle unavailable": 3,
+            "ataritos compiler/CPU oracle unavailable": 4,
+            "bk10dx compiler/CPU oracle unavailable": 5,
+            "unixv7 compiler/CPU oracle unavailable": 4
+          }
+        },
+        {
+          "id": 141754344597,
+          "name": "Native x64",
+          "status": "completed",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Verify the independent C99 compiler"
+          ],
+          "log": "general/attempt-1-native-x64.log",
+          "logRetained": true,
+          "logBytes": 332632,
+          "logSha256": "7b3161d2f9c0a81b8199b1904f128c0eb35886e7c64f0fda65c15bb084d54a72",
+          "tapSuites": [
+            {
+              "command": "npm test",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm test",
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm test",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:native",
+              "tests": 87,
+              "pass": 87,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "npm run test:compiler",
+              "tests": 235,
+              "pass": 200,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 34,
+              "todo": 0
+            }
+          ],
+          "skipReasons": {
+            "ACK C and an independent DOS CPU emulator are required": 1,
+            "AVR binary64 compiler unavailable": 4,
+            "WASI compiler unavailable": 5,
+            "conditional selection": 8,
+            "amigacpm compiler/CPU oracle unavailable": 3,
+            "ataritos compiler/CPU oracle unavailable": 4,
+            "bk10dx compiler/CPU oracle unavailable": 5,
+            "unixv7 compiler/CPU oracle unavailable": 4
+          }
+        },
+        {
+          "id": 141754344668,
+          "name": "imported-history",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141754344860,
+          "name": "board-targets",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141754346452,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "skipped",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749218,
+          "name": "Compiled BASIC on pico",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749269,
+          "name": "Compiled BASIC on arduino-uno",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749290,
+          "name": "Portable CLI windows-2025",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749335,
+          "name": "Native compiled C on macOS",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749347,
+          "name": "Portable CLI macos-15",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141758749413,
+          "name": "Portable CLI ubuntu-24.04-arm",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        },
+        {
+          "id": 141760518859,
+          "name": "release",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "failedSteps": [],
+          "log": null,
+          "logRetained": false
+        }
+      ],
+      "publishedArtifacts": [
+        {
+          "id": 15365081282,
+          "name": "crispbasic-wasm-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "general/artifact-15365081282/artifact.zip",
+          "verification": "general/artifact-15365081282/verified.json",
+          "bytes": 123056,
+          "sha256": "9b1c4e8c7aef069cb17eb6c04286976d9b819073545fac4baa0a32317ff62708",
+          "memberCount": 9,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363997141,
+          "name": "crispbasic-repository-corpus-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "general/artifact-15363997141/artifact.zip",
+          "verification": "general/artifact-15363997141/verified.json",
+          "bytes": 58442,
+          "sha256": "617186112e593cf4678f41972e1d370896a78037c998fad0611fd7145de760fa",
+          "memberCount": 1,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363752921,
+          "name": "crispbasic-compiled-pico-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "general/artifact-15363752921/artifact.zip",
+          "verification": "general/artifact-15363752921/verified.json",
+          "bytes": 7113926,
+          "sha256": "877f8a4ba11a6f3b315c94f725fec98b35c19e799ca3d591c71dfd50cecd72fb",
+          "memberCount": 959,
+          "allZipCRCsPassed": true
+        }
+      ],
+      "completePublishedArtifactsRetained": true,
+      "completeExecutedJobLogsRetained": false,
+      "retainedJobLogCount": 3,
+      "failure": "Both native jobs failed the inherited host-rounding assertion in compiler-decimal.test.mjs. The follow-up corrects the test reference; production code is unchanged.",
+      "failureTest": "AVR binary64 packing and decimal formatting agree with independent host rounding",
+      "cancelledRunArtifact": "The 7,113,926-byte Pico ZIP was published by a cancelled job. It is retained as partial historical build evidence, not qualification.",
+      "missingOldLogs": "Old imported-history, board-targets, portable Windows and cancelled/skipped jobs have no retained job log here."
+    },
+    "sourcePush": {
+      "runId": 46391204421,
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "metadata": "general/source-jobs.json",
+      "executedJobs": 3,
+      "passedJobs": 3,
+      "intentionallySkippedJobs": 6,
+      "retainedJobs": [
+        {
+          "id": 141753795987,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": [],
+          "log": "general/source-job.log",
+          "logRetained": true,
+          "logBytes": 196220,
+          "logSha256": "7232e26208aac35afa7018df8178424340b3efc15cf0a099f51083223ca0f929",
+          "tapSuites": [
+            {
+              "command": "npm test",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "node --test .github/tests/release-workflow.test.mjs",
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "command": "node .github/scripts/check-vendor-export.mjs",
+              "tests": 230,
+              "pass": 230,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          ]
+        }
+      ],
+      "completeExecutedJobLogsRetained": false
+    },
+    "preserved": true
+  },
+  "retention": {
+    "finalMainArtifactCount": 5,
+    "finalMainArchiveBytes": 4107450,
+    "finalMainExecutedJobLogs": 12,
+    "finalSourceExecutedJobLogs": 3,
+    "historicalMainArtifactCount": 3,
+    "historicalMainArchiveBytes": 7295424,
+    "historicalMainJobLogs": 3,
+    "historicalSourceJobLogs": 1,
+    "generalTotalArtifactCount": 8,
+    "generalTotalArchiveBytes": 11402874,
+    "generalTotalRetainedJobLogs": 19,
+    "advertisedSizesAndSha256Matched": true,
+    "allZipCRCsPassed": true,
+    "allFinalExecutedJobLogsRetained": true,
+    "allHistoricalExecutedJobLogsRetained": false
+  },
+  "combinedHosted": {
+    "selectedRunsIncludingSourcePush": 6,
+    "finalExecutedJobs": 35,
+    "finalPassedJobs": 35,
+    "intentionalSkippedJobsInFinalMainAndSource": 7,
+    "publishedArtifactCountIncludingHistory": 37,
+    "archiveBytesIncludingHistory": 40694497,
+    "retainedJobLogsIncludingHistory": 45,
+    "otherSelectedGates": "hosted-results.json",
+    "historyCompleteness": "All published ZIPs in the retained final/history artifact inventories are present and verified. Historical general-job logs are partial; no complete-history-log claim is made."
+  },
+  "collectionComplete": true
+}

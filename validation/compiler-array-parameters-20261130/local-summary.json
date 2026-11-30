@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "compilerCommit": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+  "compilerTree": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+  "localQualification": "Working-tree implementation tests associated with beca0cd9 by source fingerprints, plus five targeted test-only follow-up checks at a08c3e47. Complete local suites were not rerun at the follow-up revision.",
+  "sourcePackagePasses": 230,
+  "nativeRuntimePasses": 87,
+  "compilerCore": {
+    "passed": 201,
+    "skippedOptionalTools": 34,
+    "total": 235
+  },
+  "nativeDifferentialPasses": 499,
+  "binary64DifferentialPasses": 454,
+  "focusedArrayChecks": 117,
+  "arithmeticChecks": 10,
+  "focusedSanitizerExecutions": 8,
+  "nativeReferenceBuild": "core-only; complete library/font installation omitted; required aagfx library verified",
+  "wasmReference": "Prior pinned artifact, current local input and binary SHA256 identities verified",
+  "qualificationHead": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "qualificationTree": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+  "sourceEquivalence": "source-equivalence.json",
+  "vendorExportPasses": 230,
+  "workflowContractPasses": 11,
+  "independentArithmeticComparisons": 12,
+  "testOnlyFollowup": {
+    "passed": 5,
+    "decimalHarnessRows": 1077,
+    "fixedParserAnchors": 10,
+    "continuedCallChecks": 4,
+    "receipt": "test-harness-followup.log"
+  },
+  "sanitizerScope": {
+    "tools": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "executions": 8,
+    "addressSanitizerOptions": "detect_leaks=0",
+    "leakDetectionEnabled": false,
+    "leakFreedomClaimed": false
+  },
+  "artifactScope": "Local public synthetic/example qualification and reference provenance only; hosted jobs and private-corpus outputs are separate evidence.",
+  "inventoryScope": "Every retained regular file other than manifest.json; the manifest excludes itself to avoid a self-referential hash.",
+  "inventoryTotals": {
+    "files": 75,
+    "bytes": 2491281
+  },
+  "archiveRoot": "local/",
+  "fullManifest": "local/manifest.json",
+  "readableScope": "Local qualification only. The archived README and original suite logs retain precise revision and provenance limits; this is not a hosted-run summary."
+}

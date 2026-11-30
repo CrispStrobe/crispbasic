@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "status": "verified",
+  "verifiedAt": "2026-11-30T09:58:19.218232+00:00",
+  "implementationCommit": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+  "implementationTree": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+  "qualificationHead": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "qualificationTree": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+  "scope": "Read-only comparison of Git tree entries, recorded source fingerprints and retained reference inputs; no test suite or hosted workflow rerun is claimed.",
+  "treeComparison": {
+    "implementationEntries": 560,
+    "followupEntries": 560,
+    "identicalEntries": 558,
+    "identityIncludes": [
+      "path",
+      "mode",
+      "type",
+      "object-id"
+    ],
+    "changedEntries": [
+      {
+        "path": "tests/compiler-array-parameter-cases.mjs",
+        "implementation": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d2db34db74fe4c28d50d8f85bcd82ef5756ba286",
+          "bytes": 16588,
+          "sha256": "488c4610c2b00eaf2a97dfcbcb40273df1e961d6636b03f58162ddaa1b533ece"
+        },
+        "followup": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c4a83caeb1912a501309dd49f5d4c16fb6a6f5e4",
+          "bytes": 16598,
+          "sha256": "8babecfeeed4d138085e31295ddbe68342f4d01f1380e0f78f5029d0ce9668e4"
+        }
+      },
+      {
+        "path": "tests/compiler-decimal.test.mjs",
+        "implementation": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "40ce1369ec8ef94822276e6a1b08e39d8102fa1c",
+          "bytes": 4810,
+          "sha256": "1f07e4ffe8dd135494d1096af51bf507099c179eafe9a903b9282389eb8ea1b4"
+        },
+        "followup": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "273b12cf1b41867f14d06f07d3659d174be304a0",
+          "bytes": 6437,
+          "sha256": "3c1dc8ce085bcd40bb1d7e00f553f8729f961f7d1f9a40bfd6653bb8b74f88d5"
+        }
+      }
+    ],
+    "addedEntries": [],
+    "removedEntries": [],
+    "productionChanges": []
+  },
+  "savedSourceFingerprints": {
+    "file": "source-fingerprints.json",
+    "sha256": "bf35b19bf7110ff6f2c5e26d6d9d578e798381ff31281b2727e1f353c558188a",
+    "entries": 212,
+    "implementationMatches": 212,
+    "followupMatches": 210,
+    "followupDifferences": [
+      "tests/compiler-array-parameter-cases.mjs",
+      "tests/compiler-decimal.test.mjs"
+    ]
+  },
+  "priorEquivalenceReceipt": {
+    "file": "test-only-followup.json",
+    "sha256": "eb2047c5757143ccfa655fbbbddea45817ee42bcf44116dba02324d8e8b103ae",
+    "revisionPathsCountsAnd558IdenticalEntriesVerifiedAgainstGit": true
+  },
+  "testOnlyPatch": {
+    "file": "test-only-followup.patch",
+    "bytes": 6515,
+    "sha256": "bfdee9bf4e61d9c100244ff1ff2f63d4e771a494e94d60c67ca2f8b202dffa8f"
+  },
+  "nativeReferenceVerification": {
+    "provenanceFile": "native-core-build-provenance.json",
+    "buildMode": "core-only",
+    "standardLibrariesComplete": false,
+    "binarySha256": "6661abad219e1f6d13a927f37cf1c04454e4dd046f48205c615160c19d875187",
+    "trackedLocalInputsVerifiedAgainstBothCommits": 5,
+    "retainedCoreOnlyBuildScriptVerified": true,
+    "selectedPublicLibrary": {
+      "path": "lib/aagfxlib.bbc",
+      "bytes": 13068,
+      "sha256": "3a22456c65cc327d7ff483310e4f5dc8d8265f04f96586cbe4268c913d1da793",
+      "matchesPinnedLibraryLock": true
+    }
+  },
+  "wasmReferenceVerification": {
+    "provenanceFile": "wasm-reuse-verification.json",
+    "origin": "Previously built pinned artifact; reused locally",
+    "localInputsVerifiedAgainstBothCommits": 9,
+    "wasmSha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+    "moduleSha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+  },
+  "qualificationInterpretation": {
+    "completeLocalLogs": "Working-tree implementation tests associated with beca0cd9 by source fingerprints, not complete local reruns at a08c3e47.",
+    "followupTests": "Five targeted checks in test-harness-followup.log, including four replacement line-diagnostic checks and the 1077-row decimal harness with ten fixed parser anchors.",
+    "sanitizers": "Eight focused ASan/UBSan executions with ASAN_OPTIONS=detect_leaks=0; no LeakSanitizer or leak-freedom claim.",
+    "hostedBuilds": "Separate standard hosted workflow receipts are required; this directory does not certify a hosted matrix.",
+    "privateCorpus": "No private originals or generated derivatives included."
+  }
+}

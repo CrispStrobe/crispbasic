@@ -1,0 +1,2805 @@
+{
+  "schemaVersion": 1,
+  "implementationCommit": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+  "qualificationHead": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "headTree": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+  "changedFiles": [
+    "tests/compiler-array-parameter-cases.mjs",
+    "tests/compiler-decimal.test.mjs"
+  ],
+  "identicalTrackedEntries": 558,
+  "productionAndFixtureChanges": [],
+  "identicalEntries": [
+    {
+      "path": ".github/README.md",
+      "mode": "100644",
+      "sha": "3e1d4c48c0358eaa6aae04c22b702601c3e15f2c"
+    },
+    {
+      "path": ".github/scripts/check-vendor-export.mjs",
+      "mode": "100644",
+      "sha": "1c985031b41d34675f38d88a388058550ec59395"
+    },
+    {
+      "path": ".github/scripts/verify-macos-compiler.mjs",
+      "mode": "100644",
+      "sha": "0225c5004139f0e37e85527f80cc869389084a9b"
+    },
+    {
+      "path": ".github/tests/release-workflow.test.mjs",
+      "mode": "100644",
+      "sha": "613b5f50a3ee628c5d8c9e8d872a59025284f6d4"
+    },
+    {
+      "path": ".github/validation/hardware-selection-20261129.md",
+      "mode": "100644",
+      "sha": "e3fb54a278aaa9f2d125d0cc785e4242247fee0e"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "sha": "3eeda028df76adbf63cc1e6b661082f3a7343d2f"
+    },
+    {
+      "path": ".github/workflows/compact-targets.yml",
+      "mode": "100644",
+      "sha": "6b0dde9fb86a9b8ac7498a7c5a42263a9155329a"
+    },
+    {
+      "path": ".github/workflows/cpu-emulation.yml",
+      "mode": "100644",
+      "sha": "bf9dc536c5f131f529923704d3c150aeb3039931"
+    },
+    {
+      "path": ".github/workflows/direct-targets.yml",
+      "mode": "100644",
+      "sha": "8afc8cce6e1d888ca82bd27b8c3bc7c09c9a0521"
+    },
+    {
+      "path": ".github/workflows/sdl-bundles.yml",
+      "mode": "100644",
+      "sha": "717e0c6717ee9d9e54fc625b6b73f13b638ff073"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "sha": "9be26cb6c8e856438daf1bae3f3a457f3c0f0658"
+    },
+    {
+      "path": "ACK-INTEGRATION.md",
+      "mode": "100644",
+      "sha": "e3671fbdc902bf3bedec7a073c64f853bc893878"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "mode": "100644",
+      "sha": "bd8d1ca668db367774d822d25a89ac63c29e7ec9"
+    },
+    {
+      "path": "AUDITING.md",
+      "mode": "100644",
+      "sha": "f7ce8c1ae12f22d56e0118840013d67d677fbe98"
+    },
+    {
+      "path": "BOARD-SIMULATION.md",
+      "mode": "100644",
+      "sha": "07084e7657854a1862fad3181a1f268c007b6ba9"
+    },
+    {
+      "path": "BOARD-TARGETS.md",
+      "mode": "100644",
+      "sha": "89613298c68db5a5749d1f890d5abf7f6a37e822"
+    },
+    {
+      "path": "BRICKWRIGHT.md",
+      "mode": "100644",
+      "sha": "fac03f507542ab2ffddb0a42b140ef8c299128cb"
+    },
+    {
+      "path": "BUNDLING.md",
+      "mode": "100644",
+      "sha": "eca71864a5306736bf61b0d7c9656f615a465cea"
+    },
+    {
+      "path": "CLI.md",
+      "mode": "100644",
+      "sha": "510a16d3d0132c0d8c358d9fed541da4686fbd65"
+    },
+    {
+      "path": "COMPILATION-TARGETS.md",
+      "mode": "100644",
+      "sha": "7e7484e1841b068302c6e6654cf5c4584c7f15c8"
+    },
+    {
+      "path": "COMPILER.md",
+      "mode": "100644",
+      "sha": "527a76bbe326c759e4d94689aa362193a25e0824"
+    },
+    {
+      "path": "COMPILING-BOARDS.md",
+      "mode": "100644",
+      "sha": "a08bd53ca359a2de29a23c4899b680a4b26ac06c"
+    },
+    {
+      "path": "CPU-EMULATION.md",
+      "mode": "100644",
+      "sha": "cc0f42bfe3572a07b0a69c9b2ea4bddf6d0b90d7"
+    },
+    {
+      "path": "GENERATOR.md",
+      "mode": "100644",
+      "sha": "f4e211150fcb2d1487c6098d725f5c3f6f3166db"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "sha": "5b291e83c7402eb74588422ede329d9e9935e183"
+    },
+    {
+      "path": "PORTABILITY.md",
+      "mode": "100644",
+      "sha": "8d56fb436afa2147840df2ae4138ed30ae1a55e8"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "sha": "202587b5b2481b43be261ac392de515b732a9195"
+    },
+    {
+      "path": "SDL-BUNDLING.md",
+      "mode": "100644",
+      "sha": "0fc1c6ebcb2db373b50e0b9961d83e82376368fc"
+    },
+    {
+      "path": "SDL-WEB.md",
+      "mode": "100644",
+      "sha": "21549c7cdb3712210187d8409db1b4a7650b4c61"
+    },
+    {
+      "path": "SIMULATION.md",
+      "mode": "100644",
+      "sha": "b98590a84f1703c15e6969d093664ae88a3d03ce"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "mode": "100644",
+      "sha": "1e627c3226f9224f22f6f5015285ebd120a0e3da"
+    },
+    {
+      "path": "VALIDATION.md",
+      "mode": "100644",
+      "sha": "f94afe607bae593b707e856842a2eb11a06a965a"
+    },
+    {
+      "path": "bin/crispbasic.mjs",
+      "mode": "100755",
+      "sha": "ada604492a816fe9b7f16e5e0745ffac2ef88c62"
+    },
+    {
+      "path": "browser.mjs",
+      "mode": "100644",
+      "sha": "b084aa88646dbd2011900998d4d668e25e3d3420"
+    },
+    {
+      "path": "compiler-platforms/README.md",
+      "mode": "100644",
+      "sha": "336658f4da6427f62f1dfd96268d042cf6be5b48"
+    },
+    {
+      "path": "compiler-platforms/legacy/README.md",
+      "mode": "100644",
+      "sha": "c912702461ffb0547b77f8fa88572c9ddb5b5e68"
+    },
+    {
+      "path": "compiler-platforms/legacy/ataritos-start.S",
+      "mode": "100644",
+      "sha": "3edad3566912557c681879a82d4443f8e8cf93fe"
+    },
+    {
+      "path": "compiler-platforms/legacy/ataritos.ld",
+      "mode": "100644",
+      "sha": "66f364df5070c63c9e3dde794cbe44999c6701d3"
+    },
+    {
+      "path": "compiler-platforms/legacy/bk10dx-start.s",
+      "mode": "100644",
+      "sha": "0277230a0e0d6d93e5f60b8b867b957db0c9d2bf"
+    },
+    {
+      "path": "compiler-platforms/legacy/cpm68k-start.S",
+      "mode": "100644",
+      "sha": "9f0f60b618d308230d5ed1a3cc86f7547810bf91"
+    },
+    {
+      "path": "compiler-platforms/legacy/cpm68k.ld",
+      "mode": "100644",
+      "sha": "474fc0e89fedfd4eaaa2e53328b9b1174e884f51"
+    },
+    {
+      "path": "compiler-platforms/legacy/m68000-arithmetic.S",
+      "mode": "100644",
+      "sha": "3696900b9f789a036579ff4055aba9f40802fd64"
+    },
+    {
+      "path": "compiler-platforms/libc-console.c",
+      "mode": "100644",
+      "sha": "b49f75efe42e45733e272ccace27fb132ddafa4e"
+    },
+    {
+      "path": "compiler-platforms/retro/README.md",
+      "mode": "100644",
+      "sha": "ad8e2426cb8abc44602d9456b0ea2d2a6d8e5be5"
+    },
+    {
+      "path": "compiler-platforms/retro/ack-cpm.c",
+      "mode": "100644",
+      "sha": "d5a3530c945f25891212c83e841a7f7b184f98f2"
+    },
+    {
+      "path": "compiler-platforms/retro/ataritos.c",
+      "mode": "100644",
+      "sha": "8cfe345127275230cad346bfd89a0d98f5d7b2a9"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos-crt0.s",
+      "mode": "100644",
+      "sha": "b75fb8027bbb7fa38458b92d821862690dd1f2fe"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos.c",
+      "mode": "100644",
+      "sha": "fd99e9555f42aabc8a6c9696dce500735f112579"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos.cfg",
+      "mode": "100644",
+      "sha": "1c18a7d54079916b31e4e2449f54b1e15b960aab"
+    },
+    {
+      "path": "compiler-platforms/retro/bk10dx.c",
+      "mode": "100644",
+      "sha": "53be46663ec7a723087136189617bd6b3ed5c90e"
+    },
+    {
+      "path": "compiler-platforms/retro/cpm-z80-crt0.s",
+      "mode": "100644",
+      "sha": "e9a9658ed7da6af3711a525a8423fa6f88f7d848"
+    },
+    {
+      "path": "compiler-platforms/retro/cpm68k.c",
+      "mode": "100644",
+      "sha": "8ec1fd07de669dc93015ce3601394011441f5f78"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502-crt0.s",
+      "mode": "100644",
+      "sha": "2a0d7fd5d27661fa8142756b542368d1c6a319c9"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502.c",
+      "mode": "100644",
+      "sha": "73831ba86447f0d25ed9abe4d1354825dadc912a"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502.cfg",
+      "mode": "100644",
+      "sha": "3dc3889674412862e6bb3b2a596a2701343f3d53"
+    },
+    {
+      "path": "compiler-platforms/retro/fcc-include/limits.h",
+      "mode": "100644",
+      "sha": "62cf6bdd6c8c2e46b685198e6be48f46c87f04d0"
+    },
+    {
+      "path": "compiler-platforms/retro/fuzix6303-crt0.s",
+      "mode": "100644",
+      "sha": "9f8dbe53e3934651de1db96a343d0f0fa6388b26"
+    },
+    {
+      "path": "compiler-platforms/retro/fuzix6303.c",
+      "mode": "100644",
+      "sha": "8b16194058a0aa64d14d340d5a5aa49db7257ffb"
+    },
+    {
+      "path": "compiler-platforms/retro/host.c",
+      "mode": "100644",
+      "sha": "42ce48683d497a28d938a444e68c95ee49288da5"
+    },
+    {
+      "path": "compiler-platforms/retro/msdos.c",
+      "mode": "100644",
+      "sha": "a4d6533749576fe223b72c4df09261d46acc3975"
+    },
+    {
+      "path": "compiler-platforms/retro/sdcc-cpm.c",
+      "mode": "100644",
+      "sha": "d73d5338331fd18a9503a43493faf07cb3f3f729"
+    },
+    {
+      "path": "compiler-platforms/retro/stc89c52rc.c",
+      "mode": "100644",
+      "sha": "2306030ee99f9f9d421ca4bd753ef4ad56add7e7"
+    },
+    {
+      "path": "compiler-platforms/retro/unixv7.c",
+      "mode": "100644",
+      "sha": "80b2c20929b9001651cd4ba2ac67832f2f5d206e"
+    },
+    {
+      "path": "compiler-platforms/riscv32/board.c",
+      "mode": "100644",
+      "sha": "a7a9d7311e842355f86b7250e96959a0bb0fe1b2"
+    },
+    {
+      "path": "compiler-platforms/riscv32/memory.ld",
+      "mode": "100644",
+      "sha": "3e0fbe088089d66a57dd4b9136f7b43c1c6fcc80"
+    },
+    {
+      "path": "compiler-platforms/riscv32/start.S",
+      "mode": "100644",
+      "sha": "cc9303c4f9daed6242c5d9692d14d610f9cfc649"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/board.c",
+      "mode": "100644",
+      "sha": "3b85250ebf2ae2d6ebec9d3256ccc83d93dc3b9c"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/memory.ld",
+      "mode": "100644",
+      "sha": "ae55ef4c9ca8ff47618493ed5ed1b9cd5eece2a7"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/start.S",
+      "mode": "100644",
+      "sha": "892fa84af67aa8c450a7440f1f87193034a9ca68"
+    },
+    {
+      "path": "compiler-platforms/sdk/capture.py",
+      "mode": "100644",
+      "sha": "458de3f2696b8a2892e4d1fa742f72d188e34c41"
+    },
+    {
+      "path": "compiler-platforms/sdk/host.cpp",
+      "mode": "100644",
+      "sha": "4c47490d10df50fc93dafc58c104fb510aca4f26"
+    },
+    {
+      "path": "compiler-platforms/target-reference.json",
+      "mode": "100644",
+      "sha": "8edea47c2cff667de742198f089f8e81ca5a1994"
+    },
+    {
+      "path": "docs/README.md",
+      "mode": "100644",
+      "sha": "c020e43d51779e94a9c7e8db6a3634322cc7fd0d"
+    },
+    {
+      "path": "docs/picobb.md",
+      "mode": "100644",
+      "sha": "7c91ea9bfe2e22134c31a0bc9e6744e760763e56"
+    },
+    {
+      "path": "examples/board-targets/8051.bas",
+      "mode": "100644",
+      "sha": "b7cf09d0e9b3ab108cd27857631776a3a5100282"
+    },
+    {
+      "path": "examples/board-targets/8051.json",
+      "mode": "100644",
+      "sha": "d925e82a253b58a397e8e55b6386be6747b645ad"
+    },
+    {
+      "path": "examples/board-targets/README.md",
+      "mode": "100644",
+      "sha": "ff268b97c2a5aebecb977f6a1d93a9f28f7f21b2"
+    },
+    {
+      "path": "examples/board-targets/esp8266.bas",
+      "mode": "100644",
+      "sha": "e76bb1fc0da461d0ed3bacab0a2784f5737133fb"
+    },
+    {
+      "path": "examples/board-targets/esp8266.json",
+      "mode": "100644",
+      "sha": "407ab0b2b2ed0f05a4d1483333f47ca4401188f0"
+    },
+    {
+      "path": "examples/board-targets/microbit-breakout.bas",
+      "mode": "100644",
+      "sha": "8429397441c6fdfb6ad61d91998e579c6f421f7b"
+    },
+    {
+      "path": "examples/board-targets/microbit-breakout.json",
+      "mode": "100644",
+      "sha": "e0f3c3d3ca7ceb11c6cd2334c715947c5cf07842"
+    },
+    {
+      "path": "examples/board-targets/microbit.bas",
+      "mode": "100644",
+      "sha": "94955f48f57212f43298c16ac256e9eab172aec5"
+    },
+    {
+      "path": "examples/board-targets/microbit.json",
+      "mode": "100644",
+      "sha": "9f2e2d2c22311851e95cfa3167d26fe52541a36f"
+    },
+    {
+      "path": "examples/board-targets/nano.bas",
+      "mode": "100644",
+      "sha": "7cefd0ef0b6259755a1937647d40590549a7e89f"
+    },
+    {
+      "path": "examples/board-targets/nano.json",
+      "mode": "100644",
+      "sha": "f4fd0d912754fa8f5a263a8ea1b4f2a821ccceff"
+    },
+    {
+      "path": "examples/board-targets/pico.bas",
+      "mode": "100644",
+      "sha": "19186c4d25d6a352ccf6561db635db4479d577bc"
+    },
+    {
+      "path": "examples/board-targets/pico.json",
+      "mode": "100644",
+      "sha": "32e21f29e1d9b9dc385b3d88d1d521728ce723a2"
+    },
+    {
+      "path": "examples/board-targets/run.mjs",
+      "mode": "100644",
+      "sha": "c63debfbd6e707dcad23521b9585bf7aff19a440"
+    },
+    {
+      "path": "examples/board-targets/stc15.bas",
+      "mode": "100644",
+      "sha": "f55270af1ad60f7d725a8a4d1bff380cec111797"
+    },
+    {
+      "path": "examples/board-targets/stc15.json",
+      "mode": "100644",
+      "sha": "df5d9cdbd167c4a0fb2d033ced5ca93e3e383cc2"
+    },
+    {
+      "path": "examples/board-targets/stm32.bas",
+      "mode": "100644",
+      "sha": "7a3aa866473b955a58dfb550bcaaf1e61db562ea"
+    },
+    {
+      "path": "examples/board-targets/stm32.json",
+      "mode": "100644",
+      "sha": "83b0aad6ae8b0020e3738f4c52cb1eccf96b33e6"
+    },
+    {
+      "path": "examples/cad-robot/README.md",
+      "mode": "100644",
+      "sha": "8f5c10e1cf43b411f24db47b4fc7e67ed46b8493"
+    },
+    {
+      "path": "examples/cad-robot/source.bas",
+      "mode": "100644",
+      "sha": "2723add986f33b0ebb3bb7be9a986f6ca4618fc1"
+    },
+    {
+      "path": "examples/circuit-blink.bas",
+      "mode": "100644",
+      "sha": "ab91c75d2bb84a6f315d60c4af8e63262c3823bd"
+    },
+    {
+      "path": "examples/compiler/array-parameters.bas",
+      "mode": "100644",
+      "sha": "912ca9cbafdc4e849b2e015fadbddd4dd9f48284"
+    },
+    {
+      "path": "examples/compiler/array-queries.bas",
+      "mode": "100644",
+      "sha": "2b5011e78e122318d632720b77f32ccfc60f8b5a"
+    },
+    {
+      "path": "examples/compiler/arrays.bas",
+      "mode": "100644",
+      "sha": "bd03a0add119db4dc1aad35a13f4e1958fe6250d"
+    },
+    {
+      "path": "examples/compiler/console.bas",
+      "mode": "100644",
+      "sha": "d01bf92e2f126ddce2544eb39dbeeeec72fd8685"
+    },
+    {
+      "path": "examples/compiler/decimal.bas",
+      "mode": "100644",
+      "sha": "e783994613ce0fd8617ef02b4cad0ecf94188542"
+    },
+    {
+      "path": "examples/compiler/formatted-data.bas",
+      "mode": "100644",
+      "sha": "acac0c316ef9aab1bf489d6249636d1d05b10a81"
+    },
+    {
+      "path": "examples/compiler/input.bas",
+      "mode": "100644",
+      "sha": "8566b017027ddf24afa7cb9633fba0b8eda3fda0"
+    },
+    {
+      "path": "examples/compiler/overflow.bas",
+      "mode": "100644",
+      "sha": "f9a7c735b318937cb80d60a97be93f9aa10ce933"
+    },
+    {
+      "path": "examples/compiler/pins.bas",
+      "mode": "100644",
+      "sha": "cbd5e438a59a3645c47386d50a54674fe5a96dfb"
+    },
+    {
+      "path": "examples/compiler/targets/compact.bas",
+      "mode": "100644",
+      "sha": "c30380478170b807172ad5d3e78858ac62ac5d58"
+    },
+    {
+      "path": "examples/compiler/targets/numeric.bas",
+      "mode": "100644",
+      "sha": "f7c646aaaaa9cba71f9183ec5c8e0b2575c84dbd"
+    },
+    {
+      "path": "examples/compiler/targets/portable.bas",
+      "mode": "100644",
+      "sha": "4ee20bb2aa1454773a243e30d42fa0bf981a4af4"
+    },
+    {
+      "path": "examples/hello.bas",
+      "mode": "100644",
+      "sha": "5901d8951940568f6fc2f629eb7dc33e676fd362"
+    },
+    {
+      "path": "examples/procedure-pulses.bas",
+      "mode": "100644",
+      "sha": "21e6dc844c70347ffb77cb84de950017bd77bbcc"
+    },
+    {
+      "path": "examples/robot-motor/README.md",
+      "mode": "100644",
+      "sha": "f3b19b462623c048f07a5c0485c90e4c48fb6fe0"
+    },
+    {
+      "path": "examples/robot-motor/circuit.json",
+      "mode": "100644",
+      "sha": "bd149c253fcc2657f6fdde21dfa0182d0ffe6a8d"
+    },
+    {
+      "path": "examples/robot-motor/source.bas",
+      "mode": "100644",
+      "sha": "3afd74c1799187199a4652600d82bca3cb52c540"
+    },
+    {
+      "path": "examples/run-simulation.mjs",
+      "mode": "100644",
+      "sha": "6a6e2899bfec9eb13e7d7edcdbcea9cdabce3fc9"
+    },
+    {
+      "path": "examples/run-wasm.mjs",
+      "mode": "100644",
+      "sha": "7a7ba3eb1fabf3c56c4b1800cbe23073f16a46ed"
+    },
+    {
+      "path": "examples/runtime-error.bas",
+      "mode": "100644",
+      "sha": "bad16080e3d0d0afad1c0391d425f2d89a1b8d8d"
+    },
+    {
+      "path": "examples/simulation.bas",
+      "mode": "100644",
+      "sha": "285e84ac03d0e9369f16a00de2965d033e667a7f"
+    },
+    {
+      "path": "examples/simulation.json",
+      "mode": "100644",
+      "sha": "d08313b898b35e190dd646fd622db3d7dcbccac4"
+    },
+    {
+      "path": "examples/strings.bas",
+      "mode": "100644",
+      "sha": "54cf107f14bd846109fc02cc6c4a99d7509033d6"
+    },
+    {
+      "path": "examples/structured.bas",
+      "mode": "100644",
+      "sha": "b2d1ed4bc29265dcfccbe8a7c5ac4c8e8ddde9a7"
+    },
+    {
+      "path": "index.mjs",
+      "mode": "100644",
+      "sha": "5c0a8a73519e78733247a83c029b54651ad35713"
+    },
+    {
+      "path": "native/BBCSDL-LICENSE.txt",
+      "mode": "100644",
+      "sha": "a17b08db8448e4e5e4dfa91045761fdb6bd87338"
+    },
+    {
+      "path": "native/README.md",
+      "mode": "100644",
+      "sha": "d6fb1b3a328b10c5f7698fb5fa910e11d0876087"
+    },
+    {
+      "path": "native/bundle.h",
+      "mode": "100644",
+      "sha": "b01ebf6dc3b60c81ab950475b7d4376e7bb26a0c"
+    },
+    {
+      "path": "native/crispbasic.c",
+      "mode": "100644",
+      "sha": "0fa0ff5c06c6ef398978ad1744d6e5d4ff5bab54"
+    },
+    {
+      "path": "native/libraries.lock.json",
+      "mode": "100644",
+      "sha": "816711d856723f5de8952c4d06ced91d136148be"
+    },
+    {
+      "path": "native/patch-upstream.mjs",
+      "mode": "100644",
+      "sha": "ebc09ea069e7e314bb69ef43cd557b2c0031750c"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "sha": "04b7e37c14be463c0dbcbe0a43fa19263a85054d"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "sha": "d18789348451fe72b0d73787c7c9af30d0809c4b"
+    },
+    {
+      "path": "pico/build-firmware.sh",
+      "mode": "100755",
+      "sha": "c4ee0180b64fdbfa952e86f88c7b1b3026f54a15"
+    },
+    {
+      "path": "pico/examples/errors.bas",
+      "mode": "100644",
+      "sha": "4280eb13b509b24de8297780e1623539550256da"
+    },
+    {
+      "path": "pico/examples/latch.bas",
+      "mode": "100644",
+      "sha": "6b0c39bb2784e7ad00ce292cb685278741de3122"
+    },
+    {
+      "path": "pico/picobb-library.mjs",
+      "mode": "100644",
+      "sha": "2b0e85d1c9a0c3773fbdf25f6553cc6dbae7e529"
+    },
+    {
+      "path": "pico/picobb.lock.json",
+      "mode": "100644",
+      "sha": "99106403aaceadbc156c6ccf14f1992cc387b661"
+    },
+    {
+      "path": "pico/qualification-corpus.mjs",
+      "mode": "100644",
+      "sha": "7c598f93c45edbc376fbeb203311830766dbec0b"
+    },
+    {
+      "path": "pins.json",
+      "mode": "100644",
+      "sha": "56c1f1889f791923419b7d2acdc958f163dae712"
+    },
+    {
+      "path": "qualification/results/2026-11-29/README.md",
+      "mode": "100644",
+      "sha": "5ea0d13c4c1fb7ddc6eb8ed89ff6a4d9781c573d"
+    },
+    {
+      "path": "qualification/results/2026-11-29/archive-metadata.json",
+      "mode": "100644",
+      "sha": "09da24bd61a4db292a296bc2b8499a05bf3b8983"
+    },
+    {
+      "path": "qualification/results/2026-11-29/boards-summary.json",
+      "mode": "100644",
+      "sha": "28cf25dc30a4ec0c1fde8807f201fac425b92cd9"
+    },
+    {
+      "path": "qualification/results/2026-11-29/cpu-sdl-summary.json",
+      "mode": "100644",
+      "sha": "211d58924c0c9d23da5e29c235be35594c476da2"
+    },
+    {
+      "path": "qualification/results/2026-11-29/evidence.tar.xz",
+      "mode": "100644",
+      "sha": "cf7b25c649247c9b588aafcfb5d6ea577a6b0d00"
+    },
+    {
+      "path": "qualification/results/2026-11-29/local-summary.json",
+      "mode": "100644",
+      "sha": "5f991c30dc4b8c9f31bd70fdccf2dfc716845d3f"
+    },
+    {
+      "path": "qualification/results/2026-11-29/summary.json",
+      "mode": "100644",
+      "sha": "fdfbdc73430ef831a33379a557bdd3ac6a019f4a"
+    },
+    {
+      "path": "qualification/results/2026-11-29/verify-all.py",
+      "mode": "100644",
+      "sha": "629e72c0f1ee1d8f12761ca6f0dbd83ab4b0224b"
+    },
+    {
+      "path": "scripts/audit-corpus.mjs",
+      "mode": "100644",
+      "sha": "c6ce030d3028370253e1e728f3f8e88f3a0d444f"
+    },
+    {
+      "path": "scripts/audit-external-corpus.mjs",
+      "mode": "100644",
+      "sha": "f1499fe22d66439e25e01a8141b6bacd5723d340"
+    },
+    {
+      "path": "scripts/build-compact-emulators.sh",
+      "mode": "100755",
+      "sha": "72047f26a723c14d9fcaca2b9c657b306bff5812"
+    },
+    {
+      "path": "scripts/build-dos-emulator.sh",
+      "mode": "100755",
+      "sha": "d84b6d583b44df735929efc19819242228c38d97"
+    },
+    {
+      "path": "scripts/build-legacy-emulators.sh",
+      "mode": "100755",
+      "sha": "08a6689e85cc18bbaeafde56a8559b14f8d68843"
+    },
+    {
+      "path": "scripts/build-native.mjs",
+      "mode": "100644",
+      "sha": "449b0504625744869389328e837c2a4f88058450"
+    },
+    {
+      "path": "scripts/build-sdk-target.py",
+      "mode": "100644",
+      "sha": "8ed8b99478aba0e2e8ff6dc613281f24ab609ee9"
+    },
+    {
+      "path": "scripts/build-sdl-native.mjs",
+      "mode": "100644",
+      "sha": "70c92122327fb716aa537883a32acd64d845fa18"
+    },
+    {
+      "path": "scripts/build-sdl-web.mjs",
+      "mode": "100644",
+      "sha": "7f8e99257af9c175e31100624a8a3cc8c56ffec6"
+    },
+    {
+      "path": "scripts/build-wasm.mjs",
+      "mode": "100644",
+      "sha": "8b6233601a2124f8bb2bfa6f14d2cbe3c0873ed1"
+    },
+    {
+      "path": "scripts/install-ack-c.sh",
+      "mode": "100755",
+      "sha": "33a7f235a0fc3269897ce58f74aba464af68de21"
+    },
+    {
+      "path": "scripts/install-fcc6303.sh",
+      "mode": "100755",
+      "sha": "66cd3791f37f657bf92bb42980389b220ce8a90c"
+    },
+    {
+      "path": "scripts/install-riscv32-toolchain.sh",
+      "mode": "100644",
+      "sha": "68bc4265579314ac0abe684a07a9fc9ae394ca91"
+    },
+    {
+      "path": "scripts/native-targets.mjs",
+      "mode": "100644",
+      "sha": "c19df63b896a670081fc1c7b44448bcec21ba27b"
+    },
+    {
+      "path": "scripts/run-compiler-cpu-tests.py",
+      "mode": "100644",
+      "sha": "e5aa2dce2373c6d8e29d0da0be359aabd26533fd"
+    },
+    {
+      "path": "scripts/run-sdl-native.mjs",
+      "mode": "100644",
+      "sha": "5848518e8d4c6bd373a3ae4b3cbffe05c2e27d39"
+    },
+    {
+      "path": "scripts/stage-release.mjs",
+      "mode": "100644",
+      "sha": "b3fcb4a30317b146b4f4277e0c979993245cf28f"
+    },
+    {
+      "path": "scripts/sync-board-targets.mjs",
+      "mode": "100644",
+      "sha": "1d793f245317be7e3fe493870ca3471cb9dd04bd"
+    },
+    {
+      "path": "scripts/test-browser.mjs",
+      "mode": "100644",
+      "sha": "abbc8bfd422005607d03bcf5385569bd2f0c95b3"
+    },
+    {
+      "path": "scripts/test-bundle-browser.mjs",
+      "mode": "100644",
+      "sha": "7bb8cd170ade73106ffb7dede9e114d69783fcaf"
+    },
+    {
+      "path": "scripts/test-sdl-web-browser.mjs",
+      "mode": "100644",
+      "sha": "db55c6fec0ea2116a9606cf3dcad90c33e7a7edd"
+    },
+    {
+      "path": "scripts/verify-compiler-boards.mjs",
+      "mode": "100644",
+      "sha": "645595f74578b988edbdcb7ab25b14ebf3c107e0"
+    },
+    {
+      "path": "scripts/verify-riscv32.mjs",
+      "mode": "100644",
+      "sha": "2de94cf628e74279cbf389f58a0e8e9ca7f36962"
+    },
+    {
+      "path": "sdl/launcher.c",
+      "mode": "100644",
+      "sha": "6b8de625a98ba12feb8a62ba4eec9921420d534e"
+    },
+    {
+      "path": "sdl/patch-upstream.mjs",
+      "mode": "100644",
+      "sha": "5539d0d0d09fbacd4ee5b27e1bc94124bb916b06"
+    },
+    {
+      "path": "sdl/patch-web.mjs",
+      "mode": "100644",
+      "sha": "c480e275354e337ebab7852625495a68470b76fe"
+    },
+    {
+      "path": "sdl/source-loader.h",
+      "mode": "100644",
+      "sha": "f67bcdfce4f88a560d4c1398b1d0dbc9ffa9ea60"
+    },
+    {
+      "path": "sdl/upstream.lock.json",
+      "mode": "100644",
+      "sha": "a18fb972068fefc1367ff56312faeca6095ef4c3"
+    },
+    {
+      "path": "sdl/web-host.c",
+      "mode": "100644",
+      "sha": "f7f90d5f30ed601ec28c1767d1f49a9f55654a00"
+    },
+    {
+      "path": "src/board-target-catalog.mjs",
+      "mode": "100644",
+      "sha": "eef78cfe8b26e0569111b1d35a8efccd08caa86f"
+    },
+    {
+      "path": "src/board-targets.mjs",
+      "mode": "100644",
+      "sha": "cf72c046394bd7aea4ab30f5ed5de307cf1fa6ac"
+    },
+    {
+      "path": "src/bundle-cli.mjs",
+      "mode": "100644",
+      "sha": "d2fcc390ee0299c6920a6ce4cc707a6f4a738488"
+    },
+    {
+      "path": "src/bundle-page.mjs",
+      "mode": "100644",
+      "sha": "64b3542439997b3452feb823be03b1609bc41d37"
+    },
+    {
+      "path": "src/bundle-sdl-web-page.mjs",
+      "mode": "100644",
+      "sha": "208b86968a57942d8a3a0b6284afa13bcfa5b945"
+    },
+    {
+      "path": "src/bundle-sdl-web.mjs",
+      "mode": "100644",
+      "sha": "323856f6dea2b231add07ec506ee13fdb45c3fdd"
+    },
+    {
+      "path": "src/bundle-sdl.mjs",
+      "mode": "100644",
+      "sha": "8ab2cab1859147375911e41991f5ba1a388d91ee"
+    },
+    {
+      "path": "src/bundle.mjs",
+      "mode": "100644",
+      "sha": "5be0c4aace6144f37ee3cfb5ec522eee64fbd5c5"
+    },
+    {
+      "path": "src/capabilities.mjs",
+      "mode": "100644",
+      "sha": "7910b62108d0b3295a1d853847cf0d8ed797a36f"
+    },
+    {
+      "path": "src/cli-simulation.mjs",
+      "mode": "100644",
+      "sha": "bd8cc059a82ac85e914ba3f449ae40bc714883af"
+    },
+    {
+      "path": "src/compile-cli.mjs",
+      "mode": "100644",
+      "sha": "910f4e555563d3315d340c4cddfff7d560fe1ae0"
+    },
+    {
+      "path": "src/compiler-compact-targets.mjs",
+      "mode": "100644",
+      "sha": "165dfcbf603a5434a27ba20a43891b5a9936e37c"
+    },
+    {
+      "path": "src/compiler-extended-targets.mjs",
+      "mode": "100644",
+      "sha": "1da136c12e9764a9f2c838114e7d8f1caa9aedff"
+    },
+    {
+      "path": "src/compiler-freestanding-targets.mjs",
+      "mode": "100644",
+      "sha": "6479555166446ae9c29b29db800b2ae9a75b44a1"
+    },
+    {
+      "path": "src/compiler-legacy-targets.mjs",
+      "mode": "100644",
+      "sha": "0a7146cfe16d44f5a28308b5f277ca1435c46e3e"
+    },
+    {
+      "path": "src/compiler-mz.mjs",
+      "mode": "100644",
+      "sha": "3f6b96b089d8fe347af6db355935687b675dd60d"
+    },
+    {
+      "path": "src/compiler-sdk-targets.mjs",
+      "mode": "100644",
+      "sha": "4046ea5735f133e0191294b3db513f0dc628f775"
+    },
+    {
+      "path": "src/compiler-targets.mjs",
+      "mode": "100644",
+      "sha": "a30811798c245c9c9ac2ae73b6eb383b8f714390"
+    },
+    {
+      "path": "src/compiler/compact-platforms.mjs",
+      "mode": "100644",
+      "sha": "e3401a6ccaa819e4ad5d98a33300f1a0cd0b1ec9"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "mode": "100644",
+      "sha": "22af98886bbacc6d02d13771b1fc249534b2c3c8"
+    },
+    {
+      "path": "src/compiler/extended-platforms.mjs",
+      "mode": "100644",
+      "sha": "0b5013cc830d1b3974eb3cf614a7a0de3c8c7c01"
+    },
+    {
+      "path": "src/compiler/freestanding-platforms.mjs",
+      "mode": "100644",
+      "sha": "33e27702d470478d86b0ff5291356ee7c276cbd4"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "mode": "100644",
+      "sha": "75ba0d70872c1b23c6d7a3c4ce13b57931b0c4ac"
+    },
+    {
+      "path": "src/compiler/platform.mjs",
+      "mode": "100644",
+      "sha": "792696069e5e40f8f0a6c864be728a89aecc90af"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "mode": "100644",
+      "sha": "9e39e8bcdaf87dbb27edee4e182f960eab84c5ed"
+    },
+    {
+      "path": "src/compiler/sdk-boards.json",
+      "mode": "100644",
+      "sha": "0ca2f259fc102eba3119e2111912bd8df465467a"
+    },
+    {
+      "path": "src/compiler/sdk-platform.mjs",
+      "mode": "100644",
+      "sha": "8927b69571cfef12ffe70c610bad2d6488c486dd"
+    },
+    {
+      "path": "src/detokenize.mjs",
+      "mode": "100644",
+      "sha": "f6f77d7edbb3a75092961d12e1e91877464fe7d4"
+    },
+    {
+      "path": "src/file-source.mjs",
+      "mode": "100644",
+      "sha": "b7c737437b21e5957f31da1bfd65f8ee0696f54b"
+    },
+    {
+      "path": "src/index.mjs",
+      "mode": "100644",
+      "sha": "186a0526f991fb30ff7ad69e941e3fedfc354114"
+    },
+    {
+      "path": "src/native-session.mjs",
+      "mode": "100644",
+      "sha": "98daca929b9e2a92507d9589bc870cda34ebb121"
+    },
+    {
+      "path": "src/serve-bundle.mjs",
+      "mode": "100644",
+      "sha": "743ec74fe81a167b9c53d78a94197be30489ee69"
+    },
+    {
+      "path": "src/simulation-host.mjs",
+      "mode": "100644",
+      "sha": "4170c3dea92cd9f72d1b600bd573f4fcdc564575"
+    },
+    {
+      "path": "src/simulation-protocol.mjs",
+      "mode": "100644",
+      "sha": "3ed23ab7d3797d2a5cdf2b08fcd0471907f37158"
+    },
+    {
+      "path": "src/source.mjs",
+      "mode": "100644",
+      "sha": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7"
+    },
+    {
+      "path": "src/wasm-capabilities.mjs",
+      "mode": "100644",
+      "sha": "51aa5383eb53eedb73e3c750b7f3084142767ddb"
+    },
+    {
+      "path": "src/wasm-session.mjs",
+      "mode": "100644",
+      "sha": "f1e02e838b703204ce4dce9565c01710f066de79"
+    },
+    {
+      "path": "src/wasm-worker.mjs",
+      "mode": "100644",
+      "sha": "f9c4a527c66807bda40fa0ad57b37f37fce1fdd7"
+    },
+    {
+      "path": "tests/board-target-cli.test.mjs",
+      "mode": "100644",
+      "sha": "3620f9066d14ed5b5428255119a2ba07635eb49c"
+    },
+    {
+      "path": "tests/board-target-pins.test.mjs",
+      "mode": "100644",
+      "sha": "cfc11e07fdab160bf3d9bc9bbe9b624e7f0863c2"
+    },
+    {
+      "path": "tests/board-targets-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "892d52d4208b30c85e644144bc09bf5a82d8c538"
+    },
+    {
+      "path": "tests/board-targets.test.mjs",
+      "mode": "100644",
+      "sha": "f2964d5f1351111384d9b60c74179601bc9711a4"
+    },
+    {
+      "path": "tests/bundle-native.test.mjs",
+      "mode": "100644",
+      "sha": "9c5e26b3c17d730e1a4b5e87bc6870a6f6e4132c"
+    },
+    {
+      "path": "tests/bundle-sdl-web.test.mjs",
+      "mode": "100644",
+      "sha": "720dea91be06f36a03c6ef8566f7c0f2fd7d9b73"
+    },
+    {
+      "path": "tests/bundle-sdl.test.mjs",
+      "mode": "100644",
+      "sha": "c349eb5a550a9d0db7f8ae9428c1612bf949df74"
+    },
+    {
+      "path": "tests/bundle.test.mjs",
+      "mode": "100644",
+      "sha": "990906200d3851e02e9c71ac0788c8871cec98a5"
+    },
+    {
+      "path": "tests/cli-options.test.mjs",
+      "mode": "100644",
+      "sha": "dadcd8c9f03888f75345808e0fc1536f718a6a96"
+    },
+    {
+      "path": "tests/cli.test.mjs",
+      "mode": "100644",
+      "sha": "f7a4198fc60c907bd41f359590c9cf7bde50bc57"
+    },
+    {
+      "path": "tests/compiler-allocation-limits.test.mjs",
+      "mode": "100644",
+      "sha": "535ff1b28aafa557417805ebfbfb07e09bec7efa"
+    },
+    {
+      "path": "tests/compiler-arithmetic-zero-cases.mjs",
+      "mode": "100644",
+      "sha": "2773e5a03ed9ffaf82fbe4b07a8f086de84290ef"
+    },
+    {
+      "path": "tests/compiler-arithmetic-zero-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "f878f94d29c8c2e92df031525c2d6fa6e88a1790"
+    },
+    {
+      "path": "tests/compiler-arithmetic-zero.test.mjs",
+      "mode": "100644",
+      "sha": "884aa3f661b8da8ffe711e3fc0739abb70663654"
+    },
+    {
+      "path": "tests/compiler-array-initializer-cases.mjs",
+      "mode": "100644",
+      "sha": "932350c7842b30cb0d8321646526dbe6654d971c"
+    },
+    {
+      "path": "tests/compiler-array-initializer-core.test.mjs",
+      "mode": "100644",
+      "sha": "e71aaff1687e564ece36f22d1baaedaf8928de59"
+    },
+    {
+      "path": "tests/compiler-array-initializer-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "0cfbfda7cfab09f9d0736eac444a3b12570aec87"
+    },
+    {
+      "path": "tests/compiler-array-initializer.test.mjs",
+      "mode": "100644",
+      "sha": "894084e12d4485564150ba2579d624bc3ab8a588"
+    },
+    {
+      "path": "tests/compiler-array-parameter-compact.test.mjs",
+      "mode": "100644",
+      "sha": "46f8b27876504b15676cb1f6cec10e8200b5eedc"
+    },
+    {
+      "path": "tests/compiler-array-parameter-core.test.mjs",
+      "mode": "100644",
+      "sha": "0f3646407ff453d32fc796ea28736c06552fcf26"
+    },
+    {
+      "path": "tests/compiler-array-parameter-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "0c4615caa31638afe801dd150c55abda424d3793"
+    },
+    {
+      "path": "tests/compiler-array-parameter.test.mjs",
+      "mode": "100644",
+      "sha": "e788621d5c69a17714951bf3afec19bb0ad33c67"
+    },
+    {
+      "path": "tests/compiler-array-query-cases.mjs",
+      "mode": "100644",
+      "sha": "073eb9c38e18652ba01b9fe4ac586e734d8413d0"
+    },
+    {
+      "path": "tests/compiler-array-query-core.test.mjs",
+      "mode": "100644",
+      "sha": "09861d8bede1994004ccbc6b6b43ba6e3eefb651"
+    },
+    {
+      "path": "tests/compiler-array-query-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "b797d05c4766bef8a724a470c591d25803a86a74"
+    },
+    {
+      "path": "tests/compiler-array-query.test.mjs",
+      "mode": "100644",
+      "sha": "0434ee69fe5f1d55c8d5b181d37210559d6d48ef"
+    },
+    {
+      "path": "tests/compiler-bbc-extensions.test.mjs",
+      "mode": "100644",
+      "sha": "4e78cd7dbced61607c49a8056a4291e07d0dd36f"
+    },
+    {
+      "path": "tests/compiler-board-source.test.mjs",
+      "mode": "100644",
+      "sha": "416fb0b0611ee84854fef6b7c991db3164ee4b29"
+    },
+    {
+      "path": "tests/compiler-cli.test.mjs",
+      "mode": "100644",
+      "sha": "63f11a503475e32738c46662468f0f3cdaa7a75b"
+    },
+    {
+      "path": "tests/compiler-compact-cross.test.mjs",
+      "mode": "100644",
+      "sha": "9081fa1cb6c6d8c3d2870f8c8ada92671a5007ce"
+    },
+    {
+      "path": "tests/compiler-compact.test.mjs",
+      "mode": "100644",
+      "sha": "7d21bb72b0c4a8063e4d636230ab4da2cfcb1cd5"
+    },
+    {
+      "path": "tests/compiler-continuation-cases.mjs",
+      "mode": "100644",
+      "sha": "f19766a9e3becbd08039c79f694fea011431b293"
+    },
+    {
+      "path": "tests/compiler-continuation-core.test.mjs",
+      "mode": "100644",
+      "sha": "acb7fec61326cb29680176123f7b2730f3b325cf"
+    },
+    {
+      "path": "tests/compiler-continuation-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "1ffc31eaf7bb8cf3b0781312a8114ba1979d90fd"
+    },
+    {
+      "path": "tests/compiler-continuation.test.mjs",
+      "mode": "100644",
+      "sha": "a3f8d61ad208d4361b40b523ea912815317541b9"
+    },
+    {
+      "path": "tests/compiler-corpus-parity-cases.mjs",
+      "mode": "100644",
+      "sha": "f1097509c83be13cdbe4bd65cf651336cdd55a4a"
+    },
+    {
+      "path": "tests/compiler-corpus.mjs",
+      "mode": "100644",
+      "sha": "7a6311857c9df174e45dd5506fd1a153a4e32dbd"
+    },
+    {
+      "path": "tests/compiler-data-cases.mjs",
+      "mode": "100644",
+      "sha": "5c6aa34d487f69197a873c264d49447cf1d01a69"
+    },
+    {
+      "path": "tests/compiler-data-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "62f8301fffcdb9447021ac42389d2845e695cbe9"
+    },
+    {
+      "path": "tests/compiler-data.test.mjs",
+      "mode": "100644",
+      "sha": "a43cd3b7984b8cbcb31e6271fc105d026e25cb93"
+    },
+    {
+      "path": "tests/compiler-dos.test.mjs",
+      "mode": "100644",
+      "sha": "315cac86033d51b0d2c4e7875fba4fe19193d744"
+    },
+    {
+      "path": "tests/compiler-extended-targets.test.mjs",
+      "mode": "100644",
+      "sha": "9e1ec7fb95d1b5a8102083e0bcc84abb9a9ef9be"
+    },
+    {
+      "path": "tests/compiler-for-runner.mjs",
+      "mode": "100644",
+      "sha": "9a1c2822ccf5fc7f832e5a39fc7bc6166754447f"
+    },
+    {
+      "path": "tests/compiler-for-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "6d7f02a9667e650e2b776ee5cdf9bb74d771b84c"
+    },
+    {
+      "path": "tests/compiler-for.test.mjs",
+      "mode": "100644",
+      "sha": "d29f5a3a237b1eec6a3a45a7325a7a523d26a57e"
+    },
+    {
+      "path": "tests/compiler-format-fixtures.mjs",
+      "mode": "100644",
+      "sha": "126a5a6060d5354143a6f553b2015d0bd474ede8"
+    },
+    {
+      "path": "tests/compiler-format-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "4d8da9c9247b72410a42b736815de7a25ae242aa"
+    },
+    {
+      "path": "tests/compiler-format.test.mjs",
+      "mode": "100644",
+      "sha": "160b535e67721d089d08cdd37b3488673916bc98"
+    },
+    {
+      "path": "tests/compiler-freestanding.test.mjs",
+      "mode": "100644",
+      "sha": "044c5b34407cf862ef8e3f3d2295f5432828b7f9"
+    },
+    {
+      "path": "tests/compiler-function-results.mjs",
+      "mode": "100644",
+      "sha": "9c741107249a6a51ac133b30c526d8b97db14708"
+    },
+    {
+      "path": "tests/compiler-keyword-boundaries.test.mjs",
+      "mode": "100644",
+      "sha": "834a4ccac2b65bd7eb9f80dcb59325f49ffc9c27"
+    },
+    {
+      "path": "tests/compiler-legacy-targets.test.mjs",
+      "mode": "100644",
+      "sha": "e10336f1606cfadd2d9efbbd8b7d421a29a0e9fc"
+    },
+    {
+      "path": "tests/compiler-linux-cross.test.mjs",
+      "mode": "100644",
+      "sha": "34ff2dbfe0af7a8e71998046eba4e370eca56613"
+    },
+    {
+      "path": "tests/compiler-numeric-errors.mjs",
+      "mode": "100644",
+      "sha": "5214c8431272704fab4f40b7000a1b0db5db6e25"
+    },
+    {
+      "path": "tests/compiler-output-cases.mjs",
+      "mode": "100644",
+      "sha": "d3e8a7413eab408950c1de35f9640e152f939a16"
+    },
+    {
+      "path": "tests/compiler-output-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "bdd453c37d562c5305429bc545d823671fc6c68c"
+    },
+    {
+      "path": "tests/compiler-output.test.mjs",
+      "mode": "100644",
+      "sha": "df3e7c050d021749326ff94b82adb69fd223e9f4"
+    },
+    {
+      "path": "tests/compiler-parity-runner.mjs",
+      "mode": "100644",
+      "sha": "f263058900b6bbe04894d1769f3c175e6cb1d5fe"
+    },
+    {
+      "path": "tests/compiler-parity.test.mjs",
+      "mode": "100644",
+      "sha": "76dc546617453b02c4639e6ab7175711b456a2a5"
+    },
+    {
+      "path": "tests/compiler-physical-if-cases.mjs",
+      "mode": "100644",
+      "sha": "24a2f1394c1b34ab7b108c3ec9edd66531548002"
+    },
+    {
+      "path": "tests/compiler-physical-if-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "b0032a49207e364acda96c2dfc3cf0bad968e659"
+    },
+    {
+      "path": "tests/compiler-physical-if.test.mjs",
+      "mode": "100644",
+      "sha": "0a132ff08dbd8bb99c16252c32adba7d88f65162"
+    },
+    {
+      "path": "tests/compiler-regression-helpers.mjs",
+      "mode": "100644",
+      "sha": "2fb0e870a96d27f6c558a052d64e59307cb95993"
+    },
+    {
+      "path": "tests/compiler-regressions.test.mjs",
+      "mode": "100644",
+      "sha": "b08ab9662ce5ffc6ec969a7e79e02b92ab303b7e"
+    },
+    {
+      "path": "tests/compiler-sdk-c99-parity.test.mjs",
+      "mode": "100644",
+      "sha": "0867c7d1eb7ad2945729a05eef4d24ab35aaaa89"
+    },
+    {
+      "path": "tests/compiler-sdk-guards.test.mjs",
+      "mode": "100644",
+      "sha": "efd9efd65202f12f2ae2eef02827955b78051faa"
+    },
+    {
+      "path": "tests/compiler-sdk-package.test.mjs",
+      "mode": "100644",
+      "sha": "f5bd3dcfad0c77d355dc53ae15b66cf8321228bb"
+    },
+    {
+      "path": "tests/compiler-sdk.test.mjs",
+      "mode": "100644",
+      "sha": "668506ac502202bec23eb095b396a23fd8a83b08"
+    },
+    {
+      "path": "tests/compiler-stack.test.mjs",
+      "mode": "100644",
+      "sha": "3a5867934a764439ef7c4588b8c28348551a0183"
+    },
+    {
+      "path": "tests/compiler-statement-conversions.test.mjs",
+      "mode": "100644",
+      "sha": "9b7a856210d91d878d638fd458c6f9629ee185e0"
+    },
+    {
+      "path": "tests/compiler-storage-cases.mjs",
+      "mode": "100644",
+      "sha": "1b183f5fd97f2b26251ba3f3c90a8e48fa8af72a"
+    },
+    {
+      "path": "tests/compiler-storage-extensions-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "f5ccb1086acd0df137f9d5206bafcd0f64154a08"
+    },
+    {
+      "path": "tests/compiler-storage-extensions.test.mjs",
+      "mode": "100644",
+      "sha": "d47654379deedcfbfd9e266b12a512e557d0385d"
+    },
+    {
+      "path": "tests/compiler-string-arguments.mjs",
+      "mode": "100644",
+      "sha": "8e6b337eb2dbd4f7c64972a4ea50b4c7e8e72387"
+    },
+    {
+      "path": "tests/compiler-target-coverage.test.mjs",
+      "mode": "100644",
+      "sha": "b10cd2602e889ac90189bd2bb4024996c195adb4"
+    },
+    {
+      "path": "tests/compiler-target-output-safety.test.mjs",
+      "mode": "100644",
+      "sha": "93a584aba3c40a201a28c39ff48c60eaede30310"
+    },
+    {
+      "path": "tests/compiler-target-regressions-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "99b3aae3bc4c62658f5a26e32a39775004d9e854"
+    },
+    {
+      "path": "tests/compiler-target-regressions.mjs",
+      "mode": "100644",
+      "sha": "17056163aec612d9d30122fb9eea0c7aedae9809"
+    },
+    {
+      "path": "tests/compiler-target-regressions.test.mjs",
+      "mode": "100644",
+      "sha": "9454e244c8963066189e044a66f57d279b670e79"
+    },
+    {
+      "path": "tests/compiler-targets.test.mjs",
+      "mode": "100644",
+      "sha": "bb9976c1529b3e87e85a667b2372f83d5a963e30"
+    },
+    {
+      "path": "tests/compiler-wasm-parity.test.mjs",
+      "mode": "100644",
+      "sha": "6f4171d8ec60614a436442d4156f657acbfcb515"
+    },
+    {
+      "path": "tests/compiler-wasm-regressions.test.mjs",
+      "mode": "100644",
+      "sha": "fa380a697cedc725cd97aea22f1271023a1977fc"
+    },
+    {
+      "path": "tests/compiler.test.mjs",
+      "mode": "100644",
+      "sha": "6618baee7675a4b00ed263b2d21b1b141556de78"
+    },
+    {
+      "path": "tests/corpus-audit.test.mjs",
+      "mode": "100644",
+      "sha": "de2051b3b41eb869781eb88049102ae19504e838"
+    },
+    {
+      "path": "tests/detokenize.test.mjs",
+      "mode": "100644",
+      "sha": "68c7615b054b8bdaca4b73609cffae94215dbea3"
+    },
+    {
+      "path": "tests/external-corpus-audit.test.mjs",
+      "mode": "100644",
+      "sha": "ed0b4b3feb7910b0068eade40b83ed44f1c3d08e"
+    },
+    {
+      "path": "tests/file-source-native.test.mjs",
+      "mode": "100644",
+      "sha": "9725a9f80f4c771138a3ddc9be26562cbd84c4de"
+    },
+    {
+      "path": "tests/file-source.test.mjs",
+      "mode": "100644",
+      "sha": "52b7ce9c05c88d2a40994a33dd44e015544c7ab6"
+    },
+    {
+      "path": "tests/fixtures/apout-align-stack.patch",
+      "mode": "100644",
+      "sha": "2695bc2981fc149923b3d3faa85c421169c229f4"
+    },
+    {
+      "path": "tests/fixtures/apout-fixed-width.patch",
+      "mode": "100644",
+      "sha": "10a654b6711d238be1b36c4e40a7b4a8798279f1"
+    },
+    {
+      "path": "tests/fixtures/compact-cross.bas",
+      "mode": "100644",
+      "sha": "c6366ab529f939b2a243dde9d68af7c22723573c"
+    },
+    {
+      "path": "tests/fixtures/compiler-bk-oracle.c",
+      "mode": "100644",
+      "sha": "9fa13dcff312fc1217566780678250f64123b828"
+    },
+    {
+      "path": "tests/fixtures/compiler-m68000-oracle.c",
+      "mode": "100644",
+      "sha": "1b2d6cb88be45d6d53f975734fbdbe47c11d654c"
+    },
+    {
+      "path": "tests/fixtures/compiler-wasm-runner.mjs",
+      "mode": "100644",
+      "sha": "fa4a51f98802ea6a1580675f163e765aa767ad42"
+    },
+    {
+      "path": "tests/fixtures/m68000-oracle-config.h",
+      "mode": "100644",
+      "sha": "336e778b4820bede5eac3667a640d2367baf9192"
+    },
+    {
+      "path": "tests/fixtures/simulation-worker.mjs",
+      "mode": "100644",
+      "sha": "dc2f0b9c24cc09b223b80fdbc9e9b26139933617"
+    },
+    {
+      "path": "tests/native-corpus.test.mjs",
+      "mode": "100644",
+      "sha": "0da15a9532db74e7dfec10d1f2e821c17c855263"
+    },
+    {
+      "path": "tests/native-targets.test.mjs",
+      "mode": "100644",
+      "sha": "d4e7dd2fd041d5d7da54409d6c627ae6a6d97c11"
+    },
+    {
+      "path": "tests/native-test-target.mjs",
+      "mode": "100644",
+      "sha": "c44cfe0cfa6d20e2ad0270e62dc9ae0a8ee720bd"
+    },
+    {
+      "path": "tests/parity.test.mjs",
+      "mode": "100644",
+      "sha": "27fb1e8c5a9ea1400d16bd37ecca008a53cff0f9"
+    },
+    {
+      "path": "tests/parser-native.test.mjs",
+      "mode": "100644",
+      "sha": "aa91f9154cfbfb8c5e303a74a45c9b043af5c255"
+    },
+    {
+      "path": "tests/parser-syntax-cases.mjs",
+      "mode": "100644",
+      "sha": "c2ec98e903fa6e8b04ae7c36727efff35b68ce3a"
+    },
+    {
+      "path": "tests/parser-wasm.test.mjs",
+      "mode": "100644",
+      "sha": "310dd3537f603f67ce90a7d9d6feddc3fa7a9575"
+    },
+    {
+      "path": "tests/picobb-library.test.mjs",
+      "mode": "100644",
+      "sha": "3116e94562795bf1bfb6298c46202d676c13db20"
+    },
+    {
+      "path": "tests/picobb-reference.test.mjs",
+      "mode": "100644",
+      "sha": "8fe7f3e069cb44f4eb2a99029ed77c4e327e61f4"
+    },
+    {
+      "path": "tests/runtime.test.mjs",
+      "mode": "100644",
+      "sha": "713cb0a42c2cc5f0cb23d5d48428ba8c71f59a62"
+    },
+    {
+      "path": "tests/serve-bundle.test.mjs",
+      "mode": "100644",
+      "sha": "bfd37eb10c4d953e9d79870be0ea4ddaf90dbe37"
+    },
+    {
+      "path": "tests/simulation-bridge.test.mjs",
+      "mode": "100644",
+      "sha": "ba2324f814cd0baa53bf230c0726cf846871e5c4"
+    },
+    {
+      "path": "tests/simulation-host.test.mjs",
+      "mode": "100644",
+      "sha": "d9e25fc2df9308bdb1fe5f2efc26a2528d23a1b7"
+    },
+    {
+      "path": "tests/source.test.mjs",
+      "mode": "100644",
+      "sha": "8ed7f856272118b1d6ba4118d8b7456a748d7a1e"
+    },
+    {
+      "path": "tests/stage-release.test.mjs",
+      "mode": "100644",
+      "sha": "1294484e2df59a78ff1a0d1ea2199c0eae932714"
+    },
+    {
+      "path": "tests/support/compact-6502-emulator.c",
+      "mode": "100644",
+      "sha": "b1ef3804f9543d1b3a97fb5302b0f939306bf6a2"
+    },
+    {
+      "path": "tests/support/compact-cpm-emulator.c",
+      "mode": "100644",
+      "sha": "ab5a16eaf920e6ed7996b67988ce5040eeb99b32"
+    },
+    {
+      "path": "tests/support/compact-fuzix6303-emulator.c",
+      "mode": "100644",
+      "sha": "c059979170ce0b7748ae082d91934f7f7d852256"
+    },
+    {
+      "path": "tests/test_compiler_cpu_runner.py",
+      "mode": "100644",
+      "sha": "d9d93a1d121656c0f966b736623c8296742cd002"
+    },
+    {
+      "path": "tests/wasm-cli.test.mjs",
+      "mode": "100644",
+      "sha": "c8534cd2066668203275dcf1b2b6d774426e2536"
+    },
+    {
+      "path": "tests/wasm-corpus.mjs",
+      "mode": "100644",
+      "sha": "b11bbf82f044f908412f81252ef2c3e308bce7d1"
+    },
+    {
+      "path": "tests/wasm-policy.test.mjs",
+      "mode": "100644",
+      "sha": "cb02bc3b95efaf5f0f22a65ccb148998a4965cd4"
+    },
+    {
+      "path": "tests/wasm-runtime.test.mjs",
+      "mode": "100644",
+      "sha": "f38b49306248337ed1676c589b90965ccb9d7deb"
+    },
+    {
+      "path": "tests/wasm-simulation.test.mjs",
+      "mode": "100644",
+      "sha": "d956922a2b299eec60ac16b8dd7d9f9462f9eedc"
+    },
+    {
+      "path": "upstream.lock.json",
+      "mode": "100644",
+      "sha": "a7f59a21dc8102cb88dd319496a67e42130a5d71"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/README.md",
+      "mode": "100644",
+      "sha": "27e01fce45265840a47583ea6b331978d184a71d"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/baseline-native-build.json",
+      "mode": "100644",
+      "sha": "8f5318418735a01ed0950a3ec7c9f864e1d08c7c"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/baseline-results.json",
+      "mode": "100644",
+      "sha": "d13f79790e81d3a46271957698e534bdfe87c5e6"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/branch-reconciliation.json",
+      "mode": "100644",
+      "sha": "0a6c7e106e1138432df2759e76bbe6f11d863150"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/candidate-wasm-artifact.json",
+      "mode": "100644",
+      "sha": "ddb6afdb019c8ea469e0e051fac003d3806ffbed"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/final-local-results.json",
+      "mode": "100644",
+      "sha": "7e6276836fa8532b989e231e098d7f328512aa73"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/final-repository-corpus.json",
+      "mode": "100644",
+      "sha": "f6530934e62dd404d8b6d4e042a96fd56d21a996"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/initial-state.json",
+      "mode": "100644",
+      "sha": "1500064d971e943b3ace5da340997c6d0030d78e"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-compiler-native.log",
+      "mode": "100644",
+      "sha": "833fdb89737f18771a6578cc5f06e90eda559124"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-compiler-wasm.log",
+      "mode": "100644",
+      "sha": "6c0c7ab101547b2ab4a2bd7747e0d2e024fb8563"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-compiler.log",
+      "mode": "100644",
+      "sha": "bce5254bc62d609006a53c267a46cca03e5eb603"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-core.log",
+      "mode": "100644",
+      "sha": "782f642b781bb07afd370f57e7c38e4c27290f38"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-native-build.log",
+      "mode": "100644",
+      "sha": "5968fd3a9f5c5339fab87b04f07164d7aab1226d"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-native.log",
+      "mode": "100644",
+      "sha": "d731a9d32558919ec643b689fc8bd52c99037e9f"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-runtime-parity.log",
+      "mode": "100644",
+      "sha": "85c3bed68fcda257114542e641c70584c36418b3"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/baseline-wasm.log",
+      "mode": "100644",
+      "sha": "70cfec4ebd0fa772c6059caae076c1e94ebdb69b"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/ci-census-replay.log",
+      "mode": "100644",
+      "sha": "6fcf67104a7a724c529c10d9cb1ad0bc5b78be2f"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/composed-compiler-native.log",
+      "mode": "100644",
+      "sha": "6dd37547a095dbfa1ccd47ef73ef9dea3ec1ed95"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/composed-compiler.log",
+      "mode": "100644",
+      "sha": "c0d75b95fb0a002a5f9cc7000cc00f6869c234a2"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/composed-core.log",
+      "mode": "100644",
+      "sha": "26f05e72cf15d17f0f51c011f55999b975bb6552"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/composed-native.log",
+      "mode": "100644",
+      "sha": "1817b0e764dc6fac21560e24891532a2442c203e"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/cpu-runner-host-tests.log",
+      "mode": "100644",
+      "sha": "be38f44760d788129beb0b598c389df922f383ce"
+    },
+    {
+      "path": "validation/bbcsdl-audit-20261128/logs/final-test-all.log",
+      "mode": "100644",
+      "sha": "47282a1fd8aaff1c1d39c1702c291d5f31849702"
+    },
+    {
+      "path": "validation/branch-reconciliation.md",
+      "mode": "100644",
+      "sha": "2eefb4786a59d0adc0f583d2801b9784984045ca"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128.json",
+      "mode": "100644",
+      "sha": "a868bcc6451436b897e4b567d12601527f20ccb4"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/arduino-uno.json",
+      "mode": "100644",
+      "sha": "607cb4122aec36d67b22a8116b651282d2f919a1"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/artifact-integrity.json",
+      "mode": "100644",
+      "sha": "038b9a6c47c29ba4180147b5551d038b9a6b8147"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/hosted-pico-job.log",
+      "mode": "100644",
+      "sha": "adb2030df35b0c80d9f4173144665303bdb02763"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/hosted-status.json",
+      "mode": "100644",
+      "sha": "d3791f8033ce244e9ac7d1227c514ee5ba69ae55"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/hosted-uno-job.log",
+      "mode": "100644",
+      "sha": "db42921a0ee04990e0f5681227e55d838f41cd4c"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/original-assertion.mjs",
+      "mode": "100644",
+      "sha": "7e82c08215bfd5f4c05c4db7a48fb0ed51f48ea4"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/pico.json",
+      "mode": "100644",
+      "sha": "20f8793f4972ada28ee9a5cbda5a102baed5c169"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/replay-results.json",
+      "mode": "100644",
+      "sha": "6fcf67104a7a724c529c10d9cb1ad0bc5b78be2f"
+    },
+    {
+      "path": "validation/ci-board-fixture-census-20261128/replay.mjs",
+      "mode": "100644",
+      "sha": "da14fbe4ae51d33b5846fbb7612621165f6dcaba"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/README.md",
+      "mode": "100644",
+      "sha": "18aabb464b30475d44ee58cd8372a4f7edb607ee"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/arm-fixture-hosted-failure.json",
+      "mode": "100644",
+      "sha": "a99e536d94e43e06823be4e94d852e7e48c90629"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/arm-fixture-path-correction.json",
+      "mode": "100644",
+      "sha": "d9aa99c176161a303880f6a228f91804b32bb3c4"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/before-main-reproduction.json",
+      "mode": "100644",
+      "sha": "899439db22b3dab6656a09650e933ec0ddb19d71"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/before-main-source-manifest.json",
+      "mode": "100644",
+      "sha": "68114c62c811d312141a3a91af31b3f59e044a27"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/before-main-source-verification.json",
+      "mode": "100644",
+      "sha": "2f145c9779b05c54c8ba586e6301f71888f6aa13"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/initial-41-tests-older-runtime.tap",
+      "mode": "100644",
+      "sha": "45e88ee6abd5529206f6b92dc1ff48a3040a0e41"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/initial-66-tests-older-runtime.tap",
+      "mode": "100644",
+      "sha": "55bea10349465bddbaa338fcc8d4736ac36d7e78"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/linux-arm64-library-path.tap",
+      "mode": "100644",
+      "sha": "481de8e10085cb335af4c0f29fb00131d9d72f7d"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/linux-armv7-library-path.tap",
+      "mode": "100644",
+      "sha": "259e84d4c884f545f38b852b673a12470e2bb8fe"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/native-build.json",
+      "mode": "100644",
+      "sha": "d2a3fd5f1cd4b06ecc03de46e2910df18dfe86d8"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/native-build.log",
+      "mode": "100644",
+      "sha": "ad95c74c506222e11b1ffb802bdb9d4c27968fce"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/old-cli-routing-negative-control.json",
+      "mode": "100644",
+      "sha": "659cea45bcd5ec4a5bed7982033b97e3b01229bc"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/old-cli-routing-negative-control.tap",
+      "mode": "100644",
+      "sha": "0ea328a21d7a966c2a6ac0dd9d665f5637dc29cf"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/qualification.json",
+      "mode": "100644",
+      "sha": "b683592c4612c7915ab12962c486f989ee29b819"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/qualified-66.tap",
+      "mode": "100644",
+      "sha": "16f0057cf23198a81bd84f0a9c56cf42cdbd4aeb"
+    },
+    {
+      "path": "validation/cli-file-input-20261128/x64-file-routes.tap",
+      "mode": "100644",
+      "sha": "557e26c05e81b670b1056fb4f3f05761cf50bca3"
+    },
+    {
+      "path": "validation/compact-ci-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "f31d670f1d7a9a6cdbfae10342eb9603880e1962"
+    },
+    {
+      "path": "validation/compact-ci-20261129/tests.tap",
+      "mode": "100644",
+      "sha": "12eedcefcfb2114d9758d1a7ffb1c2adec1a94a9"
+    },
+    {
+      "path": "validation/compact-cross-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "791bba34b5840d43272de35957d65b07837a1b76"
+    },
+    {
+      "path": "validation/compiler-boards-reconciliation-20261128.json",
+      "mode": "100644",
+      "sha": "0bfdbb8a139a631155c1604bf00de834167b893e"
+    },
+    {
+      "path": "validation/compiler-boards-reconciliation-20261128/compiler-pico-fresh.log",
+      "mode": "100644",
+      "sha": "7983ad7350e45279822d4c9a73a423fe3909f783"
+    },
+    {
+      "path": "validation/compiler-boards-reconciliation-20261128/compiler-uno-fresh.log",
+      "mode": "100644",
+      "sha": "2ebf0871d4e3f62521c84e2c01da346ef8c6c04e"
+    },
+    {
+      "path": "validation/compiler-boards.json",
+      "mode": "100644",
+      "sha": "6b1d625e721d31435fba302d447d090d37f4b775"
+    },
+    {
+      "path": "validation/compiler-main-boards-20261128.json",
+      "mode": "100644",
+      "sha": "5c2bbb07878ca6ebde470f262d83d9d4fe824cb1"
+    },
+    {
+      "path": "validation/compiler-main-boards-20261128/arduino-uno.json",
+      "mode": "100644",
+      "sha": "b33c1e82db46cf21809c81c8f098e5180226e04a"
+    },
+    {
+      "path": "validation/compiler-main-boards-20261128/pico.json",
+      "mode": "100644",
+      "sha": "88847d8966231b55301005ce26a4e7af7c13ef83"
+    },
+    {
+      "path": "validation/compiler-main-boards-20261128/pico.log",
+      "mode": "100644",
+      "sha": "cde9e59442adf270e1606c74ccaf135dbeb6eddd"
+    },
+    {
+      "path": "validation/compiler-main-boards-20261128/uno.log",
+      "mode": "100644",
+      "sha": "042ba7efc6a1c01883268993cccb1f076e9a215e"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128.json",
+      "mode": "100644",
+      "sha": "9daa31a7f50d8375af3f97fc429719fe14450c1d"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/aarch64-cc-runner.py",
+      "mode": "100644",
+      "sha": "b64dc996d4450c19611929a30fedcd7fd3894628"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/aarch64-cc.py",
+      "mode": "100644",
+      "sha": "ae8e512156a41200409bd23f00f2b56abc725204"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/arm64.log",
+      "mode": "100644",
+      "sha": "5bcdb8a8ea73ff37e3f3f05b3739296ce0867661"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/armv7-cc-runner.py",
+      "mode": "100644",
+      "sha": "3401f0599602139df2843f39928ab17334812089"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/armv7-cc.py",
+      "mode": "100644",
+      "sha": "5aefa91134a9f4350e0f66efb7316ed8604f80d0"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/armv7.log",
+      "mode": "100644",
+      "sha": "23514307c3d0dcc1b7760bdee231d88a05df413f"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/core.log",
+      "mode": "100644",
+      "sha": "f2246aabfb1b24d698e189a023b116152a89b839"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/native.log",
+      "mode": "100644",
+      "sha": "fa0ba2124bb957a59ae889d31282fdb3e4eb71f2"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/original-aa65-probes.json",
+      "mode": "100644",
+      "sha": "66d04d6e89f398f166a763329d2dfaf399958655"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/source.log",
+      "mode": "100644",
+      "sha": "975ca64cf9a8e529fa7f07887bae94dc8fd28c29"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/stable-550-refusals.json",
+      "mode": "100644",
+      "sha": "151a9e82e84aa0c1a7911af837df0ea34de54e07"
+    },
+    {
+      "path": "validation/compiler-main-correction-20261128/wasm.log",
+      "mode": "100644",
+      "sha": "17d39478d98828d9cfb32186ac2d378097367965"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/README.md",
+      "mode": "100644",
+      "sha": "6c625a3fae42be10044ecca58b0e4f5fed5e8e86"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/baseline-wasm.json",
+      "mode": "100644",
+      "sha": "a828135e516611ed31cfd897c265372fc3630db5"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/compiler-core-final.log",
+      "mode": "100644",
+      "sha": "53e6e84cd131cf30fe8ef89f03c1bf45939a9879"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/compiler-core.log",
+      "mode": "100644",
+      "sha": "952c2c679e6c2c0e7cfe4fec093ea3e27268d0ad"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/compiler-parity-final.log",
+      "mode": "100644",
+      "sha": "b656201f1224588dcc35c041a4bb9c2c5981a4d7"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/compiler-parity.log",
+      "mode": "100644",
+      "sha": "2db662af883e52478c210810c2aec81fb08631c6"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/corrected-wasm.json",
+      "mode": "100644",
+      "sha": "ba04681eb0760a8dc3bcf45bb77981255f029eb6"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/intermediate-wasm.json",
+      "mode": "100644",
+      "sha": "da5ddfa0345345b265473eb5f2d622014a9de1a9"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/output-tests.log",
+      "mode": "100644",
+      "sha": "09c3d30ecd1edfce60319d27a9fd0ea9e927da03"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/probe.mjs",
+      "mode": "100644",
+      "sha": "fd5fda7f45a8cc5ffb781fff978911b73c73f553"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/receipt-final.json",
+      "mode": "100644",
+      "sha": "9f0d08273cc02d9cd3e9496f8ca0ac5059ed66cd"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/receipt.json",
+      "mode": "100644",
+      "sha": "113ff7c8a5b830e243f8275f988bc1bbd5038b3d"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/slice-evaluation-tests.log",
+      "mode": "100644",
+      "sha": "e7a051800a8123832def31dd178d0557330ee6a6"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/slice-review-baseline.jsonl",
+      "mode": "100644",
+      "sha": "fbec833d75a8ba9e1249ee1beb06fb678efd3c99"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/slice-review-corrected.jsonl",
+      "mode": "100644",
+      "sha": "3f0054189c1b1ecd100a07a39e16a4deb08e983e"
+    },
+    {
+      "path": "validation/compiler-output-audit-20261128/storage-tests.log",
+      "mode": "100644",
+      "sha": "37a4594a11a24aea4e512cd69df3a163b3063207"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128.json",
+      "mode": "100644",
+      "sha": "b991ca74d098a6d73ba8763c0f754d5c34e70441"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/aarch64-cc-runner.py",
+      "mode": "100644",
+      "sha": "b64dc996d4450c19611929a30fedcd7fd3894628"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/aarch64-cc.py",
+      "mode": "100644",
+      "sha": "ae8e512156a41200409bd23f00f2b56abc725204"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/armv7-cc-runner.py",
+      "mode": "100644",
+      "sha": "3401f0599602139df2843f39928ab17334812089"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/armv7-cc.py",
+      "mode": "100644",
+      "sha": "5aefa91134a9f4350e0f66efb7316ed8604f80d0"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/compiler-arm64-parity.log",
+      "mode": "100644",
+      "sha": "d70fd6c474ebaba346da59d248a431ee37302156"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/compiler-armv7-parity.log",
+      "mode": "100644",
+      "sha": "5537b4138cd4aa8099657e41ecaee113a45b36f2"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/compiler-core.log",
+      "mode": "100644",
+      "sha": "279c6f683fc122d32024b66ba94dde7e32c72fdd"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/compiler-parity.log",
+      "mode": "100644",
+      "sha": "a67d3d741d72926ff3e0c61b6f7f0e2c753cf4db"
+    },
+    {
+      "path": "validation/compiler-reconciliation-20261128/compiler-wasm-parity.log",
+      "mode": "100644",
+      "sha": "9168a916d6188efeb0631abae22a58ff0cab67eb"
+    },
+    {
+      "path": "validation/direct-cross-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "a8317654d62458780eafe7dcdca93183d8592a1a"
+    },
+    {
+      "path": "validation/direct-sdk-20261129/run-46310331053.json",
+      "mode": "100644",
+      "sha": "261f7f8ac0988f5a06fcc10478d19e9227733392"
+    },
+    {
+      "path": "validation/direct-sdk-20261129/run-46312751675.json",
+      "mode": "100644",
+      "sha": "7a4cd9dc6e3243f5e3af65886b031bb48ededb8b"
+    },
+    {
+      "path": "validation/direct-sdk-20261129/run-46313492171.json",
+      "mode": "100644",
+      "sha": "2147edea5dbed97f1bd6eecee85c33c92e1385a4"
+    },
+    {
+      "path": "validation/dos-cross-20261129/dos.tap",
+      "mode": "100644",
+      "sha": "b8da4880b7b3350091390029cb32f949f245e506"
+    },
+    {
+      "path": "validation/dos-cross-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "e4b1cbee6adba9d8423388c63d9e7fcf5242baf1"
+    },
+    {
+      "path": "validation/firmware/compiler-main-boards-20261128/MANIFEST.json",
+      "mode": "100644",
+      "sha": "8792d75e20f66aaada00e57d81f53fe123b8e527"
+    },
+    {
+      "path": "validation/firmware/compiler-main-boards-20261128/README.md",
+      "mode": "100644",
+      "sha": "68186718063a7bc7b78aa3d527da3edf1f974ce2"
+    },
+    {
+      "path": "validation/firmware/compiler-main-boards-20261128/compiler-main-boards-20261128.tar.xz",
+      "mode": "100644",
+      "sha": "69d43ba4393aca07045977f2ca156a222da363df"
+    },
+    {
+      "path": "validation/firmware/compiler-main-boards-20261128/package-evidence.py",
+      "mode": "100644",
+      "sha": "368791365cad0677738d09f9a024704178aa34f4"
+    },
+    {
+      "path": "validation/firmware/compiler-main-boards-20261128/qualification.json",
+      "mode": "100644",
+      "sha": "01afcf09685e542d0566e8f90746ec11ce4dfeda"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/README.md",
+      "mode": "100644",
+      "sha": "acac121498910a7efeb0cbd0016399c1052c1083"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/checksums.json",
+      "mode": "100644",
+      "sha": "9b85ad9825b2aa7875ef1eb068c6070ee6ca2eca"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/corpus-audit.json",
+      "mode": "100644",
+      "sha": "8c3400538a18c9b932986fb6165c49722d17c1ff"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/focused-harness.mjs",
+      "mode": "100644",
+      "sha": "ed2f946f18dbcd9603b0c7ea31315a0386142a43"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/focused-test.log",
+      "mode": "100644",
+      "sha": "7ed279918d262125a61d6f338414c63252b47a35"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/frozen-inputs.json",
+      "mode": "100644",
+      "sha": "7acec41d4dd1d75158f02de2a00894eb5773dd04"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/full-test-summary.json",
+      "mode": "100644",
+      "sha": "80a3bdc2a65a726a6637464ce6397f226537b9de"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/full-test.log",
+      "mode": "100644",
+      "sha": "e883f62ae68817f2a91fac1387c9f3a9ef31f7be"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/assessment.json",
+      "mode": "100644",
+      "sha": "d45f97d52841aa09ce2f0b214e7af2d6ebacc469"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/cases.json",
+      "mode": "100644",
+      "sha": "81ea6f3b390570c8072c85b58f8d91159bfc060e"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/harness-archive.json",
+      "mode": "100644",
+      "sha": "e21678bfdf9a0f3d1290ddffb7535ea7f36bfac0"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/references.json",
+      "mode": "100644",
+      "sha": "eb1e01071c58d7c7fb114c2c49cd1f366d662b0e"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/references.log",
+      "mode": "100644",
+      "sha": "fd388ae29d713e8d87e94265def7ec7ae16878e0"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/results.json",
+      "mode": "100644",
+      "sha": "444acf0de8b73089a60d2de64b9347d218d115d0"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/review.log",
+      "mode": "100644",
+      "sha": "da5e04b678f8ccc00d5f65a61d932636572cbf2e"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/independent-review/review.mjs",
+      "mode": "100644",
+      "sha": "1913553b3e9717df5140138778750a205390c413"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/pair-before-results.json",
+      "mode": "100644",
+      "sha": "277fa652d7aca39def7b545c0ed555ed1000e639"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/print-boundary-probe.mjs",
+      "mode": "100644",
+      "sha": "2fb150f3241ef60f84273f2ac59c536ae2d33a17"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/print-boundary-results.json",
+      "mode": "100644",
+      "sha": "af2218e8c3ec277dfd1059137c8e490f0bfe4734"
+    },
+    {
+      "path": "validation/function-result-audit-20261129/verification.json",
+      "mode": "100644",
+      "sha": "679bbc249d1325cfbd129be3f3f0d86b51296bde"
+    },
+    {
+      "path": "validation/legacy-cross-20261129/compact-legacy.tap",
+      "mode": "100644",
+      "sha": "d75e9d88666a1b59a042f26a36ccf8dc469ea6ab"
+    },
+    {
+      "path": "validation/legacy-cross-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "c675627f42448d84cf6c0b4fc4e8afd48b66ec1e"
+    },
+    {
+      "path": "validation/native-bundles.json",
+      "mode": "100644",
+      "sha": "161c86beaf800b42c205cf85b8f60d40938cb857"
+    },
+    {
+      "path": "validation/native-file-io-refusal-20261128.json",
+      "mode": "100644",
+      "sha": "c808eef5c20a827c14723ace5a4fce8c7d951ed0"
+    },
+    {
+      "path": "validation/native-file-io-refusal-20261128/compiler.log",
+      "mode": "100644",
+      "sha": "b036f5b7afbc4024fc7c5c83cab47e52075daf39"
+    },
+    {
+      "path": "validation/native-file-io-refusal-20261128/native-parity.log",
+      "mode": "100644",
+      "sha": "640468302d7d31dab1572aff5440e25d671167a3"
+    },
+    {
+      "path": "validation/native-file-io-wip-20261128.json",
+      "mode": "100644",
+      "sha": "83b386e3fc718712b2331f4f93dc77d9d7fac3fb"
+    },
+    {
+      "path": "validation/native-file-io-wip-20261128/buffer-boundaries.log",
+      "mode": "100644",
+      "sha": "208f0d411f3c19b6f02fcc205f71b2d8db296341"
+    },
+    {
+      "path": "validation/native-file-io-wip-20261128/file-io-tests.log",
+      "mode": "100644",
+      "sha": "94fba32bd385889f09df985d32fd34ef5b818f62"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/README.md",
+      "mode": "100644",
+      "sha": "02e07b5d8746a826471c04aa01217dcad5e0eece"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/baseline-guard.jsonl",
+      "mode": "100644",
+      "sha": "56e2455d077828f23126526edadf7f9195965af7"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/native.log",
+      "mode": "100644",
+      "sha": "e939a1a64973928fe8a571c93562ab2c1aba8183"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/receipt.json",
+      "mode": "100644",
+      "sha": "c48ce4dee6dac2f29fe62a36adbdc0bfc106ef7c"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/reference-tokenizer.json",
+      "mode": "100644",
+      "sha": "059688c74714dd97a50d84ce816198229ced4780"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/reference-tokenizer.mjs",
+      "mode": "100644",
+      "sha": "a99c4d1609aef85a102a7c3fea5f1a6e4a061002"
+    },
+    {
+      "path": "validation/parser-syntax-20261128/unit.log",
+      "mode": "100644",
+      "sha": "e614cf7bce0c494d971c239e06b7e8f4f37c0a4a"
+    },
+    {
+      "path": "validation/release-staging-20261129/README.md",
+      "mode": "100644",
+      "sha": "5fee60172b9f19d8a609bec399582e14236d0e5c"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/README.md",
+      "mode": "100644",
+      "sha": "5d1d793371202db7bdc2e6e9b90b398da0d10103"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/SHA256.json",
+      "mode": "100644",
+      "sha": "e28a086e6899d0abdfa6c9c67e5eac7cef83a2bb"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/board-catalog-controls.json",
+      "mode": "100644",
+      "sha": "f0936d7bece41d7a8630fec1184850da9d747466"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/board-catalog-controls.jsonl",
+      "mode": "100644",
+      "sha": "886f3ac57f84af4a7f11ce20555abb3c450430f1"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/board-unit-default-tmp.log",
+      "mode": "100644",
+      "sha": "35371768351b0a994a75b6114a29f28e64798ed5"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/board-unit-receipt.json",
+      "mode": "100644",
+      "sha": "78c36f6543ee41ee586dcffda358b08f899112fa"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/board-unit-workspace-tmp.tap",
+      "mode": "100644",
+      "sha": "3b8e968edf8af8807fa210b022f80d37bd845624"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/initial-branch-ancestry.json",
+      "mode": "100644",
+      "sha": "cc277cdcaf3cb4b28824574529e42828be4aef67"
+    },
+    {
+      "path": "validation/release-staging-20261129/board/verify-board-catalog.py",
+      "mode": "100644",
+      "sha": "1b2258f0c6f926deecf65455559abc8fe3ed1593"
+    },
+    {
+      "path": "validation/release-staging-20261129/compiler-core-tests.log",
+      "mode": "100644",
+      "sha": "3732668281ef3c61df2ffdabeee407b6c4700b76"
+    },
+    {
+      "path": "validation/release-staging-20261129/compiler-wasm-tests.log",
+      "mode": "100644",
+      "sha": "e7c4a68cea464485608c85c482f209ee937f3d08"
+    },
+    {
+      "path": "validation/release-staging-20261129/initial-remote-inventory.json",
+      "mode": "100644",
+      "sha": "1408cf7bee53bf469e02377d810e4cfc3ff7f88f"
+    },
+    {
+      "path": "validation/release-staging-20261129/real-artifact-after.json",
+      "mode": "100644",
+      "sha": "20ba1fb9931effd0ad9d1a2e2a8519e2b68a39ab"
+    },
+    {
+      "path": "validation/release-staging-20261129/real-artifact-before.json",
+      "mode": "100644",
+      "sha": "2d9c65bd1cd025750e2b56bdfac60098fbcf8f95"
+    },
+    {
+      "path": "validation/release-staging-20261129/release-before-controls.log",
+      "mode": "100644",
+      "sha": "db9f2895bc97e6a5a7f65307ec0cb1545c21079f"
+    },
+    {
+      "path": "validation/release-staging-20261129/replay-real-artifact.mjs",
+      "mode": "100644",
+      "sha": "8f8e8ddb0e9bdf428a206f85d6b791678790402e"
+    },
+    {
+      "path": "validation/release-staging-20261129/source-tests.log",
+      "mode": "100644",
+      "sha": "e51631f54e35b1c8d3dda4130dbf2e2bb9e48ce7"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/README.md",
+      "mode": "100644",
+      "sha": "7dbae5554814b901fc18b9395a06774d3784ab33"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/after-consumer-helper-export.log",
+      "mode": "100644",
+      "sha": "159ef1fc163ced5975b540844a142b1a0e87a522"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/after-export-gate.log",
+      "mode": "100644",
+      "sha": "6c099ecf4bb38cf012efaa50ed81ec747b112f68"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/after-receipt.json",
+      "mode": "100644",
+      "sha": "3675028f5edb52c29a98a1509f24983097dd91ba"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/after-repository-policy.log",
+      "mode": "100644",
+      "sha": "1e3182658fdd4d5a9f2a39964da7303da02a2db1"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/after-upstream-source.log",
+      "mode": "100644",
+      "sha": "03508a1f3acb045c78ce2ee35f61dd46713fbe25"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/before-indexed-export.log",
+      "mode": "100644",
+      "sha": "a6249979390328ad9f35a9a2295dd12d78ecc9a9"
+    },
+    {
+      "path": "validation/release-staging-20261129/vendor-export/before-receipt.json",
+      "mode": "100644",
+      "sha": "941d94d000276b05b874a16ba97eca87d2f827a6"
+    },
+    {
+      "path": "validation/release-staging-20261129/wasm-tests.log",
+      "mode": "100644",
+      "sha": "d2c06902dfd88dcff3eacea0d69c95301f34b540"
+    },
+    {
+      "path": "validation/repository-corpus-baseline-20261128.json",
+      "mode": "100644",
+      "sha": "7d7f3e769ed1538f62fec72068eb17d216cae0c2"
+    },
+    {
+      "path": "validation/repository-corpus-baseline-20261128.log",
+      "mode": "100644",
+      "sha": "7a8e9f862f17a53163c36813be877dcb3a2f9c8c"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128.json",
+      "mode": "100644",
+      "sha": "ef4d0b9d72c8c9cda5e35058e22344351a70a2bd"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/bundle-defaults-test.log",
+      "mode": "100644",
+      "sha": "98672b8acc61c0e3cbf426e86d22d9436a0a23e7"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/headless-browser-test.log",
+      "mode": "100644",
+      "sha": "27ecd920011a326829ca4b0499f67b792d06b493"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/headless-wasm-test.log",
+      "mode": "100644",
+      "sha": "9731521cf7b8f280f135e00e7773480a6ee233a8"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/sdl-arm64-test.log",
+      "mode": "100644",
+      "sha": "612ddc854b2f6f037ae959f8f5d3d5780d4cc0a1"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/sdl-armv7-test.log",
+      "mode": "100644",
+      "sha": "01d7540613046472ac2a862b3d55134ff60e86dc"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/sdl-native-test.log",
+      "mode": "100644",
+      "sha": "c41b15768e8e7c8054ba3f569345d5a2e2ee01b2"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/sdl-web-browser-test.log",
+      "mode": "100644",
+      "sha": "88cee3fdc4b98d5292688d65e8b63f98365321da"
+    },
+    {
+      "path": "validation/sdl-reconciliation-20261128/sdl-web-packaging-test.log",
+      "mode": "100644",
+      "sha": "a8a424e8c9306e5ced191f4ce7f29fc8b0bc9f5a"
+    },
+    {
+      "path": "validation/storage-extensions-20261128.json",
+      "mode": "100644",
+      "sha": "4cf5fe689cd773e72d086e865bff7b7eccbe68e1"
+    },
+    {
+      "path": "validation/storage-extensions-20261128/compiler.log",
+      "mode": "100644",
+      "sha": "9d47fa18c56a1db0631a88734241235126415eb6"
+    },
+    {
+      "path": "validation/storage-extensions-20261128/focused.log",
+      "mode": "100644",
+      "sha": "1ff1ccb9b2203338cd87d9e8a3e8b6efcb815a76"
+    },
+    {
+      "path": "validation/storage-extensions-20261128/native-parity.log",
+      "mode": "100644",
+      "sha": "f4abcfa44fd53fdc91bec7c7ea6ac9d6fcf3dc7f"
+    },
+    {
+      "path": "validation/storage-extensions-20261128/original-aa65-probes.json",
+      "mode": "100644",
+      "sha": "7246cfe95292687f174d82560429e89aa02eb487"
+    },
+    {
+      "path": "validation/storage-extensions-20261128/unsupported-negative-count.json",
+      "mode": "100644",
+      "sha": "1d588921e5b15366ebc7671cfc1a9622d4080f93"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/README.md",
+      "mode": "100644",
+      "sha": "837115f7e251b12781246a92b1fe0b731b1a1efb"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/argument-order-before.json",
+      "mode": "100644",
+      "sha": "93b5edd152d9353b02b1dcaf8f0edd451597ef7c"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/brickwright-main-audit.json",
+      "mode": "100644",
+      "sha": "3f96cc396c7cc2e01d91b8d48b6c0a2aeb5917ec"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/evidence-hashes.json",
+      "mode": "100644",
+      "sha": "8064e41c5e1740321909c3795184b158f1579061"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/known-print-boundary.json",
+      "mode": "100644",
+      "sha": "6864189eb6e1dda1541e1f9f7a8f3647917d0e15"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/local-results.json",
+      "mode": "100644",
+      "sha": "cb14c04e52eaa8d9b33260b385062a3e10433b9d"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/logs/focused-native-wasm.log",
+      "mode": "100644",
+      "sha": "0e2f8da5ee31f7428b26615de5f4463103e262e4"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/logs/numeric-baseline-native.log",
+      "mode": "100644",
+      "sha": "b310bd3a9e007ef6f528cf18bc02ea7ee8d08e9f"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/logs/numeric-baseline-wasm.log",
+      "mode": "100644",
+      "sha": "f826c095d324f207b15c665d8bae74b3620e2186"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/logs/test-all.log",
+      "mode": "100644",
+      "sha": "cbe7e1a0d9731cbc2e122c6eb640dc304b3ce9dd"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/native-build.json",
+      "mode": "100644",
+      "sha": "9e615312475ad6cc0865c1c4b222afee94c84503"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/repository-corpus.json",
+      "mode": "100644",
+      "sha": "956b714efa7c5f64b3dcef29de853bd16858e102"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/source-inputs.json",
+      "mode": "100644",
+      "sha": "6a65d1029fddc31eccd2cc35a01e98f637da4d25"
+    },
+    {
+      "path": "validation/string-semantics-audit-20261129/wasm-build.json",
+      "mode": "100644",
+      "sha": "a1bcacd437965e948a76fb98ff24b146af24504a"
+    },
+    {
+      "path": "validation/target-expansion-20261129/README.md",
+      "mode": "100644",
+      "sha": "0f9b265e74d30b3b4d36230456e182dee5ae791f"
+    },
+    {
+      "path": "validation/target-expansion-20261129/final-compiler.log",
+      "mode": "100644",
+      "sha": "104b46c2738a31426a2adeaa9ea3d7b8300a235e"
+    },
+    {
+      "path": "validation/target-expansion-20261129/final-native-parity.log",
+      "mode": "100644",
+      "sha": "27741243362a57e0dfa970ca7c581207987ee6c7"
+    },
+    {
+      "path": "validation/target-expansion-20261129/final-source.log",
+      "mode": "100644",
+      "sha": "47c4a34cd379904e40774f21995495e30d487f08"
+    },
+    {
+      "path": "validation/target-expansion-20261129/output-safety.log",
+      "mode": "100644",
+      "sha": "61e94f639eded836433f53b99d1a3bf96b5b7ef4"
+    },
+    {
+      "path": "validation/target-expansion-20261129/qualification.json",
+      "mode": "100644",
+      "sha": "5174ef010f209f582eebccd948060a1362a9f36f"
+    },
+    {
+      "path": "validation/target-expansion-20261129/repository-corpus-input-fixed.json",
+      "mode": "100644",
+      "sha": "ac66e3ae9a511a445a1482daceca9e9babb12f58"
+    },
+    {
+      "path": "validation/target-expansion-20261129/target-coverage.log",
+      "mode": "100644",
+      "sha": "4e337585b1ede2f4b5b960f475307b5e27433460"
+    },
+    {
+      "path": "wasm/README.md",
+      "mode": "100644",
+      "sha": "255e771093332aad7741fa7ed2460c7895a5fa73"
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "mode": "100644",
+      "sha": "dc982e03a181a94663778d1cff665539aff77368"
+    },
+    {
+      "path": "wasm/crisp-host.h",
+      "mode": "100644",
+      "sha": "7bc967c158cea617efc045b0b99d16d5932779e7"
+    },
+    {
+      "path": "wasm/crispbasic.c",
+      "mode": "100644",
+      "sha": "4d617e23864bf1e73ac186261e91e66be98d164a"
+    },
+    {
+      "path": "wasm/emscripten-host.c",
+      "mode": "100644",
+      "sha": "a9c81922c95f549cf782f9ef41d0c6c6483ea09d"
+    },
+    {
+      "path": "wasm/licenses/COMPILER-RT-LICENSE.txt",
+      "mode": "100644",
+      "sha": "5a79a1b9d5cb0af9a779751f07033e44ca3b14d8"
+    },
+    {
+      "path": "wasm/licenses/EMSCRIPTEN-AUTHORS.txt",
+      "mode": "100644",
+      "sha": "5aed48f68b996d61e83272c74094aa3be0badd14"
+    },
+    {
+      "path": "wasm/licenses/EMSCRIPTEN-LICENSE.txt",
+      "mode": "100644",
+      "sha": "70cabe388d27da221bd769c50b427a35354f4f1d"
+    },
+    {
+      "path": "wasm/licenses/LIBC-SOURCE-NOTICES.txt",
+      "mode": "100644",
+      "sha": "96651074df9daf9bbcaabf3697e21ba79ff1d80d"
+    },
+    {
+      "path": "wasm/licenses/MUSL-COPYRIGHT.txt",
+      "mode": "100644",
+      "sha": "c1628e9ac84f927fe791124ec172fb61c760bb9b"
+    },
+    {
+      "path": "wasm/patch-upstream.mjs",
+      "mode": "100644",
+      "sha": "f8f6af3f2db1ac5da1cb862d81f0a489ed401e9f"
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "mode": "100644",
+      "sha": "c4f99cf14c6cf6835965af71b4016d51e17d4c7c"
+    }
+  ],
+  "reason": "Host-dependent decimal reference and ARMv7-specific numeric conversion in tests; production source, platforms, examples and workflows unchanged."
+}

@@ -1,0 +1,1403 @@
+{
+  "schemaVersion": 1,
+  "scope": "Assigned Direct, Compact, ARM CPU, and full SDL hosted qualification for CrispBASIC PR 19; main CI is collected separately.",
+  "finalHeadSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+  "implementationHeadSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+  "selectedGatesPassed": true,
+  "selectedJobCount": 20,
+  "revisionScope": {
+    "changedFiles": [
+      "tests/compiler-array-parameter-cases.mjs",
+      "tests/compiler-decimal.test.mjs"
+    ],
+    "identicalTrees": {
+      "src": "597eb7893fb9a7a5ec03259b5cfcd95c13cf7485",
+      ".github/workflows": "f7eacb4f7ed9b1259458d119473c862da82bca76",
+      "examples": "f86fd77d92c51de60e82c47712ea93818a12bec5",
+      "tests/fixtures": "f12f0d92c627fccf064b475fe0ee98174d6b424e"
+    },
+    "reasonForEarlierHeadDirectAndCompact": "These label-triggered workflows ran on the implementation head. The follow-up changes only two test files outside both selected workflows' test inputs; production, workflows, and fixtures are identical."
+  },
+  "selectedRuns": {
+    "direct": {
+      "runId": 46391359215,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46391359215",
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "checkoutMergeSha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "conclusion": "success",
+      "receipt": "direct/receipt.json",
+      "jobs": [
+        {
+          "id": 141754318535,
+          "name": "riscv32",
+          "conclusion": "success",
+          "path": "direct/job-141754318535.log",
+          "bytes": 23298,
+          "sha256": "2245bf36733f8d4b7ba93fc7e51f7655ebd63a64de7bb425167f7871ce038190"
+        },
+        {
+          "id": 141754318930,
+          "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
+          "conclusion": "success",
+          "path": "direct/job-141754318930.log",
+          "bytes": 35954,
+          "sha256": "95b98706d3406925ee765582351bd2b182a40e7e41a3dae3582d95dc5edee0f2"
+        },
+        {
+          "id": 141754319071,
+          "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
+          "conclusion": "success",
+          "path": "direct/job-141754319071.log",
+          "bytes": 38103,
+          "sha256": "b342356f1da7d289313e5c29a03d745c388a09cfb6d97e7523640c98df4980d2"
+        },
+        {
+          "id": 141754319090,
+          "name": "wasm",
+          "conclusion": "success",
+          "path": "direct/job-141754319090.log",
+          "bytes": 23119,
+          "sha256": "e4248267dbe940501d79720e1ddffa88b0e4b92acbcb9ed0618e0d6ebeef5b1e"
+        },
+        {
+          "id": 141754319107,
+          "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
+          "conclusion": "success",
+          "path": "direct/job-141754319107.log",
+          "bytes": 37854,
+          "sha256": "bb8616398038e72af05aa568d070fdda906a7e3182d9d4bb62d9f87c44987ea8"
+        },
+        {
+          "id": 141754319117,
+          "name": "sdk (esp32-c3)",
+          "conclusion": "success",
+          "path": "direct/job-141754319117.log",
+          "bytes": 25401,
+          "sha256": "d7d87272900f39ffaefd2f2819095c9091acd9fa4ac028cdf5dc7a9335a624a5"
+        },
+        {
+          "id": 141754319143,
+          "name": "sdk (microbit-v2)",
+          "conclusion": "success",
+          "path": "direct/job-141754319143.log",
+          "bytes": 25417,
+          "sha256": "cc044f7b1182a1a59044524fa103555288f384fe31d5f690fdd6847a19aa8d99"
+        },
+        {
+          "id": 141754319154,
+          "name": "sdk (stm32)",
+          "conclusion": "success",
+          "path": "direct/job-141754319154.log",
+          "bytes": 25382,
+          "sha256": "070c8739ae6715c654b324cb3f7f476a4d253255527a4c77323bb70767758d0f"
+        },
+        {
+          "id": 141754319205,
+          "name": "sdk (pybadge)",
+          "conclusion": "success",
+          "path": "direct/job-141754319205.log",
+          "bytes": 25394,
+          "sha256": "f04004c224d3c43d8fc616e389701e632f587c8192938cb9691db1eaee011e00"
+        },
+        {
+          "id": 141754319206,
+          "name": "sdk (esp32)",
+          "conclusion": "success",
+          "path": "direct/job-141754319206.log",
+          "bytes": 25384,
+          "sha256": "1ad0c7a13f851a0b006eca24dfceb59e7b7fbf45a169c2a32164bf7f3c47fabc"
+        },
+        {
+          "id": 141754319233,
+          "name": "sdk (esp8266)",
+          "conclusion": "success",
+          "path": "direct/job-141754319233.log",
+          "bytes": 25394,
+          "sha256": "fb21b66619765dcfad19ebbfd64286006705ee611495ff5c1a998684d4fdd0f9"
+        },
+        {
+          "id": 141754319287,
+          "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
+          "conclusion": "success",
+          "path": "direct/job-141754319287.log",
+          "bytes": 38724,
+          "sha256": "004009976ad09167eed9e85667a6f60bfd21a6c2a6fe02648c627ec71a859681"
+        },
+        {
+          "id": 141754319301,
+          "name": "sdk (esp32-s3)",
+          "conclusion": "success",
+          "path": "direct/job-141754319301.log",
+          "bytes": 25409,
+          "sha256": "9940bc47a9ea0cc03c9c7acb84094ab172cef22b1d0cacb8760aeef5742d6dcd"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15365645433,
+          "name": "crispbasic-riscv32-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15365645433/artifact.zip",
+          "verification": "direct/artifact-15365645433/verified.json",
+          "bytes": 259325,
+          "sha256": "df29fe65d089eda214b439bba6e412eaeb31328806c18a418fd0866761d3425c",
+          "files": 12,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15365432027,
+          "name": "crispbasic-wasm-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15365432027/artifact.zip",
+          "verification": "direct/artifact-15365432027/verified.json",
+          "bytes": 191119,
+          "sha256": "e4d380874eb1f0f92fdb7b52f28a403c90797303b2d4d1a2106a2ce78d55e367",
+          "files": 8,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15365333558,
+          "name": "crispbasic-sdk-esp32-s3-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15365333558/artifact.zip",
+          "verification": "direct/artifact-15365333558/verified.json",
+          "bytes": 2706006,
+          "sha256": "3d919540150994dbc8696740f595c3bc09ca4f150b103adca7d00255952bd011",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15365015817,
+          "name": "crispbasic-linux-lxthumb2-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15365015817/artifact.zip",
+          "verification": "direct/artifact-15365015817/verified.json",
+          "bytes": 518182,
+          "sha256": "6c55794dc5fae91a984e83f88718ce12ea356b766d9bc9c93edfc390ce0d1d54",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364796119,
+          "name": "crispbasic-sdk-stm32-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15364796119/artifact.zip",
+          "verification": "direct/artifact-15364796119/verified.json",
+          "bytes": 147909,
+          "sha256": "0e2010aad32e0016b9d3804a377bccecbfa638eaae8eae7b1f31641ad7f3c161",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364727625,
+          "name": "crispbasic-sdk-microbit-v2-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15364727625/artifact.zip",
+          "verification": "direct/artifact-15364727625/verified.json",
+          "bytes": 131413,
+          "sha256": "339a5988bad25002d8faf050caf3534f057036da569e0d179a98e4ec3f5ab015",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364701280,
+          "name": "crispbasic-sdk-esp32-c3-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15364701280/artifact.zip",
+          "verification": "direct/artifact-15364701280/verified.json",
+          "bytes": 2476757,
+          "sha256": "3d235b6556d2342a65318b028bf34644c9d712fb7a200f0bb3a8e761adbeddd9",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364508864,
+          "name": "crispbasic-linux-lx386-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15364508864/artifact.zip",
+          "verification": "direct/artifact-15364508864/verified.json",
+          "bytes": 739843,
+          "sha256": "5185dca89cfced91a39ef748bf7366c998dd9c1ff118899f4490cf2d9f339ff7",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364393827,
+          "name": "crispbasic-sdk-esp32-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15364393827/artifact.zip",
+          "verification": "direct/artifact-15364393827/verified.json",
+          "bytes": 2538054,
+          "sha256": "69033c51e05d1f564741695441d8bf1489fe99b0fdd5f5235c3428c5f671954c",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363986893,
+          "name": "crispbasic-sdk-pybadge-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15363986893/artifact.zip",
+          "verification": "direct/artifact-15363986893/verified.json",
+          "bytes": 128440,
+          "sha256": "f94dc4804be4e35d01884f09118db2b7e1d87d1f7c77242a0781acad24c4ac74",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363896957,
+          "name": "crispbasic-linux-lxppc-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15363896957/artifact.zip",
+          "verification": "direct/artifact-15363896957/verified.json",
+          "bytes": 731771,
+          "sha256": "9cb2a0568889c29173a1932979c281d0911ba270354092ac9b07dead6f179e75",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363789562,
+          "name": "crispbasic-sdk-esp8266-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15363789562/artifact.zip",
+          "verification": "direct/artifact-15363789562/verified.json",
+          "bytes": 827729,
+          "sha256": "9efaac63603b4bf1381f60a963c75056a23df9057ca6d540edb134781c0dc8a6",
+          "files": 6,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15363751930,
+          "name": "crispbasic-linux-lx68k-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "direct/artifact-15363751930/artifact.zip",
+          "verification": "direct/artifact-15363751930/verified.json",
+          "bytes": 561363,
+          "sha256": "50a51456220b2738a3ccb0d0eb38656620c93cc481be7893af8d9be8465cd39b",
+          "files": 5,
+          "allZipCRCsPassed": true
+        }
+      ]
+    },
+    "compact": {
+      "runId": 46391359201,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46391359201",
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "checkoutMergeSha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "conclusion": "success",
+      "receipt": "compact/receipt.json",
+      "jobs": [
+        {
+          "id": 141754318141,
+          "name": "compact",
+          "conclusion": "success",
+          "path": "compact/job-141754318141.log",
+          "bytes": 529316,
+          "sha256": "d19e62351af9a5a7f547ccdc1a1bbf4473b64efdb225508d4a6335ecb1f3426d"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15364316409,
+          "name": "crispbasic-compact-cpus-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "compact/artifact-15364316409/artifact.zip",
+          "verification": "compact/artifact-15364316409/verified.json",
+          "bytes": 7295,
+          "sha256": "cd16829ccad3a372daa15e33115b9e699a9d405e19cf536fee286051241ebdf8",
+          "files": 6,
+          "allZipCRCsPassed": true
+        }
+      ]
+    },
+    "cpu/head-a08c3e4": {
+      "runId": 46393197138,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46393197138",
+      "headSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+      "checkoutMergeSha": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+      "conclusion": "success",
+      "receipt": "cpu/head-a08c3e4/receipt.json",
+      "jobs": [
+        {
+          "id": 141760513401,
+          "name": "linux-armv7 on cortex-a7",
+          "conclusion": "success",
+          "path": "cpu/head-a08c3e4/job-141760513401.log",
+          "bytes": 479714,
+          "sha256": "781ec65c6309a22003ce2057aa33a131f68cfc4b0438c0a36929d24a3dc38e7e"
+        },
+        {
+          "id": 141760513717,
+          "name": "linux-arm64 on cortex-a53",
+          "conclusion": "success",
+          "path": "cpu/head-a08c3e4/job-141760513717.log",
+          "bytes": 482956,
+          "sha256": "c06c0c10f6cdeffc6c874926cfb879843b0f52b8321743331de2d20f410d66af"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15365608408,
+          "name": "crispbasic-compiler-linux-arm64-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "cpu/head-a08c3e4/artifact-15365608408/artifact.zip",
+          "verification": "cpu/head-a08c3e4/artifact-15365608408/verified.json",
+          "bytes": 42520,
+          "sha256": "2b944a12244835f75b7608554f645238ba93544886cd12c14da796a66807e430",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364864584,
+          "name": "crispbasic-compiler-linux-armv7-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "cpu/head-a08c3e4/artifact-15364864584/artifact.zip",
+          "verification": "cpu/head-a08c3e4/artifact-15364864584/verified.json",
+          "bytes": 42648,
+          "sha256": "dd445c77249e15b4bee1b526e9e1cb2277789269ba1c959d5c4dfd03acfbbe92",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364634732,
+          "name": "crispbasic-linux-armv7-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "cpu/head-a08c3e4/artifact-15364634732/artifact.zip",
+          "verification": "cpu/head-a08c3e4/artifact-15364634732/verified.json",
+          "bytes": 79889,
+          "sha256": "c7028aaca4873dfbedd62ff6d11cee57bd42c8abb291a93a7e2111882f1c8b01",
+          "files": 3,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364598533,
+          "name": "crispbasic-linux-arm64-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "cpu/head-a08c3e4/artifact-15364598533/artifact.zip",
+          "verification": "cpu/head-a08c3e4/artifact-15364598533/verified.json",
+          "bytes": 107085,
+          "sha256": "1b17df30281628bbe72ff7c6d893eab37ebcdb6a8d1ac5d275431798c830f02f",
+          "files": 3,
+          "allZipCRCsPassed": true
+        }
+      ]
+    },
+    "sdl/head-a08c3e4": {
+      "runId": 46393197044,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46393197044",
+      "headSha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+      "checkoutMergeSha": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+      "conclusion": "success",
+      "receipt": "sdl/head-a08c3e4/receipt.json",
+      "jobs": [
+        {
+          "id": 141760513012,
+          "name": "Full SDL linux-arm64",
+          "conclusion": "success",
+          "path": "sdl/head-a08c3e4/job-141760513012.log",
+          "bytes": 85545,
+          "sha256": "6b35db3d1a4cb2ceb42458a4384c3f2e46bacaf21014ed7628b54226a783f8eb"
+        },
+        {
+          "id": 141760513451,
+          "name": "Full SDL ARMv7 CPU execution",
+          "conclusion": "success",
+          "path": "sdl/head-a08c3e4/job-141760513451.log",
+          "bytes": 159132,
+          "sha256": "10c09c22e659ee506d1a050475f1b36f2d7c077c3ec2e19b028a4541860a4b66"
+        },
+        {
+          "id": 141760513533,
+          "name": "Full SDL linux-x64",
+          "conclusion": "success",
+          "path": "sdl/head-a08c3e4/job-141760513533.log",
+          "bytes": 85094,
+          "sha256": "566ad818e320df70696b6fd5d4cb442680e98ebeeab943b4a9197a5ab3d1b325"
+        },
+        {
+          "id": 141760513537,
+          "name": "Full SDL single offline HTML page",
+          "conclusion": "success",
+          "path": "sdl/head-a08c3e4/job-141760513537.log",
+          "bytes": 70451,
+          "sha256": "78903aec0194449841e9b96fb51c00490c54e7ddfbd8791809762ae9b63d8024"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15365417447,
+          "name": "crispbasic-full-sdl-linux-armv7-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "sdl/head-a08c3e4/artifact-15365417447/artifact.zip",
+          "verification": "sdl/head-a08c3e4/artifact-15365417447/verified.json",
+          "bytes": 2142926,
+          "sha256": "12bf90f8aa71898da1370ccf3d95b54b83b2687763a9f0fd9b3eda20a186bab6",
+          "files": 21,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15365263297,
+          "name": "crispbasic-full-sdl-web-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "sdl/head-a08c3e4/artifact-15365263297/artifact.zip",
+          "verification": "sdl/head-a08c3e4/artifact-15365263297/verified.json",
+          "bytes": 1331110,
+          "sha256": "84a0cef0e5fa4cc42082de98faf676219becd98bbd6f9c4d18f70ed8668278e5",
+          "files": 3,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364252543,
+          "name": "crispbasic-full-sdl-linux-arm64-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "sdl/head-a08c3e4/artifact-15364252543/artifact.zip",
+          "verification": "sdl/head-a08c3e4/artifact-15364252543/verified.json",
+          "bytes": 2481466,
+          "sha256": "96342b83c7d108a8809de7be4e130b6cc3651bc585d281b48de5edfaf65452b0",
+          "files": 21,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364088173,
+          "name": "crispbasic-full-sdl-linux-x64-add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+          "archive": "sdl/head-a08c3e4/artifact-15364088173/artifact.zip",
+          "verification": "sdl/head-a08c3e4/artifact-15364088173/verified.json",
+          "bytes": 2475238,
+          "sha256": "250d507830b064357c0319f5063761e7c96eedcd73cda6fb939e680cb975495e",
+          "files": 21,
+          "allZipCRCsPassed": true
+        }
+      ]
+    }
+  },
+  "historyRuns": {
+    "cpu": {
+      "runId": 46391361633,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46391361633",
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "checkoutMergeSha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "conclusion": "failure",
+      "receipt": "cpu/receipt.json",
+      "jobs": [
+        {
+          "id": 141754329416,
+          "name": "linux-arm64 on cortex-a53",
+          "conclusion": "success",
+          "path": "cpu/job-141754329416.log",
+          "bytes": 482972,
+          "sha256": "58df430c339d38ef3a8b833074737106e89635fdd8833adf1c690de85b2d2453"
+        },
+        {
+          "id": 141754329714,
+          "name": "linux-armv7 on cortex-a7",
+          "conclusion": "failure",
+          "path": "cpu/job-141754329714.log",
+          "bytes": 479285,
+          "sha256": "a8eb4a7751ba7a0c8bae6e05eb0658f3f6206a1d32fb72da17dc35aef6e97157"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15364391052,
+          "name": "crispbasic-linux-arm64-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "cpu/artifact-15364391052/artifact.zip",
+          "verification": "cpu/artifact-15364391052/verified.json",
+          "bytes": 107085,
+          "sha256": "ae5ebcecbc62fc259983152fe6a3b9898594696d8e336cc29cb345d00cc6b7fc",
+          "files": 3,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364356093,
+          "name": "crispbasic-compiler-linux-arm64-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "cpu/artifact-15364356093/artifact.zip",
+          "verification": "cpu/artifact-15364356093/verified.json",
+          "bytes": 42594,
+          "sha256": "df643634868d4816180266870d478d7eb02abe2dbf6789896c92c1679f4f7b00",
+          "files": 5,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364261299,
+          "name": "crispbasic-compiler-linux-armv7-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "cpu/artifact-15364261299/artifact.zip",
+          "verification": "cpu/artifact-15364261299/verified.json",
+          "bytes": 43092,
+          "sha256": "4f7b7f5c9370e4a90a6d46bb5b2f4e847f4fe8d2beeb08cbd946972fd960e232",
+          "files": 5,
+          "allZipCRCsPassed": true
+        }
+      ]
+    },
+    "sdl": {
+      "runId": 46391361544,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46391361544",
+      "headSha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+      "checkoutMergeSha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+      "conclusion": "success",
+      "receipt": "sdl/receipt.json",
+      "jobs": [
+        {
+          "id": 141754328229,
+          "name": "Full SDL single offline HTML page",
+          "conclusion": "success",
+          "path": "sdl/job-141754328229.log",
+          "bytes": 70266,
+          "sha256": "a6b8472d7b80f26883150e35b7cdd815ffb4301557256289c5a10c00329d320e"
+        },
+        {
+          "id": 141754328618,
+          "name": "Full SDL linux-arm64",
+          "conclusion": "success",
+          "path": "sdl/job-141754328618.log",
+          "bytes": 85538,
+          "sha256": "9b59112c4e2b82618d44d778583fefe3ff9f4f13b8260fc5ed97000d8d04763c"
+        },
+        {
+          "id": 141754328622,
+          "name": "Full SDL ARMv7 CPU execution",
+          "conclusion": "success",
+          "path": "sdl/job-141754328622.log",
+          "bytes": 159134,
+          "sha256": "3a11f72f0febcd86ed5c30564021611fa14108c0c27a82d567aa905386f209a1"
+        },
+        {
+          "id": 141754328730,
+          "name": "Full SDL linux-x64",
+          "conclusion": "success",
+          "path": "sdl/job-141754328730.log",
+          "bytes": 84218,
+          "sha256": "3de07bbaa96d1c863e03e1a1897089d44114065b6168824847cd076228d69246"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15365290723,
+          "name": "crispbasic-full-sdl-linux-x64-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "sdl/artifact-15365290723/artifact.zip",
+          "verification": "sdl/artifact-15365290723/verified.json",
+          "bytes": 2475238,
+          "sha256": "04467113f6d269eb6cbc10a31040bfe98c5a51dfea63c944b03366b62347ada9",
+          "files": 21,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364845955,
+          "name": "crispbasic-full-sdl-linux-arm64-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "sdl/artifact-15364845955/artifact.zip",
+          "verification": "sdl/artifact-15364845955/verified.json",
+          "bytes": 2481466,
+          "sha256": "ab61ea1589fe29484dc421b5bd1412899846193a64d1f309c87191911dd163ac",
+          "files": 21,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364576251,
+          "name": "crispbasic-full-sdl-linux-armv7-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "sdl/artifact-15364576251/artifact.zip",
+          "verification": "sdl/artifact-15364576251/verified.json",
+          "bytes": 2142926,
+          "sha256": "79a0b66e2b6e81a17a7086108c9c81368cef9737b2a243c253be80bfef092dd6",
+          "files": 21,
+          "allZipCRCsPassed": true
+        },
+        {
+          "id": 15364386050,
+          "name": "crispbasic-full-sdl-web-3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+          "archive": "sdl/artifact-15364386050/artifact.zip",
+          "verification": "sdl/artifact-15364386050/verified.json",
+          "bytes": 1331134,
+          "sha256": "9564306e418aa480018adf18dc35d42a57ad28c7f38134d719f841146720c7d0",
+          "files": 3,
+          "allZipCRCsPassed": true
+        }
+      ]
+    }
+  },
+  "direct": {
+    "jobs": 13,
+    "successfulRetainedApplicationBuilds": 14,
+    "uniqueTargets": 14,
+    "executedTargetCount": 7,
+    "buildOnlyTargetCount": 7,
+    "documentedRetainedFixtureExecutions": 8,
+    "executionCountScope": "Four Linux executions, two WASM executions, and two retained RV32 cold boots. RV32 test-internal executions are additional and not counted here.",
+    "sdkBuilds": [
+      {
+        "target": "esp32",
+        "artifactId": 15364393827,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 302325,
+          "staticRamBytes": 21908,
+          "flashLimitBytes": 1310720,
+          "staticRamLimitBytes": 120484,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "bootloader.bin",
+            "offset": 4096,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 17536,
+            "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8",
+            "endExclusive": 21632
+          },
+          {
+            "file": "partitions.bin",
+            "offset": 32768,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 3072,
+            "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1",
+            "endExclusive": 35840
+          },
+          {
+            "file": "boot_app0.bin",
+            "offset": 57344,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 8192,
+            "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+            "endExclusive": 65536
+          },
+          {
+            "file": "firmware.bin",
+            "offset": 65536,
+            "format": "bin",
+            "role": "application",
+            "bytes": 302432,
+            "sha256": "c37bc47a53a9d794267f078a28329b02ae82ec941f2bc9428bfd4068e7636796",
+            "endExclusive": 367968
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "esp32-c3",
+        "artifactId": 15364701280,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 310240,
+          "staticRamBytes": 61708,
+          "flashLimitBytes": 1310720,
+          "staticRamLimitBytes": 317200,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "bootloader.bin",
+            "offset": 0,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 13248,
+            "sha256": "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c",
+            "endExclusive": 13248
+          },
+          {
+            "file": "partitions.bin",
+            "offset": 32768,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 3072,
+            "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1",
+            "endExclusive": 35840
+          },
+          {
+            "file": "boot_app0.bin",
+            "offset": 57344,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 8192,
+            "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+            "endExclusive": 65536
+          },
+          {
+            "file": "firmware.bin",
+            "offset": 65536,
+            "format": "bin",
+            "role": "application",
+            "bytes": 310352,
+            "sha256": "0a518134327a07164efa677c7773aeaaefd67c1ed7462960bff1da1a223763df",
+            "endExclusive": 375888
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "esp32-s3",
+        "artifactId": 15365333558,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 298505,
+          "staticRamBytes": 57120,
+          "flashLimitBytes": 3342336,
+          "staticRamLimitBytes": 323584,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "bootloader.bin",
+            "offset": 0,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 15104,
+            "sha256": "1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343",
+            "endExclusive": 15104
+          },
+          {
+            "file": "partitions.bin",
+            "offset": 32768,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 3072,
+            "sha256": "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c",
+            "endExclusive": 35840
+          },
+          {
+            "file": "boot_app0.bin",
+            "offset": 57344,
+            "format": "bin",
+            "role": "boot-support",
+            "bytes": 8192,
+            "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+            "endExclusive": 65536
+          },
+          {
+            "file": "firmware.bin",
+            "offset": 65536,
+            "format": "bin",
+            "role": "application",
+            "bytes": 298608,
+            "sha256": "9876af98e78a22cb39f7cb3d89c837aad3b95054eef0b02c89ecca5fd89adc6e",
+            "endExclusive": 364144
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "esp8266",
+        "artifactId": 15363789562,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 302591,
+          "staticRamBytes": 30256,
+          "flashLimitBytes": 1044464,
+          "staticRamLimitBytes": 77824,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "firmware.bin",
+            "offset": 0,
+            "format": "bin",
+            "role": "application",
+            "bytes": 306688,
+            "sha256": "f423ec83ed0e7bfc40f5d7846cda71542db67dc94284a3deb11328d285eefc15",
+            "endExclusive": 306688
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "microbit-v2",
+        "artifactId": 15364727625,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 42964,
+          "staticRamBytes": 704,
+          "flashLimitBytes": 524288,
+          "staticRamLimitBytes": 126976,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "firmware.hex",
+            "offset": null,
+            "format": "hex",
+            "role": "application",
+            "bytes": 120893,
+            "sha256": "599f2e546ed241d16aa40151103f6a4f17a09965e2b89f9f8a744eb700ad8865",
+            "endExclusive": null
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "pybadge",
+        "artifactId": 15363986893,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 51856,
+          "staticRamBytes": 3116,
+          "flashLimitBytes": 507904,
+          "staticRamLimitBytes": 192512,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "firmware.bin",
+            "offset": 16384,
+            "format": "bin",
+            "role": "application",
+            "bytes": 51856,
+            "sha256": "59af4641a4544db6be77fcd30d3fcc24b07f0145e71ccff3288f182d2a37d3c2",
+            "endExclusive": 68240
+          }
+        ],
+        "allNestedZipCRCsPassed": true
+      },
+      {
+        "target": "stm32",
+        "artifactId": 15364796119,
+        "status": "build-only",
+        "resources": {
+          "flashBytes": 63944,
+          "staticRamBytes": 3704,
+          "flashLimitBytes": 65536,
+          "staticRamLimitBytes": 16384,
+          "reservedStackBytes": 4096,
+          "numericFormat": "binary64"
+        },
+        "firmwareImages": [
+          {
+            "file": "firmware.bin",
+            "offset": 134217728,
+            "format": "bin",
+            "role": "application",
+            "bytes": 63952,
+            "sha256": "53958fd3d24cb2bf3f595274f7b4d496a068ea2740cbf94b9b9fae01c7e3d1c1",
+            "endExclusive": 134281680
+          }
+        ],
+        "allNestedZipCRCsPassed": true,
+        "capacity": {
+          "allocatedSectionBytes": 63944,
+          "completeBinBytes": 63952,
+          "flashOrigin": 134217728,
+          "imageEndExclusive": 134281680,
+          "flashEndExclusive": 134283264,
+          "flashLimitBytes": 65536,
+          "allocatedSectionHeadroomBytes": 1592,
+          "conservativeImageHeadroomBytes": 1584,
+          "alignmentExtentBytes": 8,
+          "staticRamBytes": 3704,
+          "staticRamLimitBytesAfterStackReservation": 16384,
+          "staticRamHeadroomBytes": 12680,
+          "reservedStackBytes": 4096,
+          "completeBinSha256": "53958fd3d24cb2bf3f595274f7b4d496a068ea2740cbf94b9b9fae01c7e3d1c1"
+        }
+      }
+    ],
+    "linuxExecutions": [
+      {
+        "target": "lx386",
+        "artifactId": 15364508864,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      },
+      {
+        "target": "lx68k",
+        "artifactId": 15363751930,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      },
+      {
+        "target": "lxppc",
+        "artifactId": 15363896957,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      },
+      {
+        "target": "lxthumb2",
+        "artifactId": 15365015817,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      }
+    ],
+    "wasmExecutions": [
+      {
+        "target": "wasm32-wasi",
+        "artifactId": 15365432027,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      },
+      {
+        "target": "wasm32-brickwright",
+        "artifactId": 15365432027,
+        "exactOutputExecutionPassed": true,
+        "stdoutBytes": 57
+      }
+    ],
+    "riscv32": {
+      "target": "riscv32",
+      "artifactId": 15365645433,
+      "tests": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0
+      },
+      "retainedArrayParameterFixtureBuilds": 1,
+      "coldBoots": [
+        {
+          "boot": 1,
+          "imageSha256": "bff90534fc5039a65c42944d2faf32c1c4b92b8925f50aa28da3daf0494bf075",
+          "coldStart": true,
+          "initialMemoryByte": 165,
+          "status": 0,
+          "instructions": 20228,
+          "instructionBudget": 50000000,
+          "stackBytes": 1216,
+          "minimumStack": 4193088,
+          "stackBoundsChecked": true,
+          "reservedLowMemoryIntact": true,
+          "executableBytesUnchanged": true,
+          "output": "1,1,12:abc!:4\r\n",
+          "outputBase64": "MSwxLDEyOmFiYyE6NA0K",
+          "outputBytes": 15,
+          "outputSha256": "ca458c7f3f14d188b9072548ab8dfe51e894683399bfb416f41bca3987994786"
+        },
+        {
+          "boot": 2,
+          "imageSha256": "bff90534fc5039a65c42944d2faf32c1c4b92b8925f50aa28da3daf0494bf075",
+          "coldStart": true,
+          "initialMemoryByte": 165,
+          "status": 0,
+          "instructions": 20228,
+          "instructionBudget": 50000000,
+          "stackBytes": 1216,
+          "minimumStack": 4193088,
+          "stackBoundsChecked": true,
+          "reservedLowMemoryIntact": true,
+          "executableBytesUnchanged": true,
+          "output": "1,1,12:abc!:4\r\n",
+          "outputBase64": "MSwxLDEyOmFiYyE6NA0K",
+          "outputBytes": 15,
+          "outputSha256": "ca458c7f3f14d188b9072548ab8dfe51e894683399bfb416f41bca3987994786"
+        }
+      ],
+      "fixture": {
+        "path": "examples/compiler/array-parameters.bas",
+        "bytes": 388,
+        "sha256": "4d417dfae8347b6000d9078fe57c6f3b1cc3cc8697681d892447a093b0f0f64c"
+      },
+      "validation": {
+        "status": "cpu-execution-passed",
+        "coldBoots": 2,
+        "simulator": "RiscV32Machine",
+        "hardware": "not-run"
+      },
+      "publishedApplicationArtifacts": [
+        {
+          "path": "riscv32-array-parameters.c",
+          "bytes": 66503,
+          "sha256": "90193b146f9905686aee7f83a6c542b0759130190d2a84f0bebe07d6c2c9effa"
+        },
+        {
+          "path": "riscv32-array-parameters.elf",
+          "bytes": 89816,
+          "sha256": "bff90534fc5039a65c42944d2faf32c1c4b92b8925f50aa28da3daf0494bf075"
+        },
+        {
+          "path": "riscv32-array-parameters.bin",
+          "bytes": 73616,
+          "sha256": "e619e1efc5e2cf4d28c2db80e5ca99a4dd55052dea2e9b487dee1cf132aa22d2"
+        },
+        {
+          "path": "riscv32-array-parameters.image.json",
+          "bytes": 98742,
+          "sha256": "34b048721cdc562d92f90a523c470870c04252c9cd536f118e1a89e484309ea9"
+        }
+      ]
+    }
+  },
+  "compact": {
+    "tests": {
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "skipped": 0
+    },
+    "compiledAndExecutedTargetCount": 13,
+    "targets": [
+      "cpm8080",
+      "cpmz80",
+      "bbct",
+      "bbctiny",
+      "bbct6502",
+      "eater6502",
+      "fuzix6303",
+      "stc89c52rc",
+      "msdos",
+      "amigacpm",
+      "ataritos",
+      "bk10dx",
+      "unixv7"
+    ],
+    "crossProofCounts": {
+      "selected": 8,
+      "executed": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "crossProofResults": [
+      {
+        "target": "cpm8080",
+        "status": "passed",
+        "artifact": {
+          "path": "program.com",
+          "format": "com",
+          "bytes": 11169,
+          "sha256": "b343a12bdc8bc2a77373ddc9a0816b2244a21345fb5764ed2c07b35d4b207aff",
+          "loadAddress": 256
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulatecpm",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "cpmz80",
+        "status": "passed",
+        "artifact": {
+          "path": "program.com",
+          "format": "com",
+          "bytes": 5375,
+          "sha256": "cdcc39ef60b5303f4b1759736fa4054fdef9b262d2bd23836668012916d36d2e",
+          "loadAddress": 256
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulatecpm",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "bbct",
+        "status": "passed",
+        "artifact": {
+          "path": "program.bin",
+          "format": "bbc-tube",
+          "bytes": 7971,
+          "sha256": "6ef4931179d79e4d08d3951e258ceff8b68fca62cbce4805f5d326a28044b94c",
+          "loadAddress": 3584,
+          "executionAddress": 3584,
+          "stackBytes": 2048
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulate6502",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "bbctiny",
+        "status": "passed",
+        "artifact": {
+          "path": "program.bin",
+          "format": "bbc-tube",
+          "bytes": 7971,
+          "sha256": "6ef4931179d79e4d08d3951e258ceff8b68fca62cbce4805f5d326a28044b94c",
+          "loadAddress": 3584,
+          "executionAddress": 3584,
+          "stackBytes": 2048
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulate6502",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "bbct6502",
+        "status": "passed",
+        "artifact": {
+          "path": "program.bin",
+          "format": "bbc-tube",
+          "bytes": 8092,
+          "sha256": "bed72d4441dbbda8d64b57be7b0905f03129df5116eeb43505886cb0437a3db8",
+          "loadAddress": 3584,
+          "executionAddress": 3584,
+          "stackBytes": 2048
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulate6502",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "eater6502",
+        "status": "passed",
+        "artifact": {
+          "path": "program.bin",
+          "format": "rom",
+          "bytes": 32768,
+          "sha256": "f96e10ecc31400cce60e13e67f6793023789b9a1cbc44c0e382c62db1b8bb00d",
+          "loadAddress": 32768,
+          "resetVector": 32768,
+          "stackBytes": 1024
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulate6502",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "fuzix6303",
+        "status": "passed",
+        "artifact": {
+          "path": "program.exe",
+          "format": "fuzix",
+          "bytes": 8342,
+          "sha256": "201be325da82739094f417f017e42abe2a8dc5fe9c9cc6fd0ca19402d93db3c5",
+          "loadAddress": 256,
+          "executionAddress": 274,
+          "textBytes": 8342,
+          "dataBytes": 0,
+          "bssBytes": 42
+        },
+        "execution": {
+          "kind": "CPU plus minimal OS console ABI",
+          "emulator": "emulate6303",
+          "exitCode": 0,
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      },
+      {
+        "target": "stc89c52rc",
+        "status": "passed",
+        "artifact": {
+          "path": "program.ihx",
+          "format": "ihex",
+          "bytes": 19162,
+          "sha256": "9511e870664228f06a327109bd5ed41bc1c4ebcf85097f96029af4c927cfb100",
+          "flashBytes": 8021,
+          "flashLimitBytes": 8192
+        },
+        "execution": {
+          "kind": "uCsim C52 UART",
+          "clockHz": 11059200,
+          "instructions": 3000000,
+          "guestExit": "bare-metal-idle",
+          "hardware": "not-run"
+        },
+        "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+      }
+    ],
+    "stc89c52rcCapacity": {
+      "flashBytes": 8021,
+      "flashLimitBytes": 8192,
+      "headroomBytes": 171
+    },
+    "publishedArtifacts": "Proof, TAP, and toolchain/emulator provenance. Temporary generated guest binaries were not published by this workflow."
+  },
+  "cpu": {
+    "targets": [
+      {
+        "target": "linux-arm64",
+        "cpu": "cortex-a53",
+        "tests": {
+          "tests": 499,
+          "pass": 499,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "compiledElfCount": 455,
+        "artifactId": 15365608408,
+        "interpreter": {
+          "path": "/home/runner/work/crispbasic/crispbasic/.build/targets/linux-arm64/crispbasic-native",
+          "elfClass": 2,
+          "machine": 183,
+          "bytes": 292784,
+          "sha256": "a83fb8baf88aa878690abb67a0631b808799d6d6f35a9c9e179394aca9c25c3d"
+        },
+        "testLogSha256": "b0d324ab3eb2b552b2e12b33d8920d3ccc9c4721922a2a723cb2fa21c179f5d8",
+        "compiledElfLogSha256": "ffd8bedc1078c9a2cff6ef35483b1a50b6b4cde12a8664eb1b485d49c2b52b24",
+        "otherSuites": {
+          "sourceTests": 230,
+          "workflowTests": 11,
+          "vendorExportSourceReplayTests": 230,
+          "runnerPythonTests": 4,
+          "guestRuntimeTests": 87
+        },
+        "publishedArtifacts": "The interpreter executable is retained. Generated guest ELF identities are retained in the manifest; temporary compiled guest binaries were not published."
+      },
+      {
+        "target": "linux-armv7",
+        "cpu": "cortex-a7",
+        "tests": {
+          "tests": 499,
+          "pass": 499,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "compiledElfCount": 455,
+        "artifactId": 15364864584,
+        "interpreter": {
+          "path": "/home/runner/work/crispbasic/crispbasic/.build/targets/linux-armv7/crispbasic-native",
+          "elfClass": 1,
+          "machine": 40,
+          "bytes": 136152,
+          "sha256": "7666624bb984edc84fb4844179b65754da36db7968a1290e41919ef79eeb0b18"
+        },
+        "testLogSha256": "4fd7a275168c56e1b6b33856b8c0bd89db785d05bb95359000fb8669f10850bb",
+        "compiledElfLogSha256": "384e9048100c73395af73b9422554b39c36b9e631b9430ce912b320fca11be30",
+        "otherSuites": {
+          "sourceTests": 230,
+          "workflowTests": 11,
+          "vendorExportSourceReplayTests": 230,
+          "runnerPythonTests": 4,
+          "guestRuntimeTests": 87
+        },
+        "publishedArtifacts": "The interpreter executable is retained. Generated guest ELF identities are retained in the manifest; temporary compiled guest binaries were not published."
+      }
+    ],
+    "totalCompilerTests": 998,
+    "totalCompiledElfRecords": 910,
+    "executionKind": "Target guest instructions in QEMU cortex-a53 and cortex-a7 with the pinned interpreter on the same guest CPU."
+  },
+  "sdl": {
+    "targets": [
+      {
+        "target": "linux-arm64",
+        "jobId": 141760513012,
+        "suites": [
+          {
+            "name": "SDL source/bundle integration",
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "skipped": 0
+          },
+          {
+            "name": "packaging/server",
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "target": "linux-armv7",
+        "jobId": 141760513451,
+        "suites": [
+          {
+            "name": "SDL source/bundle integration",
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "target": "linux-x64",
+        "jobId": 141760513533,
+        "suites": [
+          {
+            "name": "SDL source/bundle integration",
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "skipped": 0
+          },
+          {
+            "name": "packaging/server",
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "target": "web",
+        "jobId": 141760513537,
+        "suites": [
+          {
+            "name": "packaging/server",
+            "tests": 15,
+            "pass": 15,
+            "fail": 0,
+            "skipped": 0
+          },
+          {
+            "name": "isolated browser",
+            "tests": 13,
+            "pass": 13,
+            "fail": 0,
+            "skipped": 0
+          }
+        ]
+      }
+    ],
+    "totalTests": 84,
+    "executionKind": "Native x64/ARM64 SDL execution, ARMv7 SDL guest execution in QEMU, and isolated Chromium offline-page execution."
+  },
+  "capacity": {
+    "stm32": {
+      "allocatedSectionBytes": 63944,
+      "completeBinBytes": 63952,
+      "flashOrigin": 134217728,
+      "imageEndExclusive": 134281680,
+      "flashEndExclusive": 134283264,
+      "flashLimitBytes": 65536,
+      "allocatedSectionHeadroomBytes": 1592,
+      "conservativeImageHeadroomBytes": 1584,
+      "alignmentExtentBytes": 8,
+      "staticRamBytes": 3704,
+      "staticRamLimitBytesAfterStackReservation": 16384,
+      "staticRamHeadroomBytes": 12680,
+      "reservedStackBytes": 4096,
+      "completeBinSha256": "53958fd3d24cb2bf3f595274f7b4d496a068ea2740cbf94b9b9fae01c7e3d1c1"
+    },
+    "stc89c52rc": {
+      "flashBytes": 8021,
+      "flashLimitBytes": 8192,
+      "headroomBytes": 171
+    }
+  },
+  "initialCpuFailure": {
+    "runId": 46391361633,
+    "jobId": 141754329714,
+    "tests": 499,
+    "pass": 497,
+    "fail": 2,
+    "skipped": 0,
+    "compiledElfRecords": 453,
+    "cause": "The two continued-call PROC/FN storage-conversion fixtures assumed that converting real 1E300 to % must raise error 20. The pinned ARMv7 interpreter instead completed with zero; both failures occurred at the oracle status assertion before compilation.",
+    "correction": "Use exact integer 2147483648 in the two fixtures, which exercises the intended storage-overflow closing-line diagnostic on all tested profiles. Production code remains unchanged.",
+    "fixedRunId": 46393197138,
+    "fixedJobId": 141760513401,
+    "fixedTests": 499,
+    "fixedPass": 499,
+    "fixedFail": 0,
+    "log": "cpu/job-141754329714.log"
+  },
+  "retention": {
+    "completePublishedArtifacts": true,
+    "completeCompletedJobLogs": true,
+    "artifactCountIncludingHistory": 29,
+    "archiveBytesIncludingHistory": 29291623,
+    "artifactCountFinalSelectedRuns": 22,
+    "archiveBytesFinalSelectedRuns": 20668088,
+    "jobLogCountIncludingHistory": 26,
+    "advertisedSizesAndSha256Matched": true,
+    "allZipCRCsPassedBeforeExtraction": true,
+    "storage": "Complete published ZIPs plus full per-file SHA256/CRC manifests. Only small text evidence is extracted to avoid binary duplication.",
+    "rootOwnedGeneralDirectoryExcluded": true
+  },
+  "limits": [
+    "Seven SDK firmware targets are build-only; no physical boards were exercised.",
+    "Compact fixtures exercise the existing portable-integer subset; PROC/FN definitions with array parameters remain explicitly unsupported there.",
+    "CPU emulator and SDL gates prove their listed execution environments, not physical hardware.",
+    "All published artifact bytes are retained. Workflows that delete temporary generated executables before upload retain their published logs/identity manifests, not those unpublished temporary files."
+  ]
+}

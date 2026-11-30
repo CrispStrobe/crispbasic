@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/crispbasic",
+  "source": "GitHub Git commits API",
+  "identities": [
+    {
+      "head": {
+        "sha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+        "node_id": "C_kwDOV_dKSdoAKGEwOGMzZTQ3ZTE3MWJmMTRlOGIxMjBmNWU5MjM4YWI3ZTJhYjI3YmQ",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:42:58Z"
+        },
+        "committer": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:42:58Z"
+        },
+        "tree": {
+          "sha": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/215743b20a1b6db1173d3cf1d107ded3a3c34c66"
+        },
+        "message": "Make decimal packing and continued-call checks portable across hosts\n\nUse an exact-decimal independent binary64 oracle instead of libc hexadecimal\nstrtod, preserving all 1077 rows and fixed boundary anchors. Exercise delayed\nsigned32 storage overflow with an exact integer on ARMv7 as well as x64/WASM.",
+        "parents": [
+          {
+            "sha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd"
+          }
+        ],
+        "verification": {
+          "verified": false,
+          "reason": "unsigned",
+          "signature": null,
+          "payload": null,
+          "verified_at": null
+        }
+      },
+      "merge": {
+        "sha": "add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "node_id": "C_kwDOV_dKSdoAKGFkZDViZjdhMDNhM2U2Yjc0MGE2YjIxODRjODkyN2I0ZDY1OGJhZGM",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/add5bf7a03a3e6b740a6b2184c8927b4d658badc",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:43:11Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-11-30T09:43:11Z"
+        },
+        "tree": {
+          "sha": "215743b20a1b6db1173d3cf1d107ded3a3c34c66",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/215743b20a1b6db1173d3cf1d107ded3a3c34c66"
+        },
+        "message": "Merge a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd into 8ce972a63b125c175e66ca22aa83a2cbced7300a",
+        "parents": [
+          {
+            "sha": "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/8ce972a63b125c175e66ca22aa83a2cbced7300a"
+          },
+          {
+            "sha": "a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDUUvCRC1aQ7uu5UhlAAAGtoQAC/eS5iL2yILjdJzfF0t0a67\niUS2PP36I8z/EtAxw5RhmfKD9O3Gmm3ythoLWQxlOr8G8+ItM4XiMJRlOrI8cwtq\nMNG11TryLqX2G6lvQDQeOzq3RBIg/sVuebXDfQzUM+R0byK2I4EQM+UWW0oCLTaU\n6Gdz6KcSbjn1qLWJVtY0N34qHY6ELwdTRZqEdaDEqQiUuGeNce5issWCKuFGpVbK\njgDGNXiHoBfML23+bnoLH4cs1dA0cQ9MBajwFi5lFlkpmKoCVPIafzFQZM4VRXDl\nLh+Y23OF5z8KD/SxZ0vhopvOK9Ftoqbu1QTggZ/nM80A/Q5GDmUCXMeru92EmBnv\nL4vSFrr5RPaeKoyQt/nB7NONp2U4TaZ9T6GAnX6w5vVUhzKWl0z513HnmDmY0tJL\nWbEOAZggJNdoIUBDQq56Ruj09JJJrnaqAKIq5qHuWcRNXlFtJllx+9PR2Etat1lq\nCWSlQtBIUXzlbs5aJHfkXP4a98RNVDRTreZo2wQlh2tYZMwublT55/0wki+3IO3b\nUyuDVfltSVmoYHd21nw70sNZYodz+/71GPQqS9saEmNtSr/6HMaRWTlUc84h6Onz\nlaflFP8GVnHPphgsorS6a8VvLFVmHqfL7ws8+mv5LyGBIlZAduirkLCPRFfH7c5H\nijyXNC7/pNiWz0lVCqmu\n=sp6P\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree 215743b20a1b6db1173d3cf1d107ded3a3c34c66\nparent 8ce972a63b125c175e66ca22aa83a2cbced7300a\nparent a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796031791 +0000\ncommitter GitHub <noreply@github.com> 1796031791 +0000\n\nMerge a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd into 8ce972a63b125c175e66ca22aa83a2cbced7300a\n",
+          "verified_at": "2026-11-30T09:43:12Z"
+        }
+      },
+      "equalTrees": true
+    },
+    {
+      "head": {
+        "sha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+        "node_id": "C_kwDOV_dKSdoAKGJlY2EwY2Q5ZDU1NGIzNGFkMmU0ZmE1ZDU4NzlmMmMwMjJhM2I5ZmQ",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:30:34Z"
+        },
+        "committer": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:30:34Z"
+        },
+        "tree": {
+          "sha": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/8a03682ccf3636aa6f1cdcde4afb06951ea202a4"
+        },
+        "message": "Compile array-reference parameters and preserve allocation-frame lifetimes\n\nStage exact-typed array aliases with owned references, restore dynamic bindings,\nqualify nested LOCAL allocation lifetimes and native arithmetic zero handling,\nand add native Darwin plus array-parameter target execution gates.",
+        "parents": [
+          {
+            "sha": "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/8ce972a63b125c175e66ca22aa83a2cbced7300a"
+          }
+        ],
+        "verification": {
+          "verified": false,
+          "reason": "unsigned",
+          "signature": null,
+          "payload": null,
+          "verified_at": null
+        }
+      },
+      "merge": {
+        "sha": "3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+        "node_id": "C_kwDOV_dKSdoAKDNjMmExMmExMGVhOWIxYzNjYWZhNGFkODg3ZTBkZDA4NmM1NTBjYjA",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/3c2a12a10ea9b1c3cafa4ad887e0dd086c550cb0",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-11-30T09:31:27Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-11-30T09:31:27Z"
+        },
+        "tree": {
+          "sha": "8a03682ccf3636aa6f1cdcde4afb06951ea202a4",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/8a03682ccf3636aa6f1cdcde4afb06951ea202a4"
+        },
+        "message": "Merge beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd into 8ce972a63b125c175e66ca22aa83a2cbced7300a",
+        "parents": [
+          {
+            "sha": "8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8ce972a63b125c175e66ca22aa83a2cbced7300a",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/8ce972a63b125c175e66ca22aa83a2cbced7300a"
+          },
+          {
+            "sha": "beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd",
+            "html_url": "https://github.com/CrispStrobe/crispbasic/commit/beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDUJvCRC1aQ7uu5UhlAAAA2QQACI/GOUSDu+kamdO5L/UwF4C\nlLdOOakeTIFV0129UBuSHCyQiZXw1TG4JDWbbO/nKkjJfJg6vkM5BaLrGsPAWB+D\ngP7Ui76J+wrcs7djEhwUAe6Y8kqfuZwEyFHplZOhaAlRJ6X04EE8GQUmYXXtI7Co\n3Plo0/gDXpz+0K6AcvF62eaeO1hM1OQod9lGTNdSy4IzVKQwxcKwJHgmvDmcarsR\nAPFWPKpl2w55UlYdbwV9/edCZbLPI1bixhPvYW+8Cjb8l5YmO3AFXhUg24iJrCBz\nak/F8z1oepPXiOG5Clm1AdZ0ql+estLpMRqEXl6+5wIwjMMQjGz55Tn8e8RoeceY\ngeH1lQyGn34vbueTV6w5X1I36CCn9qdzKUnIoYbTYtLjytd2bJkWf4BdfpoMutvh\nGMo5EnJNiLk7WsmfyoGrzjwXn2JxjB6sXdXLOceTUPIquwbJS8wFtz31QRV8Y0RO\nC4/17Bret5iCCqrmBJjYbXyTR1lQnFAKUwE0yFKIJYZzonGIHjGSmAb+yeTIxc68\ncuoO0M26N18J4L4eNI8bAKkFdW88VTVWBfbcY9mEMaeY+3SifG9N6j0J6orEk/6j\nT/Hj01wZCT3E/u+o9waa4R0b1opfJWQsgNKU3WWYHrP9WNh/SjDpjbirGVB2I1g6\nBlMWB6dvf3N+F8R3SoQQ\n=8xji\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree 8a03682ccf3636aa6f1cdcde4afb06951ea202a4\nparent 8ce972a63b125c175e66ca22aa83a2cbced7300a\nparent beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796031087 +0100\ncommitter GitHub <noreply@github.com> 1796031087 +0100\n\nMerge beca0cd9d554b34ad2e4fa5d5879f2c022a3b9fd into 8ce972a63b125c175e66ca22aa83a2cbced7300a\n",
+          "verified_at": "2026-11-30T09:31:28Z"
+        }
+      },
+      "equalTrees": true
+    }
+  ]
+}
