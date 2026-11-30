@@ -19,9 +19,9 @@ graphics distinctions that a target count alone cannot describe.
 | Linux ARMv7 hard-float | `native` / `lxthumb2`, CPU-emulated execution | Yes, VFPv3-D16 | Native pack, requires NEON; CPU-emulated qualification | Common WASM artifact; no separate ARMv7 Node/browser qualification claim |
 | macOS ARM64 | `native`, actual Mach-O compiler CI | No native host in this repository | Full SDL through the web pack | Actual macOS Node CLI CI |
 | macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No | Web pack; no native package | Dedicated Intel Node CLI gate |
-| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
+| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack; fresh Windows SDK build gate | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
 | Windows ARM64 | No qualified native C compiler route | No | Web pack; no native package | Dedicated ARM64 Node CLI execution gate |
-| Browser with required WASM features | Portable compiled WASI/Brickwright application host, page or disposable worker; C generation for all 34 targets | Not applicable | Full SDL WASM pack and offline replay | Interpreter worker runtime; separate compiled-application browser gate |
+| Browser with required WASM features | Portable compiled WASI/Brickwright application host, page or disposable worker; C generation for all 34 targets | Not applicable | Full SDL WASM pack, captured replay and live VDU stream | Interpreter worker runtime; separate compiled-application browser gate |
 
 Windows native compiled programs use binary C standard streams, preserving
 VDU bytes and byte `0x1a` input. Staging uses `program.exe`; CLI output defaults
@@ -34,8 +34,9 @@ for that job's observed result; the presence of a job is not a passing result.
 `native` uses the host C toolchain; it is not a cross-OS alias. Native SDL
 packaging remains Linux-specific. A macOS or Windows user can produce the web
 SDL artifact, but cannot select `linux-x64` and expect a native macOS/Windows
-application. Android/iOS packaging, native desktop SDL ports and additional
-browser-engine qualification remain separate work.
+application. The SDL web qualification runs Chromium, Firefox and Linux
+WebKit. Android/iOS packaging, native desktop SDL ports and actual Safari/device
+qualification remain separate work.
 
 ## Native artifact and Windows toolchain contracts
 
@@ -43,7 +44,10 @@ The native compiler checks the emitted application's format and architecture
 before it replaces an output file. Linux builds require a matching ELF
 executable or PIE with a file-backed executable entry. macOS builds require
 a matching x64 or ARM64 Mach-O executable and a valid entry command. Windows
-retains its PE machine/class and executable-image checks. Native build
+requires a matching PE machine/class, complete headers, non-overlapping
+sections, valid image/file alignment, and a nonzero entry point backed by
+executable file bytes. Header-only files, BSS/padding entry points and
+truncated images are rejected. Native build
 receipts retain the checked ABI beside the artifact hash. A compiler process
 exiting successfully is insufficient when its output is truncated, belongs
 to another architecture or has the wrong format. Structural checks are
@@ -62,6 +66,10 @@ The Windows WASM gate installs the pinned SDK in a path containing spaces,
 builds the restricted interpreter on Windows, and builds both application
 targets. It compares two executions of each fixture against fixed bytes and
 an independent interpreter, preserving complete artifacts and command records.
+It also builds the full SDL web runtime through shell-free `emcc`, `embuilder`
+and `em-config` resolution, retaining command provenance, input hashes and all
+runtime notices. This Windows build gate is separate from SDL browser execution
+on Linux and does not qualify a native Windows SDL package.
 
 ## Qualification after source updates
 

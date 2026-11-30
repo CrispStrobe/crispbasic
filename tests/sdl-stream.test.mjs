@@ -53,11 +53,13 @@ test('live SDL snapshots typed-array subviews and serializes concurrent binary w
     assert.equal(result.bytesWritten, 7);
     assert.equal(stream.queuedBytes, 0);
     assert.equal(stream.state, 'completed');
-    assert.ok(f.stops);
+    assert.equal(f.stops, 0, 'close keeps the rendering loop active for the retained canvas');
     assert.equal(f.terminated, 0, 'close keeps the SDL display until explicit disposal');
+    assert.deepEqual(f.lifetime, []);
     result.output[0] = 9;
     assert.equal(stream.output[0], 0);
     await stream.dispose();
+    assert.equal(f.stops, 1);
     assert.deepEqual(f.lifetime, ['dispose', 'terminate']);
     assert.equal(stream.state, 'disposed');
     assert.equal(stream.output[0], 0);
@@ -112,6 +114,23 @@ test('live SDL times out startup and releases a late runtime', async () => {
         }}), {code: 'startup-timeout'});
     await new Promise(resolve => setTimeout(resolve, 25));
     assert.ok(f.terminated);
+});
+
+test('live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports', async () => {
+    const f = fixture(), controller = new AbortController();
+    f.runtime._crisp_sdl_stop = () => { throw Error('C exports are not initialized'); };
+    f.runtime._crisp_sdl_dispose = () => { throw Error('C exports are not initialized'); };
+    const pending = createSDLStream({...f.options, signal: controller.signal,
+        createModule: async options => {
+            await new Promise(resolve => setTimeout(resolve, 10));
+            options.preRun[0](f.runtime);
+            return f.runtime;
+        }});
+    controller.abort();
+    await assert.rejects(pending, {code: 'cancelled'});
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(f.terminated, 1);
+    assert.deepEqual(f.lifetime, ['terminate']);
 });
 
 test('live SDL empty EOF is empty and capture is optional', async () => {

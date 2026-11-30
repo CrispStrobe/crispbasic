@@ -25,7 +25,7 @@ function byteView(value) {
  * and runtime URLs must be the application's trusted, pinned runtime assets.
  * write() accepts owned byte snapshots with bounded asynchronous backpressure.
  * close() drains the decoder and leaves the final canvas visible; SDL retains
- * its display resources until dispose(). dispose() releases the runtime on
+ * its display resources and rendering loop until dispose(). dispose() releases the runtime on
  * every path. This is a one-way graphics interface:
  * it does not supply keyboard input, sound commands or synchronous readback.
  */
@@ -66,8 +66,10 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         clearInterval(timer);
         clearTimeout(startupTimer);
         signal?.removeEventListener('abort', abort);
-        try { runtime?._crisp_sdl_stop?.(); } catch { /* Continue thread cleanup. */ }
         if (release) {
+            // A completed stream keeps its renderer active to present and
+            // maintain the retained canvas. Only disposal stops the main loop.
+            try { runtime?._crisp_sdl_stop?.(); } catch { /* Continue thread cleanup. */ }
             // SDL must join its own threads before the remaining JS pool is
             // terminated. Its destructor also removes the display resources.
             try { runtime?._crisp_sdl_dispose?.(); } catch { /* Still terminate after a runtime abort. */ }
@@ -129,8 +131,14 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             onAbort: message => fail(error('runtime-abort', String(message))),
             onExit: code => { if (!terminal()) fail(error('runtime-exit', `SDL runtime exited unexpectedly (${code})`)); },
             preRun: [module => {
-                if (problem) throw problem;
                 runtime = module;
+                if (problem) {
+                    // The factory can preload workers before preRun exposes
+                    // its module. If startup was already cancelled, release
+                    // that pool here; C exports are not initialized yet.
+                    try { module.PThread?.terminateAllThreads(); } catch { /* Already terminated. */ }
+                    throw problem;
+                }
                 module.FS.mkdirTree('/lib');
                 module.FS.writeFile('/program.bas', new Uint8Array([49, 48, 32, 69, 78, 68, 13]));
                 module.ENV.CRISP_BASIC_SOURCE = '/program.bas';

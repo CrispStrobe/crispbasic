@@ -150,7 +150,7 @@ call `await display.write(bytes)` directly.
 | Backpressure | The SDL ring holds 64 KiB. Each worker output message is at most 64 KiB and waits for the asynchronous consumer; the browser main thread does not block |
 | JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. A full queue rejects the new write; await accepted writes before submitting more |
 | `close()` / `closed` | Sends EOF after accepted writes and waits for the renderer's final normal presentation; returns byte count, exit status, and optional capture. Explicitly disabled refresh retains SDL semantics |
-| `dispose()` | Cancels unfinished work and releases runtime resources. Use it when the canvas is removed, including after successful completion |
+| `dispose()` | Cancels unfinished work, stops the rendering loop, and releases runtime resources. `close()` retains the loop and SDL display so the completed canvas remains visible; dispose when removing the canvas, including after successful completion |
 | `signal` | An AbortSignal can cancel startup or an active display; the application worker has its own signal, deadline and cancellation API |
 | `capture: true` | Retains a byte-exact decoder tee, limited to 16 MiB. Capture is off by default, so this display-side capture limit does not constrain ordinary streams |
 | Application output limit | The compiled host retains its separate `maxOutputBytes` limit; streaming does not disable that resource contract |

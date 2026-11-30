@@ -179,7 +179,9 @@ The browser script is `scripts/test-sdl-web-browser.mjs`. It uses Playwright;
 the corresponding browser executable. `CRISP_BASIC_SDL_WEB_PACK` selects the
 runtime pack. `CRISPBASIC_BROWSER_HEADLESS=0` runs a headed browser; CI uses
 Firefox under Xvfb because its headless Linux environment lacks a working
-WebGL display driver. Linux WebKit is not a qualification of actual macOS
+WebGL display driver. A PulseAudio null sink supplies an actual software audio
+device for the PCM checks; the checks observe samples produced by SDL's real
+audio callback. Linux WebKit is not a qualification of actual macOS
 Safari or iOS.
 
 The browser corpus runs the full host with separate JS, WASM, source and asset
