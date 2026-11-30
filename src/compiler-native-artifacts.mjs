@@ -33,6 +33,9 @@ export function verifyElfNativeExecutable(bytes, architecture, byteOrder = 'LE')
         bytes[4] !== expected[0] || bytes[5] !== (byteOrder === 'LE' ? 1 : 2) ||
         bytes[6] !== 1 || ![0, 3].includes(bytes[7]) || r.u16(18) !== expected[1] ||
         r.u32(20) !== 1 || r.u16(wide ? 52 : 40) !== headerSize) invalid();
+    // The native ARM host contract is Linux ARMv7 hard-float EABI5.
+    if (architecture === 'arm' && ((r.u32(36) & 0xff000000) !== 0x05000000 ||
+        !(r.u32(36) & 0x400) || (r.u32(36) & 0x200))) invalid();
     const type = r.u16(16), word = offset => wide ? r.u64(offset) : BigInt(r.u32(offset));
     const entry = word(24), entryAddress = architecture === 'arm' ? entry & ~1n : entry;
     const phoff = word(wide ? 32 : 28), phnum = r.u16(wide ? 56 : 44);

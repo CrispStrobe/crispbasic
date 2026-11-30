@@ -11,6 +11,8 @@ import {createWasmSession} from '../../index.mjs';
 import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 
 assert.equal(process.platform, 'darwin', 'this qualification requires an actual Darwin host');
+if (process.env.CRISPBASIC_EXPECTED_ARCH)
+    assert.equal(process.arch, process.env.CRISPBASIC_EXPECTED_ARCH, 'the runner must execute the requested host architecture');
 const directory = resolve('.build/macos-compiler');
 await mkdir(directory, {recursive: true});
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');

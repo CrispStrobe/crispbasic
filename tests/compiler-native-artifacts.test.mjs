@@ -18,6 +18,7 @@ function elf({architecture = 'x64', type = 3, byteOrder = 'LE'} = {}) {
     const word = (offset, value) => wide ? view.setBigUint64(offset, BigInt(value), little) : u32(offset, value);
     bytes.set([0x7f, 0x45, 0x4c, 0x46, elfClass, little ? 1 : 2, 1, 0]);
     u16(16, type); u16(18, machine); u32(20, 1); word(24, 0x1100);
+    if (architecture === 'arm') u32(36, 0x05000400);
     word(wide ? 32 : 28, header); u16(wide ? 52 : 40, header);
     u16(wide ? 54 : 42, wide ? 56 : 32); u16(wide ? 56 : 44, 1);
     u32(header, 1); word(header + (wide ? 8 : 4), 0);
@@ -77,6 +78,27 @@ test('ELF byte order and ARM Thumb entry are interpreted explicitly', () => {
     const thumb = elf({architecture: 'arm'});
     new DataView(thumb.buffer).setUint32(24, 0x1101, true);
     assert.equal(verify(thumb, 'linux', 'arm').entryPoint, '0x1101');
+});
+
+test('native ARM retains its EABI5 hard-float calling convention', () => {
+    for (const flags of [0, 0x05000000, 0x05000200, 0x05000600, 0x04000400]) {
+        const bytes = elf({architecture: 'arm'});
+        new DataView(bytes.buffer).setUint32(36, flags, true);
+        rejected(bytes, 'linux', 'arm');
+    }
+});
+
+test('PIE may use a complete interpreter segment or be statically linked', () => {
+    const bytes = elf(), view = new DataView(bytes.buffer);
+    view.setUint16(56, 2, true); view.setUint32(120, 3, true);
+    view.setBigUint64(128, 200n, true); view.setBigUint64(152, 11n, true);
+    bytes.set([47, 108, 105, 98, 47, 108, 100, 46, 115, 111, 0], 200);
+    assert.equal(verify(bytes, 'linux', 'x64').elfType, 3);
+    const missingTerminator = bytes.slice(); missingTerminator[210] = 1;
+    rejected(missingTerminator, 'linux', 'x64');
+    view.setBigUint64(152, 1n, true);
+    rejected(bytes, 'linux', 'x64');
+    assert.equal(verify(elf(), 'linux', 'x64').elfType, 3);
 });
 
 test('native ELF rejects wrong architecture, class, ABI and truncated headers', () => {
