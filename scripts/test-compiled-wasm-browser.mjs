@@ -12,6 +12,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import test, {after, before} from 'node:test';
 import {compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
+import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const args = process.argv.slice(2);
@@ -33,6 +34,14 @@ const manifestBytes = await readFile(manifestPath);
 const manifest = JSON.parse(manifestBytes);
 assert.equal(manifest.schemaVersion, 1, 'compiled application manifest schema');
 assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length, 'manifest has actual application fixtures');
+const requiredFixtureIds = [
+    ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit'].flatMap(name =>
+        ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
+    ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
+];
+assert.equal(requiredFixtureIds.length, 28, 'the qualification requires ten console and eighteen board applications');
+assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
+    'browser qualification requires the complete application matrix, not a manifest-selected subset');
 const ids = new Set();
 function bytes(value, label) {
     assert.ok(Array.isArray(value) && value.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255), label);
