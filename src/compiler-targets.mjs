@@ -225,7 +225,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         if (!await sameFile(source, path.join(work, 'program.c'))) await copyFile(source, path.join(work, 'program.c'));
         if (target.id === 'native') {
             const executable = cc || resolveExecutable(process.env.CC) || 'gcc';
-            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', '-Wl,--gc-sections', '-lm', '-o', 'program'], runOptions, commands);
+            const removeUnusedSections = process.platform === 'darwin' ? '-Wl,-dead_strip' : '-Wl,--gc-sections';
+            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', 'program'], runOptions, commands);
             artifacts.push({...await publish(path.join(work, 'program'), destination), format: 'executable'});
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
