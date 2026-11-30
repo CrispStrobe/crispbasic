@@ -224,6 +224,8 @@ test('SDL qualification requires all three real browser engines and preserves th
     assert.match(web, /assert\.equal\(result\.tests\.length, 15\)/, 'partial browser results cannot qualify');
     assert.match(web, /assert\.deepEqual\(result\.runtime, runtime/,
         'different browser engines cannot accidentally qualify different runtime artifacts');
+    assert.match(web, /assert\.equal\(live\.runtime\[key\], result\.runtime\[key\]/,
+        'live rendering must use the exact same graphical runtime as offline rendering');
     const upload = web.split(/      - uses: actions\/upload-artifact@/).at(-1);
     assert.match(upload, /^        if: always\(\)$/m, 'failed browser receipts remain available');
     assert.match(upload, /^            \.build\/sdl-web-browser-results\/$/m);
