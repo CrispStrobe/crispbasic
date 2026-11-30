@@ -1,8 +1,10 @@
 DIM a%(3)
+a%()=1
+a%()=0,a%(0)-1,a%(1)-1
 a%(3)=4+\
 \38
 DIM a%(3)
-PRINT "ARRAY ";a%(3);",";a%(0)
+PRINT "ARRAY ";a%(3);",";a%(0)+a%(1)+a%(2)
 left%=-\
 \17:right%=5
 PRINT "ARITH ";left%+right%;",";left%-right%;",";left%*right%;",";left% DIV right%;",";left% MOD right%

@@ -70,7 +70,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, 8-bit unsigned byte variables ending in `&`, and strings ending in `$`. Identifiers may contain letters, digits, `_`, and `` ` `` (starting with a letter, `_`, or `` ` ``). Extended-profile native programs also accept `%%` integer variables. |
 | Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons (`=`, `==`, `<>`, `><`, `<`, `>`, `<=`, `=<`, `>=`, `=>`), `AND`/`OR`/`EOR`/`NOT`, and shifts (`<<`, `>>`, `>>>`). Comparisons and shifts share BBCSDL's non-chaining relational precedence level below `+`/`-`, and string expressions terminate before non-concatenation arithmetic operators (so `PRINT "a"-1` prints two items). Operands are evaluated in source order. True is `-1`; false is `0`. |
 | Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `^=`, `AND=`, `DIV=`, `EOR=`, `MOD=`, `OR=` (for strings, `=` and `+=`) and optional `LET`. Scalar assignment targets are created initialized to zero/empty before RHS evaluation (`getput` semantics). Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
-| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
+| Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Whole-array scalar fills and comma-separated initializer lists are supported within the grammar below. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion and scalar parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
@@ -111,6 +111,41 @@ the source are explicitly refused: BBCSDL's local-array allocation lifetime
 cannot be reproduced by exchanging the compiler's owned array descriptors.
 Scalar and individual-element swaps inside procedures retain their support.
 
+Whole-array initialization uses `array() = value` to fill every element with
+one evaluated scalar, or `array() = first, second, ...` to replace a prefix.
+Unspecified elements in a list retain their values. This includes numeric,
+integer, byte, string and multidimensional arrays, and arrays declared `LOCAL`.
+The compact C89 profile supports the same forms for its static signed32 arrays.
+
+The first initializer is one scalar primary: a literal, variable, built-in,
+unary primary, or parenthesized expression. Parentheses are required around a
+user FN call or arithmetic/string expression in this first position. Later
+comma-separated values use ordinary scalar expressions. For example:
+
+```basic
+DIM values%(2)
+values%() = 9
+values%() = 1, values%(0) + 1, values%(1) + 1
+REM The elements are now 1, 10, 10.
+values%() = (2.5 * 2.5)
+REM Each integer element is now 6.
+```
+
+Unparenthesized array arithmetic is deliberately refused: in BBCSDL,
+`values%() = 2.5 * 2.5` has different conversion behavior from the
+parenthesized scalar expression. Whole-array copies, array-valued expressions,
+compound whole-array assignments, array parameters and array reductions remain
+outside this increment.
+
+The target descriptor is captured before the RHS. Every fitting list value is
+evaluated and converted in order before any element is written, so aliases and
+functions observe the old array until the list is complete. A conversion error
+stops before later expressions. An overlong list commits the fitting prefix,
+then reports the excess comma's physical line without evaluating that extra
+expression. C99 staging uses checked heap storage; compact C89 uses scalar
+temporaries and retains its no-heap contract. These temporaries contribute to
+a program's memory needs in addition to its declared array storage.
+
 In a one-argument assignment, `LEFT$(s$)` replaces at most one less than the
 target's complete length, and `RIGHT$(s$)` replaces at most one character.
 `LEFT$`, `RIGHT$` and `MID$` assignments convert their position and length
@@ -148,6 +183,13 @@ used as a substitute for BASIC semantics.
 Definitions must follow an unconditional top-level `END` or `QUIT`. This avoids
 silently changing a program that actually executes into a definition in the
 interpreter. An `END` inside a conditional is not taken as proof of termination.
+
+For block `IF`, `THEN` must be the final characters of its physical record.
+A space or tab after `THEN` instead creates an empty single-line clause in
+BBCSDL. Within the compiler's structurally paired `ENDIF` grammar, the
+condition is still evaluated and checked, but the following body executes
+regardless of its truth value and an eventual `ELSE` body is skipped. Both
+generators preserve that physical-line behavior.
 
 `DATA` retains BBCSDL's un-tokenized contents: spellings such as `SIN` are
 variable names there, rather than tokens for built-in functions. The compiler

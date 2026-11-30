@@ -300,6 +300,24 @@ class CompactGenerator {
                 this.emit(`*(${pointer}) = ${s.op === '=' ? value : this.binary(s.op.slice(0, -1), `*(${pointer})`, value, s)};`);
                 return;
             }
+            case 'array-assign': {
+                const array = this.arrays.get(s.variable.name);
+                if (!array) this.error(`array ${s.variable.name} needs a static DIM declaration`, s.variable);
+                this.emit(`if (!${array.name}_d) cb_fail("array not dimensioned");`);
+                // Stage every fitting value before committing any element.
+                // expression() already materializes nonconstant scalar reads
+                // into independent C89 temporaries, without heap allocation.
+                const values = s.values.slice(0, array.count).map(value => this.expression(value));
+                if (s.values.length === 1) {
+                    const index = this.fresh('fill', 'unsigned int');
+                    this.emit(`for (${index} = 0; ${index} < ${array.count}u; ++${index}) ${array.name}[${index}] = ${values[0]};`);
+                } else values.forEach((value, index) => this.emit(`${array.name}[${index}] = ${value};`));
+                if (s.values.length > array.count) {
+                    this.emit(`cb_line = ${s.commas[array.count - 1].line}UL;`);
+                    this.emit('cb_fail("too many array initializers");');
+                }
+                return;
+            }
             case 'dim':
                 for (const variable of s.variables) {
                     const array = this.arrays.get(variable.name), index = this.fresh('clear', 'unsigned int');
@@ -325,7 +343,7 @@ class CompactGenerator {
             }
             case 'if': {
                 const condition = this.expression(s.condition);
-                this.emit(`if (${condition}) {`); ++this.indent; this.block(s.yes); --this.indent;
+                this.emit(`if (${s.physicalEmptyThen ? '1' : condition}) {`); ++this.indent; this.block(s.yes); --this.indent;
                 if (s.no.length) { this.emit('} else {'); ++this.indent; this.block(s.no); --this.indent; }
                 this.emit('}'); return;
             }

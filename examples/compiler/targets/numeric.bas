@@ -2,8 +2,11 @@ REM Original CrispBASIC dynamic binary64 SDK linkage fixture, BSD-3-Clause.
 REM Supply 2 on the board console. INPUT prevents constant-folded math checks.
 INPUT "number";n
 DIM roots(2)
+roots()=(ABS(n)+\
+\0)
+roots()=roots(0),roots(1)+1,roots(2)+2
 FOR i%=0 TO 2
-  roots(i%)=SQR(ABS(n)+i%)
+  roots(i%)=SQR(roots(i%))
   PRINT roots(i%)
 NEXT
 PRINT SIN(n)

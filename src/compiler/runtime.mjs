@@ -484,6 +484,26 @@ static cb_array cb_array_snapshot(const cb_array *array) {
     if(!array->dimensions)cb_fail("array not dimensioned");
     return *array;
 }
+static cb_var *cb_array_initializers(const cb_array *array,uint64_t supplied) {
+    size_t i,count=supplied<array->count?supplied:array->count;
+    cb_var *values;
+    if(count>SIZE_MAX/sizeof(cb_var))cb_fail("array initializer too large");
+    values=cb_allocate(count*sizeof(cb_var));
+    for(i=0;i<count;i++) {
+        values[i].kind=array->kind;values[i].defined=0;
+        values[i].value=cb_integer_value(0);
+    }
+    return values;
+}
+static void cb_initialize_array(cb_array *array,cb_var *values,uint64_t supplied) {
+    size_t i,count=supplied<array->count?supplied:array->count;
+    /* All in-capacity expressions and conversions finish before any writes.
+     * A single scalar is evaluated once and copied to every element. */
+    for(i=0;i<(supplied==1?array->count:count);i++)
+        cb_set(&array->items[i],cb_get(&values[supplied==1?0:i]));
+    for(i=0;i<count;i++)if(values[i].defined)cb_release(values[i].value);
+    free(values);
+}
 static void cb_index_dimension(const cb_array *array,size_t dimension) {
     if(dimension>=array->dimensions)cb_fail("wrong number of array subscripts");
 }

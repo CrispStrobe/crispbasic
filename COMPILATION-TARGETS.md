@@ -94,7 +94,7 @@ floating point with integer arithmetic.
 | --- | --- |
 | Values | Exact signed 32-bit default and `%` variables, even when C `int` is 16 bits; checked integer literals |
 | Arithmetic | Checked `+`, `-`, `*`, signed `DIV`/`MOD`, comparisons, bitwise operators and shifts with counts 0..31 |
-| Arrays | Static `DIM`, inclusive constant bounds, multidimensional indexing, checked access and repeated-DIM preservation |
+| Arrays | Static `DIM`, inclusive constant bounds, multidimensional indexing, checked access, repeated-DIM preservation, scalar fills and staged comma-separated initialization |
 | Control flow | Inline/block `IF`, `CASE`, `FOR`, `WHILE`, `REPEAT`, matching `EXIT`, `END`/`QUIT` |
 | Output | Literal strings including Latin-1 bytes, integer `PRINT`, field widths, separators, hex, BBC-style nine-significant-digit default formatting and exact CRLF |
 | Storage | Static variables/arrays; no heap allocation, dynamic strings or recursive calls |

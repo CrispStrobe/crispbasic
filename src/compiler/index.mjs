@@ -525,7 +525,7 @@ class Parser {
         this.expect(end);
         return out;
     }
-    primary() {
+    primary(arrayInitializer = false) {
         const t = this.token;
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
@@ -538,7 +538,7 @@ class Parser {
                 'forbidden-feature'
             );
         if (this.take('+') || this.take('-') || this.take('NOT'))
-            return {kind: 'unary', op: t.value, value: this.primary(), t};
+            return {kind: 'unary', op: t.value, value: this.primary(arrayInitializer), t};
         if (this.take('(')) {
             const inner = this.expression();
             this.expect(')');
@@ -568,6 +568,8 @@ class Parser {
         if (t.kind === 'name') {
             this.i++;
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
+            if (arrayInitializer && t.value.startsWith('FN'))
+                this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
             const hasArgs = !!this.take('('),
                 args = hasArgs ? this.list(')', () => this.expression()) : [];
             if (!this.dataExpression && t.value.startsWith('FN'))
@@ -979,7 +981,14 @@ class Parser {
                     const yes = this.sequence(['ELSE', 'ENDIF']);
                     const no = this.take('ELSE') ? this.sequence(['ENDIF']) : [];
                     this.expect('ENDIF');
-                    return {kind: 'if', condition, yes, no, t};
+                    // A literal space or tab after THEN means an empty
+                    // single-line clause in BBCSDL. The next record executes
+                    // regardless of the condition; an eventual ELSE skips to
+                    // the paired ENDIF. Retain our structural pairing while
+                    // preserving this physical-record distinction.
+                    const record = this.prepared.lines.find(line => line.line === hasThen.line);
+                    const physicalEmptyThen = record.text.length > hasThen.column - 1 + hasThen.value.length;
+                    return {kind: 'if', condition, yes, no, physicalEmptyThen, t};
                 } finally {
                     this.inInlineIf = prevInline;
                 }
@@ -1093,7 +1102,7 @@ class Parser {
         }
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
-            const variable = this.variable(true);
+            const variable = this.variable(true, true);
             let op = null;
             if (variable.kind === 'time') {
                 if (!this.take('=')) this.error('expected an assignment operator', this.token, 'syntax');
@@ -1108,6 +1117,26 @@ class Parser {
             }
             if (variable.name?.endsWith('$') && op !== '=' && op !== '+=')
                 this.error('only = and += are valid for string assignment', t, 'type');
+            if (variable.indices?.length === 0) {
+                if (op !== '=')
+                    this.error('whole-array compound assignment is outside the compiled subset', t, 'unsupported-array-initializer');
+                // BBC's first item has array-expression grammar: evaluating
+                // it as a normal scalar expression changes integer rounding
+                // and bare FN lookup. Accept one primary, with full scalar
+                // expressions available inside parentheses. Later comma
+                // items have ordinary scalar expression grammar.
+                let first = this.primary(true);
+                if (this.token.continuedBefore) first = {...first, afterLine: this.token.line};
+                if (!this.endStatement() && !this.is(','))
+                    this.error('parenthesize the first scalar array initializer expression; array arithmetic is outside the compiled subset', this.token, 'unsupported-array-initializer');
+                const values = [first], commas = [];
+                let comma;
+                while ((comma = this.take(','))) {
+                    commas.push(comma);
+                    values.push(this.expression());
+                }
+                return {kind: 'array-assign', variable, values, commas, t};
+            }
             return {kind: 'assign', variable, op, value: this.expression(), t};
         }
         this.error(`statement ${this.token.value} is outside the compiled subset`, t);
@@ -1260,7 +1289,7 @@ class Generator {
     mayWriteString(node, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
-        const writes = node.kind === 'assign' ? [node.variable]
+        const writes = ['assign', 'array-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
@@ -1439,6 +1468,28 @@ class Generator {
                     value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
                 }
                 this.emit(time ? `cb_time_set(${value});` : `cb_set(${p}, ${value});`);
+                break;
+            }
+            case 'array-assign': {
+                const array = this.fresh('array'), values = this.fresh('initializers');
+                this.emit(`cb_array ${array} = cb_array_snapshot(&${this.name(s.variable)});`);
+                this.emit(`cb_var *${values} = cb_array_initializers(&${array}, ${s.values.length}u);`);
+                s.values.forEach((value, index) => {
+                    this.emit(`if (${index}u < ${array}.count) {`);
+                    this.indent++;
+                    this.emit(`cb_set(&${values}[${index}], ${this.expression(value)});`);
+                    this.indent--;
+                    this.emit('}');
+                });
+                this.emit(`cb_initialize_array(&${array}, ${values}, ${s.values.length}u);`);
+                if (s.commas.length) {
+                    this.emit(`if (${array}.count < ${s.values.length}u) {`);
+                    this.indent++;
+                    s.commas.forEach((comma, index) => this.emit(`if (${array}.count == ${index + 1}u) cb_line = ${comma.line};`));
+                    this.emit('cb_fail("too many array initializers");');
+                    this.indent--;
+                    this.emit('}');
+                }
                 break;
             }
             case 'read': {
@@ -1661,7 +1712,8 @@ class Generator {
             }
             case 'if': {
                 const v = this.expression(s.condition);
-                this.emit(`if (cb_truth(${v})) {`);
+                if (s.physicalEmptyThen) this.emit(`(void)cb_truth(${v});`);
+                this.emit(`if (${s.physicalEmptyThen ? '1' : `cb_truth(${v})`}) {`);
                 this.indent++;
                 this.block(s.yes);
                 this.indent--;

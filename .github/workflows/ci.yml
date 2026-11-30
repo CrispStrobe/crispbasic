@@ -219,6 +219,7 @@ jobs:
           # compiles real AVR objects and reads GCC's stack-usage reports;
           # missing or incompatible compilers must fail rather than skip.
           node --test tests/compiler-stack.test.mjs
+          node --test tests/compiler-extended-targets.test.mjs
       - name: Install Pico cross toolchain
         if: matrix.target == 'pico'
         run: sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib

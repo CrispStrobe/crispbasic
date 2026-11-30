@@ -53,6 +53,8 @@ function execute(target, file, base) {
 
 // Original public-domain-sized algorithm, not copied from the private GFDL corpus.
 const doors = `DIM state%(100)
+state%()=0
+state%()=0,state%(0),state%(1)
 FOR stride%=1 TO 100
 FOR index%=stride% TO 100 STEP stride%
 state%(index%)=NOT\\
