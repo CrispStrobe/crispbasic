@@ -1,0 +1,130 @@
+{
+  "actualBuildCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "finalImplementationCommit": "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+  "relevantInputCount": 87,
+  "generatedCComparisons": 15,
+  "allIdentical": true,
+  "scope": "Thirteen hosted target emissions and two local emissions; STM32 is included in both sets.",
+  "results": [
+    {
+      "target": "lx386",
+      "receipt": "artifacts/linux-lx386/receipt.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "identical": true
+    },
+    {
+      "target": "lx68k",
+      "receipt": "artifacts/linux-lx68k/receipt.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "identical": true
+    },
+    {
+      "target": "lxppc",
+      "receipt": "artifacts/linux-lxppc/receipt.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "identical": true
+    },
+    {
+      "target": "lxthumb2",
+      "receipt": "artifacts/linux-lxthumb2/receipt.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "identical": true
+    },
+    {
+      "target": "esp32",
+      "receipt": "artifacts/sdk-esp32/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73787,
+      "sha256": "ecdaa2b5ffb33708f5962bbafffc157accdc103bee75b14fdbe77d53d06b83e5",
+      "identical": true
+    },
+    {
+      "target": "esp32-c3",
+      "receipt": "artifacts/sdk-esp32-c3/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73366,
+      "sha256": "9c5378e847ad3bd94c8946f9f9454c77d3b9de55f27e8c6981980daa9a075588",
+      "identical": true
+    },
+    {
+      "target": "esp32-s3",
+      "receipt": "artifacts/sdk-esp32-s3/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73990,
+      "sha256": "b4afad82f6a56b1af09e18825403501a3746fd5d6aa3e3194488b03e9faf8dce",
+      "identical": true
+    },
+    {
+      "target": "esp8266",
+      "receipt": "artifacts/sdk-esp8266/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73293,
+      "sha256": "4b9d9dadb45cb8656fbf20bca2469982b76fc17ab14be33990bb2f018c0dcbc3",
+      "identical": true
+    },
+    {
+      "target": "microbit-v2",
+      "receipt": "artifacts/sdk-microbit-v2/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73384,
+      "sha256": "17f3500377416eee1aa079be1834c54899b03ad2c074cd34529df29db79be716",
+      "identical": true
+    },
+    {
+      "target": "pybadge",
+      "receipt": "artifacts/sdk-pybadge/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73768,
+      "sha256": "a29832a01e5684c1931d5053aee387b5c090ee45b208b5d4d23029736d463f85",
+      "identical": true
+    },
+    {
+      "target": "stm32",
+      "receipt": "artifacts/sdk-stm32/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73915,
+      "sha256": "74cae691b9cbf131b8d0e03d0799457360e17f513c91874471a226c1fcccb1bd",
+      "identical": true
+    },
+    {
+      "target": "wasm32-brickwright",
+      "receipt": "artifacts/wasm/wasm32-brickwright.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 59737,
+      "sha256": "4841e84c610ae3e16f36dd6e951c3cd27d9db71a31275883e9938ad5a225b8b8",
+      "identical": true
+    },
+    {
+      "target": "wasm32-wasi",
+      "receipt": "artifacts/wasm/wasm32-wasi.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 59287,
+      "sha256": "cd94074ad7edb63fba321847d6ffd4e7ac80fe02928dcfcf752c240970b44669",
+      "identical": true
+    },
+    {
+      "target": "stm32",
+      "receipt": "local-stm32/receipt.json",
+      "source": "examples/compiler/targets/numeric.bas",
+      "bytes": 73925,
+      "sha256": "bb72f44c6d78b41291262caf233c3c60a962471b71d282ef5c9f4e6453a4f7e3",
+      "identical": true
+    },
+    {
+      "target": "rp2040-sram",
+      "receipt": "local-rp2040-sram/receipt.json",
+      "source": "examples/compiler/targets/portable.bas",
+      "bytes": 59267,
+      "sha256": "811696aa164a5613a0ece4753413dda5bc039fde3db24e2d5adba3ffc9aaed6d",
+      "identical": true
+    }
+  ]
+}

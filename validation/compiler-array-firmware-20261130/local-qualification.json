@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "actualBuildCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "trackedSourceFilesVerified": 542,
+  "scope": "Local real-toolchain builds using the exact source archive and already-downloaded ARM GCC/newlib; no execution or hardware test.",
+  "targets": [
+    {
+      "target": "stm32",
+      "fixture": "examples/compiler/targets/numeric.bas",
+      "receipt": "local-stm32/receipt.json",
+      "numericProfile": "binary64",
+      "artifacts": [
+        {
+          "bytes": 44361,
+          "format": "firmware-zip",
+          "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+        },
+        {
+          "bytes": 101152,
+          "format": "elf",
+          "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+        },
+        {
+          "bytes": 22046,
+          "format": "project-zip",
+          "sha256": "6921ba7d49dbe4511fa3e64106d9445639bed44acb733a88dbd5935c4f3b846a"
+        },
+        {
+          "bytes": 906,
+          "format": "board-json",
+          "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+        }
+      ],
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      },
+      "resources": {
+        "flashBytes": 62056,
+        "staticRamBytes": 3648,
+        "flashLimitBytes": 65536,
+        "staticRamLimitBytes": 16384,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 134217728,
+          "format": "bin",
+          "role": "application",
+          "bytes": 62064,
+          "sha256": "d02049d7d7ce600fa237a7de29900d5d817ec215a20595aab3bbfe0567c4cb85"
+        }
+      ]
+    },
+    {
+      "target": "rp2040-sram",
+      "fixture": "examples/compiler/targets/portable.bas",
+      "receipt": "local-rp2040-sram/receipt.json",
+      "numericProfile": "binary64",
+      "artifacts": [
+        {
+          "format": "elf",
+          "bytes": 83516,
+          "sha256": "d000f7dfe32c1bdd560bc6006e426e2009282e39d12deee56dd082a71b3d6d5a"
+        },
+        {
+          "format": "image-metadata",
+          "bytes": 83565,
+          "sha256": "45c908ab4544a2a86b7a87356bf8df1da598c5aa5badf069a2bdbb16e35411de"
+        },
+        {
+          "format": "binary",
+          "bytes": 62160,
+          "sha256": "c1ca905b545a47317984ac0758092c63f046ac0d4162294f575e67d49422021e"
+        }
+      ],
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      },
+      "image": {
+        "schemaVersion": 1,
+        "target": "rp2040-sram",
+        "architecture": "armv6-m",
+        "elfMachine": 40,
+        "elfFlags": 83886592,
+        "entry": 536871105,
+        "ramOrigin": 536870912,
+        "ramEnd": 537141248,
+        "ramSize": 270336,
+        "stackBottom": 537124864,
+        "stackTop": 537141248,
+        "staticEnd": 537124848,
+        "vectorTable": 536870912,
+        "statusMailbox": 537124848,
+        "haltedMagic": 1129466195,
+        "loadMode": "sram",
+        "clockHz": 12000000,
+        "console": "uart0",
+        "baud": 9600
+      }
+    }
+  ],
+  "members": [
+    {
+      "path": "local-stm32/receipt.json",
+      "bytes": 1856,
+      "sha256": "154c4b7906e905114665b39c0a2f39ead971e28858fa1e71147af901f5a8a862"
+    },
+    {
+      "path": "local-stm32/stm32.board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "local-stm32/stm32.c",
+      "bytes": 73925,
+      "sha256": "bb72f44c6d78b41291262caf233c3c60a962471b71d282ef5c9f4e6453a4f7e3"
+    },
+    {
+      "path": "local-stm32/stm32.elf",
+      "bytes": 101152,
+      "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+    },
+    {
+      "path": "local-stm32/stm32.project.zip",
+      "bytes": 22046,
+      "sha256": "6921ba7d49dbe4511fa3e64106d9445639bed44acb733a88dbd5935c4f3b846a"
+    },
+    {
+      "path": "local-stm32/stm32.zip",
+      "bytes": 44361,
+      "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+    },
+    {
+      "path": "local-rp2040-sram/portable.bin",
+      "bytes": 62160,
+      "sha256": "c1ca905b545a47317984ac0758092c63f046ac0d4162294f575e67d49422021e"
+    },
+    {
+      "path": "local-rp2040-sram/portable.c",
+      "bytes": 59267,
+      "sha256": "811696aa164a5613a0ece4753413dda5bc039fde3db24e2d5adba3ffc9aaed6d"
+    },
+    {
+      "path": "local-rp2040-sram/portable.elf",
+      "bytes": 83516,
+      "sha256": "d000f7dfe32c1bdd560bc6006e426e2009282e39d12deee56dd082a71b3d6d5a"
+    },
+    {
+      "path": "local-rp2040-sram/portable.image.json",
+      "bytes": 83565,
+      "sha256": "45c908ab4544a2a86b7a87356bf8df1da598c5aa5badf069a2bdbb16e35411de"
+    },
+    {
+      "path": "local-rp2040-sram/receipt.json",
+      "bytes": 2625,
+      "sha256": "13ec6db87038c6b5dc25d9534df669570c8de9db68f4efb0acf69e4627427282"
+    }
+  ]
+}

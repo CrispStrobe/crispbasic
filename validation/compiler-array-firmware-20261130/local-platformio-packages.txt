@@ -1,0 +1,10 @@
+Platforms
+└── ststm32 @ 19.5.0 (required: platformio/ststm32, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/platforms/ststm32)
+
+Tools
+├── framework-arduinoststm32 @ 4.21200.0 (required: platformio/framework-arduinoststm32, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/packages/framework-arduinoststm32)
+├── framework-cmsis @ 2.60300.0 (required: platformio/framework-cmsis, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/packages/framework-cmsis)
+├── framework-cmsis-dsp @ 1.16.2 (required: platformio/framework-cmsis-dsp, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/packages/framework-cmsis-dsp)
+├── tool-scons @ 4.40801.0 (required: platformio/tool-scons, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/packages/tool-scons)
+└── toolchain-gccarmnoneeabi @ 1.120301.0 (required: platformio/toolchain-gccarmnoneeabi, /workspace/scratch/b2db8c5ac444/sdk-fallback-pio-core/packages/toolchain-gccarmnoneeabi)
+

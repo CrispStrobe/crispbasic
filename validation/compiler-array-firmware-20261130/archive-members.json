@@ -1,0 +1,592 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 8083,
+    "sha256": "94918e4eae723976cbc317f7ce5b70c157f60fc022e50c13a917ff1ebf2b1da9"
+  },
+  {
+    "path": "artifacts/linux-lx386/program.c",
+    "bytes": 61044,
+    "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+  },
+  {
+    "path": "artifacts/linux-lx386/program.elf",
+    "bytes": 720512,
+    "sha256": "c8b2f968af69a0a2188b8dd5817752b7e84edc23af32b082d5f4af237f43a025"
+  },
+  {
+    "path": "artifacts/linux-lx386/program.image.json",
+    "bytes": 862106,
+    "sha256": "07220606a74e0ef0e6f5a02703a59dd82f8fbb79a079d3b516bb4b4d88263e52"
+  },
+  {
+    "path": "artifacts/linux-lx386/receipt.json",
+    "bytes": 1486,
+    "sha256": "bb4ad5a1770773e4b2a601843392d0d66b49ab8a3867f946f98d27a22f85c40c"
+  },
+  {
+    "path": "artifacts/linux-lx386/stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/linux-lx68k/program.c",
+    "bytes": 61044,
+    "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+  },
+  {
+    "path": "artifacts/linux-lx68k/program.elf",
+    "bytes": 512500,
+    "sha256": "c5d6ac380f54ffaf1ea9460564e7c1a987cdb31a6e07c5cd6b75f13fad8ca3b7"
+  },
+  {
+    "path": "artifacts/linux-lx68k/program.image.json",
+    "bytes": 601138,
+    "sha256": "e298d8e43a287adf4c3aff2328f840dc9bb7458a12a4039eee2656caba2dea73"
+  },
+  {
+    "path": "artifacts/linux-lx68k/receipt.json",
+    "bytes": 1485,
+    "sha256": "15ebafaa3a7d78f7f3ada5220adc9984a593de376d59edffffee13f4f239f77b"
+  },
+  {
+    "path": "artifacts/linux-lx68k/stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/linux-lxppc/program.c",
+    "bytes": 61044,
+    "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+  },
+  {
+    "path": "artifacts/linux-lxppc/program.elf",
+    "bytes": 716304,
+    "sha256": "74bc7262defeeb7f1ec5916e052f473e819182cdb048b40a8c9a879220033aa8"
+  },
+  {
+    "path": "artifacts/linux-lxppc/program.image.json",
+    "bytes": 869131,
+    "sha256": "a2f835d24042735da4a054d1ece9182d5e7c65f126ea3cf7def9854516a28876"
+  },
+  {
+    "path": "artifacts/linux-lxppc/receipt.json",
+    "bytes": 1493,
+    "sha256": "1ed65fa2b5ed7572b05968866b4af7bd6b42aa2827b6dc417cdf48a7e1d85bbd"
+  },
+  {
+    "path": "artifacts/linux-lxppc/stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/linux-lxthumb2/program.c",
+    "bytes": 61044,
+    "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+  },
+  {
+    "path": "artifacts/linux-lxthumb2/program.elf",
+    "bytes": 442792,
+    "sha256": "0e2d7c92836ad4db0d79aad2268df1c5e6ebe7bc67df3c2d1923ce5e3793786b"
+  },
+  {
+    "path": "artifacts/linux-lxthumb2/program.image.json",
+    "bytes": 466790,
+    "sha256": "10c38b924b90518d5daeeccb44778485c5e65ebd60ebbb8bfb2fb006fd688bec"
+  },
+  {
+    "path": "artifacts/linux-lxthumb2/receipt.json",
+    "bytes": 1545,
+    "sha256": "df2daa5c8d0a5626d11685c5cef504d50568ddf3dc0b32fe0a7a4b8bac6d4d00"
+  },
+  {
+    "path": "artifacts/linux-lxthumb2/stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/sdk-esp32/esp32.board.json",
+    "bytes": 989,
+    "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+  },
+  {
+    "path": "artifacts/sdk-esp32/esp32.c",
+    "bytes": 73787,
+    "sha256": "ecdaa2b5ffb33708f5962bbafffc157accdc103bee75b14fdbe77d53d06b83e5"
+  },
+  {
+    "path": "artifacts/sdk-esp32/esp32.elf",
+    "bytes": 6331496,
+    "sha256": "eb80f447da2e7312c2f3a966c6700cae6d933842971b5887b380b42ea54191e7"
+  },
+  {
+    "path": "artifacts/sdk-esp32/esp32.project.zip",
+    "bytes": 22077,
+    "sha256": "fffc7909f4198653fbafa37faefba7b5cb838a6ca66e57c2b3d11b1ed8dd64b1"
+  },
+  {
+    "path": "artifacts/sdk-esp32/esp32.zip",
+    "bytes": 186955,
+    "sha256": "8cccd3d3c99a891e41a73dece3e274a44fd8e610a28d35af1759658f9f3e5a6f"
+  },
+  {
+    "path": "artifacts/sdk-esp32/receipt.json",
+    "bytes": 1705,
+    "sha256": "3b4c292578ce18b348d6fbc8b0548553a9cdfecea625e11d5beda73012514433"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/esp32-c3.board.json",
+    "bytes": 822,
+    "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/esp32-c3.c",
+    "bytes": 73366,
+    "sha256": "9c5378e847ad3bd94c8946f9f9454c77d3b9de55f27e8c6981980daa9a075588"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/esp32-c3.elf",
+    "bytes": 6354188,
+    "sha256": "cdfa8d615dd7d58294ccc4624fa3a85cbf3e1663cde48ec07c43482eee50418c"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/esp32-c3.project.zip",
+    "bytes": 21941,
+    "sha256": "56c567c2a768a2b0517517de194b7f01308c673ce5fcf7638bf7bb2ae8c97270"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/esp32-c3.zip",
+    "bytes": 184464,
+    "sha256": "dc771dc847c7640edfe951795f74f385a2772a1cc1222b141e97adc4c1ca04fd"
+  },
+  {
+    "path": "artifacts/sdk-esp32-c3/receipt.json",
+    "bytes": 1726,
+    "sha256": "f94d9d6631d02fc9c6c123437f09007f1c3191558b8cf59118dc15b31081d589"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/esp32-s3.board.json",
+    "bytes": 1091,
+    "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/esp32-s3.c",
+    "bytes": 73990,
+    "sha256": "b4afad82f6a56b1af09e18825403501a3746fd5d6aa3e3194488b03e9faf8dce"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/esp32-s3.elf",
+    "bytes": 6884492,
+    "sha256": "952885f1fdc6cd9f90fc7ca2d449d1c7ab9585dfacb52b9324397a3da09fbfae"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/esp32-s3.project.zip",
+    "bytes": 22137,
+    "sha256": "adbaa2b927d3d5bc681b0232027bb1c607c37cfb07452307417a29206fb69012"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/esp32-s3.zip",
+    "bytes": 183544,
+    "sha256": "51c59e6941c8ab3aab292c626d2d37ac49e1acc99b1df1e5298adae9224beb2b"
+  },
+  {
+    "path": "artifacts/sdk-esp32-s3/receipt.json",
+    "bytes": 1727,
+    "sha256": "62f0c26bc082d0bc66c0654d1f12e411ad20178696c56d7c18aa8a9cbc19990e"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/esp8266.board.json",
+    "bytes": 752,
+    "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/esp8266.c",
+    "bytes": 73293,
+    "sha256": "4b9d9dadb45cb8656fbf20bca2469982b76fc17ab14be33990bb2f018c0dcbc3"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/esp8266.elf",
+    "bytes": 1277752,
+    "sha256": "a3046e1bfe728f6adf56a75489a99217150d5f8626af1369cf07b84598db70b3"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/esp8266.project.zip",
+    "bytes": 21867,
+    "sha256": "bc0909cd3504f1e7f99c47bf61e604f41b7865837895c1e8e9d4e8c2b1f597fd"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/esp8266.zip",
+    "bytes": 224043,
+    "sha256": "dda57e90f73e6f68375e77588f77cee5cb10cf20dbd416e876eebeb5b5117283"
+  },
+  {
+    "path": "artifacts/sdk-esp8266/receipt.json",
+    "bytes": 1718,
+    "sha256": "f9f4f779f1ddbdc2e263607af11ab1a03d0b590a8642b30f724b86508be8964b"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/microbit-v2.board.json",
+    "bytes": 670,
+    "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/microbit-v2.c",
+    "bytes": 73384,
+    "sha256": "17f3500377416eee1aa079be1834c54899b03ad2c074cd34529df29db79be716"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/microbit-v2.elf",
+    "bytes": 170988,
+    "sha256": "ccd497ee5d1e3c7e7313b65c176b0d442b1ff92b4d7b85eaa1d3b272883c8f39"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/microbit-v2.project.zip",
+    "bytes": 21802,
+    "sha256": "99583c092d48f0973ff35eac7e90c34d28d90531c06eab1927cc45b0b8bfe507"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/microbit-v2.zip",
+    "bytes": 46554,
+    "sha256": "14c212e6a4eeb7c01eb27e40036c8e3ede6e0da2ab86366c94b2339fedf951c2"
+  },
+  {
+    "path": "artifacts/sdk-microbit-v2/receipt.json",
+    "bytes": 1741,
+    "sha256": "5ffeffc3a49333933f765293a03472d1246a846c20d9a29bfd879bbd45e511fb"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/pybadge.board.json",
+    "bytes": 863,
+    "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/pybadge.c",
+    "bytes": 73768,
+    "sha256": "a29832a01e5684c1931d5053aee387b5c090ee45b208b5d4d23029736d463f85"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/pybadge.elf",
+    "bytes": 166356,
+    "sha256": "20e848c315cc0396d8958d576da34fb06c3908716f362fdd802a635f7c965fdb"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/pybadge.project.zip",
+    "bytes": 21975,
+    "sha256": "7d56b4410f7d3e0c77e3589d6dc4b26a74a20574517cbac93e028405a28e7fe3"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/pybadge.zip",
+    "bytes": 34870,
+    "sha256": "d8eae6e1073e2b49ed525e3eb32d5012b41a4b0ae0fdd6f4da98677081264868"
+  },
+  {
+    "path": "artifacts/sdk-pybadge/receipt.json",
+    "bytes": 1714,
+    "sha256": "565aa0ebc14835b7dd3d6321948109c49bcab7e1ab723f2bb58bc76b980fc064"
+  },
+  {
+    "path": "artifacts/sdk-stm32/receipt.json",
+    "bytes": 1698,
+    "sha256": "43b994752157ac55e947c5e2960a3326129119a4c77d8fc027e20f1225eba5cb"
+  },
+  {
+    "path": "artifacts/sdk-stm32/stm32.board.json",
+    "bytes": 906,
+    "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+  },
+  {
+    "path": "artifacts/sdk-stm32/stm32.c",
+    "bytes": 73915,
+    "sha256": "74cae691b9cbf131b8d0e03d0799457360e17f513c91874471a226c1fcccb1bd"
+  },
+  {
+    "path": "artifacts/sdk-stm32/stm32.elf",
+    "bytes": 101152,
+    "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+  },
+  {
+    "path": "artifacts/sdk-stm32/stm32.project.zip",
+    "bytes": 22024,
+    "sha256": "db89b3be287e8f0dca373a50982fc401608d47036e99e0bb0f7d465d39bc110b"
+  },
+  {
+    "path": "artifacts/sdk-stm32/stm32.zip",
+    "bytes": 44361,
+    "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-brickwright.c",
+    "bytes": 59737,
+    "sha256": "4841e84c610ae3e16f36dd6e951c3cd27d9db71a31275883e9938ad5a225b8b8"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-brickwright.json",
+    "bytes": 1815,
+    "sha256": "9ffb276dc862de66fc01ccd3ac29929e64d6c93cb078c01456ed29fcfc45ffb0"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-brickwright.stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-brickwright.wasm",
+    "bytes": 184324,
+    "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-wasi.c",
+    "bytes": 59287,
+    "sha256": "cd94074ad7edb63fba321847d6ffd4e7ac80fe02928dcfcf752c240970b44669"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-wasi.json",
+    "bytes": 1787,
+    "sha256": "b360a698854f688871de478269ecdf98d688f2dbbe24d7fc7d4c9a0fcd5a73f4"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-wasi.stdout",
+    "bytes": 57,
+    "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+  },
+  {
+    "path": "artifacts/wasm/wasm32-wasi.wasm",
+    "bytes": 184324,
+    "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be"
+  },
+  {
+    "path": "artifacts.json",
+    "bytes": 10621,
+    "sha256": "ee1deb290dc1a3391720a6625c3020062dc1078d1a5e3d8eb3c8cc1577e70c8b"
+  },
+  {
+    "path": "final-emission-equivalence.json",
+    "bytes": 4594,
+    "sha256": "78d8be08ef9299b07a5914c29ca9c83ba7f036f82447c87ea5e26e61c7111a2f"
+  },
+  {
+    "path": "final-input-equivalence.json",
+    "bytes": 23909,
+    "sha256": "11833269d209a460dd21f2de7d5c4d9cd58cea45d28ef5223fbad17b6365bdc7"
+  },
+  {
+    "path": "head-merge-equivalence.json",
+    "bytes": 4552,
+    "sha256": "601014932ebcb1f4e6a76722a8b18c9160c171382e74228093151c195ce965d8"
+  },
+  {
+    "path": "jobs.json",
+    "bytes": 25445,
+    "sha256": "eb7df7f772d10d48fe44a1ed996f29231f01c422169a89b5d71c67764c48aeef"
+  },
+  {
+    "path": "local-build-provenance.json",
+    "bytes": 5352,
+    "sha256": "75282824405727e45a6b6fb7de8927bac83ce4e457a77363aebe6c8104425e8b"
+  },
+  {
+    "path": "local-platformio-packages.txt",
+    "bytes": 983,
+    "sha256": "4526c5f43d0335fa93341daa592cbd7a86145a67208ce93e0f33fff04765cfb3"
+  },
+  {
+    "path": "local-platformio-python-freeze.txt",
+    "bytes": 378,
+    "sha256": "05a315e4bb26f36f3e9f6bdb77976a74353de7cd406c05d91491808f039ad4c6"
+  },
+  {
+    "path": "local-qualification.json",
+    "bytes": 5096,
+    "sha256": "9a671a938e755d444208e9e8be1b4d7f435589701dbdb36cda670304478318f2"
+  },
+  {
+    "path": "local-rp2040-sram/portable.bin",
+    "bytes": 62160,
+    "sha256": "c1ca905b545a47317984ac0758092c63f046ac0d4162294f575e67d49422021e"
+  },
+  {
+    "path": "local-rp2040-sram/portable.c",
+    "bytes": 59267,
+    "sha256": "811696aa164a5613a0ece4753413dda5bc039fde3db24e2d5adba3ffc9aaed6d"
+  },
+  {
+    "path": "local-rp2040-sram/portable.elf",
+    "bytes": 83516,
+    "sha256": "d000f7dfe32c1bdd560bc6006e426e2009282e39d12deee56dd082a71b3d6d5a"
+  },
+  {
+    "path": "local-rp2040-sram/portable.image.json",
+    "bytes": 83565,
+    "sha256": "45c908ab4544a2a86b7a87356bf8df1da598c5aa5badf069a2bdbb16e35411de"
+  },
+  {
+    "path": "local-rp2040-sram/receipt.json",
+    "bytes": 2625,
+    "sha256": "13ec6db87038c6b5dc25d9534df669570c8de9db68f4efb0acf69e4627427282"
+  },
+  {
+    "path": "local-source-identity.json",
+    "bytes": 143502,
+    "sha256": "5fb3bc24788c99797a8f60ae3a73c57b7fa4630f1ba6a069c21551a8164ad070"
+  },
+  {
+    "path": "local-stm32/receipt.json",
+    "bytes": 1856,
+    "sha256": "154c4b7906e905114665b39c0a2f39ead971e28858fa1e71147af901f5a8a862"
+  },
+  {
+    "path": "local-stm32/stm32.board.json",
+    "bytes": 906,
+    "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+  },
+  {
+    "path": "local-stm32/stm32.c",
+    "bytes": 73925,
+    "sha256": "bb72f44c6d78b41291262caf233c3c60a962471b71d282ef5c9f4e6453a4f7e3"
+  },
+  {
+    "path": "local-stm32/stm32.elf",
+    "bytes": 101152,
+    "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+  },
+  {
+    "path": "local-stm32/stm32.project.zip",
+    "bytes": 22046,
+    "sha256": "6921ba7d49dbe4511fa3e64106d9445639bed44acb733a88dbd5935c4f3b846a"
+  },
+  {
+    "path": "local-stm32/stm32.zip",
+    "bytes": 44361,
+    "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+  },
+  {
+    "path": "logs/linux-lx386.log",
+    "bytes": 38731,
+    "sha256": "dc7c51efea06312ed159f0dff5b53154834060ca0c2c21a9d02f6baf8a1ff726"
+  },
+  {
+    "path": "logs/linux-lx68k.log",
+    "bytes": 35634,
+    "sha256": "a41a0267da69286ebbcfb6ee265561c194750716fc88c5668ead8b02927e5d03"
+  },
+  {
+    "path": "logs/linux-lxppc.log",
+    "bytes": 37854,
+    "sha256": "b1406f1ff398ed07783a31e016ab8b78d376cee9e244869722c6cfaa2d729d71"
+  },
+  {
+    "path": "logs/linux-lxthumb2.log",
+    "bytes": 38103,
+    "sha256": "02f2b78a7c15b1d6c8f2be87766f099b00451c661cff36119c768d7d695d9900"
+  },
+  {
+    "path": "logs/sdk-esp32-c3.log",
+    "bytes": 25402,
+    "sha256": "2e31ee2f0c4ce655f318d9eb3ddc8c39169eeb710f08b91d665ab87e70be2d36"
+  },
+  {
+    "path": "logs/sdk-esp32-s3.log",
+    "bytes": 25402,
+    "sha256": "55f53a1b120367ac59242d7c8fdd92fb912b9361a42e0486fe88e6f27ad9d458"
+  },
+  {
+    "path": "logs/sdk-esp32.log",
+    "bytes": 25384,
+    "sha256": "87fbe36942c6e80ec7b496a1e50c2268a5e654193356d7aece8c53bf918e3023"
+  },
+  {
+    "path": "logs/sdk-esp8266.log",
+    "bytes": 25396,
+    "sha256": "94813b9925fefd82d5d1589888d09e9b64c53408b3acec289b5670b09e361e99"
+  },
+  {
+    "path": "logs/sdk-microbit-v2.log",
+    "bytes": 25418,
+    "sha256": "87ec0b069c5d63106eb92db86cc0fd3b8e68f7eb6e11e2ae83405b1509c07aad"
+  },
+  {
+    "path": "logs/sdk-pybadge.log",
+    "bytes": 25394,
+    "sha256": "f6cf7b53552d0d1e85d37f858a2ce733141d125ffbb23fb2682728a804b52842"
+  },
+  {
+    "path": "logs/sdk-stm32.log",
+    "bytes": 25384,
+    "sha256": "bea73f780de2752953355942eceaf0ffec6fdbad72acd2d1f58ca48fbe4e8c28"
+  },
+  {
+    "path": "logs/wasm.log",
+    "bytes": 23119,
+    "sha256": "c2b0545fdb709ed2fa6eb0c8b2020a042722663c38afe7dd44c20c8a3df06d7c"
+  },
+  {
+    "path": "qualification.json",
+    "bytes": 38779,
+    "sha256": "33308f41d41ce4788540838d9e277fc39bd020b6566fbb2b254eb94d9cf1f0f0"
+  },
+  {
+    "path": "run-46370144111.json",
+    "bytes": 14796,
+    "sha256": "2e3267bbf6af89d5f96a40468bf8ca81c81c577f7e883ceffed010a2a79059ff"
+  },
+  {
+    "path": "source-snapshot/.github/workflows/direct-targets.yml",
+    "bytes": 5238,
+    "sha256": "e05918332e402802d305ed816b1b40cde0b2c92ee699c9fda6466a1a275fdb73"
+  },
+  {
+    "path": "source-snapshot/LICENSE",
+    "bytes": 1520,
+    "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+  },
+  {
+    "path": "source-snapshot/examples/compiler/targets/numeric.bas",
+    "bytes": 577,
+    "sha256": "a1d288773b5faeb4fc37b1ebc7db73d16617d63fbb065b2fd161b9795fb232c1"
+  },
+  {
+    "path": "source-snapshot/examples/compiler/targets/portable.bas",
+    "bytes": 225,
+    "sha256": "d2b0dc72d24a8c8791c435eea98d1ba95057b2590244fcc264333e0a2817c081"
+  },
+  {
+    "path": "source-snapshot/scripts/build-sdk-target.py",
+    "bytes": 13580,
+    "sha256": "25f706205c7bbc18ed2d5ec13505fdc6ade01e74ca2a17ffb0c491fece2ad035"
+  },
+  {
+    "path": "source-snapshot/src/compiler/sdk-boards.json",
+    "bytes": 8125,
+    "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d"
+  },
+  {
+    "path": "source-snapshot.json",
+    "bytes": 1058,
+    "sha256": "19da174f12f996d1a357331c60b93119b8ccfecb020a41223501251fe146432d"
+  },
+  {
+    "path": "verification-output.json",
+    "bytes": 1833,
+    "sha256": "a793caff8c0acc43c94cfe0526742cbaad9f3d87a686bebb950d74405d9d1dee"
+  },
+  {
+    "path": "verify_archive.py",
+    "bytes": 1950,
+    "sha256": "e6ba1a73dc0906ce13ea89920ad802357a260c7262f8430974d188abeeceb758"
+  },
+  {
+    "path": "verify_final_emission.mjs",
+    "bytes": 2907,
+    "sha256": "8a2ad19d55d566d197278eccd64039a6fcf0ea7bcf2779229d09cd3269dbed1c"
+  },
+  {
+    "path": "verify_local_artifacts.py",
+    "bytes": 4420,
+    "sha256": "f37499786cae0ea6b230a382c45105b74f64c08ce8217c9400322c4bd0f62594"
+  },
+  {
+    "path": "verify_target_artifacts.py",
+    "bytes": 10845,
+    "sha256": "0a31a0aa71f64261fc22b29e461c13b23afde125f2f79e84a6ad7259cced7483"
+  }
+]

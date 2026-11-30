@@ -1,0 +1,175 @@
+{
+  "compilerCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "sourceIdentity": "local-source-identity.json",
+  "platformioVersion": "6.1.18",
+  "pythonVersion": "3.12.14",
+  "nodeVersion": "v24.22.3",
+  "host": {
+    "system": "Linux",
+    "architecture": "x86_64"
+  },
+  "compiler": {
+    "version": "arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "sha256": "6b2d82f129c723fb1fe353fa308251aea7e7f1054b84d1dbb2065f34ed944f77",
+    "bytes": 1112264
+  },
+  "rp2040Libraries": [
+    {
+      "name": "libc.a",
+      "bytes": 1054002,
+      "sha256": "e03a1588ad7b124d0ab56d7c4784ae549d63fba25b892f0ff3c691002c7bd12d"
+    },
+    {
+      "name": "libm.a",
+      "bytes": 499742,
+      "sha256": "7f7da829c5e64f94d53d5a2192646614c4653f49d87e42448fce1365f147c751"
+    },
+    {
+      "name": "libgcc.a",
+      "bytes": 1379528,
+      "sha256": "04009c3709f6edc778288d232807264854dba7880b7be933935a3f921889a85a"
+    }
+  ],
+  "packages": [
+    {
+      "directory": "framework-arduinoststm32",
+      "metadata": {
+        "name": "framework-arduinoststm32",
+        "version": "4.21200.0",
+        "description": "Arduino Wiring-based Framework for ST STM32 microcontrollers",
+        "keywords": [
+          "framework",
+          "arduino",
+          "stmicroelectronics",
+          "stm32"
+        ],
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/stm32duino/Arduino_Core_STM32"
+        }
+      },
+      "manifestSha256": "07ec3a17146c08cbfc3582eb59a4d1c887e7bff6bcd32c9081dbe419b0d46932"
+    },
+    {
+      "directory": "framework-cmsis",
+      "metadata": {
+        "name": "framework-cmsis",
+        "title": "CMSIS",
+        "version": "2.60300.0",
+        "description": "Vendor-independent hardware abstraction layer for the Cortex-M processor series",
+        "keywords": [
+          "framework",
+          "arm"
+        ],
+        "homepage": "http://www.arm.com/products/processors/cortex-m/cortex-microcontroller-software-interface-standard.php",
+        "license": "Apache-2.0",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/ARM-software/CMSIS_6"
+        }
+      },
+      "manifestSha256": "f40e1215061428f1366d78847d0d98b8b0d69365c51f86aef75fe3abb547a3cc"
+    },
+    {
+      "directory": "framework-cmsis-dsp",
+      "metadata": {
+        "name": "framework-cmsis-dsp",
+        "version": "1.16.2",
+        "title": "CMSIS-DSP",
+        "description": "CMSIS-DSP is an optimized compute library for embedded systems",
+        "keywords": [
+          "framework",
+          "arm",
+          "dsp"
+        ],
+        "license": "Apache-2.0",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/ARM-software/CMSIS-DSP"
+        }
+      },
+      "manifestSha256": "2db3062fc0779170a5813b1b177881951ebe8e5186a48e1f003099c7d143a00d"
+    },
+    {
+      "directory": "tool-scons",
+      "metadata": {
+        "name": "tool-scons",
+        "version": "4.40801.0",
+        "description": "SCons software construction tool",
+        "keywords": [
+          "build tools",
+          "build system",
+          "make",
+          "cmake",
+          "ninja",
+          "bazel",
+          "mason"
+        ],
+        "homepage": "http://www.scons.org",
+        "license": "MIT",
+        "repository": {
+          "type": "git",
+          "url": "https://github.com/SCons/scons.git"
+        },
+        "export": {
+          "include": [
+            "**/*.py",
+            "CHANGES.txt",
+            "LICENSE",
+            "README.rst"
+          ],
+          "exclude": [
+            ".piopm",
+            "**/__pycache__",
+            "**/SCons/Tool/docbook",
+            "**/SCons/Tool/MSCommon",
+            "**/SCons/Tool/ninja"
+          ]
+        }
+      },
+      "manifestSha256": "a9543d5b24b39d0203bc2c4c4e8ae62db6eb8842bd15d09f11d2b7a4628fe4db"
+    },
+    {
+      "directory": "toolchain-gccarmnoneeabi",
+      "metadata": {
+        "name": "toolchain-gccarmnoneeabi",
+        "version": "1.120301.0",
+        "description": "GNU toolchain for Arm Cortex-M and Cortex-R processors",
+        "keywords": [
+          "toolchain",
+          "build tools",
+          "compiler",
+          "assembler",
+          "linker",
+          "preprocessor",
+          "arm"
+        ],
+        "homepage": "https://developer.arm.com/tools-and-software/open-source-software/developer-tools/gnu-toolchain",
+        "license": "GPL-2.0-or-later",
+        "repository": {
+          "type": "git",
+          "url": "https://gcc.gnu.org/git/gcc.git"
+        },
+        "system": [
+          "linux_x86_64"
+        ]
+      },
+      "manifestSha256": "e5038a37ce22f9c6e73f4129d17904c7d35a9757b390359dc3c863a75904c03b"
+    }
+  ],
+  "targets": {
+    "stm32": {
+      "fixture": "examples/compiler/targets/numeric.bas",
+      "receipt": "local-stm32/receipt.json"
+    },
+    "rp2040-sram": {
+      "fixture": "examples/compiler/targets/portable.bas",
+      "receipt": "local-rp2040-sram/receipt.json"
+    }
+  },
+  "validation": {
+    "status": "real-builds-completed",
+    "simulator": "not-run",
+    "hardware": "not-run"
+  }
+}

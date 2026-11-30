@@ -1,0 +1,674 @@
+{
+  "actualBuildCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "finalImplementationCommit": "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+  "finalTree": "374d539471254dc7f59e156c9e7d89cfd58f4e7a",
+  "changedFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before": {
+        "mode": "100644",
+        "gitBlobSha": "6f4434f86fbdf325f45302b5adb315066c7db07d"
+      },
+      "after": {
+        "mode": "100644",
+        "gitBlobSha": "a6e60e68a757947e7c08d8d11851891af10edd7a"
+      }
+    },
+    {
+      "path": "COMPILING-BOARDS.md",
+      "before": {
+        "mode": "100644",
+        "gitBlobSha": "c3beb39945d6912bd3982f9742fc3373369cf91c"
+      },
+      "after": {
+        "mode": "100644",
+        "gitBlobSha": "c1c09186e6a255c3e25a8442b76b104d98941a33"
+      }
+    },
+    {
+      "path": "examples/compiler/arrays.bas",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "gitBlobSha": "bd03a0add119db4dc1aad35a13f4e1958fe6250d"
+      }
+    },
+    {
+      "path": "examples/compiler/console.bas",
+      "before": {
+        "mode": "100644",
+        "gitBlobSha": "a9171b50639f9f496d142f12b9ae08f5801c5535"
+      },
+      "after": {
+        "mode": "100644",
+        "gitBlobSha": "d01bf92e2f126ddce2544eb39dbeeeec72fd8685"
+      }
+    },
+    {
+      "path": "scripts/verify-compiler-boards.mjs",
+      "before": {
+        "mode": "100644",
+        "gitBlobSha": "f00f5737ed106e45e9889cd51e147ef10bc3e7bb"
+      },
+      "after": {
+        "mode": "100644",
+        "gitBlobSha": "891873cada752e4107823ee559da3c106da36413"
+      }
+    }
+  ],
+  "relevantInputsIdentical": true,
+  "relevantInputs": [
+    {
+      "path": ".github/workflows/direct-targets.yml",
+      "mode": "100644",
+      "bytes": 5238,
+      "gitBlobSha": "8904176c62ffdc92c8e5259ec7090ea371a4e8e4",
+      "sha256": "e05918332e402802d305ed816b1b40cde0b2c92ee699c9fda6466a1a275fdb73"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "bytes": 1520,
+      "gitBlobSha": "5b291e83c7402eb74588422ede329d9e9935e183",
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "bin/crispbasic.mjs",
+      "mode": "100755",
+      "bytes": 12155,
+      "gitBlobSha": "ada604492a816fe9b7f16e5e0745ffac2ef88c62",
+      "sha256": "e5c48dc85405ede053d7fcc3f27dddd95d7a76cb127af90bcfd8124d84685893"
+    },
+    {
+      "path": "browser.mjs",
+      "mode": "100644",
+      "bytes": 567,
+      "gitBlobSha": "b084aa88646dbd2011900998d4d668e25e3d3420",
+      "sha256": "701608fc0df19b7f99e441e0a9bf0ac2442a5592b4fa2e31520da68cb4590bad"
+    },
+    {
+      "path": "compiler-platforms/README.md",
+      "mode": "100644",
+      "bytes": 5266,
+      "gitBlobSha": "336658f4da6427f62f1dfd96268d042cf6be5b48",
+      "sha256": "fb359bf726a8270551045f8896eca5d18d8e58b96370cb268235bc0fc5f8bdf5"
+    },
+    {
+      "path": "compiler-platforms/legacy/README.md",
+      "mode": "100644",
+      "bytes": 8242,
+      "gitBlobSha": "c912702461ffb0547b77f8fa88572c9ddb5b5e68",
+      "sha256": "fd0e585ea4abd85535d6501c4f51b56c5e2a4bafbff61f0d90d5c471f2012599"
+    },
+    {
+      "path": "compiler-platforms/legacy/ataritos-start.S",
+      "mode": "100644",
+      "bytes": 1268,
+      "gitBlobSha": "3edad3566912557c681879a82d4443f8e8cf93fe",
+      "sha256": "b05b8ef70ee10eb0affec1782bbdebb7b7142d04b62e7984a2452c4a4f785ed7"
+    },
+    {
+      "path": "compiler-platforms/legacy/ataritos.ld",
+      "mode": "100644",
+      "bytes": 681,
+      "gitBlobSha": "66f364df5070c63c9e3dde794cbe44999c6701d3",
+      "sha256": "4c0658e47641ad9348f2518a2a73837f5eb1fcde22dcd7146b7ceb3fb04fa137"
+    },
+    {
+      "path": "compiler-platforms/legacy/bk10dx-start.s",
+      "mode": "100644",
+      "bytes": 1592,
+      "gitBlobSha": "0277230a0e0d6d93e5f60b8b867b957db0c9d2bf",
+      "sha256": "816e651da6b37bc14a90efe549c756fc471f19d938f33fa848f6c5b690a19225"
+    },
+    {
+      "path": "compiler-platforms/legacy/cpm68k-start.S",
+      "mode": "100644",
+      "bytes": 771,
+      "gitBlobSha": "9f0f60b618d308230d5ed1a3cc86f7547810bf91",
+      "sha256": "d9d9bbf4af84ff0b30c9fdab7730151f2fc9862492a918ecc2abc7ed30a108d5"
+    },
+    {
+      "path": "compiler-platforms/legacy/cpm68k.ld",
+      "mode": "100644",
+      "bytes": 676,
+      "gitBlobSha": "474fc0e89fedfd4eaaa2e53328b9b1174e884f51",
+      "sha256": "8373ecc810602908a3837e697e41f288af79799e309508e3893d2a5e352f49ab"
+    },
+    {
+      "path": "compiler-platforms/legacy/m68000-arithmetic.S",
+      "mode": "100644",
+      "bytes": 1391,
+      "gitBlobSha": "3696900b9f789a036579ff4055aba9f40802fd64",
+      "sha256": "cd10d4332c4f6bbaba904ab72314a2a2987d18597741c8accfdef7180664a922"
+    },
+    {
+      "path": "compiler-platforms/libc-console.c",
+      "mode": "100644",
+      "bytes": 2936,
+      "gitBlobSha": "b49f75efe42e45733e272ccace27fb132ddafa4e",
+      "sha256": "3325a918fda2ce1f45e1980e93ae3a836bd07ff03b5d76cd9256e7fd3867a25d"
+    },
+    {
+      "path": "compiler-platforms/retro/README.md",
+      "mode": "100644",
+      "bytes": 5814,
+      "gitBlobSha": "ad8e2426cb8abc44602d9456b0ea2d2a6d8e5be5",
+      "sha256": "433497f0e2c17c6c45845a0fc43ba8334a3dd412edb96b08dd995b4ea94153f6"
+    },
+    {
+      "path": "compiler-platforms/retro/ack-cpm.c",
+      "mode": "100644",
+      "bytes": 357,
+      "gitBlobSha": "d5a3530c945f25891212c83e841a7f7b184f98f2",
+      "sha256": "a7b2125dcef4e54915435cc902d45765473098849843fc77860079a5cee02e4d"
+    },
+    {
+      "path": "compiler-platforms/retro/ataritos.c",
+      "mode": "100644",
+      "bytes": 494,
+      "gitBlobSha": "8cfe345127275230cad346bfd89a0d98f5d7b2a9",
+      "sha256": "873b86b61ec2f6d6d8eaaee15e9311b0bbd7b557a2e4822e8cfc7be3d1c4b97f"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos-crt0.s",
+      "mode": "100644",
+      "bytes": 539,
+      "gitBlobSha": "b75fb8027bbb7fa38458b92d821862690dd1f2fe",
+      "sha256": "107515948d88a30bd82c0b39d96ea79c4f47addd995938b92d0c45adc9d462c1"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos.c",
+      "mode": "100644",
+      "bytes": 565,
+      "gitBlobSha": "fd99e9555f42aabc8a6c9696dce500735f112579",
+      "sha256": "cd91e955cd1fd376ddb47afd822a190bc9f10fa4eb951e3f56b5d179e2b774d0"
+    },
+    {
+      "path": "compiler-platforms/retro/bbc-mos.cfg",
+      "mode": "100644",
+      "bytes": 766,
+      "gitBlobSha": "1c18a7d54079916b31e4e2449f54b1e15b960aab",
+      "sha256": "fbd28d131a10ebdc6da8a4ebd5e89fc139eb9ac70ed7da92db6c887c6c7fc9c4"
+    },
+    {
+      "path": "compiler-platforms/retro/bk10dx.c",
+      "mode": "100644",
+      "bytes": 506,
+      "gitBlobSha": "53be46663ec7a723087136189617bd6b3ed5c90e",
+      "sha256": "c3fa900a15d4811109660dbf463e5152164e0aa6958551a8132fec6e514f075e"
+    },
+    {
+      "path": "compiler-platforms/retro/cpm-z80-crt0.s",
+      "mode": "100644",
+      "bytes": 904,
+      "gitBlobSha": "e9a9658ed7da6af3711a525a8423fa6f88f7d848",
+      "sha256": "da8354bf47fa4033fd3d7a7b35dae03abd8d8afac1a85f2ea01f5817e5d2e72b"
+    },
+    {
+      "path": "compiler-platforms/retro/cpm68k.c",
+      "mode": "100644",
+      "bytes": 416,
+      "gitBlobSha": "8ec1fd07de669dc93015ce3601394011441f5f78",
+      "sha256": "118e2557802138e12c325ff06f7414522d4e2ad9d09de66e79f303a05ceda8e8"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502-crt0.s",
+      "mode": "100644",
+      "bytes": 589,
+      "gitBlobSha": "2a0d7fd5d27661fa8142756b542368d1c6a319c9",
+      "sha256": "91528e608d3a137118b5d013eb7bfa07ee5dcfb724e65dcaa226005054f65d7e"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502.c",
+      "mode": "100644",
+      "bytes": 735,
+      "gitBlobSha": "73831ba86447f0d25ed9abe4d1354825dadc912a",
+      "sha256": "ec9acea71a7a78598050e60677eaca59e4f2e191f9c4fae8ab7882e9c1acd436"
+    },
+    {
+      "path": "compiler-platforms/retro/eater6502.cfg",
+      "mode": "100644",
+      "bytes": 1037,
+      "gitBlobSha": "3dc3889674412862e6bb3b2a596a2701343f3d53",
+      "sha256": "5070c83ece11dcbe0642036a84e4f3b232c5a64f77534799e9c51ecba85d8120"
+    },
+    {
+      "path": "compiler-platforms/retro/fcc-include/limits.h",
+      "mode": "100644",
+      "bytes": 590,
+      "gitBlobSha": "62cf6bdd6c8c2e46b685198e6be48f46c87f04d0",
+      "sha256": "1f1d32217c16f549170799f4c0dcb65feafc1936464d621df1a9c5f4aa066574"
+    },
+    {
+      "path": "compiler-platforms/retro/fuzix6303-crt0.s",
+      "mode": "100644",
+      "bytes": 670,
+      "gitBlobSha": "9f8dbe53e3934651de1db96a343d0f0fa6388b26",
+      "sha256": "0ebcdb7c8943543e34d03526e1aa61facc5e2952317e23366a81f85148617ad2"
+    },
+    {
+      "path": "compiler-platforms/retro/fuzix6303.c",
+      "mode": "100644",
+      "bytes": 675,
+      "gitBlobSha": "8b16194058a0aa64d14d340d5a5aa49db7257ffb",
+      "sha256": "47e81ad111a2eb92a36d1b8c87edec186b5bcecac8f5e90c635c6d34dcf48750"
+    },
+    {
+      "path": "compiler-platforms/retro/host.c",
+      "mode": "100644",
+      "bytes": 282,
+      "gitBlobSha": "42ce48683d497a28d938a444e68c95ee49288da5",
+      "sha256": "9011af3007a198dc755d5e499e987e0a5ed911dbc3f7fde52b618581ee864b9b"
+    },
+    {
+      "path": "compiler-platforms/retro/msdos.c",
+      "mode": "100644",
+      "bytes": 604,
+      "gitBlobSha": "a4d6533749576fe223b72c4df09261d46acc3975",
+      "sha256": "62e0ed13e942cf9c09b4724649b44081914b20b67eebdca4d50f35136b0b8386"
+    },
+    {
+      "path": "compiler-platforms/retro/sdcc-cpm.c",
+      "mode": "100644",
+      "bytes": 707,
+      "gitBlobSha": "d73d5338331fd18a9503a43493faf07cb3f3f729",
+      "sha256": "3eb94d35a61baf0d7e2fe83af5354e65a9d94d973c7a3f60bfc7bf518394ac9e"
+    },
+    {
+      "path": "compiler-platforms/retro/stc89c52rc.c",
+      "mode": "100644",
+      "bytes": 681,
+      "gitBlobSha": "2306030ee99f9f9d421ca4bd753ef4ad56add7e7",
+      "sha256": "22380171af749982d4087950130dc7359c30fb6e7407ddd1e435f78aad03cf51"
+    },
+    {
+      "path": "compiler-platforms/retro/unixv7.c",
+      "mode": "100644",
+      "bytes": 619,
+      "gitBlobSha": "80b2c20929b9001651cd4ba2ac67832f2f5d206e",
+      "sha256": "a49bb8b8ac076b2ca1bea12fe310bf73a2997c7e2f28308e1ddc7d4ff03ce797"
+    },
+    {
+      "path": "compiler-platforms/riscv32/board.c",
+      "mode": "100644",
+      "bytes": 1356,
+      "gitBlobSha": "a7a9d7311e842355f86b7250e96959a0bb0fe1b2",
+      "sha256": "1cd4f54215f46e592eea0874d023489937ff7ea509af42b5212da99c055d70cf"
+    },
+    {
+      "path": "compiler-platforms/riscv32/memory.ld",
+      "mode": "100644",
+      "bytes": 1116,
+      "gitBlobSha": "3e0fbe088089d66a57dd4b9136f7b43c1c6fcc80",
+      "sha256": "fa14a0bd0a767a8285c56b36118fc4f04a08ea64001039c6de671a35aa5457cc"
+    },
+    {
+      "path": "compiler-platforms/riscv32/start.S",
+      "mode": "100644",
+      "bytes": 623,
+      "gitBlobSha": "cc9303c4f9daed6242c5d9692d14d610f9cfc649",
+      "sha256": "f9a0612da63c1c772a59d8e72b00d1cbec5bb0d45772aec614c289dd1e6418f3"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/board.c",
+      "mode": "100644",
+      "bytes": 4002,
+      "gitBlobSha": "3b85250ebf2ae2d6ebec9d3256ccc83d93dc3b9c",
+      "sha256": "bd74365ab604488825dcc2fc552acdfcdb6225720ac032e2554ff221743d6e01"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/memory.ld",
+      "mode": "100644",
+      "bytes": 1113,
+      "gitBlobSha": "ae55ef4c9ca8ff47618493ed5ed1b9cd5eece2a7",
+      "sha256": "68a37774f94c9a97c4f43e10ba91fe6a3740ffa3756b843344e7150e15f559b3"
+    },
+    {
+      "path": "compiler-platforms/rp2040-sram/start.S",
+      "mode": "100644",
+      "bytes": 940,
+      "gitBlobSha": "892fa84af67aa8c450a7440f1f87193034a9ca68",
+      "sha256": "7f605de717f1176594608fa9597d4ac8faf42277cd8222c5dbdf9038f367a4ff"
+    },
+    {
+      "path": "compiler-platforms/sdk/capture.py",
+      "mode": "100644",
+      "bytes": 1744,
+      "gitBlobSha": "458de3f2696b8a2892e4d1fa742f72d188e34c41",
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "compiler-platforms/sdk/host.cpp",
+      "mode": "100644",
+      "bytes": 1653,
+      "gitBlobSha": "4c47490d10df50fc93dafc58c104fb510aca4f26",
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "compiler-platforms/target-reference.json",
+      "mode": "100644",
+      "bytes": 1018,
+      "gitBlobSha": "8edea47c2cff667de742198f089f8e81ca5a1994",
+      "sha256": "80248019545582d6624ee25fd9b319b357639cdcd2c26e00813cff2286e66a67"
+    },
+    {
+      "path": "examples/compiler/targets/numeric.bas",
+      "mode": "100644",
+      "bytes": 577,
+      "gitBlobSha": "3019467543e524791890596f092cfb3732957ec0",
+      "sha256": "a1d288773b5faeb4fc37b1ebc7db73d16617d63fbb065b2fd161b9795fb232c1"
+    },
+    {
+      "path": "examples/compiler/targets/portable.bas",
+      "mode": "100644",
+      "bytes": 225,
+      "gitBlobSha": "9689681a7c20dcd52e30c705611239b8c3746957",
+      "sha256": "d2b0dc72d24a8c8791c435eea98d1ba95057b2590244fcc264333e0a2817c081"
+    },
+    {
+      "path": "index.mjs",
+      "mode": "100644",
+      "bytes": 33,
+      "gitBlobSha": "5c0a8a73519e78733247a83c029b54651ad35713",
+      "sha256": "991e1c92dec0804eddb5a72c5e1817ac40a49a80dd331aaa402b4062cd6f149e"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "bytes": 5296,
+      "gitBlobSha": "b31eb32f5052a3b605582c5b814c02de02b7b559",
+      "sha256": "c1e0b1e10be4e878b5ac274041fc0fc45efcf6c492144612ba035b01287c1dfc"
+    },
+    {
+      "path": "scripts/build-sdk-target.py",
+      "mode": "100644",
+      "bytes": 13580,
+      "gitBlobSha": "8ed8b99478aba0e2e8ff6dc613281f24ab609ee9",
+      "sha256": "25f706205c7bbc18ed2d5ec13505fdc6ade01e74ca2a17ffb0c491fece2ad035"
+    },
+    {
+      "path": "scripts/native-targets.mjs",
+      "mode": "100644",
+      "bytes": 2113,
+      "gitBlobSha": "c19df63b896a670081fc1c7b44448bcec21ba27b",
+      "sha256": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832"
+    },
+    {
+      "path": "src/board-target-catalog.mjs",
+      "mode": "100644",
+      "bytes": 34187,
+      "gitBlobSha": "eef78cfe8b26e0569111b1d35a8efccd08caa86f",
+      "sha256": "8f6420efd84bed77d1e2f7cd5bb0688d21433a5512dc2362f70ac6308b3eb9ef"
+    },
+    {
+      "path": "src/board-targets.mjs",
+      "mode": "100644",
+      "bytes": 7053,
+      "gitBlobSha": "cf72c046394bd7aea4ab30f5ed5de307cf1fa6ac",
+      "sha256": "c4c1fb7fd5b1bd81296cbd5aa1fed74c0d29966a902d65817d2d3a43394dca7d"
+    },
+    {
+      "path": "src/bundle-cli.mjs",
+      "mode": "100644",
+      "bytes": 3412,
+      "gitBlobSha": "d2fcc390ee0299c6920a6ce4cc707a6f4a738488",
+      "sha256": "b5aeddd6775ff3936b328a6fdc5ff6d8b14198e006bd9a148e58b67d5b8b1a9f"
+    },
+    {
+      "path": "src/bundle-page.mjs",
+      "mode": "100644",
+      "bytes": 9023,
+      "gitBlobSha": "64b3542439997b3452feb823be03b1609bc41d37",
+      "sha256": "fd0a68eec8874ec8e1b018cefcb070f1c7e8d0053c0e470d41fc346757c3dd53"
+    },
+    {
+      "path": "src/bundle-sdl-web-page.mjs",
+      "mode": "100644",
+      "bytes": 11287,
+      "gitBlobSha": "208b86968a57942d8a3a0b6284afa13bcfa5b945",
+      "sha256": "19a85c65f650643106118f5ebdec01836321f588e95ed2aab3fc4a9975f214d0"
+    },
+    {
+      "path": "src/bundle-sdl-web.mjs",
+      "mode": "100644",
+      "bytes": 8367,
+      "gitBlobSha": "323856f6dea2b231add07ec506ee13fdb45c3fdd",
+      "sha256": "d01de75e00b3cf0debab697369c66430a09e20c0cae322f9fdd3afd409b0b761"
+    },
+    {
+      "path": "src/bundle-sdl.mjs",
+      "mode": "100644",
+      "bytes": 9392,
+      "gitBlobSha": "8ab2cab1859147375911e41991f5ba1a388d91ee",
+      "sha256": "18805772e641e29b82e82cfbe98b78e2747173d89e054bf045713a59221ab68d"
+    },
+    {
+      "path": "src/bundle.mjs",
+      "mode": "100644",
+      "bytes": 11252,
+      "gitBlobSha": "5be0c4aace6144f37ee3cfb5ec522eee64fbd5c5",
+      "sha256": "22e200fcb6dc5487c46ac250eab93abc90086f54bc651ecae3e282c2c92f1f0b"
+    },
+    {
+      "path": "src/capabilities.mjs",
+      "mode": "100644",
+      "bytes": 943,
+      "gitBlobSha": "7910b62108d0b3295a1d853847cf0d8ed797a36f",
+      "sha256": "a652449a10b489cd6d020b6ac9c7cbd93053c7b709032947723c6b455c9183cc"
+    },
+    {
+      "path": "src/cli-simulation.mjs",
+      "mode": "100644",
+      "bytes": 2810,
+      "gitBlobSha": "bd8cc059a82ac85e914ba3f449ae40bc714883af",
+      "sha256": "46c063c79c3cc9fb69cd4b1f9f9b27d198e3e91ae5fb3144e5f4490288ec0ba1"
+    },
+    {
+      "path": "src/compile-cli.mjs",
+      "mode": "100644",
+      "bytes": 8325,
+      "gitBlobSha": "910f4e555563d3315d340c4cddfff7d560fe1ae0",
+      "sha256": "ae932110b6d104bb70c268e47e809c3a6d6a2f84ea41d845c9e1dd715120292c"
+    },
+    {
+      "path": "src/compiler-compact-targets.mjs",
+      "mode": "100644",
+      "bytes": 17323,
+      "gitBlobSha": "165dfcbf603a5434a27ba20a43891b5a9936e37c",
+      "sha256": "ec99f5d194386d469199a733a50b0dc803cff800e2f75575cfd1edbf508e1fb0"
+    },
+    {
+      "path": "src/compiler-extended-targets.mjs",
+      "mode": "100644",
+      "bytes": 17052,
+      "gitBlobSha": "1da136c12e9764a9f2c838114e7d8f1caa9aedff",
+      "sha256": "2b23e83c5148ce6d2f59b0e19d426f9201198edfb880ece96305b72e9e5d9bc2"
+    },
+    {
+      "path": "src/compiler-freestanding-targets.mjs",
+      "mode": "100644",
+      "bytes": 16870,
+      "gitBlobSha": "6479555166446ae9c29b29db800b2ae9a75b44a1",
+      "sha256": "cd3b9361a4d62c3840fddfe77b5ba1fadb67d260337995f5cf08659672ea0eaa"
+    },
+    {
+      "path": "src/compiler-legacy-targets.mjs",
+      "mode": "100644",
+      "bytes": 18963,
+      "gitBlobSha": "0a7146cfe16d44f5a28308b5f277ca1435c46e3e",
+      "sha256": "f07372ac4be32f99427777a005361446cd716ba7817672211862e96adb2e7ca5"
+    },
+    {
+      "path": "src/compiler-mz.mjs",
+      "mode": "100644",
+      "bytes": 4826,
+      "gitBlobSha": "3f6b96b089d8fe347af6db355935687b675dd60d",
+      "sha256": "db0a24e5484a9ebdc7a3ecffdc5d752de0986fc31c72ff80c46974daf8175ecd"
+    },
+    {
+      "path": "src/compiler-sdk-targets.mjs",
+      "mode": "100644",
+      "bytes": 2488,
+      "gitBlobSha": "4046ea5735f133e0191294b3db513f0dc628f775",
+      "sha256": "403c81bd0b4c4cb7aef7de59514a68e5297d0cdf40677855bd8aa39c585d2cc6"
+    },
+    {
+      "path": "src/compiler-targets.mjs",
+      "mode": "100644",
+      "bytes": 17787,
+      "gitBlobSha": "a2b67165f5069efabd945d804870ac4191e73175",
+      "sha256": "ea9b341419b6def18861cc045f049a4d1e480767ac4d1b6834743888b89e064e"
+    },
+    {
+      "path": "src/compiler/compact-platforms.mjs",
+      "mode": "100644",
+      "bytes": 11752,
+      "gitBlobSha": "e3401a6ccaa819e4ad5d98a33300f1a0cd0b1ec9",
+      "sha256": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "mode": "100644",
+      "bytes": 24708,
+      "gitBlobSha": "30fbb4b7d220983eb260643fe4b0e3e2434cdac4",
+      "sha256": "6560b4d16e971114bec0cfdd25265e8202d49882cf224b36ffcf9caf8bea2d06"
+    },
+    {
+      "path": "src/compiler/extended-platforms.mjs",
+      "mode": "100644",
+      "bytes": 7714,
+      "gitBlobSha": "0b5013cc830d1b3974eb3cf614a7a0de3c8c7c01",
+      "sha256": "ae6c1e40eac5fb3c5cd437a0120913b677c5758cc96412d9a19dda77d4bbb6ed"
+    },
+    {
+      "path": "src/compiler/freestanding-platforms.mjs",
+      "mode": "100644",
+      "bytes": 3263,
+      "gitBlobSha": "33e27702d470478d86b0ff5291356ee7c276cbd4",
+      "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "mode": "100644",
+      "bytes": 96310,
+      "gitBlobSha": "4f2aa4c30df9b882bfb1335737c6169393deabcb",
+      "sha256": "fda48688d77b6de8b82909feb47a57b27961d09cb0758c0dc1d61f8aa8032bbd"
+    },
+    {
+      "path": "src/compiler/platform.mjs",
+      "mode": "100644",
+      "bytes": 11386,
+      "gitBlobSha": "792696069e5e40f8f0a6c864be728a89aecc90af",
+      "sha256": "fc6b28c3c3433d462bb17531cc7930212cc427940617a5d484e0db4a9cbedc2b"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "mode": "100644",
+      "bytes": 51575,
+      "gitBlobSha": "3c423eebf00a77c5d230d8d81e0293e2cc66904a",
+      "sha256": "c6c357183092f9f75e435e3fe2a64309f10ad5a5856d9e630656f0b32b9ae035"
+    },
+    {
+      "path": "src/compiler/sdk-boards.json",
+      "mode": "100644",
+      "bytes": 8125,
+      "gitBlobSha": "0ca2f259fc102eba3119e2111912bd8df465467a",
+      "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d"
+    },
+    {
+      "path": "src/compiler/sdk-platform.mjs",
+      "mode": "100644",
+      "bytes": 4306,
+      "gitBlobSha": "8927b69571cfef12ffe70c610bad2d6488c486dd",
+      "sha256": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe"
+    },
+    {
+      "path": "src/detokenize.mjs",
+      "mode": "100644",
+      "bytes": 7358,
+      "gitBlobSha": "f6f77d7edbb3a75092961d12e1e91877464fe7d4",
+      "sha256": "e6ddb4c096df9039f361c4893da36b9784496851c792cfa1e2b56aa4c9d808de"
+    },
+    {
+      "path": "src/file-source.mjs",
+      "mode": "100644",
+      "bytes": 2267,
+      "gitBlobSha": "b7c737437b21e5957f31da1bfd65f8ee0696f54b",
+      "sha256": "57afeb292687aafb655a5b1ab520e00c5db075daffb0132d509b3ed80771d4b7"
+    },
+    {
+      "path": "src/index.mjs",
+      "mode": "100644",
+      "bytes": 678,
+      "gitBlobSha": "186a0526f991fb30ff7ad69e941e3fedfc354114",
+      "sha256": "68ab673c376bf11d911de568edc5e2ea89a6ed74182effc70dc192404410a269"
+    },
+    {
+      "path": "src/native-session.mjs",
+      "mode": "100644",
+      "bytes": 18389,
+      "gitBlobSha": "98daca929b9e2a92507d9589bc870cda34ebb121",
+      "sha256": "dcf62af67eb3b26a8fa5c4589efb610ab64c8899d76a01bec171df53e56d439a"
+    },
+    {
+      "path": "src/serve-bundle.mjs",
+      "mode": "100644",
+      "bytes": 4169,
+      "gitBlobSha": "743ec74fe81a167b9c53d78a94197be30489ee69",
+      "sha256": "31e4aeb1e9067d5c4466aad432bbcac098b467c4386e64b83d7930e9f4005041"
+    },
+    {
+      "path": "src/simulation-host.mjs",
+      "mode": "100644",
+      "bytes": 7912,
+      "gitBlobSha": "4170c3dea92cd9f72d1b600bd573f4fcdc564575",
+      "sha256": "fd797c59a0339ac2c9ed413f9c88845127d7dc0dc3617886c0c299214f374090"
+    },
+    {
+      "path": "src/simulation-protocol.mjs",
+      "mode": "100644",
+      "bytes": 3106,
+      "gitBlobSha": "3ed23ab7d3797d2a5cdf2b08fcd0471907f37158",
+      "sha256": "e6e2c83925be7fa05b0b612af403776bd31b38fa8ec53a58058c463fad7c3929"
+    },
+    {
+      "path": "src/source.mjs",
+      "mode": "100644",
+      "bytes": 6903,
+      "gitBlobSha": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7",
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+    },
+    {
+      "path": "src/wasm-capabilities.mjs",
+      "mode": "100644",
+      "bytes": 1337,
+      "gitBlobSha": "51aa5383eb53eedb73e3c750b7f3084142767ddb",
+      "sha256": "8fba7f9f6f9fc7411d9fe0d73c792b270274e10166ab68dae39157db96c57da6"
+    },
+    {
+      "path": "src/wasm-session.mjs",
+      "mode": "100644",
+      "bytes": 23917,
+      "gitBlobSha": "f1e02e838b703204ce4dce9565c01710f066de79",
+      "sha256": "891a5f1775827ddb75aca80840c1686034ff58ee52c180553eafe3d491662c3b"
+    },
+    {
+      "path": "src/wasm-worker.mjs",
+      "mode": "100644",
+      "bytes": 10218,
+      "gitBlobSha": "f9c4a527c66807bda40fa0ad57b37f37fce1fdd7",
+      "sha256": "46ad82ccacec126ad17ab196f2a5aa2688031d33e29afb346ebb3dc1cd6f675c"
+    },
+    {
+      "path": "tests/fixtures/compiler-wasm-runner.mjs",
+      "mode": "100644",
+      "bytes": 1500,
+      "gitBlobSha": "fa4a51f98802ea6a1580675f163e765aa767ad42",
+      "sha256": "48ca8edc0e2dc4f8ec2eec0752099ae03a5f361f2fe9e973abdfbc8fd54f97df"
+    }
+  ],
+  "scope": "Compiler modules, target runtimes/startup/packaging, CLI, SDK build script, direct workflow, actual SDK/portable fixtures and WASM execution harness. All actual run metadata retains the tested25da revision.",
+  "otherTrackedBlobsUnchangedOutsideListedChanges": true,
+  "unchangedTrackedBlobCount": 538
+}

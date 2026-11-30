@@ -1,0 +1,80 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "runId": 46370144111,
+  "headCommit": {
+    "sha": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "node_id": "C_kwDOV_dKSdoAKDI1ZGEzNzhjN2I3NTMyOGE3ZjExZDEyODI4OGI0ZjhjYjQ2YTZkOWE",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/commit/25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "author": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T06:57:43Z"
+    },
+    "committer": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T06:57:43Z"
+    },
+    "tree": {
+      "sha": "9a53938bfe77d7cdf111dda11db932afa6572a2d",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/9a53938bfe77d7cdf111dda11db932afa6572a2d"
+    },
+    "message": "Refuse nested physical THEN forms with different branch scanning",
+    "parents": [
+      {
+        "sha": "20cc67d329edc089c6b71b7461a9c97b757b6f1d",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/20cc67d329edc089c6b71b7461a9c97b757b6f1d",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/20cc67d329edc089c6b71b7461a9c97b757b6f1d"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "mergeCommit": {
+    "sha": "bd6c527a9639062715e272054ffe17482803ca36",
+    "node_id": "C_kwDOV_dKSdoAKGJkNmM1MjdhOTYzOTA2MjcxNWUyNzIwNTRmZmUxNzQ4MjgwM2NhMzY",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/bd6c527a9639062715e272054ffe17482803ca36",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/commit/bd6c527a9639062715e272054ffe17482803ca36",
+    "author": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T06:57:49Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-11-30T06:57:49Z"
+    },
+    "tree": {
+      "sha": "9a53938bfe77d7cdf111dda11db932afa6572a2d",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/9a53938bfe77d7cdf111dda11db932afa6572a2d"
+    },
+    "message": "Merge 25da378c7b75328a7f11d128288b4f8cb46a6d9a into 4fce04bf55990ac15da949f78adba841b0375fc4",
+    "parents": [
+      {
+        "sha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/4fce04bf55990ac15da949f78adba841b0375fc4",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/4fce04bf55990ac15da949f78adba841b0375fc4"
+      },
+      {
+        "sha": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/25da378c7b75328a7f11d128288b4f8cb46a6d9a"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDR5tCRC1aQ7uu5UhlAAAcY4QADWRb3Ii4sgwnDHku+cmXiGl\n0ay+vDJkdVFh5uB6I5svh7KDUpqXhBLzHlPI6F+RlVfxAUqoyBfUPYwC7G7zySE8\nDCIzuHL1dJ6LArdaczoSu9DRU3dEeUUqTyK5GliaDOzXUeQ1rYFpV1txGBiA8Tvj\nbi/P0er5yUObuIWoLAWV3+6C99W+Sgtmr2/42nDuJe1mA/hsJ7BI3Xj0HVIcd2Yt\nFnUeyaa1B6LhipvB5wJ7mOI5TM/iCKMOTRvH80PCfvyTrrOq/NIPZjiuYuUNTpK9\n/RhacVEJVgni7OvPN74Ea4WOYiaS7jHBgWJdfXmlZpRvjMQ1kUf/fDTNF+9nUD7k\nSTXTxG5fjXP5oocHaYQ8v+nzYE2DVZ7HwqmG+AiX1PewMD0ON9Wyjls+khwp/E4V\nYr8BEQg52c/2a7DB8DPosPmP7a2qk3FrA9qEnNhb/0vCvKeVIfgCVPci9f9xzwt4\njgX6pO7DB3VYvhihlYQNKCSV0Jy2YcilXa2iqNkTSQGV/pHp8Xgnm7STJEA5kbKT\nrex6Wkmh6xFmrPqeIenCON/1Od9qS1swhpT/xTXl+31tsEG+18uFwfMCRVzHOep0\nlfpcd0ryWhnBXW/XdVaBo94gWJLBS3H3AWdcPQUhMW8hYaanbiXaNyAnt38DUxZu\nYaGut/Z6AhFX5k8jIi/D\n=pDMS\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 9a53938bfe77d7cdf111dda11db932afa6572a2d\nparent 4fce04bf55990ac15da949f78adba841b0375fc4\nparent 25da378c7b75328a7f11d128288b4f8cb46a6d9a\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796021869 +0000\ncommitter GitHub <noreply@github.com> 1796021869 +0000\n\nMerge 25da378c7b75328a7f11d128288b4f8cb46a6d9a into 4fce04bf55990ac15da949f78adba841b0375fc4\n",
+      "verified_at": "2026-11-30T06:57:49Z"
+    }
+  },
+  "sameTree": true
+}

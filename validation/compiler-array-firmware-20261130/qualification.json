@@ -1,0 +1,1194 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "CrispStrobe/crispbasic",
+    "headCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "checkoutCommit": "bd6c527a9639062715e272054ffe17482803ca36",
+    "tree": "9a53938bfe77d7cdf111dda11db932afa6572a2d"
+  },
+  "runId": 46370144111,
+  "scope": "Seven SDK compile/link/package checks; four Linux QEMU and two WASM exact-output executions. No physical hardware.",
+  "targets": [
+    {
+      "target": "esp32",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "ecdaa2b5ffb33708f5962bbafffc157accdc103bee75b14fdbe77d53d06b83e5",
+      "artifacts": [
+        {
+          "bytes": 186955,
+          "format": "firmware-zip",
+          "sha256": "8cccd3d3c99a891e41a73dece3e274a44fd8e610a28d35af1759658f9f3e5a6f"
+        },
+        {
+          "bytes": 6331496,
+          "format": "elf",
+          "sha256": "eb80f447da2e7312c2f3a966c6700cae6d933842971b5887b380b42ea54191e7"
+        },
+        {
+          "bytes": 22077,
+          "format": "project-zip",
+          "sha256": "fffc7909f4198653fbafa37faefba7b5cb838a6ca66e57c2b3d11b1ed8dd64b1"
+        },
+        {
+          "bytes": 989,
+          "format": "board-json",
+          "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+        }
+      ],
+      "githubArtifactId": 15355153800,
+      "receiptPath": "artifacts/sdk-esp32/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (crosstool-NG crosstool-ng-1.22.0-53-g46f160f-dirty) 4.8.5",
+        "GCC: (crosstool-NG crosstool-ng-1.22.0-97-gc752ad5) 5.2.0",
+        "GCC: (crosstool-NG esp-2021r2-patch5) 8.4.0"
+      ],
+      "mcu": "esp32",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32dev",
+      "resources": {
+        "flashBytes": 300289,
+        "staticRamBytes": 21852,
+        "flashLimitBytes": 1310720,
+        "staticRamLimitBytes": 120484,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 4096,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 17536,
+          "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 300400,
+          "sha256": "53651c0fb75896f2e1579efd2f48cacd688b1c8c869741e17b46c3122761cba0"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32",
+          "write_flash",
+          "0x1000",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp32-c3",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "9c5378e847ad3bd94c8946f9f9454c77d3b9de55f27e8c6981980daa9a075588",
+      "artifacts": [
+        {
+          "bytes": 184464,
+          "format": "firmware-zip",
+          "sha256": "dc771dc847c7640edfe951795f74f385a2772a1cc1222b141e97adc4c1ca04fd"
+        },
+        {
+          "bytes": 6354188,
+          "format": "elf",
+          "sha256": "cdfa8d615dd7d58294ccc4624fa3a85cbf3e1663cde48ec07c43482eee50418c"
+        },
+        {
+          "bytes": 21941,
+          "format": "project-zip",
+          "sha256": "56c567c2a768a2b0517517de194b7f01308c673ce5fcf7638bf7bb2ae8c97270"
+        },
+        {
+          "bytes": 822,
+          "format": "board-json",
+          "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+        }
+      ],
+      "githubArtifactId": 15354589200,
+      "receiptPath": "artifacts/sdk-esp32-c3/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (crosstool-NG esp-2020r1-50-g5c6d8df) 8.2.0",
+        "GCC: (crosstool-NG esp-2021r2-patch5) 8.4.0"
+      ],
+      "mcu": "esp32c3",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32-c3-devkitm-1",
+      "resources": {
+        "flashBytes": 307946,
+        "staticRamBytes": 61660,
+        "flashLimitBytes": 1310720,
+        "staticRamLimitBytes": 317200,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 13248,
+          "sha256": "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 308048,
+          "sha256": "9916d568054568a92f70563d2a2552e9e06dbe795bd870929ecdecf1813d3486"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32c3",
+          "write_flash",
+          "0x0",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp32-s3",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "b4afad82f6a56b1af09e18825403501a3746fd5d6aa3e3194488b03e9faf8dce",
+      "artifacts": [
+        {
+          "bytes": 183544,
+          "format": "firmware-zip",
+          "sha256": "51c59e6941c8ab3aab292c626d2d37ac49e1acc99b1df1e5298adae9224beb2b"
+        },
+        {
+          "bytes": 6884492,
+          "format": "elf",
+          "sha256": "952885f1fdc6cd9f90fc7ca2d449d1c7ab9585dfacb52b9324397a3da09fbfae"
+        },
+        {
+          "bytes": 22137,
+          "format": "project-zip",
+          "sha256": "adbaa2b927d3d5bc681b0232027bb1c607c37cfb07452307417a29206fb69012"
+        },
+        {
+          "bytes": 1091,
+          "format": "board-json",
+          "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+        }
+      ],
+      "githubArtifactId": 15356511084,
+      "receiptPath": "artifacts/sdk-esp32-s3/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (crosstool-NG crosstool-ng-1.22.0-102-g8fa0e44) 5.2.0",
+        "GCC: (crosstool-NG esp-2021r1) 8.4.0",
+        "GCC: (crosstool-NG esp-2021r2-patch5) 8.4.0"
+      ],
+      "mcu": "esp32s3",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32-s3-devkitc-1",
+      "resources": {
+        "flashBytes": 296437,
+        "staticRamBytes": 57064,
+        "flashLimitBytes": 3342336,
+        "staticRamLimitBytes": 323584,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 15104,
+          "sha256": "1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 296544,
+          "sha256": "53ab75a3a796485b04f510d25bcb5d0cbff0c8e31fe4f631cfc6e8021dc4460b"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32s3",
+          "write_flash",
+          "0x0",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp8266",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "4b9d9dadb45cb8656fbf20bca2469982b76fc17ab14be33990bb2f018c0dcbc3",
+      "artifacts": [
+        {
+          "bytes": 224043,
+          "format": "firmware-zip",
+          "sha256": "dda57e90f73e6f68375e77588f77cee5cb10cf20dbd416e876eebeb5b5117283"
+        },
+        {
+          "bytes": 1277752,
+          "format": "elf",
+          "sha256": "a3046e1bfe728f6adf56a75489a99217150d5f8626af1369cf07b84598db70b3"
+        },
+        {
+          "bytes": 21867,
+          "format": "project-zip",
+          "sha256": "bc0909cd3504f1e7f99c47bf61e604f41b7865837895c1e8e9d4e8c2b1f597fd"
+        },
+        {
+          "bytes": 752,
+          "format": "board-json",
+          "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+        }
+      ],
+      "githubArtifactId": 15355592533,
+      "receiptPath": "artifacts/sdk-esp8266/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (GNU) 10.3.0"
+      ],
+      "mcu": "esp8266",
+      "platform": "espressif8266@4.2.1",
+      "sdkBoard": "nodemcuv2",
+      "resources": {
+        "flashBytes": 300375,
+        "staticRamBytes": 30048,
+        "flashLimitBytes": 1044464,
+        "staticRamLimitBytes": 77824,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "application",
+          "bytes": 304464,
+          "sha256": "4a74c973bfcd3cc8936ca695afec89e31fba6c2ae4bf0b9571ec07579680d208"
+        }
+      ],
+      "flashUpload": null,
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "lx386",
+      "toolchain": "i686-linux-gnu-gcc",
+      "numericProfile": "binary64",
+      "generatedCSha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "artifacts": [
+        {
+          "format": "elf",
+          "bytes": 720512,
+          "sha256": "c8b2f968af69a0a2188b8dd5817752b7e84edc23af32b082d5f4af237f43a025"
+        },
+        {
+          "format": "image-metadata",
+          "bytes": 862106,
+          "sha256": "07220606a74e0ef0e6f5a02703a59dd82f8fbb79a079d3b516bb4b4d88263e52"
+        }
+      ],
+      "githubArtifactId": 15354904486,
+      "receiptPath": "artifacts/linux-lx386/receipt.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "qemu-i386"
+      },
+      "elf": {
+        "class": 32,
+        "endian": "little",
+        "machine": 3,
+        "entry": 134518688,
+        "static": true,
+        "loadableSegments": 4
+      },
+      "compilerIdentifiersFromElf": [
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      ]
+    },
+    {
+      "target": "lx68k",
+      "toolchain": "m68k-linux-gnu-gcc",
+      "numericProfile": "binary64",
+      "generatedCSha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "artifacts": [
+        {
+          "format": "elf",
+          "bytes": 512500,
+          "sha256": "c5d6ac380f54ffaf1ea9460564e7c1a987cdb31a6e07c5cd6b75f13fad8ca3b7"
+        },
+        {
+          "format": "image-metadata",
+          "bytes": 601138,
+          "sha256": "e298d8e43a287adf4c3aff2328f840dc9bb7458a12a4039eee2656caba2dea73"
+        }
+      ],
+      "githubArtifactId": 15355042754,
+      "receiptPath": "artifacts/linux-lx68k/receipt.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "qemu-m68k"
+      },
+      "elf": {
+        "class": 32,
+        "endian": "big",
+        "machine": 4,
+        "entry": 2147484692,
+        "static": true,
+        "loadableSegments": 2
+      },
+      "compilerIdentifiersFromElf": [
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0"
+      ]
+    },
+    {
+      "target": "lxppc",
+      "toolchain": "powerpc-linux-gnu-gcc",
+      "numericProfile": "binary64",
+      "generatedCSha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "artifacts": [
+        {
+          "format": "elf",
+          "bytes": 716304,
+          "sha256": "74bc7262defeeb7f1ec5916e052f473e819182cdb048b40a8c9a879220033aa8"
+        },
+        {
+          "format": "image-metadata",
+          "bytes": 869131,
+          "sha256": "a2f835d24042735da4a054d1ece9182d5e7c65f126ea3cf7def9854516a28876"
+        }
+      ],
+      "githubArtifactId": 15354913479,
+      "receiptPath": "artifacts/linux-lxppc/receipt.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "qemu-ppc"
+      },
+      "elf": {
+        "class": 32,
+        "endian": "big",
+        "machine": 20,
+        "entry": 268436992,
+        "static": true,
+        "loadableSegments": 2
+      },
+      "compilerIdentifiersFromElf": [
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      ]
+    },
+    {
+      "target": "lxthumb2",
+      "toolchain": "arm-linux-gnueabihf-gcc",
+      "numericProfile": "binary64",
+      "generatedCSha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77",
+      "artifacts": [
+        {
+          "format": "elf",
+          "bytes": 442792,
+          "sha256": "0e2d7c92836ad4db0d79aad2268df1c5e6ebe7bc67df3c2d1923ce5e3793786b"
+        },
+        {
+          "format": "image-metadata",
+          "bytes": 466790,
+          "sha256": "10c38b924b90518d5daeeccb44778485c5e65ebd60ebbb8bfb2fb006fd688bec"
+        }
+      ],
+      "githubArtifactId": 15355033235,
+      "receiptPath": "artifacts/linux-lxthumb2/receipt.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "qemu-arm"
+      },
+      "elf": {
+        "class": 32,
+        "endian": "little",
+        "machine": 40,
+        "entry": 66401,
+        "static": true,
+        "loadableSegments": 2
+      },
+      "compilerIdentifiersFromElf": [
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      ]
+    },
+    {
+      "target": "microbit-v2",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "17f3500377416eee1aa079be1834c54899b03ad2c074cd34529df29db79be716",
+      "artifacts": [
+        {
+          "bytes": 46554,
+          "format": "firmware-zip",
+          "sha256": "14c212e6a4eeb7c01eb27e40036c8e3ede6e0da2ab86366c94b2339fedf951c2"
+        },
+        {
+          "bytes": 170988,
+          "format": "elf",
+          "sha256": "ccd497ee5d1e3c7e7313b65c176b0d442b1ff92b4d7b85eaa1d3b272883c8f39"
+        },
+        {
+          "bytes": 21802,
+          "format": "project-zip",
+          "sha256": "99583c092d48f0973ff35eac7e90c34d28d90531c06eab1927cc45b0b8bfe507"
+        },
+        {
+          "bytes": 670,
+          "format": "board-json",
+          "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+        }
+      ],
+      "githubArtifactId": 15355935520,
+      "receiptPath": "artifacts/sdk-microbit-v2/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (GNU Tools for Arm Embedded Processors 7-2017-q4-major) 7.2.1 20170904 (release) [ARM/embedded-7-branch revision 255204]"
+      ],
+      "mcu": "nrf52833",
+      "platform": "nordicnrf52@10.9.0",
+      "sdkBoard": "bbcmicrobit_v2",
+      "resources": {
+        "flashBytes": 41020,
+        "staticRamBytes": 640,
+        "flashLimitBytes": 524288,
+        "staticRamLimitBytes": 126976,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "firmware.hex",
+          "offset": null,
+          "format": "hex",
+          "role": "application",
+          "bytes": 115419,
+          "sha256": "f642e6de13cc9f56c299eb91aba809c77127193891faa9018d40d7063a28cae0"
+        }
+      ],
+      "flashUpload": null,
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "pybadge",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "a29832a01e5684c1931d5053aee387b5c090ee45b208b5d4d23029736d463f85",
+      "artifacts": [
+        {
+          "bytes": 34870,
+          "format": "firmware-zip",
+          "sha256": "d8eae6e1073e2b49ed525e3eb32d5012b41a4b0ae0fdd6f4da98677081264868"
+        },
+        {
+          "bytes": 166356,
+          "format": "elf",
+          "sha256": "20e848c315cc0396d8958d576da34fb06c3908716f362fdd802a635f7c965fdb"
+        },
+        {
+          "bytes": 21975,
+          "format": "project-zip",
+          "sha256": "7d56b4410f7d3e0c77e3589d6dc4b26a74a20574517cbac93e028405a28e7fe3"
+        },
+        {
+          "bytes": 863,
+          "format": "board-json",
+          "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+        }
+      ],
+      "githubArtifactId": 15355751940,
+      "receiptPath": "artifacts/sdk-pybadge/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (xPack GNU Arm Embedded GCC, 64-bit) 9.3.1 20200408 (release)"
+      ],
+      "mcu": "samd51j19a",
+      "platform": "atmelsam@8.3.0",
+      "sdkBoard": "adafruit_pybadge_m4",
+      "resources": {
+        "flashBytes": 49816,
+        "staticRamBytes": 3052,
+        "flashLimitBytes": 507904,
+        "staticRamLimitBytes": 192512,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 16384,
+          "format": "bin",
+          "role": "application",
+          "bytes": 49816,
+          "sha256": "e49f6ffaef459f02e7669ec370e9b2f3eea4db91d8c03224528f7dc6a859dc5f"
+        }
+      ],
+      "flashUpload": null,
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "stm32",
+      "toolchain": "platformio-arduino",
+      "numericProfile": "binary64",
+      "generatedCSha256": "74cae691b9cbf131b8d0e03d0799457360e17f513c91874471a226c1fcccb1bd",
+      "artifacts": [
+        {
+          "bytes": 44361,
+          "format": "firmware-zip",
+          "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+        },
+        {
+          "bytes": 101152,
+          "format": "elf",
+          "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+        },
+        {
+          "bytes": 22024,
+          "format": "project-zip",
+          "sha256": "db89b3be287e8f0dca373a50982fc401608d47036e99e0bb0f7d465d39bc110b"
+        },
+        {
+          "bytes": 906,
+          "format": "board-json",
+          "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+        }
+      ],
+      "githubArtifactId": 15355512116,
+      "receiptPath": "artifacts/sdk-stm32/receipt.json",
+      "compilerIdentifiersFromElf": [
+        "GCC: (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626"
+      ],
+      "mcu": "stm32f103c8t6",
+      "platform": "ststm32@19.5.0",
+      "sdkBoard": "bluepill_f103c8",
+      "resources": {
+        "flashBytes": 62056,
+        "staticRamBytes": 3648,
+        "flashLimitBytes": 65536,
+        "staticRamLimitBytes": 16384,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 134217728,
+          "format": "bin",
+          "role": "application",
+          "bytes": 62064,
+          "sha256": "d02049d7d7ce600fa237a7de29900d5d817ec215a20595aab3bbfe0567c4cb85"
+        }
+      ],
+      "flashUpload": null,
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "wasm32-brickwright",
+      "toolchain": "wasi-sdk-or-emscripten",
+      "numericProfile": "binary64",
+      "generatedCSha256": "4841e84c610ae3e16f36dd6e951c3cd27d9db71a31275883e9938ad5a225b8b8",
+      "artifacts": [
+        {
+          "bytes": 184324,
+          "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be",
+          "format": "wasm"
+        }
+      ],
+      "githubArtifactId": 15355620278,
+      "receiptPath": "artifacts/wasm/wasm32-brickwright.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "Node WASI / CrispBASIC import harness"
+      },
+      "resources": {
+        "linearMemoryBytes": 16777216,
+        "stackBytes": 65536,
+        "memoryGrowth": false,
+        "numericFormat": "binary64"
+      },
+      "abi": {
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit",
+            "kind": "function"
+          }
+        ],
+        "memoryBytes": 16777216
+      }
+    },
+    {
+      "target": "wasm32-wasi",
+      "toolchain": "wasi-sdk-or-emscripten",
+      "numericProfile": "binary64",
+      "generatedCSha256": "cd94074ad7edb63fba321847d6ffd4e7ac80fe02928dcfcf752c240970b44669",
+      "artifacts": [
+        {
+          "bytes": 184324,
+          "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be",
+          "format": "wasm"
+        }
+      ],
+      "githubArtifactId": 15355620278,
+      "receiptPath": "artifacts/wasm/wasm32-wasi.json",
+      "execution": {
+        "status": "exact-output-passed",
+        "exitStatus": 0,
+        "stdoutBytes": 57,
+        "stdoutSha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027",
+        "evidence": "Successful Actions job and saved exact stdout; command failures are fatal in workflow.",
+        "runtime": "Node WASI / CrispBASIC import harness"
+      },
+      "resources": {
+        "linearMemoryBytes": 16777216,
+        "stackBytes": 65536,
+        "memoryGrowth": false,
+        "numericFormat": "binary64"
+      },
+      "abi": {
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write",
+            "kind": "function"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit",
+            "kind": "function"
+          }
+        ],
+        "memoryBytes": 16777216
+      }
+    }
+  ],
+  "members": [
+    {
+      "path": "artifacts/sdk-esp32-s3/esp32-s3.board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "artifacts/sdk-esp32-s3/esp32-s3.elf",
+      "bytes": 6884492,
+      "sha256": "952885f1fdc6cd9f90fc7ca2d449d1c7ab9585dfacb52b9324397a3da09fbfae"
+    },
+    {
+      "path": "artifacts/sdk-esp32-s3/esp32-s3.c",
+      "bytes": 73990,
+      "sha256": "b4afad82f6a56b1af09e18825403501a3746fd5d6aa3e3194488b03e9faf8dce"
+    },
+    {
+      "path": "artifacts/sdk-esp32-s3/esp32-s3.project.zip",
+      "bytes": 22137,
+      "sha256": "adbaa2b927d3d5bc681b0232027bb1c607c37cfb07452307417a29206fb69012"
+    },
+    {
+      "path": "artifacts/sdk-esp32-s3/esp32-s3.zip",
+      "bytes": 183544,
+      "sha256": "51c59e6941c8ab3aab292c626d2d37ac49e1acc99b1df1e5298adae9224beb2b"
+    },
+    {
+      "path": "artifacts/sdk-esp32-s3/receipt.json",
+      "bytes": 1727,
+      "sha256": "62f0c26bc082d0bc66c0654d1f12e411ad20178696c56d7c18aa8a9cbc19990e"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/microbit-v2.c",
+      "bytes": 73384,
+      "sha256": "17f3500377416eee1aa079be1834c54899b03ad2c074cd34529df29db79be716"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/microbit-v2.project.zip",
+      "bytes": 21802,
+      "sha256": "99583c092d48f0973ff35eac7e90c34d28d90531c06eab1927cc45b0b8bfe507"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/microbit-v2.board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/microbit-v2.elf",
+      "bytes": 170988,
+      "sha256": "ccd497ee5d1e3c7e7313b65c176b0d442b1ff92b4d7b85eaa1d3b272883c8f39"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/microbit-v2.zip",
+      "bytes": 46554,
+      "sha256": "14c212e6a4eeb7c01eb27e40036c8e3ede6e0da2ab86366c94b2339fedf951c2"
+    },
+    {
+      "path": "artifacts/sdk-microbit-v2/receipt.json",
+      "bytes": 1741,
+      "sha256": "5ffeffc3a49333933f765293a03472d1246a846c20d9a29bfd879bbd45e511fb"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/pybadge.board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/pybadge.c",
+      "bytes": 73768,
+      "sha256": "a29832a01e5684c1931d5053aee387b5c090ee45b208b5d4d23029736d463f85"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/pybadge.elf",
+      "bytes": 166356,
+      "sha256": "20e848c315cc0396d8958d576da34fb06c3908716f362fdd802a635f7c965fdb"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/pybadge.project.zip",
+      "bytes": 21975,
+      "sha256": "7d56b4410f7d3e0c77e3589d6dc4b26a74a20574517cbac93e028405a28e7fe3"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/pybadge.zip",
+      "bytes": 34870,
+      "sha256": "d8eae6e1073e2b49ed525e3eb32d5012b41a4b0ae0fdd6f4da98677081264868"
+    },
+    {
+      "path": "artifacts/sdk-pybadge/receipt.json",
+      "bytes": 1714,
+      "sha256": "565aa0ebc14835b7dd3d6321948109c49bcab7e1ab723f2bb58bc76b980fc064"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-brickwright.c",
+      "bytes": 59737,
+      "sha256": "4841e84c610ae3e16f36dd6e951c3cd27d9db71a31275883e9938ad5a225b8b8"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-brickwright.json",
+      "bytes": 1815,
+      "sha256": "9ffb276dc862de66fc01ccd3ac29929e64d6c93cb078c01456ed29fcfc45ffb0"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-brickwright.stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-brickwright.wasm",
+      "bytes": 184324,
+      "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-wasi.c",
+      "bytes": 59287,
+      "sha256": "cd94074ad7edb63fba321847d6ffd4e7ac80fe02928dcfcf752c240970b44669"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-wasi.stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-wasi.json",
+      "bytes": 1787,
+      "sha256": "b360a698854f688871de478269ecdf98d688f2dbbe24d7fc7d4c9a0fcd5a73f4"
+    },
+    {
+      "path": "artifacts/wasm/wasm32-wasi.wasm",
+      "bytes": 184324,
+      "sha256": "75823dc217167e74b31321e4a76790af514ee608117cfd3add9278f006df07be"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/esp8266.board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/esp8266.c",
+      "bytes": 73293,
+      "sha256": "4b9d9dadb45cb8656fbf20bca2469982b76fc17ab14be33990bb2f018c0dcbc3"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/esp8266.elf",
+      "bytes": 1277752,
+      "sha256": "a3046e1bfe728f6adf56a75489a99217150d5f8626af1369cf07b84598db70b3"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/esp8266.project.zip",
+      "bytes": 21867,
+      "sha256": "bc0909cd3504f1e7f99c47bf61e604f41b7865837895c1e8e9d4e8c2b1f597fd"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/esp8266.zip",
+      "bytes": 224043,
+      "sha256": "dda57e90f73e6f68375e77588f77cee5cb10cf20dbd416e876eebeb5b5117283"
+    },
+    {
+      "path": "artifacts/sdk-esp8266/receipt.json",
+      "bytes": 1718,
+      "sha256": "f9f4f779f1ddbdc2e263607af11ab1a03d0b590a8642b30f724b86508be8964b"
+    },
+    {
+      "path": "artifacts/sdk-stm32/receipt.json",
+      "bytes": 1698,
+      "sha256": "43b994752157ac55e947c5e2960a3326129119a4c77d8fc027e20f1225eba5cb"
+    },
+    {
+      "path": "artifacts/sdk-stm32/stm32.c",
+      "bytes": 73915,
+      "sha256": "74cae691b9cbf131b8d0e03d0799457360e17f513c91874471a226c1fcccb1bd"
+    },
+    {
+      "path": "artifacts/sdk-stm32/stm32.board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "artifacts/sdk-stm32/stm32.elf",
+      "bytes": 101152,
+      "sha256": "c3d24f70a351c326158523df9e43c92d9330042894fee5ec4c033ff2035fc307"
+    },
+    {
+      "path": "artifacts/sdk-stm32/stm32.project.zip",
+      "bytes": 22024,
+      "sha256": "db89b3be287e8f0dca373a50982fc401608d47036e99e0bb0f7d465d39bc110b"
+    },
+    {
+      "path": "artifacts/sdk-stm32/stm32.zip",
+      "bytes": 44361,
+      "sha256": "5d600ffed12a2af4d70515794cf9fe1ad40ca50cd26fd97d84222ca0450664b8"
+    },
+    {
+      "path": "artifacts/sdk-esp32/esp32.board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "artifacts/sdk-esp32/esp32.elf",
+      "bytes": 6331496,
+      "sha256": "eb80f447da2e7312c2f3a966c6700cae6d933842971b5887b380b42ea54191e7"
+    },
+    {
+      "path": "artifacts/sdk-esp32/esp32.c",
+      "bytes": 73787,
+      "sha256": "ecdaa2b5ffb33708f5962bbafffc157accdc103bee75b14fdbe77d53d06b83e5"
+    },
+    {
+      "path": "artifacts/sdk-esp32/esp32.project.zip",
+      "bytes": 22077,
+      "sha256": "fffc7909f4198653fbafa37faefba7b5cb838a6ca66e57c2b3d11b1ed8dd64b1"
+    },
+    {
+      "path": "artifacts/sdk-esp32/esp32.zip",
+      "bytes": 186955,
+      "sha256": "8cccd3d3c99a891e41a73dece3e274a44fd8e610a28d35af1759658f9f3e5a6f"
+    },
+    {
+      "path": "artifacts/sdk-esp32/receipt.json",
+      "bytes": 1705,
+      "sha256": "3b4c292578ce18b348d6fbc8b0548553a9cdfecea625e11d5beda73012514433"
+    },
+    {
+      "path": "artifacts/linux-lx68k/program.c",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+    },
+    {
+      "path": "artifacts/linux-lx68k/program.elf",
+      "bytes": 512500,
+      "sha256": "c5d6ac380f54ffaf1ea9460564e7c1a987cdb31a6e07c5cd6b75f13fad8ca3b7"
+    },
+    {
+      "path": "artifacts/linux-lx68k/program.image.json",
+      "bytes": 601138,
+      "sha256": "e298d8e43a287adf4c3aff2328f840dc9bb7458a12a4039eee2656caba2dea73"
+    },
+    {
+      "path": "artifacts/linux-lx68k/receipt.json",
+      "bytes": 1485,
+      "sha256": "15ebafaa3a7d78f7f3ada5220adc9984a593de376d59edffffee13f4f239f77b"
+    },
+    {
+      "path": "artifacts/linux-lx68k/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/linux-lxthumb2/program.elf",
+      "bytes": 442792,
+      "sha256": "0e2d7c92836ad4db0d79aad2268df1c5e6ebe7bc67df3c2d1923ce5e3793786b"
+    },
+    {
+      "path": "artifacts/linux-lxthumb2/program.image.json",
+      "bytes": 466790,
+      "sha256": "10c38b924b90518d5daeeccb44778485c5e65ebd60ebbb8bfb2fb006fd688bec"
+    },
+    {
+      "path": "artifacts/linux-lxthumb2/receipt.json",
+      "bytes": 1545,
+      "sha256": "df2daa5c8d0a5626d11685c5cef504d50568ddf3dc0b32fe0a7a4b8bac6d4d00"
+    },
+    {
+      "path": "artifacts/linux-lxthumb2/program.c",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+    },
+    {
+      "path": "artifacts/linux-lxthumb2/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/linux-lxppc/program.c",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+    },
+    {
+      "path": "artifacts/linux-lxppc/program.elf",
+      "bytes": 716304,
+      "sha256": "74bc7262defeeb7f1ec5916e052f473e819182cdb048b40a8c9a879220033aa8"
+    },
+    {
+      "path": "artifacts/linux-lxppc/program.image.json",
+      "bytes": 869131,
+      "sha256": "a2f835d24042735da4a054d1ece9182d5e7c65f126ea3cf7def9854516a28876"
+    },
+    {
+      "path": "artifacts/linux-lxppc/receipt.json",
+      "bytes": 1493,
+      "sha256": "1ed65fa2b5ed7572b05968866b4af7bd6b42aa2827b6dc417cdf48a7e1d85bbd"
+    },
+    {
+      "path": "artifacts/linux-lxppc/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/linux-lx386/program.elf",
+      "bytes": 720512,
+      "sha256": "c8b2f968af69a0a2188b8dd5817752b7e84edc23af32b082d5f4af237f43a025"
+    },
+    {
+      "path": "artifacts/linux-lx386/program.image.json",
+      "bytes": 862106,
+      "sha256": "07220606a74e0ef0e6f5a02703a59dd82f8fbb79a079d3b516bb4b4d88263e52"
+    },
+    {
+      "path": "artifacts/linux-lx386/receipt.json",
+      "bytes": 1486,
+      "sha256": "bb4ad5a1770773e4b2a601843392d0d66b49ab8a3867f946f98d27a22f85c40c"
+    },
+    {
+      "path": "artifacts/linux-lx386/program.c",
+      "bytes": 61044,
+      "sha256": "c3e1205e70a203563eee9d9f2dbabeeeabb7a3cc75d7795e1a30d12a86763c77"
+    },
+    {
+      "path": "artifacts/linux-lx386/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/esp32-c3.board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/esp32-c3.elf",
+      "bytes": 6354188,
+      "sha256": "cdfa8d615dd7d58294ccc4624fa3a85cbf3e1663cde48ec07c43482eee50418c"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/esp32-c3.c",
+      "bytes": 73366,
+      "sha256": "9c5378e847ad3bd94c8946f9f9454c77d3b9de55f27e8c6981980daa9a075588"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/esp32-c3.project.zip",
+      "bytes": 21941,
+      "sha256": "56c567c2a768a2b0517517de194b7f01308c673ce5fcf7638bf7bb2ae8c97270"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/esp32-c3.zip",
+      "bytes": 184464,
+      "sha256": "dc771dc847c7640edfe951795f74f385a2772a1cc1222b141e97adc4c1ca04fd"
+    },
+    {
+      "path": "artifacts/sdk-esp32-c3/receipt.json",
+      "bytes": 1726,
+      "sha256": "f94d9d6631d02fc9c6c123437f09007f1c3191558b8cf59118dc15b31081d589"
+    }
+  ]
+}

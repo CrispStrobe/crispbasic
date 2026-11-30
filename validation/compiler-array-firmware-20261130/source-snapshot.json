@@ -1,0 +1,35 @@
+{
+  "commit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "files": [
+    {
+      "path": "scripts/build-sdk-target.py",
+      "bytes": 13580,
+      "sha256": "25f706205c7bbc18ed2d5ec13505fdc6ade01e74ca2a17ffb0c491fece2ad035"
+    },
+    {
+      "path": "src/compiler/sdk-boards.json",
+      "bytes": 8125,
+      "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d"
+    },
+    {
+      "path": "examples/compiler/targets/numeric.bas",
+      "bytes": 577,
+      "sha256": "a1d288773b5faeb4fc37b1ebc7db73d16617d63fbb065b2fd161b9795fb232c1"
+    },
+    {
+      "path": "examples/compiler/targets/portable.bas",
+      "bytes": 225,
+      "sha256": "d2b0dc72d24a8c8791c435eea98d1ba95057b2590244fcc264333e0a2817c081"
+    },
+    {
+      "path": ".github/workflows/direct-targets.yml",
+      "bytes": 5238,
+      "sha256": "e05918332e402802d305ed816b1b40cde0b2c92ee699c9fda6466a1a275fdb73"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+﻿2026-11-30T07:27:42.3092607Z Current runner version: '2.338.2'
+2026-11-30T07:27:42.3108733Z ##[group]Runner Image Provisioner
+2026-11-30T07:27:42.3109708Z Hosted Compute Agent
+2026-11-30T07:27:42.3110180Z Version: 20261111.635
+2026-11-30T07:27:42.3110698Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T07:27:42.3111224Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T07:27:42.3111718Z Worker ID: {ffd4f7c8-603e-4518-9ea5-8341875ea7da}
+2026-11-30T07:27:42.3112235Z Region: us-west-2
+2026-11-30T07:27:42.3112651Z Cloud: AWS
+2026-11-30T07:27:42.3113047Z ##[endgroup]
+2026-11-30T07:27:42.3114036Z ##[group]Operating System
+2026-11-30T07:27:42.3114461Z Ubuntu
+2026-11-30T07:27:42.3114848Z 24.04.5
+2026-11-30T07:27:42.3115221Z LTS
+2026-11-30T07:27:42.3115612Z ##[endgroup]
+2026-11-30T07:27:42.3115986Z ##[group]Runner Image
+2026-11-30T07:27:42.3116390Z Image: ubuntu-24.04
+2026-11-30T07:27:42.3116800Z Version: 20261122.23.1
+2026-11-30T07:27:42.3117697Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-30T07:27:42.3118830Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-30T07:27:42.3119705Z ##[endgroup]
+2026-11-30T07:27:42.3120505Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T07:27:42.3122186Z Contents: read
+2026-11-30T07:27:42.3122609Z Metadata: read
+2026-11-30T07:27:42.3122985Z ##[endgroup]
+2026-11-30T07:27:42.3124438Z Secret source: Actions
+2026-11-30T07:27:42.3125102Z Cache mode: write
+2026-11-30T07:27:42.3125677Z Prepare workflow directory
+2026-11-30T07:27:42.3348304Z Prepare all required actions
+2026-11-30T07:27:42.3383819Z Getting action download info
+2026-11-30T07:27:42.6847074Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T07:27:43.6880611Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-30T07:27:43.8255644Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-30T07:27:43.9532361Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-30T07:27:44.2116171Z Complete job name: sdk (esp32)
+2026-11-30T07:27:44.2690412Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-11-30T07:27:44.2691185Z with:
+2026-11-30T07:27:44.2691483Z   repository: CrispStrobe/crispbasic
+2026-11-30T07:27:44.2693447Z   token: ***
+2026-11-30T07:27:44.2693851Z   ssh-strict: true
+2026-11-30T07:27:44.2694139Z   ssh-user: git
+2026-11-30T07:27:44.2694406Z   persist-credentials: true
+2026-11-30T07:27:44.2694736Z   clean: true
+2026-11-30T07:27:44.2695041Z   sparse-checkout-cone-mode: true
+2026-11-30T07:27:44.2695354Z   fetch-depth: 1
+2026-11-30T07:27:44.2695621Z   fetch-tags: false
+2026-11-30T07:27:44.2695898Z   show-progress: true
+2026-11-30T07:27:44.2696185Z   lfs: false
+2026-11-30T07:27:44.2696470Z   submodules: false
+2026-11-30T07:27:44.2696764Z   set-safe-directory: true
+2026-11-30T07:27:44.2697086Z   allow-unsafe-pr-checkout: false
+2026-11-30T07:27:44.2697495Z ##[endgroup]
+2026-11-30T07:27:46.9593657Z Syncing repository: CrispStrobe/crispbasic
+2026-11-30T07:27:46.9595130Z ##[group]Getting Git version info
+2026-11-30T07:27:46.9595551Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-11-30T07:27:46.9596129Z [command]/usr/bin/git version
+2026-11-30T07:27:47.1012648Z git version 2.56.1
+2026-11-30T07:27:47.1027473Z ##[endgroup]
+2026-11-30T07:27:47.1038355Z Temporarily overriding HOME='/home/runner/work/_temp/2b5d7bbe-44e4-4e84-a0ed-7f80d617516e' before making global git config changes
+2026-11-30T07:27:47.1039584Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T07:27:47.1042988Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-11-30T07:27:47.1388546Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-11-30T07:27:47.1391736Z ##[group]Initializing the repository
+2026-11-30T07:27:47.1395384Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-11-30T07:27:47.1520137Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T07:27:47.1520692Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T07:27:47.1521303Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T07:27:47.1521709Z hint: call:
+2026-11-30T07:27:47.1521954Z hint:
+2026-11-30T07:27:47.1522306Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T07:27:47.1522650Z hint:
+2026-11-30T07:27:47.1523017Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T07:27:47.1523484Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T07:27:47.1524317Z hint:
+2026-11-30T07:27:47.1524593Z hint: 	git branch -m <name>
+2026-11-30T07:27:47.1524880Z hint:
+2026-11-30T07:27:47.1525262Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T07:27:47.1536048Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-11-30T07:27:47.1542957Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-11-30T07:27:47.1584704Z ##[endgroup]
+2026-11-30T07:27:47.1585382Z ##[group]Disabling automatic garbage collection
+2026-11-30T07:27:47.1587520Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T07:27:47.1609070Z ##[endgroup]
+2026-11-30T07:27:47.1609945Z ##[group]Setting up auth
+2026-11-30T07:27:47.1614200Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:27:47.1642168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:27:47.3486194Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:27:47.3511456Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:27:47.3662544Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:27:47.3689131Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:27:47.3833576Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T07:27:47.3857951Z ##[endgroup]
+2026-11-30T07:27:47.3858392Z ##[group]Fetching the repository
+2026-11-30T07:27:47.3867824Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bd6c527a9639062715e272054ffe17482803ca36:refs/remotes/pull/17/merge
+2026-11-30T07:27:48.0422935Z From https://github.com/CrispStrobe/crispbasic
+2026-11-30T07:27:48.0423449Z  * [new ref]         bd6c527a9639062715e272054ffe17482803ca36 -> pull/17/merge
+2026-11-30T07:27:48.0427680Z ##[endgroup]
+2026-11-30T07:27:48.0428436Z ##[group]Determining the checkout info
+2026-11-30T07:27:48.0429091Z ##[endgroup]
+2026-11-30T07:27:48.0433973Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T07:27:48.0481550Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T07:27:48.0508595Z ##[group]Checking out the ref
+2026-11-30T07:27:48.0512147Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/17/merge
+2026-11-30T07:27:48.0842887Z Note: switching to 'refs/remotes/pull/17/merge'.
+2026-11-30T07:27:48.0843141Z 
+2026-11-30T07:27:48.0843381Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-30T07:27:48.0843821Z changes and commit them, and you can discard any commits you make in this
+2026-11-30T07:27:48.0844613Z state without impacting any branches by switching back to a branch.
+2026-11-30T07:27:48.0844861Z 
+2026-11-30T07:27:48.0845047Z If you want to create a new branch to retain commits you create, you may
+2026-11-30T07:27:48.0845514Z do so (now or later) by using -c with the switch command. Example:
+2026-11-30T07:27:48.0845793Z 
+2026-11-30T07:27:48.0845926Z   git switch -c <new-branch-name>
+2026-11-30T07:27:48.0846073Z 
+2026-11-30T07:27:48.0846205Z Or undo this operation with:
+2026-11-30T07:27:48.0846407Z 
+2026-11-30T07:27:48.0846527Z   git switch -
+2026-11-30T07:27:48.0846665Z 
+2026-11-30T07:27:48.0846841Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-30T07:27:48.0847105Z 
+2026-11-30T07:27:48.0847393Z HEAD is now at bd6c527 Merge 25da378c7b75328a7f11d128288b4f8cb46a6d9a into 4fce04bf55990ac15da949f78adba841b0375fc4
+2026-11-30T07:27:48.0850755Z ##[endgroup]
+2026-11-30T07:27:48.0883676Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T07:27:48.0901572Z bd6c527a9639062715e272054ffe17482803ca36
+2026-11-30T07:27:48.1112457Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-11-30T07:27:48.1112817Z with:
+2026-11-30T07:27:48.1113031Z   node-version: 22
+2026-11-30T07:27:48.1113282Z   always-auth: false
+2026-11-30T07:27:48.1113506Z   check-latest: false
+2026-11-30T07:27:48.1115277Z   token: ***
+2026-11-30T07:27:48.1115491Z ##[endgroup]
+2026-11-30T07:27:48.4517636Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-11-30T07:27:48.4519740Z (node:2165) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:27:48.4520345Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:27:48.4522067Z ##[group]Environment details
+2026-11-30T07:27:50.3696853Z node: v22.23.5
+2026-11-30T07:27:50.3697443Z npm: 10.9.9
+2026-11-30T07:27:50.3697683Z yarn: 1.22.22
+2026-11-30T07:27:50.3698986Z ##[endgroup]
+2026-11-30T07:27:50.3829977Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-30T07:27:50.3830368Z with:
+2026-11-30T07:27:50.3830642Z   python-version: 3.12
+2026-11-30T07:27:50.3830903Z   check-latest: false
+2026-11-30T07:27:50.3832685Z   token: ***
+2026-11-30T07:27:50.3832928Z   update-environment: true
+2026-11-30T07:27:50.3833185Z   allow-prereleases: false
+2026-11-30T07:27:50.3833438Z   freethreaded: false
+2026-11-30T07:27:50.3833690Z ##[endgroup]
+2026-11-30T07:27:50.4796129Z ##[group]Installed versions
+2026-11-30T07:27:50.7038790Z (node:2196) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:27:50.7039693Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:27:50.7040252Z Successfully set up CPython (3.12.16)
+2026-11-30T07:27:50.7040836Z ##[endgroup]
+2026-11-30T07:27:50.7126555Z ##[group]Run python -m pip install platformio==6.1.18
+2026-11-30T07:27:50.7127001Z [36;1mpython -m pip install platformio==6.1.18[0m
+2026-11-30T07:27:51.1818074Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:27:51.1818381Z env:
+2026-11-30T07:27:51.1818664Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:51.1819069Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T07:27:51.1819703Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:51.1820065Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:51.1820413Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:51.1820762Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T07:27:51.1821071Z ##[endgroup]
+2026-11-30T07:27:55.3871564Z Collecting platformio==6.1.18
+2026-11-30T07:27:55.4383314Z   Downloading platformio-6.1.18-py3-none-any.whl.metadata (7.1 kB)
+2026-11-30T07:27:55.4571093Z Collecting bottle==0.13.* (from platformio==6.1.18)
+2026-11-30T07:27:55.4646008Z   Downloading bottle-0.13.5-py2.py3-none-any.whl.metadata (1.6 kB)
+2026-11-30T07:27:55.4810143Z Collecting click<8.1.8,>=8.0.4 (from platformio==6.1.18)
+2026-11-30T07:27:55.4891190Z   Downloading click-8.1.7-py3-none-any.whl.metadata (3.0 kB)
+2026-11-30T07:27:55.5040963Z Collecting colorama (from platformio==6.1.18)
+2026-11-30T07:27:55.5117958Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-30T07:27:55.5438585Z Collecting marshmallow==3.* (from platformio==6.1.18)
+2026-11-30T07:27:55.5526133Z   Downloading marshmallow-3.26.2-py3-none-any.whl.metadata (7.3 kB)
+2026-11-30T07:27:55.5661243Z Collecting pyelftools<1,>=0.27 (from platformio==6.1.18)
+2026-11-30T07:27:55.5741730Z   Downloading pyelftools-0.33-py3-none-any.whl.metadata (1.0 kB)
+2026-11-30T07:27:55.5863376Z Collecting pyserial==3.5.* (from platformio==6.1.18)
+2026-11-30T07:27:55.5944956Z   Downloading pyserial-3.5-py2.py3-none-any.whl.metadata (1.6 kB)
+2026-11-30T07:27:55.6144106Z Collecting requests==2.* (from platformio==6.1.18)
+2026-11-30T07:27:55.6231283Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-11-30T07:27:55.6369833Z Collecting semantic_version==2.10.* (from platformio==6.1.18)
+2026-11-30T07:27:55.6448575Z   Downloading semantic_version-2.10.0-py2.py3-none-any.whl.metadata (9.7 kB)
+2026-11-30T07:27:55.6600069Z Collecting tabulate==0.* (from platformio==6.1.18)
+2026-11-30T07:27:55.6677490Z   Downloading tabulate-0.10.0-py3-none-any.whl.metadata (40 kB)
+2026-11-30T07:27:55.6871757Z Collecting ajsonrpc==1.2.* (from platformio==6.1.18)
+2026-11-30T07:27:55.6951392Z   Downloading ajsonrpc-1.2.0-py3-none-any.whl.metadata (6.9 kB)
+2026-11-30T07:27:55.7265562Z Collecting starlette<0.47,>=0.19 (from platformio==6.1.18)
+2026-11-30T07:27:55.7344510Z   Downloading starlette-0.46.2-py3-none-any.whl.metadata (6.2 kB)
+2026-11-30T07:27:55.7546090Z Collecting uvicorn<0.35,>=0.16 (from platformio==6.1.18)
+2026-11-30T07:27:55.7621761Z   Downloading uvicorn-0.34.3-py3-none-any.whl.metadata (6.5 kB)
+2026-11-30T07:27:55.7754870Z Collecting wsproto==1.* (from platformio==6.1.18)
+2026-11-30T07:27:55.7834748Z   Downloading wsproto-1.3.2-py3-none-any.whl.metadata (5.2 kB)
+2026-11-30T07:27:55.8001928Z Collecting packaging>=17.0 (from marshmallow==3.*->platformio==6.1.18)
+2026-11-30T07:27:55.8090752Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-30T07:27:55.9003650Z Collecting charset_normalizer<4,>=2 (from requests==2.*->platformio==6.1.18)
+2026-11-30T07:27:55.9086280Z   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-30T07:27:55.9250065Z Collecting idna<4,>=2.5 (from requests==2.*->platformio==6.1.18)
+2026-11-30T07:27:55.9348757Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-30T07:27:55.9527551Z Collecting urllib3<3,>=1.26 (from requests==2.*->platformio==6.1.18)
+2026-11-30T07:27:55.9605507Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-11-30T07:27:55.9779327Z Collecting certifi>=2023.5.7 (from requests==2.*->platformio==6.1.18)
+2026-11-30T07:27:55.9851503Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-30T07:27:56.0029253Z Collecting anyio<5,>=3.6.2 (from starlette<0.47,>=0.19->platformio==6.1.18)
+2026-11-30T07:27:56.0109951Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-30T07:27:56.0276440Z Collecting typing_extensions>=4.16.0 (from anyio<5,>=3.6.2->starlette<0.47,>=0.19->platformio==6.1.18)
+2026-11-30T07:27:56.0349991Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-30T07:27:56.0503643Z Collecting h11>=0.8 (from uvicorn<0.35,>=0.16->platformio==6.1.18)
+2026-11-30T07:27:56.0583433Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-30T07:27:56.0714325Z Downloading platformio-6.1.18-py3-none-any.whl (420 kB)
+2026-11-30T07:27:56.0971136Z Downloading ajsonrpc-1.2.0-py3-none-any.whl (22 kB)
+2026-11-30T07:27:56.1057460Z Downloading bottle-0.13.5-py2.py3-none-any.whl (104 kB)
+2026-11-30T07:27:56.1151195Z Downloading click-8.1.7-py3-none-any.whl (97 kB)
+2026-11-30T07:27:56.1244637Z Downloading marshmallow-3.26.2-py3-none-any.whl (50 kB)
+2026-11-30T07:27:56.1334208Z Downloading pyelftools-0.33-py3-none-any.whl (201 kB)
+2026-11-30T07:27:56.1427556Z Downloading pyserial-3.5-py2.py3-none-any.whl (90 kB)
+2026-11-30T07:27:56.1536971Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-11-30T07:27:56.1637258Z Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+2026-11-30T07:27:56.1734617Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-30T07:27:56.1819039Z Downloading semantic_version-2.10.0-py2.py3-none-any.whl (15 kB)
+2026-11-30T07:27:56.1910637Z Downloading starlette-0.46.2-py3-none-any.whl (72 kB)
+2026-11-30T07:27:56.2010768Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-30T07:27:56.2117995Z Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+2026-11-30T07:27:56.2203536Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-30T07:27:56.2293495Z Downloading uvicorn-0.34.3-py3-none-any.whl (62 kB)
+2026-11-30T07:27:56.2378002Z Downloading wsproto-1.3.2-py3-none-any.whl (24 kB)
+2026-11-30T07:27:56.2466107Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-30T07:27:56.2555626Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-30T07:27:56.2644335Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-30T07:27:56.2739324Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-30T07:27:56.2826837Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-30T07:27:56.6581398Z Installing collected packages: pyserial, bottle, urllib3, typing_extensions, tabulate, semantic_version, pyelftools, packaging, idna, h11, colorama, click, charset_normalizer, certifi, ajsonrpc, wsproto, uvicorn, requests, marshmallow, anyio, starlette, platformio
+2026-11-30T07:27:57.5299136Z 
+2026-11-30T07:27:57.5316963Z Successfully installed ajsonrpc-1.2.0 anyio-4.16.0 bottle-0.13.5 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.1.7 colorama-0.4.6 h11-0.16.0 idna-3.20 marshmallow-3.26.2 packaging-26.4 platformio-6.1.18 pyelftools-0.33 pyserial-3.5 requests-2.34.2 semantic_version-2.10.0 starlette-0.46.2 tabulate-0.10.0 typing_extensions-4.16.0 urllib3-2.8.0 uvicorn-0.34.3 wsproto-1.3.2
+2026-11-30T07:27:57.5977231Z ##[group]Run mkdir -p .build/direct
+2026-11-30T07:27:57.5977618Z [36;1mmkdir -p .build/direct[0m
+2026-11-30T07:27:57.5978245Z [36;1mnode bin/crispbasic.mjs compile examples/compiler/targets/numeric.bas --target 'esp32' --timeout 900000 -o '.build/direct/esp32.zip' --json > .build/direct/receipt.json[0m
+2026-11-30T07:27:57.6001994Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:27:57.6002308Z env:
+2026-11-30T07:27:57.6002635Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:57.6003022Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T07:27:57.6003384Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:57.6003772Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:57.6004145Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:27:57.6004494Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T07:27:57.6004793Z ##[endgroup]
+2026-11-30T07:28:29.8831205Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-30T07:28:29.8831583Z with:
+2026-11-30T07:28:29.8831867Z   name: crispbasic-sdk-esp32-bd6c527a9639062715e272054ffe17482803ca36
+2026-11-30T07:28:29.8832278Z   path: .build/direct
+2026-11-30T07:28:29.8832531Z   if-no-files-found: error
+2026-11-30T07:28:29.8832784Z   compression-level: 6
+2026-11-30T07:28:29.8833008Z   overwrite: false
+2026-11-30T07:28:29.8833227Z   include-hidden-files: false
+2026-11-30T07:28:29.8833484Z env:
+2026-11-30T07:28:29.8833752Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:28:29.8834164Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T07:28:29.8834677Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:28:29.8835046Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:28:29.8835485Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T07:28:29.8835903Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T07:28:29.8836232Z ##[endgroup]
+2026-11-30T07:28:30.0026479Z (node:2498) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:28:30.0027194Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:28:30.0081951Z With the provided path, there will be 6 files uploaded
+2026-11-30T07:28:30.0084921Z Artifact name is valid!
+2026-11-30T07:28:30.0085394Z Root directory input is valid!
+2026-11-30T07:28:30.3998897Z Beginning upload of artifact content to blob storage
+2026-11-30T07:28:30.7562591Z (node:2498) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T07:28:31.7086501Z Uploaded bytes 2527185
+2026-11-30T07:28:31.7977518Z Finished uploading artifact content to blob storage!
+2026-11-30T07:28:31.7978481Z SHA256 digest of uploaded artifact zip is cde3100d7e565cbff369cb82269a2d7a798e15d705272cb6f0e736f579bec13c
+2026-11-30T07:28:31.7979126Z Finalizing artifact upload
+2026-11-30T07:28:32.2001273Z Artifact crispbasic-sdk-esp32-bd6c527a9639062715e272054ffe17482803ca36.zip successfully finalized. Artifact ID 15355153800
+2026-11-30T07:28:32.2002258Z Artifact crispbasic-sdk-esp32-bd6c527a9639062715e272054ffe17482803ca36 has been successfully uploaded! Final size is 2527185 bytes. Artifact ID is 15355153800
+2026-11-30T07:28:32.2007765Z Artifact download URL: https://github.com/CrispStrobe/crispbasic/actions/runs/46370144111/artifacts/15355153800
+2026-11-30T07:28:32.2154369Z Post job cleanup.
+2026-11-30T07:28:32.3034791Z (node:2511) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:28:32.3035551Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:28:32.3155575Z Post job cleanup.
+2026-11-30T07:28:32.4066377Z (node:2519) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:28:32.4067340Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:28:32.4236218Z Post job cleanup.
+2026-11-30T07:28:32.4958397Z [command]/usr/bin/git version
+2026-11-30T07:28:32.4988965Z git version 2.56.1
+2026-11-30T07:28:32.5019902Z Temporarily overriding HOME='/home/runner/work/_temp/694c1dc6-7a67-45b3-a5ae-2fd08ef4a0f3' before making global git config changes
+2026-11-30T07:28:32.5020734Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T07:28:32.5024352Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-11-30T07:28:32.5054969Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:28:32.5080112Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:28:32.5240032Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:28:32.5261053Z http.https://github.com/.extraheader
+2026-11-30T07:28:32.5267563Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T07:28:32.5300046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:28:32.5500432Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:28:32.5523131Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:28:32.5814857Z Cleaning up orphan processes
+2026-11-30T07:28:32.6088983Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
