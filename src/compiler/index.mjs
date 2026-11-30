@@ -490,6 +490,7 @@ class Parser {
         this.statementLevel = 0;
         this.inInlineIf = false;
         this.inInlineElse = false;
+        this.blockIfDepth = 0;
     }
     get token() {
         return this.tokens[this.i];
@@ -975,8 +976,13 @@ class Parser {
             if (hasThen && this.token.kind === 'eol') {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
+                const record = this.prepared.lines.find(line => line.line === hasThen.line);
+                const physicalEmptyThen = record.text.length > hasThen.column - 1 + hasThen.value.length;
+                if (physicalEmptyThen && (this.blockIfDepth || this.inInlineIf))
+                    this.error('THEN with trailing whitespace inside another IF has physical branch-scanning semantics outside the compiled subset', hasThen, 'unsupported-physical-if');
                 const prevInline = this.inInlineIf;
                 this.inInlineIf = false;
+                this.blockIfDepth++;
                 try {
                     const yes = this.sequence(['ELSE', 'ENDIF']);
                     const no = this.take('ELSE') ? this.sequence(['ENDIF']) : [];
@@ -986,11 +992,10 @@ class Parser {
                     // regardless of the condition; an eventual ELSE skips to
                     // the paired ENDIF. Retain our structural pairing while
                     // preserving this physical-record distinction.
-                    const record = this.prepared.lines.find(line => line.line === hasThen.line);
-                    const physicalEmptyThen = record.text.length > hasThen.column - 1 + hasThen.value.length;
                     return {kind: 'if', condition, yes, no, physicalEmptyThen, t};
                 } finally {
                     this.inInlineIf = prevInline;
+                    this.blockIfDepth--;
                 }
             }
             if (!hasThen && this.token.kind === 'eol') this.expect('THEN');

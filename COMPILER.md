@@ -190,6 +190,10 @@ BBCSDL. Within the compiler's structurally paired `ENDIF` grammar, the
 condition is still evaluated and checked, but the following body executes
 regardless of its truth value and an eventual `ELSE` body is skipped. Both
 generators preserve that physical-line behavior.
+Trailing-whitespace `THEN` nested inside another block or inline `IF` is
+explicitly refused: a skipped outer branch scans physical records without
+counting that inner clause as a block, which can choose a different `ELSE`.
+The compiler does not substitute ordinary nested-block behavior for that case.
 
 `DATA` retains BBCSDL's un-tokenized contents: spellings such as `SIN` are
 variable names there, rather than tokens for built-in functions. The compiler

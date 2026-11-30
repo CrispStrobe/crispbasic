@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 
 const source = (...lines) => lines.join('\n') + '\n';
@@ -47,6 +48,25 @@ export const physicalIfFixtures = [
 ];
 
 export function registerCompilerPhysicalIf({name, createSession, numericProfile, saturatingIntegerConversions = false}) {
+    for (const [label, codeSource, output, line] of [
+        ['a skipped outer block scans past an inner trailing-space THEN',
+            source('IF 0 THEN', 'IF 0 THEN ', 'PRINT "inner yes"', 'ELSE',
+                'PRINT "inner no"', 'ENDIF', 'PRINT "outer yes"', 'ELSE',
+                'PRINT "outer no"', 'ENDIF', 'PRINT "tail"', 'END'),
+            'inner no\r\nouter yes\r\ntail\r\n', 2],
+        ['an outer inline IF skips only the nested physical record',
+            source('IF 0 THEN IF 0 THEN ', 'PRINT "body"', 'ENDIF', 'PRINT "tail"', 'END'),
+            'body\r\ntail\r\n', 1]
+    ]) test(`physical IF / BBCSDL ${name}: explicitly refuses ${label}`, async t => {
+        const session = createSession();
+        t.after(() => session.dispose());
+        const reference = await session.run(codeSource);
+        assert.equal(reference.status, 'completed', JSON.stringify(reference));
+        assert.deepEqual(Buffer.from(reference.output), Buffer.from(output));
+        for (const profile of [numericProfile ?? 'native-bbcsdl', 'portable-integer'])
+            assert.throws(() => compileSource(codeSource, {numericProfile: profile}), error =>
+                error instanceof CompileError && error.code === 'unsupported-physical-if' && error.line === line);
+    });
     for (const fixture of physicalIfFixtures) {
         test(`physical IF / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
