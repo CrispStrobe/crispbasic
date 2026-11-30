@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {bundleSDL, validateSDLAssetPath} from '../src/bundle-sdl.mjs';
+import {createMacAppZip} from '../src/sdl-app-zip.mjs';
+import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
+import {nativePeFixture} from './fixtures/native-pe.mjs';
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+function macho(architecture){
+    const b=Buffer.alloc(1024);b.writeUInt32LE(0xfeedfacf);b.writeUInt32LE(architecture==='x64'?0x01000007:0x0100000c,4);
+    b.writeUInt32LE(2,12);b.writeUInt32LE(2,16);b.writeUInt32LE(96,20);b.writeUInt32LE(0x19,32);b.writeUInt32LE(72,36);
+    b.writeBigUInt64LE(0x100000000n,56);b.writeBigUInt64LE(4096n,64);b.writeBigUInt64LE(1024n,80);b.writeUInt32LE(7,88);b.writeUInt32LE(5,92);
+    b.writeUInt32LE(0x80000028,104);b.writeUInt32LE(24,108);b.writeBigUInt64LE(512n,112);return b;
+}
+async function fixture(t,target){
+    const directory=await mkdtemp(join(tmpdir(),'crisp-sdl-pack-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+    const pack=join(directory,'runtime');await mkdir(join(pack,'notices'),{recursive:true});
+    const config=sdlNativeTarget(target),binary=config.platform==='win32'?nativePeFixture():macho(config.architecture);
+    const files=[{path:config.runtime,bytes:binary,executable:true},{path:'notices/BBCSDL-LICENSE.txt',bytes:Buffer.from('test notice')},
+        {path:'notices/dependencies.json',bytes:Buffer.from('{"linkage":"static"}\n')}];
+    for(const f of files)await writeFile(join(pack,f.path),f.bytes);
+    await writeFile(join(pack,config.launcher),binary);
+    const receipt={schemaVersion:1,format:'crispbasic-sdl-runtime',profile:'bbcsdl-full-native',target,linkage:'static',
+        launcher:{path:config.launcher,sha256:digest(binary)},files:files.map(f=>({...f,sha256:digest(f.bytes),bytes:f.bytes.length}))};
+    await writeFile(join(pack,'runtime.json'),JSON.stringify(receipt));return {directory,pack,config,binary,receipt};
+}
+test('full SDL targets distinguish native packages from the headless interpreter catalog',()=>{
+    assert.equal(hostSDLTarget('darwin','arm64'),'macos-arm64');assert.equal(hostSDLTarget('win32','x64'),'windows-x64');
+    assert.equal(sdlNativeTarget('macos-arm64').packageFormat,'macos-app-zip');
+    assert.throws(()=>sdlNativeTarget('windows-arm64'),/Unsupported native SDL target/);
+    assert.throws(()=>verifySDLNativeBinary(macho('arm64'),sdlNativeTarget('macos-x64')),/Mach-O/);
+    assert.throws(()=>verifySDLNativeBinary(nativePeFixture({architecture:'arm64'}),sdlNativeTarget('windows-x64')),/PE executable/);
+});
+test('Windows resources reject device aliases, streams and normalization collisions',()=>{
+    for(const name of ['CON','nul.txt','dir/COM1.bin','lpt9','a:b','a.','a ','bad?name','a/../b'])
+        assert.throws(()=>validateSDLAssetPath(name,{windows:true}));
+    assert.equal(validateSDLAssetPath('data/COM10.bin',{windows:true}),'data/COM10.bin');
+    assert.equal(validateSDLAssetPath('data/my file.bin',{windows:true}),'data/my file.bin');
+});
+test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
+    const zip=createMacAppZip([{path:'App.app/Contents/MacOS/run',bytes:Buffer.from('123456789'),executable:true}]);
+    assert.equal(zip.readUInt32LE(14),0xcbf43926);
+    const central=zip.indexOf(Buffer.from([0x50,0x4b,0x01,0x02]));
+    assert.equal(zip.readUInt32LE(central+38)>>>16,0o100755);
+    assert.throws(()=>createMacAppZip([{path:'../bad',bytes:Buffer.alloc(0)}]),/Invalid app archive path/);
+});
+for(const target of ['macos-x64','macos-arm64'])test(target+' packages intact Mach-O files as a relocatable app archive',async t=>{
+    const {directory,pack,binary}=await fixture(t,target);
+    const asset=join(directory,'data.bin');await writeFile(asset,Buffer.from([0,13,10,255]));
+    const result=await bundleSDL('PRINT "ok"\nEND',{filename:join(directory,'source.bas'),target,runtimePack:pack,
+        assets:[{source:asset,path:'data.bin'}],title:'A<&>"'});
+    assert.ok(result.path.endsWith('.app.zip'));assert.equal(result.metadata.packageFormat,'macos-app-zip');
+    const parsed=spawnSync(process.platform==='win32'?'python':'python3',['-c',
+        'import zipfile,json,hashlib,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint(json.dumps({i.filename:{"sha":hashlib.sha256(z.read(i)).hexdigest(),"mode":i.external_attr>>16} for i in z.infolist()}))',result.path],{encoding:'utf8'});
+    assert.ifError(parsed.error);assert.equal(parsed.status,0,parsed.stderr);const files=JSON.parse(parsed.stdout);
+    for(const path of ['launcher','bbcsdl'])assert.deepEqual(files['CrispBASIC.app/Contents/MacOS/'+path],{sha:digest(binary),mode:0o100755});
+    assert.equal(files['CrispBASIC.app/Contents/Resources/program/data.bin'].sha,digest(Buffer.from([0,13,10,255])));
+    assert.equal(result.sha256,digest(await readFile(result.path)));
+});
+test('Windows package preserves complete PE launcher and its exact binary resources',async t=>{
+    const {directory,pack,binary}=await fixture(t,'windows-x64');
+    const result=await bundleSDL('END',{filename:join(directory,'program.bas'),target:'windows-x64',runtimePack:pack});
+    assert.ok(result.path.endsWith('.exe'));const bytes=await readFile(result.path);assert.deepEqual(bytes.subarray(0,binary.length),binary);
+    assert.equal(bytes.subarray(-32,-19).toString(),'CRISPSDLBNDL1');assert.equal(result.sha256,digest(bytes));
+});
+test('desktop packs refuse altered launchers and incomplete static dependencies before output',async t=>{
+    const {directory,pack,receipt}=await fixture(t,'macos-x64');
+    receipt.files=receipt.files.filter(f=>f.path!=='notices/dependencies.json');await writeFile(join(pack,'runtime.json'),JSON.stringify(receipt));
+    const options={filename:join(directory,'program.bas'),target:'macos-x64',runtimePack:pack};
+    await assert.rejects(bundleSDL('END',options),/Incomplete SDL runtime pack/);
+    await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
+});

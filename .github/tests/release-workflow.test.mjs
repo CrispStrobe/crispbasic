@@ -176,7 +176,7 @@ test('one full label selects all direct and compact targets and persists across 
 });
 
 test('ARM and SDL tiers follow compiler and full updates without running on drafts', () => {
-    const jobs = [['cpu-emulation.yml', 'arm-cpu'], ['sdl-bundles.yml', 'native'],
+    const jobs = [['cpu-emulation.yml', 'arm-cpu'], ['sdl-bundles.yml', 'native'], ['sdl-bundles.yml', 'desktop'],
         ['sdl-bundles.yml', 'armv7'], ['sdl-bundles.yml', 'web']];
     const selections = [
         {name: 'unlabelled', want: false},
@@ -325,4 +325,14 @@ test('Windows ARM64 compiler gate executes actual native images using the pinned
     assert.match(install, /Get-FileHash.*SHA256/);
     assert.match(install, /c7f56de1d7aca15196c19083a799205390397b8b87a825aec3485e1e4f3c2cdd/);
     assert.match(install, /aarch64-w64-mingw32-clang\.exe/);
+});
+
+
+test('native desktop SDL requires both macOS CPUs and actual Windows runtime execution', () => {
+    const desktop = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'desktop');
+    for (const target of ['macos-arm64', 'macos-x64', 'windows-x64'])
+        assert.match(desktop, new RegExp('target: ' + target));
+    assert.match(desktop, /node \.github\/scripts\/verify-desktop-sdl\.mjs/);
+    assert.match(desktop, /tests\/sdl-desktop\.test\.mjs/);
+    assert.match(desktop, /if-no-files-found: error/);
 });
