@@ -126,14 +126,36 @@ test('worker cancellation aborts the host request, keeps delivered bytes, and al
     assert.deepEqual(integers(result.stdout.slice(GRAPHICS_PREFIX.length)), [99]);
 });
 
-test('deadline and rejected worker graphics callbacks settle even when the host never completes', {timeout: 10000}, async () => {
-    await assert.rejects(runCompiledWasmInWorker(graphicsWasm(), {timeoutMs: 200,
-        onGraphics: () => new Promise(() => {})}), error => {
+test('deadline expires while the real worker is blocked in a graphics callback', {timeout: 10000}, async t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
+    const entered = deferred();
+    const pending = runCompiledWasmInWorker(graphicsWasm(), {timeoutMs: 200,
+        onGraphics() { entered.resolve(); return new Promise(() => {}); }});
+    const rejected = assert.rejects(pending, error => {
         assert.equal(error.code, 'timeout'); assert.deepEqual(error.stdout, GRAPHICS_PREFIX); return true;
     });
+    await entered.promise;
+    t.mock.timers.tick(200);
+    await rejected;
+});
+
+test('rejected worker graphics callbacks preserve the original error and output prefix', async () => {
     for (const reply of [() => Promise.reject(Error('renderer failed')), () => [2 ** 32]]) {
         await assert.rejects(runCompiledWasmInWorker(graphicsWasm(), {onGraphics: reply}), error => {
             assert.equal(error.code, 'graphics-callback'); assert.deepEqual(error.stdout, GRAPHICS_PREFIX); return true;
         });
+    }
+});
+
+test('worker graphics protocol rejects malformed, overlapping and premature messages', {timeout: 10000}, async t => {
+    const session = new CompiledWasmSession({workerURL: new URL('./fixtures/compiled-graphics-protocol.mjs', import.meta.url)});
+    t.after(() => session.dispose());
+    for (const probe of ['unsolicited', 'sequence', 'operation', 'arity', 'value', 'overlap',
+        'result', 'output', 'error', 'rejected']) {
+        const options = {env: {PROBE: probe}};
+        if (probe !== 'unsolicited') options.onGraphics = probe === 'rejected'
+            ? () => { throw Error('rejected'); } : () => new Promise(() => {});
+        await assert.rejects(session.run(graphicsWasm(), options), {code: 'worker-protocol'}, probe);
+        assert.equal(session.state, 'idle');
     }
 });

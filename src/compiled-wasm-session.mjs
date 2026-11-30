@@ -133,7 +133,7 @@ function graphicsChannel(onGraphics, limit = DEFAULT_GRAPHICS_REQUESTS) {
     if (typeof onGraphics !== 'function') throw new TypeError('onGraphics must be a function');
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_GRAPHICS_REQUESTS)
         throw new RangeError(`maxGraphicsRequests must be an integer from 1 to ${MAX_GRAPHICS_REQUESTS}`);
-    if (typeof SharedArrayBuffer !== 'function' || typeof Atomics?.wait !== 'function')
+    if (typeof SharedArrayBuffer !== 'function' || typeof Atomics !== 'object' || typeof Atomics.wait !== 'function')
         throw sessionError('graphics-unavailable', 'Interactive graphics needs SharedArrayBuffer and cross-origin isolation');
     return {reply: new Int32Array(new SharedArrayBuffer(4 * Int32Array.BYTES_PER_ELEMENT)),
         callback: onGraphics, limit, sequence: 0, pending: false, error: null,

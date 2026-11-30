@@ -87,7 +87,7 @@ count toward its qualification.
 | Family | Canonical routes | Executed artifact / qualification boundary | Graphics |
 | --- | --- | --- | --- |
 | Linux cross targets | `lx386`, `lxthumb2`, `lxppc`, `lx68k` | Real static ELF builds and CPU/OS-call execution tests; selected libc defines the minimum ABI | Console/VDU output; replay on a supported SDL host |
-| WASM | `wasm32-wasi`, `wasm32-brickwright` | Production direct/worker command hosts in Node and browsers; the second adds six GPIO/timing imports and all 18 logical profiles | Exact console/VDU output; live browser SDL display through a separate shared host, or captured replay; no synchronous readback |
+| WASM | `wasm32-wasi`, `wasm32-brickwright` | Production direct/worker command hosts in Node and browsers; the second adds six GPIO/timing imports and all 18 logical profiles | Exact console/VDU output; live shared SDL display with ordered readback/input/timing/sound requests, or captured replay |
 | RP2040 | `pico`, `rp2040-sram` | Flash UF2/ELF/BIN or SRAM image; firmware and machine-adapter tests are separate routes | UART/VDU output; no display driver implied |
 | AVR | `arduino-uno`, `arduino-nano`, `arduino-mega`, `atmega168p` | Actual binary64-capable AVR toolchain and per-device memory limits; Uno has repeated machine-adapter execution | UART/VDU output; no SDL |
 | SDK boards | `microbit-v2`, `esp8266`, `stm32`, `pybadge`, `esp32`, `esp32-c3`, `esp32-s3` | Complete pinned SDK builds and firmware packaging, with actual target/flash/RAM checks | Console and digital I/O; on-board displays and general peripherals are not automatically supported |
@@ -136,12 +136,13 @@ The [shared SDL graphics APIs](GRAPHICS.md) support both captured replay and
 live browser byte streams through the same BBCSDL renderer. The live route
 connects either compiled WASM target through worker output callbacks with
 bounded asynchronous backpressure. The browser remains responsive while the
-producer waits for the renderer. These routes do not supply keyboard/mouse
-replies, graphics query responses, source-level timing or sound commands to
-that producer.
+producer waits for the renderer. Both WASM targets can use the typed graphics
+request ABI for keyboard/mouse replies, `POINT`/`TINT`, `WAIT`, `SOUND` and
+`ENVELOPE`. Requests execute after preceding VDU commands, with cancellation
+and independent queue/request budgets.
 
-Full graphical source execution should use the full SDL interpreter/bundler.
-Compiled programs have supported VDU emission, replay, and live web display. Compact
+The full SDL interpreter/bundler retains the wider BBC BASIC language surface.
+Compiled programs have VDU emission, replay, and interactive WASM display. Compact
 targets continue to reject the broader graphics syntax rather than claiming
 that desktop SDL runs on small machines. Brickwright's partial canvas preview
 also remains a separate consumer.
@@ -150,9 +151,10 @@ also remains a separate consumer.
 
 - Native SDL packs and launchers for macOS and Windows, with platform library
   packaging, artifact validation and real desktop execution.
-- A two-way compiled graphics-host interface for event input, timing, sound
-  and synchronous queries such as `POINT`; the new live VDU output stream does
-  not supply these services.
+- Extend the typed compiled graphics interface beyond the two WASM targets,
+  and add the remaining compiler forms such as `WIDTH(string$)` and
+  screen-character `GET(x,y)`. Ordinary compiled `INPUT` still uses finite
+  supplied input; graphical key requests are a separate route.
 - Native C compiler qualification for Windows ARM64 and execution on further
   browser/device environments. The ARM64 portable CLI and both macOS native compiler
   architectures have dedicated hosted gates; their successful runs qualify
