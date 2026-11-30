@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-30T22:49:33.907566+00:00",
+  "sourceCommit": "68296e2886ca6a4ed202f0168588caa651579c20",
+  "sourceTree": "c0d1d4a91c94028a3ecac0baeffb6e90cbe7a9ad",
+  "sourceFilesVerified": 62,
+  "browserTests": 105,
+  "interactiveModulesVerified": 22,
+  "runtimeFilesVerified": 19,
+  "runtime": {
+    "receiptSha256": "891998185ba17929c1059c8315d68b595b187404f9948f48a8652e97e0824779",
+    "moduleSha256": "85d10f75a9df93cd3db3fdeba3df1de9ee819f85ce203abf9022d16e15753b03",
+    "wasmSha256": "6db2fb9a54d25c929cd76ea565ec276f5a28419c659c52aa85b295841cca1ecd"
+  },
+  "receipts": [
+    {
+      "file": "sdl-interaction-chromium.json",
+      "sha256": "fd21f11a86d814ed009b777f6bd68dcd97c577fc4c0dca71bdb03c1e44e3883d",
+      "tests": 14,
+      "engine": "chromium"
+    },
+    {
+      "file": "sdl-stream-chromium.json",
+      "sha256": "b464e12a73fdc8a918800c599c5c9a1fc4d4c32e44cabd815c1db5e6954cfbd5",
+      "tests": 6,
+      "engine": "chromium"
+    },
+    {
+      "file": "browser-results-chromium.json",
+      "sha256": "6df3694769080383ca010127cfca8920b9f0da8471bc997fbcb255fb6c717c5b",
+      "tests": 15,
+      "engine": "chromium"
+    },
+    {
+      "file": "sdl-interaction-firefox.json",
+      "sha256": "278902f267de497ded40dd20341642b3935205b0fb80440fbf5e13a78fd0d711",
+      "tests": 14,
+      "engine": "firefox"
+    },
+    {
+      "file": "sdl-stream-firefox.json",
+      "sha256": "743a3de77157a2348bc44ca7aabcc11af1279521f99969db3bf67fb8ac47103f",
+      "tests": 6,
+      "engine": "firefox"
+    },
+    {
+      "file": "browser-results-firefox.json",
+      "sha256": "d27dcfc389f7300977b9edf04ee63cc12ccacceccd9752c6297e62e91f346015",
+      "tests": 15,
+      "engine": "firefox"
+    },
+    {
+      "file": "sdl-interaction-webkit.json",
+      "sha256": "925207c1de4d4192287797d8a6a9d89de3027e5b615fc32960ddff5861e5f203",
+      "tests": 14,
+      "engine": "webkit"
+    },
+    {
+      "file": "sdl-stream-webkit.json",
+      "sha256": "c2ac44ab30ca5eb6405624d9133af9f21d11b6b27e232fa325f6455dfe4a0ff5",
+      "tests": 6,
+      "engine": "webkit"
+    },
+    {
+      "file": "browser-results-webkit.json",
+      "sha256": "69363f710f361f2d043d7df2f80cd00151766b01776ed0df40a500a7a7b8af30",
+      "tests": 15,
+      "engine": "webkit"
+    }
+  ],
+  "archive": {
+    "path": "browser-artifacts.tar.xz",
+    "bytes": 894688,
+    "sha256": "efd92df22b46aa7ed97b0f5c42bdf79dd7003df5fa21491786ad549b951bb133",
+    "entries": 223
+  },
+  "sourceTests": {
+    "passed": 361,
+    "skipped": 0
+  },
+  "exportedSourceTests": {
+    "passed": 361,
+    "skipped": 0,
+    "verifiedFiles": 679
+  },
+  "sdlStreamTests": {
+    "passed": 20,
+    "skipped": 0
+  },
+  "hostedQualification": "pending; native macOS/Windows not yet qualified",
+  "candidateCommit": "c89bde844757c8e416a3244672498dcdfda6ab11",
+  "candidateTree": "581b9a9e233fad0903613d8efcb8efb7da749bec",
+  "candidateProductionInputsMatchProducer": true,
+  "candidateComparisonVerifiedAt": "2026-11-30T22:56:43.531684+00:00",
+  "changesSinceProducer": "Native desktop execution fixture pointer width and current documentation only; all 62 tested browser/runtime/compiler inputs are byte-identical."
+}

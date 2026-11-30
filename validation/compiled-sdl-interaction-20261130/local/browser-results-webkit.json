@@ -1,0 +1,909 @@
+{
+  "schemaVersion": 1,
+  "suite": "full-sdl-offline-browser",
+  "engine": "webkit",
+  "startedAt": "2026-11-30T22:45:56.001Z",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "architecture": "x64",
+  "sourceInputs": [
+    {
+      "path": "scripts/native-targets.mjs",
+      "bytes": 2113,
+      "sha256": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832"
+    },
+    {
+      "path": "scripts/sdl-native-targets.mjs",
+      "bytes": 1984,
+      "sha256": "34fcce01daef7fef01399c01018450948f2cf6f0d5b552aad955a853044fa83d"
+    },
+    {
+      "path": "scripts/test-sdl-web-browser.mjs",
+      "bytes": 30135,
+      "sha256": "5f77c24d210c57da99ffda4487cdda41838651c681e6a51e5719b9dc57268d23"
+    },
+    {
+      "path": "src/bundle-page.mjs",
+      "bytes": 9023,
+      "sha256": "fd0a68eec8874ec8e1b018cefcb070f1c7e8d0053c0e470d41fc346757c3dd53"
+    },
+    {
+      "path": "src/bundle-paths.mjs",
+      "bytes": 725,
+      "sha256": "0cfc55b1765200d0b9d92e244ef0733ec38fab37f4999c85032a24900cb4b463"
+    },
+    {
+      "path": "src/bundle-sdl-web-page.mjs",
+      "bytes": 14162,
+      "sha256": "b4a6eef479139934b0a900bce724a031e484f521c8776fda0dffa4add4416fc4"
+    },
+    {
+      "path": "src/bundle-sdl-web.mjs",
+      "bytes": 8431,
+      "sha256": "1c789a4234707313bbae3d004aa9698bf21218cd26a0c630de7a214f23b8c8c5"
+    },
+    {
+      "path": "src/bundle-sdl.mjs",
+      "bytes": 12578,
+      "sha256": "f00679f10e1222328571e6803655809e6723794cbffe8b84992170345647e444"
+    },
+    {
+      "path": "src/bundle.mjs",
+      "bytes": 11314,
+      "sha256": "5003bd38b14e8015f8d548ec98a90c885868755de689c0a8188e59fd83f21a65"
+    },
+    {
+      "path": "src/capabilities.mjs",
+      "bytes": 943,
+      "sha256": "a652449a10b489cd6d020b6ac9c7cbd93053c7b709032947723c6b455c9183cc"
+    },
+    {
+      "path": "src/compiler-native-artifacts.mjs",
+      "bytes": 12047,
+      "sha256": "df4624361dae9b84b17f803d19deadcbd7654b4d1ff2e8b53786c70ab12e33da"
+    },
+    {
+      "path": "src/compiler/compact-platforms.mjs",
+      "bytes": 11752,
+      "sha256": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "bytes": 26449,
+      "sha256": "0941161d451e0e7861b3494399e802697d5683b966e6fe97e8c215acc550c0a0"
+    },
+    {
+      "path": "src/compiler/extended-platforms.mjs",
+      "bytes": 8475,
+      "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+    },
+    {
+      "path": "src/compiler/freestanding-platforms.mjs",
+      "bytes": 3263,
+      "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "bytes": 119849,
+      "sha256": "294b1a99e020afdcdedac80c858f8929caffda7bbdae43ec06918c8590b3bac0"
+    },
+    {
+      "path": "src/compiler/platform.mjs",
+      "bytes": 12103,
+      "sha256": "f5e13cd2e344826b4820316754492b6b50c60285bf1be9ab97a9598adbc5bf14"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "bytes": 57788,
+      "sha256": "a4e8d0a0381755b0bc89937849c0c3b23f7cfb84bd949f9dfa242202f4374e92"
+    },
+    {
+      "path": "src/compiler/sdk-boards.json",
+      "bytes": 8125,
+      "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d"
+    },
+    {
+      "path": "src/compiler/sdk-platform.mjs",
+      "bytes": 4306,
+      "sha256": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe"
+    },
+    {
+      "path": "src/detokenize.mjs",
+      "bytes": 7358,
+      "sha256": "e6ddb4c096df9039f361c4893da36b9784496851c792cfa1e2b56aa4c9d808de"
+    },
+    {
+      "path": "src/file-source.mjs",
+      "bytes": 2267,
+      "sha256": "57afeb292687aafb655a5b1ab520e00c5db075daffb0132d509b3ed80771d4b7"
+    },
+    {
+      "path": "src/sdl-app-zip.mjs",
+      "bytes": 2575,
+      "sha256": "f3a8f07ca9ce66bcdc13dcbbe342c0fb174632fbff9d39ed8c1a8ffd67d724c4"
+    },
+    {
+      "path": "src/serve-bundle.mjs",
+      "bytes": 4169,
+      "sha256": "31e4aeb1e9067d5c4466aad432bbcac098b467c4386e64b83d7930e9f4005041"
+    },
+    {
+      "path": "src/source.mjs",
+      "bytes": 6903,
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+    },
+    {
+      "path": "src/vdu-replay.mjs",
+      "bytes": 6187,
+      "sha256": "4a37dcff8d59d0b18e730fcd582a183a775c239a0c6a750bdb6dec46b1816e8c"
+    },
+    {
+      "path": "src/wasm-capabilities.mjs",
+      "bytes": 1337,
+      "sha256": "8fba7f9f6f9fc7411d9fe0d73c792b270274e10166ab68dae39157db96c57da6"
+    },
+    {
+      "path": "tests/compiler-regression-helpers.mjs",
+      "bytes": 1392,
+      "sha256": "d05e252a85e45ed080c5887302e9abb3e2f7b8c386f443e323b4d84f4efe022e"
+    }
+  ],
+  "tests": [
+    {
+      "name": "offline full SDL: EVAL and raw memory",
+      "status": "passed",
+      "sourceSha256": "1483d8987b557f66e55f3be0136081e11e98793d5fd42ca10516ccd9f57b5ed1",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          83,
+          68,
+          76,
+          58,
+          52,
+          50,
+          65,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          83,
+          68,
+          76,
+          58,
+          52,
+          50,
+          65,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:43785/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 3089
+    },
+    {
+      "name": "offline full SDL: structured control and dynamic LOCAL",
+      "status": "passed",
+      "sourceSha256": "4a4b3cfb68abf53192e2b8d4960d65be71c6abd6e2ce204d654aaa0d3ef1c048",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          48,
+          13,
+          10,
+          50,
+          13,
+          10,
+          56,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          48,
+          13,
+          10,
+          50,
+          13,
+          10,
+          56,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:40197/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2885
+    },
+    {
+      "name": "offline full SDL: SDL graphics and point readback",
+      "status": "passed",
+      "sourceSha256": "ccde82e7640b2f1445c7e8d2f60a792ee455fbb880b803cb5b26028ec2707ab7",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          22,
+          8,
+          18,
+          0,
+          1,
+          25,
+          4,
+          0,
+          0,
+          0,
+          0,
+          25,
+          97,
+          100,
+          0,
+          100,
+          0,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          49,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          22,
+          8,
+          18,
+          0,
+          1,
+          25,
+          4,
+          0,
+          0,
+          0,
+          0,
+          25,
+          97,
+          100,
+          0,
+          100,
+          0,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          49,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:41423/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2445
+    },
+    {
+      "name": "offline full SDL: upstream WebAssembly SYS wrapper",
+      "status": "passed",
+      "sourceSha256": "a115d05a3134e21e23746924df25505e754cb3a53c433cf7ef0115fba687557f",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          57,
+          48,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          57,
+          48,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:42077/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2385
+    },
+    {
+      "name": "offline full SDL: queued keyboard INPUT",
+      "status": "passed",
+      "sourceSha256": "9a6fa6b9b919e23ae938540558338779d2a1252e0d709bfef2b285860bb23024",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          65,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          100,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          97,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          13,
+          10,
+          65,
+          100,
+          97,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          65,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          100,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          97,
+          23,
+          1,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
+          1,
+          129,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          13,
+          10,
+          65,
+          100,
+          97,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:35281/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2690
+    },
+    {
+      "name": "offline full SDL: binary resources and virtual output files",
+      "status": "passed",
+      "sourceSha256": "301d2c5397b97c6f4fd94f0f256b0b44d3978b0e20f99b1a7890f69b27ee9dc4",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          48,
+          13,
+          10,
+          49,
+          51,
+          13,
+          10,
+          50,
+          53,
+          53,
+          13,
+          10,
+          54,
+          53,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          48,
+          13,
+          10,
+          49,
+          51,
+          13,
+          10,
+          50,
+          53,
+          53,
+          13,
+          10,
+          54,
+          53,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:43235/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2274
+    },
+    {
+      "name": "offline full SDL: SOUND and ENVELOPE produce PCM samples",
+      "status": "passed",
+      "sourceSha256": "9957009a9c4dee159e16e5159fcb43ca561f902f76c93e72c99eecdfe679c246",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          115,
+          111,
+          117,
+          110,
+          100,
+          32,
+          99,
+          111,
+          109,
+          112,
+          108,
+          101,
+          116,
+          101,
+          13,
+          10
+        ]
+      },
+      "audioSamples": 16378,
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          115,
+          111,
+          117,
+          110,
+          100,
+          32,
+          99,
+          111,
+          109,
+          112,
+          108,
+          101,
+          116,
+          101,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:40669/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2992
+    },
+    {
+      "name": "offline full SDL: raw VDU byte capture",
+      "status": "passed",
+      "sourceSha256": "bfd4306054b4273a12f4096d34f179fa36c41d8fb79bdbfe0639caa02a494570",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          0,
+          255,
+          98,
+          121,
+          116,
+          101,
+          115,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          0,
+          255,
+          98,
+          121,
+          116,
+          101,
+          115,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:42699/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2483
+    },
+    {
+      "name": "offline full SDL: optional Box2D is an explicit unknown SYS",
+      "status": "passed",
+      "sourceSha256": "e50d3aa14b54573a7760a00f1b236b645a3bc386c09ffeb1e64e85c76cbb8be0",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          117,
+          110,
+          97,
+          118,
+          97,
+          105,
+          108,
+          97,
+          98,
+          108,
+          101,
+          58,
+          53,
+          49,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          117,
+          110,
+          97,
+          118,
+          97,
+          105,
+          108,
+          97,
+          98,
+          108,
+          101,
+          58,
+          53,
+          49,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:40833/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2339
+    },
+    {
+      "name": "offline full SDL: upstream WebAssembly assembler refusal",
+      "status": "passed",
+      "sourceSha256": "fed8c207fb70a73c442982524b60a0a68d8429c4aa2fe26da9d44e4db08e9955",
+      "reference": {
+        "exitCode": 0,
+        "output": [
+          65,
+          115,
+          115,
+          101,
+          109,
+          98,
+          108,
+          101,
+          114,
+          32,
+          99,
+          111,
+          100,
+          101,
+          32,
+          105,
+          115,
+          32,
+          110,
+          111,
+          116,
+          32,
+          115,
+          117,
+          112,
+          112,
+          111,
+          114,
+          116,
+          101,
+          100,
+          32,
+          105,
+          110,
+          32,
+          87,
+          101,
+          98,
+          65,
+          115,
+          115,
+          101,
+          109,
+          98,
+          108,
+          121,
+          13,
+          10
+        ]
+      },
+      "offline": {
+        "exitCode": 0,
+        "output": [
+          65,
+          115,
+          115,
+          101,
+          109,
+          98,
+          108,
+          101,
+          114,
+          32,
+          99,
+          111,
+          100,
+          101,
+          32,
+          105,
+          115,
+          32,
+          110,
+          111,
+          116,
+          32,
+          115,
+          117,
+          112,
+          112,
+          111,
+          114,
+          116,
+          101,
+          100,
+          32,
+          105,
+          110,
+          32,
+          87,
+          101,
+          98,
+          65,
+          115,
+          115,
+          101,
+          109,
+          98,
+          108,
+          121,
+          13,
+          10
+        ],
+        "requests": [
+          "http://127.0.0.1:43129/"
+        ],
+        "pageErrors": []
+      },
+      "durationMs": 2220
+    },
+    {
+      "name": "compiled VDU replay shares exact offline SDL pixels with source graphics",
+      "status": "passed",
+      "sourceSha256": "6cdd8a2dd3ca7fe8b7178dfb4f42d4f03600cab9ffdd30bee98650e44d35ab95",
+      "compiledVduBytes": 144,
+      "compiledVduSha256": "38af4551f8a97352ad311b2068197a28872d02788d400610c4318e310f5acd0a",
+      "canvas": {
+        "width": 640,
+        "height": 512,
+        "sha256": "b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86",
+        "pixels": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      },
+      "durationMs": 3080
+    },
+    {
+      "name": "SDL replay can hold for a key without echoing or appending output bytes",
+      "status": "passed",
+      "durationMs": 1377
+    },
+    {
+      "name": "full SDL file-origin diagnostic and explicit Stop",
+      "status": "passed",
+      "durationMs": 1234
+    },
+    {
+      "name": "full SDL capture is opt-in and ordinary execution is unbounded",
+      "status": "passed",
+      "durationMs": 1357
+    },
+    {
+      "name": "source-loader failure resolves the completion promise with its diagnostic",
+      "status": "passed",
+      "durationMs": 757
+    }
+  ],
+  "launch": {
+    "headless": false,
+    "executablePath": "/tmp/crispbasic-work-20261130/repo/.build/run-webkit-local.sh"
+  },
+  "offlinePolicy": "deny every HTTP(S) and WebSocket request; permit embedded blob/data resources",
+  "runtime": {
+    "receiptSha256": "891998185ba17929c1059c8315d68b595b187404f9948f48a8652e97e0824779",
+    "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+    "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.64 (a1fe3902bf73a3802eae0357d273d0e37ea79898)",
+    "module": "crispbasic-sdl.js",
+    "wasm": "crispbasic-sdl.wasm",
+    "moduleSha256": "85d10f75a9df93cd3db3fdeba3df1de9ee819f85ce203abf9022d16e15753b03",
+    "wasmSha256": "6db2fb9a54d25c929cd76ea565ec276f5a28419c659c52aa85b295841cca1ecd"
+  },
+  "browserVersion": "26.5",
+  "browserCapabilities": {
+    "crossOriginIsolated": true,
+    "sharedArrayBuffer": true,
+    "sharedWasmMemory": true,
+    "webgl": true
+  },
+  "sourceInputsUnchanged": true,
+  "runtimeUnchanged": true,
+  "expectedTests": 15,
+  "completedAt": "2026-11-30T22:46:31.325Z",
+  "passed": true
+}

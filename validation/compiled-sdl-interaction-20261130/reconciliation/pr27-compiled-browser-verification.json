@@ -1,0 +1,50 @@
+{
+  "candidate": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "testedMerge": "c603cd9e4529d375123c7668c373cf23bf9cdeea",
+  "artifacts": {
+    "compiled-applications": {
+      "sha256": "3af41031aa51a8179f737bb566f577d6cee402a79808a22c7419a4e9e5c84739"
+    },
+    "compiled-browser": {
+      "sha256": "f42acfa2852a7f5ea3ec32a8451c7d8a36814e65c29e1d2e4cd4fff59108274b"
+    }
+  },
+  "browsers": [
+    {
+      "engine": "firefox",
+      "browserVersion": "153.0",
+      "passed": true,
+      "tests": 30,
+      "executions": 112,
+      "sourceInputsVerified": 29,
+      "fixtureFilesVerified": 84,
+      "manifestSha256": "637f89b86066002219612e4c0fd61373bdacc7564af7dab7fcd7a9a8af71c475",
+      "startedAt": "2026-11-30T22:19:50.871Z",
+      "completedAt": "2026-11-30T22:20:09.566Z"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "passed": true,
+      "tests": 30,
+      "executions": 112,
+      "sourceInputsVerified": 29,
+      "fixtureFilesVerified": 84,
+      "manifestSha256": "637f89b86066002219612e4c0fd61373bdacc7564af7dab7fcd7a9a8af71c475",
+      "startedAt": "2026-11-30T22:20:09.854Z",
+      "completedAt": "2026-11-30T22:20:22.871Z"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "passed": true,
+      "tests": 30,
+      "executions": 112,
+      "sourceInputsVerified": 29,
+      "fixtureFilesVerified": 84,
+      "manifestSha256": "637f89b86066002219612e4c0fd61373bdacc7564af7dab7fcd7a9a8af71c475",
+      "startedAt": "2026-11-30T22:19:42.668Z",
+      "completedAt": "2026-11-30T22:19:50.542Z"
+    }
+  ]
+}

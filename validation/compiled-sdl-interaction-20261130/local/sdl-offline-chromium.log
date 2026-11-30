@@ -1,0 +1,24 @@
+✔ chromium: offline full SDL: EVAL and raw memory (2132.083866ms)
+✔ chromium: offline full SDL: structured control and dynamic LOCAL (1181.370398ms)
+✔ chromium: offline full SDL: SDL graphics and point readback (1094.870303ms)
+✔ chromium: offline full SDL: upstream WebAssembly SYS wrapper (1176.922642ms)
+✔ chromium: offline full SDL: queued keyboard INPUT (1292.717766ms)
+✔ chromium: offline full SDL: binary resources and virtual output files (1303.990916ms)
+✔ chromium: offline full SDL: SOUND and ENVELOPE produce PCM samples (2063.862104ms)
+✔ chromium: offline full SDL: raw VDU byte capture (1121.329964ms)
+✔ chromium: offline full SDL: optional Box2D is an explicit unknown SYS (2063.102641ms)
+✔ chromium: offline full SDL: upstream WebAssembly assembler refusal (1071.515729ms)
+✔ chromium: compiled VDU replay shares exact offline SDL pixels with source graphics (2156.111ms)
+ℹ {"compiledVduBytes":144,"canvas":{"width":640,"height":512,"sha256":"b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86","pixels":[[0,0,0,255],[255,0,0,255],[0,255,0,255],[0,0,255,255],[255,0,0,255],[0,255,0,255],[0,0,255,255]]}}
+✔ chromium: SDL replay can hold for a key without echoing or appending output bytes (1023.956814ms)
+✔ chromium: full SDL file-origin diagnostic and explicit Stop (864.093791ms)
+✔ chromium: full SDL capture is opt-in and ordinary execution is unbounded (1398.567601ms)
+✔ chromium: source-loader failure resolves the completion promise with its diagnostic (529.335451ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20573.371872

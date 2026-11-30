@@ -1,0 +1,14 @@
+✔ webkit: wasm32-wasi streams through SDL with exact source pixels and bytes (8417.607801ms)
+✔ webkit: wasm32-wasi paints before a nonterminating producer finishes (2243.71874ms)
+✔ webkit: wasm32-brickwright streams through SDL with exact source pixels and bytes (3582.190258ms)
+✔ webkit: wasm32-brickwright paints before a nonterminating producer finishes (1464.934297ms)
+✔ webkit: binary fragments, all byte values, multiple ring wraps and owned snapshots (6550.822516ms)
+✔ webkit: empty EOF, blocked writes and startup cancellation release SDL resources (2660.374701ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25013.606256

@@ -1,0 +1,24 @@
+✔ firefox: offline full SDL: EVAL and raw memory (6122.287799ms)
+✔ firefox: offline full SDL: structured control and dynamic LOCAL (2476.69824ms)
+✔ firefox: offline full SDL: SDL graphics and point readback (2117.305603ms)
+✔ firefox: offline full SDL: upstream WebAssembly SYS wrapper (2250.210889ms)
+✔ firefox: offline full SDL: queued keyboard INPUT (3192.822528ms)
+✔ firefox: offline full SDL: binary resources and virtual output files (2006.943235ms)
+✔ firefox: offline full SDL: SOUND and ENVELOPE produce PCM samples (3361.707124ms)
+✔ firefox: offline full SDL: raw VDU byte capture (1661.918355ms)
+✔ firefox: offline full SDL: optional Box2D is an explicit unknown SYS (1970.857294ms)
+✔ firefox: offline full SDL: upstream WebAssembly assembler refusal (2975.275132ms)
+✔ firefox: compiled VDU replay shares exact offline SDL pixels with source graphics (2747.5313ms)
+ℹ {"compiledVduBytes":144,"canvas":{"width":640,"height":512,"sha256":"b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86","pixels":[[0,0,0,255],[255,0,0,255],[0,255,0,255],[0,0,255,255],[255,0,0,255],[0,255,0,255],[0,0,255,255]]}}
+✔ firefox: SDL replay can hold for a key without echoing or appending output bytes (1054.383239ms)
+✔ firefox: full SDL file-origin diagnostic and explicit Stop (915.624925ms)
+✔ firefox: full SDL capture is opt-in and ordinary execution is unbounded (1360.046811ms)
+✔ firefox: source-loader failure resolves the completion promise with its diagnostic (644.853217ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35254.516163

@@ -1,0 +1,14 @@
+✔ firefox: wasm32-wasi streams through SDL with exact source pixels and bytes (5572.66809ms)
+✔ firefox: wasm32-wasi paints before a nonterminating producer finishes (853.004714ms)
+✔ firefox: wasm32-brickwright streams through SDL with exact source pixels and bytes (2333.878498ms)
+✔ firefox: wasm32-brickwright paints before a nonterminating producer finishes (1139.833922ms)
+✔ firefox: binary fragments, all byte values, multiple ring wraps and owned snapshots (6409.493152ms)
+✔ firefox: empty EOF, blocked writes and startup cancellation release SDL resources (2950.997475ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19824.029143

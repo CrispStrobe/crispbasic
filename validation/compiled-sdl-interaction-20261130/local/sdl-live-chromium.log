@@ -1,0 +1,14 @@
+✔ chromium: wasm32-wasi streams through SDL with exact source pixels and bytes (3857.995625ms)
+✔ chromium: wasm32-wasi paints before a nonterminating producer finishes (507.447144ms)
+✔ chromium: wasm32-brickwright streams through SDL with exact source pixels and bytes (1171.322486ms)
+✔ chromium: wasm32-brickwright paints before a nonterminating producer finishes (458.330699ms)
+✔ chromium: binary fragments, all byte values, multiple ring wraps and owned snapshots (4981.846468ms)
+✔ chromium: empty EOF, blocked writes and startup cancellation release SDL resources (1576.627629ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12612.27499

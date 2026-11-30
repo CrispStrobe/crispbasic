@@ -1,0 +1,96 @@
+{
+  "artifactId": 15427323725,
+  "zipSha256": "802d218f3273a7480f941c145e6fcefbff4b7cc482df02140bc2e5b80fac768a",
+  "platform": "win32",
+  "architecture": "x64",
+  "status": "build-only",
+  "wasmSha256": "f3c285c1262230ae3f2a8f39fb18b215f6ca87261eb470f12221da2ca0277fae",
+  "moduleSha256": "96d039513f055455a41eabf6807c4c9261d3eba5cdbd9df321700d7e52856577",
+  "sourceInputsVerified": [
+    {
+      "path": "scripts/build-sdl-web.mjs",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/upstream.lock.json",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/patch-upstream.mjs",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/patch-web.mjs",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/source-loader.h",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/web-host.c",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "sdl/vdu-stream.h",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "src/toolchain-command.mjs",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "LICENSE",
+      "match": "windows-crlf"
+    },
+    {
+      "path": "wasm/licenses/EMSCRIPTEN-LICENSE.txt",
+      "match": "git-blob"
+    },
+    {
+      "path": "wasm/licenses/EMSCRIPTEN-AUTHORS.txt",
+      "match": "git-blob"
+    },
+    {
+      "path": "wasm/licenses/MUSL-COPYRIGHT.txt",
+      "match": "git-blob"
+    },
+    {
+      "path": "wasm/licenses/COMPILER-RT-LICENSE.txt",
+      "match": "git-blob"
+    },
+    {
+      "path": "wasm/licenses/LIBC-SOURCE-NOTICES.txt",
+      "match": "git-blob"
+    }
+  ],
+  "artifactsVerified": 19,
+  "toolNames": [
+    "emcc",
+    "embuilder",
+    "em-config"
+  ],
+  "notices": [
+    "CrispBASIC",
+    "BBCSDL",
+    "EMSCRIPTEN-LICENSE.txt",
+    "EMSCRIPTEN-AUTHORS.txt",
+    "MUSL-COPYRIGHT.txt",
+    "COMPILER-RT-LICENSE.txt",
+    "LIBC-SOURCE-NOTICES.txt",
+    "SDL2",
+    "SDL2_ttf",
+    "SDL2_net",
+    "FreeType",
+    "HarfBuzz",
+    "zlib",
+    "stb_image.h source notices",
+    "dr_mp3.h source notices",
+    "SDL2_gfxPrimitives.c source notices",
+    "SDL2_rotozoom.c source notices"
+  ]
+}

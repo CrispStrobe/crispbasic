@@ -1,0 +1,1154 @@
+{
+  "schemaVersion": 1,
+  "suite": "live-sdl-compiled-wasm",
+  "engine": "firefox",
+  "node": "v24.22.3",
+  "startedAt": "2026-11-30T22:43:16.876Z",
+  "sourceInputs": [
+    {
+      "path": "scripts/test-sdl-stream-browser.mjs",
+      "bytes": 30272,
+      "sha256": "95b6b3e2ca66845db883b898aeea8f99682ad5ebc7f6a9c445530027c8713b65"
+    },
+    {
+      "path": "examples/compiler/live-graphics.bas",
+      "bytes": 392,
+      "sha256": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d"
+    },
+    {
+      "path": "src/sdl-stream.mjs",
+      "bytes": 19445,
+      "sha256": "081ca012203a022fe7863a384c0fb22339e37f7f29dc064d8a8b772bfb942f8e"
+    },
+    {
+      "path": "src/compiled-wasm.mjs",
+      "bytes": 33076,
+      "sha256": "d04fa7b62753ffb40d45d8e03c92675017f5a6834f0380bef9ea60942f3d1f37"
+    },
+    {
+      "path": "src/compiled-wasm-worker.mjs",
+      "bytes": 4366,
+      "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2"
+    },
+    {
+      "path": "src/compiled-wasm-session.mjs",
+      "bytes": 21445,
+      "sha256": "cc231c268ac83e019bb6a613f033ad218ea456ebb09c6a326e70a4cd1fe54076"
+    },
+    {
+      "path": "sdl/vdu-stream.h",
+      "bytes": 2645,
+      "sha256": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9"
+    },
+    {
+      "path": "sdl/web-host.c",
+      "bytes": 11463,
+      "sha256": "165657ba4f728187851d0a057372cc4f56044e55b56802fa45c9372652318e60"
+    },
+    {
+      "path": "sdl/patch-web.mjs",
+      "bytes": 4693,
+      "sha256": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4"
+    }
+  ],
+  "tests": [
+    {
+      "name": "wasm32-wasi streams through SDL with exact source pixels and bytes",
+      "status": "passed",
+      "outputBytes": 140,
+      "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+      "canvas": {
+        "width": 640,
+        "height": 512,
+        "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+        "pixels": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      },
+      "callbacks": 1
+    },
+    {
+      "name": "wasm32-wasi paints before a nonterminating producer finishes",
+      "status": "passed",
+      "outputBytes": 142,
+      "canvasBeforeCompletion": {
+        "width": 640,
+        "height": 512,
+        "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+        "pixels": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "wasm32-brickwright streams through SDL with exact source pixels and bytes",
+      "status": "passed",
+      "outputBytes": 140,
+      "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+      "canvas": {
+        "width": 640,
+        "height": 512,
+        "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+        "pixels": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      },
+      "callbacks": 1
+    },
+    {
+      "name": "wasm32-brickwright paints before a nonterminating producer finishes",
+      "status": "passed",
+      "outputBytes": 142,
+      "canvasBeforeCompletion": {
+        "width": 640,
+        "height": 512,
+        "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+        "pixels": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "binary fragments, all byte values, multiple ring wraps and owned snapshots",
+      "status": "passed",
+      "equal": true,
+      "bytes": 161536,
+      "queue": 0,
+      "state": "disposed",
+      "sha256": "7f47358fa3109ebc17fc1ec830881e44e65a612d46f91ede4c9ef967ee8ccb1c"
+    },
+    {
+      "name": "empty EOF, blocked writes and startup cancellation release SDL resources",
+      "status": "passed",
+      "empty": {
+        "output": [],
+        "exitCode": 0,
+        "before": {
+          "workerTerminated": [
+            false,
+            false
+          ],
+          "listeners": [
+            {
+              "target": "window",
+              "type": "gamepadconnected"
+            },
+            {
+              "target": "window",
+              "type": "gamepaddisconnected"
+            },
+            {
+              "target": "canvas",
+              "type": "mousemove"
+            },
+            {
+              "target": "canvas",
+              "type": "mousedown"
+            },
+            {
+              "target": "document",
+              "type": "mouseup"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseenter"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseleave"
+            },
+            {
+              "target": "canvas",
+              "type": "wheel"
+            },
+            {
+              "target": "window",
+              "type": "focus"
+            },
+            {
+              "target": "window",
+              "type": "blur"
+            },
+            {
+              "target": "canvas",
+              "type": "touchstart"
+            },
+            {
+              "target": "canvas",
+              "type": "touchend"
+            },
+            {
+              "target": "canvas",
+              "type": "touchmove"
+            },
+            {
+              "target": "canvas",
+              "type": "touchcancel"
+            },
+            {
+              "target": "document",
+              "type": "mozpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "webkitpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "mspointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "pointerlockchange"
+            },
+            {
+              "target": "window",
+              "type": "keydown"
+            },
+            {
+              "target": "window",
+              "type": "keyup"
+            },
+            {
+              "target": "window",
+              "type": "keypress"
+            },
+            {
+              "target": "document",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "document",
+              "type": "fullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "resize"
+            },
+            {
+              "target": "document",
+              "type": "visibilitychange"
+            },
+            {
+              "target": "window",
+              "type": "beforeunload"
+            },
+            {
+              "target": "window",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "fullscreenchange"
+            }
+          ],
+          "pool": {
+            "running": 2,
+            "unused": 0
+          },
+          "canvas": [
+            640,
+            500
+          ]
+        },
+        "afterClose": {
+          "workerTerminated": [
+            false,
+            false
+          ],
+          "listeners": [
+            {
+              "target": "window",
+              "type": "gamepadconnected"
+            },
+            {
+              "target": "window",
+              "type": "gamepaddisconnected"
+            },
+            {
+              "target": "canvas",
+              "type": "mousemove"
+            },
+            {
+              "target": "canvas",
+              "type": "mousedown"
+            },
+            {
+              "target": "document",
+              "type": "mouseup"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseenter"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseleave"
+            },
+            {
+              "target": "canvas",
+              "type": "wheel"
+            },
+            {
+              "target": "window",
+              "type": "focus"
+            },
+            {
+              "target": "window",
+              "type": "blur"
+            },
+            {
+              "target": "canvas",
+              "type": "touchstart"
+            },
+            {
+              "target": "canvas",
+              "type": "touchend"
+            },
+            {
+              "target": "canvas",
+              "type": "touchmove"
+            },
+            {
+              "target": "canvas",
+              "type": "touchcancel"
+            },
+            {
+              "target": "document",
+              "type": "mozpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "webkitpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "mspointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "pointerlockchange"
+            },
+            {
+              "target": "window",
+              "type": "keydown"
+            },
+            {
+              "target": "window",
+              "type": "keyup"
+            },
+            {
+              "target": "window",
+              "type": "keypress"
+            },
+            {
+              "target": "document",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "document",
+              "type": "fullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "resize"
+            },
+            {
+              "target": "document",
+              "type": "visibilitychange"
+            },
+            {
+              "target": "window",
+              "type": "beforeunload"
+            },
+            {
+              "target": "window",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "fullscreenchange"
+            }
+          ],
+          "pool": {
+            "running": 2,
+            "unused": 0
+          },
+          "canvas": [
+            640,
+            500
+          ]
+        },
+        "afterDispose": {
+          "workerTerminated": [
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": {
+            "running": 0,
+            "unused": 0
+          },
+          "canvas": [
+            0,
+            0
+          ]
+        },
+        "state": "disposed"
+      },
+      "customDisplay": {
+        "applicationExit": 0,
+        "displayExit": 0,
+        "afterClose": {
+          "workerTerminated": [
+            false,
+            false,
+            true
+          ],
+          "listeners": [
+            {
+              "target": "window",
+              "type": "gamepadconnected"
+            },
+            {
+              "target": "window",
+              "type": "gamepaddisconnected"
+            },
+            {
+              "target": "canvas",
+              "type": "mousemove"
+            },
+            {
+              "target": "canvas",
+              "type": "mousedown"
+            },
+            {
+              "target": "document",
+              "type": "mouseup"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseenter"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseleave"
+            },
+            {
+              "target": "canvas",
+              "type": "wheel"
+            },
+            {
+              "target": "window",
+              "type": "focus"
+            },
+            {
+              "target": "window",
+              "type": "blur"
+            },
+            {
+              "target": "canvas",
+              "type": "touchstart"
+            },
+            {
+              "target": "canvas",
+              "type": "touchend"
+            },
+            {
+              "target": "canvas",
+              "type": "touchmove"
+            },
+            {
+              "target": "canvas",
+              "type": "touchcancel"
+            },
+            {
+              "target": "document",
+              "type": "mozpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "webkitpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "mspointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "pointerlockchange"
+            },
+            {
+              "target": "window",
+              "type": "keydown"
+            },
+            {
+              "target": "window",
+              "type": "keyup"
+            },
+            {
+              "target": "window",
+              "type": "keypress"
+            },
+            {
+              "target": "document",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "document",
+              "type": "fullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "resize"
+            },
+            {
+              "target": "document",
+              "type": "visibilitychange"
+            },
+            {
+              "target": "window",
+              "type": "beforeunload"
+            },
+            {
+              "target": "window",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "fullscreenchange"
+            }
+          ],
+          "pool": {
+            "running": 2,
+            "unused": 0
+          },
+          "canvas": [
+            640,
+            512
+          ]
+        },
+        "pixels": {
+          "width": 640,
+          "height": 512,
+          "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+          "pixels": [
+            [
+              0,
+              0,
+              0,
+              255
+            ],
+            [
+              255,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255,
+              255
+            ],
+            [
+              255,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255,
+              255
+            ]
+          ]
+        },
+        "afterDispose": {
+          "workerTerminated": [
+            true,
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": {
+            "running": 0,
+            "unused": 0
+          },
+          "canvas": [
+            0,
+            0
+          ]
+        }
+      },
+      "cancellation": {
+        "second": "open",
+        "code": "cancelled",
+        "final": "disposed",
+        "before": {
+          "workerTerminated": [
+            false,
+            false
+          ],
+          "listeners": [
+            {
+              "target": "window",
+              "type": "gamepadconnected"
+            },
+            {
+              "target": "window",
+              "type": "gamepaddisconnected"
+            },
+            {
+              "target": "canvas",
+              "type": "mousemove"
+            },
+            {
+              "target": "canvas",
+              "type": "mousedown"
+            },
+            {
+              "target": "document",
+              "type": "mouseup"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseenter"
+            },
+            {
+              "target": "canvas",
+              "type": "mouseleave"
+            },
+            {
+              "target": "canvas",
+              "type": "wheel"
+            },
+            {
+              "target": "window",
+              "type": "focus"
+            },
+            {
+              "target": "window",
+              "type": "blur"
+            },
+            {
+              "target": "canvas",
+              "type": "touchstart"
+            },
+            {
+              "target": "canvas",
+              "type": "touchend"
+            },
+            {
+              "target": "canvas",
+              "type": "touchmove"
+            },
+            {
+              "target": "canvas",
+              "type": "touchcancel"
+            },
+            {
+              "target": "document",
+              "type": "mozpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "webkitpointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "mspointerlockchange"
+            },
+            {
+              "target": "document",
+              "type": "pointerlockchange"
+            },
+            {
+              "target": "window",
+              "type": "keydown"
+            },
+            {
+              "target": "window",
+              "type": "keyup"
+            },
+            {
+              "target": "window",
+              "type": "keypress"
+            },
+            {
+              "target": "document",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "document",
+              "type": "fullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "resize"
+            },
+            {
+              "target": "document",
+              "type": "visibilitychange"
+            },
+            {
+              "target": "window",
+              "type": "beforeunload"
+            },
+            {
+              "target": "window",
+              "type": "webkitfullscreenchange"
+            },
+            {
+              "target": "window",
+              "type": "fullscreenchange"
+            }
+          ],
+          "pool": {
+            "running": 2,
+            "unused": 0
+          },
+          "canvas": [
+            640,
+            500
+          ]
+        },
+        "afterAbort": {
+          "workerTerminated": [
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": {
+            "running": 0,
+            "unused": 0
+          },
+          "canvas": [
+            0,
+            0
+          ]
+        },
+        "afterDispose": {
+          "workerTerminated": [
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": {
+            "running": 0,
+            "unused": 0
+          },
+          "canvas": [
+            0,
+            0
+          ]
+        }
+      },
+      "blockedWrite": {
+        "before": {
+          "settled": "pending",
+          "queuedBytes": 1048576,
+          "bytesWritten": 66048,
+          "resources": {
+            "workerTerminated": [
+              false,
+              false
+            ],
+            "listeners": [
+              {
+                "target": "window",
+                "type": "gamepadconnected"
+              },
+              {
+                "target": "window",
+                "type": "gamepaddisconnected"
+              },
+              {
+                "target": "canvas",
+                "type": "mousemove"
+              },
+              {
+                "target": "canvas",
+                "type": "mousedown"
+              },
+              {
+                "target": "document",
+                "type": "mouseup"
+              },
+              {
+                "target": "canvas",
+                "type": "mouseenter"
+              },
+              {
+                "target": "canvas",
+                "type": "mouseleave"
+              },
+              {
+                "target": "canvas",
+                "type": "wheel"
+              },
+              {
+                "target": "window",
+                "type": "focus"
+              },
+              {
+                "target": "window",
+                "type": "blur"
+              },
+              {
+                "target": "canvas",
+                "type": "touchstart"
+              },
+              {
+                "target": "canvas",
+                "type": "touchend"
+              },
+              {
+                "target": "canvas",
+                "type": "touchmove"
+              },
+              {
+                "target": "canvas",
+                "type": "touchcancel"
+              },
+              {
+                "target": "document",
+                "type": "mozpointerlockchange"
+              },
+              {
+                "target": "document",
+                "type": "webkitpointerlockchange"
+              },
+              {
+                "target": "document",
+                "type": "mspointerlockchange"
+              },
+              {
+                "target": "document",
+                "type": "pointerlockchange"
+              },
+              {
+                "target": "window",
+                "type": "keydown"
+              },
+              {
+                "target": "window",
+                "type": "keyup"
+              },
+              {
+                "target": "window",
+                "type": "keypress"
+              },
+              {
+                "target": "document",
+                "type": "webkitfullscreenchange"
+              },
+              {
+                "target": "document",
+                "type": "fullscreenchange"
+              },
+              {
+                "target": "window",
+                "type": "resize"
+              },
+              {
+                "target": "document",
+                "type": "visibilitychange"
+              },
+              {
+                "target": "window",
+                "type": "beforeunload"
+              },
+              {
+                "target": "window",
+                "type": "webkitfullscreenchange"
+              },
+              {
+                "target": "window",
+                "type": "fullscreenchange"
+              }
+            ],
+            "pool": {
+              "running": 2,
+              "unused": 0
+            },
+            "canvas": [
+              640,
+              500
+            ]
+          }
+        },
+        "writeCode": "cancelled",
+        "closedCode": "cancelled",
+        "final": "disposed",
+        "queuedBytes": 0,
+        "afterDispose": {
+          "workerTerminated": [
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": {
+            "running": 0,
+            "unused": 0
+          },
+          "canvas": [
+            0,
+            0
+          ]
+        }
+      },
+      "startupAbort": {
+        "code": "cancelled",
+        "attempt": 4,
+        "afterCleanup": {
+          "workerTerminated": [
+            true,
+            true
+          ],
+          "listeners": [],
+          "pool": null,
+          "canvas": [
+            640,
+            500
+          ]
+        }
+      },
+      "unrelatedCanvas": {
+        "size": [
+          73,
+          41
+        ],
+        "pixel": [
+          19,
+          37,
+          73,
+          255
+        ]
+      }
+    }
+  ],
+  "applications": [
+    {
+      "id": "wasm32-wasi-graphics",
+      "target": "wasm32-wasi",
+      "sourceSha256": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d",
+      "cSha256": "5b8e2cb40957fa1b1f8eee9f1fd6b7aa33b2e9063a18c5b2a4d344c4db5375cf",
+      "wasmSha256": "5675440163088af908405ec55ef7fc4a9554d17e673fbf8a6da323008778a7c1",
+      "wasmBytes": 14233
+    },
+    {
+      "id": "wasm32-wasi-looping",
+      "target": "wasm32-wasi",
+      "sourceSha256": "013c8e520afbd553576b0723501a021802a94bc206b89b3af8f121c93de7c04a",
+      "cSha256": "f109a1025efd026e49fe97177596f7d2ff19d2720b5a974cf4e53aa54ffb6a46",
+      "wasmSha256": "01bfee6a58f657bbe5f1188e5635f5c031a9688dee13a6e5f36f10ff6efd3bb1",
+      "wasmBytes": 14426
+    },
+    {
+      "id": "wasm32-brickwright-graphics",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d",
+      "cSha256": "0e7e13775aeb1ae4a3694187541f19f54dcc43e12eb23b5a7873f899c62809ea",
+      "wasmSha256": "5675440163088af908405ec55ef7fc4a9554d17e673fbf8a6da323008778a7c1",
+      "wasmBytes": 14233
+    },
+    {
+      "id": "wasm32-brickwright-looping",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "013c8e520afbd553576b0723501a021802a94bc206b89b3af8f121c93de7c04a",
+      "cSha256": "81d39c76bca5366a8f13fc569836cdfeb58d72571023327f97952e15c0d9415f",
+      "wasmSha256": "01bfee6a58f657bbe5f1188e5635f5c031a9688dee13a6e5f36f10ff6efd3bb1",
+      "wasmBytes": 14426
+    }
+  ],
+  "runtime": {
+    "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+    "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.64 (a1fe3902bf73a3802eae0357d273d0e37ea79898)",
+    "receiptSha256": "891998185ba17929c1059c8315d68b595b187404f9948f48a8652e97e0824779",
+    "moduleSha256": "85d10f75a9df93cd3db3fdeba3df1de9ee819f85ce203abf9022d16e15753b03",
+    "wasmSha256": "6db2fb9a54d25c929cd76ea565ec276f5a28419c659c52aa85b295841cca1ecd"
+  },
+  "browserVersion": "153.0",
+  "sourceInputsUnchanged": true,
+  "expectedTests": 6,
+  "completedAt": "2026-11-30T22:43:36.680Z",
+  "passed": true
+}

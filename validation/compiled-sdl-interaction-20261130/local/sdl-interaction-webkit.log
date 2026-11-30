@@ -1,0 +1,22 @@
+✔ webkit: wasm32-wasi readback matches actual full SDL source (6064.773223ms)
+✔ webkit: wasm32-wasi keyboard matches actual full SDL source (3979.2295ms)
+✔ webkit: wasm32-wasi mouse matches actual full SDL source (3232.29075ms)
+✔ webkit: wasm32-wasi timing matches actual full SDL source (3336.037106ms)
+✔ webkit: wasm32-wasi sound matches actual full SDL source (3517.645624ms)
+✔ webkit: wasm32-wasi cancellation releases blocked input timing sound and readback requests (5965.959014ms)
+✔ webkit: wasm32-wasi physical Escape stops pending input and timing requests (6822.339979ms)
+✔ webkit: wasm32-brickwright readback matches actual full SDL source (4652.085898ms)
+✔ webkit: wasm32-brickwright keyboard matches actual full SDL source (3409.789811ms)
+✔ webkit: wasm32-brickwright mouse matches actual full SDL source (3970.125869ms)
+✔ webkit: wasm32-brickwright timing matches actual full SDL source (2365.359657ms)
+✔ webkit: wasm32-brickwright sound matches actual full SDL source (3462.62622ms)
+✔ webkit: wasm32-brickwright cancellation releases blocked input timing sound and readback requests (8468.833647ms)
+✔ webkit: wasm32-brickwright physical Escape stops pending input and timing requests (12562.401063ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72051.913744

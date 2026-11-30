@@ -1,0 +1,24 @@
+✔ webkit: offline full SDL: EVAL and raw memory (4674.97581ms)
+✔ webkit: offline full SDL: structured control and dynamic LOCAL (2885.071053ms)
+✔ webkit: offline full SDL: SDL graphics and point readback (2446.535904ms)
+✔ webkit: offline full SDL: upstream WebAssembly SYS wrapper (2385.139433ms)
+✔ webkit: offline full SDL: queued keyboard INPUT (2690.544648ms)
+✔ webkit: offline full SDL: binary resources and virtual output files (2273.970132ms)
+✔ webkit: offline full SDL: SOUND and ENVELOPE produce PCM samples (2992.346112ms)
+✔ webkit: offline full SDL: raw VDU byte capture (2483.305749ms)
+✔ webkit: offline full SDL: optional Box2D is an explicit unknown SYS (2339.463257ms)
+✔ webkit: offline full SDL: upstream WebAssembly assembler refusal (2220.055751ms)
+✔ webkit: compiled VDU replay shares exact offline SDL pixels with source graphics (3083.778995ms)
+ℹ {"compiledVduBytes":144,"canvas":{"width":640,"height":512,"sha256":"b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86","pixels":[[0,0,0,255],[255,0,0,255],[0,255,0,255],[0,0,255,255],[255,0,0,255],[0,255,0,255],[0,0,255,255]]}}
+✔ webkit: SDL replay can hold for a key without echoing or appending output bytes (1377.392636ms)
+✔ webkit: full SDL file-origin diagnostic and explicit Stop (1234.603737ms)
+✔ webkit: full SDL capture is opt-in and ordinary execution is unbounded (1357.448081ms)
+✔ webkit: source-loader failure resolves the completion promise with its diagnostic (756.991817ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35323.491867

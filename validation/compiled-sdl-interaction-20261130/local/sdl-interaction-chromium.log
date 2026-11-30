@@ -1,0 +1,22 @@
+✔ chromium: wasm32-wasi readback matches actual full SDL source (3259.586566ms)
+✔ chromium: wasm32-wasi keyboard matches actual full SDL source (1965.118621ms)
+✔ chromium: wasm32-wasi mouse matches actual full SDL source (2409.506012ms)
+✔ chromium: wasm32-wasi timing matches actual full SDL source (1073.847754ms)
+✔ chromium: wasm32-wasi sound matches actual full SDL source (1738.029662ms)
+✔ chromium: wasm32-wasi cancellation releases blocked input timing sound and readback requests (2043.573607ms)
+✔ chromium: wasm32-wasi physical Escape stops pending input and timing requests (2664.407314ms)
+✔ chromium: wasm32-brickwright readback matches actual full SDL source (2855.175594ms)
+✔ chromium: wasm32-brickwright keyboard matches actual full SDL source (2125.399932ms)
+✔ chromium: wasm32-brickwright mouse matches actual full SDL source (1741.3569ms)
+✔ chromium: wasm32-brickwright timing matches actual full SDL source (1021.181174ms)
+✔ chromium: wasm32-brickwright sound matches actual full SDL source (2045.757436ms)
+✔ chromium: wasm32-brickwright cancellation releases blocked input timing sound and readback requests (2434.590022ms)
+✔ chromium: wasm32-brickwright physical Escape stops pending input and timing requests (3432.289032ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30854.723169

@@ -1,0 +1,31 @@
+✔ extended compiler targets expose actual toolchain formats and separate AVR capacity limits (2.57065ms)
+✔ every extended platform emits its independent binary64 runtime and a specific ABI (22.156134ms)
+✔ Mega maps every admitted header pin to the correct hardware port, bit and register (194.847013ms)
+﹣ real binary64 firmware builds for arduino-nano with bounded resources (0.320544ms) # AVR binary64 compiler unavailable
+﹣ real binary64 firmware builds for arduino-mega with bounded resources (0.12899ms) # AVR binary64 compiler unavailable
+﹣ real binary64 firmware builds for atmega168p with bounded resources (0.067279ms) # AVR binary64 compiler unavailable
+﹣ ATmega168P rejects an oversized real ELF before replacing an existing HEX (0.115911ms) # AVR binary64 compiler unavailable
+✔ real wasm32-wasi command executes independent BASIC string, number and control flow (520.11531ms)
+✔ real wasm32-brickwright command executes independent BASIC string, number and control flow (500.228949ms)
+✔ Brickwright WASM uses independent typed host callbacks and refuses missing hosts (595.26678ms)
+✔ WASI console GPIO reports an execution failure instead of simulated hardware (669.057387ms)
+✔ unexpected WASM imports and invalid memory bounds cannot replace an existing artifact (425.92266ms)
+✔ AVR companion artifacts cannot overwrite the generated source even with a caller build directory (10.23481ms)
+(node:13) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ wasm32-wasi: real graphics, keyboard, timing and sound requests preserve bytes and ordering (683.905837ms)
+✔ wasm32-wasi: MOUSE samples once before sequential numeric and indexed assignment (496.258164ms)
+✔ wasm32-wasi: a failed early conversion prevents later evaluation and any graphics side effect (538.73224ms)
+✔ wasm32-brickwright: real graphics, keyboard, timing and sound requests preserve bytes and ordering (868.418842ms)
+✔ wasm32-brickwright: MOUSE samples once before sequential numeric and indexed assignment (601.018484ms)
+✔ wasm32-brickwright: a failed early conversion prevents later evaluation and any graphics side effect (482.570854ms)
+✔ an ordinary actual WASM module imports no graphics facility (329.488853ms)
+✔ a rejected graphics status becomes a mapped compiled runtime error after prior output (342.525456ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 4751.749426

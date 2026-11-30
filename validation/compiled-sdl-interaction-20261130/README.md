@@ -3,6 +3,15 @@
 Candidate: [PR 29](https://github.com/CrispStrobe/crispbasic/pull/29), branch
 `work/compiled-sdl-interaction-20261130`.
 
+Current qualification candidate:
+`c89bde844757c8e416a3244672498dcdfda6ab11`, tree
+`581b9a9e233fad0903613d8efcb8efb7da749bec`. The browser producer remains
+`68296e2886ca6a4ed202f0168588caa651579c20`; all 62 of its tested
+runtime/compiler/browser inputs were separately verified byte-identical in
+the newer candidate. The intervening change fixes full-width native pointers
+in the desktop execution fixture and aligns current documentation. Its own
+679-file vendor export passed 361/361 tests.
+
 This increment adds a two-way graphics contract for actual compiled WASM
 applications and native full-interpreter SDL packages for macOS ARM64/x64 and
 Windows x64. Windows ARM64 independent C compilation has a separate native
@@ -83,8 +92,8 @@ and cancellation of blocked input, waits, queries and a full sound queue.
 They are a recorded baseline, preceding the final Escape fix and desktop
 source-loader integration.
 
-Final local browser qualification passed **105/105 tests with no skips**:
-**35 tests per engine**, comprising 15 offline
+Final local browser qualification passed **105/105 tests with no skips** at
+`68296e2886ca6a4ed202f0168588caa651579c20`: **35 tests per engine**, comprising 15 offline
 application tests, six live stream tests and 14 interactive tests, all against
 the same freshly built runtime. The interactive suite builds **22 actual
 applications**, eleven fixtures for each WASM target. It adds Escape during
@@ -92,22 +101,29 @@ applications**, eleven fixtures for each WASM target. It adds Escape during
 source, runtime and compiled artifact hashes; absent runtimes or browsers
 fail the suite instead of producing successful skips. Chromium 151.0.7922.34,
 Firefox 153.0 and WebKit 26.5 all executed the same runtime. Independent
-artifact verification matched all nine receipts, 62 source files against
-producer commit `68296e2886ca6a4ed202f0168588caa651579c20`, 22 interactive
-compiled applications and 19 runtime payload/notices files. The final
-transport suite passed **20/20** tests; the 679-file vendor export passed
-the same **361/361** source tests. A subsequent native fixture pointer-width
-correction and current-documentation updates do not alter any of those
-62 browser/runtime/compiler inputs; their original producer identity remains
-explicit in the receipts.
+artifact verification matched all nine receipts, 62 source files against the
+exact candidate commit, 22 interactive compiled applications and 19 runtime
+payload/notices files. The final transport suite also passed **20/20** tests;
+the 679-file vendor export passed the same **361/361** source tests.
 
-Complete logs, the nine browser receipts, exact runtime/application artifacts,
-screenshots and diagnosed earlier failures are saved separately on
-[the evidence branch](https://github.com/CrispStrobe/crispbasic/tree/evidence/compiled-sdl-interaction-20261130/validation/compiled-sdl-interaction-20261130).
-The archive includes all runtime notices. The browser suite tests cancellation
-with a full sound queue; the C interleaving probe separately tests cancellation
-during the first audio-open fence. Neither establishes physical speaker or
-device behavior.
+See [local-verification.json](local-verification.json) and
+[the detailed browser evidence](local/browser-evidence.json). Raw receipts
+and logs are in [local/](local/). The
+[browser-artifacts.tar.xz](browser-artifacts.tar.xz) archive preserves the
+actual runtime with notices, generated BASIC/C/WASM applications, screenshots,
+receipts, earlier baselines, and the diagnosed Escape and mouse-test failures.
+It contains 223 relative `.build/` entries and is 894,688 bytes; SHA-256 is
+`efd92df22b46aa7ed97b0f5c42bdf79dd7003df5fa21491786ad549b951bb133`.
+Extract it into a checkout of the candidate to reproduce its artifact paths.
+
+The mouse-test failure was a harness race: source execution had not finished
+resizing the backing canvas before the test converted DOM coordinates. Waiting
+for the actual 640x512 backing size preserved the fixed expected coordinates
+and byte comparisons. The Escape probe established a production error, which
+the final polling/trap fix resolves. Browser tests cover cancellation with a
+full sound queue; the separate C interleaving probe covers cancellation during
+the first audio-open fence. No physical speaker or device qualification is
+inferred from either check.
 
 The [native desktop evidence](../native-desktop-sdl-20261130/README.md)
 records a real Linux static-dependency build and 27 program executions

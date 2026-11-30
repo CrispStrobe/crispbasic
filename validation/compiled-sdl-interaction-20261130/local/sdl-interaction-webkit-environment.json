@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Rootless local WebKit dependency setup; the qualification suite remains unchanged",
+  "browserBundle": "/home/agent/.cache/ms-playwright/webkit-2336/minibrowser-gtk",
+  "launchWrapper": "/tmp/crispbasic-work-20261130/repo/.build/run-webkit-local.sh",
+  "launchWrapperSha256": "2a79833c6dff23995288e2ed85b67974d252b8a112aeb893fed946d1256ea7f9",
+  "libGLES": {
+    "path": "/workspace/scratch/372870ef0d26/tools/browser-native/usr/lib/x86_64-linux-gnu/libGLESv2.so.2.1.0",
+    "sha256": "a705c66de30ca4e883120c70acae0f1011d7c3f97605eef331e03493beae3812",
+    "ctypesCDLLVerified": true
+  },
+  "nativeDependencyChecks": [
+    {
+      "program": "MiniBrowser",
+      "lddExit": 0,
+      "missing": []
+    },
+    {
+      "program": "WebKitWebProcess",
+      "lddExit": 0,
+      "missing": []
+    },
+    {
+      "program": "WebKitNetworkProcess",
+      "lddExit": 0,
+      "missing": []
+    },
+    {
+      "program": "WebKitGPUProcess",
+      "lddExit": 0,
+      "missing": []
+    }
+  ],
+  "playwrightPreflightLimitation": "missingDLOPENLibraries checks /sbin/ldconfig -p without considering LD_LIBRARY_PATH; stock MiniBrowser wrapper overwrites LD_LIBRARY_PATH",
+  "validationSkipEnvironmentUsed": false,
+  "browserCodeModified": false
+}

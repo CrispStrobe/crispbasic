@@ -1,0 +1,33 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 test:sdl-stream
+> node --test tests/sdl-stream.test.mjs tests/sdl-stream-transport.test.mjs tests/sdl-graphics-cancellation.test.mjs
+
+✔ production graphics cancellation releases pending queries and consumed shutdown wakes (269.434776ms)
+✔ production VDU ring preserves all bytes across concurrent writes and counter rollover (115.337069ms)
+✔ live SDL snapshots typed-array subviews and serializes concurrent binary writes (4.010238ms)
+✔ live SDL queue limit is immediate and does not poison accepted writes (8.606473ms)
+✔ live SDL cancellation interrupts a blocked write, pending close and worker lifetime (2.432837ms)
+✔ live SDL refuses an old runtime, lack of isolation and invalid API values (0.747274ms)
+✔ live SDL times out startup and releases a late runtime (29.955905ms)
+✔ live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports (21.698098ms)
+✔ live SDL empty EOF is empty and capture is optional (0.806993ms)
+✔ live SDL capture overflow and premature renderer exit fail explicitly (17.273536ms)
+✔ live SDL polling exceptions settle completion and release its workers (9.447207ms)
+✔ live SDL close-export failures settle both promises and retain partial capture (1.267433ms)
+✔ live SDL cancellation keeps byte snapshots after disposal and repeated disposal is harmless (4.582665ms)
+✔ live SDL invalid capture does not replace the original renderer failure (8.859398ms)
+✔ SDL graphics requests preserve byte/query order, snapshots and three-value replies (1.48757ms)
+✔ SDL request admission and queue limits leave already accepted work intact (7.746582ms)
+✔ cancelling an active SDL request releases its wait, queued output and full display lifetime (11.470007ms)
+✔ old SDL packs remain one-way compatible and reject interactive requests explicitly (0.648779ms)
+✔ invalid SDL request memory, submission and completion fail without leaking an active stream (0.682008ms)
+✔ SDL sound reserves the user gesture before asynchronous startup and releases its audio owner (0.947621ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 344.039177

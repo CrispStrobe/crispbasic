@@ -1,0 +1,8 @@
+embuilder:INFO: building sdl2-mt
+embuilder:INFO: ...success. Took (0.00s)
+embuilder:INFO: building sdl2_net
+embuilder:INFO: ...success. Took (0.00s)
+embuilder:INFO: building sdl2_ttf
+embuilder:INFO: ...success. Took (0.00s)
+embuilder:INFO: Built 3 targets in (0.02s)
+Built full SDL web runtime in /tmp/crispbasic-work-20261130/repo/.build/sdl-web

@@ -1,0 +1,54 @@
+{
+  "candidate": "68296e2886ca6a4ed202f0168588caa651579c20",
+  "command": "node --test tests/sdl-graphics-cancellation.test.mjs tests/sdl-stream.test.mjs",
+  "passed": 19,
+  "failed": 0,
+  "skipped": 0,
+  "nativeScenarios": [
+    "VDU ring rollover before POINT",
+    "pending query with no shutdown wake",
+    "SOUND fence before command",
+    "final semaphore wake consumed by pushev",
+    "SDL event insertion queue saturated",
+    "user-event counter saturated",
+    "background wait cancellation",
+    "physical Escape during GET",
+    "physical Escape during positive INKEY",
+    "physical Escape during WAIT",
+    "physical Escape between requests",
+    "final completion push queue saturated",
+    "final completion event counter saturated"
+  ],
+  "nativeCompilerFlags": [
+    "-std=c99",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pthread"
+  ],
+  "proofBoundary": "Controlled native SDL synchronization mock exercising production dispatcher plus exact production patcher; rendering and actual DOM input are separately exercised by real browser tests.",
+  "sourceInputs": [
+    {
+      "path": "sdl/web-host.c",
+      "sha256": "165657ba4f728187851d0a057372cc4f56044e55b56802fa45c9372652318e60"
+    },
+    {
+      "path": "sdl/patch-web.mjs",
+      "sha256": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4"
+    },
+    {
+      "path": "src/sdl-stream.mjs",
+      "sha256": "081ca012203a022fe7863a384c0fb22339e37f7f29dc064d8a8b772bfb942f8e"
+    },
+    {
+      "path": "tests/sdl-graphics-cancellation.test.mjs",
+      "sha256": "8f33bcb0cf9bc708ba1a2f45aeb0cfd64f472c005c5d317b10e4643f7b3c82ac"
+    },
+    {
+      "path": "tests/fixtures/sdl-graphics-cancellation.c",
+      "sha256": "a1145750676957ea5431e8b77955958da8b32942b1ea5ef02035f0ff4fca2925"
+    }
+  ],
+  "negativeControl": "Original unbounded waitev previously reproduced timeout under cancellation; archived graphics-cancel-negative.c is the pre-Escape six-scenario control."
+}

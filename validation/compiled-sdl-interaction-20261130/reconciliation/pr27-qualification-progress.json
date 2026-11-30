@@ -1,0 +1,427 @@
+{
+  "capturedAt": "2026-11-30T22:40:48.716Z",
+  "candidate": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "testedMerge": "c603cd9e4529d375123c7668c373cf23bf9cdeea",
+  "tree": "79891dbd299e5ce83e0f88bfefdd625ad0c4ac99",
+  "base": "b642b59508d2ab9272f9d24f89830a59e6dae550",
+  "requiredJobCount": 37,
+  "checks": [
+    {
+      "wf": "ci.yml",
+      "name": "source",
+      "id": 142203096720,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:11:02.4644977Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:11:02.9942188Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:11:03.0493867Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:11:03.0568192Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "ci.yml",
+      "name": "imported-history",
+      "id": 142203096299,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:08:44.1031428Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:08:45.7403787Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:08:45.7871474Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:08:45.7932320Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "ci.yml",
+      "name": "board-targets",
+      "id": 142203096670,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:12:46.3274781Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:12:46.8124245Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:12:46.8810605Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:12:46.8881063Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Native x64",
+      "id": 142203096916,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:13:02.0576081Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:13:02.9027100Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:13:02.9543517Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:13:02.9595935Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Native arm64",
+      "id": 142203097099,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:11:11.6678350Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:11:12.1199699Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:11:12.1737798Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:11:12.1805638Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "ci.yml",
+      "name": "wasm",
+      "id": 142203097113,
+      "requiredSteps": [
+        "Build and verify portable compiled WASM applications for both targets and every logical board",
+        "Verify real browser workers and offline single-file bundles"
+      ],
+      "checkout": [
+        "2026-11-30T22:15:11.6784620Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:15:12.7937730Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:15:12.8698963Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:15:12.8786961Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "cpu-emulation.yml",
+      "name": "linux-armv7 on cortex-a7",
+      "id": 142203084435,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:10:30.6430126Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:10:31.3545682Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:10:31.4064683Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:10:31.4133332Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "cpu-emulation.yml",
+      "name": "linux-arm64 on cortex-a53",
+      "id": 142203083705,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T21:59:10.4073207Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T21:59:11.4323549Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T21:59:11.5188608Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T21:59:11.5255640Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "sdl-bundles.yml",
+      "name": "Full SDL linux-x64",
+      "id": 142203084330,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:00:45.0245784Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:00:45.9739270Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:00:46.0262206Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:00:46.0328606Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "sdl-bundles.yml",
+      "name": "Full SDL linux-arm64",
+      "id": 142203085074,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:07:49.0002394Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:07:49.6500774Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:07:49.7040474Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:07:49.7101497Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "sdl-bundles.yml",
+      "name": "Full SDL ARMv7 CPU execution",
+      "id": 142203085050,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:09:31.5764036Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:09:32.3093428Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:09:32.3503248Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:09:32.3534428Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "sdl-bundles.yml",
+      "name": "Full SDL single offline HTML page",
+      "id": 142203084911,
+      "requiredSteps": [
+        "Install the pinned SDK and all three real browser engines",
+        "Start an actual software audio sink for browser PCM qualification",
+        "Build the complete graphical WASM host",
+        "Verify packaging boundaries and actual isolated browser execution"
+      ],
+      "checkout": [
+        "2026-11-30T22:09:18.9323393Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:09:19.7135971Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:09:19.7907954Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:09:19.7992405Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "riscv32",
+      "id": 142203084798,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:22:11.2770655Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:22:11.8887052Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:22:11.9655430Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:22:11.9737130Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "wasm",
+      "id": 142203084756,
+      "requiredSteps": [
+        "Require independent Clang WASI applications through production direct and worker hosts"
+      ],
+      "checkout": [
+        "2026-11-30T22:19:07.8479868Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:19:08.3065317Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:19:08.3582147Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:19:08.3645510Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (microbit-v2)",
+      "id": 142203084655,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:08:27.3879159Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:08:27.8745954Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:08:27.9251856Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:08:27.9310557Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (esp8266)",
+      "id": 142203084525,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:03:30.2081693Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:03:30.8638552Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:03:30.9223582Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:03:30.9304177Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (stm32)",
+      "id": 142203084693,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:18:13.4280631Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:18:13.8773561Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:18:13.9390179Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:18:13.9480086Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (pybadge)",
+      "id": 142203084877,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:21:57.8494931Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:21:58.5243478Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:21:58.6000849Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:21:58.6102210Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (esp32)",
+      "id": 142203084696,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:09:25.8345385Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:09:26.9389489Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:09:26.9906258Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:09:26.9964647Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (esp32-c3)",
+      "id": 142203084957,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:20:16.6839815Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:20:17.3200258Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:20:17.3988040Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:20:17.4080500Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "sdk (esp32-s3)",
+      "id": 142203084605,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:11:02.4909777Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:11:03.3341489Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:11:03.4289666Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:11:03.4381544Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
+      "id": 142203084671,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:17:49.4823030Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:17:49.9841832Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:17:50.0338826Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:17:50.0395739Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
+      "id": 142203084062,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T21:57:23.5139179Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T21:57:23.9417851Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T21:57:23.9941278Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T21:57:24.0000434Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
+      "id": 142203084473,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:19:09.6300396Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:19:10.3143949Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:19:10.3676904Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:19:10.3751490Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "direct-targets.yml",
+      "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
+      "id": 142203084662,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:16:46.1050504Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:16:46.8074765Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:16:46.8572449Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:16:46.8629465Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "compact-targets.yml",
+      "name": "compact",
+      "id": 142203083984,
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:01:32.8492888Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:01:33.8146366Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:01:33.9018469Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:01:33.9025649Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "wf": "windows-wasm.yml",
+      "name": "Windows x64 builds and executes WebAssembly",
+      "id": 142203084211,
+      "requiredSteps": [
+        "Require production compiled application host and worker contracts",
+        "Execute production compiled application hosts and every logical board profile",
+        "Build the full SDL WebAssembly host through all three Windows Python entry points",
+        "Verify the full SDL build, tool provenance, input freshness and retained notices"
+      ],
+      "checkout": [
+        "2026-11-30T21:56:53.8511692Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T21:56:54.9710976Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T21:56:55.2539202Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T21:56:55.3336000Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "wf": "ci.yml",
+      "name": "Portable CLI ubuntu-24.04-arm",
+      "id": 142227350626,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Portable CLI macos-15",
+      "id": 142227350736,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Portable CLI macos-15-intel",
+      "id": 142227350708,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Portable CLI windows-2025",
+      "id": 142227350616,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Portable CLI windows-11-arm",
+      "id": 142227350676,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Native compiled C on macOS arm64",
+      "id": 142227350398,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Native compiled C on macOS x64",
+      "id": 142227350454,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Native compiled C on Windows x64",
+      "id": 142227350399,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Compiled BASIC on arduino-uno",
+      "id": 142227350418,
+      "status": "queued"
+    },
+    {
+      "wf": "ci.yml",
+      "name": "Compiled BASIC on pico",
+      "id": 142227350417,
+      "status": "queued"
+    }
+  ],
+  "failures": [],
+  "workflowRunIds": {
+    "ci.yml": 46519215328,
+    "cpu-emulation.yml": 46519215345,
+    "sdl-bundles.yml": 46519215698,
+    "direct-targets.yml": 46519215684,
+    "compact-targets.yml": 46519215521,
+    "windows-wasm.yml": 46519215515
+  },
+  "reviews": [],
+  "unresolvedThreads": [],
+  "artifactVerifications": [
+    "pr27-compiled-browser-verification.json",
+    "pr27-sdl-browser-verification.json",
+    "pr27-windows-sdl-verification.json"
+  ]
+}

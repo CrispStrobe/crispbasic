@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "testedCommit": "68296e2886ca6a4ed202f0168588caa651579c20",
+  "completedAt": "2026-11-30T22:47:57.041731+00:00",
+  "passed": true,
+  "tests": 105,
+  "receipts": [
+    {
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "suite": "interaction",
+      "tests": 14,
+      "passed": true,
+      "receipt": ".build/sdl-interaction-chromium.json",
+      "receiptSha256": "fd21f11a86d814ed009b777f6bd68dcd97c577fc4c0dca71bdb03c1e44e3883d",
+      "log": ".build/sdl-interaction-chromium.log",
+      "logSha256": "a9c0accbb478dd159339761fac1a1e4d625643e7552597adbf43d3f4beb71b90",
+      "sourceFilesVerified": 23,
+      "runtimeHashesMatchCurrentBuild": true,
+      "pcm": [
+        {
+          "name": "wasm32-wasi sound matches actual full SDL source",
+          "referenceNonzeroSamples": 16378,
+          "compiledNonzeroSamples": 18426
+        },
+        {
+          "name": "wasm32-brickwright sound matches actual full SDL source",
+          "referenceNonzeroSamples": 16378,
+          "compiledNonzeroSamples": 16378
+        }
+      ],
+      "escapeCases": 6,
+      "cancellationCases": 10
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "suite": "live",
+      "tests": 6,
+      "passed": true,
+      "receipt": ".build/sdl-stream-chromium.json",
+      "receiptSha256": "b464e12a73fdc8a918800c599c5c9a1fc4d4c32e44cabd815c1db5e6954cfbd5",
+      "log": ".build/sdl-live-chromium.log",
+      "logSha256": "a46fadb9e8df40ae9456df78e88d635e6dfb8eedece621e9d9c961171616a22c",
+      "sourceFilesVerified": 9,
+      "runtimeHashesMatchCurrentBuild": true
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "suite": "offline",
+      "tests": 15,
+      "passed": true,
+      "receipt": ".build/sdl-web-browser-results/browser-results-chromium.json",
+      "receiptSha256": "6df3694769080383ca010127cfca8920b9f0da8471bc997fbcb255fb6c717c5b",
+      "log": ".build/sdl-offline-chromium.log",
+      "logSha256": "f60ec57234d23eebfe3b06f86c03bd45b36c1bfb4982716907d1138b19f12d97",
+      "sourceFilesVerified": 28,
+      "runtimeHashesMatchCurrentBuild": true
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "153.0",
+      "suite": "interaction",
+      "tests": 14,
+      "passed": true,
+      "receipt": ".build/sdl-interaction-firefox.json",
+      "receiptSha256": "278902f267de497ded40dd20341642b3935205b0fb80440fbf5e13a78fd0d711",
+      "log": ".build/sdl-interaction-firefox.log",
+      "logSha256": "0333ae933a53117ad3d656b1e1d1bc5e05db665f7925285e890a2b82282d4d0c",
+      "sourceFilesVerified": 23,
+      "runtimeHashesMatchCurrentBuild": true,
+      "pcm": [
+        {
+          "name": "wasm32-wasi sound matches actual full SDL source",
+          "referenceNonzeroSamples": 1024,
+          "compiledNonzeroSamples": 17402
+        },
+        {
+          "name": "wasm32-brickwright sound matches actual full SDL source",
+          "referenceNonzeroSamples": 1024,
+          "compiledNonzeroSamples": 16378
+        }
+      ],
+      "escapeCases": 6,
+      "cancellationCases": 10
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "153.0",
+      "suite": "live",
+      "tests": 6,
+      "passed": true,
+      "receipt": ".build/sdl-stream-firefox.json",
+      "receiptSha256": "743a3de77157a2348bc44ca7aabcc11af1279521f99969db3bf67fb8ac47103f",
+      "log": ".build/sdl-live-firefox.log",
+      "logSha256": "aa68a4e5ff6747e051a4c7fd77adbb68c4ea66c4e481603aa13f64ef3db9db57",
+      "sourceFilesVerified": 9,
+      "runtimeHashesMatchCurrentBuild": true
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "153.0",
+      "suite": "offline",
+      "tests": 15,
+      "passed": true,
+      "receipt": ".build/sdl-web-browser-results/browser-results-firefox.json",
+      "receiptSha256": "d27dcfc389f7300977b9edf04ee63cc12ccacceccd9752c6297e62e91f346015",
+      "log": ".build/sdl-offline-firefox.log",
+      "logSha256": "42f7c89fe69f268ece8745c4e7c1b5099e8e411a32163670bc4311ab195e6828",
+      "sourceFilesVerified": 28,
+      "runtimeHashesMatchCurrentBuild": true
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "suite": "interaction",
+      "tests": 14,
+      "passed": true,
+      "receipt": ".build/sdl-interaction-webkit.json",
+      "receiptSha256": "925207c1de4d4192287797d8a6a9d89de3027e5b615fc32960ddff5861e5f203",
+      "log": ".build/sdl-interaction-webkit.log",
+      "logSha256": "c7c9aca0b5c456386f20b394b656f77ab728d28ebb47aee397265728498bbd62",
+      "sourceFilesVerified": 23,
+      "runtimeHashesMatchCurrentBuild": true,
+      "pcm": [
+        {
+          "name": "wasm32-wasi sound matches actual full SDL source",
+          "referenceNonzeroSamples": 19450,
+          "compiledNonzeroSamples": 20474
+        },
+        {
+          "name": "wasm32-brickwright sound matches actual full SDL source",
+          "referenceNonzeroSamples": 19450,
+          "compiledNonzeroSamples": 19450
+        }
+      ],
+      "escapeCases": 6,
+      "cancellationCases": 10
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "suite": "live",
+      "tests": 6,
+      "passed": true,
+      "receipt": ".build/sdl-stream-webkit.json",
+      "receiptSha256": "c2ac44ab30ca5eb6405624d9133af9f21d11b6b27e232fa325f6455dfe4a0ff5",
+      "log": ".build/sdl-live-webkit.log",
+      "logSha256": "da144aa5812cb9832c91f085ad7fc47fee63f6d47c8ccb0e79f3be3b4ad57c6b",
+      "sourceFilesVerified": 9,
+      "runtimeHashesMatchCurrentBuild": true
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "suite": "offline",
+      "tests": 15,
+      "passed": true,
+      "receipt": ".build/sdl-web-browser-results/browser-results-webkit.json",
+      "receiptSha256": "69363f710f361f2d043d7df2f80cd00151766b01776ed0df40a500a7a7b8af30",
+      "log": ".build/sdl-offline-webkit.log",
+      "logSha256": "495bacf206c5784f881478b0c4c9691a3060eb4df37e825cfff17c1621d0c19e",
+      "sourceFilesVerified": 28,
+      "runtimeHashesMatchCurrentBuild": true
+    }
+  ],
+  "runtime": {
+    "receiptSha256": "891998185ba17929c1059c8315d68b595b187404f9948f48a8652e97e0824779",
+    "moduleSha256": "85d10f75a9df93cd3db3fdeba3df1de9ee819f85ce203abf9022d16e15753b03",
+    "wasmSha256": "6db2fb9a54d25c929cd76ea565ec276f5a28419c659c52aa85b295841cca1ecd"
+  },
+  "runtimeBuildInputsVerified": 15,
+  "allTestedSourceInputsMatchCommit": true,
+  "distinctSourceFilesVerified": 62,
+  "sourceInputs": {
+    "scripts/test-sdl-interaction-browser.mjs": "570b3867e66d852b1ac6258dc581ca9743e3aee743c5b24bad099c406ce31a8a",
+    "examples/compiler/interactive-readback.bas": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04",
+    "examples/compiler/interactive-keyboard.bas": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292",
+    "examples/compiler/interactive-mouse.bas": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289",
+    "examples/compiler/interactive-timing.bas": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9",
+    "examples/compiler/interactive-sound.bas": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445",
+    "examples/compiler/interactive-cancel-get.bas": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982",
+    "examples/compiler/interactive-cancel-wait.bas": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d",
+    "examples/compiler/interactive-cancel-point.bas": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2",
+    "examples/compiler/interactive-cancel-tint.bas": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3",
+    "examples/compiler/interactive-cancel-sound.bas": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b",
+    "examples/compiler/interactive-escape-inkey.bas": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a",
+    "src/sdl-stream.mjs": "081ca012203a022fe7863a384c0fb22339e37f7f29dc064d8a8b772bfb942f8e",
+    "src/graphics-protocol.mjs": "5c78418c1c945b3a7797e1b53422a082117fb7f1ecc3a7577830ed1818858882",
+    "src/compiled-wasm.mjs": "d04fa7b62753ffb40d45d8e03c92675017f5a6834f0380bef9ea60942f3d1f37",
+    "src/compiled-wasm-worker.mjs": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2",
+    "src/compiled-wasm-session.mjs": "cc231c268ac83e019bb6a613f033ad218ea456ebb09c6a326e70a4cd1fe54076",
+    "src/compiler/index.mjs": "294b1a99e020afdcdedac80c858f8929caffda7bbdae43ec06918c8590b3bac0",
+    "src/compiler/runtime.mjs": "a4e8d0a0381755b0bc89937849c0c3b23f7cfb84bd949f9dfa242202f4374e92",
+    "src/compiler/extended-platforms.mjs": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba",
+    "sdl/vdu-stream.h": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9",
+    "sdl/web-host.c": "165657ba4f728187851d0a057372cc4f56044e55b56802fa45c9372652318e60",
+    "sdl/patch-web.mjs": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4",
+    "scripts/test-sdl-stream-browser.mjs": "95b6b3e2ca66845db883b898aeea8f99682ad5ebc7f6a9c445530027c8713b65",
+    "examples/compiler/live-graphics.bas": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d",
+    "scripts/native-targets.mjs": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832",
+    "scripts/sdl-native-targets.mjs": "34fcce01daef7fef01399c01018450948f2cf6f0d5b552aad955a853044fa83d",
+    "scripts/test-sdl-web-browser.mjs": "5f77c24d210c57da99ffda4487cdda41838651c681e6a51e5719b9dc57268d23",
+    "src/bundle-page.mjs": "fd0a68eec8874ec8e1b018cefcb070f1c7e8d0053c0e470d41fc346757c3dd53",
+    "src/bundle-paths.mjs": "0cfc55b1765200d0b9d92e244ef0733ec38fab37f4999c85032a24900cb4b463",
+    "src/bundle-sdl-web-page.mjs": "b4a6eef479139934b0a900bce724a031e484f521c8776fda0dffa4add4416fc4",
+    "src/bundle-sdl-web.mjs": "1c789a4234707313bbae3d004aa9698bf21218cd26a0c630de7a214f23b8c8c5",
+    "src/bundle-sdl.mjs": "f00679f10e1222328571e6803655809e6723794cbffe8b84992170345647e444",
+    "src/bundle.mjs": "5003bd38b14e8015f8d548ec98a90c885868755de689c0a8188e59fd83f21a65",
+    "src/capabilities.mjs": "a652449a10b489cd6d020b6ac9c7cbd93053c7b709032947723c6b455c9183cc",
+    "src/compiler-native-artifacts.mjs": "df4624361dae9b84b17f803d19deadcbd7654b4d1ff2e8b53786c70ab12e33da",
+    "src/compiler/compact-platforms.mjs": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9",
+    "src/compiler/compact.mjs": "0941161d451e0e7861b3494399e802697d5683b966e6fe97e8c215acc550c0a0",
+    "src/compiler/freestanding-platforms.mjs": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484",
+    "src/compiler/platform.mjs": "f5e13cd2e344826b4820316754492b6b50c60285bf1be9ab97a9598adbc5bf14",
+    "src/compiler/sdk-boards.json": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d",
+    "src/compiler/sdk-platform.mjs": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe",
+    "src/detokenize.mjs": "e6ddb4c096df9039f361c4893da36b9784496851c792cfa1e2b56aa4c9d808de",
+    "src/file-source.mjs": "57afeb292687aafb655a5b1ab520e00c5db075daffb0132d509b3ed80771d4b7",
+    "src/sdl-app-zip.mjs": "f3a8f07ca9ce66bcdc13dcbbe342c0fb174632fbff9d39ed8c1a8ffd67d724c4",
+    "src/serve-bundle.mjs": "31e4aeb1e9067d5c4466aad432bbcac098b467c4386e64b83d7930e9f4005041",
+    "src/source.mjs": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+    "src/vdu-replay.mjs": "4a37dcff8d59d0b18e730fcd582a183a775c239a0c6a750bdb6dec46b1816e8c",
+    "src/wasm-capabilities.mjs": "8fba7f9f6f9fc7411d9fe0d73c792b270274e10166ab68dae39157db96c57da6",
+    "tests/compiler-regression-helpers.mjs": "d05e252a85e45ed080c5887302e9abb3e2f7b8c386f443e323b4d84f4efe022e",
+    "scripts/build-sdl-web.mjs": "6c4c15cf6c5666a8c702a84bcad538c163d481cab27aa7fb2c4bbe012a91f811",
+    "sdl/upstream.lock.json": "4da430ee083d3c22de53e92efc50beed1983ad5421f479e69903630034261d69",
+    "sdl/patch-upstream.mjs": "4a4882a18bcf5a0c8b774ece38afa0236ce7e2dccfbcfd2e670fa8fa5ddf3673",
+    "sdl/source-loader.h": "ac0daf2cfb03c4c73fef05f89f0e73c64be45dfd0fb0773675b2e9775363c773",
+    "src/toolchain-command.mjs": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+    "wasm/toolchain.lock.json": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+    "LICENSE": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad",
+    "wasm/licenses/EMSCRIPTEN-LICENSE.txt": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "wasm/licenses/EMSCRIPTEN-AUTHORS.txt": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b",
+    "wasm/licenses/MUSL-COPYRIGHT.txt": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+    "wasm/licenses/COMPILER-RT-LICENSE.txt": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+    "wasm/licenses/LIBC-SOURCE-NOTICES.txt": "c3d34474a05af8ffa34329409bee4f082b7d754ebc32cbd33402672ee1a6dc1b"
+  },
+  "compiledApplicationCount": 22,
+  "compiledApplications": [
+    {
+      "id": "wasm32-wasi-readback",
+      "target": "wasm32-wasi",
+      "sourceSha256": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04",
+      "cSha256": "8dcd8e7dc0d88170921fdba369e4e1491804261717dce4424b9b216149533ddb",
+      "wasmSha256": "8c90c88f12a14459bbb2dfa6d11c84e487f5138f25dba8095c8b040acd4e8153",
+      "wasmBytes": 29126
+    },
+    {
+      "id": "wasm32-wasi-keyboard",
+      "target": "wasm32-wasi",
+      "sourceSha256": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292",
+      "cSha256": "5cf21bbf35a225eb5bfb805b6fb805cb4c155484f2b3da59cd4ae69c6ea1f359",
+      "wasmSha256": "c03df5f5b533e6214578e88cccc1a498995701af4bb9e605d5ed880afe0edb49",
+      "wasmBytes": 47710
+    },
+    {
+      "id": "wasm32-wasi-mouse",
+      "target": "wasm32-wasi",
+      "sourceSha256": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289",
+      "cSha256": "289eb917e294513a20604d383ad239583934f964e59a5380ddaad89e45816435",
+      "wasmSha256": "bb0221f6c89029869d0fd032bc22146d70bdc9b70524a40905b4805540215c17",
+      "wasmBytes": 24136
+    },
+    {
+      "id": "wasm32-wasi-timing",
+      "target": "wasm32-wasi",
+      "sourceSha256": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9",
+      "cSha256": "2b1437183ff51ff28485f6a0d0be69957dabf3174eb5d8188d1a39b56aa425d2",
+      "wasmSha256": "6addcfc1a548cb3433cbc8451ee384b5d4f7e7db31f410a5beb380c123f7dcb0",
+      "wasmBytes": 35657
+    },
+    {
+      "id": "wasm32-wasi-sound",
+      "target": "wasm32-wasi",
+      "sourceSha256": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445",
+      "cSha256": "b630dabf6d9054189bf47ebbbc30e68f32084f239533a931410e09345c0e5188",
+      "wasmSha256": "1fc8613d0f778fc608288ee539d9c07d5600a7ab5b076aa47abb54f3427a44cb",
+      "wasmBytes": 23731
+    },
+    {
+      "id": "wasm32-wasi-cancel-get",
+      "target": "wasm32-wasi",
+      "sourceSha256": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982",
+      "cSha256": "540f550fbc4c811d57e01dda922cbc9406f72b44ff71d6defebd95bde2e42120",
+      "wasmSha256": "31b01dc2f0bd119b3a044e9b1c5dc42b2bfaca8cb933bcf823092cab3dd1abca",
+      "wasmBytes": 21623
+    },
+    {
+      "id": "wasm32-wasi-cancel-wait",
+      "target": "wasm32-wasi",
+      "sourceSha256": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d",
+      "cSha256": "3cb56ac9b4e9d365e0f7994ebc747b34491c1fec656378183fc6f51cafa383d0",
+      "wasmSha256": "ca36e4cb1a12fa351b73ca7807eb544d3db2c38b289042ab1d02071ea143fd67",
+      "wasmBytes": 20693
+    },
+    {
+      "id": "wasm32-wasi-cancel-point",
+      "target": "wasm32-wasi",
+      "sourceSha256": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2",
+      "cSha256": "a812b3912ae7de13e9a699d14ac2898d3311088d723cd88c2321f8a068cd8233",
+      "wasmSha256": "7ef724029beea2e3600493c036d6f1840ff88652a506b07ab9174d0564934385",
+      "wasmBytes": 35601
+    },
+    {
+      "id": "wasm32-wasi-cancel-tint",
+      "target": "wasm32-wasi",
+      "sourceSha256": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3",
+      "cSha256": "29f747ef9ad5a0cf5e8519dd7bf218cb71b8e0ccfa89fbdcddbd3328df40a859",
+      "wasmSha256": "8e2b394c26cccd8cb74f1689db7725781c3ee0d006a5dc637f6ed017f0222704",
+      "wasmBytes": 35601
+    },
+    {
+      "id": "wasm32-wasi-cancel-sound",
+      "target": "wasm32-wasi",
+      "sourceSha256": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b",
+      "cSha256": "b65d89d61a68035dae6e09eccff43c138ea87143e79ad32e8da2d13234a0532c",
+      "wasmSha256": "4ad8f313d51894270bfb3b02e8543570468832719e737e91dd8cc1ce08f5b553",
+      "wasmBytes": 16380
+    },
+    {
+      "id": "wasm32-wasi-escape-inkey",
+      "target": "wasm32-wasi",
+      "sourceSha256": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a",
+      "cSha256": "eaadfd6b19cd39ffc46b6f4665bea214cacc4f338403537b5eb90bb072c4ba67",
+      "wasmSha256": "bcc35cd6a789cd42d33b79859c86d124d7cd0558efdeedf50974af09bea3eae7",
+      "wasmBytes": 15873
+    },
+    {
+      "id": "wasm32-brickwright-readback",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04",
+      "cSha256": "36f80688dca5f35ffd512e2d234d05b0145db28793f3e7e16c84bbd8b20062d9",
+      "wasmSha256": "8c90c88f12a14459bbb2dfa6d11c84e487f5138f25dba8095c8b040acd4e8153",
+      "wasmBytes": 29126
+    },
+    {
+      "id": "wasm32-brickwright-keyboard",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292",
+      "cSha256": "d8505e944fd20269b7da4ea709cd9023bb1952d7ef394c73185e880342dcc162",
+      "wasmSha256": "c03df5f5b533e6214578e88cccc1a498995701af4bb9e605d5ed880afe0edb49",
+      "wasmBytes": 47710
+    },
+    {
+      "id": "wasm32-brickwright-mouse",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289",
+      "cSha256": "bc23f548b23f8a146a2b3f5d6e75622af9766ab248cb2dab0dc12816e250dc89",
+      "wasmSha256": "bb0221f6c89029869d0fd032bc22146d70bdc9b70524a40905b4805540215c17",
+      "wasmBytes": 24136
+    },
+    {
+      "id": "wasm32-brickwright-timing",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9",
+      "cSha256": "a7b0001912e2b40defd1760d8a49ed0e288b53b29d49d351b7295e43b2702f9a",
+      "wasmSha256": "6addcfc1a548cb3433cbc8451ee384b5d4f7e7db31f410a5beb380c123f7dcb0",
+      "wasmBytes": 35657
+    },
+    {
+      "id": "wasm32-brickwright-sound",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445",
+      "cSha256": "38470defb15e8cb2ac237b67697439580824bb0e13eb750fe796de2c0909fef4",
+      "wasmSha256": "1fc8613d0f778fc608288ee539d9c07d5600a7ab5b076aa47abb54f3427a44cb",
+      "wasmBytes": 23731
+    },
+    {
+      "id": "wasm32-brickwright-cancel-get",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982",
+      "cSha256": "d94f73c66e97542b8f24f03b382b813bb0a93ec021cdea39ed1403093445c5dc",
+      "wasmSha256": "31b01dc2f0bd119b3a044e9b1c5dc42b2bfaca8cb933bcf823092cab3dd1abca",
+      "wasmBytes": 21623
+    },
+    {
+      "id": "wasm32-brickwright-cancel-wait",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d",
+      "cSha256": "28a83ffd90948c93648fa85057da6f6cbf06fb75a363ecd2bae3709a4a2378db",
+      "wasmSha256": "ca36e4cb1a12fa351b73ca7807eb544d3db2c38b289042ab1d02071ea143fd67",
+      "wasmBytes": 20693
+    },
+    {
+      "id": "wasm32-brickwright-cancel-point",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2",
+      "cSha256": "435439014142f62481929315c1165a758414e1d57a95569f7cd856b66e6e9ffd",
+      "wasmSha256": "7ef724029beea2e3600493c036d6f1840ff88652a506b07ab9174d0564934385",
+      "wasmBytes": 35601
+    },
+    {
+      "id": "wasm32-brickwright-cancel-tint",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3",
+      "cSha256": "d9162137ab92aa7a8af8bac039429c7dee473a5ec82f17a9ecef1401bea45d93",
+      "wasmSha256": "8e2b394c26cccd8cb74f1689db7725781c3ee0d006a5dc637f6ed017f0222704",
+      "wasmBytes": 35601
+    },
+    {
+      "id": "wasm32-brickwright-cancel-sound",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b",
+      "cSha256": "5c8243595e532faa014b6adf96a1d5fcb2eda3d8ac217b9944f7bbb6bfc15048",
+      "wasmSha256": "4ad8f313d51894270bfb3b02e8543570468832719e737e91dd8cc1ce08f5b553",
+      "wasmBytes": 16380
+    },
+    {
+      "id": "wasm32-brickwright-escape-inkey",
+      "target": "wasm32-brickwright",
+      "sourceSha256": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a",
+      "cSha256": "792bf26f8ec823ed7a354923673f187f1d901520430b020d77e2345ea414260a",
+      "wasmSha256": "bcc35cd6a789cd42d33b79859c86d124d7cd0558efdeedf50974af09bea3eae7",
+      "wasmBytes": 15873
+    }
+  ],
+  "localLaunch": {
+    "chromium": "Playwright Chromium headless shell",
+    "firefox": "Playwright Firefox under private Xvfb with genuine PulseAudio null sink",
+    "webkit": "Unmodified Playwright WebKit GTK under private Xvfb; private genuine native libraries, environment receipt .build/sdl-interaction-webkit-environment.json"
+  },
+  "preservedFailureEvidence": [
+    ".build/sdl-escape-probe-chromium.json",
+    ".build/sdl-escape-probe-chromium.log",
+    ".build/interactive-mouse-canvas-race/"
+  ],
+  "earlierBaseline": ".build/interactive-before-escape-fix/"
+}

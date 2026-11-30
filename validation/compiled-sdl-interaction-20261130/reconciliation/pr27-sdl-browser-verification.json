@@ -1,0 +1,5421 @@
+{
+  "artifactId": 15429266390,
+  "zipSha256": "00eb3ae54cbc61cb818084e8c41c5ba4cac41664411cf8e607f34684d7053802",
+  "runtime": {
+    "receiptSha256": "3c83e46415e24ca0f9ca655e5093979a175b37d9c3383c8a6ef248e1620e73c7",
+    "moduleSha256": "3f13d8dbe24999b5f7cd2e831b777e2ce5a58d8a1670b691d4a87ef9047a7402",
+    "wasmSha256": "faeb85b98f1799d314acfe87620a365da470a70a634aaffe4d1c7cf515a72649"
+  },
+  "sameRuntimeAllEnginesAndSuites": true,
+  "engines": [
+    {
+      "engine": "chromium",
+      "suites": [
+        {
+          "suite": "full-sdl-offline-browser",
+          "tests": 15,
+          "passed": true,
+          "sourceInputsVerified": 25,
+          "results": [
+            {
+              "name": "offline full SDL: EVAL and raw memory",
+              "status": "passed",
+              "sourceSha256": "1483d8987b557f66e55f3be0136081e11e98793d5fd42ca10516ccd9f57b5ed1",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:35823/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1269
+            },
+            {
+              "name": "offline full SDL: structured control and dynamic LOCAL",
+              "status": "passed",
+              "sourceSha256": "4a4b3cfb68abf53192e2b8d4960d65be71c6abd6e2ce204d654aaa0d3ef1c048",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:36733/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1227
+            },
+            {
+              "name": "offline full SDL: SDL graphics and point readback",
+              "status": "passed",
+              "sourceSha256": "ccde82e7640b2f1445c7e8d2f60a792ee455fbb880b803cb5b26028ec2707ab7",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:38837/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1203
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly SYS wrapper",
+              "status": "passed",
+              "sourceSha256": "a115d05a3134e21e23746924df25505e754cb3a53c433cf7ef0115fba687557f",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:37929/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1130
+            },
+            {
+              "name": "offline full SDL: queued keyboard INPUT",
+              "status": "passed",
+              "sourceSha256": "9a6fa6b9b919e23ae938540558338779d2a1252e0d709bfef2b285860bb23024",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:36741/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1359
+            },
+            {
+              "name": "offline full SDL: binary resources and virtual output files",
+              "status": "passed",
+              "sourceSha256": "301d2c5397b97c6f4fd94f0f256b0b44d3978b0e20f99b1a7890f69b27ee9dc4",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:35763/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1140
+            },
+            {
+              "name": "offline full SDL: SOUND and ENVELOPE produce PCM samples",
+              "status": "passed",
+              "sourceSha256": "9957009a9c4dee159e16e5159fcb43ca561f902f76c93e72c99eecdfe679c246",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ]
+              },
+              "audioSamples": 21498,
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:38231/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1911
+            },
+            {
+              "name": "offline full SDL: raw VDU byte capture",
+              "status": "passed",
+              "sourceSha256": "bfd4306054b4273a12f4096d34f179fa36c41d8fb79bdbfe0639caa02a494570",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:43073/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1138
+            },
+            {
+              "name": "offline full SDL: optional Box2D is an explicit unknown SYS",
+              "status": "passed",
+              "sourceSha256": "e50d3aa14b54573a7760a00f1b236b645a3bc386c09ffeb1e64e85c76cbb8be0",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:42213/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1225
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly assembler refusal",
+              "status": "passed",
+              "sourceSha256": "fed8c207fb70a73c442982524b60a0a68d8429c4aa2fe26da9d44e4db08e9955",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:37419/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1183
+            },
+            {
+              "name": "compiled VDU replay shares exact offline SDL pixels with source graphics",
+              "status": "passed",
+              "sourceSha256": "6cdd8a2dd3ca7fe8b7178dfb4f42d4f03600cab9ffdd30bee98650e44d35ab95",
+              "compiledVduBytes": 144,
+              "compiledVduSha256": "38af4551f8a97352ad311b2068197a28872d02788d400610c4318e310f5acd0a",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "durationMs": 1661
+            },
+            {
+              "name": "SDL replay can hold for a key without echoing or appending output bytes",
+              "status": "passed",
+              "durationMs": 721
+            },
+            {
+              "name": "full SDL file-origin diagnostic and explicit Stop",
+              "status": "passed",
+              "durationMs": 868
+            },
+            {
+              "name": "full SDL capture is opt-in and ordinary execution is unbounded",
+              "status": "passed",
+              "durationMs": 651
+            },
+            {
+              "name": "source-loader failure resolves the completion promise with its diagnostic",
+              "status": "passed",
+              "durationMs": 564
+            }
+          ]
+        },
+        {
+          "suite": "live-sdl-compiled-wasm",
+          "tests": 6,
+          "passed": true,
+          "sourceInputsVerified": 9,
+          "results": [
+            {
+              "name": "wasm32-wasi streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-wasi paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "wasm32-brickwright streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-brickwright paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "binary fragments, all byte values, multiple ring wraps and owned snapshots",
+              "status": "passed",
+              "equal": true,
+              "bytes": 161536,
+              "queue": 0,
+              "state": "disposed",
+              "sha256": "7f47358fa3109ebc17fc1ec830881e44e65a612d46f91ede4c9ef967ee8ccb1c"
+            },
+            {
+              "name": "empty EOF, blocked writes and startup cancellation release SDL resources",
+              "status": "passed",
+              "empty": {
+                "output": [],
+                "exitCode": 0,
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "state": "disposed"
+              },
+              "customDisplay": {
+                "applicationExit": 0,
+                "displayExit": 0,
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false,
+                    true
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    512
+                  ]
+                },
+                "pixels": {
+                  "width": 640,
+                  "height": 512,
+                  "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                  "pixels": [
+                    [
+                      0,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ]
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "cancellation": {
+                "second": "open",
+                "code": "cancelled",
+                "final": "disposed",
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterAbort": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "blockedWrite": {
+                "before": {
+                  "settled": "pending",
+                  "queuedBytes": 1048576,
+                  "bytesWritten": 66048,
+                  "resources": {
+                    "workerTerminated": [
+                      false,
+                      false
+                    ],
+                    "listeners": [
+                      {
+                        "target": "window",
+                        "type": "gamepadconnected"
+                      },
+                      {
+                        "target": "window",
+                        "type": "gamepaddisconnected"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousemove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousedown"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mouseup"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseenter"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseleave"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "wheel"
+                      },
+                      {
+                        "target": "window",
+                        "type": "focus"
+                      },
+                      {
+                        "target": "window",
+                        "type": "blur"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchstart"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchend"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchmove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchcancel"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mozpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mspointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "pointerlockchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keydown"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keyup"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keypress"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "fullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "resize"
+                      },
+                      {
+                        "target": "document",
+                        "type": "visibilitychange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "beforeunload"
+                      },
+                      {
+                        "target": "window",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "fullscreenchange"
+                      }
+                    ],
+                    "pool": {
+                      "running": 2,
+                      "unused": 0
+                    },
+                    "canvas": [
+                      640,
+                      500
+                    ]
+                  }
+                },
+                "writeCode": "cancelled",
+                "closedCode": "cancelled",
+                "final": "disposed",
+                "queuedBytes": 0,
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "startupAbort": {
+                "code": "cancelled",
+                "attempt": 4,
+                "afterCleanup": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": null,
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                }
+              },
+              "unrelatedCanvas": {
+                "size": [
+                  73,
+                  41
+                ],
+                "pixel": [
+                  19,
+                  37,
+                  73,
+                  255
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "suites": [
+        {
+          "suite": "full-sdl-offline-browser",
+          "tests": 15,
+          "passed": true,
+          "sourceInputsVerified": 25,
+          "results": [
+            {
+              "name": "offline full SDL: EVAL and raw memory",
+              "status": "passed",
+              "sourceSha256": "1483d8987b557f66e55f3be0136081e11e98793d5fd42ca10516ccd9f57b5ed1",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:46105/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 2554
+            },
+            {
+              "name": "offline full SDL: structured control and dynamic LOCAL",
+              "status": "passed",
+              "sourceSha256": "4a4b3cfb68abf53192e2b8d4960d65be71c6abd6e2ce204d654aaa0d3ef1c048",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:43909/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1880
+            },
+            {
+              "name": "offline full SDL: SDL graphics and point readback",
+              "status": "passed",
+              "sourceSha256": "ccde82e7640b2f1445c7e8d2f60a792ee455fbb880b803cb5b26028ec2707ab7",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:36539/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1935
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly SYS wrapper",
+              "status": "passed",
+              "sourceSha256": "a115d05a3134e21e23746924df25505e754cb3a53c433cf7ef0115fba687557f",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:39923/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1972
+            },
+            {
+              "name": "offline full SDL: queued keyboard INPUT",
+              "status": "passed",
+              "sourceSha256": "9a6fa6b9b919e23ae938540558338779d2a1252e0d709bfef2b285860bb23024",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:46747/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 2947
+            },
+            {
+              "name": "offline full SDL: binary resources and virtual output files",
+              "status": "passed",
+              "sourceSha256": "301d2c5397b97c6f4fd94f0f256b0b44d3978b0e20f99b1a7890f69b27ee9dc4",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:39847/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1818
+            },
+            {
+              "name": "offline full SDL: SOUND and ENVELOPE produce PCM samples",
+              "status": "passed",
+              "sourceSha256": "9957009a9c4dee159e16e5159fcb43ca561f902f76c93e72c99eecdfe679c246",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ]
+              },
+              "audioSamples": 1024,
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:35379/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 3152
+            },
+            {
+              "name": "offline full SDL: raw VDU byte capture",
+              "status": "passed",
+              "sourceSha256": "bfd4306054b4273a12f4096d34f179fa36c41d8fb79bdbfe0639caa02a494570",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:33143/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1824
+            },
+            {
+              "name": "offline full SDL: optional Box2D is an explicit unknown SYS",
+              "status": "passed",
+              "sourceSha256": "e50d3aa14b54573a7760a00f1b236b645a3bc386c09ffeb1e64e85c76cbb8be0",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:44875/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1841
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly assembler refusal",
+              "status": "passed",
+              "sourceSha256": "fed8c207fb70a73c442982524b60a0a68d8429c4aa2fe26da9d44e4db08e9955",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:38225/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 2716
+            },
+            {
+              "name": "compiled VDU replay shares exact offline SDL pixels with source graphics",
+              "status": "passed",
+              "sourceSha256": "6cdd8a2dd3ca7fe8b7178dfb4f42d4f03600cab9ffdd30bee98650e44d35ab95",
+              "compiledVduBytes": 144,
+              "compiledVduSha256": "38af4551f8a97352ad311b2068197a28872d02788d400610c4318e310f5acd0a",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "durationMs": 2393
+            },
+            {
+              "name": "SDL replay can hold for a key without echoing or appending output bytes",
+              "status": "passed",
+              "durationMs": 1080
+            },
+            {
+              "name": "full SDL file-origin diagnostic and explicit Stop",
+              "status": "passed",
+              "durationMs": 1100
+            },
+            {
+              "name": "full SDL capture is opt-in and ordinary execution is unbounded",
+              "status": "passed",
+              "durationMs": 949
+            },
+            {
+              "name": "source-loader failure resolves the completion promise with its diagnostic",
+              "status": "passed",
+              "durationMs": 757
+            }
+          ]
+        },
+        {
+          "suite": "live-sdl-compiled-wasm",
+          "tests": 6,
+          "passed": true,
+          "sourceInputsVerified": 9,
+          "results": [
+            {
+              "name": "wasm32-wasi streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-wasi paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "wasm32-brickwright streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-brickwright paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "binary fragments, all byte values, multiple ring wraps and owned snapshots",
+              "status": "passed",
+              "equal": true,
+              "bytes": 161536,
+              "queue": 0,
+              "state": "disposed",
+              "sha256": "7f47358fa3109ebc17fc1ec830881e44e65a612d46f91ede4c9ef967ee8ccb1c"
+            },
+            {
+              "name": "empty EOF, blocked writes and startup cancellation release SDL resources",
+              "status": "passed",
+              "empty": {
+                "output": [],
+                "exitCode": 0,
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "state": "disposed"
+              },
+              "customDisplay": {
+                "applicationExit": 0,
+                "displayExit": 0,
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false,
+                    true
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    512
+                  ]
+                },
+                "pixels": {
+                  "width": 640,
+                  "height": 512,
+                  "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                  "pixels": [
+                    [
+                      0,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ]
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "cancellation": {
+                "second": "open",
+                "code": "cancelled",
+                "final": "disposed",
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterAbort": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "blockedWrite": {
+                "before": {
+                  "settled": "pending",
+                  "queuedBytes": 1048576,
+                  "bytesWritten": 66048,
+                  "resources": {
+                    "workerTerminated": [
+                      false,
+                      false
+                    ],
+                    "listeners": [
+                      {
+                        "target": "window",
+                        "type": "gamepadconnected"
+                      },
+                      {
+                        "target": "window",
+                        "type": "gamepaddisconnected"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousemove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousedown"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mouseup"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseenter"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseleave"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "wheel"
+                      },
+                      {
+                        "target": "window",
+                        "type": "focus"
+                      },
+                      {
+                        "target": "window",
+                        "type": "blur"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchstart"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchend"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchmove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchcancel"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mozpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mspointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "pointerlockchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keydown"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keyup"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keypress"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "fullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "resize"
+                      },
+                      {
+                        "target": "document",
+                        "type": "visibilitychange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "beforeunload"
+                      },
+                      {
+                        "target": "window",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "fullscreenchange"
+                      }
+                    ],
+                    "pool": {
+                      "running": 2,
+                      "unused": 0
+                    },
+                    "canvas": [
+                      640,
+                      500
+                    ]
+                  }
+                },
+                "writeCode": "cancelled",
+                "closedCode": "cancelled",
+                "final": "disposed",
+                "queuedBytes": 0,
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "startupAbort": {
+                "code": "cancelled",
+                "attempt": 4,
+                "afterCleanup": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": null,
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                }
+              },
+              "unrelatedCanvas": {
+                "size": [
+                  73,
+                  41
+                ],
+                "pixel": [
+                  19,
+                  37,
+                  73,
+                  255
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "suites": [
+        {
+          "suite": "full-sdl-offline-browser",
+          "tests": 15,
+          "passed": true,
+          "sourceInputsVerified": 25,
+          "results": [
+            {
+              "name": "offline full SDL: EVAL and raw memory",
+              "status": "passed",
+              "sourceSha256": "1483d8987b557f66e55f3be0136081e11e98793d5fd42ca10516ccd9f57b5ed1",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  83,
+                  68,
+                  76,
+                  58,
+                  52,
+                  50,
+                  65,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:38475/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 2327
+            },
+            {
+              "name": "offline full SDL: structured control and dynamic LOCAL",
+              "status": "passed",
+              "sourceSha256": "4a4b3cfb68abf53192e2b8d4960d65be71c6abd6e2ce204d654aaa0d3ef1c048",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  50,
+                  13,
+                  10,
+                  56,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:46615/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1955
+            },
+            {
+              "name": "offline full SDL: SDL graphics and point readback",
+              "status": "passed",
+              "sourceSha256": "ccde82e7640b2f1445c7e8d2f60a792ee455fbb880b803cb5b26028ec2707ab7",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  22,
+                  8,
+                  18,
+                  0,
+                  1,
+                  25,
+                  4,
+                  0,
+                  0,
+                  0,
+                  0,
+                  25,
+                  97,
+                  100,
+                  0,
+                  100,
+                  0,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  32,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:38587/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1876
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly SYS wrapper",
+              "status": "passed",
+              "sourceSha256": "a115d05a3134e21e23746924df25505e754cb3a53c433cf7ef0115fba687557f",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  57,
+                  48,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:39313/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1846
+            },
+            {
+              "name": "offline full SDL: queued keyboard INPUT",
+              "status": "passed",
+              "sourceSha256": "9a6fa6b9b919e23ae938540558338779d2a1252e0d709bfef2b285860bb23024",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  100,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  97,
+                  23,
+                  1,
+                  128,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  1,
+                  129,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  13,
+                  10,
+                  65,
+                  100,
+                  97,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:34787/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1923
+            },
+            {
+              "name": "offline full SDL: binary resources and virtual output files",
+              "status": "passed",
+              "sourceSha256": "301d2c5397b97c6f4fd94f0f256b0b44d3978b0e20f99b1a7890f69b27ee9dc4",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  48,
+                  13,
+                  10,
+                  49,
+                  51,
+                  13,
+                  10,
+                  50,
+                  53,
+                  53,
+                  13,
+                  10,
+                  54,
+                  53,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:39933/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1791
+            },
+            {
+              "name": "offline full SDL: SOUND and ENVELOPE produce PCM samples",
+              "status": "passed",
+              "sourceSha256": "9957009a9c4dee159e16e5159fcb43ca561f902f76c93e72c99eecdfe679c246",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ]
+              },
+              "audioSamples": 21498,
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  115,
+                  111,
+                  117,
+                  110,
+                  100,
+                  32,
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  101,
+                  116,
+                  101,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:36433/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 2673
+            },
+            {
+              "name": "offline full SDL: raw VDU byte capture",
+              "status": "passed",
+              "sourceSha256": "bfd4306054b4273a12f4096d34f179fa36c41d8fb79bdbfe0639caa02a494570",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  0,
+                  255,
+                  98,
+                  121,
+                  116,
+                  101,
+                  115,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:40195/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1750
+            },
+            {
+              "name": "offline full SDL: optional Box2D is an explicit unknown SYS",
+              "status": "passed",
+              "sourceSha256": "e50d3aa14b54573a7760a00f1b236b645a3bc386c09ffeb1e64e85c76cbb8be0",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  117,
+                  110,
+                  97,
+                  118,
+                  97,
+                  105,
+                  108,
+                  97,
+                  98,
+                  108,
+                  101,
+                  58,
+                  53,
+                  49,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:39989/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1826
+            },
+            {
+              "name": "offline full SDL: upstream WebAssembly assembler refusal",
+              "status": "passed",
+              "sourceSha256": "fed8c207fb70a73c442982524b60a0a68d8429c4aa2fe26da9d44e4db08e9955",
+              "reference": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ]
+              },
+              "offline": {
+                "exitCode": 0,
+                "output": [
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  101,
+                  114,
+                  32,
+                  99,
+                  111,
+                  100,
+                  101,
+                  32,
+                  105,
+                  115,
+                  32,
+                  110,
+                  111,
+                  116,
+                  32,
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  100,
+                  32,
+                  105,
+                  110,
+                  32,
+                  87,
+                  101,
+                  98,
+                  65,
+                  115,
+                  115,
+                  101,
+                  109,
+                  98,
+                  108,
+                  121,
+                  13,
+                  10
+                ],
+                "requests": [
+                  "http://127.0.0.1:45963/"
+                ],
+                "pageErrors": []
+              },
+              "durationMs": 1798
+            },
+            {
+              "name": "compiled VDU replay shares exact offline SDL pixels with source graphics",
+              "status": "passed",
+              "sourceSha256": "6cdd8a2dd3ca7fe8b7178dfb4f42d4f03600cab9ffdd30bee98650e44d35ab95",
+              "compiledVduBytes": 144,
+              "compiledVduSha256": "38af4551f8a97352ad311b2068197a28872d02788d400610c4318e310f5acd0a",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "durationMs": 2647
+            },
+            {
+              "name": "SDL replay can hold for a key without echoing or appending output bytes",
+              "status": "passed",
+              "durationMs": 1034
+            },
+            {
+              "name": "full SDL file-origin diagnostic and explicit Stop",
+              "status": "passed",
+              "durationMs": 1336
+            },
+            {
+              "name": "full SDL capture is opt-in and ordinary execution is unbounded",
+              "status": "passed",
+              "durationMs": 921
+            },
+            {
+              "name": "source-loader failure resolves the completion promise with its diagnostic",
+              "status": "passed",
+              "durationMs": 860
+            }
+          ]
+        },
+        {
+          "suite": "live-sdl-compiled-wasm",
+          "tests": 6,
+          "passed": true,
+          "sourceInputsVerified": 9,
+          "results": [
+            {
+              "name": "wasm32-wasi streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-wasi paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "wasm32-brickwright streams through SDL with exact source pixels and bytes",
+              "status": "passed",
+              "outputBytes": 140,
+              "outputSha256": "18742c59a8880910d2dd77a02deac4858c99579401ae84a114c3f2d4fbb03854",
+              "canvas": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              },
+              "callbacks": 1
+            },
+            {
+              "name": "wasm32-brickwright paints before a nonterminating producer finishes",
+              "status": "passed",
+              "outputBytes": 142,
+              "canvasBeforeCompletion": {
+                "width": 640,
+                "height": 512,
+                "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                "pixels": [
+                  [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ],
+                  [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    255,
+                    0,
+                    255
+                  ],
+                  [
+                    0,
+                    0,
+                    255,
+                    255
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "binary fragments, all byte values, multiple ring wraps and owned snapshots",
+              "status": "passed",
+              "equal": true,
+              "bytes": 161536,
+              "queue": 0,
+              "state": "disposed",
+              "sha256": "7f47358fa3109ebc17fc1ec830881e44e65a612d46f91ede4c9ef967ee8ccb1c"
+            },
+            {
+              "name": "empty EOF, blocked writes and startup cancellation release SDL resources",
+              "status": "passed",
+              "empty": {
+                "output": [],
+                "exitCode": 0,
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "state": "disposed"
+              },
+              "customDisplay": {
+                "applicationExit": 0,
+                "displayExit": 0,
+                "afterClose": {
+                  "workerTerminated": [
+                    false,
+                    false,
+                    true
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    512
+                  ]
+                },
+                "pixels": {
+                  "width": 640,
+                  "height": 512,
+                  "sha256": "5b7a6c1ee5f7abf29a61b0f7991e634804ac90e33264be97c2de26aaa56cd446",
+                  "pixels": [
+                    [
+                      0,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ],
+                    [
+                      255,
+                      0,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      255,
+                      0,
+                      255
+                    ],
+                    [
+                      0,
+                      0,
+                      255,
+                      255
+                    ]
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "cancellation": {
+                "second": "open",
+                "code": "cancelled",
+                "final": "disposed",
+                "before": {
+                  "workerTerminated": [
+                    false,
+                    false
+                  ],
+                  "listeners": [
+                    {
+                      "target": "window",
+                      "type": "gamepadconnected"
+                    },
+                    {
+                      "target": "window",
+                      "type": "gamepaddisconnected"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousemove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mousedown"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mouseup"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseenter"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "mouseleave"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "wheel"
+                    },
+                    {
+                      "target": "window",
+                      "type": "focus"
+                    },
+                    {
+                      "target": "window",
+                      "type": "blur"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchstart"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchend"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchmove"
+                    },
+                    {
+                      "target": "canvas",
+                      "type": "touchcancel"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mozpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitpointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "mspointerlockchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "pointerlockchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keydown"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keyup"
+                    },
+                    {
+                      "target": "window",
+                      "type": "keypress"
+                    },
+                    {
+                      "target": "document",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "document",
+                      "type": "fullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "resize"
+                    },
+                    {
+                      "target": "document",
+                      "type": "visibilitychange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "beforeunload"
+                    },
+                    {
+                      "target": "window",
+                      "type": "webkitfullscreenchange"
+                    },
+                    {
+                      "target": "window",
+                      "type": "fullscreenchange"
+                    }
+                  ],
+                  "pool": {
+                    "running": 2,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                },
+                "afterAbort": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                },
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "blockedWrite": {
+                "before": {
+                  "settled": "pending",
+                  "queuedBytes": 1048576,
+                  "bytesWritten": 66048,
+                  "resources": {
+                    "workerTerminated": [
+                      false,
+                      false
+                    ],
+                    "listeners": [
+                      {
+                        "target": "window",
+                        "type": "gamepadconnected"
+                      },
+                      {
+                        "target": "window",
+                        "type": "gamepaddisconnected"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousemove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mousedown"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mouseup"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseenter"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "mouseleave"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "wheel"
+                      },
+                      {
+                        "target": "window",
+                        "type": "focus"
+                      },
+                      {
+                        "target": "window",
+                        "type": "blur"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchstart"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchend"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchmove"
+                      },
+                      {
+                        "target": "canvas",
+                        "type": "touchcancel"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mozpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitpointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "mspointerlockchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "pointerlockchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keydown"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keyup"
+                      },
+                      {
+                        "target": "window",
+                        "type": "keypress"
+                      },
+                      {
+                        "target": "document",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "document",
+                        "type": "fullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "resize"
+                      },
+                      {
+                        "target": "document",
+                        "type": "visibilitychange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "beforeunload"
+                      },
+                      {
+                        "target": "window",
+                        "type": "webkitfullscreenchange"
+                      },
+                      {
+                        "target": "window",
+                        "type": "fullscreenchange"
+                      }
+                    ],
+                    "pool": {
+                      "running": 2,
+                      "unused": 0
+                    },
+                    "canvas": [
+                      640,
+                      500
+                    ]
+                  }
+                },
+                "writeCode": "cancelled",
+                "closedCode": "cancelled",
+                "final": "disposed",
+                "queuedBytes": 0,
+                "afterDispose": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": {
+                    "running": 0,
+                    "unused": 0
+                  },
+                  "canvas": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "startupAbort": {
+                "code": "cancelled",
+                "attempt": 4,
+                "afterCleanup": {
+                  "workerTerminated": [
+                    true,
+                    true
+                  ],
+                  "listeners": [],
+                  "pool": null,
+                  "canvas": [
+                    640,
+                    500
+                  ]
+                }
+              },
+              "unrelatedCanvas": {
+                "size": [
+                  73,
+                  41
+                ],
+                "pixel": [
+                  19,
+                  37,
+                  73,
+                  255
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

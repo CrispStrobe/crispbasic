@@ -1,0 +1,22 @@
+✔ firefox: wasm32-wasi readback matches actual full SDL source (20164.770948ms)
+✔ firefox: wasm32-wasi keyboard matches actual full SDL source (3126.072344ms)
+✔ firefox: wasm32-wasi mouse matches actual full SDL source (2514.942041ms)
+✔ firefox: wasm32-wasi timing matches actual full SDL source (2307.560109ms)
+✔ firefox: wasm32-wasi sound matches actual full SDL source (4627.531086ms)
+✔ firefox: wasm32-wasi cancellation releases blocked input timing sound and readback requests (5099.580148ms)
+✔ firefox: wasm32-wasi physical Escape stops pending input and timing requests (9368.425146ms)
+✔ firefox: wasm32-brickwright readback matches actual full SDL source (18227.432965ms)
+✔ firefox: wasm32-brickwright keyboard matches actual full SDL source (3755.919012ms)
+✔ firefox: wasm32-brickwright mouse matches actual full SDL source (2708.014921ms)
+✔ firefox: wasm32-brickwright timing matches actual full SDL source (2193.728667ms)
+✔ firefox: wasm32-brickwright sound matches actual full SDL source (4186.040457ms)
+✔ firefox: wasm32-brickwright cancellation releases blocked input timing sound and readback requests (5880.209802ms)
+✔ firefox: wasm32-brickwright physical Escape stops pending input and timing requests (7904.468017ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92427.28357

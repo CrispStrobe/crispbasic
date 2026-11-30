@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-11-30T22:42:19.253Z",
+  "pullRequest": 28,
+  "candidate": "824a04adb6599c670b0bf6c00784b1bc933d5dcc",
+  "branch": "brickwright-macos-intake",
+  "base": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "reviewSubmissions": {
+    "reviews": []
+  },
+  "reviewThreads": {
+    "review_threads": []
+  },
+  "sourceChanges": false,
+  "files": [
+    {
+      "path": "tests/bundle.test.mjs",
+      "additions": 6,
+      "deletions": 6
+    },
+    {
+      "path": "tests/compiled-wasm-streaming.test.mjs",
+      "additions": 1,
+      "deletions": 1
+    }
+  ],
+  "integration": {
+    "commit": "9aebc086cb9c1b7df410c66fe7bc4257c9de6e94",
+    "parents": [
+      "5bf8a77a88be0686275a9065f37d7c975bee15fc",
+      "824a04adb6599c670b0bf6c00784b1bc933d5dcc"
+    ],
+    "tree": "24d3786652e16645cc2cc038333f17e87e673841",
+    "method": "local --no-ff; preserved all existing unstaged edits"
+  },
+  "disposition": "Included in draft PR29 ancestry; leave PR28 open until qualified integration reaches main.",
+  "push": "Attempt failed before authentication; root owns subsequent publication."
+}
