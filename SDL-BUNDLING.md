@@ -63,6 +63,19 @@ Developer ID signing, notarization and App Store distribution are separate
 release tasks. The pinned interpreter still imposes its 260-byte path
 capacity; the launcher rejects overly long application paths explicitly.
 
+On Apple Silicon, ordinary `DIM` storage is writable data and cannot be
+assumed executable. Inline ARM64 assembly must use a separate `MAP_JIT`
+allocation through native `SYS`, call `pthread_jit_write_protect_np(0)` before
+writing instructions and `pthread_jit_write_protect_np(1)` before `USR`/`CALL`,
+then release the allocation with `munmap`. `P%` and `Q%` carry the low and high
+32 bits of the assembly address: `P%=(machine%% <<<32) >>32` and
+`Q%=machine%%>>32`. The native qualification executes this exact
+path and checks that the machine code returns 42; it does not claim that
+executing code from an ordinary `DIM` buffer works on Apple Silicon. The
+interpreter heap and its allocation rules remain upstream's. See Apple's
+[JIT porting requirements](https://developer.apple.com/documentation/apple-silicon/porting-just-in-time-compilers-to-apple-silicon)
+for the platform's per-thread memory protections.
+
 Windows receives a single self-extracting PE executable. A random private
 extraction directory has an ACL restricted to the current user and SYSTEM.
 It launches the runtime directly using correctly quoted arguments and a

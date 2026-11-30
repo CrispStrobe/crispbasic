@@ -20,6 +20,19 @@ if(target.platform==='linux')env.SDL_VIDEODRIVER='dummy';
 const receipt=JSON.parse(await readFile(join(pack,'runtime.json'),'utf8'));
 assert.equal(receipt.linkage,'static');assert.equal(receipt.crossCompiled,false);
 const runtimeBytes=await readFile(join(pack,target.runtime));verifySDLNativeBinary(runtimeBytes,target);
+// Apple Silicon forbids executing ordinary writable DIM storage. Exercise the
+// existing SYS/assembler interface with a separate MAP_JIT allocation and
+// per-thread write/execute transitions, without changing the interpreter heap.
+const inlineAssembly=target.platform==='darwin' && target.architecture==='arm64' ?
+    'SYS "mmap",0,4096,7,&1802,-1,0 TO machine%%\n'+
+    'IF machine%%=-1 ERROR 255,"MAP_JIT allocation failed"\n'+
+    'ON ERROR SYS "pthread_jit_write_protect_np",1:SYS "munmap",machine%%,4096:QUIT 125\n'+
+    'SYS "pthread_jit_write_protect_np",0\nP%=(machine%% <<<32) >>32\nQ%=machine%%>>32\n'+
+    '[OPT 2\nmov w0,#42\nret\n]\n'+
+    'SYS "pthread_jit_write_protect_np",1\nanswer%=USR machine%%\n'+
+    'SYS "munmap",machine%%,4096 TO released%\nIF released%<>0 ERROR 255,"munmap failed"\nPRINT answer%\nEND' :
+    'DIM machine% 64\nmachine%=(machine%+3)AND-4\nP%=machine%\n[OPT 2\n'+
+    (target.architecture==='arm64'?'mov w0,#42\nret':'mov eax,42\nret')+'\n]\nPRINT USR machine%\nEND';
 const cases=[
     {name:'graphics-and-readback',source:'MODE 8\nGCOL 0,1\nRECTANGLE FILL 0,0,80,80\nGCOL 0,2\nRECTANGLE FILL 120,0,80,80\nPRINT "POINT=";POINT(20,20);":";POINT(140,20);":";POINT(220,20)\nPRINT "RGB=";TINT(20,20)<>TINT(140,20)\nEND',expected:/POINT=1:2:0\r\nRGB=-1\r\n/},
     {name:'sound-envelope',source:'ENVELOPE 1,1,0,0,0,0,0,0,126,0,0,-126,126,126\nSOUND 1,1,100,1\nWAIT 10\nPRINT "AUDIO=";ADVAL(-6)\nEND',expected:/AUDIO=16\r\n/},
@@ -27,10 +40,9 @@ const cases=[
     {name:'binary-vdu',source:'VDU 65,0,255,13,10\nEND',bytes:Buffer.from([65,0,255,13,10])},
     {name:'mouse',source:'MOUSE x%,y%,b%\nPRINT "MOUSE=";b%\nEND',expected:/MOUSE=0\r\n/},
     {name:'on-error',source:'ON ERROR PRINT "CAUGHT=";ERR:END\nERROR 123,"expected"',expected:/CAUGHT=123\r\n/},
-    {name:'resources-and-cwd',source:'f%=OPENIN(@dir$+"payload.bin")\nPRINT BGET#f%;BGET#f%;BGET#f%\nCLOSE#f%\nf%=OPENOUT("caller-data.bin")\nBPUT#f%,81\nCLOSE#f%\nEND',expected:/1742255\r\n/,resource:true},
+    {name:'resources-and-cwd',source:'f%=OPENIN(@dir$+"payload.bin")\nPRINT BGET#f%;BGET#f%;BGET#f%\nCLOSE#f%\nf%=OPENIN(@dir$+"COM10.bin")\nPRINT "COM10=";BGET#f%\nCLOSE#f%\nf%=OPENOUT("caller-data.bin")\nBPUT#f%,81\nCLOSE#f%\nEND',expected:/1742255\r\nCOM10=66\r\n/,resource:true},
     {name:'quit',source:'PRINT "EXIT"\nQUIT 7',expected:/EXIT\r\n/,status:7},
-    {name:'native-inline-assembly',source:'DIM machine% 64\nmachine%=(machine%+3)AND-4\nP%=machine%\n[OPT 2\n'+
-        (target.architecture==='arm64'?'mov w0,#42\nret':'mov eax,42\nret')+'\n]\nPRINT USR machine%\nEND',expected:/42\r\n/}
+    {name:'native-inline-assembly',source:inlineAssembly,expected:/42\r\n/}
 ];
 const run=(executable,args,options={})=>{
     const r=spawnSync(executable,args,{timeout:30000,maxBuffer:4<<20,...options});assert.ifError(r.error);assert.equal(r.signal,null,r.stderr?.toString());return r;
@@ -39,16 +51,19 @@ const records=[];
 for(const fixture of cases){
     const directory=await mkdtemp(join(tmpdir(),'cb sdl ä-'));
     try{
-        const source=join(directory,'main.bas'),resources=join(directory,'payload.bin'),caller=join(directory,'caller'),extract=join(directory,'extract');
+        const source=join(directory,'main.bas'),resources=join(directory,'payload.bin'),ordinaryName=join(directory,'COM10.bin'),caller=join(directory,'caller'),extract=join(directory,'extract');
         await mkdir(caller);await mkdir(extract);await writeFile(source,prepareSource(fixture.source).numberedSource,'latin1');
+        await copyFile(source,join(output,fixture.name+'.bas'));
         await writeFile(resources,Buffer.from([17,42,255]));
+        await writeFile(ordinaryName,Buffer.from([66]));
         const built=await bundle(fixture.source,{filename:source,target:target.name,runtimePack:pack,
-            output:join(directory,'relocated'+target.extension),assets:fixture.resource?[{source:resources,path:'payload.bin'}]:[]});
+            output:join(directory,'relocated'+target.extension),assets:fixture.resource?[
+                {source:resources,path:'payload.bin'},{source:ordinaryName,path:'COM10.bin'}]:[]});
         const processEnv={...env,TMPDIR:extract};
         const direct=run(join(pack,target.runtime),[source],{cwd:caller,env:{...processEnv,CRISP_BASIC_SOURCE:source,CRISP_BASIC_PROGRAM_PATH:source,CRISP_BASIC_CWD:caller}});
         assert.equal(direct.status,fixture.status||0,direct.stderr.toString());
         if(fixture.bytes)assert.deepEqual(direct.stdout,fixture.bytes);else assert.match(direct.stdout.toString('latin1'),fixture.expected);
-        await rm(source);await rm(resources);
+        await rm(source);await rm(resources);await rm(ordinaryName);
         let executable=built.path;
         if(target.platform==='darwin'){
             const unpacked=join(directory,'unpacked');await mkdir(unpacked);
