@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "implementationCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+  "implementationTree": "9a53938bfe77d7cdf111dda11db932afa6572a2d",
+  "testedMergeCommit": "bd6c527a9639062715e272054ffe17482803ca36",
+  "workflows": [
+    {
+      "name": "compact",
+      "runId": 46370144176,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46370144176",
+      "jobs": [
+        {
+          "id": 141684846607,
+          "name": "compact",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "arm",
+      "runId": 46370146676,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46370146676",
+      "jobs": [
+        {
+          "id": 141684854931,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141684855142,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "sdl",
+      "runId": 46370146662,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46370146662",
+      "jobs": [
+        {
+          "id": 141684855524,
+          "name": "Full SDL linux-x64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141684855789,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141684855842,
+          "name": "Full SDL single offline HTML page",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141684856054,
+          "name": "Full SDL linux-arm64",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "compact": {
+    "tests": 83,
+    "passed": 83,
+    "skipped": 0,
+    "compiledAndExecutedTargets": [
+      "cpm8080",
+      "cpmz80",
+      "bbct",
+      "bbctiny",
+      "bbct6502",
+      "eater6502",
+      "fuzix6303",
+      "stc89c52rc",
+      "amigacpm",
+      "ataritos",
+      "bk10dx",
+      "unixv7",
+      "msdos"
+    ],
+    "directReceipts": "compact/compact-proof/compact.json",
+    "allTargetTestLog": "compact/compact-proof/tests.tap"
+  },
+  "arm": [
+    {
+      "target": "linux-armv7",
+      "runtimeTests": 87,
+      "compilerTests": {
+        "tests": 395,
+        "pass": 395,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "guestElfBuilds": 351,
+      "machine": 40,
+      "elfClass": 1,
+      "receipt": "armv7-compiler/receipt.json",
+      "ledger": "armv7-compiler/compiled-elfs.jsonl"
+    },
+    {
+      "target": "linux-arm64",
+      "runtimeTests": 87,
+      "compilerTests": {
+        "tests": 395,
+        "pass": 395,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "guestElfBuilds": 351,
+      "machine": 183,
+      "elfClass": 2,
+      "receipt": "arm64-compiler/receipt.json",
+      "ledger": "arm64-compiler/compiled-elfs.jsonl"
+    }
+  ],
+  "sdl": [
+    {
+      "target": "linux-x64",
+      "payload": "sdl-linux-x64/hello-linux-x64",
+      "bytes": 3318543,
+      "sha256": "01fd60f68c678bd4afbbcb596977d0cb6e0d0bafa734a5402c43ebefb18438ac",
+      "verifiedRuntimeMembers": 17,
+      "tests": {
+        "executable": 12,
+        "package": 10
+      }
+    },
+    {
+      "target": "linux-armv7",
+      "payload": "sdl-linux-armv7/hello-linux-armv7",
+      "bytes": 2538625,
+      "sha256": "3cd18f84162cc879f03fe151762b6e21ec2aa345efad10072bedd2c814cb7626",
+      "verifiedRuntimeMembers": 17,
+      "tests": {
+        "executable": 12
+      }
+    },
+    {
+      "target": "linux-arm64",
+      "payload": "sdl-linux-arm64/hello-linux-arm64",
+      "bytes": 3567229,
+      "sha256": "313e5486ff0340d1999992b67e45782a83fe789a23124f31bb90b5d627127d23",
+      "verifiedRuntimeMembers": 17,
+      "tests": {
+        "executable": 12,
+        "package": 10
+      }
+    },
+    {
+      "target": "web",
+      "payload": "sdl-web/hello.html",
+      "bytes": 4093670,
+      "sha256": "eae80743a04678d05848ba6b64272b1ce2da507ae3a36b5272d422bcf755edf9",
+      "verifiedRuntimeMembers": 0,
+      "tests": {
+        "browser": 13,
+        "package": 15
+      }
+    }
+  ],
+  "downloadedArtifacts": {
+    "count": 9,
+    "bytes": 8692252,
+    "allActionsDigestsVerified": true,
+    "manifest": "artifact-manifest.json"
+  },
+  "limits": [
+    "Suite counts overlap and must not be summed as disjoint coverage.",
+    "CPU execution is not physical hardware or complete peripheral/operating-system validation.",
+    "BK qualification does not execute vendor EIS ROM.",
+    "Compact targets retain the portable-integer language profile.",
+    "Source-tree equivalence of implementation and synthetic merge is recorded by the parent verification aggregate."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "archive": "receipts.tar.xz",
+  "bytes": 178368,
+  "sha256": "d7fb4245411f343a01b3403b8df894c2ce4d2da309b09e4a83feac5a16a7d8c4",
+  "members": [
+    {
+      "path": "arm64-cpu.log",
+      "bytes": 437252,
+      "sha256": "f7d7b692f5963ad42ff78e2741c0ae051097900ecfae55b3a9eecebae861f361"
+    },
+    {
+      "path": "armv7-cpu.log",
+      "bytes": 433640,
+      "sha256": "b4e24e5b9b94697b72bb81411dee77b6263a5cd4a0c9cf77e907a790fe48e132"
+    },
+    {
+      "path": "compact.log",
+      "bytes": 523307,
+      "sha256": "755d44d7229173ebe799d8d7014e61915da8412f52e6f9113ae007b87c795870"
+    },
+    {
+      "path": "run-46370144176.json",
+      "bytes": 14795,
+      "sha256": "fa9a26b11fc43a84107e1709a54013050671f16bf4c477cbb6661b3dd24e81d3"
+    },
+    {
+      "path": "run-46370146662.json",
+      "bytes": 14803,
+      "sha256": "4589c4cc8cd400443b3538243194c165f6d0fb997d8f04a520b7201bdb353903"
+    },
+    {
+      "path": "run-46370146676.json",
+      "bytes": 14786,
+      "sha256": "e5b03baf8837a4f8338ea0dd4cb4945a85443597649f3fe87802f58337b9eae5"
+    },
+    {
+      "path": "sdl-linux-arm64.log",
+      "bytes": 85541,
+      "sha256": "7c9b0ac40f20d8a206f6739f74dbee2ca5cfefab1e6deb69ded72212a8c3fbd4"
+    },
+    {
+      "path": "sdl-linux-armv7.log",
+      "bytes": 159132,
+      "sha256": "33df6447b4d752eb64d014c9801c064b6ce6c4c3dda26371b38ac297af5f5283"
+    },
+    {
+      "path": "sdl-linux-x64.log",
+      "bytes": 85088,
+      "sha256": "f9bd6c82ed5ce0bedefa56615771198447e2a7a64a0b52cdf00875cbc5fd8879"
+    },
+    {
+      "path": "sdl-web.log",
+      "bytes": 70248,
+      "sha256": "7c56a701be14b087ae734f490f91ef036807777946aa6cdd1147d46d973570bb"
+    }
+  ]
+}
