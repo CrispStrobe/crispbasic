@@ -20,6 +20,25 @@ execution gate. The [acceptance manifest](hosted-acceptance.json) requires
 is pending at this record's initial capture; previously successful revisions
 do not qualify the new source.
 
+## Hosted status and continuation
+
+The final handoff snapshot was captured on **1 December 2026 at 00:05 CET**.
+PR 27 had **36/37** required hosted jobs passed; native compiled C on macOS
+ARM64 remained queued. PR 29 had **0/41** current-head hosted jobs passed:
+30 initial jobs were queued and eleven downstream jobs awaited dependencies.
+Neither PR had a failed required job. Local browser success does not replace
+these pending hosted gates.
+
+[The exact handoff](reconciliation/final-handoff-20261130T230554Z.json),
+[PR 27 job receipt](reconciliation/pr27-qualification-progress.json), and
+[PR 29 job receipt](reconciliation/pr29-qualification-progress.json) retain
+the selected heads, jobs, steps, reviews and prospective merge trees. The
+existing finishing watch remains enabled to integrate PR 27 when its last
+gate succeeds, retarget PR 29 to `main`, and complete its full 41-job
+qualification before merging. It also checks PR 28's incorporated ancestry
+before resolving that superseded PR. This evidence branch remains separate
+from implementation; no pending, skipped or older-head job counts as passed.
+
 ## Reconciliation before implementation
 
 - PR 26 was integrated as `b642b59508d2ab9272f9d24f89830a59e6dae550`

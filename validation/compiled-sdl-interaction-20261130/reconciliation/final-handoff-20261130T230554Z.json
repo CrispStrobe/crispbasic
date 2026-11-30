@@ -1,0 +1,89 @@
+{
+  "observedAt": "2026-11-30 23:05:54 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "main": "b642b59508d2ab9272f9d24f89830a59e6dae550",
+  "completed": {
+    "pr26Merged": "b642b59508d2ab9272f9d24f89830a59e6dae550",
+    "pr21ClosedAsAlreadyIntegrated": true,
+    "pr28IncludedInPR29": {
+      "candidate": "824a04adb6599c670b0bf6c00784b1bc933d5dcc",
+      "integrationMerge": "9aebc086cb9c1b7df410c66fe7bc4257c9de6e94",
+      "remoteClosed": false
+    },
+    "transportReview": {
+      "deterministicNativeInterleavings": 13,
+      "localTests": 19,
+      "realBrowserTests": 105
+    }
+  },
+  "pending": {
+    "pr27": {
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "counts": {
+        "required": 37,
+        "passed": 36,
+        "queued": 1,
+        "inProgress": 0,
+        "notCreated": 0,
+        "failed": 0
+      },
+      "lastJob": {
+        "id": 142227350398,
+        "name": "Native compiled C on macOS arm64",
+        "runId": 46519215328,
+        "status": "queued"
+      },
+      "receipt": "pr27-qualification-progress.json"
+    },
+    "pr29": {
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "counts": {
+        "required": 41,
+        "passed": 0,
+        "queued": 30,
+        "inProgress": 0,
+        "notCreated": 11,
+        "failed": 0
+      },
+      "receipt": "pr29-qualification-progress.json",
+      "workflowRunIds": {
+        "ci.yml": 46531813018,
+        "cpu-emulation.yml": 46531813219,
+        "sdl-bundles.yml": 46531813026,
+        "direct-targets.yml": 46531813019,
+        "compact-targets.yml": 46531813159,
+        "windows-wasm.yml": 46531813063
+      }
+    }
+  },
+  "reviews": {
+    "pr27": {
+      "reviews": []
+    },
+    "pr29": {
+      "reviews": []
+    },
+    "threads27": {
+      "review_threads": []
+    },
+    "threads29": {
+      "review_threads": []
+    },
+    "repositoryRulesets": [],
+    "mainProtected": false
+  },
+  "nextActions": [
+    "Re-read the current PR27 head, main, reviews/rules, latest full workflow attempts, all 37 required job outcomes, and required steps. Wait for Native compiled C on macOS arm64 (job 142227350398); do not merge on 36 passes or an aggregate/source-only success.",
+    "When all 37 current-head jobs pass and the composed tree remains 79891dbd299e5ce83e0f88bfefdd625ad0c4ac99, merge PR27 normally with exact expected_head_sha 9e32d22ee2f118b744b0e7e77885d4be3579e6ba. Verify the resulting parents/tree.",
+    "Retarget PR29 to main only after PR27 integration, preserving c89bde844757c8e416a3244672498dcdfda6ab11. Confirm the composed tree remains 581b9a9e233fad0903613d8efcb8efb7da749bec, identical to tested merge 67624958eef5f2a27c1448f3b88e40d4129d1978.",
+    "Require every one of the 41 current-head PR29 jobs and manifest steps to execute successfully. Earlier 68296e2 runs, skipped jobs, queued jobs, source-only pushes, and the 105 local browser tests cannot replace this gate. Verify current-head native desktop and hosted browser artifacts.",
+    "After qualified PR29 integration, confirm PR28 tip 824a04adb6599c670b0bf6c00784b1bc933d5dcc is an ancestor of main and close PR28 as integrated if GitHub has not already marked it merged. Preserve all source branches.",
+    "Do not merge the data-only evidence branch. Keep failure/success receipts. Repository/PR metadata edits are allowed; do not post person-directed messages/comments."
+  ],
+  "continuation": {
+    "owner": "Automation_845d399ee8488191a1ab2364b27a6772",
+    "frequency": "hourly",
+    "configuredBy": "root",
+    "noFurtherQueueOnlyPollingInThisTurn": true
+  }
+}

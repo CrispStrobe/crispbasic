@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30 23:04:52 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 29,
+  "headSha": "c89bde844757c8e416a3244672498dcdfda6ab11",
+  "implementationTree": "581b9a9e233fad0903613d8efcb8efb7da749bec",
+  "selectedWorkflowRuns": [
+    {
+      "id": 46531813018,
+      "name": "CrispBASIC native and WASM runtimes",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 46531813026,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "nativeSDL": [
+    {
+      "id": 142247417248,
+      "name": "Full native SDL windows-x64",
+      "status": "queued",
+      "conclusion": null,
+      "runId": 46531813026
+    },
+    {
+      "id": 142247417387,
+      "name": "Full native SDL macos-x64",
+      "status": "queued",
+      "conclusion": null,
+      "runId": 46531813026
+    },
+    {
+      "id": 142247417404,
+      "name": "Full native SDL macos-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "runId": 46531813026
+    }
+  ],
+  "windowsARM64Compiler": [],
+  "prerequisiteWasm": [
+    {
+      "id": 142247414569,
+      "name": "wasm",
+      "status": "queued",
+      "conclusion": null,
+      "runId": 46531813018
+    }
+  ],
+  "conclusion": "No native macOS/Windows SDL or Windows ARM64 compiler execution has been qualified at this snapshot; queued jobs are not counted as passed.",
+  "lastDesktopCheckpoint": "33fce0cff67c34d1b78bb68ff672fbd196f502c7"
+}

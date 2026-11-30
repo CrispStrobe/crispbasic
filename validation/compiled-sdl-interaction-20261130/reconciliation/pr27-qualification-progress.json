@@ -1,15 +1,94 @@
 {
-  "capturedAt": "2026-11-30T22:40:48.716Z",
-  "candidate": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
-  "testedMerge": "c603cd9e4529d375123c7668c373cf23bf9cdeea",
-  "tree": "79891dbd299e5ce83e0f88bfefdd625ad0c4ac99",
+  "pullRequest": 27,
+  "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
   "base": "b642b59508d2ab9272f9d24f89830a59e6dae550",
-  "requiredJobCount": 37,
-  "checks": [
+  "baseRef": "main",
+  "testedMerge": "c603cd9e4529d375123c7668c373cf23bf9cdeea",
+  "draft": false,
+  "ready": true,
+  "state": "open",
+  "merged": false,
+  "mergeable": true,
+  "counts": {
+    "required": 37,
+    "passed": 36,
+    "queued": 1,
+    "inProgress": 0,
+    "notCreated": 0,
+    "failed": 0
+  },
+  "errors": [],
+  "reviews": {
+    "reviews": []
+  },
+  "reviewThreads": {
+    "review_threads": []
+  },
+  "workflowRuns": [
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "id": 46519215328,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215328"
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "id": 46519215345,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215345"
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "id": 46519215698,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215698"
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "id": 46519215684,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215684"
+    },
+    {
+      "workflow": "compact-targets.yml",
+      "id": 46519215521,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215521"
+    },
+    {
+      "workflow": "windows-wasm.yml",
+      "id": 46519215515,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46519215515"
+    }
+  ],
+  "jobs": [
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203096720,
       "name": "source",
-      "id": 142203096720,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:11:02.4644977Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -19,9 +98,13 @@
       ]
     },
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203096299,
       "name": "imported-history",
-      "id": 142203096299,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:08:44.1031428Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -31,9 +114,13 @@
       ]
     },
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203096670,
       "name": "board-targets",
-      "id": 142203096670,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:12:46.3274781Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -43,9 +130,13 @@
       ]
     },
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203096916,
       "name": "Native x64",
-      "id": 142203096916,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:13:02.0576081Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -55,9 +146,13 @@
       ]
     },
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203097099,
       "name": "Native arm64",
-      "id": 142203097099,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:11:11.6678350Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -67,12 +162,24 @@
       ]
     },
     {
-      "wf": "ci.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142203097113,
       "name": "wasm",
-      "id": 142203097113,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [
-        "Build and verify portable compiled WASM applications for both targets and every logical board",
-        "Verify real browser workers and offline single-file bundles"
+        {
+          "name": "Build and verify portable compiled WASM applications for both targets and every logical board",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify real browser workers and offline single-file bundles",
+          "status": "completed",
+          "conclusion": "success"
+        }
       ],
       "checkout": [
         "2026-11-30T22:15:11.6784620Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -82,9 +189,228 @@
       ]
     },
     {
-      "wf": "cpu-emulation.yml",
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350626,
+      "name": "Portable CLI ubuntu-24.04-arm",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:56:42.0400755Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:56:42.7475069Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:56:42.7986990Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:56:42.8042022Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350736,
+      "name": "Portable CLI macos-15",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:51:17.3541530Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:51:18.5284440Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:51:18.7685470Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:51:18.7998560Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350708,
+      "name": "Portable CLI macos-15-intel",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:58:29.1934680Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:58:30.5623360Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:58:30.9963410Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:58:31.0345500Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350616,
+      "name": "Portable CLI windows-2025",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:48:01.7086971Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:48:03.9777676Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:48:04.3194258Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:48:04.4215613Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350676,
+      "name": "Portable CLI windows-11-arm",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:52:54.0756736Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:52:55.0829269Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:52:55.4524567Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:52:55.5728893Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350398,
+      "name": "Native compiled C on macOS arm64",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350454,
+      "name": "Native compiled C on macOS x64",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:44:44.6915830Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:44:45.9579260Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:44:46.6862620Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:44:46.7612750Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350399,
+      "name": "Native compiled C on Windows x64",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:48:40.4260212Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:48:41.7250160Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:48:42.0986962Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:48:42.2019227Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350418,
+      "name": "Compiled BASIC on arduino-uno",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [],
+      "checkout": [
+        "2026-11-30T22:53:45.1184547Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:53:45.9905965Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:53:46.0667811Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:53:46.0759530Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46519215328,
+      "jobId": 142227350417,
+      "name": "Compiled BASIC on pico",
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
+      "requiredSteps": [
+        {
+          "name": "Require actual RP2040 SRAM compilation and CPU execution",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "checkout": [
+        "2026-11-30T22:51:30.7938351Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
+        "2026-11-30T22:51:31.4441254Z  * [new ref]         c603cd9e4529d375123c7668c373cf23bf9cdeea -> pull/27/merge",
+        "2026-11-30T22:51:31.4983409Z HEAD is now at c603cd9 Merge 9e32d22ee2f118b744b0e7e77885d4be3579e6ba into ce539981c69a147c348d8301bbdaee75f105b8b9",
+        "2026-11-30T22:51:31.5048032Z c603cd9e4529d375123c7668c373cf23bf9cdeea"
+      ]
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "runId": 46519215345,
+      "jobId": 142203084435,
       "name": "linux-armv7 on cortex-a7",
-      "id": 142203084435,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:10:30.6430126Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -94,9 +420,13 @@
       ]
     },
     {
-      "wf": "cpu-emulation.yml",
+      "workflow": "cpu-emulation.yml",
+      "runId": 46519215345,
+      "jobId": 142203083705,
       "name": "linux-arm64 on cortex-a53",
-      "id": 142203083705,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T21:59:10.4073207Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -106,9 +436,13 @@
       ]
     },
     {
-      "wf": "sdl-bundles.yml",
+      "workflow": "sdl-bundles.yml",
+      "runId": 46519215698,
+      "jobId": 142203084330,
       "name": "Full SDL linux-x64",
-      "id": 142203084330,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:00:45.0245784Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -118,9 +452,13 @@
       ]
     },
     {
-      "wf": "sdl-bundles.yml",
+      "workflow": "sdl-bundles.yml",
+      "runId": 46519215698,
+      "jobId": 142203085074,
       "name": "Full SDL linux-arm64",
-      "id": 142203085074,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:07:49.0002394Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -130,9 +468,13 @@
       ]
     },
     {
-      "wf": "sdl-bundles.yml",
+      "workflow": "sdl-bundles.yml",
+      "runId": 46519215698,
+      "jobId": 142203085050,
       "name": "Full SDL ARMv7 CPU execution",
-      "id": 142203085050,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:09:31.5764036Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -142,14 +484,34 @@
       ]
     },
     {
-      "wf": "sdl-bundles.yml",
+      "workflow": "sdl-bundles.yml",
+      "runId": 46519215698,
+      "jobId": 142203084911,
       "name": "Full SDL single offline HTML page",
-      "id": 142203084911,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [
-        "Install the pinned SDK and all three real browser engines",
-        "Start an actual software audio sink for browser PCM qualification",
-        "Build the complete graphical WASM host",
-        "Verify packaging boundaries and actual isolated browser execution"
+        {
+          "name": "Install the pinned SDK and all three real browser engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Start an actual software audio sink for browser PCM qualification",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the complete graphical WASM host",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify packaging boundaries and actual isolated browser execution",
+          "status": "completed",
+          "conclusion": "success"
+        }
       ],
       "checkout": [
         "2026-11-30T22:09:18.9323393Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -159,9 +521,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084798,
       "name": "riscv32",
-      "id": 142203084798,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:22:11.2770655Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -171,11 +537,19 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084756,
       "name": "wasm",
-      "id": 142203084756,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [
-        "Require independent Clang WASI applications through production direct and worker hosts"
+        {
+          "name": "Require independent Clang WASI applications through production direct and worker hosts",
+          "status": "completed",
+          "conclusion": "success"
+        }
       ],
       "checkout": [
         "2026-11-30T22:19:07.8479868Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -185,9 +559,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084655,
       "name": "sdk (microbit-v2)",
-      "id": 142203084655,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:08:27.3879159Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -197,9 +575,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084525,
       "name": "sdk (esp8266)",
-      "id": 142203084525,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:03:30.2081693Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -209,9 +591,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084693,
       "name": "sdk (stm32)",
-      "id": 142203084693,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:18:13.4280631Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -221,9 +607,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084877,
       "name": "sdk (pybadge)",
-      "id": 142203084877,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:21:57.8494931Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -233,9 +623,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084696,
       "name": "sdk (esp32)",
-      "id": 142203084696,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:09:25.8345385Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -245,9 +639,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084957,
       "name": "sdk (esp32-c3)",
-      "id": 142203084957,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:20:16.6839815Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -257,9 +655,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084605,
       "name": "sdk (esp32-s3)",
-      "id": 142203084605,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:11:02.4909777Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -269,9 +671,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084671,
       "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
-      "id": 142203084671,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:17:49.4823030Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -281,9 +687,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084062,
       "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
-      "id": 142203084062,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T21:57:23.5139179Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -293,9 +703,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084473,
       "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
-      "id": 142203084473,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:19:09.6300396Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -305,9 +719,13 @@
       ]
     },
     {
-      "wf": "direct-targets.yml",
+      "workflow": "direct-targets.yml",
+      "runId": 46519215684,
+      "jobId": 142203084662,
       "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
-      "id": 142203084662,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:16:46.1050504Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -317,9 +735,13 @@
       ]
     },
     {
-      "wf": "compact-targets.yml",
+      "workflow": "compact-targets.yml",
+      "runId": 46519215521,
+      "jobId": 142203083984,
       "name": "compact",
-      "id": 142203083984,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [],
       "checkout": [
         "2026-11-30T22:01:32.8492888Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -329,14 +751,34 @@
       ]
     },
     {
-      "wf": "windows-wasm.yml",
+      "workflow": "windows-wasm.yml",
+      "runId": 46519215515,
+      "jobId": 142203084211,
       "name": "Windows x64 builds and executes WebAssembly",
-      "id": 142203084211,
+      "head": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+      "status": "completed",
+      "conclusion": "success",
       "requiredSteps": [
-        "Require production compiled application host and worker contracts",
-        "Execute production compiled application hosts and every logical board profile",
-        "Build the full SDL WebAssembly host through all three Windows Python entry points",
-        "Verify the full SDL build, tool provenance, input freshness and retained notices"
+        {
+          "name": "Require production compiled application host and worker contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute production compiled application hosts and every logical board profile",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+          "status": "completed",
+          "conclusion": "success"
+        }
       ],
       "checkout": [
         "2026-11-30T21:56:53.8511692Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c603cd9e4529d375123c7668c373cf23bf9cdeea:refs/remotes/pull/27/merge",
@@ -346,80 +788,15 @@
       ]
     }
   ],
-  "pending": [
-    {
-      "wf": "ci.yml",
-      "name": "Portable CLI ubuntu-24.04-arm",
-      "id": 142227350626,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Portable CLI macos-15",
-      "id": 142227350736,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Portable CLI macos-15-intel",
-      "id": 142227350708,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Portable CLI windows-2025",
-      "id": 142227350616,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Portable CLI windows-11-arm",
-      "id": 142227350676,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Native compiled C on macOS arm64",
-      "id": 142227350398,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Native compiled C on macOS x64",
-      "id": 142227350454,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Native compiled C on Windows x64",
-      "id": 142227350399,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Compiled BASIC on arduino-uno",
-      "id": 142227350418,
-      "status": "queued"
-    },
-    {
-      "wf": "ci.yml",
-      "name": "Compiled BASIC on pico",
-      "id": 142227350417,
-      "status": "queued"
-    }
-  ],
-  "failures": [],
-  "workflowRunIds": {
-    "ci.yml": 46519215328,
-    "cpu-emulation.yml": 46519215345,
-    "sdl-bundles.yml": 46519215698,
-    "direct-targets.yml": 46519215684,
-    "compact-targets.yml": 46519215521,
-    "windows-wasm.yml": 46519215515
-  },
-  "reviews": [],
-  "unresolvedThreads": [],
-  "artifactVerifications": [
+  "observedAt": "2026-11-30 23:05:54 UTC",
+  "expectedTree": "79891dbd299e5ce83e0f88bfefdd625ad0c4ac99",
+  "currentMain": "b642b59508d2ab9272f9d24f89830a59e6dae550",
+  "currentMainCompositionMatches": true,
+  "repositoryRulesets": [],
+  "mainProtected": false,
+  "canMerge": false,
+  "continuationOwner": "Persistent hourly watch Automation_845d399ee8488191a1ab2364b27a6772",
+  "verifiedEvidence": [
     "pr27-compiled-browser-verification.json",
     "pr27-sdl-browser-verification.json",
     "pr27-windows-sdl-verification.json"

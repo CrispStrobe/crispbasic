@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30 23:04:52 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 29,
+  "headSha": "c89bde844757c8e416a3244672498dcdfda6ab11",
+  "base": "work/sdl-platform-continuation-20261130",
+  "merged": false,
+  "workflowRunId": 46531813026,
+  "job": {
+    "id": 142247417271,
+    "name": "Full SDL single offline HTML page",
+    "status": "queued",
+    "conclusion": null,
+    "run_id": 46531813026,
+    "logs_url": null,
+    "steps": null
+  },
+  "hostedQualificationPassed": false,
+  "assessment": "The current-head browser job remains queued with no recorded steps or logs. It has not executed or passed its required checks; there is no reported test failure to triage.",
+  "requiredBrowserSuites": {
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "perEngine": {
+      "interactive": 14,
+      "live": 6,
+      "offline": 15
+    },
+    "totalTests": 105,
+    "runtimeRequirement": "Every suite and engine must use the same receipt, JavaScript and WASM SHA-256 values."
+  },
+  "localEvidence": {
+    "status": "passed",
+    "tests": 105,
+    "producerCommit": "68296e2886ca6a4ed202f0168588caa651579c20",
+    "aggregate": "/tmp/crispbasic-work-20261130/repo/.build/sdl-all-browser-evidence.json",
+    "aggregateSha256": "82dbac8ae0f6127dc3c8ec23b2e377ddf3d08ad86567c458913a5227d89bd0a9",
+    "note": "Current c89bde8 source-equivalence verification and durable evidence archive are maintained by the root agent; local execution does not replace this hosted gate."
+  },
+  "superseded": {
+    "headSha": "68296e2886ca6a4ed202f0168588caa651579c20",
+    "workflowRunId": 46529985189,
+    "jobId": 142241050045,
+    "qualifiesCurrentHead": false
+  },
+  "actionsTaken": "Read-only monitoring. No rerun, cancellation, source edit or merge performed by this agent during hosted triage."
+}

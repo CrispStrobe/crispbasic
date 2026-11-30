@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-11-30T22:45:19.250Z",
+  "pullRequest": 29,
+  "head": "68296e2886ca6a4ed202f0168588caa651579c20",
+  "headTree": "c0d1d4a91c94028a3ecac0baeffb6e90cbe7a9ad",
+  "testMerge": "4df1e6bc1f09d71281556a348a34c2812176a8d3",
+  "testTree": "c0d1d4a91c94028a3ecac0baeffb6e90cbe7a9ad",
+  "basePullRequest": 27,
+  "workflowRunIds": {
+    "ci.yml": 46529985162,
+    "cpu-emulation.yml": 46529985121,
+    "sdl-bundles.yml": 46529985189,
+    "direct-targets.yml": 46529985024,
+    "compact-targets.yml": 46529985304,
+    "windows-wasm.yml": 46529985206
+  },
+  "manifest": "validation/compiled-sdl-interaction-20261130/hosted-acceptance.json",
+  "requiredJobCount": 41,
+  "selectedRunReason": "Latest full qualification after ready state and ci:full label, all at the exact candidate.",
+  "pending": 41,
+  "passed": 0,
+  "failed": 0,
+  "merged": false,
+  "status": "superseded-source-checkpoint",
+  "supersededReason": "Root integrating native SDL fixture pointer correction and current documentation into a fresh PR29 candidate; this41-job selection is historical and cannot qualify the replacement head."
+}

@@ -1,0 +1,694 @@
+{
+  "pullRequest": 29,
+  "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+  "base": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "baseRef": "work/sdl-platform-continuation-20261130",
+  "testedMerge": "67624958eef5f2a27c1448f3b88e40d4129d1978",
+  "draft": false,
+  "ready": true,
+  "state": "open",
+  "merged": false,
+  "mergeable": true,
+  "counts": {
+    "required": 41,
+    "passed": 0,
+    "queued": 30,
+    "inProgress": 0,
+    "notCreated": 11,
+    "failed": 0
+  },
+  "errors": [],
+  "reviews": {
+    "reviews": []
+  },
+  "reviewThreads": {
+    "review_threads": []
+  },
+  "workflowRuns": [
+    {
+      "workflow": "ci.yml",
+      "id": 46531813018,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813018"
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "id": 46531813219,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813219"
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "id": 46531813026,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813026"
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "id": 46531813019,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813019"
+    },
+    {
+      "workflow": "compact-targets.yml",
+      "id": 46531813159,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813159"
+    },
+    {
+      "workflow": "windows-wasm.yml",
+      "id": 46531813063,
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46531813063"
+    }
+  ],
+  "jobs": [
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414138,
+      "name": "source",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414754,
+      "name": "imported-history",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414409,
+      "name": "board-targets",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414801,
+      "name": "Native x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414418,
+      "name": "Native arm64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": 142247414569,
+      "name": "wasm",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Build and verify portable compiled WASM applications for both targets and every logical board",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify real browser workers and offline single-file bundles",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Portable CLI ubuntu-24.04-arm",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Portable CLI macos-15",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Portable CLI macos-15-intel",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Portable CLI windows-2025",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Portable CLI windows-11-arm",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Native compiled C on macOS arm64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Native compiled C on macOS x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Native compiled C on Windows x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Native compiled C on Windows ARM64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Install the pinned native ARM64 C99 toolchain",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Build real PE applications and compare raw bytes with the independent interpreter",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Require binary stream, host clock, PE identity and source preservation checks",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Compiled BASIC on arduino-uno",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "ci.yml",
+      "runId": 46531813018,
+      "jobId": null,
+      "name": "Compiled BASIC on pico",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "not_created",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require actual RP2040 SRAM compilation and CPU execution",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "runId": 46531813219,
+      "jobId": 142247413772,
+      "name": "linux-armv7 on cortex-a7",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "runId": 46531813219,
+      "jobId": 142247414118,
+      "name": "linux-arm64 on cortex-a53",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417113,
+      "name": "Full SDL linux-x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417181,
+      "name": "Full SDL linux-arm64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247416785,
+      "name": "Full SDL ARMv7 CPU execution",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417271,
+      "name": "Full SDL single offline HTML page",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Install the pinned SDK and all three real browser engines",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Start an actual software audio sink for browser PCM qualification",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Build the complete graphical WASM host",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify packaging boundaries and actual isolated browser execution",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417404,
+      "name": "Full native SDL macos-arm64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417387,
+      "name": "Full native SDL macos-x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "runId": 46531813026,
+      "jobId": 142247417248,
+      "name": "Full native SDL windows-x64",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415656,
+      "name": "riscv32",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415740,
+      "name": "wasm",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require independent Clang WASI applications through production direct and worker hosts",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415629,
+      "name": "sdk (microbit-v2)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415955,
+      "name": "sdk (esp8266)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415922,
+      "name": "sdk (stm32)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415834,
+      "name": "sdk (pybadge)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415548,
+      "name": "sdk (esp32)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415847,
+      "name": "sdk (esp32-c3)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247416185,
+      "name": "sdk (esp32-s3)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415893,
+      "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415651,
+      "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415914,
+      "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "runId": 46531813019,
+      "jobId": 142247415940,
+      "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "compact-targets.yml",
+      "runId": 46531813159,
+      "jobId": 142247413577,
+      "name": "compact",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": []
+    },
+    {
+      "workflow": "windows-wasm.yml",
+      "runId": 46531813063,
+      "jobId": 142247413465,
+      "name": "Windows x64 builds and executes WebAssembly",
+      "head": "c89bde844757c8e416a3244672498dcdfda6ab11",
+      "status": "queued",
+      "conclusion": null,
+      "requiredSteps": [
+        {
+          "name": "Require production compiled application host and worker contracts",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Execute production compiled application hosts and every logical board profile",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+          "status": "not_started",
+          "conclusion": null
+        },
+        {
+          "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+          "status": "not_started",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "observedAt": "2026-11-30 23:05:54 UTC",
+  "expectedTree": "581b9a9e233fad0903613d8efcb8efb7da749bec",
+  "currentMain": "b642b59508d2ab9272f9d24f89830a59e6dae550",
+  "currentMainCompositionMatches": true,
+  "repositoryRulesets": [],
+  "mainProtected": false,
+  "canMerge": false,
+  "continuationOwner": "Persistent hourly watch Automation_845d399ee8488191a1ab2364b27a6772",
+  "localEvidence": {
+    "producerHead": "68296e2886ca6a4ed202f0168588caa651579c20",
+    "testsPassed": 105,
+    "sourceInputs": 62,
+    "sourceEquivalenceToCurrentHead": "Verified by root/compiler agents; must preserve producer identity.",
+    "hostedEvidenceStillRequired": true
+  }
+}
