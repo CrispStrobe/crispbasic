@@ -36,7 +36,8 @@ native Windows compiler runtime itself configures its C standard streams for
 binary I/O.
 
 `--runtime-pack PATH` selects an existing verified SDL pack. `--title TEXT`
-sets the viewer title. `--force` permits replacement of an existing output,
+sets the web page title and the bundled title metadata; it does not override
+the native SDL window caption. `--force` permits replacement of an existing output,
 but never the input stream or its symlink/hard-link aliases. The underlying
 bundler's runtime-file protections also apply. `--json` returns
 the artifact identity and the input stream's byte count and SHA-256.

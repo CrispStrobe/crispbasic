@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {buildCompiledC, verifyWindowsCompiledExecutable} from '../src/compiler-targets.mjs';
 import {compilerPlatform} from '../src/compiler/platform.mjs';
+import {compileSource} from '../src/compiler/index.mjs';
 
 function pe(machine = 0x8664, magic = 0x020b) {
     const bytes = Buffer.alloc(512);
@@ -36,6 +37,33 @@ test('Windows native artifacts require the host PE machine, class and executable
     ]) assert.throws(() => verifyWindowsCompiledExecutable(mutate(pe()), 'x64'),
         error => error.code === 'invalid-artifact');
     assert.throws(() => verifyWindowsCompiledExecutable(pe(), 'unknown'), /Windows unknown PE/);
+});
+
+test('generated MinGW C selects C99 stdio before any header and refuses a disabled formatter', () => {
+    for (const numericProfile of ['native-bbcsdl', 'binary64', 'extended']) {
+        const source = compileSource('PRINT ;1.25\nEND\n', {numericProfile}).c;
+        // The first included header can itself include _mingw.h. Preprocess
+        // the actual emitted prologue, requiring the contract before headers.
+        const prologue = source.slice(0, source.indexOf('#include')) + (numericProfile === 'binary64' ? '' :
+            '\n#if !defined(__USE_MINGW_ANSI_STDIO) || __USE_MINGW_ANSI_STDIO != 1\n#error formatter was not selected before headers\n#endif\n');
+        for (const flags of [[], ['-D__USE_MINGW_ANSI_STDIO=1'], ['-D__USE_MINGW_ANSI_STDIO=0']]) {
+            const result = spawnSync(process.env.CC || 'gcc', ['-E', '-P', '-x', 'c',
+                '-U__arm__', '-U__aarch64__', '-U__EMSCRIPTEN__', '-D__MINGW32__=1', ...flags, '-'],
+                {input: prologue, encoding: 'utf8', timeout: 10000});
+            assert.ifError(result.error);
+            if (numericProfile !== 'binary64' && flags[0]?.endsWith('=0')) {
+                assert.notEqual(result.status, 0);
+                assert.match(result.stderr, /CrispBASIC long double profiles require MinGW ANSI stdio/);
+            } else assert.equal(result.status, 0, result.stderr);
+        }
+    }
+    const source = compileSource('END\n').c;
+    const nativeArmPrologue = source.slice(0, source.indexOf('#include'));
+    const result = spawnSync(process.env.CC || 'gcc', ['-E', '-P', '-x', 'c',
+        '-D__MINGW32__=1', '-D__aarch64__=1', '-D__USE_MINGW_ANSI_STDIO=0', '-'],
+        {input: nativeArmPrologue, encoding: 'utf8', timeout: 10000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, 'native ARM uses binary64 and retains its stdio contract: ' + result.stderr);
 });
 
 test('Windows default suffix and program.exe staging both preserve the original source', async t => {

@@ -4,6 +4,10 @@ import {readFile} from 'node:fs/promises';
 export const compilerWindowsCases = [
     {name: 'native-default', source: 'PRINT "CrispBASIC Windows"\nPRINT ;1.5+2.25\nEND\n',
         expected: Buffer.from('CrispBASIC Windows\r\n3.75\r\n'), numericProfile: 'native-bbcsdl', defaultOutput: true},
+    {name: 'native-extended-format', source: '@%=&20200\nPRINT ;1.25;":";12345.75\n@%=&10500\nPRINT ;12.5\nEND\n',
+        expected: Buffer.from('1.25:12345.75\r\n1.2500E1  \r\n'), numericProfile: 'native-bbcsdl'},
+    {name: 'colour-rgb', source: 'COLOUR 3\nCOLOR 129\nCOLOUR 1,4\nCOLOUR 2,0,180,220\nEND\n',
+        expected: Buffer.from([17, 3, 17, 129, 19, 1, 4, 0, 0, 0, 19, 2, 16, 0, 180, 220])},
     {name: 'vdu-every-byte', source: 'FOR i%=0 TO 255\nVDU i%\nNEXT\nEND\n',
         expected: Buffer.from(Array.from({length: 256}, (_, index) => index))},
     {name: 'input-ctrl-z', source: 'INPUT LINE a$\nPRINT ;LEN(a$);":";ASC(MID$(a$,2,1));":";a$\nEND\n',

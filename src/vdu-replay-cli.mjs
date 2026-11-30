@@ -9,7 +9,7 @@ Package a finite raw VDU capture with the existing full SDL renderer.
   --target NAME       linux-x64, linux-arm64, linux-armv7, or web (default: host)
   --output PATH, -o   Output executable or HTML page (default: capture.viewer / capture.html)
   --runtime-pack DIR  Select a verified full SDL runtime pack
-  --title TEXT        Viewer title (default: input filename)
+  --title TEXT        Web page / bundle metadata title (default: input filename)
   --no-hold           Exit native replay at EOF; default waits for a key
   --force             Replace an existing output, never the input capture
   --json              Print the artifact receipt as JSON
