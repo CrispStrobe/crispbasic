@@ -1,0 +1,80 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "runId": 46368119226,
+  "headCommit": {
+    "sha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+    "node_id": "C_kwDOV_dKSdoAKDRmY2UwNGJmNTU5OTBhYzE1ZGE5NDlmNzhhZGJhODQxYjAzNzVmYzQ",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/4fce04bf55990ac15da949f78adba841b0375fc4",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/commit/4fce04bf55990ac15da949f78adba841b0375fc4",
+    "author": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T05:22:11Z"
+    },
+    "committer": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T05:22:11Z"
+    },
+    "tree": {
+      "sha": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d"
+    },
+    "message": "Support bounded paired continuations and preserve compact error ordering",
+    "parents": [
+      {
+        "sha": "344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/344c1b43ba5125852b86dedaa8b1a6d306175c7c"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "mergeCommit": {
+    "sha": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+    "node_id": "C_kwDOV_dKSdoAKGZhNGQxZTVhMjYyNzNiZjA2YTVmZjdmZDNkYTQyZTkzZTIwMThkYzc",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/commit/fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+    "author": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-11-30T05:22:35Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-11-30T05:22:35Z"
+    },
+    "tree": {
+      "sha": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d"
+    },
+    "message": "Merge 4fce04bf55990ac15da949f78adba841b0375fc4 into 344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+    "parents": [
+      {
+        "sha": "344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/344c1b43ba5125852b86dedaa8b1a6d306175c7c"
+      },
+      {
+        "sha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/4fce04bf55990ac15da949f78adba841b0375fc4",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDQgbCRC1aQ7uu5UhlAAAmRMQAB87tiCHzKsfSoT8/dZE98Ic\n5ZUXimru3K0LFqCNuIP92VpIR3ORiRba74TwsqY/W24UopvHl8vvS1aV9eVR/Uw3\nhoejRoJu9aO9mA4qmDCBBde+El3rTHqPUUE3oXzLc6HQYM5GQNUVB1dtmtgjWDHQ\nwmoi6esPDQ62Z8r04PmewXWh9BNHM3v8GCnF7/QdbsPFgM6oDjnhE/l2L/7Je5E8\nNv/A6T+pNFCNRO1EemLsE5AV8p1Rctx2D3LW+Q9Le/2bHCyA1QRi9fr/YQTaSvFW\nGncL7vOr3pTl2XVloDs41pJbrzBNKHs+JQcqgcAyVFc/fWeR0y1FUIqZKwZy9HyY\nWf9+8mRtmPoNF+gUzHrc3kCNywE9iTyfZLuPzo3HJj7E4fcO3Bvrbr1J97mr67p0\ns7K3JiQEYyG5+3zCUh15twVf3iqK1GqUZsdSz0A6Er6mzafwDOQodJu5dBcNZ3Wv\njrSaPU8hHuoTrqENTWWkpd0nXpTXjLRSncRcfO/BvpuTYlt8HkO65FAoZTKUaqaA\njFGhJsMilDFrcLPWr9yo3W1uoD3SfQcutmbTUCOdA7pPjgita++uoGMd5a9OZ72l\nmN7qPYLmEZrBW81rWz0bw5Ls38TXcvoqeLnaaYdXk5UmWCMvhCRnF7LkqgHto1IC\nly9Iva5NTrLGtymHWmMc\n=bk+K\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d\nparent 344c1b43ba5125852b86dedaa8b1a6d306175c7c\nparent 4fce04bf55990ac15da949f78adba841b0375fc4\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796016155 +0100\ncommitter GitHub <noreply@github.com> 1796016155 +0100\n\nMerge 4fce04bf55990ac15da949f78adba841b0375fc4 into 344c1b43ba5125852b86dedaa8b1a6d306175c7c\n",
+      "verified_at": "2026-11-30T05:22:35Z"
+    }
+  },
+  "sameTree": true
+}

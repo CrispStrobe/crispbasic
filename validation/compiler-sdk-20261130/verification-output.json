@@ -1,0 +1,69 @@
+{
+  "sdkBuildsPassed": 7,
+  "verifiedArtifactMembers": 42,
+  "boards": [
+    {
+      "target": "esp32",
+      "flashBytes": 299289,
+      "staticRamBytes": 21852,
+      "flashLimitBytes": 1310720,
+      "staticRamLimitBytes": 120484,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "esp32-c3",
+      "flashBytes": 306752,
+      "staticRamBytes": 61660,
+      "flashLimitBytes": 1310720,
+      "staticRamLimitBytes": 317200,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "esp32-s3",
+      "flashBytes": 295521,
+      "staticRamBytes": 57064,
+      "flashLimitBytes": 3342336,
+      "staticRamLimitBytes": 323584,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "esp8266",
+      "flashBytes": 299207,
+      "staticRamBytes": 30016,
+      "flashLimitBytes": 1044464,
+      "staticRamLimitBytes": 77824,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "microbit-v2",
+      "flashBytes": 39772,
+      "staticRamBytes": 640,
+      "flashLimitBytes": 524288,
+      "staticRamLimitBytes": 126976,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "pybadge",
+      "flashBytes": 48544,
+      "staticRamBytes": 3052,
+      "flashLimitBytes": 507904,
+      "staticRamLimitBytes": 192512,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    },
+    {
+      "target": "stm32",
+      "flashBytes": 60864,
+      "staticRamBytes": 3648,
+      "flashLimitBytes": 65536,
+      "staticRamLimitBytes": 16384,
+      "reservedStackBytes": 4096,
+      "numericFormat": "binary64"
+    }
+  ]
+}

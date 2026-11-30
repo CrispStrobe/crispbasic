@@ -1,0 +1,137 @@
+{
+  "artifacts": [
+    {
+      "id": 15353735762,
+      "name": "crispbasic-sdk-stm32-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 137668,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353735762",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353735762/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:44:35Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:44:35Z",
+      "digest": "sha256:4556f1a4cf34d8f40257aa325581e99c0f4180e9682fd72178ab4aa339a8ae59",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15353581227,
+      "name": "crispbasic-sdk-esp32-c3-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 2459610,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353581227",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353581227/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:44:24Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:44:24Z",
+      "digest": "sha256:281a686b2f3649a2c48a0a10f023c0f4d695ef1f1f46d6a963a23fc24de723ef",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15353416886,
+      "name": "crispbasic-sdk-pybadge-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 117903,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353416886",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353416886/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:44:34Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:44:34Z",
+      "digest": "sha256:9b58aa1348bd3cbd5f4704bf4ec331b890e2eecbe0520f715ee39d8c0b57bc63",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15352944378,
+      "name": "crispbasic-sdk-microbit-v2-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 120089,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352944378",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352944378/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:43:30Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:43:30Z",
+      "digest": "sha256:2b974298fa57c18ca5f9fbe5701da2864c88a043f4267f0e4e93b1c0fa551562",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15352834910,
+      "name": "crispbasic-sdk-esp8266-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 817142,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352834910",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352834910/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:44:47Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:44:47Z",
+      "digest": "sha256:59fc1b3f0499c2274ccb632f84203bd494726825979bc47b77d34e25e4f5e0e7",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15352693939,
+      "name": "crispbasic-sdk-esp32-s3-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 2687708,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352693939",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352693939/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:43:58Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:43:58Z",
+      "digest": "sha256:225e70f534f5f7b4be511af760a2ded363f1b1dd3eb8b06e0e4a5adc30d8f5d7",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    },
+    {
+      "id": 15352629652,
+      "name": "crispbasic-sdk-esp32-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "size_in_bytes": 2521761,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352629652",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352629652/zip",
+      "expired": false,
+      "created_at": "2026-11-30T06:43:34Z",
+      "expires_at": "2027-02-28T06:41:19Z",
+      "updated_at": "2026-11-30T06:43:34Z",
+      "digest": "sha256:d692c56473380ac673d343df05a460c89e2dc5289a1c376638777f77b426fc23",
+      "workflow_run": {
+        "id": 46368119226,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "feat/compiler-continuations-20261130",
+        "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+      }
+    }
+  ]
+}

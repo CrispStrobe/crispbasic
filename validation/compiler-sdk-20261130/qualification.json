@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "CrispStrobe/crispbasic",
+    "headCommit": "4fce04bf55990ac15da949f78adba841b0375fc4",
+    "checkoutCommit": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+    "tree": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+    "sha256": {
+      "scripts/build-sdk-target.py": "25f706205c7bbc18ed2d5ec13505fdc6ade01e74ca2a17ffb0c491fece2ad035",
+      "src/compiler/sdk-boards.json": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d",
+      "examples/compiler/targets/numeric.bas": "b7177e1f285c711bd726a33e9ec31c0f72b7861d170fa5b7a2f7a8e775300a79"
+    }
+  },
+  "runId": 46368119226,
+  "scope": "Real SDK compile/link and package/resource verification. No emulator or physical board execution.",
+  "boards": [
+    {
+      "target": "esp32",
+      "mcu": "esp32",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32dev",
+      "resources": {
+        "flashBytes": 299289,
+        "staticRamBytes": 21852,
+        "flashLimitBytes": 1310720,
+        "staticRamLimitBytes": 120484,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "1b1f1473e952cb72b3a6446291e9ad73a432ea9b085c305a83129f6fa2f72374",
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 4096,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 17536,
+          "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 299392,
+          "sha256": "4ce4f41c9a42b92af1ef546510fe8b59bf9cc64c0301f4db62f07c66c8474f45"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32",
+          "write_flash",
+          "0x1000",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "artifacts": [
+        {
+          "bytes": 186448,
+          "format": "firmware-zip",
+          "sha256": "49702a3c782d5167313e8f2b3b0cba59679528c3eeecae848b6c55569449c6c2"
+        },
+        {
+          "bytes": 6322896,
+          "format": "elf",
+          "sha256": "8f262ae788ea7f8a94bd5a3daff738b00814f1a9ddf00529bd8112d517585687"
+        },
+        {
+          "bytes": 21201,
+          "format": "project-zip",
+          "sha256": "f7384410f5ab9b8f25d7aaf6112e3e6d6b5d17e00ed539456a3ce5c1be7e6282"
+        },
+        {
+          "bytes": 989,
+          "format": "board-json",
+          "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15352629652,
+        "name": "crispbasic-sdk-esp32-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 2521761,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352629652",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352629652/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:43:34Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:43:34Z",
+        "digest": "sha256:d692c56473380ac673d343df05a460c89e2dc5289a1c376638777f77b426fc23",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp32-c3",
+      "mcu": "esp32c3",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32-c3-devkitm-1",
+      "resources": {
+        "flashBytes": 306752,
+        "staticRamBytes": 61660,
+        "flashLimitBytes": 1310720,
+        "staticRamLimitBytes": 317200,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "29c688032b718cfac6428b7374383df7319072a60602f493f682d9806d1e36ea",
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 13248,
+          "sha256": "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 306864,
+          "sha256": "154840daadde8d965dd5e31f6f509d6f8dd35f78837451491d3ba45ef394c05c"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32c3",
+          "write_flash",
+          "0x0",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "artifacts": [
+        {
+          "bytes": 183826,
+          "format": "firmware-zip",
+          "sha256": "d781698576c53b9f133912a94afb13a4d7863aab8ca67b417cdc371f2e4f4766"
+        },
+        {
+          "bytes": 6345036,
+          "format": "elf",
+          "sha256": "ccf634a2e1af1fb2947e5f0f7070060984d5af0ec5b05959dfe54edc28a1072f"
+        },
+        {
+          "bytes": 21064,
+          "format": "project-zip",
+          "sha256": "2db5c4c0910503ca66a33f506800801a6ad039cbfd335b4cb4ce83e67d46d9c4"
+        },
+        {
+          "bytes": 822,
+          "format": "board-json",
+          "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15353581227,
+        "name": "crispbasic-sdk-esp32-c3-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 2459610,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353581227",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353581227/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:44:24Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:44:24Z",
+        "digest": "sha256:281a686b2f3649a2c48a0a10f023c0f4d695ef1f1f46d6a963a23fc24de723ef",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp32-s3",
+      "mcu": "esp32s3",
+      "platform": "espressif32@6.12.0",
+      "sdkBoard": "esp32-s3-devkitc-1",
+      "resources": {
+        "flashBytes": 295521,
+        "staticRamBytes": 57064,
+        "flashLimitBytes": 3342336,
+        "staticRamLimitBytes": 323584,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "88d217fd4356db1b3a9a7882fc0161ae306b724dc0d157bcd792e56893bc0992",
+      "flashImages": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 15104,
+          "sha256": "1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343"
+        },
+        {
+          "file": "partitions.bin",
+          "offset": 32768,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 3072,
+          "sha256": "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c"
+        },
+        {
+          "file": "boot_app0.bin",
+          "offset": 57344,
+          "format": "bin",
+          "role": "boot-support",
+          "bytes": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "file": "firmware.bin",
+          "offset": 65536,
+          "format": "bin",
+          "role": "application",
+          "bytes": 295632,
+          "sha256": "faba207defa2902f1c8c084907cadfe7602c7f0e924bdcc37f0d1e61b6a3c643"
+        }
+      ],
+      "flashUpload": {
+        "tool": "esptool",
+        "args": [
+          "--chip",
+          "esp32s3",
+          "write_flash",
+          "0x0",
+          "bootloader.bin",
+          "0x8000",
+          "partitions.bin",
+          "0xe000",
+          "boot_app0.bin",
+          "0x10000",
+          "firmware.bin"
+        ],
+        "note": "Supply --port for the intended board before write_flash."
+      },
+      "artifacts": [
+        {
+          "bytes": 183102,
+          "format": "firmware-zip",
+          "sha256": "d68baa24aca4bb71c1e84a75d3b36d6a7340305f4d9202977c910b194032ff99"
+        },
+        {
+          "bytes": 6875952,
+          "format": "elf",
+          "sha256": "b70292b28bfafbd5a194eb1460e27d0204351e172b15c12c40f25d2f34493656"
+        },
+        {
+          "bytes": 21261,
+          "format": "project-zip",
+          "sha256": "0f6973e001d5b197e5a4f59b128c7b3d642b94bf9fbc288948481baf66d92716"
+        },
+        {
+          "bytes": 1091,
+          "format": "board-json",
+          "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15352693939,
+        "name": "crispbasic-sdk-esp32-s3-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 2687708,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352693939",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352693939/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:43:58Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:43:58Z",
+        "digest": "sha256:225e70f534f5f7b4be511af760a2ded363f1b1dd3eb8b06e0e4a5adc30d8f5d7",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "esp8266",
+      "mcu": "esp8266",
+      "platform": "espressif8266@4.2.1",
+      "sdkBoard": "nodemcuv2",
+      "resources": {
+        "flashBytes": 299207,
+        "staticRamBytes": 30016,
+        "flashLimitBytes": 1044464,
+        "staticRamLimitBytes": 77824,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "74fee5066d5aff8d5d17c827ea747c93f07495f6a0cacea1a606d6bf816c0611",
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 0,
+          "format": "bin",
+          "role": "application",
+          "bytes": 303296,
+          "sha256": "25ba431a5b6976a85ced38d737838e5763a6e09d907866cfc30a8caa11ba1f19"
+        }
+      ],
+      "flashUpload": null,
+      "artifacts": [
+        {
+          "bytes": 223430,
+          "format": "firmware-zip",
+          "sha256": "124b6a504ad0334c4b34402c8d9ffdc1db68bbd7a1261e62b2c0043acdc45ceb"
+        },
+        {
+          "bytes": 1276400,
+          "format": "elf",
+          "sha256": "b3720e9517626986051ed8621bf16079d85719e8dfec3d618bd9fcc17df17e35"
+        },
+        {
+          "bytes": 20990,
+          "format": "project-zip",
+          "sha256": "4163457830666c67e816068990aa11500df3d3eb4a3366ef51ee9c3865ed4862"
+        },
+        {
+          "bytes": 752,
+          "format": "board-json",
+          "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15352834910,
+        "name": "crispbasic-sdk-esp8266-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 817142,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352834910",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352834910/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:44:47Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:44:47Z",
+        "digest": "sha256:59fc1b3f0499c2274ccb632f84203bd494726825979bc47b77d34e25e4f5e0e7",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "microbit-v2",
+      "mcu": "nrf52833",
+      "platform": "nordicnrf52@10.9.0",
+      "sdkBoard": "bbcmicrobit_v2",
+      "resources": {
+        "flashBytes": 39772,
+        "staticRamBytes": 640,
+        "flashLimitBytes": 524288,
+        "staticRamLimitBytes": 126976,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "4e8396f1c4ef62f02326d023f526d239b77f3026a4078f6f8f4c3dad55b2c595",
+      "flashImages": [
+        {
+          "file": "firmware.hex",
+          "offset": null,
+          "format": "hex",
+          "role": "application",
+          "bytes": 111909,
+          "sha256": "9ecaea08f200b8e78a9adcfcc932680e96659036e42a46a78778129e3173a19e"
+        }
+      ],
+      "flashUpload": null,
+      "artifacts": [
+        {
+          "bytes": 45351,
+          "format": "firmware-zip",
+          "sha256": "d8dbfbee7ac7299368405f9cc5a03dfb2848b81b14abe1062e1402a70bdcdd02"
+        },
+        {
+          "bytes": 170668,
+          "format": "elf",
+          "sha256": "dd0d633842aaa9a3d355cb35c68acc64f47b6b6c2942c082cd2fdb5ba697524e"
+        },
+        {
+          "bytes": 20925,
+          "format": "project-zip",
+          "sha256": "cf00acec26e39115f63b4541a63c763f72d5e5400536fdee04e89c6fc69657a8"
+        },
+        {
+          "bytes": 670,
+          "format": "board-json",
+          "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15352944378,
+        "name": "crispbasic-sdk-microbit-v2-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 120089,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352944378",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15352944378/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:43:30Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:43:30Z",
+        "digest": "sha256:2b974298fa57c18ca5f9fbe5701da2864c88a043f4267f0e4e93b1c0fa551562",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "pybadge",
+      "mcu": "samd51j19a",
+      "platform": "atmelsam@8.3.0",
+      "sdkBoard": "adafruit_pybadge_m4",
+      "resources": {
+        "flashBytes": 48544,
+        "staticRamBytes": 3052,
+        "flashLimitBytes": 507904,
+        "staticRamLimitBytes": 192512,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "cdd45a514b3d131dd75b1102f229db80cdb10c92cb8d41f5fc1f76b1472fe17e",
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 16384,
+          "format": "bin",
+          "role": "application",
+          "bytes": 48544,
+          "sha256": "fe25c1ac8b6fd57a8bbbf9b803b76db45fec35a3153bfc14a8cc4923c3844831"
+        }
+      ],
+      "flashUpload": null,
+      "artifacts": [
+        {
+          "bytes": 34120,
+          "format": "firmware-zip",
+          "sha256": "fd48ed7e86c1d5c04fe9baaa24d2d84861f7c9356aa5faa631659fecf7e21ae9"
+        },
+        {
+          "bytes": 100504,
+          "format": "elf",
+          "sha256": "01ebd70d611a6b761cc1fbdbba2b77860f7980400a15daedf48ddbd6ab94105e"
+        },
+        {
+          "bytes": 21098,
+          "format": "project-zip",
+          "sha256": "9ab2e89cce2d980b34ba42d4ea19cbaedd35fd3dae62eea5305845318c7ad2ae"
+        },
+        {
+          "bytes": 863,
+          "format": "board-json",
+          "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15353416886,
+        "name": "crispbasic-sdk-pybadge-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 117903,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353416886",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353416886/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:44:34Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:44:34Z",
+        "digest": "sha256:9b58aa1348bd3cbd5f4704bf4ec331b890e2eecbe0520f715ee39d8c0b57bc63",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    },
+    {
+      "target": "stm32",
+      "mcu": "stm32f103c8t6",
+      "platform": "ststm32@19.5.0",
+      "sdkBoard": "bluepill_f103c8",
+      "resources": {
+        "flashBytes": 60864,
+        "staticRamBytes": 3648,
+        "flashLimitBytes": 65536,
+        "staticRamLimitBytes": 16384,
+        "reservedStackBytes": 4096,
+        "numericFormat": "binary64"
+      },
+      "numericProfile": "binary64",
+      "generatedCSha256": "713952d5139e49d8240258492ee90b5ea7df8026571c30576a9de416f7c2fdcb",
+      "flashImages": [
+        {
+          "file": "firmware.bin",
+          "offset": 134217728,
+          "format": "bin",
+          "role": "application",
+          "bytes": 60872,
+          "sha256": "f9d32fb1419312b5ac0bf78d12a38f90357fb5e4f971a641a06a6a613153e326"
+        }
+      ],
+      "flashUpload": null,
+      "artifacts": [
+        {
+          "bytes": 43611,
+          "format": "firmware-zip",
+          "sha256": "b3ce2b7118125f749b0face4f1748ef176868fb7fef0221f827d3e51e3a28de2"
+        },
+        {
+          "bytes": 100744,
+          "format": "elf",
+          "sha256": "27e76a5a6d6d4082f5f4a1fe27cd92cf6964cef09591a7d457461ac670a107e8"
+        },
+        {
+          "bytes": 21148,
+          "format": "project-zip",
+          "sha256": "e98ccf3077bb9cb3ab791aea738be20ba29393bd96986d9883018818a9c2edaf"
+        },
+        {
+          "bytes": 906,
+          "format": "board-json",
+          "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+        }
+      ],
+      "githubArtifact": {
+        "id": 15353735762,
+        "name": "crispbasic-sdk-stm32-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+        "size_in_bytes": 137668,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353735762",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15353735762/zip",
+        "expired": false,
+        "created_at": "2026-11-30T06:44:35Z",
+        "expires_at": "2027-02-28T06:41:19Z",
+        "updated_at": "2026-11-30T06:44:35Z",
+        "digest": "sha256:4556f1a4cf34d8f40257aa325581e99c0f4180e9682fd72178ab4aa339a8ae59",
+        "workflow_run": {
+          "id": 46368119226,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-continuations-20261130",
+          "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4"
+        }
+      },
+      "validation": {
+        "status": "build-and-package-verified",
+        "simulator": "not-run",
+        "hardware": "not-run"
+      }
+    }
+  ],
+  "members": [
+    {
+      "path": "artifacts/stm32/receipt.json",
+      "bytes": 1698,
+      "sha256": "edb2733bc3b19754701eefa0b2b7faeae35c44c23c1d6047820d20edd033f20d"
+    },
+    {
+      "path": "artifacts/stm32/stm32.c",
+      "bytes": 67689,
+      "sha256": "713952d5139e49d8240258492ee90b5ea7df8026571c30576a9de416f7c2fdcb"
+    },
+    {
+      "path": "artifacts/stm32/stm32.board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "artifacts/stm32/stm32.elf",
+      "bytes": 100744,
+      "sha256": "27e76a5a6d6d4082f5f4a1fe27cd92cf6964cef09591a7d457461ac670a107e8"
+    },
+    {
+      "path": "artifacts/stm32/stm32.project.zip",
+      "bytes": 21148,
+      "sha256": "e98ccf3077bb9cb3ab791aea738be20ba29393bd96986d9883018818a9c2edaf"
+    },
+    {
+      "path": "artifacts/stm32/stm32.zip",
+      "bytes": 43611,
+      "sha256": "b3ce2b7118125f749b0face4f1748ef176868fb7fef0221f827d3e51e3a28de2"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.c",
+      "bytes": 67140,
+      "sha256": "29c688032b718cfac6428b7374383df7319072a60602f493f682d9806d1e36ea"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.elf",
+      "bytes": 6345036,
+      "sha256": "ccf634a2e1af1fb2947e5f0f7070060984d5af0ec5b05959dfe54edc28a1072f"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.project.zip",
+      "bytes": 21064,
+      "sha256": "2db5c4c0910503ca66a33f506800801a6ad039cbfd335b4cb4ce83e67d46d9c4"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.zip",
+      "bytes": 183826,
+      "sha256": "d781698576c53b9f133912a94afb13a4d7863aab8ca67b417cdc371f2e4f4766"
+    },
+    {
+      "path": "artifacts/esp32-c3/receipt.json",
+      "bytes": 1726,
+      "sha256": "df108ce3e4bd4048795647fcacb97ec9bd511a76a2d090314a82bfdf8ed39fca"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.c",
+      "bytes": 67542,
+      "sha256": "cdd45a514b3d131dd75b1102f229db80cdb10c92cb8d41f5fc1f76b1472fe17e"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.elf",
+      "bytes": 100504,
+      "sha256": "01ebd70d611a6b761cc1fbdbba2b77860f7980400a15daedf48ddbd6ab94105e"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.project.zip",
+      "bytes": 21098,
+      "sha256": "9ab2e89cce2d980b34ba42d4ea19cbaedd35fd3dae62eea5305845318c7ad2ae"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.zip",
+      "bytes": 34120,
+      "sha256": "fd48ed7e86c1d5c04fe9baaa24d2d84861f7c9356aa5faa631659fecf7e21ae9"
+    },
+    {
+      "path": "artifacts/pybadge/receipt.json",
+      "bytes": 1714,
+      "sha256": "d2895ba5547429dcd468aabe5cacc76ef176503b35512cf1eae1cfaae22ebefe"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.c",
+      "bytes": 67158,
+      "sha256": "4e8396f1c4ef62f02326d023f526d239b77f3026a4078f6f8f4c3dad55b2c595"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.elf",
+      "bytes": 170668,
+      "sha256": "dd0d633842aaa9a3d355cb35c68acc64f47b6b6c2942c082cd2fdb5ba697524e"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.project.zip",
+      "bytes": 20925,
+      "sha256": "cf00acec26e39115f63b4541a63c763f72d5e5400536fdee04e89c6fc69657a8"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.zip",
+      "bytes": 45351,
+      "sha256": "d8dbfbee7ac7299368405f9cc5a03dfb2848b81b14abe1062e1402a70bdcdd02"
+    },
+    {
+      "path": "artifacts/microbit-v2/receipt.json",
+      "bytes": 1741,
+      "sha256": "d7d9256c858d54e27ef61a8b39962450ba11700482911b86f20d279e6043bab1"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.elf",
+      "bytes": 1276400,
+      "sha256": "b3720e9517626986051ed8621bf16079d85719e8dfec3d618bd9fcc17df17e35"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.c",
+      "bytes": 67067,
+      "sha256": "74fee5066d5aff8d5d17c827ea747c93f07495f6a0cacea1a606d6bf816c0611"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.project.zip",
+      "bytes": 20990,
+      "sha256": "4163457830666c67e816068990aa11500df3d3eb4a3366ef51ee9c3865ed4862"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.zip",
+      "bytes": 223430,
+      "sha256": "124b6a504ad0334c4b34402c8d9ffdc1db68bbd7a1261e62b2c0043acdc45ceb"
+    },
+    {
+      "path": "artifacts/esp8266/receipt.json",
+      "bytes": 1718,
+      "sha256": "136ae509c92980de1ba243ea2b0a53379c10c445f04bc7b5a9f3a65415f63aca"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.project.zip",
+      "bytes": 21261,
+      "sha256": "0f6973e001d5b197e5a4f59b128c7b3d642b94bf9fbc288948481baf66d92716"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.c",
+      "bytes": 67764,
+      "sha256": "88d217fd4356db1b3a9a7882fc0161ae306b724dc0d157bcd792e56893bc0992"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.elf",
+      "bytes": 6875952,
+      "sha256": "b70292b28bfafbd5a194eb1460e27d0204351e172b15c12c40f25d2f34493656"
+    },
+    {
+      "path": "artifacts/esp32-s3/receipt.json",
+      "bytes": 1727,
+      "sha256": "2ad749d49d3eaf4efa43ba48d6ed877554a3d2baa5e0d3181efd9c538f1ffca5"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.zip",
+      "bytes": 183102,
+      "sha256": "d68baa24aca4bb71c1e84a75d3b36d6a7340305f4d9202977c910b194032ff99"
+    },
+    {
+      "path": "artifacts/esp32/esp32.board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "artifacts/esp32/esp32.c",
+      "bytes": 67561,
+      "sha256": "1b1f1473e952cb72b3a6446291e9ad73a432ea9b085c305a83129f6fa2f72374"
+    },
+    {
+      "path": "artifacts/esp32/esp32.elf",
+      "bytes": 6322896,
+      "sha256": "8f262ae788ea7f8a94bd5a3daff738b00814f1a9ddf00529bd8112d517585687"
+    },
+    {
+      "path": "artifacts/esp32/esp32.project.zip",
+      "bytes": 21201,
+      "sha256": "f7384410f5ab9b8f25d7aaf6112e3e6d6b5d17e00ed539456a3ce5c1be7e6282"
+    },
+    {
+      "path": "artifacts/esp32/esp32.zip",
+      "bytes": 186448,
+      "sha256": "49702a3c782d5167313e8f2b3b0cba59679528c3eeecae848b6c55569449c6c2"
+    },
+    {
+      "path": "artifacts/esp32/receipt.json",
+      "bytes": 1705,
+      "sha256": "ad999f2387ed98284e54807dd5bdeafcc94283f081b65598bd0808d05bc2074e"
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "members": [
+    {
+      "path": "README.md",
+      "bytes": 4287,
+      "sha256": "e51e7a5934ee7d39fa1b7d09b89bce1f0e4afa826ba2711438d6891fdbd15922"
+    },
+    {
+      "path": "artifacts/esp32/esp32.board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "artifacts/esp32/esp32.c",
+      "bytes": 67561,
+      "sha256": "1b1f1473e952cb72b3a6446291e9ad73a432ea9b085c305a83129f6fa2f72374"
+    },
+    {
+      "path": "artifacts/esp32/esp32.elf",
+      "bytes": 6322896,
+      "sha256": "8f262ae788ea7f8a94bd5a3daff738b00814f1a9ddf00529bd8112d517585687"
+    },
+    {
+      "path": "artifacts/esp32/esp32.project.zip",
+      "bytes": 21201,
+      "sha256": "f7384410f5ab9b8f25d7aaf6112e3e6d6b5d17e00ed539456a3ce5c1be7e6282"
+    },
+    {
+      "path": "artifacts/esp32/esp32.zip",
+      "bytes": 186448,
+      "sha256": "49702a3c782d5167313e8f2b3b0cba59679528c3eeecae848b6c55569449c6c2"
+    },
+    {
+      "path": "artifacts/esp32/receipt.json",
+      "bytes": 1705,
+      "sha256": "ad999f2387ed98284e54807dd5bdeafcc94283f081b65598bd0808d05bc2074e"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.c",
+      "bytes": 67140,
+      "sha256": "29c688032b718cfac6428b7374383df7319072a60602f493f682d9806d1e36ea"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.elf",
+      "bytes": 6345036,
+      "sha256": "ccf634a2e1af1fb2947e5f0f7070060984d5af0ec5b05959dfe54edc28a1072f"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.project.zip",
+      "bytes": 21064,
+      "sha256": "2db5c4c0910503ca66a33f506800801a6ad039cbfd335b4cb4ce83e67d46d9c4"
+    },
+    {
+      "path": "artifacts/esp32-c3/esp32-c3.zip",
+      "bytes": 183826,
+      "sha256": "d781698576c53b9f133912a94afb13a4d7863aab8ca67b417cdc371f2e4f4766"
+    },
+    {
+      "path": "artifacts/esp32-c3/receipt.json",
+      "bytes": 1726,
+      "sha256": "df108ce3e4bd4048795647fcacb97ec9bd511a76a2d090314a82bfdf8ed39fca"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.c",
+      "bytes": 67764,
+      "sha256": "88d217fd4356db1b3a9a7882fc0161ae306b724dc0d157bcd792e56893bc0992"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.elf",
+      "bytes": 6875952,
+      "sha256": "b70292b28bfafbd5a194eb1460e27d0204351e172b15c12c40f25d2f34493656"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.project.zip",
+      "bytes": 21261,
+      "sha256": "0f6973e001d5b197e5a4f59b128c7b3d642b94bf9fbc288948481baf66d92716"
+    },
+    {
+      "path": "artifacts/esp32-s3/esp32-s3.zip",
+      "bytes": 183102,
+      "sha256": "d68baa24aca4bb71c1e84a75d3b36d6a7340305f4d9202977c910b194032ff99"
+    },
+    {
+      "path": "artifacts/esp32-s3/receipt.json",
+      "bytes": 1727,
+      "sha256": "2ad749d49d3eaf4efa43ba48d6ed877554a3d2baa5e0d3181efd9c538f1ffca5"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.c",
+      "bytes": 67067,
+      "sha256": "74fee5066d5aff8d5d17c827ea747c93f07495f6a0cacea1a606d6bf816c0611"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.elf",
+      "bytes": 1276400,
+      "sha256": "b3720e9517626986051ed8621bf16079d85719e8dfec3d618bd9fcc17df17e35"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.project.zip",
+      "bytes": 20990,
+      "sha256": "4163457830666c67e816068990aa11500df3d3eb4a3366ef51ee9c3865ed4862"
+    },
+    {
+      "path": "artifacts/esp8266/esp8266.zip",
+      "bytes": 223430,
+      "sha256": "124b6a504ad0334c4b34402c8d9ffdc1db68bbd7a1261e62b2c0043acdc45ceb"
+    },
+    {
+      "path": "artifacts/esp8266/receipt.json",
+      "bytes": 1718,
+      "sha256": "136ae509c92980de1ba243ea2b0a53379c10c445f04bc7b5a9f3a65415f63aca"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.c",
+      "bytes": 67158,
+      "sha256": "4e8396f1c4ef62f02326d023f526d239b77f3026a4078f6f8f4c3dad55b2c595"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.elf",
+      "bytes": 170668,
+      "sha256": "dd0d633842aaa9a3d355cb35c68acc64f47b6b6c2942c082cd2fdb5ba697524e"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.project.zip",
+      "bytes": 20925,
+      "sha256": "cf00acec26e39115f63b4541a63c763f72d5e5400536fdee04e89c6fc69657a8"
+    },
+    {
+      "path": "artifacts/microbit-v2/microbit-v2.zip",
+      "bytes": 45351,
+      "sha256": "d8dbfbee7ac7299368405f9cc5a03dfb2848b81b14abe1062e1402a70bdcdd02"
+    },
+    {
+      "path": "artifacts/microbit-v2/receipt.json",
+      "bytes": 1741,
+      "sha256": "d7d9256c858d54e27ef61a8b39962450ba11700482911b86f20d279e6043bab1"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.c",
+      "bytes": 67542,
+      "sha256": "cdd45a514b3d131dd75b1102f229db80cdb10c92cb8d41f5fc1f76b1472fe17e"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.elf",
+      "bytes": 100504,
+      "sha256": "01ebd70d611a6b761cc1fbdbba2b77860f7980400a15daedf48ddbd6ab94105e"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.project.zip",
+      "bytes": 21098,
+      "sha256": "9ab2e89cce2d980b34ba42d4ea19cbaedd35fd3dae62eea5305845318c7ad2ae"
+    },
+    {
+      "path": "artifacts/pybadge/pybadge.zip",
+      "bytes": 34120,
+      "sha256": "fd48ed7e86c1d5c04fe9baaa24d2d84861f7c9356aa5faa631659fecf7e21ae9"
+    },
+    {
+      "path": "artifacts/pybadge/receipt.json",
+      "bytes": 1714,
+      "sha256": "d2895ba5547429dcd468aabe5cacc76ef176503b35512cf1eae1cfaae22ebefe"
+    },
+    {
+      "path": "artifacts/stm32/receipt.json",
+      "bytes": 1698,
+      "sha256": "edb2733bc3b19754701eefa0b2b7faeae35c44c23c1d6047820d20edd033f20d"
+    },
+    {
+      "path": "artifacts/stm32/stm32.board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "artifacts/stm32/stm32.c",
+      "bytes": 67689,
+      "sha256": "713952d5139e49d8240258492ee90b5ea7df8026571c30576a9de416f7c2fdcb"
+    },
+    {
+      "path": "artifacts/stm32/stm32.elf",
+      "bytes": 100744,
+      "sha256": "27e76a5a6d6d4082f5f4a1fe27cd92cf6964cef09591a7d457461ac670a107e8"
+    },
+    {
+      "path": "artifacts/stm32/stm32.project.zip",
+      "bytes": 21148,
+      "sha256": "e98ccf3077bb9cb3ab791aea738be20ba29393bd96986d9883018818a9c2edaf"
+    },
+    {
+      "path": "artifacts/stm32/stm32.zip",
+      "bytes": 43611,
+      "sha256": "b3ce2b7118125f749b0face4f1748ef176868fb7fef0221f827d3e51e3a28de2"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 6175,
+      "sha256": "13ae7f6867195cf3fb992f0784f8fb5196136dfd1ee46c0adbd7786999b49421"
+    },
+    {
+      "path": "head-merge-equivalence.json",
+      "bytes": 4560,
+      "sha256": "e6568d807b886f20139080035130f876c3dfd40d1df444bc83357f8c84c18623"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 16237,
+      "sha256": "f25812b476a66bc93ba10dc035882562c8f04883c3308a77bb3dbf1240231ed7"
+    },
+    {
+      "path": "logs/esp32-c3.log",
+      "bytes": 25405,
+      "sha256": "3419cc8cdc6af7d3a25885a4c6810a97cc9b53914636bd130821d094e36f1358"
+    },
+    {
+      "path": "logs/esp32-s3.log",
+      "bytes": 25402,
+      "sha256": "acd96103fb4933f9480d802f7b18518061f8406183153ede2d50781c30a5b662"
+    },
+    {
+      "path": "logs/esp32.log",
+      "bytes": 25383,
+      "sha256": "d583f99fa07f4e37066155de27e5bf8a271b94b491739395415f3659fa7c2842"
+    },
+    {
+      "path": "logs/esp8266.log",
+      "bytes": 25394,
+      "sha256": "f9e3ffa026e49dc2a459bb66339e314d26ce46a4aa5551d8e1205f8370b9670b"
+    },
+    {
+      "path": "logs/microbit-v2.log",
+      "bytes": 25417,
+      "sha256": "e21e1b6002c6a25b8ff740052f404bd2742786a3b462fe6e6754f4ea2f7fd908"
+    },
+    {
+      "path": "logs/pybadge.log",
+      "bytes": 25394,
+      "sha256": "3deece5a39acc45f659b27df0813db51505268e3b937d09654bfaf2f8049493e"
+    },
+    {
+      "path": "logs/stm32.log",
+      "bytes": 25382,
+      "sha256": "ecc79af0181764977f9b64a77982187bedc296c7c29f83741ff01f1b60d1a3b5"
+    },
+    {
+      "path": "qualification.json",
+      "bytes": 29468,
+      "sha256": "11e17d2277f86d5f7705a4bcd7c2221730e3f9deb9669dbf5567a61551584b98"
+    },
+    {
+      "path": "run-46368119226.json",
+      "bytes": 14783,
+      "sha256": "5242d6374faf8d2ea654b1a932117db077ea443db9cd7095ecb5bb47f444b1ed"
+    },
+    {
+      "path": "verification-output.json",
+      "bytes": 1733,
+      "sha256": "cce6fb4007d24816359046fb9b4866a1d54738e4f12d2d79450adc7f531b755d"
+    },
+    {
+      "path": "verify_sdk_artifacts.py",
+      "bytes": 7008,
+      "sha256": "9ca235a0a1c8aa4d6e7ad18d786e9ab46332097fb38dd71259ea631aca7ac7e9"
+    }
+  ]
+}
