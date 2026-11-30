@@ -183,10 +183,10 @@ export const arrayParameterErrors = [
         'DEF PROCinner(x%(),n%)', 'PRINT "unreachable"', 'ENDPROC',
         'DEF FNside', 'PRINT "unreachable"', '=1'), line: 4},
     {name: 'delayed PROC scalar storage conversion reports the continued call closing line', source: source(
-        'DIM a%(0)', 'PRINT "before"', 'PROCuse(1E300,a%()' + slash, slash + ')', 'END',
+        'DIM a%(0)', 'PRINT "before"', 'PROCuse(2147483648,a%()' + slash, slash + ')', 'END',
         'DEF PROCuse(n%,x%())', 'ENDPROC'), line: 4},
     {name: 'delayed FN scalar storage conversion reports the continued call closing line', source: source(
-        'DIM a%(0)', 'PRINT "before"', 'PRINT ;FNuse(1E300,a%()' + slash, slash + ')', 'END',
+        'DIM a%(0)', 'PRINT "before"', 'PRINT ;FNuse(2147483648,a%()' + slash, slash + ')', 'END',
         'DEF FNuse(n%,x%())', '=0'), line: 4},
     {name: 'an inherited LOCAL array allocated by an actual FN expires before later actuals', source: source(
         'PROCrun', 'END', 'DEF PROCrun', 'LOCAL a%(),p%()', 'DIM a%(0)',
