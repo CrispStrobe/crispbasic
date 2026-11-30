@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name || 'update' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
   cancel-in-progress: true
 
 jobs:
@@ -54,7 +54,7 @@ jobs:
       - name: Require actual WASM toolchain tests
         env:
           CRISPBASIC_REQUIRE_WASM_TOOLCHAIN: '1'
-        run: node --test --test-name-pattern="WASM|WebAssembly|wasm" tests/compiler-extended-targets.test.mjs
+        run: node --test --test-name-pattern="WASM|WASI|WebAssembly|wasm" tests/compiler-extended-targets.test.mjs
       - name: Execute the freshly built restricted interpreter and CLI
         run: node --test tests/wasm-runtime.test.mjs tests/wasm-cli.test.mjs tests/wasm-policy.test.mjs
       - name: Build both application routes and compare two executions with fixed bytes

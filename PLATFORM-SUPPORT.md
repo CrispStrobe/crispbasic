@@ -18,9 +18,9 @@ graphics distinctions that a target count alone cannot describe.
 | Linux ARM64 | `native`, actual ARM64 CI and CPU-emulation comparisons | Yes | Native pack and replay viewer | Node; browser uses the common restricted WASM artifact |
 | Linux ARMv7 hard-float | `native` / `lxthumb2`, CPU-emulated execution | Yes, VFPv3-D16 | Native pack, requires NEON; CPU-emulated qualification | Common WASM artifact; no separate ARMv7 Node/browser qualification claim |
 | macOS ARM64 | `native`, actual Mach-O compiler CI | No native host in this repository | Full SDL through the web pack | Actual macOS Node CLI CI |
-| macOS x86-64 | No dedicated native compiler qualification job | No | Web pack; no native package | Common WASM artifact; host-specific execution not separately qualified |
-| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate added in this increment | No | Full SDL through the web pack | Actual Windows Node CLI CI |
-| Windows ARM64 | No qualified native compiler route | No | Web pack; no native package | Common artifact; no dedicated Windows ARM64 execution gate |
+| macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No | Web pack; no native package | Dedicated Intel Node CLI gate |
+| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
+| Windows ARM64 | No qualified native C compiler route | No | Web pack; no native package | Dedicated ARM64 Node CLI execution gate |
 | Browser with required WASM features | Compiled WASI applications need a matching host | Not applicable | Full SDL WASM pack and offline replay | Worker runtime; Chromium execution gate |
 
 Windows native compiled programs use binary C standard streams, preserving
@@ -36,6 +36,43 @@ packaging remains Linux-specific. A macOS or Windows user can produce the web
 SDL artifact, but cannot select `linux-x64` and expect a native macOS/Windows
 application. Android/iOS packaging, native desktop SDL ports and additional
 browser-engine qualification remain separate work.
+
+## Native artifact and Windows toolchain contracts
+
+The native compiler checks the emitted application's format and architecture
+before it replaces an output file. Linux builds require a matching ELF
+executable or PIE with a file-backed executable entry. macOS builds require
+a matching x64 or ARM64 Mach-O executable and a valid entry command. Windows
+retains its PE machine/class and executable-image checks. Native build
+receipts retain the checked ABI beside the artifact hash. A compiler process
+exiting successfully is insufficient when its output is truncated, belongs
+to another architecture or has the wrong format. Structural checks are
+separate from actual execution and do not establish deployment compatibility
+or peripheral behavior.
+
+Windows Emscripten entry points are resolved without a command shell:
+an explicit `emcc.bat` or `emcc.py` locates the sibling Python source and
+uses `EMSDK_PYTHON`, `PYTHON`, or a discoverable Python 3 executable.
+Paths containing spaces and shell metacharacters remain individual argument
+values. WASI SDK `clang` and linker lookup resolve native `.exe` suffixes.
+The interpreter receipt records the resolved compiler command, and changes
+to the resolver invalidate cached WASM build provenance.
+
+The Windows WASM gate installs the pinned SDK in a path containing spaces,
+builds the restricted interpreter on Windows, and builds both application
+targets. It compares two executions of each fixture against fixed bytes and
+an independent interpreter, preserving complete artifacts and command records.
+
+## Qualification after source updates
+
+`ci:full` selects every runtime, compiler, graphics and target family.
+Family labels remain available for focused qualification. Direct and compact
+target workflows follow new commits, reopened PRs and ready-for-review
+transitions while their selection labels remain present. Unrelated labels
+and ordinary pushes cannot cancel a different selected qualification run.
+Expanded PR jobs wait until the PR is ready; explicit manual dispatch remains
+available for a draft. Only actual successful jobs at the candidate revision
+count toward its qualification.
 
 ## Other compiled architectures
 
@@ -85,8 +122,10 @@ also remains a separate consumer.
   packaging, artifact validation and real desktop execution.
 - A live compiled graphics-host interface for event input, timing, sound and
   synchronous queries such as `POINT`; VDU replay alone cannot provide these.
-- Dedicated host execution gates for macOS x64, Windows ARM64 and further
-  browser engines before claiming those combinations as qualified.
+- Native C compiler qualification for Windows ARM64 and execution on further
+  browser engines. The ARM64 portable CLI and both macOS native compiler
+  architectures have dedicated hosted gates; their successful runs qualify
+  those specific routes.
 - Display/peripheral adapters for boards that have hardware beyond the
   documented digital-I/O/timing and console interfaces.
 - Physical-board and desktop-device qualification where only build or

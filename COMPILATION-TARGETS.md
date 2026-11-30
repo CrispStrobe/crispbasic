@@ -42,7 +42,7 @@ a DOS, TOS, CP/M or bare-metal executable.
 
 | Canonical target | Machine / environment | Direct C toolchain | Produced application |
 | --- | --- | --- | --- |
-| `native` | Host OS; aliases `host`, `cgen-host`, `cgen-console` | Host GCC-compatible C99 compiler | Native executable |
+| `native` | Host OS; aliases `host`, `cgen-host`, `cgen-console` | Host GCC-compatible C99 compiler | Host-validated ELF, Mach-O or PE application |
 | `pico` | Raspberry Pi Pico, RP2040 flash boot | ARM GCC and pinned Pico SDK | `.uf2`, `.elf`, `.bin` |
 | `arduino-uno` | ATmega328P, 16 MHz | AVR GCC with binary64 / libf7 | `.hex`, `.elf` |
 | `arduino-nano` | Classic ATmega328P Nano, 16 MHz | AVR GCC with binary64 / libf7 | `.hex`, `.elf`; separate bootloader budget |
