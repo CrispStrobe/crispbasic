@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {mkdtemp, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -75,5 +75,54 @@ test('native SDL binary reader matches independent drawing POINT and TINT observ
         output: join(directory, 'reader'), target, runtimePack, assets: [{source: asset, path: VDU_REPLAY_ASSET_PATH}]});
     assert.deepEqual(run(replay.path, directory), bytes);
     assert.deepEqual(await readFile(join(directory, 'observations.bin')), expected);
+    assert.deepEqual(await readdir(join(directory, 'extract')), []);
+});
+
+test('native default hold forwards cancellation and removes its extracted runtime', {timeout: 25000}, async t => {
+    const directory = await setup(t);
+    // Enough no-op bytes to flush the native capture pipe before GET blocks.
+    const input = Buffer.alloc(8193);
+    const result = await bundleVDU(input, {filename: join(directory, 'hold.vdu'),
+        output: join(directory, 'hold-viewer'), target, runtimePack});
+    assert.equal(result.replay.hold, 'key');
+    const runnerEnv = runner ? {CRISP_BASIC_SDL_RUNNER_EXE: runner.executable,
+        CRISP_BASIC_SDL_RUNNER_ARGC: String((runner.args || []).length),
+        ...Object.fromEntries((runner.args || []).map((arg, i) => ['CRISP_BASIC_SDL_RUNNER_ARG_' + i, arg]))} : {};
+    const child = spawn(runner?.executable || result.path, runner ? [...(runner.args || []), result.path] : [], {
+        cwd: directory, env: {...env, ...runnerEnv, TMPDIR: join(directory, 'extract')},
+        detached: true, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let closed = false, output = Buffer.alloc(0), errors = '';
+    const completion = new Promise((resolve, reject) => {
+        child.once('error', reject);
+        child.once('close', (code, signal) => { closed = true; resolve({code, signal}); });
+    });
+    const bounded = (promise, milliseconds, message) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(message)), milliseconds);
+        promise.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
+    });
+    t.after(async () => {
+        if (!closed) {
+            try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+            await bounded(completion, 3000, 'Could not stop the hold test process');
+        }
+    });
+    child.stderr.on('data', bytes => { errors += bytes.toString(); });
+    const started = new Promise((resolve, reject) => {
+        child.stdout.on('data', bytes => {
+            output = Buffer.concat([output, bytes]);
+            if (output.length >= 4096) resolve();
+        });
+        completion.then(() => reject(new Error('Native hold exited before cancellation: ' + errors)), reject);
+    });
+    await bounded(started, 15000, 'Native replay did not emit its initial bytes');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(closed, false, 'the native default must remain open at EOF');
+    child.kill('SIGTERM');
+    const stopped = await bounded(completion, 5000, 'Launcher did not forward SIGTERM while the reader held');
+    assert.equal(stopped.signal, null, 'launcher should reap its child and perform normal cleanup');
+    assert.ok(stopped.code === 0 || stopped.code === 143, `Unexpected cancellation exit ${stopped.code}: ${errors}`);
+    assert.ok(output.length >= 4096);
+    assert.ok(output.every(byte => byte === 0), 'holding and cancellation must not append display text');
     assert.deepEqual(await readdir(join(directory, 'extract')), []);
 });

@@ -229,6 +229,8 @@ jobs:
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
         run: node --test tests/compiler-windows.test.mjs
+      - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
+        run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

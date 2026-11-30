@@ -85,12 +85,22 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 
 
 `WIDTH` controls logical line wrapping for text output; `WIDTH` and `COUNT`
-can be read as numeric values. Raw `VDU`, `MODE`, `CLS`, `CLG`, `OFF`, `GCOL`,
+can be read as numeric values. Raw `VDU`, `MODE`, `CLS`, `CLG`, `OFF`, `COLOUR`
+(`COLOR`), `GCOL`,
 `ORIGIN`, `MOVE [BY]`, `DRAW [BY]`, `FILL [BY]`, `PLOT [BY]`, `LINE`,
 `CIRCLE [FILL]`, `ELLIPSE [FILL]` and `RECTANGLE [FILL|SWAP] [... TO ...]` emit
 their BBCSDL byte sequences without text wrapping or advancing `COUNT`; `MODE`
 and `CLS` reset `COUNT`. These commands do not add an independent graphical
-renderer to generated programs. `GCOL` accepts one or two arguments. Empty `VDU`
+renderer to generated programs. The [shared SDL replay route](GRAPHICS.md)
+renders captured output through the same full SDL host used by interpreter
+bundles. It does not add live input or graphics queries to compiled programs.
+`GCOL` accepts one or two arguments. `COLOUR n` selects the text colour;
+`COLOUR n,p` maps a logical palette entry; `COLOUR n,r,g,b` defines an RGB
+palette entry. `COLOR` accepts the same three forms. Arguments are evaluated
+and converted once, in source order, before any command bytes are emitted;
+each byte retains its low eight bits. A failed later argument emits no partial
+colour command. The compact integer profile continues to refuse these graphics
+commands. Empty `VDU`
 is a source error; BBCSDL's optional commas and trailing comma, semicolon and
 vertical-bar forms remain accepted.
 

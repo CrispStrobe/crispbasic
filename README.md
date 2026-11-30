@@ -13,6 +13,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 - **Run real BBC BASIC.** Native Linux processes and restricted WebAssembly workers use the upstream tokenizer and executor. Our host adapters provide source maps, raw VDU byte streams, interactive input, structured errors, cancellation, and bounded execution sessions.
 - **Compile BASIC, rather than package an interpreter.** Our independent lexer, parser, C99 code generator and support runtime translate a documented language subset. Generated programs contain compiled control flow and functions, not a BASIC parser, evaluator or bytecode dispatch loop.
 - **Distribute applications.** Produce native Linux executables containing the full SDL interpreter and program, or a single self-contained offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
+- **Share the SDL graphics path.** Capture a compiled program's raw VDU output and use `render` to package it with the same full SDL renderer as a Linux viewer or offline web page. Compiled `COLOUR`/`COLOR` supports text colours and palette definitions; [replay and live-host boundaries are explicit](GRAPHICS.md).
 - **Compile for modern and historical machines.** The [34 compiler targets](COMPILATION-TARGETS.md) cover native hosts, AVR, RP2040, Espressif, STM32, micro:bit, PyBadge, WASM, Linux cross targets, CP/M, DOS, BBC/Eater 6502, FUZIX, BK, Atari TOS and CP/M-68K. Small targets use an explicit checked-integer profile.
 - **Connect software to physical-computing models.** The opt-in simulation bridge supports 18 named logical controller profiles, deterministic pin and clock traces, and custom host adapters. Brickwright can connect it to its electrical solver and CAD motor/physics world.
 - **Test compatibility against real implementations.** Compare generated programs with pinned native and WASM BBCSDL, including numeric behavior, string operations, error locations, exact output bytes and GPIO traces. Record unsupported features rather than silently accepting different semantics.
@@ -30,7 +31,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 | `compile --target NAME` | CrispBASIC C99 or compact C89 plus the selected C toolchain | [Target-specific firmware and OS executables](COMPILATION-TARGETS.md) |
 | PicoBB | Unmodified pinned PicoBB firmware executing BASIC plus our library | RP2040 console interpreter |
 
-The [portability guide](PORTABILITY.md) and [compiler specification](COMPILER.md) define the exact platform, language and host boundaries. A logical GPIO target is **not** a firmware target, and a successful build is not proof of execution on a physical board.
+The [platform support matrix](PLATFORM-SUPPORT.md), [portability guide](PORTABILITY.md) and [compiler specification](COMPILER.md) define the exact platform, language and host boundaries. A logical GPIO target is **not** a firmware target, and a successful build is not proof of execution on a physical board.
 
 ## Try it
 
@@ -112,7 +113,16 @@ gcc -std=c99 -O2 .build/structured.c -lm -o .build/structured
 
 The compiler supports typed numeric and string variables, arrays, procedures and functions (including recursion and dynamic `LOCAL` scope), structured loops and conditionals, `DATA`/`READ`/`RESTORE`, string operations, formatting, maths, and a qualified set of VDU/graphics commands that emit bytes. It preserves target-specific numeric and conversion behavior rather than relying on C's accidental overflow or rounding behavior.
 
-It is **not a full BBCSDL replacement**: unsupported constructs receive mapped diagnostics. Compiled VDU output does not by itself include a graphics renderer. Consult [COMPILER.md](COMPILER.md) for the actual subset and numeric profiles.
+It is **not a full BBCSDL replacement**: unsupported constructs receive mapped diagnostics. Compiled VDU output can be displayed through the [shared SDL replay route](GRAPHICS.md):
+
+```sh
+node bin/crispbasic.mjs compile examples/compiler/graphics.bas -o .build/graphics
+.build/graphics > .build/graphics.vdu
+node bin/crispbasic.mjs render .build/graphics.vdu --target web -o .build/graphics.html
+node bin/crispbasic.mjs serve .build/graphics.html
+```
+
+Replay displays captured bytes; live graphics queries, sound and event input require a separate host interface. Consult [COMPILER.md](COMPILER.md) for the actual subset and numeric profiles, and [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) for native Windows/macOS and architecture qualification.
 
 ### Compile to microcontroller firmware
 
@@ -277,6 +287,7 @@ Start with the [documentation index](docs/README.md) for a task-oriented map of 
 | All compiler targets, C toolchains and executable formats | [COMPILATION-TARGETS.md](COMPILATION-TARGETS.md) |
 | Commands, source/input handling, sessions | [CLI.md](CLI.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Native and web applications | [SDL-BUNDLING.md](SDL-BUNDLING.md), [SDL-WEB.md](SDL-WEB.md), [BUNDLING.md](BUNDLING.md) |
+| Shared graphics and architecture coverage | [GRAPHICS.md](GRAPHICS.md), [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
 | Embedded targets and simulation | [COMPILING-BOARDS.md](COMPILING-BOARDS.md), [BOARD-TARGETS.md](BOARD-TARGETS.md), [SIMULATION.md](SIMULATION.md), [PicoBB guide](docs/picobb.md) |
 | Host portability and CPU emulation | [PORTABILITY.md](PORTABILITY.md), [CPU-EMULATION.md](CPU-EMULATION.md) |
 | Verification | [AUDITING.md](AUDITING.md), [VALIDATION.md](VALIDATION.md) |

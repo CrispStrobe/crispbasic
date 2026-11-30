@@ -15,6 +15,12 @@ export const compilerColourCases = [
         output: bytes([17, 2, 17, 130, 17, 4])
     },
     {
+        name: 'colour keyword prefixes evaluate comparisons without assigning a variable',
+        source: 'x=1\nCOLOURx=2\nCOLORx=2\nPRINT ;x\n' +
+            'x=2\nCOLOURx=2\nCOLORx=2\nPRINT ;x\nEND\n',
+        output: bytes([17, 0, 17, 0, 49, 13, 10, 17, 255, 17, 255, 50, 13, 10])
+    },
+    {
         name: 'logical palette mappings and RGB palette definitions',
         source: 'COLOUR 5,4\nCOLOR 3,17,128,255\nEND\n',
         output: bytes([19, 5, 4, 0, 0, 0, 19, 3, 16, 17, 128, 255])
@@ -67,7 +73,9 @@ export function registerCompilerColour({name, createSession, numericProfile}) {
         });
     }
 
-    for (const {statement, prefix} of [
+    for (const {statement, prefix, diagnostic = 'number required'} of [
+        {statement: 'COLOURx=2', prefix: '', diagnostic: 'no such variable'},
+        {statement: 'COLORx=2', prefix: '', diagnostic: 'no such variable'},
         {statement: 'COLOUR "bad"', prefix: ''},
         {statement: 'COLOR FNmark(1),"bad"', prefix: '1'},
         {statement: 'COLOUR "bad",FNmark(2),FNmark(3),FNmark(4)', prefix: ''},
@@ -87,7 +95,7 @@ export function registerCompilerColour({name, createSession, numericProfile}) {
             const compiled = await execute(await build(await workspace(t), source, [], numericProfile));
             assert.notEqual(compiled.status, 0);
             assert.deepEqual(compiled.stdout, expected);
-            assert.match(compiled.stderr.toString(), /^BASIC line 2: number required\n$/);
+            assert.equal(compiled.stderr.toString(), `BASIC line 2: ${diagnostic}\n`);
         });
     }
 }

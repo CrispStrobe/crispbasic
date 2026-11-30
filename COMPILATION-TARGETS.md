@@ -14,6 +14,11 @@ an application target. CrispBASIC's existing JavaScript compiler modules run
 in browsers directly; no additional compiler-in-WASM process is needed to
 generate C there.
 
+This is compiler-route coverage, not a claim of identical interpreter, SDL,
+peripheral or physical-hardware support. The [platform support matrix](PLATFORM-SUPPORT.md)
+distinguishes those capabilities, including native macOS/Windows compilation
+and the separate [shared SDL VDU replay route](GRAPHICS.md).
+
 ```sh
 node bin/crispbasic.mjs compile --list-targets
 node bin/crispbasic.mjs compile --list-targets --json
