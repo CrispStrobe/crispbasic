@@ -97,13 +97,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
       - name: Build both real interpreter backends
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: |
           npm run build:native
           npm run build:wasm
+      - name: Build and verify portable compiled WASM applications for both targets and every logical board
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: npm run verify:compiled-wasm
+      - name: Retain the complete portable compiled application qualification
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-compiled-applications-${{ github.sha }}
+          path: .build/compiled-wasm-applications
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain the pinned WASM build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -140,6 +153,17 @@ jobs:
         run: |
           npm run test:browser
           npm run test:bundle:browser
+          npm run test:compiled-wasm:browser
+          CRISPBASIC_BROWSER=firefox npm run test:compiled-wasm:browser
+          CRISPBASIC_BROWSER=webkit npm run test:compiled-wasm:browser
+      - name: Retain compiled application browser execution results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-compiled-browser-${{ github.sha }}
+          path: .build/compiled-wasm-applications/browser-results*.json
+          if-no-files-found: error
+          retention-days: 30
 
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
@@ -168,6 +192,23 @@ jobs:
         # POSIX signal delivery is tested on POSIX; parent-owned
         # timeout/output/request limits run on every platform.
         run: node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
+      - name: Restore this exact commit's compiled application artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crispbasic-compiled-applications-${{ github.sha }}
+          path: .build/compiled-wasm-applications
+      - name: Require compiled application host and worker contract tests on this host
+        run: npm run test:compiled-wasm
+      - name: Execute both compiled WASM targets and all eighteen logical profiles on this host
+        run: node scripts/verify-compiled-wasm.mjs --reuse
+      - name: Preserve host-specific compiled application execution results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-compiled-portable-${{ matrix.runner }}-${{ github.sha }}
+          path: .build/compiled-wasm-applications/node-results-*.json
+          if-no-files-found: error
+          retention-days: 30
 
   macos-compiler:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}

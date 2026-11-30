@@ -6,25 +6,18 @@ import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, 
 import path from 'node:path';
 import {endianness} from 'node:os';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable} from './compiler-native-artifacts.mjs';
-import {listExtendedCompilerTargets, resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
+import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
 import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
 import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
 import {buildCompactC} from './compiler-compact-targets.mjs';
 
-const targets = Object.freeze({
-    native: Object.freeze({id: 'native', aliases: ['host', 'cgen-host', 'cgen-console'], toolchain: 'gcc', format: 'executable', extension: '', numericProfile: 'native-bbcsdl'}),
-    pico: Object.freeze({id: 'pico', aliases: ['rp2040', 'pi_pico', 'raspberry-pi-pico'], toolchain: 'pico-sdk', format: 'uf2', extension: '.uf2', numericProfile: 'binary64'}),
-    'arduino-uno': Object.freeze({id: 'arduino-uno', aliases: ['uno', 'arduino_uno', 'atmega328p'], toolchain: 'avr-gcc', format: 'ihex', extension: '.hex', numericProfile: 'binary64'})
-});
+import {listCompilerTargets as listCatalogTargets, resolveCompilerTarget as resolveCatalogTarget} from './compiler-target-catalog.mjs';
 
-export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS, ...COMPACT_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.id === 'native' && process.platform === 'win32' ? '.exe' : entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
-export function resolveCompilerTarget(name = 'native') {
-    const key = typeof name === 'string' ? name.toLowerCase() : '';
-    const target = listCompilerTargets().find(entry => entry.id === key || entry.aliases.includes(key));
-    if (!target) throw new TypeError(`Unknown compiler target ${JSON.stringify(name)}; use compile --list-targets`);
-    return target;
-}
+// Native builds preserve their host's executable extension. Browser callers
+// select a build host explicitly through the shared, host-neutral catalog.
+export function listCompilerTargets() { return listCatalogTargets({platform: process.platform}); }
+export function resolveCompilerTarget(name = 'native') { return resolveCatalogTarget(name, {platform: process.platform}); }
 
 export class CompilerBuildError extends Error {
     constructor(code, message, details = {}) {

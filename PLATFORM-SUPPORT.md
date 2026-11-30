@@ -21,7 +21,7 @@ graphics distinctions that a target count alone cannot describe.
 | macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No | Web pack; no native package | Dedicated Intel Node CLI gate |
 | Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
 | Windows ARM64 | No qualified native C compiler route | No | Web pack; no native package | Dedicated ARM64 Node CLI execution gate |
-| Browser with required WASM features | Compiled WASI applications need a matching host | Not applicable | Full SDL WASM pack and offline replay | Worker runtime; Chromium execution gate |
+| Browser with required WASM features | Portable compiled WASI/Brickwright application host, page or disposable worker; C generation for all 34 targets | Not applicable | Full SDL WASM pack and offline replay | Interpreter worker runtime; separate compiled-application browser gate |
 
 Windows native compiled programs use binary C standard streams, preserving
 VDU bytes and byte `0x1a` input. Staging uses `program.exe`; CLI output defaults
@@ -79,7 +79,7 @@ count toward its qualification.
 | Family | Canonical routes | Executed artifact / qualification boundary | Graphics |
 | --- | --- | --- | --- |
 | Linux cross targets | `lx386`, `lxthumb2`, `lxppc`, `lx68k` | Real static ELF builds and CPU/OS-call execution tests; selected libc defines the minimum ABI | Console/VDU output; replay on a supported SDL host |
-| WASM | `wasm32-wasi`, `wasm32-brickwright` | Actual WASM command execution; the second adds the documented six GPIO/timing imports | Console/VDU output; no linked SDL renderer or live readback |
+| WASM | `wasm32-wasi`, `wasm32-brickwright` | Production direct/worker command hosts in Node and browsers; the second adds six GPIO/timing imports and all 18 logical profiles | Exact console/VDU output; no linked SDL renderer or live readback |
 | RP2040 | `pico`, `rp2040-sram` | Flash UF2/ELF/BIN or SRAM image; firmware and machine-adapter tests are separate routes | UART/VDU output; no display driver implied |
 | AVR | `arduino-uno`, `arduino-nano`, `arduino-mega`, `atmega168p` | Actual binary64-capable AVR toolchain and per-device memory limits; Uno has repeated machine-adapter execution | UART/VDU output; no SDL |
 | SDK boards | `microbit-v2`, `esp8266`, `stm32`, `pybadge`, `esp32`, `esp32-c3`, `esp32-s3` | Complete pinned SDK builds and firmware packaging, with actual target/flash/RAM checks | Console and digital I/O; on-board displays and general peripherals are not automatically supported |
@@ -102,6 +102,26 @@ Debian libc requires i686. Linux m68k uses a 68020/68881 ABI, while TOS and
 CP/M-68K use 68000-only startup/arithmetic. These CPU/OS requirements are
 deliberate parts of the catalog, not interchangeable architecture names.
 
+## Browser compilation and compiled application execution
+
+The [compiled-WASM API](COMPILED-WASM.md) exposes the shared target catalog,
+browser BASIC-to-C compilation, closed-stdio WASI execution and a disposable
+worker lifecycle. All 34 application targets are available for C generation;
+firmware and historical-system binaries still require their external C
+toolchains. Both compiled WASM targets can execute through the portable host.
+Logical board descriptors cover all 18 profiles and remain separate from
+firmware and CPU emulation.
+
+Qualification builds 28 actual applications, checks exact console bytes and
+board traces, compares console behavior with Node's independent WASI, and
+repeats direct and worker execution. Portable-host CI consumes the same
+digest-checked binaries on Linux ARM64, both macOS architectures and both
+Windows architectures. Linux/Windows Emscripten and Linux Clang WASI builds
+are separate gates. Compiled application browser checks run in Chromium,
+Firefox and Playwright's Linux WebKit; the latter does not qualify the
+macOS Safari application or iOS. The validation report records the observed outcomes;
+adding a gate is not itself a successful host execution.
+
 ## Graphics support is a separate contract
 
 The [shared SDL replay API](GRAPHICS.md) makes captured output useful across
@@ -123,7 +143,7 @@ also remains a separate consumer.
 - A live compiled graphics-host interface for event input, timing, sound and
   synchronous queries such as `POINT`; VDU replay alone cannot provide these.
 - Native C compiler qualification for Windows ARM64 and execution on further
-  browser engines. The ARM64 portable CLI and both macOS native compiler
+  browser/device environments. The ARM64 portable CLI and both macOS native compiler
   architectures have dedicated hosted gates; their successful runs qualify
   those specific routes.
 - Display/peripheral adapters for boards that have hardware beyond the

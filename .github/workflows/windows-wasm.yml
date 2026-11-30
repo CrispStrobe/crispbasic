@@ -59,6 +59,10 @@ jobs:
         run: node --test tests/wasm-runtime.test.mjs tests/wasm-cli.test.mjs tests/wasm-policy.test.mjs
       - name: Build both application routes and compare two executions with fixed bytes
         run: node .github/scripts/verify-windows-wasm.mjs
+      - name: Require production compiled application host and worker contracts
+        run: npm run test:compiled-wasm
+      - name: Execute production compiled application hosts and every logical board profile
+        run: npm run verify:compiled-wasm
       - name: Preserve compiler commands, complete binaries and execution receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -71,6 +75,7 @@ jobs:
             .build/wasm/build.json
             .build/wasm/BBCSDL-LICENSE.txt
             .build/wasm/licenses
+            .build/compiled-wasm-applications
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

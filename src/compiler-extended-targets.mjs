@@ -6,23 +6,8 @@ import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'no
 import path from 'node:path';
 import {isEmscriptenCommand, resolveNativeTool, resolveToolCommand} from './toolchain-command.mjs';
 
-const definitions = [
-    {id: 'arduino-nano', aliases: ['nano', 'arduino_nano'], toolchain: 'avr-gcc', format: 'ihex',
-        mcu: 'atmega328p', flashLimitBytes: 30720, staticRamLimitBytes: 1536, reservedStackBytes: 512},
-    {id: 'arduino-mega', aliases: ['mega', 'mega2560', 'atmega2560'], toolchain: 'avr-gcc', format: 'ihex',
-        mcu: 'atmega2560', flashLimitBytes: 253952, staticRamLimitBytes: 7168, reservedStackBytes: 1024},
-    {id: 'atmega168p', aliases: [], toolchain: 'avr-gcc', format: 'ihex',
-        mcu: 'atmega168p', flashLimitBytes: 16384, staticRamLimitBytes: 512, reservedStackBytes: 512},
-    {id: 'wasm32-wasi', aliases: ['wasi'], toolchain: 'wasi-sdk-or-emscripten', format: 'wasm'},
-    {id: 'wasm32-brickwright', aliases: ['wasm-brickwright'], toolchain: 'wasi-sdk-or-emscripten', format: 'wasm'}
-].map(entry => Object.freeze({...entry, aliases: Object.freeze(entry.aliases), backend: 'c99', numericProfile: 'binary64'}));
-
-export function listExtendedCompilerTargets() { return [...definitions]; }
-export function resolveExtendedCompilerTarget(name) {
-    if (typeof name !== 'string') return null;
-    const key = name.toLowerCase();
-    return definitions.find(entry => entry.id === key || entry.aliases.includes(key)) || null;
-}
+import {listExtendedCompilerTargets, resolveExtendedCompilerTarget} from './compiler-target-catalog.mjs';
+export {listExtendedCompilerTargets, resolveExtendedCompilerTarget};
 
 class ExtendedBuildError extends Error {
     constructor(code, message, details = {}) { super(message); this.name = 'CompilerBuildError'; this.code = code; Object.assign(this, details); }

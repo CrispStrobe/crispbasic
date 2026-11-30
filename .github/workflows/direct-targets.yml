@@ -121,6 +121,12 @@ jobs:
               assert Path(f'.build/direct/{target}.stdout').read_bytes()==expected,target
               assert Path(f'.build/direct/{target}-return.stdout').read_bytes()==b'8:go!:10\r\n',target
           PY
+      - name: Require independent Clang WASI applications through production direct and worker hosts
+        env:
+          WASI_CC: clang-18
+          WASI_SYSROOT: /usr
+          WASM_LD: wasm-ld-18
+        run: node scripts/verify-compiled-wasm.mjs --directory .build/direct/compiled-applications
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
