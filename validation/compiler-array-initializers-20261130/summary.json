@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "implementation": "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+  "tree": "374d539471254dc7f59e156c9e7d89cfd58f4e7a",
+  "syntheticMerge": "e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+  "trackedChanges": "",
+  "compilerPr": "https://github.com/CrispStrobe/crispbasic/pull/17",
+  "corpusPr": "https://github.com/CrispStrobe/bbcbasic/pull/4",
+  "corpusQualificationHead": "6ec14a03464694e28a468bbc0f149873c1149a24",
+  "generalWorkflow": {
+    "id": 46373668786,
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46373668786",
+    "status": "success",
+    "successfulJobs": 11,
+    "intentionalSkips": [
+      "release"
+    ],
+    "jobs": [
+      {
+        "id": 141696090824,
+        "name": "wasm",
+        "status": "success"
+      },
+      {
+        "id": 141696091188,
+        "name": "imported-history",
+        "status": "success"
+      },
+      {
+        "id": 141696091255,
+        "name": "Native arm64",
+        "status": "success"
+      },
+      {
+        "id": 141696091260,
+        "name": "board-targets",
+        "status": "success"
+      },
+      {
+        "id": 141696091282,
+        "name": "source",
+        "status": "success"
+      },
+      {
+        "id": 141696091385,
+        "name": "Native x64",
+        "status": "success"
+      },
+      {
+        "id": 141701024636,
+        "name": "Portable CLI macos-15",
+        "status": "success"
+      },
+      {
+        "id": 141701024638,
+        "name": "Compiled BASIC on arduino-uno",
+        "status": "success"
+      },
+      {
+        "id": 141701024682,
+        "name": "Portable CLI windows-2025",
+        "status": "success"
+      },
+      {
+        "id": 141701024722,
+        "name": "Portable CLI ubuntu-24.04-arm",
+        "status": "success"
+      },
+      {
+        "id": 141701024847,
+        "name": "Compiled BASIC on pico",
+        "status": "success"
+      },
+      {
+        "id": 141701738930,
+        "name": "release",
+        "status": "skipped"
+      }
+    ]
+  },
+  "sourceSuite": {
+    "passed": 230,
+    "failed": 0,
+    "skipped": 0
+  },
+  "compilerCore": {
+    "passed": 172,
+    "failed": 0,
+    "optionalCrossToolSkips": 34
+  },
+  "native": {
+    "architectures": [
+      "x64",
+      "arm64"
+    ],
+    "perArchitecture": {
+      "runtimePassed": 87,
+      "compilerDifferentialPassed": 395,
+      "failed": 0
+    }
+  },
+  "wasm": {
+    "runtimePassed": 204,
+    "compilerDifferentialPassed": 353,
+    "nativeWasmParityPassed": 11,
+    "externalCorpusPassed": 14,
+    "browserWorkerPassed": 18,
+    "offlineBundlePassed": 12
+  },
+  "portableCli": {
+    "macosPassed": 15,
+    "arm64LinuxPassed": 15,
+    "windowsPassed": 14
+  },
+  "publicMcu": {
+    "targets": [
+      "arduino-uno",
+      "pico"
+    ],
+    "fixturesPerTarget": 7,
+    "coldBootsPerFixture": 2,
+    "coldBootsPerTarget": 14,
+    "allPassed": true,
+    "localUnoColdBoots": 14,
+    "additionalAvrActualBuilds": [
+      "arduino-nano",
+      "arduino-mega",
+      "atmega168p"
+    ]
+  },
+  "privateCorpus": {
+    "candidates": 1620,
+    "textPrograms": 1040,
+    "profiles": [
+      "native",
+      "binary64",
+      "pico",
+      "arduino-uno"
+    ],
+    "acceptedPerProfile": 204,
+    "refusedPerProfile": 836,
+    "formatExclusions": 580,
+    "newlyAcceptedPerProfile": 12,
+    "acceptanceRegressions": 0,
+    "emissions": 816,
+    "actualNativeBinary64Builds": 408,
+    "exactComparisons": 32,
+    "exactOriginals": 16,
+    "unexpectedFailures": 0,
+    "allOriginalIdentitiesUnchanged": true,
+    "targetSmokeEmissions": 68,
+    "targetSmokeActualBuilds": 2,
+    "targetSmokeExactExecutions": 2,
+    "privateMcuColdBootsPerTarget": 6
+  },
+  "compact": {
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "actualBuildAndExecutionTargets": 13,
+    "testedImplementation": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "identicalFinalQualificationInputs": 228
+  },
+  "armEmulation": {
+    "perArchitecture": {
+      "runtimePassed": 87,
+      "compilerDifferentialPassed": 395,
+      "guestElfBuilds": 351
+    },
+    "architectures": [
+      "armv7",
+      "arm64"
+    ],
+    "finalHeadJobsPassed": 2
+  },
+  "sdl": {
+    "finalHeadJobsPassed": 4
+  },
+  "firmwareAndTargets": {
+    "canonicalTargets": 34,
+    "actualBuildRoutesThisIncrement": 33,
+    "flashRomTargets": [
+      "pico",
+      "arduino-uno",
+      "arduino-nano",
+      "arduino-mega",
+      "atmega168p",
+      "microbit-v2",
+      "esp8266",
+      "stm32",
+      "pybadge",
+      "esp32",
+      "esp32-c3",
+      "esp32-s3",
+      "stc89c52rc",
+      "eater6502"
+    ],
+    "sdkTargetsPassed": 7,
+    "linuxTargetsBuiltAndExecuted": 4,
+    "standaloneWasmTargetsBuiltAndExecuted": 2,
+    "loaderTargetsBuilt": [
+      "rp2040-sram"
+    ],
+    "freshBuildGap": [
+      "riscv32"
+    ]
+  },
+  "evidence": {
+    "private": "https://github.com/CrispStrobe/bbcbasic/blob/956378c31ec101a0caf9df0f4696c276018bca78/qualification/array-initializer-evidence-20261130/README.md",
+    "firmware": "https://github.com/CrispStrobe/crispbasic/blob/f17f5645c57c8fcabb6987e6d2779f96d55c3cba/validation/compiler-array-firmware-20261130/README.md",
+    "cpu": "https://github.com/CrispStrobe/crispbasic/blob/fa59e466915ff3e27f5d04b3d9515ba1f7ddbe66/validation/compiler-array-cpus-final-20261130/README.md",
+    "earlierContinuationSdk": "https://github.com/CrispStrobe/crispbasic/blob/7f4186708b66e73c9477a31fa7418772265fac82/validation/compiler-sdk-20261130/README.md"
+  },
+  "limits": [
+    "Counts overlap across suites and must not be summed.",
+    "Corpus Pico/Uno entries prove C emission; actual firmware gates use their own bounded fixtures.",
+    "SDK/loader images are build-only; no physical hardware was flashed.",
+    "Compact and Direct tests ran at25da378c with explicit unchanged-input/generated-output proofs to final48c8a0.",
+    "The earlier52 original-source cross-target actual builds were not repeated.",
+    "Generic riscv32 was not rebuilt.",
+    "Array metadata/reduction ten-program probe is not implementation or runtime qualification.",
+    "Draft PRs remain unmerged."
+  ]
+}
