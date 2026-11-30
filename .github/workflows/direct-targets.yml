@@ -7,7 +7,7 @@ on:
         description: Target family to qualify
         type: choice
         default: all
-        options: [all, sdk, wasm, linux]
+        options: [all, sdk, wasm, linux, riscv32]
   pull_request:
     types: [labeled]
 
@@ -15,6 +15,48 @@ permissions:
   contents: read
 
 jobs:
+  riscv32:
+    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'riscv32')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:riscv32'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Install the digest-pinned RV32 GCC and newlib package
+        run: sh scripts/install-riscv32-toolchain.sh "$GITHUB_WORKSPACE/.build/toolchains/riscv32"
+      - name: Check out the exact independent machine pin
+        run: |
+          git init .build/bw-board
+          git -C .build/bw-board remote add origin https://github.com/CrispStrobe/bw-board.git
+          git -C .build/bw-board fetch --depth 1 origin "$(node -p 'require("./pins.json")["bw-board"]')"
+          git -C .build/bw-board checkout --detach FETCH_HEAD
+      - name: Require RV32 build, machine execution and failure-contract tests
+        env:
+          RISCV_CC: ${{ github.workspace }}/.build/toolchains/riscv32/bin/riscv-none-elf-gcc
+          BW_BOARD_ROOT: ${{ github.workspace }}/.build/bw-board
+          CRISPBASIC_REQUIRE_RISCV: '1'
+        run: |
+          mkdir -p .build/direct/riscv32
+          set -o pipefail
+          node --test --test-reporter=tap --test-name-pattern=RV32 tests/compiler-freestanding.test.mjs | tee .build/direct/riscv32/tests.tap
+      - name: Save complete images and two checked cold executions of array queries
+        env:
+          RISCV_CC: ${{ github.workspace }}/.build/toolchains/riscv32/bin/riscv-none-elf-gcc
+          BW_BOARD_ROOT: ${{ github.workspace }}/.build/bw-board
+        run: node scripts/verify-riscv32.mjs --toolchain-provenance .build/toolchains/riscv32/toolchain-provenance.json --output .build/direct/riscv32
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: crispbasic-riscv32-${{ github.sha }}
+          path: |
+            .build/direct/riscv32
+            .build/toolchains/riscv32/toolchain-provenance.json
+          if-no-files-found: error
+
   sdk:
     if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'sdk')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:sdk'
     runs-on: ubuntu-24.04

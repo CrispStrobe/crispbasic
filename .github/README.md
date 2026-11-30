@@ -84,6 +84,7 @@ imported-history and board-catalog checks. Expanded jobs are selected explicitly
 | PR `ci:compiler` | Native, WASM, portable CLI, CPU-emulation and SDL bundle jobs |
 | PR `ci:hardware` | WASM prerequisite and compiled MCU board jobs |
 | PR `ci:full` | All of the above |
+| PR `ci:targets` | Direct SDK, Linux, WASM and RISC-V targets plus all compact CPUs |
 | Manual dispatch | Selected workflow's expanded jobs; `release_dry_run` only stages assets |
 | Version tag push | Main `ci.yml` qualification and release publication gates; CPU/SDL workflows have separate selectors |
 
@@ -98,10 +99,15 @@ Unrelated label events do not select expanded jobs. See the [hardware selection 
   file; `workflow_dispatch` with `release_dry_run` stages the same assets as an
   Actions artifact without publishing, including when dispatched against a tag.
   The independent compiler runs against native and binary64 interpreter
-  references. Board jobs require five firmware fixtures, each run from two
+  references. Board jobs require eight firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
+- [`direct-targets.yml`](workflows/direct-targets.yml): complete SDK firmware
+  packaging, Linux and WASM execution, and the generic RV32IMAC loader image
+  with two executions in the pinned 4 MiB console machine.
+- [`compact-targets.yml`](workflows/compact-targets.yml): actual direct C89
+  builds and independent CPU execution for all thirteen compact targets.
 - [`sdl-bundles.yml`](workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
   ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
   isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
