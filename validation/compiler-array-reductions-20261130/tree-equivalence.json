@@ -1,0 +1,12 @@
+{
+  "expectedImplementationCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "expectedImplementationTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "actualCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+  "actualCheckoutTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "parents": [
+    "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+    "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f"
+  ],
+  "treesEqual": true,
+  "source": "GitHub git commit API and general board-targets checkout log"
+}

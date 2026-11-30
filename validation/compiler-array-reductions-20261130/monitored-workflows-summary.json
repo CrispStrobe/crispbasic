@@ -1,0 +1,193 @@
+{
+  "status": "passed",
+  "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "prWorkflowCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+  "implementationTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "families": [
+    {
+      "family": "source",
+      "runId": 46381271524,
+      "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381271524",
+      "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+      "testedCheckoutCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+      "successfulJobs": 3,
+      "skippedJobs": 5,
+      "failedJobs": 0,
+      "evidenceDirectory": "source",
+      "artifacts": []
+    },
+    {
+      "family": "general",
+      "runId": 46381407571,
+      "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381407571",
+      "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+      "testedCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "successfulJobs": 10,
+      "skippedJobs": 2,
+      "failedJobs": 0,
+      "evidenceDirectory": "general",
+      "summary": "general/summary.json",
+      "artifacts": [
+        {
+          "id": 15360360359,
+          "name": "crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 2920436,
+          "sha256": "053a05fd181ab932c1adca64cd8b2a9374c835a906610a8511eee41b01717c99",
+          "zip": "crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15360360359-verification.json",
+          "files": 41
+        },
+        {
+          "id": 15360236057,
+          "name": "crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 510599,
+          "sha256": "bd490704be82031a8f30fcaf469d11577207e442eb4db53f6f34ff826538ea40",
+          "zip": "crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15360236057-verification.json",
+          "files": 33
+        },
+        {
+          "id": 15358903522,
+          "name": "crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 57462,
+          "sha256": "bea26027bca8e0cf9c8a191f916482d31b99f222f1721326f99b2b020cead33f",
+          "zip": "crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15358903522-verification.json",
+          "files": 1
+        },
+        {
+          "id": 15358724508,
+          "name": "crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 123056,
+          "sha256": "1af2d63d56a700abbf29c95a69fb01f0200e9015fa1b65cf9c23a713f2e5b5b6",
+          "zip": "crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15358724508-verification.json",
+          "files": 9
+        }
+      ],
+      "artifactManifest": "general/artifact-manifest.json"
+    },
+    {
+      "family": "cpu",
+      "runId": 46381407465,
+      "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381407465",
+      "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+      "testedCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "successfulJobs": 2,
+      "skippedJobs": 0,
+      "failedJobs": 0,
+      "evidenceDirectory": "cpu",
+      "summary": "cpu/summary.json",
+      "artifacts": [
+        {
+          "id": 15358883315,
+          "name": "crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 107085,
+          "sha256": "a9ef0b8ba1db735336427fedff328ee961a7185dd68d0e9fe3e0ff9db4280d33",
+          "zip": "crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15358883315-verification.json",
+          "files": 3
+        },
+        {
+          "id": 15359022609,
+          "name": "crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 37836,
+          "sha256": "d179e1b6708c844f794ae46c79174a39a5855ec46d63ba7692ed8eb692d9a4ee",
+          "zip": "crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15359022609-verification.json",
+          "files": 5
+        },
+        {
+          "id": 15359312045,
+          "name": "crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 37700,
+          "sha256": "53c69875e20f4b5a00dbd6173befde573f339480b31c365235f5c2044cd033e4",
+          "zip": "crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15359312045-verification.json",
+          "files": 5
+        },
+        {
+          "id": 15360085124,
+          "name": "crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 79889,
+          "sha256": "c439fa90a9cabdce241fea0b84333080924fa822427db28b8d808324134a1bcd",
+          "zip": "crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15360085124-verification.json",
+          "files": 3
+        }
+      ],
+      "artifactManifest": "cpu/artifact-manifest.json"
+    },
+    {
+      "family": "sdl",
+      "runId": 46381407494,
+      "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381407494",
+      "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+      "testedCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "successfulJobs": 4,
+      "skippedJobs": 0,
+      "failedJobs": 0,
+      "evidenceDirectory": "sdl",
+      "summary": "sdl/summary.json",
+      "artifacts": [
+        {
+          "id": 15359945896,
+          "name": "crispbasic-full-sdl-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 2481466,
+          "sha256": "6fc29bd10e19a59d57c4e37a90bbd30413a1bcb23fdf6c7c71bd552bb6c1229b",
+          "zip": "crispbasic-full-sdl-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-full-sdl-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15359945896-verification.json",
+          "files": 21
+        },
+        {
+          "id": 15359596373,
+          "name": "crispbasic-full-sdl-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 2142926,
+          "sha256": "1954ba9b06aef346c9950ce1713c669ed049c731c4d4019f83d97070f5acca75",
+          "zip": "crispbasic-full-sdl-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-full-sdl-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15359596373-verification.json",
+          "files": 21
+        },
+        {
+          "id": 15359373341,
+          "name": "crispbasic-full-sdl-linux-x64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 2475238,
+          "sha256": "feab59e061d7b378f4c57b16e4018624461aeafa3a5e016e18956370675238c6",
+          "zip": "crispbasic-full-sdl-linux-x64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-full-sdl-linux-x64-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15359373341-verification.json",
+          "files": 21
+        },
+        {
+          "id": 15358784656,
+          "name": "crispbasic-full-sdl-web-0b4d2d67794135da4ecf978263c5157b18474416",
+          "bytes": 1331134,
+          "sha256": "6e39345b46ac0e701af5e6327b2b10ebd2dc0854f71c00b069a9b219a197a4f9",
+          "zip": "crispbasic-full-sdl-web-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+          "extracted": "extracted/crispbasic-full-sdl-web-0b4d2d67794135da4ecf978263c5157b18474416",
+          "verification": "artifact-15358784656-verification.json",
+          "files": 3
+        }
+      ],
+      "artifactManifest": "sdl/artifact-manifest.json"
+    }
+  ],
+  "artifactVerification": {
+    "githubSha256": true,
+    "githubByteLength": true,
+    "zipCrc": true,
+    "safeExtractionPaths": true
+  },
+  "scope": "Read-only workflow monitoring and evidence collection; no GitHub mutations. Historical tested checkouts remain explicit regardless of later PR state.",
+  "artifactCount": 12
+}

@@ -1,0 +1,1028 @@
+{
+  "status": "passed",
+  "runId": 46381407571,
+  "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381407571",
+  "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "testedCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+  "testedTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "implementationTreeIdentical": true,
+  "successfulJobs": 10,
+  "failedJobs": 0,
+  "skippedJobs": 2,
+  "skippedJobNames": [
+    "source",
+    "release"
+  ],
+  "jobTestCounts": [
+    {
+      "path": "job-141721138905-board-targets.log",
+      "sha256": "3b61aa54e6f662f0bd335e758716b9f7a989be59415243d1bc467bd86e050a48",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": []
+    },
+    {
+      "path": "job-141721139260-Native_arm64.log",
+      "sha256": "da01153720ea6a73dad5e9d0466421c1aefe809f4e944c7fadd1ad79c7120ee9",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:native",
+          "runGroup": "npm run test:native",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:compiler",
+          "runGroup": "npm run test:compiler",
+          "tests": 219,
+          "pass": 185,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0
+        },
+        {
+          "command": "test:compiler:parity",
+          "runGroup": "npm run test:compiler",
+          "tests": 443,
+          "pass": 443,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141721139304-imported-history.log",
+      "sha256": "56c8abbacceb5913b8c015eee39fb75a2ee6d6e9ff58a9199e10352f17e86aee",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": []
+    },
+    {
+      "path": "job-141721139344-Native_x64.log",
+      "sha256": "fca73ca4fa80964aa0f3ec0e4eae1df24b3a8513c07c73b79e3b547f019d8c01",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test",
+          "runGroup": "npm test",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:native",
+          "runGroup": "npm run test:native",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:compiler",
+          "runGroup": "npm run test:compiler",
+          "tests": 219,
+          "pass": 185,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0
+        },
+        {
+          "command": "test:compiler:parity",
+          "runGroup": "npm run test:compiler",
+          "tests": 443,
+          "pass": 443,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141721139394-wasm.log",
+      "sha256": "e2751ee96e8e0b7e3a65f9719e425ed29eb921f4ae5d7f7f5542eff657bda168",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416",
+        "a7c808831a666cc903fedb906c171a718cd97341"
+      ],
+      "testSummaries": [
+        {
+          "command": "test:wasm",
+          "runGroup": "npm run test:wasm",
+          "tests": 204,
+          "pass": 204,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:parity",
+          "runGroup": "npm run test:parity",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:compiler:wasm-parity",
+          "runGroup": "npm run test:compiler:wasm-parity",
+          "tests": 399,
+          "pass": 399,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:external-corpus:parity",
+          "runGroup": "npm run test:external-corpus:parity",
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:browser",
+          "runGroup": "npm run test:browser",
+          "tests": 18,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "test:bundle:browser",
+          "runGroup": "npm run test:browser",
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141726563104-Portable_CLI_windows-2025.log",
+      "sha256": "6306801031b10a5a748529124883ffcf20dc0326cc8c2da9b87456c3118be6fc",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": null,
+          "runGroup": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141726563196-Compiled_BASIC_on_arduino-uno.log",
+      "sha256": "60b7446ecbb4b47ff38ed580529d6228e37658a5b51637c2f89da770b0fe3899",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": null,
+          "runGroup": "\"$AVR_CC\" --version",
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": null,
+          "runGroup": "\"$AVR_CC\" --version",
+          "tests": 13,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 5,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141726563204-Compiled_BASIC_on_pico.log",
+      "sha256": "e3ce521b78f71e53ac278d2f10bf161b0bc301073f791fcda62ef838fa89507b",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416",
+        "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779"
+      ],
+      "testSummaries": []
+    },
+    {
+      "path": "job-141726563222-Portable_CLI_ubuntu-24_04-arm.log",
+      "sha256": "b0911fd8eb8479810bb817deae291329f2074b2b5742c5a848b9cbfae5feeb3b",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": null,
+          "runGroup": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "tests": 15,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "path": "job-141726563554-Portable_CLI_macos-15.log",
+      "sha256": "01f66cff4da18cab715d0577a7eeba43724d156ff18c2d9cd4ffca2a5de088db",
+      "primaryCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+      "allActionCheckoutCommits": [
+        "0b4d2d67794135da4ecf978263c5157b18474416"
+      ],
+      "testSummaries": [
+        {
+          "command": null,
+          "runGroup": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "tests": 15,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15360360359,
+      "name": "crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 2920436,
+      "sha256": "053a05fd181ab932c1adca64cd8b2a9374c835a906610a8511eee41b01717c99",
+      "zip": "crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15360360359-verification.json",
+      "files": 41
+    },
+    {
+      "id": 15360236057,
+      "name": "crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 510599,
+      "sha256": "bd490704be82031a8f30fcaf469d11577207e442eb4db53f6f34ff826538ea40",
+      "zip": "crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15360236057-verification.json",
+      "files": 33
+    },
+    {
+      "id": 15358903522,
+      "name": "crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 57462,
+      "sha256": "bea26027bca8e0cf9c8a191f916482d31b99f222f1721326f99b2b020cead33f",
+      "zip": "crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15358903522-verification.json",
+      "files": 1
+    },
+    {
+      "id": 15358724508,
+      "name": "crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 123056,
+      "sha256": "1af2d63d56a700abbf29c95a69fb01f0200e9015fa1b65cf9c23a713f2e5b5b6",
+      "zip": "crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15358724508-verification.json",
+      "files": 9
+    }
+  ],
+  "boards": [
+    {
+      "target": "arduino-uno",
+      "fixtureCount": 8,
+      "coldBoots": 16,
+      "status": "simulator-pin-trace-passed",
+      "simulator": "Brickwright/avr8js",
+      "hardware": "not-run",
+      "firmwareFilesVerified": 16,
+      "generatedCFilesVerified": 8,
+      "fixtures": [
+        {
+          "fixture": "examples/compiler/pins.bas",
+          "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-pins.c",
+            "bytes": 60739,
+            "sha256": "e8caca572d69c86bd9c7eb44a27e14e2078951b8aadc0f0975f3bbaa3691cc10"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-pins.hex",
+              "bytes": 21041,
+              "sha256": "61e32f0ad959ee4668c858a5278fbfb3200d2feea9cf94f1d61e404246284b9c"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-pins.elf",
+              "bytes": 31508,
+              "sha256": "f08bdfd19a863b639f9d0379cecc85318b41fd61e88dc320ce0e2d74be03306b"
+            }
+          ],
+          "resources": {
+            "flashBytes": 7472,
+            "staticRamBytes": 396,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-pins.json"
+        },
+        {
+          "fixture": "examples/compiler/console.bas",
+          "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-console.c",
+            "bytes": 62502,
+            "sha256": "5ee1fb70f4bb49f8ad9fa23954a33897eeb040ad0d4358b03d9c411af73fd854"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-console.hex",
+              "bytes": 70574,
+              "sha256": "2c0da7c2500e480c248e1729a71e32f09bafc7c8a3aaa8b693c4a72559601a05"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-console.elf",
+              "bytes": 72684,
+              "sha256": "bf9d1997ca76925d73f89e70a919dc1f1d153b726d9543c59bca67e86491712a"
+            }
+          ],
+          "resources": {
+            "flashBytes": 25082,
+            "staticRamBytes": 610,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-console.json"
+        },
+        {
+          "fixture": "examples/compiler/decimal.bas",
+          "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-decimal.c",
+            "bytes": 65932,
+            "sha256": "89a0d5421bd6ddafd299e5cf3c19cdb80059d27346a01fb377ab67bbcadfcded"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-decimal.hex",
+              "bytes": 53289,
+              "sha256": "3c13475f724cbc9fac4d5fe1edf8894ce67cd8eda22033a53f8479a27df47bfe"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-decimal.elf",
+              "bytes": 54348,
+              "sha256": "492c16af3f5ad1fcb1e996383d3a3ac81d14cb09bac02c86829320aacbabef12"
+            }
+          ],
+          "resources": {
+            "flashBytes": 18942,
+            "staticRamBytes": 566,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-decimal.json"
+        },
+        {
+          "fixture": "examples/compiler/overflow.bas",
+          "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-overflow.c",
+            "bytes": 60804,
+            "sha256": "7bf003d1aa3e37e4736f3a7032265dab34349271a95702a072cfb9bb102f975a"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-overflow.hex",
+              "bytes": 43770,
+              "sha256": "3dc4f563f663b7e4a2a9237814ff17cefd4aef9c5225508d11ced6152a2a2a0b"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-overflow.elf",
+              "bytes": 47536,
+              "sha256": "9dd4f3bbe032a7075e6ad86716af729c5dfc77caab0bc1ed754a5106f9ec1ec5"
+            }
+          ],
+          "resources": {
+            "flashBytes": 15554,
+            "staticRamBytes": 372,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-prefix-and-runtime-error",
+          "referenceOutput": "before overflow\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-overflow.json"
+        },
+        {
+          "fixture": "examples/compiler/formatted-data.bas",
+          "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-formatted-data.c",
+            "bytes": 64610,
+            "sha256": "9589c4472ba7a69ce7ae3d2b2be0bc7a341a06310b0e67b62954bbd964aaf38a"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-formatted-data.hex",
+              "bytes": 53437,
+              "sha256": "c2641f940ca8847eb78799d0ab317ac0382377802866783557251afb43cd3432"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-formatted-data.elf",
+              "bytes": 55116,
+              "sha256": "c9eecd9093a983559e61239205fba93f280ae5873060364238d90ce925f28e3d"
+            }
+          ],
+          "resources": {
+            "flashBytes": 18990,
+            "staticRamBytes": 710,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-formatted-data.json"
+        },
+        {
+          "fixture": "examples/compiler/input.bas",
+          "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-input.c",
+            "bytes": 62131,
+            "sha256": "7101b497aa0a7791298efccf36d003075d2c0c7360a2bbb9a0fffa7d56844d73"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-input.hex",
+              "bytes": 51862,
+              "sha256": "e5196df96c99c72e8a7eca457ad48175b45b6db02bb42c6f8f2c1f454e0fbe1c"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-input.elf",
+              "bytes": 55368,
+              "sha256": "584b5bfb8da87e95481689d597ccf39eb5c91905359bac4883cbbc5efeaec40b"
+            }
+          ],
+          "resources": {
+            "flashBytes": 18430,
+            "staticRamBytes": 656,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+          "inputBytesPerBoot": 28,
+          "inputChunksPerBoot": 3,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-input.json"
+        },
+        {
+          "fixture": "examples/compiler/arrays.bas",
+          "sourceSha256": "aaea1e436607418a3f244f96339e3ad7ef3717b8fac195bda4549d79673859f0",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-arrays.c",
+            "bytes": 64635,
+            "sha256": "59c873da7dd5ef5fc2aacae922fba1ae7a0fc3b19552d1b1f75570206c999ef7"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-arrays.hex",
+              "bytes": 78510,
+              "sha256": "5270bfb2ec590368e28d1027b4a6c1c5ffde476c363ab9838e3397d5682078d2"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-arrays.elf",
+              "bytes": 76660,
+              "sha256": "63af12e3f0efe70bc6dba35afe2361aeb45583a7b8139a17cb968e966b365111"
+            }
+          ],
+          "resources": {
+            "flashBytes": 27906,
+            "staticRamBytes": 878,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "strck\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-arrays.json"
+        },
+        {
+          "fixture": "examples/compiler/array-queries.bas",
+          "sourceSha256": "6b069433725dc3e463ba7f168ee8689018c28fe8567334e41011f84df12574a2",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-array-queries.c",
+            "bytes": 63426,
+            "sha256": "e1234814ed2597490c2d1fce2d6ba308f5538f7e5f4029d245f3749b1da955f3"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-array-queries.hex",
+              "bytes": 51379,
+              "sha256": "51e7571d15ff90f30037770333af396698f0662974a903b667d78a481644202b"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-array-queries.elf",
+              "bytes": 51384,
+              "sha256": "b754d0fa9c303bc589026925bac49e1c637d77ef4a509a22fc79d55e46b0fd64"
+            }
+          ],
+          "resources": {
+            "flashBytes": 18260,
+            "staticRamBytes": 712,
+            "flashLimitBytes": 32256,
+            "staticRamLimitBytes": 1536,
+            "reservedStackBytes": 512,
+            "numericFormat": "binary64"
+          },
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "1,1,7:abc:3\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-arduino-uno-0b4d2d67794135da4ecf978263c5157b18474416/arduino-uno-array-queries.json"
+        }
+      ]
+    },
+    {
+      "target": "pico",
+      "fixtureCount": 8,
+      "coldBoots": 16,
+      "status": "simulator-pin-trace-passed",
+      "simulator": "Brickwright/rp2040js",
+      "hardware": "not-run",
+      "firmwareFilesVerified": 24,
+      "generatedCFilesVerified": 8,
+      "fixtures": [
+        {
+          "fixture": "examples/compiler/pins.bas",
+          "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-pins.c",
+            "bytes": 58823,
+            "sha256": "4da923d1a7caa1da809f1f88178a51f867f15e316c399da9b86be50e5de5360a"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-pins.uf2",
+              "bytes": 81920,
+              "sha256": "221c4d3040b9c5ec90ee1bb2eaf99ab7a171c7fc9000a2d2cf63d7b51ac86e9e"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-pins.elf",
+              "bytes": 595548,
+              "sha256": "eac3171d18ce60210d3345fe56388f16cd284ccc3c981c267391ca41cb25943d"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-pins.bin",
+              "bytes": 40748,
+              "sha256": "a4017fb7853a4741bc9d1bc599e30e313af1c4f2e92c58246ecf93fa670b07aa"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-pins.json"
+        },
+        {
+          "fixture": "examples/compiler/console.bas",
+          "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-console.c",
+            "bytes": 60586,
+            "sha256": "a24e77465605704fd65fc7272232e4610a6743285a54c0b2fcc228ab2e2a43e3"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-console.uf2",
+              "bytes": 130560,
+              "sha256": "6944f2b006fdf1c645f090d19f05417dd9a4e67d0fbc8f696d5944af5481e023"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-console.elf",
+              "bytes": 763148,
+              "sha256": "41b06ebd6999cb11ec227a7aac5782c4f637a28c0e87ecdb6e236b8f4773858b"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-console.bin",
+              "bytes": 65172,
+              "sha256": "a386cc71369b29e752ec72fb83311dc342e169d72f70a11e29bb563a109434ff"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-console.json"
+        },
+        {
+          "fixture": "examples/compiler/decimal.bas",
+          "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-decimal.c",
+            "bytes": 64016,
+            "sha256": "0f6b5139b54bc42a216124bc7919d52d9fbf4fdd0f15eefe808d95dfc9e245fa"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-decimal.uf2",
+              "bytes": 100352,
+              "sha256": "561a9b70935c15ecab4beb5b0fa0888b6fb5631859c7d8715628b5b5b66972c3"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-decimal.elf",
+              "bytes": 666772,
+              "sha256": "40892c89fcdd2c0b96440a91250a4b198fd636155ae8e3f0dc4e8b4b768b86c0"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-decimal.bin",
+              "bytes": 50108,
+              "sha256": "976904ee51814efd1beaf077601bcf3f191ba9457d1125786abfcc28b3df7a15"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-decimal.json"
+        },
+        {
+          "fixture": "examples/compiler/overflow.bas",
+          "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-overflow.c",
+            "bytes": 58888,
+            "sha256": "253d8048d97e96da8cd3a9538bea258f075d3bfb1d4f4e0a91026c2b3c5ee151"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-overflow.uf2",
+              "bytes": 96256,
+              "sha256": "841f86ef9458a51f9534671dd5adc32ef3e8c2cffcd7132ac5fb267af06fc071"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-overflow.elf",
+              "bytes": 648552,
+              "sha256": "be593fda68d02c3e0e1e3f52fdd3e28f3c229103a66c5c58bbda25ac68ad2bf5"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-overflow.bin",
+              "bytes": 47916,
+              "sha256": "a953dc27db3586ece7fa91893781a725a95974dfbd5fa29456447fdfb785e94d"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-prefix-and-runtime-error",
+          "referenceOutput": "before overflow\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-overflow.json"
+        },
+        {
+          "fixture": "examples/compiler/formatted-data.bas",
+          "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-formatted-data.c",
+            "bytes": 62694,
+            "sha256": "e35441692280cb94f44ec61bad9899d98eabe783c0083d9305fdfcda38b10078"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-formatted-data.uf2",
+              "bytes": 100352,
+              "sha256": "608d45a3b3967e69762c5f6573547985a559e2d860440286f8f701262db0503e"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-formatted-data.elf",
+              "bytes": 665764,
+              "sha256": "1091ca0620b49269919f1805326e4ef861c865e21e6c2e39d62e1290fe2b6e0c"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-formatted-data.bin",
+              "bytes": 50052,
+              "sha256": "d7577a0e8f301aecd4b4a94264b2c1f8694c8b308229c1273cb7af228d094651"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-formatted-data.json"
+        },
+        {
+          "fixture": "examples/compiler/input.bas",
+          "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-input.c",
+            "bytes": 60215,
+            "sha256": "eed9df4f5e1c87eb9c792a6df0ac969205a465c362581fd312299a8ef2e48c7b"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-input.uf2",
+              "bytes": 100864,
+              "sha256": "efd8c51055e232cb0ab214ae47af5c3c1273ded7f7e4bea0a4d122e52677cdf4"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-input.elf",
+              "bytes": 667428,
+              "sha256": "c496d29cb72e0c6da1684f47945c2148d3dc3861dd3d795bffa9bf5d9cb64c71"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-input.bin",
+              "bytes": 50324,
+              "sha256": "c2e081dae49aaad87598f8343d0caf525550d3099544cb2cdbdaf375fc780a32"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+          "inputBytesPerBoot": 28,
+          "inputChunksPerBoot": 3,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-input.json"
+        },
+        {
+          "fixture": "examples/compiler/arrays.bas",
+          "sourceSha256": "aaea1e436607418a3f244f96339e3ad7ef3717b8fac195bda4549d79673859f0",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-arrays.c",
+            "bytes": 62719,
+            "sha256": "e63f71bc6925710f748babb9a9397459c51320ea253d9a34fc385b26c67abb03"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-arrays.uf2",
+              "bytes": 133120,
+              "sha256": "c0b496c98bc1e689a3a390fc7971b5d0b671462eb27a1ef6b021eedaf9c5a52a"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-arrays.elf",
+              "bytes": 772852,
+              "sha256": "61dc6e938f9f63daa4f33210e52694b3d6c607a5b2eb180c88afe47d911f3a78"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-arrays.bin",
+              "bytes": 66516,
+              "sha256": "8c40ec395283b988183cd52e3a4d1b5d5c9d90ae6f11de4ce8c2266b3e84367e"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "strck\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-arrays.json"
+        },
+        {
+          "fixture": "examples/compiler/array-queries.bas",
+          "sourceSha256": "6b069433725dc3e463ba7f168ee8689018c28fe8567334e41011f84df12574a2",
+          "generatedC": {
+            "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-array-queries.c",
+            "bytes": 61510,
+            "sha256": "6a2bc7fb88d72ec8b39d127cf7590f5dbb61826405a48701f0a09815dbce0427"
+          },
+          "firmware": [
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-array-queries.uf2",
+              "bytes": 101376,
+              "sha256": "7107ed0d764786c0ca5a1521673d4fa1bf284d763f623a360575ad9918d71cd4"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-array-queries.elf",
+              "bytes": 665648,
+              "sha256": "bc0a58f544ebe4f7d72df7418a6e79f9ba04272bd5f858195feb66d4e1d8049f"
+            },
+            {
+              "path": "general/extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-array-queries.bin",
+              "bytes": 50588,
+              "sha256": "5b17306c1ae8c51d14721d1c911cde876402e98075f873bb18f2461d0d40edf8"
+            }
+          ],
+          "resources": null,
+          "coldBoots": 2,
+          "uartComparison": "exact-bytes",
+          "referenceOutput": "1,1,7:abc:3\r\n",
+          "inputBytesPerBoot": 0,
+          "inputChunksPerBoot": 0,
+          "timingToleranceMs": 1,
+          "report": "extracted/crispbasic-compiled-pico-0b4d2d67794135da4ecf978263c5157b18474416/pico-array-queries.json"
+        }
+      ]
+    }
+  ],
+  "repositoryCorpusAudit": {
+    "receipt": "extracted/crispbasic-repository-corpus-0b4d2d67794135da4ecf978263c5157b18474416/repository-corpus-audit.json",
+    "sha256": "664976d52a3f60ffe47cd78cc3f93d4e33e1ba3e07c58bde831178d63722cac2",
+    "census": {
+      "trackedBasicFiles": 31,
+      "reusableFixtures": 51,
+      "programs": 82,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 82,
+      "emitted": 316,
+      "expectedRefusals": 12,
+      "interpreterExecutions": 148,
+      "unavailableNativePinReferences": 16,
+      "compiledExecutions": 158,
+      "exactComparisons": 143,
+      "failures": 0
+    },
+    "limits": [
+      "Source preparation validates loading and mapping; actual interpreter execution and independent compiler parsing are recorded separately.",
+      "Only named reusable corpora are included here. Other embedded test programs remain covered by their owning test suites.",
+      "Pico and Uno C generation is not a firmware build or MCU execution.",
+      "Portable pin comparisons use matching static logical hosts; they do not simulate electrical circuits, CAD physics or scheduled external inputs.",
+      "The CAD robot requires external encoder input; its floating-input failure is recorded, not a completed robot simulation.",
+      "No physical hardware or full SDL graphics/audio host is executed by this audit."
+    ]
+  },
+  "wasmInterpreter": [
+    {
+      "path": "general/extracted/crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416/crispbasic.mjs",
+      "bytes": 43977,
+      "sha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+    },
+    {
+      "path": "general/extracted/crispbasic-wasm-0b4d2d67794135da4ecf978263c5157b18474416/crispbasic.wasm",
+      "bytes": 216550,
+      "sha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+    }
+  ],
+  "notes": [
+    "The label-event source and release jobs were intentionally skipped; source push run 46381271524 supplies the source checks.",
+    "Each native host core suite has 185 passed and 34 explicit optional cross-tool skips (219 total); the separate 443 differential tests have zero skips.",
+    "The AVR toolchain guard has one dedicated stack-allocation test and eight passed/five optional-profile skips in its numeric format suite.",
+    "The 8 fixtures and 16 cold boots on each MCU are public compiler fixtures, separate from private original-program gates.",
+    "Test and corpus counts overlap and should not be summed as unique tests.",
+    "All four ZIP artifacts were verified against GitHub advertised SHA-256 and length, ZIP CRCs and extraction path checks. Firmware and generated-C hashes were separately checked against every receipt."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "archive": "compact.tar.xz",
+  "bytes": 61772,
+  "sha256": "c48652e1a66891257aa5d24189729f77a6fa13de8b6d0f593b8acf0ed75e44f7",
+  "members": [
+    {
+      "path": "hosted/compact/artifacts.json",
+      "bytes": 904,
+      "sha256": "b02e8f3928b68e614265094b2de56090fad69e3b92b85e7497cb755c988a9e00"
+    },
+    {
+      "path": "hosted/compact/extracted/compact-proof/compact.json",
+      "bytes": 6994,
+      "sha256": "d4de05fff2f93dddb2f72ea74a684ae6036630fdc48679cf6d50debd2357d2a9"
+    },
+    {
+      "path": "hosted/compact/extracted/compact-proof/tests.tap",
+      "bytes": 20748,
+      "sha256": "e3d065a2666f162f5e0ad2301c150030cbcf19080d3a991729283483bdab72a1"
+    },
+    {
+      "path": "hosted/compact/extracted/dos-emulator/manifest.json",
+      "bytes": 792,
+      "sha256": "5d83d5b3f2d3b03a9c0bf1884937456aad1fe1a49d4d7975965231d9cedb661c"
+    },
+    {
+      "path": "hosted/compact/extracted/legacy-emulators/manifest.json",
+      "bytes": 874,
+      "sha256": "d8e21352adf67ba85c1352da468238785b28ca2ef0832e40f5e73e49b7443c23"
+    },
+    {
+      "path": "hosted/compact/extracted/toolchains/ack/toolchain-provenance.json",
+      "bytes": 189,
+      "sha256": "54b514dd211ccbe3d9f877599b371a0d60f380f9c4f86033f26a27c9223b46d7"
+    },
+    {
+      "path": "hosted/compact/extracted/toolchains/fcc/toolchain-provenance.json",
+      "bytes": 187,
+      "sha256": "f25a54cf02ed7220675cb07c7946581467e3b5aa1784ac4f35a432ede690972b"
+    },
+    {
+      "path": "hosted/compact/job-141721131417.log",
+      "bytes": 528850,
+      "sha256": "f9d6a26f81efe80009ca0eec187ce46cabc6a1e3f505978ab351329e504c7ae3"
+    },
+    {
+      "path": "hosted/compact/jobs.json",
+      "bytes": 2260,
+      "sha256": "8ed97750b8da8f21ed06f9be084917281b54d1a0cf2f80ebc3293e691498e963"
+    },
+    {
+      "path": "hosted/compact/merge-commit.json",
+      "bytes": 2894,
+      "sha256": "3f309c97be8a9b44ea53d67084f8a7eb09607d6c1781fc986d09e6d547f75e85"
+    },
+    {
+      "path": "hosted/compact/run.json",
+      "bytes": 14798,
+      "sha256": "ca7360fca60b3b7db68edad3cdd239ecb529d733f61722e62e6ed7f1c5b07190"
+    },
+    {
+      "path": "hosted/compact/summary.json",
+      "bytes": 8759,
+      "sha256": "a593c56fdca97a8c8d5d05eafa11e92071c01869e07fa2e743006f08cdb15a6c"
+    }
+  ],
+  "memberBytes": 588249,
+  "roundTripVerified": true
+}

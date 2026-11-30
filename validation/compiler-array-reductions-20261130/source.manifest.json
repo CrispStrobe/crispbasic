@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "archive": "source.tar.xz",
+  "bytes": 27300,
+  "sha256": "2916d87465a8d3e1ac9db5c1b11d52a27b7d7cdc3d8121b911844455175e0e1b",
+  "members": [
+    {
+      "path": "hosted/source/job-141720692548-board-targets.log",
+      "bytes": 12786,
+      "sha256": "e47f8022098bf7950377ac05e75cba51867ae411d07b898a20d7f687fdedf06e"
+    },
+    {
+      "path": "hosted/source/job-141720692999-imported-history.log",
+      "bytes": 16133,
+      "sha256": "cb461f288a5c9bfff3be728fd0dfc5c8137a1008c483bdad273f0f37ac2db769"
+    },
+    {
+      "path": "hosted/source/job-141720693122-source.log",
+      "bytes": 196218,
+      "sha256": "31623aec9ba130c162478482df370a72c1a2cf787f53a32d4eb0f99461d17c43"
+    },
+    {
+      "path": "hosted/source/jobs-initial.json",
+      "bytes": 1460,
+      "sha256": "fdd06f8089aea9110e1c400e85ecd2fb3ddebe01c17d8f0bf93b0cbb0545e8bb"
+    },
+    {
+      "path": "hosted/source/jobs.json",
+      "bytes": 5584,
+      "sha256": "448938c4c18743af853403012646ff1689eb0d5e81bab15c697a4d5198c6a1fb"
+    },
+    {
+      "path": "hosted/source/run-final.json",
+      "bytes": 14042,
+      "sha256": "8c08fe08368bd8c7e5c3e1e0673b3e2055155313bc2ac4dd5dbc40c2d0a2898f"
+    },
+    {
+      "path": "hosted/source/run.json",
+      "bytes": 14769,
+      "sha256": "09ccf9bca399f025c176353619a23be0a55ab68d6207294189c6a03b45a88c0a"
+    }
+  ],
+  "memberBytes": 260992,
+  "roundTripVerified": true
+}

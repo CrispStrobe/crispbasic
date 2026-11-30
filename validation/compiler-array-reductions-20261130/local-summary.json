@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "commit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+    "tree": "4799ccae90adb664b348df63a1429c262b3ae999",
+    "trackedChanges": ""
+  },
+  "status": "passed",
+  "results": [
+    {
+      "name": "source",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "started": "2026-11-30T08:26:44.900732+00:00",
+      "exitCode": 0,
+      "log": "source.log",
+      "logSha256": "949d8a9baba13f0802ae5e0b9eb5444ff86bf2d83edfd96e69b97caf2b0248aa",
+      "counts": {
+        "tests": 230,
+        "pass": 230,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "compiler-core",
+      "command": [
+        "npm",
+        "run",
+        "test:compiler"
+      ],
+      "started": "2026-11-30T08:26:44.900896+00:00",
+      "exitCode": 0,
+      "log": "compiler-core.log",
+      "logSha256": "b230e968a19109e4be079b54180ae977db6191e679de21baed3791c6f7c6618d",
+      "counts": {
+        "tests": 219,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 27,
+        "todo": 0
+      }
+    },
+    {
+      "name": "compiler-native",
+      "command": [
+        "npm",
+        "run",
+        "test:compiler:parity"
+      ],
+      "started": "2026-11-30T08:26:44.901261+00:00",
+      "exitCode": 0,
+      "log": "compiler-native.log",
+      "logSha256": "7002c436760f225e6dc23b4d1ed8219f63164996e6e0b737bb16196535617388",
+      "counts": {
+        "tests": 443,
+        "pass": 443,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "compiler-binary64",
+      "command": [
+        "npm",
+        "run",
+        "test:compiler:wasm-parity"
+      ],
+      "started": "2026-11-30T08:26:44.901609+00:00",
+      "exitCode": 0,
+      "log": "compiler-binary64.log",
+      "logSha256": "759cd2b81f78343cb0d42bf989852802ba0ac3d41dba7c69d4dc97cbaac40cc8",
+      "counts": {
+        "tests": 399,
+        "pass": 399,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "workflow-contract",
+      "command": [
+        "node",
+        "--test",
+        ".github/tests/release-workflow.test.mjs"
+      ],
+      "started": "2026-11-30T08:27:03.724381+00:00",
+      "exitCode": 0,
+      "log": "workflow-contract.log",
+      "logSha256": "bdb4ddc38ee34bb95588a7b0b7d85503c6938e418832568eb9aefb8bd5c7e1d3",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "vendor-export",
+      "command": [
+        "node",
+        ".github/scripts/check-vendor-export.mjs"
+      ],
+      "started": "2026-11-30T08:27:04.178248+00:00",
+      "exitCode": 0,
+      "log": "vendor-export.log",
+      "logSha256": "3b48cd91f1d64bfc6384557e3849498cdadd44fccca925b84bccec7bd15e925d",
+      "counts": {
+        "tests": 230,
+        "pass": 230,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "uno",
+      "command": [
+        "node",
+        "scripts/verify-compiler-boards.mjs",
+        "--target",
+        "arduino-uno",
+        "--fixture",
+        "all",
+        "--board-root",
+        ".build/bw-board"
+      ],
+      "started": "2026-11-30T08:27:07.579946+00:00",
+      "exitCode": 0,
+      "log": "uno.log",
+      "logSha256": "5775e1bc2d1593628a5ce139f80c74343817f0efd27463d019be4bb321010c1f",
+      "counts": {}
+    },
+    {
+      "name": "riscv32",
+      "command": [
+        "node",
+        "scripts/verify-riscv32.mjs",
+        "--toolchain-provenance",
+        ".build/direct/riscv32/toolchain-provenance.json",
+        "--output",
+        ".build/direct/riscv32"
+      ],
+      "started": "2026-11-30T08:27:14.683640+00:00",
+      "exitCode": 0,
+      "log": "riscv32.log",
+      "logSha256": "b199b5e03c6d4f654570f6a85a851bb9f7b16b1a0d7e5f31b942b2eed14d2246",
+      "counts": {}
+    },
+    {
+      "name": "private-focused",
+      "command": [
+        "private focused qualifier"
+      ],
+      "started": "2026-11-30T08:27:15.241188+00:00",
+      "exitCode": 0,
+      "log": "clean-candidate.log",
+      "logSha256": "393a6b0a11a25bfcc2834aae306df06dddac966cbd87b2e3ceb29bf903081d60",
+      "counts": {}
+    }
+  ]
+}

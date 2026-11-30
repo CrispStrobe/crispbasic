@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "runId": 46381405728,
+  "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381405728",
+  "conclusion": "success",
+  "head": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "testedMerge": "0b4d2d67794135da4ecf978263c5157b18474416",
+  "headTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "testedMergeTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "treeEquivalent": true,
+  "tests": {
+    "tests": 96,
+    "pass": 96,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "actualTargetCount": 13,
+  "directCompactTargets": [
+    "cpm8080",
+    "cpmz80",
+    "bbct",
+    "bbctiny",
+    "bbct6502",
+    "eater6502",
+    "fuzix6303",
+    "stc89c52rc"
+  ],
+  "legacyTargets": [
+    "amigacpm",
+    "ataritos",
+    "bk10dx",
+    "unixv7"
+  ],
+  "dosTarget": "msdos",
+  "compiledReceipts": [
+    {
+      "target": "cpm8080",
+      "status": "passed",
+      "artifact": {
+        "path": "program.com",
+        "format": "com",
+        "bytes": 11169,
+        "sha256": "b343a12bdc8bc2a77373ddc9a0816b2244a21345fb5764ed2c07b35d4b207aff",
+        "loadAddress": 256
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulatecpm",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "cpmz80",
+      "status": "passed",
+      "artifact": {
+        "path": "program.com",
+        "format": "com",
+        "bytes": 5375,
+        "sha256": "cdcc39ef60b5303f4b1759736fa4054fdef9b262d2bd23836668012916d36d2e",
+        "loadAddress": 256
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulatecpm",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbct",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 7971,
+        "sha256": "6ef4931179d79e4d08d3951e258ceff8b68fca62cbce4805f5d326a28044b94c",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbctiny",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 7971,
+        "sha256": "6ef4931179d79e4d08d3951e258ceff8b68fca62cbce4805f5d326a28044b94c",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "bbct6502",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "bbc-tube",
+        "bytes": 8092,
+        "sha256": "bed72d4441dbbda8d64b57be7b0905f03129df5116eeb43505886cb0437a3db8",
+        "loadAddress": 3584,
+        "executionAddress": 3584,
+        "stackBytes": 2048
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "eater6502",
+      "status": "passed",
+      "artifact": {
+        "path": "program.bin",
+        "format": "rom",
+        "bytes": 32768,
+        "sha256": "f96e10ecc31400cce60e13e67f6793023789b9a1cbc44c0e382c62db1b8bb00d",
+        "loadAddress": 32768,
+        "resetVector": 32768,
+        "stackBytes": 1024
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6502",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "fuzix6303",
+      "status": "passed",
+      "artifact": {
+        "path": "program.exe",
+        "format": "fuzix",
+        "bytes": 8342,
+        "sha256": "201be325da82739094f417f017e42abe2a8dc5fe9c9cc6fd0ca19402d93db3c5",
+        "loadAddress": 256,
+        "executionAddress": 274,
+        "textBytes": 8342,
+        "dataBytes": 0,
+        "bssBytes": 42
+      },
+      "execution": {
+        "kind": "CPU plus minimal OS console ABI",
+        "emulator": "emulate6303",
+        "exitCode": 0,
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    },
+    {
+      "target": "stc89c52rc",
+      "status": "passed",
+      "artifact": {
+        "path": "program.ihx",
+        "format": "ihex",
+        "bytes": 19162,
+        "sha256": "9511e870664228f06a327109bd5ed41bc1c4ebcf85097f96029af4c927cfb100",
+        "flashBytes": 8021,
+        "flashLimitBytes": 8192
+      },
+      "execution": {
+        "kind": "uCsim C52 UART",
+        "clockHz": 11059200,
+        "instructions": 3000000,
+        "guestExit": "bare-metal-idle",
+        "hardware": "not-run"
+      },
+      "stdoutHex": "41525241592034322c300d0a515545525920312c332c34320d0a4152495448202d31322c2d32322c2d38352c2d332c2d320d0a4d554c202d322e313435343033313445392c322e313435343033313445390d0a37464646464646460d0a38303030303030300d0a5348494654202d320d0a4c4f4f5020360d0a"
+    }
+  ],
+  "artifact": {
+    "id": 15359031400,
+    "name": "crispbasic-compact-cpus-0b4d2d67794135da4ecf978263c5157b18474416",
+    "bytes": 7213,
+    "digest": "sha256:6e3839fcea01dbd340839f970147b354b990407f2a5448847c29ff9b7f7735d2",
+    "verified": true,
+    "crcVerified": true,
+    "members": [
+      {
+        "path": "compact-proof/compact.json",
+        "bytes": 6994,
+        "sha256": "d4de05fff2f93dddb2f72ea74a684ae6036630fdc48679cf6d50debd2357d2a9",
+        "crc32": "a772d568"
+      },
+      {
+        "path": "compact-proof/tests.tap",
+        "bytes": 20748,
+        "sha256": "e3d065a2666f162f5e0ad2301c150030cbcf19080d3a991729283483bdab72a1",
+        "crc32": "2b825d07"
+      },
+      {
+        "path": "toolchains/ack/toolchain-provenance.json",
+        "bytes": 189,
+        "sha256": "54b514dd211ccbe3d9f877599b371a0d60f380f9c4f86033f26a27c9223b46d7",
+        "crc32": "a43d9a60"
+      },
+      {
+        "path": "toolchains/fcc/toolchain-provenance.json",
+        "bytes": 187,
+        "sha256": "f25a54cf02ed7220675cb07c7946581467e3b5aa1784ac4f35a432ede690972b",
+        "crc32": "4658ed94"
+      },
+      {
+        "path": "legacy-emulators/manifest.json",
+        "bytes": 874,
+        "sha256": "d8e21352adf67ba85c1352da468238785b28ca2ef0832e40f5e73e49b7443c23",
+        "crc32": "22ba6c8f"
+      },
+      {
+        "path": "dos-emulator/manifest.json",
+        "bytes": 792,
+        "sha256": "5d83d5b3f2d3b03a9c0bf1884937456aad1fe1a49d4d7975965231d9cedb661c",
+        "crc32": "766d7f62"
+      }
+    ]
+  },
+  "hardware": "not-run",
+  "scope": "All thirteen actual compact routes executed; archived suite/provenance receipts retain eight direct artifact hashes, not the temporary guest binaries."
+}

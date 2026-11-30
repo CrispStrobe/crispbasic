@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 1,
+  "archive": "direct.tar.xz",
+  "bytes": 7771328,
+  "sha256": "fe01e11692165bcf7ad3562003804259fedafec01460b6559cbef6531bbde6d0",
+  "members": [
+    {
+      "path": "hosted/direct/artifacts.json",
+      "bytes": 11474,
+      "sha256": "283fd0a48a32dbed33e7816d129469689c2931e5d15e41d2455a7af2351b39d5"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/cold-boot-1.json",
+      "bytes": 553,
+      "sha256": "e54c2789b47e3129d6345269417d0ccdadae19b628114befd8e754d98352a41b"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/cold-boot-1.stdout",
+      "bytes": 13,
+      "sha256": "46c5060df59af2b3a4736c7f93cd9da2c8534c74b604a9145b87278a2aed93f6"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/cold-boot-2.json",
+      "bytes": 553,
+      "sha256": "26abedbee4d527747015d0514c0f2b87b4bb9ac69987076d56f3bc86a7b1428d"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/cold-boot-2.stdout",
+      "bytes": 13,
+      "sha256": "46c5060df59af2b3a4736c7f93cd9da2c8534c74b604a9145b87278a2aed93f6"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/receipt.json",
+      "bytes": 107914,
+      "sha256": "941e2d5ec7dcaaba33591bc0bef39aa2bb9f25a8c3654b6832803e7b6332cad7"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/riscv32-array-queries.bin",
+      "bytes": 72384,
+      "sha256": "975d77a4a2a4af745afddb8467cad4fcf5f2e0957403c380feb151bb9c4db52f"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/riscv32-array-queries.c",
+      "bytes": 60871,
+      "sha256": "54e9ab05b5920161147993363fb3b498eda7910225793088081035ccbbea2c54"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/riscv32-array-queries.elf",
+      "bytes": 88112,
+      "sha256": "3d71e247116a3c7f874f36590d70a622479442a0c6251a3fa86541743284af8d"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/riscv32-array-queries.image.json",
+      "bytes": 97102,
+      "sha256": "decf50012661095166f961cee8d9ce7f491ba08d7c0e737934fdfb900a8331f0"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/tests.tap",
+      "bytes": 771,
+      "sha256": "6c9c1cd0e697380fadb060c3b6f5ae87712862214ba94c2dc369c671c66eef3d"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/direct/riscv32/toolchain-provenance.json",
+      "bytes": 1514,
+      "sha256": "1d2dddaa51e6ccb6c0007a8cbca284dae183fb1339c63d83ee246733e874f983"
+    },
+    {
+      "path": "hosted/direct/extracted/15358943054/toolchains/riscv32/toolchain-provenance.json",
+      "bytes": 1514,
+      "sha256": "1d2dddaa51e6ccb6c0007a8cbca284dae183fb1339c63d83ee246733e874f983"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/esp8266.board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/esp8266.c",
+      "bytes": 79002,
+      "sha256": "cfb72ae88ad76f50c6ece79e4f13b48769ad1948bb82cd318345d71bfe0bc6bf"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/esp8266.elf",
+      "bytes": 1279188,
+      "sha256": "d2cb9f4a491d7e18472f4bb086162b2e3afd43271bb87001b8a65fdacf19a523"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/esp8266.project.zip",
+      "bytes": 22907,
+      "sha256": "cb8ff33753a5e9e0d846d44f1c0654100e4cc9722791e3ae539cba76e4a754c1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/esp8266.zip",
+      "bytes": 225127,
+      "sha256": "8f5e19df8e8de701372d1cf56f351e4109db711298e2973181275a5b2da25942"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/firmware/README.txt",
+      "bytes": 619,
+      "sha256": "b73b79ed5730f220988c0b98d9ce22a90de92220ec4b76383336b2eaa1790e55"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/firmware/board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/firmware/firmware.bin",
+      "bytes": 305888,
+      "sha256": "3cd25f50c6a0c884bcb11a86433bd8b93edfef8335ce68705ac98ac9ff661376"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/firmware/flash.json",
+      "bytes": 423,
+      "sha256": "7dc4011288fca8420accd368cd2a839dea08a34ec3632c8d19d824847db50970"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/README.txt",
+      "bytes": 356,
+      "sha256": "a1ffdf42699a1833db4288ec4d5f7953ff5ff2c8ebf7df920ad567b820a483e3"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/board.json",
+      "bytes": 752,
+      "sha256": "a44d7bccae7245b19f5642318439159de283b7cb0f7acb916040cabc368a9448"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/include/profile.h",
+      "bytes": 377,
+      "sha256": "84887b50b44d3fce884104561123d0db7d1ec5d67c785fd39e8cd5e20489214b"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/platformio.ini",
+      "bytes": 338,
+      "sha256": "b66d2a5de7e23998169bf34b6ab03db8807990f8476c6cd3e2ed9bfc8519b90d"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/project/src/program.c",
+      "bytes": 79002,
+      "sha256": "cfb72ae88ad76f50c6ece79e4f13b48769ad1948bb82cd318345d71bfe0bc6bf"
+    },
+    {
+      "path": "hosted/direct/extracted/15359264386/receipt.json",
+      "bytes": 1718,
+      "sha256": "2df90a55e27c7b7ea864e68becde2a75679621aff9d0436b7bebb88b59a00fbf"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/esp32.board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/esp32.c",
+      "bytes": 79496,
+      "sha256": "8006baade92f1bb191675c7c6fdd0b32b50faf1a9e2c3364cfc1f74cf773455f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/esp32.elf",
+      "bytes": 6340504,
+      "sha256": "1639cbf55c044291ebd786aa7dc71905654c845a074f7a8e7fa03b2064a1d21c"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/esp32.project.zip",
+      "bytes": 23117,
+      "sha256": "0e06ee415f7b7ca5b53444bdfdc6ce75eae41099e9e05e86a88428aa3afa5469"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/esp32.zip",
+      "bytes": 188000,
+      "sha256": "30b8afd520eb59c7091ea3b51073ec0c8aa318a65f0072af9f90f4d5a9cccde2"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/README.txt",
+      "bytes": 627,
+      "sha256": "6c1a4d6cf1f7853ee9e9935413abcd6c930fe3fd139527f6b8e89aa6a8851f33"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/boot_app0.bin",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/bootloader.bin",
+      "bytes": 17536,
+      "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/firmware.bin",
+      "bytes": 301840,
+      "sha256": "42c05e9ceaa25be841beef64a6c9eaaeec55db087189adb1df932efe1f6206fe"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/flash.json",
+      "bytes": 1439,
+      "sha256": "02f469614d95c2d56ef869d57edfef4f168d7a8cc290819ea11b547a9a290c19"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/firmware/partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/README.txt",
+      "bytes": 364,
+      "sha256": "1754467c58571895f6a5f911863cc02cecd16df468e1e2035224e94b9c931582"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/board.json",
+      "bytes": 989,
+      "sha256": "c57aa57e95db57138032ecd2078e9296c23a2a7301a03dbd061b44df5141fc0f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/include/profile.h",
+      "bytes": 737,
+      "sha256": "91c2f6c966c7b7ff1effe42ff37070be4be702ab52720a00ffc32925955591d0"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/platformio.ini",
+      "bytes": 369,
+      "sha256": "833aafb975da43423c3e88640066732af25d833b57f5a79cc08853da10881c84"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/project/src/program.c",
+      "bytes": 79496,
+      "sha256": "8006baade92f1bb191675c7c6fdd0b32b50faf1a9e2c3364cfc1f74cf773455f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359503513/receipt.json",
+      "bytes": 1705,
+      "sha256": "b7861797fcb8f31346434f643fb376a578dfc86547540a0b15b1d0fda488fce2"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/esp32-c3.board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/esp32-c3.c",
+      "bytes": 79075,
+      "sha256": "5e7a0ad3ed806c546637cb83df120180256c477fefeada2ca6ab0199ff52e18f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/esp32-c3.elf",
+      "bytes": 6362888,
+      "sha256": "ce47def7494f3f4ff0db618f0bdcbea6b9daea7a90337739c78af3f7f5d26bae"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/esp32-c3.project.zip",
+      "bytes": 22979,
+      "sha256": "bad9e98aaac1255224701d6e672fead696d279beae7af58f1b51f478a3b84c73"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/esp32-c3.zip",
+      "bytes": 185469,
+      "sha256": "e2c28ef9f24391f2a1cb68d4fa8277d14f058457c5298d14737a4cc26b273c76"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/README.txt",
+      "bytes": 620,
+      "sha256": "d8ab0b19d73847afe9e4878c345d1319d06965a3a1ed0402094c25df36e20f99"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/boot_app0.bin",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/bootloader.bin",
+      "bytes": 13248,
+      "sha256": "30d47ab1f344cfa69f6b2f718ffa72fc7baea6db047eaabefea162db29e6821c"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/firmware.bin",
+      "bytes": 309648,
+      "sha256": "4522f61c92f75ba323a44a2b9cc87485207b4cc2cf7f05c1a840fa73411d59a9"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/flash.json",
+      "bytes": 1440,
+      "sha256": "d14e75e4cab55e4db68efeb9c57605c5a81f8a4343bd09c7d7f8af0f5b991c32"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/firmware/partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/README.txt",
+      "bytes": 357,
+      "sha256": "5da6877d153f6b9b6b56d049f05efd5831a37e7fe1c16f18ea3139747ee0b202"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/board.json",
+      "bytes": 822,
+      "sha256": "4acfea1fcfb6f4f8ebcb47560e37f3e185edb3585affb8e528cb66491aa6c1e8"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/include/profile.h",
+      "bytes": 413,
+      "sha256": "2ef9b1cda8ad61744e7894fd14ee4a327ceefe8ddcc295758d16ebec70a1b139"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/platformio.ini",
+      "bytes": 379,
+      "sha256": "4847125f3cea2bdaac2af39174ce3959f1c475c96be959c6d0bbf71a58d2dc29"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/project/src/program.c",
+      "bytes": 79075,
+      "sha256": "5e7a0ad3ed806c546637cb83df120180256c477fefeada2ca6ab0199ff52e18f"
+    },
+    {
+      "path": "hosted/direct/extracted/15359762459/receipt.json",
+      "bytes": 1726,
+      "sha256": "ddbfab07d2df538a5d8cb280ac251b13a657ef66f9d6837577fb3e268bd76061"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/firmware/README.txt",
+      "bytes": 605,
+      "sha256": "18471f31875d70a7ac4dd99139acc935c484f1172cedd2594be2f48fe8282f90"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/firmware/board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/firmware/firmware.hex",
+      "bytes": 119228,
+      "sha256": "6b5b48287be207c7d72317948db515ca5588cc552aee9265ea97ace45f4b7001"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/firmware/flash.json",
+      "bytes": 430,
+      "sha256": "0f7f7ed019d4e15118b3f1dd6ba5d6faf160f5318b26ae9e539e5d552984a010"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/microbit-v2.board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/microbit-v2.c",
+      "bytes": 79093,
+      "sha256": "e10d8b44e3d2a22071cdb6446d5555912f7b708c3a213ddde63cce5e15482672"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/microbit-v2.elf",
+      "bytes": 171188,
+      "sha256": "ea89a2859d65b81a359999b1f33c3ed0e2f818fe7937cc420c7e3e0e8983365b"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/microbit-v2.project.zip",
+      "bytes": 22841,
+      "sha256": "006a8ab1801f3715e826b8598a38ad60ac36d0a2b7613bb3d1be3bc521f20933"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/microbit-v2.zip",
+      "bytes": 48002,
+      "sha256": "43db5281f1afcec9ea8a395a7c5c2a5901f937cd279c0b47ff37b23590b4b0aa"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/README.txt",
+      "bytes": 342,
+      "sha256": "b09412681ebea9102c4556a8ba202fc6b8f03bd79c8d624bc44a2ccea78ec088"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/board.json",
+      "bytes": 670,
+      "sha256": "fd5284e77cdff13715e92e00d6fe35b1cf0504a4b42e6446c238eada30faa405"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/include/profile.h",
+      "bytes": 425,
+      "sha256": "0dc917a9cdad9399b5ed65e03e05560d4c3fd9529f140b4723bea1d5ced6aacc"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/platformio.ini",
+      "bytes": 342,
+      "sha256": "8a26fa1f26995a4e4b2ce5be0b17932bd800aa919edd5f5941f9b83966a29af1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/project/src/program.c",
+      "bytes": 79093,
+      "sha256": "e10d8b44e3d2a22071cdb6446d5555912f7b708c3a213ddde63cce5e15482672"
+    },
+    {
+      "path": "hosted/direct/extracted/15359836993/receipt.json",
+      "bytes": 1741,
+      "sha256": "c300b0afe5fe4beb0b3e25cf9acb68918364aa6e4991f4c82659741a22cb879d"
+    },
+    {
+      "path": "hosted/direct/extracted/15360106503/program.c",
+      "bytes": 65146,
+      "sha256": "3735cd5dfb52873f6e6695f00775a548f12c30a7047b847e8a12ab0486ad2e6c"
+    },
+    {
+      "path": "hosted/direct/extracted/15360106503/program.elf",
+      "bytes": 724836,
+      "sha256": "c35914bbcdc70ef87b99726d0a98655b6ec328c3b4cedddeb50d1d69d07f1c5e"
+    },
+    {
+      "path": "hosted/direct/extracted/15360106503/program.image.json",
+      "bytes": 865050,
+      "sha256": "067bca05b99a2966b77c07e9696c56497d35bb5d9f7c2882567fbb25b275963e"
+    },
+    {
+      "path": "hosted/direct/extracted/15360106503/receipt.json",
+      "bytes": 1486,
+      "sha256": "3bbbfd99ba25e8271197fa72ec45be984d99ecacdc8704395ee50032e880c79b"
+    },
+    {
+      "path": "hosted/direct/extracted/15360106503/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360132269/program.c",
+      "bytes": 65146,
+      "sha256": "3735cd5dfb52873f6e6695f00775a548f12c30a7047b847e8a12ab0486ad2e6c"
+    },
+    {
+      "path": "hosted/direct/extracted/15360132269/program.elf",
+      "bytes": 716576,
+      "sha256": "42ca02de134543378843422f640981f38344edb3f5f1566b80bba191f1b42838"
+    },
+    {
+      "path": "hosted/direct/extracted/15360132269/program.image.json",
+      "bytes": 872931,
+      "sha256": "8d15d6dbb615fa6ff5a838ebbfbad339dcfb8f6e70aa1e2500c8eb6cbcdd0bf6"
+    },
+    {
+      "path": "hosted/direct/extracted/15360132269/receipt.json",
+      "bytes": 1493,
+      "sha256": "f1b8f71e2595428a45c47162ee5572c4ad478c5a73939de644ee0a4b9a946b99"
+    },
+    {
+      "path": "hosted/direct/extracted/15360132269/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360176276/program.c",
+      "bytes": 65146,
+      "sha256": "3735cd5dfb52873f6e6695f00775a548f12c30a7047b847e8a12ab0486ad2e6c"
+    },
+    {
+      "path": "hosted/direct/extracted/15360176276/program.elf",
+      "bytes": 443336,
+      "sha256": "9ac7331841f3b74dc648698a7be0ec5bcfb7738cf2f37f757a755b0bb7e574db"
+    },
+    {
+      "path": "hosted/direct/extracted/15360176276/program.image.json",
+      "bytes": 468658,
+      "sha256": "4697407c742ad659970ce497227a21a85eb5c24b0809b42a679e02d64997be27"
+    },
+    {
+      "path": "hosted/direct/extracted/15360176276/receipt.json",
+      "bytes": 1545,
+      "sha256": "032829414ba08ff7c6d90a17e07346594b869168240dd3b0c3bda5fb839eab8d"
+    },
+    {
+      "path": "hosted/direct/extracted/15360176276/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360350927/program.c",
+      "bytes": 65146,
+      "sha256": "3735cd5dfb52873f6e6695f00775a548f12c30a7047b847e8a12ab0486ad2e6c"
+    },
+    {
+      "path": "hosted/direct/extracted/15360350927/program.elf",
+      "bytes": 512764,
+      "sha256": "e7826d1945725e38e343101143d12d0f5dba7c6e0e32aa9389107259aa478aca"
+    },
+    {
+      "path": "hosted/direct/extracted/15360350927/program.image.json",
+      "bytes": 603430,
+      "sha256": "1bc1ba8088a6cb3c119d13acaaa61574bbfd833b448dae688c4407ac4bcc1178"
+    },
+    {
+      "path": "hosted/direct/extracted/15360350927/receipt.json",
+      "bytes": 1485,
+      "sha256": "7987a80894d21ee1766789bd46dc6119cb668d32a80417b0641bedc322e2b2f1"
+    },
+    {
+      "path": "hosted/direct/extracted/15360350927/stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-brickwright.c",
+      "bytes": 63839,
+      "sha256": "92d2e5f34b60d672c426751e6f9fd692b0922d29fb04d00b4d0776f17e8e1713"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-brickwright.json",
+      "bytes": 1815,
+      "sha256": "662e62df50600041b0e7a532378df3f4bd8260c3ff31a368a467faed25ec343a"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-brickwright.stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-brickwright.wasm",
+      "bytes": 188512,
+      "sha256": "2680c0ead217a4c3746c372097180b988c5dbc892ac62db8567cefb55360777f"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-wasi.c",
+      "bytes": 63389,
+      "sha256": "e61b2fe91a628016a2e288d5f66b2667df1ba9892a383828cb6cd674313ccde6"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-wasi.json",
+      "bytes": 1787,
+      "sha256": "261b9920a36293bf1707a218fb64ff8a964915b659533f47ed3771242c2f100e"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-wasi.stdout",
+      "bytes": 57,
+      "sha256": "fdd7856140e24d565d6ce2a4b58fd9418149399a3a33ef683faa1cedce009027"
+    },
+    {
+      "path": "hosted/direct/extracted/15360435450/wasm32-wasi.wasm",
+      "bytes": 188512,
+      "sha256": "2680c0ead217a4c3746c372097180b988c5dbc892ac62db8567cefb55360777f"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/firmware/README.txt",
+      "bytes": 638,
+      "sha256": "f727ddafb4c2acdbaf2f0b8583e348550585d5852dc49bf90622ef507d52b235"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/firmware/board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/firmware/firmware.bin",
+      "bytes": 51192,
+      "sha256": "609da352500d06301026cccb7ef7984a0edb2ba728257285ac81ff7eba5f5c33"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/firmware/flash.json",
+      "bytes": 424,
+      "sha256": "7b4fadd51292864404439533e1caad000e4ecf4f775f6483ac0c9f0289951729"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/README.txt",
+      "bytes": 375,
+      "sha256": "8d62fd5ae8a92de5b76ec545c78989c8cfacc9fa124f9747f71607b59b33e45f"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/include/profile.h",
+      "bytes": 661,
+      "sha256": "3f7557578c637963e3b3661777e0db8626351ffbc02c88734949ac2fff599cce"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/platformio.ini",
+      "bytes": 343,
+      "sha256": "a08f206df16a85f42180e700e84634046f297202ec6f0534408ca789862a8729"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/project/src/program.c",
+      "bytes": 79477,
+      "sha256": "ada845f5a690687e77066900d517d23d1e396b1eea63dccf6bc6b75bab36e1c2"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/pybadge.board.json",
+      "bytes": 863,
+      "sha256": "949877481638bd3a22c7a8cd499e9d4a016644c57bc83c8083ab61a7865a8308"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/pybadge.c",
+      "bytes": 79477,
+      "sha256": "ada845f5a690687e77066900d517d23d1e396b1eea63dccf6bc6b75bab36e1c2"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/pybadge.elf",
+      "bytes": 166552,
+      "sha256": "64871fee976a118e179a0f4b28a434e38de50b34747c7dbcc00105af5526c7b6"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/pybadge.project.zip",
+      "bytes": 23014,
+      "sha256": "2177ddb7e2620fb08fbda9604e576e887168bf77e08ffb7f7ddd19eac48bd716"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/pybadge.zip",
+      "bytes": 35779,
+      "sha256": "6a44f883dfcd80d20b1cdd17194fa5c14877d01b796376151804390f99fde114"
+    },
+    {
+      "path": "hosted/direct/extracted/15360455646/receipt.json",
+      "bytes": 1714,
+      "sha256": "5ae7413b0bfe70373e74cbbd249af8542c6721f56ad225c2efbe73a489d9d727"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/esp32-s3.board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/esp32-s3.c",
+      "bytes": 79699,
+      "sha256": "829865670a5b0b75d8aff5322ace383615d19fb4e4b5a227673f49786c0c0f53"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/esp32-s3.elf",
+      "bytes": 6893476,
+      "sha256": "cb837b3c1ef115a063981e32e45f34f680910518c836fcd653b09726b6c736ba"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/esp32-s3.project.zip",
+      "bytes": 23179,
+      "sha256": "0b3bbf7af45feb8d0c81eac2db8a90beda36a7770c6dff1dd46ef700554bc747"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/esp32-s3.zip",
+      "bytes": 184585,
+      "sha256": "39b11749ef87180416073c93887e337a3da052ea5ee0e8bd950329d74d4dceb3"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/README.txt",
+      "bytes": 634,
+      "sha256": "d514da6135ae38b03594ef2b517be3b1a2837f768c9bd8cd7d31cbc78cb86ec4"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/boot_app0.bin",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/bootloader.bin",
+      "bytes": 15104,
+      "sha256": "1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/firmware.bin",
+      "bytes": 297968,
+      "sha256": "d55bf12890631433dd3be3fe238d7819a542111158476d3226589353fbbe3c3d"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/flash.json",
+      "bytes": 1440,
+      "sha256": "26a8b938dd75799d079bf8e7c6e1f9bc36ba00bd2ae7eeb3a4e40680b8511807"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/firmware/partitions.bin",
+      "bytes": 3072,
+      "sha256": "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/README.txt",
+      "bytes": 371,
+      "sha256": "0889c9a68140d77fbc164a6131c119085e9fe8a6618cf41d9cb337df730dc086"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/board.json",
+      "bytes": 1091,
+      "sha256": "d76c5992abc04c4024e8bfb6f41facf2f6fbe0177941ed4881ced9b54b55fa50"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/include/profile.h",
+      "bytes": 797,
+      "sha256": "2153864b0e6b071586c49cf40f095249412db0ac75163d96bcc3702923398427"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/platformio.ini",
+      "bytes": 379,
+      "sha256": "118a573ec194f4abe0b92593180e4662a42e652e43a54f1470cc8d3982fb2a66"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/project/src/program.c",
+      "bytes": 79699,
+      "sha256": "829865670a5b0b75d8aff5322ace383615d19fb4e4b5a227673f49786c0c0f53"
+    },
+    {
+      "path": "hosted/direct/extracted/15360475970/receipt.json",
+      "bytes": 1727,
+      "sha256": "909eb7a3156fe13f3d27603e92701cd2559f5b633eb0326a1c8e8b66edd1aec4"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/firmware/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/firmware/README.txt",
+      "bytes": 628,
+      "sha256": "162ca3241d0c6550563eafa06227b214364db53504880fd2bf73065ae22329e4"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/firmware/board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/firmware/firmware.bin",
+      "bytes": 63320,
+      "sha256": "64990aed216ed75a6d8c5c7b6016d6839bae83062205c67a69f741cc40f60779"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/firmware/flash.json",
+      "bytes": 429,
+      "sha256": "21c8c768e29552f5d4b9f58b1fc75a7ec001e5b223346f5bd5865041fe485758"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/LICENSE.crispbasic",
+      "bytes": 1520,
+      "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/README.txt",
+      "bytes": 365,
+      "sha256": "880ddff2b1131357b3e6ab608abfc56ad9cfd5593c15969fa9fd2449c2cb9d58"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/capture.py",
+      "bytes": 1744,
+      "sha256": "155d9d87a0e831821642147c22ccbd60ef22791d4862e1da864101839dbcf3bb"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/include/profile.h",
+      "bytes": 794,
+      "sha256": "4f7525d28a9d7454e626081267de11d9d078e432301ca15b50bb1ee165603025"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/platformio.ini",
+      "bytes": 362,
+      "sha256": "045a46f68a6abed8e6c130d02331ffd4b37eedb241e5d2ec9a1496a0d1f55afe"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/src/host.cpp",
+      "bytes": 1653,
+      "sha256": "f6049c3040055702a42f8a2c1bcdac1ea2e22758d522ad1b01c451a600794fc1"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/project/src/program.c",
+      "bytes": 79624,
+      "sha256": "980a07571c5ab3235c43337354fb454b1776a2c4998e401b71aa22e97485a6cf"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/receipt.json",
+      "bytes": 1698,
+      "sha256": "8eacb1e3a7db728c3d4a306585ab59f15bcea8eb82b6fc5c74b1d84d0e024d2f"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/stm32.board.json",
+      "bytes": 906,
+      "sha256": "6f2c6d4ccfa57a81e25b0e566d6e345c9da8307661282576523810068f8560aa"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/stm32.c",
+      "bytes": 79624,
+      "sha256": "980a07571c5ab3235c43337354fb454b1776a2c4998e401b71aa22e97485a6cf"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/stm32.elf",
+      "bytes": 105612,
+      "sha256": "80b871459855a572e2c8a19bd599d99a31bfcb47c24b62a8d72bb0243d9bd23a"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/stm32.project.zip",
+      "bytes": 23064,
+      "sha256": "235fc46522dc95eaa5a1426697e1b03b56f996760bb3b500019a3615ea3e0ba3"
+    },
+    {
+      "path": "hosted/direct/extracted/15360580121/stm32.zip",
+      "bytes": 45312,
+      "sha256": "a3228ee0307037e131689e9898a98a6ed5d32e82f6f54f4e2d2511ff236538d8"
+    },
+    {
+      "path": "hosted/direct/job-141721130958.log",
+      "bytes": 23296,
+      "sha256": "303edc851284142e8eaee5bfe6b14beb8164da293e6d4d96744e65b098c993f1"
+    },
+    {
+      "path": "hosted/direct/job-141721131252.log",
+      "bytes": 39083,
+      "sha256": "e82391a4a19da312c4245b6443a2bd701b6e829177fba1c30394b9a2e00c58b0"
+    },
+    {
+      "path": "hosted/direct/job-141721131305.log",
+      "bytes": 23118,
+      "sha256": "9d2b2f85b22a3e08ad2afb3da495a4ebfde570aa68f30f3bf9210dad7b562c2c"
+    },
+    {
+      "path": "hosted/direct/job-141721131310.log",
+      "bytes": 25400,
+      "sha256": "251784c9f2e0446c60320b1b5e252fb5df58ad1266ec0cc3b00283c408821c95"
+    },
+    {
+      "path": "hosted/direct/job-141721131327.log",
+      "bytes": 35953,
+      "sha256": "b69f38d323016e502d0ca0cf65ce9bfbb1e4de8145ef284ec9f00a864e4c0bdf"
+    },
+    {
+      "path": "hosted/direct/job-141721131367.log",
+      "bytes": 38197,
+      "sha256": "07342f01ae99afefadc773912026ffae33f3d07e01aee18c9e4b532064edede7"
+    },
+    {
+      "path": "hosted/direct/job-141721131409.log",
+      "bytes": 25401,
+      "sha256": "175ca0095f21f3a61589ae39b5e27f7ccae4b9a73fa1c4b0a4dabd47e511d07b"
+    },
+    {
+      "path": "hosted/direct/job-141721131414.log",
+      "bytes": 25424,
+      "sha256": "aab6c5925a5b244831bacdb4d6fd52124fdda5bbd6c41558140972b003173c87"
+    },
+    {
+      "path": "hosted/direct/job-141721131440.log",
+      "bytes": 37758,
+      "sha256": "d995747e6104048c856d068406447f1dd9d911c2162607bf9d71df861fe4b296"
+    },
+    {
+      "path": "hosted/direct/job-141721131470.log",
+      "bytes": 25393,
+      "sha256": "5ac1ca62e99eafa256ba2cc6c22bf723ec3bc19cf9b27fed8decf21fa500366e"
+    },
+    {
+      "path": "hosted/direct/job-141721131509.log",
+      "bytes": 25380,
+      "sha256": "ba92fa83881128605d9a00442b37e7516ba839ea25d7821aa871612dc695e5c3"
+    },
+    {
+      "path": "hosted/direct/job-141721131549.log",
+      "bytes": 25383,
+      "sha256": "fab54789028a2f47a866e5a4e1ccdd4b1c0969606a083f61871ee1d0c7c67e84"
+    },
+    {
+      "path": "hosted/direct/job-141721131640.log",
+      "bytes": 25408,
+      "sha256": "0cbd70250fbaad0253010edb067dbdaaa2a903ac3bf621896445e8ff43eba512"
+    },
+    {
+      "path": "hosted/direct/jobs.json",
+      "bytes": 27689,
+      "sha256": "b752113bc4dd9787aa44994982aac94db01381325b6576414a3cadd10e7d717f"
+    },
+    {
+      "path": "hosted/direct/merge-commit.json",
+      "bytes": 2894,
+      "sha256": "3f309c97be8a9b44ea53d67084f8a7eb09607d6c1781fc986d09e6d547f75e85"
+    },
+    {
+      "path": "hosted/direct/riscv32-verified.json",
+      "bytes": 734,
+      "sha256": "f0140fb82e6ca355b8fca2fe87d5c56e58288970685332691b2aa198ac2e92ee"
+    },
+    {
+      "path": "hosted/direct/run.json",
+      "bytes": 14060,
+      "sha256": "7ce2e17aa432adfd39d4e5d7209df250f6f29ac0fe1b1eaf806ac3ed203b27f5"
+    },
+    {
+      "path": "hosted/direct/summary.json",
+      "bytes": 69865,
+      "sha256": "1b98a02e62bc6278c44164877a8cb7e94fa313432cca540ca0efeba524824fdc"
+    },
+    {
+      "path": "hosted/direct/verify-artifacts.py",
+      "bytes": 10411,
+      "sha256": "668deda78610877cff59d75706d89feca124f1f13e2390a58517d92e17ac8bea"
+    }
+  ],
+  "memberBytes": 32053493,
+  "roundTripVerified": true
+}

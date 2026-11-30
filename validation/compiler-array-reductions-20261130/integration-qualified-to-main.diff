@@ -1,0 +1,52 @@
+diff --git a/src/compiler-targets.mjs b/src/compiler-targets.mjs
+index a2b6716..a308117 100644
+--- a/src/compiler-targets.mjs
++++ b/src/compiler-targets.mjs
+@@ -225,7 +225,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
+         if (!await sameFile(source, path.join(work, 'program.c'))) await copyFile(source, path.join(work, 'program.c'));
+         if (target.id === 'native') {
+             const executable = cc || resolveExecutable(process.env.CC) || 'gcc';
+-            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', '-Wl,--gc-sections', '-lm', '-o', 'program'], runOptions, commands);
++            const removeUnusedSections = process.platform === 'darwin' ? '-Wl,-dead_strip' : '-Wl,--gc-sections';
++            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', 'program'], runOptions, commands);
+             artifacts.push({...await publish(path.join(work, 'program'), destination), format: 'executable'});
+         } else if (target.id === 'arduino-uno') {
+             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
+diff --git a/tests/compiler-decimal.test.mjs b/tests/compiler-decimal.test.mjs
+index 2d395cf..40ce136 100644
+--- a/tests/compiler-decimal.test.mjs
++++ b/tests/compiler-decimal.test.mjs
+@@ -33,8 +33,12 @@ int main(void) {
+             memcpy(packed + 1, &mantissa, 7);
+             packed[8] = (unsigned char)exponent; packed[9] = (unsigned char)(exponent >> 8);
+             got = __f7_get_double(packed);
+-            result = (double)ldexpl((long double)mantissa, exponent - 55);
+-            if (negative) result = -result;
++            /* Parse the exact hexadecimal value in a single rounding step.
++             * Darwin arm64 has a binary64 long double. Converting a 56-bit
++             * mantissa first loses bits before rounding to a subnormal. */
++            char exact[64];
++            snprintf(exact, sizeof exact, "%s0x%" PRIx64 "p%d", negative ? "-" : "", mantissa, exponent - 55);
++            result = strtod(exact, NULL);
+             memcpy(&want, &result, 8);
+             if (got != want) { fprintf(stderr, "pack %s: %016" PRIx64 " != %016" PRIx64 "\\n", line + 2, got, want); return 1; }
+         } else {
+diff --git a/tests/compiler-statement-conversions.test.mjs b/tests/compiler-statement-conversions.test.mjs
+index a3110b0..9b7a856 100644
+--- a/tests/compiler-statement-conversions.test.mjs
++++ b/tests/compiler-statement-conversions.test.mjs
+@@ -17,9 +17,12 @@ async function run(t, source, numericProfile) {
+     await writeFile(program, compileSource(source, {numericProfile}).c);
+     // Freeze the platform clock, so TIME assertions cannot depend on scheduler
+     // delays or the host's centisecond boundary.
+-    await writeFile(clock, '#include <sys/time.h>\nint __wrap_gettimeofday(struct timeval *t, void *z) {(void)z;t->tv_sec=100000;t->tv_usec=0;return 0;}\n');
++    const nativeClock = process.platform === 'darwin';
++    const clockName = nativeClock ? 'cb_test_gettimeofday' : '__wrap_gettimeofday';
++    await writeFile(clock, `#include <sys/time.h>\nint ${clockName}(struct timeval *t, void *z) {(void)z;t->tv_sec=100000;t->tv_usec=0;return 0;}\n`);
++    const clockFlags = nativeClock ? ['-Dgettimeofday=' + clockName] : ['-Wl,--wrap=gettimeofday'];
+     const build = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+-        ['-std=c99', '-O2', program, clock, '-Wl,--wrap=gettimeofday', '-lm', '-o', executable],
++        ['-std=c99', '-O2', program, clock, ...clockFlags, '-lm', '-o', executable],
+         {encoding: 'utf8', timeout: 30000});
+     assert.ifError(build.error);
+     assert.equal(build.status, 0, build.stderr);

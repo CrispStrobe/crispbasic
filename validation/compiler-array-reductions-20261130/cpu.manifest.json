@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "archive": "cpu.tar.xz",
+  "bytes": 278396,
+  "sha256": "c1e7165e5f684680906afbf16ac6c7e2d91115480ad8095fb1a6b381b858d3d2",
+  "members": [
+    {
+      "path": "hosted/cpu/README.md",
+      "bytes": 2127,
+      "sha256": "a248aeb8a77ddff7714fad53450c2940538fe66e822d522cef7613a64aa86885"
+    },
+    {
+      "path": "hosted/cpu/artifact-15358883315-verification.json",
+      "bytes": 1026,
+      "sha256": "e4b51538563134e72444de41f3b2cc8616f807cc2b844e795c4483278d1e4494"
+    },
+    {
+      "path": "hosted/cpu/artifact-15358883315.json",
+      "bytes": 804,
+      "sha256": "f48b95bdf8d2d1354211f348f1d053f4a78f89cd37fd1611ef811b352c859eab"
+    },
+    {
+      "path": "hosted/cpu/artifact-15359022609-verification.json",
+      "bytes": 1380,
+      "sha256": "338094ff8fe2d84ececa066b5de8143f98d72c15607a49bafd91940ed7e02d2e"
+    },
+    {
+      "path": "hosted/cpu/artifact-15359022609.json",
+      "bytes": 812,
+      "sha256": "68a3c55735c8fa247a5d950ec8d37a0acaa7df41f1d797bd22b1cead75ba2c9b"
+    },
+    {
+      "path": "hosted/cpu/artifact-15359312045-verification.json",
+      "bytes": 1380,
+      "sha256": "65b519125114ce50581ea0f7452c6a274e4a47023fa959019aeffb361baf2f1f"
+    },
+    {
+      "path": "hosted/cpu/artifact-15359312045.json",
+      "bytes": 812,
+      "sha256": "9867888c093a33c9050a2b82aae36a213eade3de6fc7dda8979c54ce86056e0b"
+    },
+    {
+      "path": "hosted/cpu/artifact-15360085124-verification.json",
+      "bytes": 1024,
+      "sha256": "94626b4691450e4b0f130c74bbef0db5ca8b96dce028cee21738260b6be5dcf9"
+    },
+    {
+      "path": "hosted/cpu/artifact-15360085124.json",
+      "bytes": 803,
+      "sha256": "98019058d1c6ef9d2b06637b4d02acd86d57616196b34e3a5d40d100d8d12de0"
+    },
+    {
+      "path": "hosted/cpu/artifact-manifest.json",
+      "bytes": 1922,
+      "sha256": "1b0a4b0e3dbf0155479dd830ba73c945db5500345d2c79002dfcc16a300d5898"
+    },
+    {
+      "path": "hosted/cpu/artifacts.json",
+      "bytes": 3563,
+      "sha256": "8aca9c5ff932c99255af8050cb49def4ed181a33f0e7b91c9eced7a4681af0b5"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/compiled-elfs.jsonl",
+      "bytes": 73664,
+      "sha256": "83e945660b02e1a215c6db4ef9442d8cbf8dde7ecd5cd8fb1e51bb0de5d85284"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/configuration.json",
+      "bytes": 354,
+      "sha256": "38f4c850f4d65f4a5cdac89a4b8d198d8800a69ab2d61a5d14ed5cb645816ade"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/gcc-through-qemu",
+      "bytes": 221,
+      "sha256": "9b39912ca94ed7e26d34c8e09b9daf3b810fa5464c91303b25a8806f94ef397f"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/receipt.json",
+      "bytes": 2284,
+      "sha256": "d46468278ffe27ec43c605aa908ed6fc6c9fc2b6f9eb7e27c58d5b9d9dcfee58"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/tests.log",
+      "bytes": 112164,
+      "sha256": "68e798bebced832e92af645877d73369ee5a412406a26e4f03ba7135616a42ac"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/compiled-elfs.jsonl",
+      "bytes": 73253,
+      "sha256": "99fcf29035c31d8654fa8b278ed14c5f1635f5e61afcc70821ab74aa0999272c"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/configuration.json",
+      "bytes": 354,
+      "sha256": "49e553f7644476f3d728a85883094b3d92baeaa538b96318b98fe7c7e8974971"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/gcc-through-qemu",
+      "bytes": 221,
+      "sha256": "050ddbe21f9652385537803d04c99ac9c930dc78b3363c37011670a62911846e"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/receipt.json",
+      "bytes": 2279,
+      "sha256": "142ecbb8621630f489f359c145a5cb2e0ecb27b3542fe1c63856fc6bfdf47989"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/tests.log",
+      "bytes": 112182,
+      "sha256": "ff5a2585c961c62b3c9bc3a8b606e7c83a2f0dc04c3410ef8bc77a81f8a5c78b"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/BBCSDL-LICENSE.txt",
+      "bytes": 891,
+      "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/crispbasic-native",
+      "bytes": 292784,
+      "sha256": "a83fb8baf88aa878690abb67a0631b808799d6d6f35a9c9e179394aca9c25c3d"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/native-build.json",
+      "bytes": 573,
+      "sha256": "91e5d50bdee67e74986655fcf7e921ea53846d1a4953e6d80d6472855765a8a8"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/BBCSDL-LICENSE.txt",
+      "bytes": 891,
+      "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/crispbasic-native",
+      "bytes": 136152,
+      "sha256": "7666624bb984edc84fb4844179b65754da36db7968a1290e41919ef79eeb0b18"
+    },
+    {
+      "path": "hosted/cpu/extracted/crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/native-build.json",
+      "bytes": 685,
+      "sha256": "9f6693aca19f0f97e64e163290722ca75f5b33c3614a5ceaf66d27a594c2d57c"
+    },
+    {
+      "path": "hosted/cpu/job-141721137657-linux-armv7_on_cortex-a7.log",
+      "bytes": 454370,
+      "sha256": "803243d95075644f0e48eb1bb6d18c39c2516d351b556bdf3a55fcf005e1d9d2"
+    },
+    {
+      "path": "hosted/cpu/job-141721137905-linux-arm64_on_cortex-a53.log",
+      "bytes": 457624,
+      "sha256": "25c2bd992bfd1ebbfaba7fcb2b2aae0d7e59d4ab7992fbc2d1c651f5a8580494"
+    },
+    {
+      "path": "hosted/cpu/job-log-summary.json",
+      "bytes": 2884,
+      "sha256": "9cfcb8bc8dc86cf3ae0d5f8a45be25254bafe5a0e948871fad6c16452ca39c38"
+    },
+    {
+      "path": "hosted/cpu/jobs-initial.json",
+      "bytes": 432,
+      "sha256": "e8ac804c9edc9cc9c019c63ad2335433418b68565ead13d035de3d16d68dedd0"
+    },
+    {
+      "path": "hosted/cpu/jobs.json",
+      "bytes": 5574,
+      "sha256": "aeed97ae857d534282477664ddb3eb6bbe830a592802bac0c85e002e9642a1f8"
+    },
+    {
+      "path": "hosted/cpu/receipt-integrity.json",
+      "bytes": 1599,
+      "sha256": "50ebe49d1d5d02fc0877c5ad8d682bc2164343ede73cb7299f8feeeb0f81169c"
+    },
+    {
+      "path": "hosted/cpu/run-final.json",
+      "bytes": 14058,
+      "sha256": "6dcfe0f20208db931a0dd68876eae48e606e420599549ff0db833589bd8924e9"
+    },
+    {
+      "path": "hosted/cpu/run.json",
+      "bytes": 14785,
+      "sha256": "a8e5d3162b36377f1b32ccdd49952ac1f7bc7887a25da4300245c41cf2879bbe"
+    },
+    {
+      "path": "hosted/cpu/summary.json",
+      "bytes": 4143,
+      "sha256": "2a359affd4a8d4872d85d5f8ab45968446da0dcb56ed593616d63b992442646d"
+    },
+    {
+      "path": "hosted/cpu/tree-equivalence.json",
+      "bytes": 508,
+      "sha256": "6d3fc1cf4e76bd1e4417499a7848f390a23e973385d0397062f62599b5a34a01"
+    }
+  ],
+  "memberBytes": 1780582,
+  "roundTripVerified": true
+}

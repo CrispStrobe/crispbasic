@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "target": "stm32",
+  "compilerCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "elfSha256": "80b871459855a572e2c8a19bd599d99a31bfcb47c24b62a8d72bb0243d9bd23a",
+  "flashOrigin": 134217728,
+  "flashLimitBytes": 65536,
+  "reportedAllocatedSectionBytes": 63312,
+  "loadSegments": [
+    {
+      "physicalAddress": 134217728,
+      "fileBytes": 62616,
+      "endExclusive": 134280344
+    },
+    {
+      "physicalAddress": 134280344,
+      "fileBytes": 704,
+      "endExclusive": 134281048
+    }
+  ],
+  "rawImageExtentBytes": 63320,
+  "imageHeadroomBytes": 2216,
+  "alignmentPaddingBytes": 8,
+  "alignmentGaps": [
+    {
+      "start": 134217996,
+      "endExclusive": 134218000
+    },
+    {
+      "start": 134277004,
+      "endExclusive": 134277008
+    }
+  ],
+  "note": "Resource accounting sums allocated section sizes; the complete firmware BIN additionally includes two four-byte alignment gaps. Image extent is the conservative flash occupancy for this fixture."
+}

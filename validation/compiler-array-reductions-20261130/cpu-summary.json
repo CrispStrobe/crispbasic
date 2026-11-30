@@ -1,0 +1,105 @@
+{
+  "status": "passed",
+  "runId": 46381407465,
+  "runUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46381407465",
+  "headCommit": "6fe615c0269d7f1c3ed19d56efa94bbcadbf678f",
+  "testedCheckoutCommit": "0b4d2d67794135da4ecf978263c5157b18474416",
+  "testedTree": "4799ccae90adb664b348df63a1429c262b3ae999",
+  "implementationTreeIdentical": true,
+  "successfulJobs": 2,
+  "failedJobs": 0,
+  "skippedJobs": 0,
+  "families": [
+    {
+      "target": "linux-arm64",
+      "runtimeTestsPassed": 87,
+      "compilerDifferential": {
+        "tests": 443,
+        "pass": 443,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "compiledGuestElfCount": 399,
+      "elfClass": [
+        2
+      ],
+      "elfMachine": [
+        183
+      ],
+      "receipt": "extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416/receipt.json",
+      "testLogSha256": "68e798bebced832e92af645877d73369ee5a412406a26e4f03ba7135616a42ac",
+      "compiledElfLogSha256": "83e945660b02e1a215c6db4ef9442d8cbf8dde7ecd5cd8fb1e51bb0de5d85284"
+    },
+    {
+      "target": "linux-armv7",
+      "runtimeTestsPassed": 87,
+      "compilerDifferential": {
+        "tests": 443,
+        "pass": 443,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "compiledGuestElfCount": 399,
+      "elfClass": [
+        1
+      ],
+      "elfMachine": [
+        40
+      ],
+      "receipt": "extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416/receipt.json",
+      "testLogSha256": "ff5a2585c961c62b3c9bc3a8b606e7c83a2f0dc04c3410ef8bc77a81f8a5c78b",
+      "compiledElfLogSha256": "99fcf29035c31d8654fa8b278ed14c5f1635f5e61afcc70821ab74aa0999272c"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15358883315,
+      "name": "crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 107085,
+      "sha256": "a9ef0b8ba1db735336427fedff328ee961a7185dd68d0e9fe3e0ff9db4280d33",
+      "zip": "crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15358883315-verification.json",
+      "files": 3
+    },
+    {
+      "id": 15359022609,
+      "name": "crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 37836,
+      "sha256": "d179e1b6708c844f794ae46c79174a39a5855ec46d63ba7692ed8eb692d9a4ee",
+      "zip": "crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-compiler-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15359022609-verification.json",
+      "files": 5
+    },
+    {
+      "id": 15359312045,
+      "name": "crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 37700,
+      "sha256": "53c69875e20f4b5a00dbd6173befde573f339480b31c365235f5c2044cd033e4",
+      "zip": "crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-compiler-linux-arm64-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15359312045-verification.json",
+      "files": 5
+    },
+    {
+      "id": 15360085124,
+      "name": "crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+      "bytes": 79889,
+      "sha256": "c439fa90a9cabdce241fea0b84333080924fa822427db28b8d808324134a1bcd",
+      "zip": "crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416.zip",
+      "extracted": "extracted/crispbasic-linux-armv7-0b4d2d67794135da4ecf978263c5157b18474416",
+      "verification": "artifact-15360085124-verification.json",
+      "files": 3
+    }
+  ],
+  "notes": [
+    "All recorded guest ELF builds executed under the documented QEMU target in the differential suite.",
+    "Counts overlap with the native runtime and source suites; do not sum them as unique tests.",
+    "All four GitHub ZIP artifacts were downloaded and verified against the advertised SHA-256 digest, byte length and ZIP CRCs."
+  ]
+}
