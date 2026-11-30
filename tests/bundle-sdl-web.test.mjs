@@ -7,6 +7,7 @@ import {join, posix, win32} from 'node:path';
 import {Script} from 'node:vm';
 import {bundleSDLWeb} from '../src/bundle-sdl-web.mjs';
 import {isFileWithinDirectory} from '../src/bundle-paths.mjs';
+import {renderSDLWebPage} from '../src/bundle-sdl-web-page.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -121,4 +122,63 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
     receipt.files[0].path = '../outside.js';
     await save();
     await assert.rejects(bundleSDLWeb('END', {filename, output, runtimePack: pack}), /path/);
+});
+
+function audioPage({startupFailed = false} = {}) {
+    const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
+    const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
+    let factoryAudio, threadStops = 0;
+    const module = {_crisp_sdl_output_length: () => 0, _crisp_sdl_startup_failed: () => Number(startupFailed),
+        _crisp_sdl_exit_code: () => 7, _crisp_sdl_stop: () => {}, PThread: {terminateAllThreads: () => threadStops++}};
+    const element = id => {
+        if (!elements.has(id)) elements.set(id, {textContent: id === 'crispbasic-sdl-payload' ? JSON.stringify(payload) : '',
+            addEventListener() {}, focus() {}});
+        return elements.get(id);
+    };
+    class AudioContext {
+        constructor() { events.push('create'); this.state = 'suspended'; contexts.push(this); }
+        resume() { events.push('resume'); this.state = 'running'; return Promise.resolve(); }
+        close() { events.push('close'); this.state = 'closed'; return Promise.resolve(); }
+    }
+    const window = {AudioContext};
+    const document = {getElementById: element, createElement: () => ({}), addEventListener() {},
+        head: {appendChild(script) { queueMicrotask(() => script.onload()); }}};
+    const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
+    new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
+        Uint8Array, TextDecoder, Blob, atob, URL: {createObjectURL: () => 'blob:owned-runtime', revokeObjectURL() {}},
+        setInterval: () => 1, clearInterval() {}, setTimeout,
+        addEventListener: (name, callback) => pageEvents.set(name, callback),
+        createCrispBasicSDL: async options => { events.push('factory'); factoryAudio = options.SDL2?.audioContext; return module; }});
+    return {api: window.crispbasicSDL, contexts, events, pageEvents,
+        get factoryAudio() { return factoryAudio; }, get threadStops() { return threadStops; }};
+}
+
+test('Start creates and resumes audio before async loading and SDL reuses that owned context', async () => {
+    const page = audioPage();
+    const completion = page.api.run();
+    assert.deepEqual(page.events, ['create', 'resume'], 'user activation is consumed synchronously before script loading');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.api.status, 'running');
+    assert.equal(page.contexts.length, 1, 'SDL receives the existing context instead of creating a second one');
+    assert.equal(page.factoryAudio, page.contexts[0]);
+    page.api.stop();
+    assert.equal((await completion).status, 'cancelled');
+    assert.equal(page.contexts[0].state, 'closed');
+    assert.equal(page.threadStops, 1);
+});
+
+test('startup failure and page departure close the owned audio context and terminate SDL workers', async () => {
+    const failed = audioPage({startupFailed: true});
+    assert.equal((await failed.api.run()).status, 'failed');
+    assert.equal(failed.contexts[0].state, 'closed');
+    assert.equal(failed.threadStops, 1);
+    const departed = audioPage();
+    const completion = departed.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    departed.pageEvents.get('pagehide')();
+    assert.equal(departed.contexts[0].state, 'closed');
+    assert.equal(departed.threadStops, 1);
+    departed.api.stop();
+    await completion;
+    assert.equal(departed.events.filter(value => value === 'close').length, 1, 'cleanup closes each owned context once');
 });
