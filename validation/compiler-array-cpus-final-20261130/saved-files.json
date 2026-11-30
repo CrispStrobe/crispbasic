@@ -1,0 +1,74 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 5778,
+    "sha256": "bfd0af00af1d0f30f301ceb753a148fa55a0777424e4cae76393c13ef3e0db7d",
+    "gitBlobSha": "73164a9520d69d3ffea446a393f9f036da26a127"
+  },
+  {
+    "path": "artifacts/arm64-compiler-changes.tar.xz",
+    "bytes": 28988,
+    "sha256": "609e24fb70e4c577573c1fa6059f3696b2de10015511c5d00e712bd3d3e717f6",
+    "gitBlobSha": "588e72f98f4bba01b2d9141901253093195f77e9"
+  },
+  {
+    "path": "artifacts/armv7-compiler-changes.tar.xz",
+    "bytes": 29160,
+    "sha256": "e4594c74b11373eae879cd0083afae354a7d5679da721418b4d9f1b5d97862a8",
+    "gitBlobSha": "f4455862ad961e7ac802a14479d80e5ffe2060b3"
+  },
+  {
+    "path": "artifacts/sdl-web-changes.tar.xz",
+    "bytes": 1024448,
+    "sha256": "9bd0264f7445f06e50d2e8d9216b5e18bcbb00130ec2b981f1fe104cf5a63370",
+    "gitBlobSha": "2b840cc724401b2112205457210ba27bda4b17f8"
+  },
+  {
+    "path": "input-equivalence.json",
+    "bytes": 70132,
+    "sha256": "83a9572167a6d6635e915d578703995a1e5daba5aa4377036774d9764fecb8f9",
+    "gitBlobSha": "a5b59f993c9b1c754efafda476f6307508ed2ac2"
+  },
+  {
+    "path": "merge-commit.json",
+    "bytes": 2692,
+    "sha256": "e838a060fec2c1a0d9abff3eca88d4c7a19107e55ecea828eed515efd6dd9554",
+    "gitBlobSha": "3255346362c131e32c9de09944edf186e3c0a4a5"
+  },
+  {
+    "path": "metadata.json",
+    "bytes": 24028,
+    "sha256": "b7c27795f53ee198fd24b40d0de4ebfa72e986413dac675ca68d994d9d43554b",
+    "gitBlobSha": "bc73f93c31a38afcb56414e1070a73e66811d794"
+  },
+  {
+    "path": "receipt-archive.json",
+    "bytes": 1376,
+    "sha256": "5e2c76225deaba096ae487bd9b882850e7da97eee2b9b261ec4e2c6f71f7b8b5",
+    "gitBlobSha": "1c94c60014bb4ed879f503076b6afa70112afed6"
+  },
+  {
+    "path": "receipts.tar.xz",
+    "bytes": 128028,
+    "sha256": "956f15820ee3ddf9ee38828a1ca9aaa15e0297d48442bee216010e1925a1a424",
+    "gitBlobSha": "26c1427b7a02f9ec5d56d52ff6f17fc7013c6e4c"
+  },
+  {
+    "path": "retention-manifest.json",
+    "bytes": 30765,
+    "sha256": "139b76391925b2b1fc2873204f694e09d24f6a6f117d7fd9a4c016f3053310ea",
+    "gitBlobSha": "fa3ef22e53180c4973954ebe901f4c5e2997d5dd"
+  },
+  {
+    "path": "summary.json",
+    "bytes": 2912,
+    "sha256": "f413eb460a9132c6d7d4decbe24431440a47ae06c79d6df336c6f78d088a5eeb",
+    "gitBlobSha": "09d5bfe3b438224e6dd290805b92c99d755c07d0"
+  },
+  {
+    "path": "verify.py",
+    "bytes": 7841,
+    "sha256": "ae9195d55cdc543ae2740b0cc1f74047ffb62ae43256a787def7b470f99a935c",
+    "gitBlobSha": "c762dd778d7aebc80b7f4b87403430c8c2dc5ac3"
+  }
+]

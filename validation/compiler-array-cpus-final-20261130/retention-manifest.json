@@ -1,0 +1,716 @@
+{
+  "schemaVersion": 1,
+  "note": "Final Actions ZIP containers were downloaded and digest-verified. Every member is preserved exactly; unchanged member bytes are reused from the preceding immutable evidence archives, and changed members are saved in deterministic delta archives.",
+  "priorEvidenceCommit": "83d7389db62c622812420acdd2c0c9ae5413b7ad",
+  "sourceArchives": [
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/armv7-compiler.zip",
+      "kind": "zip",
+      "bytes": 33977,
+      "sha256": "97da076f2687b1d15e4e79cc5df1eae1fbeb64bad85dc1205b4ca48dd181fe2b"
+    },
+    {
+      "path": "artifacts/armv7-compiler-changes.tar.xz",
+      "kind": "tar.xz",
+      "bytes": 29160,
+      "sha256": "e4594c74b11373eae879cd0083afae354a7d5679da721418b4d9f1b5d97862a8",
+      "members": [
+        {
+          "path": "compiled-elfs.jsonl",
+          "bytes": 64373,
+          "sha256": "4d7672af2bdaaa23e653ff25689446c0c789132c3c47620fb17bad24f1df13d8"
+        },
+        {
+          "path": "receipt.json",
+          "bytes": 2279,
+          "sha256": "eb1dfe57cf361022444b308672f4e73fa6198fed87dbcf05240de6b5945543ed"
+        },
+        {
+          "path": "tests.log",
+          "bytes": 99822,
+          "sha256": "4577ea023016af3c73eb208424db4ccb569d64f07c272c2d494b62d1e976aa66"
+        }
+      ]
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/arm64-runtime.zip",
+      "kind": "zip",
+      "bytes": 107085,
+      "sha256": "070a586c334d5dcf40b0dc6521d5a66947080126054c807af403c6d3a5be7ebd"
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/armv7-runtime.zip",
+      "kind": "zip",
+      "bytes": 79889,
+      "sha256": "3b378b29e2ff40ed12277f65d8d68310ca341e18f4e98a3f9bc20a8a128a4f24"
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/arm64-compiler.zip",
+      "kind": "zip",
+      "bytes": 33809,
+      "sha256": "587e41f44a51626d4a68177efe983622d740ff0e115c65f8417e564452c5a33c"
+    },
+    {
+      "path": "artifacts/arm64-compiler-changes.tar.xz",
+      "kind": "tar.xz",
+      "bytes": 28988,
+      "sha256": "609e24fb70e4c577573c1fa6059f3696b2de10015511c5d00e712bd3d3e717f6",
+      "members": [
+        {
+          "path": "compiled-elfs.jsonl",
+          "bytes": 64736,
+          "sha256": "e5b01cb325f2e2453757fc77d20392bc889d543b2b1cf10ed81b107947ac3b52"
+        },
+        {
+          "path": "receipt.json",
+          "bytes": 2284,
+          "sha256": "4a3e67c40370c9b0cc17ffee8e8b0721888c9a2168ee10cd13714fd90ba00406"
+        },
+        {
+          "path": "tests.log",
+          "bytes": 99828,
+          "sha256": "677eeb55ee80164555fda9b41707bae909fc78c10e63713fb4b1280d72a7672a"
+        }
+      ]
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip",
+      "kind": "zip",
+      "bytes": 2475238,
+      "sha256": "060aeca123cd5f2d92e102a5d4f35b570e64c9402371f96171517abbbac5e093"
+    },
+    {
+      "path": "artifacts/sdl-web-changes.tar.xz",
+      "kind": "tar.xz",
+      "bytes": 1024448,
+      "sha256": "9bd0264f7445f06e50d2e8d9216b5e18bcbb00130ec2b981f1fe104cf5a63370",
+      "members": [
+        {
+          "path": "hello.html",
+          "bytes": 4093670,
+          "sha256": "24e890dbf2a4d7f02903da9c4621cfda5057335116eded09025f500ba030a23c"
+        },
+        {
+          "path": "sdl-cli.json",
+          "bytes": 421,
+          "sha256": "6c2833421b6278eb1beaa9fb9310272d2050bcb770ef6fb7a7f901b43dfc1c36"
+        },
+        {
+          "path": "sdl-web/build.json",
+          "bytes": 12079,
+          "sha256": "1deb6783d4ed171249bc52de63d2e0a73d4d6f2156adf6dfff92e3ca92a33a0d"
+        }
+      ]
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip",
+      "kind": "zip",
+      "bytes": 2481466,
+      "sha256": "47333ee9d151391b1469afb48e1cf68fbab5980aa412f8917f87b9a863f46b29"
+    },
+    {
+      "path": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip",
+      "kind": "zip",
+      "bytes": 2142926,
+      "sha256": "10fc0a7be26de196e7b1a2eb628319d21bfce7af30d7cac25da1a91cb7f6b884"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15355766985,
+      "name": "crispbasic-compiler-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668776,
+      "originalZipBytes": 33992,
+      "originalZipSha256": "50d4db1820681b1fc7a3a64003f6b8908f5c41c0858d479c56edf2ce38bf2786",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "armv7-compiler.zip",
+      "reusedMembers": 2,
+      "newMembers": 3,
+      "members": [
+        {
+          "path": "compiled-elfs.jsonl",
+          "bytes": 64373,
+          "sha256": "4d7672af2bdaaa23e653ff25689446c0c789132c3c47620fb17bad24f1df13d8",
+          "source": "artifacts/armv7-compiler-changes.tar.xz"
+        },
+        {
+          "path": "configuration.json",
+          "bytes": 354,
+          "sha256": "49e553f7644476f3d728a85883094b3d92baeaa538b96318b98fe7c7e8974971",
+          "source": "../compiler-array-cpus-20261130/artifacts/armv7-compiler.zip"
+        },
+        {
+          "path": "gcc-through-qemu",
+          "bytes": 221,
+          "sha256": "050ddbe21f9652385537803d04c99ac9c930dc78b3363c37011670a62911846e",
+          "source": "../compiler-array-cpus-20261130/artifacts/armv7-compiler.zip"
+        },
+        {
+          "path": "receipt.json",
+          "bytes": 2279,
+          "sha256": "eb1dfe57cf361022444b308672f4e73fa6198fed87dbcf05240de6b5945543ed",
+          "source": "artifacts/armv7-compiler-changes.tar.xz"
+        },
+        {
+          "path": "tests.log",
+          "bytes": 99822,
+          "sha256": "4577ea023016af3c73eb208424db4ccb569d64f07c272c2d494b62d1e976aa66",
+          "source": "artifacts/armv7-compiler-changes.tar.xz"
+        }
+      ]
+    },
+    {
+      "id": 15355737728,
+      "name": "crispbasic-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668776,
+      "originalZipBytes": 107085,
+      "originalZipSha256": "51998ea2f0e25a6950660dbed76e777a99e0ff462cd08c3d651c8883a86ce1d9",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "arm64-runtime.zip",
+      "reusedMembers": 3,
+      "newMembers": 0,
+      "members": [
+        {
+          "path": "BBCSDL-LICENSE.txt",
+          "bytes": 891,
+          "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1",
+          "source": "../compiler-array-cpus-20261130/artifacts/arm64-runtime.zip"
+        },
+        {
+          "path": "crispbasic-native",
+          "bytes": 292784,
+          "sha256": "a83fb8baf88aa878690abb67a0631b808799d6d6f35a9c9e179394aca9c25c3d",
+          "source": "../compiler-array-cpus-20261130/artifacts/arm64-runtime.zip"
+        },
+        {
+          "path": "native-build.json",
+          "bytes": 573,
+          "sha256": "91e5d50bdee67e74986655fcf7e921ea53846d1a4953e6d80d6472855765a8a8",
+          "source": "../compiler-array-cpus-20261130/artifacts/arm64-runtime.zip"
+        }
+      ]
+    },
+    {
+      "id": 15355712139,
+      "name": "crispbasic-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668776,
+      "originalZipBytes": 79889,
+      "originalZipSha256": "a5738072f5392d003fcab38d03cf9ee5bb1600f685a6b4afe956802499612f04",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "armv7-runtime.zip",
+      "reusedMembers": 3,
+      "newMembers": 0,
+      "members": [
+        {
+          "path": "BBCSDL-LICENSE.txt",
+          "bytes": 891,
+          "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1",
+          "source": "../compiler-array-cpus-20261130/artifacts/armv7-runtime.zip"
+        },
+        {
+          "path": "crispbasic-native",
+          "bytes": 136152,
+          "sha256": "7666624bb984edc84fb4844179b65754da36db7968a1290e41919ef79eeb0b18",
+          "source": "../compiler-array-cpus-20261130/artifacts/armv7-runtime.zip"
+        },
+        {
+          "path": "native-build.json",
+          "bytes": 685,
+          "sha256": "9f6693aca19f0f97e64e163290722ca75f5b33c3614a5ceaf66d27a594c2d57c",
+          "source": "../compiler-array-cpus-20261130/artifacts/armv7-runtime.zip"
+        }
+      ]
+    },
+    {
+      "id": 15355622818,
+      "name": "crispbasic-compiler-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668776,
+      "originalZipBytes": 33846,
+      "originalZipSha256": "f9115beccdf618d9e3c653951a6ae9c06619e344f4f3690a2049042732340c62",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "arm64-compiler.zip",
+      "reusedMembers": 2,
+      "newMembers": 3,
+      "members": [
+        {
+          "path": "compiled-elfs.jsonl",
+          "bytes": 64736,
+          "sha256": "e5b01cb325f2e2453757fc77d20392bc889d543b2b1cf10ed81b107947ac3b52",
+          "source": "artifacts/arm64-compiler-changes.tar.xz"
+        },
+        {
+          "path": "configuration.json",
+          "bytes": 354,
+          "sha256": "38f4c850f4d65f4a5cdac89a4b8d198d8800a69ab2d61a5d14ed5cb645816ade",
+          "source": "../compiler-array-cpus-20261130/artifacts/arm64-compiler.zip"
+        },
+        {
+          "path": "gcc-through-qemu",
+          "bytes": 221,
+          "sha256": "9b39912ca94ed7e26d34c8e09b9daf3b810fa5464c91303b25a8806f94ef397f",
+          "source": "../compiler-array-cpus-20261130/artifacts/arm64-compiler.zip"
+        },
+        {
+          "path": "receipt.json",
+          "bytes": 2284,
+          "sha256": "4a3e67c40370c9b0cc17ffee8e8b0721888c9a2168ee10cd13714fd90ba00406",
+          "source": "artifacts/arm64-compiler-changes.tar.xz"
+        },
+        {
+          "path": "tests.log",
+          "bytes": 99828,
+          "sha256": "677eeb55ee80164555fda9b41707bae909fc78c10e63713fb4b1280d72a7672a",
+          "source": "artifacts/arm64-compiler-changes.tar.xz"
+        }
+      ]
+    },
+    {
+      "id": 15356660898,
+      "name": "crispbasic-full-sdl-linux-x64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668674,
+      "originalZipBytes": 2475238,
+      "originalZipSha256": "bbd233da19769b69c5b772257e7f3bef8872f51a11b3c5bfa24cb7a03808ac6e",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "sdl-linux-x64.zip",
+      "reusedMembers": 21,
+      "newMembers": 0,
+      "members": [
+        {
+          "path": "hello-linux-x64",
+          "bytes": 3318543,
+          "sha256": "01fd60f68c678bd4afbbcb596977d0cb6e0d0bafa734a5402c43ebefb18438ac",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl-cli.json",
+          "bytes": 39298,
+          "sha256": "e3598824f54c1df4f91257c907e838fb17bc24176b741ee11ead9ab8f4a2f2bc",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/bbcsdl",
+          "bytes": 350216,
+          "sha256": "154abc8aa75a434032378feb109aa9ff97f0093809ae4182518dbbc59e7756ed",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/launcher",
+          "bytes": 26328,
+          "sha256": "58411564fe58a29d6e5295268f077703154b337899fa051fcecf438372fb518e",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/libSDL2-2.0.so.0",
+          "bytes": 1926368,
+          "sha256": "2507acbbe40afe7d3e2e775dd8af00a1dba93579b9e837563032f3d751a9a45b",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/libSDL2_net-2.0.so.0",
+          "bytes": 22872,
+          "sha256": "4d1833dee6963d5f2b93fd1413178b58e82d7df0f713858217ea967bc28adf69",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/libSDL2_ttf-2.0.so.0",
+          "bytes": 79880,
+          "sha256": "6cb43181da3f5a824eead30c280043515464972585eb11c8eb94cf52e572e71d",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/libstb.so",
+          "bytes": 138336,
+          "sha256": "bbff3db0f5eb4c54f90b19ad4fa699f8e1d52cd0b584454831a920b1511962b1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/BBCSDL-LICENSE.txt",
+          "bytes": 891,
+          "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/CrispBASIC-LICENSE.txt",
+          "bytes": 1520,
+          "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/libsdl2-dev.txt",
+          "bytes": 26342,
+          "sha256": "33a0564f6eca16eb8234f17cb0ef51004dfa0755c55624a673cc5574a4e22cf4",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/libsdl2-net-dev.txt",
+          "bytes": 1452,
+          "sha256": "50e8849ddcb560b3f2895dfed7fca60f427c4e5669feb6864c5766887a753e13",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/libsdl2-ttf-dev.txt",
+          "bytes": 3584,
+          "sha256": "e2723a21b16922b9fbdd081825dfe8d934778f7650f46c4c8b86dca9b0191dae",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/include/SDL2_gfxPrimitives_font.h",
+          "bytes": 55904,
+          "sha256": "563802eb958d1f5292c604388195aac033b10ffcec399f6dedf86b1cfb6690d8",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/include/SDL_stbimage.h",
+          "bytes": 20943,
+          "sha256": "1773e6ba734859b296e4da8f6f0781e5ea29c54491dce73296df5a9caf6f0168",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/include/dr_mp3.h",
+          "bytes": 144339,
+          "sha256": "caacf31d77ccf57288531398d64f55409ad530446308bccb7d0fdc2c96782c83",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/include/stb_image.h",
+          "bytes": 279537,
+          "sha256": "014f53d9ea4e5804a94ca38e59c3929c69dd81c25a5678a15abb2770eb05fb6c",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/src/SDL2_gfxPrimitives.c",
+          "bytes": 139996,
+          "sha256": "d1a82878ad09c7af32b2b3767f23c56e719ac2943d99c8e1513bcbdc5af463e5",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/src/SDL2_rotozoom.c",
+          "bytes": 42710,
+          "sha256": "daf7b8effebd1b47663ea03d20d14c60f2a9f151eed033a749314d5758dab6a7",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/notices/upstream/src/flood.c",
+          "bytes": 17583,
+          "sha256": "ad343be3fe530c4802e54923243fdc99fee45d34bbc51f42edfabac0b4e7dc8f",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        },
+        {
+          "path": "sdl/native/linux-x64/runtime/runtime.json",
+          "bytes": 4219,
+          "sha256": "125f477279bf5f4c55d1e4d1accf2b7c82863789a7cee3280e9ad50f3ac7d9d1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-x64.zip"
+        }
+      ]
+    },
+    {
+      "id": 15356555067,
+      "name": "crispbasic-full-sdl-web-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668674,
+      "originalZipBytes": 1331110,
+      "originalZipSha256": "252b0603824ee94e14f67d4d96b12507236ea851d047493944305775f2519144",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "sdl-web.zip",
+      "reusedMembers": 0,
+      "newMembers": 3,
+      "members": [
+        {
+          "path": "hello.html",
+          "bytes": 4093670,
+          "sha256": "24e890dbf2a4d7f02903da9c4621cfda5057335116eded09025f500ba030a23c",
+          "source": "artifacts/sdl-web-changes.tar.xz"
+        },
+        {
+          "path": "sdl-cli.json",
+          "bytes": 421,
+          "sha256": "6c2833421b6278eb1beaa9fb9310272d2050bcb770ef6fb7a7f901b43dfc1c36",
+          "source": "artifacts/sdl-web-changes.tar.xz"
+        },
+        {
+          "path": "sdl-web/build.json",
+          "bytes": 12079,
+          "sha256": "1deb6783d4ed171249bc52de63d2e0a73d4d6f2156adf6dfff92e3ca92a33a0d",
+          "source": "artifacts/sdl-web-changes.tar.xz"
+        }
+      ]
+    },
+    {
+      "id": 15355751776,
+      "name": "crispbasic-full-sdl-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668674,
+      "originalZipBytes": 2481466,
+      "originalZipSha256": "c512985ee307f3adc1a0ecba52d2b688b6e29424dc672dbc52d27b98189a4431",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "sdl-linux-arm64.zip",
+      "reusedMembers": 21,
+      "newMembers": 0,
+      "members": [
+        {
+          "path": "hello-linux-arm64",
+          "bytes": 3567229,
+          "sha256": "313e5486ff0340d1999992b67e45782a83fe789a23124f31bb90b5d627127d23",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl-cli.json",
+          "bytes": 39310,
+          "sha256": "692359d9b613c3f39fef14042358dbfe02fb709a2a79ad418a84c07aa8147a78",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/bbcsdl",
+          "bytes": 438248,
+          "sha256": "53ed30076fb586920b118cf5478029d4f6ebe483c3e2e8ede3332f67f3620419",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/launcher",
+          "bytes": 72584,
+          "sha256": "72d87a4b3629d3425a0cdd13202c0215b2d241aa429fb1dc3354790257a90cdb",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/libSDL2-2.0.so.0",
+          "bytes": 1995120,
+          "sha256": "2490ad40b5af76d234f0a2aa4b713be20016138a30cdd32e36851fdd39aba6e6",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/libSDL2_net-2.0.so.0",
+          "bytes": 67720,
+          "sha256": "fd39bc09944d2a0e4667540ef2f201eacd6bf2695bd5286c0686adb1fc29e8e3",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/libSDL2_ttf-2.0.so.0",
+          "bytes": 67360,
+          "sha256": "8d30a356a85b112bef164575801ed53ba8f234972b9ccf0ccb83b3debb22bb40",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/libstb.so",
+          "bytes": 151648,
+          "sha256": "90397ee6d3c87c7dc947865d1e91e22a46f28271cb48e7d1902f77f4b628e7b0",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/BBCSDL-LICENSE.txt",
+          "bytes": 891,
+          "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/CrispBASIC-LICENSE.txt",
+          "bytes": 1520,
+          "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/libsdl2-dev.txt",
+          "bytes": 26342,
+          "sha256": "33a0564f6eca16eb8234f17cb0ef51004dfa0755c55624a673cc5574a4e22cf4",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/libsdl2-net-dev.txt",
+          "bytes": 1452,
+          "sha256": "50e8849ddcb560b3f2895dfed7fca60f427c4e5669feb6864c5766887a753e13",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/libsdl2-ttf-dev.txt",
+          "bytes": 3584,
+          "sha256": "e2723a21b16922b9fbdd081825dfe8d934778f7650f46c4c8b86dca9b0191dae",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/include/SDL2_gfxPrimitives_font.h",
+          "bytes": 55904,
+          "sha256": "563802eb958d1f5292c604388195aac033b10ffcec399f6dedf86b1cfb6690d8",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/include/SDL_stbimage.h",
+          "bytes": 20943,
+          "sha256": "1773e6ba734859b296e4da8f6f0781e5ea29c54491dce73296df5a9caf6f0168",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/include/dr_mp3.h",
+          "bytes": 144339,
+          "sha256": "caacf31d77ccf57288531398d64f55409ad530446308bccb7d0fdc2c96782c83",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/include/stb_image.h",
+          "bytes": 279537,
+          "sha256": "014f53d9ea4e5804a94ca38e59c3929c69dd81c25a5678a15abb2770eb05fb6c",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/src/SDL2_gfxPrimitives.c",
+          "bytes": 139996,
+          "sha256": "d1a82878ad09c7af32b2b3767f23c56e719ac2943d99c8e1513bcbdc5af463e5",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/src/SDL2_rotozoom.c",
+          "bytes": 42710,
+          "sha256": "daf7b8effebd1b47663ea03d20d14c60f2a9f151eed033a749314d5758dab6a7",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/notices/upstream/src/flood.c",
+          "bytes": 17583,
+          "sha256": "ad343be3fe530c4802e54923243fdc99fee45d34bbc51f42edfabac0b4e7dc8f",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        },
+        {
+          "path": "sdl/native/linux-arm64/runtime/runtime.json",
+          "bytes": 4225,
+          "sha256": "386ecbb0d7e6867833b65716b75d93c05ceaa02b73f9d7628e353de7f0bf11d3",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-arm64.zip"
+        }
+      ]
+    },
+    {
+      "id": 15355706994,
+      "name": "crispbasic-full-sdl-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+      "runId": 46373668674,
+      "originalZipBytes": 2142926,
+      "originalZipSha256": "7f317e2c59b5a13d47b15534f86e0c1d7e4677b805ad6f89d0fb247bdac49d4b",
+      "originalZipDigestMatchedGitHubActions": true,
+      "localFile": "sdl-linux-armv7.zip",
+      "reusedMembers": 21,
+      "newMembers": 0,
+      "members": [
+        {
+          "path": "hello-linux-armv7",
+          "bytes": 2538625,
+          "sha256": "3cd18f84162cc879f03fe151762b6e21ec2aa345efad10072bedd2c814cb7626",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl-cli.json",
+          "bytes": 39364,
+          "sha256": "153b98e754d29c46729162c8214df26e0d281ed0fd236b814732eea67480cf8e",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/bbcsdl",
+          "bytes": 235876,
+          "sha256": "f3f758205e87effe060df86444d079104cf12f564c134cd8b45ef5dca2248e79",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/launcher",
+          "bytes": 13848,
+          "sha256": "921e74297bd7304a5962fb522340fe9ce8dcda58035b92695451153c6b60bf40",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/libSDL2-2.0.so.0",
+          "bytes": 1300304,
+          "sha256": "d1fc4cb379c2563566e1974d1a6925a2e8dd8ddd241126aa35271d2613712ba1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/libSDL2_net-2.0.so.0",
+          "bytes": 67004,
+          "sha256": "46feb0a69a407a557299296cc20599e79a10f831bc34f69ccbb80765205abbe2",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/libSDL2_ttf-2.0.so.0",
+          "bytes": 38160,
+          "sha256": "99908a8dbf7f32f9faf909b1629b703d6bd686250023a87092dfcf2953234c8c",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/libstb.so",
+          "bytes": 108828,
+          "sha256": "668bf894dd6ce1f2a84c8838a37cb16b6cf90174c3fc9a307eee2a72c81d7d1e",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/BBCSDL-LICENSE.txt",
+          "bytes": 891,
+          "sha256": "9fc925116006848e6a28fac091b6cfd498e1cad42d36da03901af4fdb9638ce1",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/CrispBASIC-LICENSE.txt",
+          "bytes": 1520,
+          "sha256": "ed121de3496066a2ddc8c11b30b48142165ab84bdb066fee351392ecaccf36ad",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/libsdl2-dev.txt",
+          "bytes": 26342,
+          "sha256": "33a0564f6eca16eb8234f17cb0ef51004dfa0755c55624a673cc5574a4e22cf4",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/libsdl2-net-dev.txt",
+          "bytes": 1452,
+          "sha256": "50e8849ddcb560b3f2895dfed7fca60f427c4e5669feb6864c5766887a753e13",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/libsdl2-ttf-dev.txt",
+          "bytes": 3584,
+          "sha256": "e2723a21b16922b9fbdd081825dfe8d934778f7650f46c4c8b86dca9b0191dae",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/include/SDL2_gfxPrimitives_font.h",
+          "bytes": 55904,
+          "sha256": "563802eb958d1f5292c604388195aac033b10ffcec399f6dedf86b1cfb6690d8",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/include/SDL_stbimage.h",
+          "bytes": 20943,
+          "sha256": "1773e6ba734859b296e4da8f6f0781e5ea29c54491dce73296df5a9caf6f0168",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/include/dr_mp3.h",
+          "bytes": 144339,
+          "sha256": "caacf31d77ccf57288531398d64f55409ad530446308bccb7d0fdc2c96782c83",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/include/stb_image.h",
+          "bytes": 279537,
+          "sha256": "014f53d9ea4e5804a94ca38e59c3929c69dd81c25a5678a15abb2770eb05fb6c",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/src/SDL2_gfxPrimitives.c",
+          "bytes": 139996,
+          "sha256": "d1a82878ad09c7af32b2b3767f23c56e719ac2943d99c8e1513bcbdc5af463e5",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/src/SDL2_rotozoom.c",
+          "bytes": 42710,
+          "sha256": "daf7b8effebd1b47663ea03d20d14c60f2a9f151eed033a749314d5758dab6a7",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/notices/upstream/src/flood.c",
+          "bytes": 17583,
+          "sha256": "ad343be3fe530c4802e54923243fdc99fee45d34bbc51f42edfabac0b4e7dc8f",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        },
+        {
+          "path": "sdl/native/linux-armv7/runtime/runtime.json",
+          "bytes": 4300,
+          "sha256": "32aaf601735b0684fed31948b8b7e5d0457cb136c4df3a600023ea053bd08607",
+          "source": "../compiler-array-cpus-20261130/artifacts/sdl-linux-armv7.zip"
+        }
+      ]
+    }
+  ]
+}

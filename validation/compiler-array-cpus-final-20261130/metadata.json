@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 1,
+  "implementationCommit": "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+  "implementationTree": "374d539471254dc7f59e156c9e7d89cfd58f4e7a",
+  "testedMergeCommit": "e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+  "priorEvidenceCommit": "83d7389db62c622812420acdd2c0c9ae5413b7ad",
+  "arm": {
+    "runId": 46373668776,
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46373668776",
+    "jobs": [
+      {
+        "id": 141696091012,
+        "name": "linux-armv7 on cortex-a7",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668776,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the cross compiler and CPU emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify source, target and launch contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Cross-build the pinned interpreter for the guest CPU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Execute the actual guest instructions through QEMU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Retain compiler CPU comparisons and verified ELF identities",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run the documented emulator CLI route",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Retain the architecture-verified executable and provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ]
+      },
+      {
+        "id": 141696091545,
+        "name": "linux-arm64 on cortex-a53",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668776,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the cross compiler and CPU emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify source, target and launch contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Cross-build the pinned interpreter for the guest CPU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Execute the actual guest instructions through QEMU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Retain compiler CPU comparisons and verified ELF identities",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run the documented emulator CLI route",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Retain the architecture-verified executable and provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15355766985,
+        "name": "crispbasic-compiler-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 33992,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355766985",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355766985/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:34:06Z",
+        "expires_at": "2026-12-30T07:34:06Z",
+        "updated_at": "2026-11-30T07:34:06Z",
+        "digest": "sha256:50d4db1820681b1fc7a3a64003f6b8908f5c41c0858d479c56edf2ce38bf2786",
+        "workflow_run": {
+          "id": 46373668776,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15355737728,
+        "name": "crispbasic-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 107085,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355737728",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355737728/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:36:27Z",
+        "expires_at": "2026-12-07T07:36:25Z",
+        "updated_at": "2026-11-30T07:36:27Z",
+        "digest": "sha256:51998ea2f0e25a6950660dbed76e777a99e0ff462cd08c3d651c8883a86ce1d9",
+        "workflow_run": {
+          "id": 46373668776,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15355712139,
+        "name": "crispbasic-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 79889,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355712139",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355712139/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:34:07Z",
+        "expires_at": "2026-12-07T07:34:07Z",
+        "updated_at": "2026-11-30T07:34:07Z",
+        "digest": "sha256:a5738072f5392d003fcab38d03cf9ee5bb1600f685a6b4afe956802499612f04",
+        "workflow_run": {
+          "id": 46373668776,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15355622818,
+        "name": "crispbasic-compiler-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 33846,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355622818",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355622818/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:36:25Z",
+        "expires_at": "2026-12-30T07:36:24Z",
+        "updated_at": "2026-11-30T07:36:25Z",
+        "digest": "sha256:f9115beccdf618d9e3c653951a6ae9c06619e344f4f3690a2049042732340c62",
+        "workflow_run": {
+          "id": 46373668776,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      }
+    ]
+  },
+  "sdl": {
+    "runId": 46373668674,
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46373668674",
+    "jobs": [
+      {
+        "id": 141696090365,
+        "name": "Full SDL single offline HTML page",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668674,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install the pinned SDK and real browser",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Build the complete graphical WASM host",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify packaging boundaries and actual isolated browser execution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 141696090715,
+        "name": "Full SDL linux-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668674,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the SDL host and software display dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Build the pinned full host and launcher",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Compare real SDL source and embedded application bytes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Exercise the default CLI profile",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 141696090731,
+        "name": "Full SDL linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668674,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the SDL host and software display dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Build the pinned full host and launcher",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Compare real SDL source and embedded application bytes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Exercise the default CLI profile",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 141696090850,
+        "name": "Full SDL ARMv7 CPU execution",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46373668674,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the ARMv7 toolchain, target SDL libraries and CPU emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Cross-build the full ARMv7 host and launcher",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Execute both real ARM executables through QEMU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Package the actual ARMv7 runtime",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15356660898,
+        "name": "crispbasic-full-sdl-linux-x64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 2475238,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15356660898",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15356660898/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:35:04Z",
+        "expires_at": "2026-12-14T07:35:03Z",
+        "updated_at": "2026-11-30T07:35:04Z",
+        "digest": "sha256:bbd233da19769b69c5b772257e7f3bef8872f51a11b3c5bfa24cb7a03808ac6e",
+        "workflow_run": {
+          "id": 46373668674,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15356555067,
+        "name": "crispbasic-full-sdl-web-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 1331110,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15356555067",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15356555067/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:33:46Z",
+        "expires_at": "2026-12-14T07:33:45Z",
+        "updated_at": "2026-11-30T07:33:46Z",
+        "digest": "sha256:252b0603824ee94e14f67d4d96b12507236ea851d047493944305775f2519144",
+        "workflow_run": {
+          "id": 46373668674,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15355751776,
+        "name": "crispbasic-full-sdl-linux-arm64-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 2481466,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355751776",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355751776/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:32:59Z",
+        "expires_at": "2026-12-14T07:32:58Z",
+        "updated_at": "2026-11-30T07:32:59Z",
+        "digest": "sha256:c512985ee307f3adc1a0ecba52d2b688b6e29424dc672dbc52d27b98189a4431",
+        "workflow_run": {
+          "id": 46373668674,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      },
+      {
+        "id": 15355706994,
+        "name": "crispbasic-full-sdl-linux-armv7-e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+        "size_in_bytes": 2142926,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355706994",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15355706994/zip",
+        "expired": false,
+        "created_at": "2026-11-30T07:32:11Z",
+        "expires_at": "2026-12-14T07:32:10Z",
+        "updated_at": "2026-11-30T07:32:11Z",
+        "digest": "sha256:7f317e2c59b5a13d47b15534f86e0c1d7e4677b805ad6f89d0fb247bdac49d4b",
+        "workflow_run": {
+          "id": 46373668674,
+          "repository_id": 1475824201,
+          "head_repository_id": 1475824201,
+          "head_branch": "feat/compiler-array-initializers-20261130",
+          "head_sha": "48c8a0e5117b7349697ed3213b51f3cfe17cc398"
+        }
+      }
+    ]
+  },
+  "localArtifactFiles": {
+    "15355766985": "armv7-compiler.zip",
+    "15355712139": "armv7-runtime.zip",
+    "15355622818": "arm64-compiler.zip",
+    "15355737728": "arm64-runtime.zip",
+    "15356660898": "sdl-linux-x64.zip",
+    "15355751776": "sdl-linux-arm64.zip",
+    "15355706994": "sdl-linux-armv7.zip",
+    "15356555067": "sdl-web.zip"
+  }
+}
+

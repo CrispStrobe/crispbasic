@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "implementationCommit": "48c8a0e5117b7349697ed3213b51f3cfe17cc398",
+  "implementationTree": "374d539471254dc7f59e156c9e7d89cfd58f4e7a",
+  "testedMergeCommit": "e3499ec7b7b2563e32cb9c956b721f89a855bb50",
+  "mergeTreeEqualsImplementationTree": true,
+  "finalRevisionExecutions": {
+    "workflows": 2,
+    "successfulJobs": 6,
+    "arm": {
+      "runId": 46373668776,
+      "architectures": [
+        {
+          "target": "linux-armv7",
+          "cpu": "cortex-a7",
+          "jobId": 141696091012,
+          "runtimeTests": 87,
+          "compilerDifferentialTests": 395,
+          "compiledGuestElfBuilds": 351,
+          "failures": 0,
+          "skips": 0
+        },
+        {
+          "target": "linux-arm64",
+          "cpu": "cortex-a53",
+          "jobId": 141696091545,
+          "runtimeTests": 87,
+          "compilerDifferentialTests": 395,
+          "compiledGuestElfBuilds": 351,
+          "failures": 0,
+          "skips": 0
+        }
+      ]
+    },
+    "sdl": {
+      "runId": 46373668674,
+      "targets": [
+        {
+          "target": "linux-x64",
+          "jobId": 141696090731,
+          "executableTests": 12,
+          "packageTests": 10,
+          "failures": 0,
+          "skips": 0
+        },
+        {
+          "target": "linux-arm64",
+          "jobId": 141696090715,
+          "executableTests": 12,
+          "packageTests": 10,
+          "failures": 0,
+          "skips": 0
+        },
+        {
+          "target": "linux-armv7",
+          "jobId": 141696090850,
+          "executableTests": 12,
+          "failures": 0,
+          "skips": 0
+        },
+        {
+          "target": "web",
+          "jobId": 141696090365,
+          "packageTests": 15,
+          "browserTests": 13,
+          "failures": 0,
+          "skips": 0
+        }
+      ]
+    }
+  },
+  "retainedCompactQualification": {
+    "implementationCommit": "25da378c7b75328a7f11d128288b4f8cb46a6d9a",
+    "evidenceCommit": "83d7389db62c622812420acdd2c0c9ae5413b7ad",
+    "runId": 46370144176,
+    "tests": 83,
+    "pass": 83,
+    "failures": 0,
+    "skips": 0,
+    "actualCompiledAndExecutedTargets": 13,
+    "unchangedQualificationInputs": 228,
+    "newExecutionAtFinalRevision": false,
+    "proof": "input-equivalence.json"
+  },
+  "preservation": {
+    "finalActionsZipArtifacts": 8,
+    "originalZipDigestsVerified": true,
+    "payloadRetention": "Every member is stored exactly, reusing prior identical members and saving changed members in deterministic delta archives.",
+    "priorEvidenceUnchanged": true
+  },
+  "boundaries": [
+    "Counts overlap; do not sum suites as unique cases.",
+    "No physical hardware flashed.",
+    "CPU emulation does not establish every peripheral or complete operating system behavior.",
+    "BK CPU execution does not establish vendor EIS-ROM execution.",
+    "MCU fixture changes are qualified separately by final general/board workflows."
+  ]
+}
+
