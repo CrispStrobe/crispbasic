@@ -1,0 +1,20 @@
+{
+  "archive": {
+    "bytes": 1453932,
+    "path": "local-qualification.tar.xz",
+    "sha256": "34fea4e25e930626a009aacefb95ddf98781960ca2460d7f6fa03b523d07dc99"
+  },
+  "browserSuitesRetained": 6,
+  "dirtySourceSnapshot": false,
+  "files": 511,
+  "gitHead": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "issues": [],
+  "localQualification": "passed",
+  "manifestSha256": "c2d03f34a8a3b385932a9979bde5ed2e1dd7b5c8d0a43fa29a6fef7800dd1a5e",
+  "newHeadHostedQualification": "not-established-by-this-archive",
+  "reportDate": "2026-11-30",
+  "requiredBrowserSuites": 6,
+  "schemaVersion": 1,
+  "sourceSnapshotSha256": "5e0149d1ab5e6b5be7c8a1778c99c7ac7d36ce857e70c9bad31925143e5a9ce0",
+  "uncompressedBytes": 8441517
+}

@@ -1,0 +1,1126 @@
+{
+  "applications": [
+    {
+      "cSha256": "885f1faf3ee445c30270e7765102e70ffc3355f1e8511ed9248630af86755ef0",
+      "id": "wasm32-wasi-graphics",
+      "sourceSha256": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d",
+      "target": "wasm32-wasi",
+      "wasmBytes": 14233,
+      "wasmSha256": "5675440163088af908405ec55ef7fc4a9554d17e673fbf8a6da323008778a7c1"
+    },
+    {
+      "cSha256": "2ddea91fc96657e4ae70f87e3686861f51d45c2e9a64dad4befdf7464e7adfc9",
+      "id": "wasm32-wasi-looping",
+      "sourceSha256": "013c8e520afbd553576b0723501a021802a94bc206b89b3af8f121c93de7c04a",
+      "target": "wasm32-wasi",
+      "wasmBytes": 14426,
+      "wasmSha256": "01bfee6a58f657bbe5f1188e5635f5c031a9688dee13a6e5f36f10ff6efd3bb1"
+    },
+    {
+      "cSha256": "7e8a41e6c87700875e786203784c94d2c783276e9716f921a8462ba87dd00794",
+      "id": "wasm32-brickwright-graphics",
+      "sourceSha256": "50ffe273a75d8f93c2e6d010332c01b1b5916e71ff4a53842ebd3c82ccdc979d",
+      "target": "wasm32-brickwright",
+      "wasmBytes": 14233,
+      "wasmSha256": "5675440163088af908405ec55ef7fc4a9554d17e673fbf8a6da323008778a7c1"
+    },
+    {
+      "cSha256": "0dcb3ed2bb19f08b5c90e224012f81b9e7aaf8e4e5155a9d8289865c4672a379",
+      "id": "wasm32-brickwright-looping",
+      "sourceSha256": "013c8e520afbd553576b0723501a021802a94bc206b89b3af8f121c93de7c04a",
+      "target": "wasm32-brickwright",
+      "wasmBytes": 14426,
+      "wasmSha256": "01bfee6a58f657bbe5f1188e5635f5c031a9688dee13a6e5f36f10ff6efd3bb1"
+    }
+  ],
+  "browserSuites": [
+    {
+      "browserVersion": "151.0.7922.34",
+      "completedAt": "2026-11-30T21:35:00.094Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 15,
+        "skipped": 0,
+        "tests": 15,
+        "todo": 0
+      },
+      "engine": "chromium",
+      "expectedTests": 15,
+      "included": true,
+      "passedTests": 15,
+      "receiptPath": ".build/sdl-web-browser-results/browser-results-chromium.json",
+      "receiptSha256": "bbb51d18d6213382a7216eb1821fde63722b749a1f157de9ec178646b7fec21d",
+      "route": "offline"
+    },
+    {
+      "browserVersion": "151.0.7922.34",
+      "completedAt": "2026-11-30T21:35:04.669Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 6,
+        "skipped": 0,
+        "tests": 6,
+        "todo": 0
+      },
+      "engine": "chromium",
+      "expectedTests": 6,
+      "included": true,
+      "passedTests": 6,
+      "receiptPath": ".build/sdl-stream-chromium.json",
+      "receiptSha256": "46bc4d4ef06c2a9f6ad5d2a4434901067ea3e4d0eb54fa770dff8e344fc9b65d",
+      "route": "live"
+    },
+    {
+      "browserVersion": "153.0",
+      "completedAt": "2026-11-30T21:35:17.214Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 15,
+        "skipped": 0,
+        "tests": 15,
+        "todo": 0
+      },
+      "engine": "firefox",
+      "expectedTests": 15,
+      "included": true,
+      "passedTests": 15,
+      "receiptPath": ".build/sdl-web-browser-results/browser-results-firefox.json",
+      "receiptSha256": "4992beb28f77f01a86a23741221bc60ff7a669aa4ec5f364f49380b27c4f70c4",
+      "route": "offline"
+    },
+    {
+      "browserVersion": "153.0",
+      "completedAt": "2026-11-30T21:35:12.745Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 6,
+        "skipped": 0,
+        "tests": 6,
+        "todo": 0
+      },
+      "engine": "firefox",
+      "expectedTests": 6,
+      "included": true,
+      "passedTests": 6,
+      "receiptPath": ".build/sdl-stream-firefox.json",
+      "receiptSha256": "275cfba3fd6f0d986cae34faf53ee1b3892822f820b2549a994a1f2a29d5dadb",
+      "route": "live"
+    },
+    {
+      "browserVersion": "26.5",
+      "completedAt": "2026-11-30T21:35:44.492Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 15,
+        "skipped": 0,
+        "tests": 15,
+        "todo": 0
+      },
+      "engine": "webkit",
+      "expectedTests": 15,
+      "included": true,
+      "passedTests": 15,
+      "receiptPath": ".build/sdl-web-browser-results/browser-results-webkit.json",
+      "receiptSha256": "795bd128e476e1f40837fb522170a63919d37f0fbf3d9105e5125f349b3868c8",
+      "route": "offline"
+    },
+    {
+      "browserVersion": "26.5",
+      "completedAt": "2026-11-30T21:34:56.245Z",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 6,
+        "skipped": 0,
+        "tests": 6,
+        "todo": 0
+      },
+      "engine": "webkit",
+      "expectedTests": 6,
+      "included": true,
+      "passedTests": 6,
+      "receiptPath": ".build/sdl-stream-webkit.json",
+      "receiptSha256": "e2d90204b1a9ae186289e105446c229c5a340567fd79e49611c79d2f54dce172",
+      "route": "live"
+    }
+  ],
+  "c99Targets": 21,
+  "compactC89Targets": 13,
+  "compilerTargets": 34,
+  "dirtySourceSnapshot": false,
+  "flashRomRoutes": 14,
+  "gitHead": "9e32d22ee2f118b744b0e7e77885d4be3579e6ba",
+  "issues": [],
+  "localLogs": [
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 330,
+        "skipped": 0,
+        "tests": 330,
+        "todo": 0
+      },
+      "path": ".build/source-tests.log",
+      "sha256": "7e6f8c435bcf0d9813a6ea510bca41681b6b0a57db1b68713ce1f64eb1eef892",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 268,
+        "skipped": 31,
+        "tests": 299,
+        "todo": 0
+      },
+      "path": ".build/compiler-tests.log",
+      "sha256": "1190438cb5b8e9035291608d715bbeb5f9d4573df2565d31e0611185eaeb9371",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 50,
+        "skipped": 0,
+        "tests": 50,
+        "todo": 0
+      },
+      "path": ".build/compiled-wasm-streaming-tests.log",
+      "sha256": "5a8932bde911e4db03fc026f686294785c2c21bca72cee3903d98c7760ec7c0c",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 25,
+        "skipped": 0,
+        "tests": 25,
+        "todo": 0
+      },
+      "path": ".build/sdl-contract-tests.log",
+      "sha256": "aa3448581e9a4db13d10bb32ae4551ffd0ddd565f7c788afa62c0bb9e496e7a4",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 22,
+        "skipped": 0,
+        "tests": 22,
+        "todo": 0
+      },
+      "path": ".build/sdl-workflow-final-tests.log",
+      "sha256": "9220333c3aee52a67869b1588d17f65871d7043d15d11bf398a1ee720e988704",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 330,
+        "skipped": 0,
+        "tests": 330,
+        "todo": 0
+      },
+      "exportReceipt": {
+        "command": [
+          "npm",
+          "test"
+        ],
+        "excludedPrefixes": [
+          ".github/",
+          "tools/"
+        ],
+        "exitCode": 0,
+        "schemaVersion": 1,
+        "sourceTree": "79891dbd299e5ce83e0f88bfefdd625ad0c4ac99",
+        "verifiedFiles": 638
+      },
+      "path": ".build/vendor-export-final.log",
+      "sha256": "fdf1ac20727b1c6a559b016fb6495e4804a428e7d49e007781c530c754ff6d9b",
+      "sourceBinding": "The export receipt binds the 638-file exported source and its npm test execution to the recorded Git tree."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 55,
+        "skipped": 0,
+        "tests": 55,
+        "todo": 0
+      },
+      "path": ".build/sdl-portability-contract-tests.log",
+      "sha256": "dcadc878f2286e5e3e890870c811e0abdcad693f8302909ff1ef73ece9519aed",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    },
+    {
+      "completeAndPassing": true,
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 12,
+        "skipped": 0,
+        "tests": 12,
+        "todo": 0
+      },
+      "path": ".build/sdl-page-contract-tests.log",
+      "sha256": "03b428b4131bc8cc68dbe1fbc7687925e4a2b1c6ea8781729eb1d41893278c88",
+      "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+    }
+  ],
+  "localQualification": "passed",
+  "logicalBoardProfiles": 18,
+  "newHeadHostedQualification": "not-established-by-this-archive",
+  "notes": [
+    "Suite counts overlap and must not be added into one unique-test total.",
+    "Only passing, complete browser receipts matching current source/runtime/application bytes are included.",
+    "Browser screenshots are decoded and their complete RGBA hashes must match the receipt.",
+    "Raw non-browser logs lack per-run source manifests; the vendor export separately records its exact source tree. No other tested Git revision is invented.",
+    "Windows ARM64 PE structural acceptance is not native compiler execution qualification.",
+    "No private corpus data or external setuptools binaries are included."
+  ],
+  "peLog": {
+    "completeAndPassing": true,
+    "counts": {
+      "cancelled": 0,
+      "fail": 0,
+      "pass": 24,
+      "skipped": 0,
+      "tests": 24,
+      "todo": 0
+    },
+    "path": ".build/pe-artifact-validation/focused-tests.log",
+    "sha256": "46864e3d7fda17dc4ba90ec41075e92300b28001c991599784fd7a7e0989cc84",
+    "sourceBinding": "This log has no per-run source manifest; do not infer an exact tested Git revision from it."
+  },
+  "pr26HostedQualification": {
+    "allSelectedWorkflowRunsCompletedSuccess": false,
+    "base": "319489e7342999bb2afad7742005f55435de5694",
+    "browserEvidence": {
+      "allThreePass": true,
+      "artifact": {
+        "artifactId": 15425560818,
+        "bytes": 45204,
+        "jobId": 142163742871,
+        "localPath": ".build/pr26-compiled-browser.zip",
+        "name": "crispbasic-compiled-browser-e1827e6f97ecd625a5d922ea0bfc7f6dea4822fb",
+        "runId": 46508109494,
+        "sha256": "59b20e60e634baa78adc58a697f266d344db00625e767ec42c4c194919f18cb5"
+      },
+      "receipts": [
+        {
+          "browserVersion": "151.0.7922.34",
+          "completedAt": "2026-11-30T21:16:46.743Z",
+          "engine": "chromium",
+          "executions": 112,
+          "manifest": {
+            "bytes": 85092,
+            "path": ".build/compiled-wasm-applications/manifest.json",
+            "sha256": "e1bfe5b08e7630d3c5fed2b362332415ac213c6d51fea7388ce184d335b6246a"
+          },
+          "receiptPath": ".build/pr26-hosted-browser/browser-results.json",
+          "receiptSha256": "5e8ab3110d0c8434e48f79551591c5b61cb9cfc662d38fc921b5992e9511d726",
+          "sourceInputCount": 28,
+          "sourceInputsMatchExactHead": true,
+          "testsPassed": 30
+        },
+        {
+          "browserVersion": "153.0",
+          "completedAt": "2026-11-30T21:17:00.605Z",
+          "engine": "firefox",
+          "executions": 112,
+          "manifest": {
+            "bytes": 85092,
+            "path": ".build/compiled-wasm-applications/manifest.json",
+            "sha256": "e1bfe5b08e7630d3c5fed2b362332415ac213c6d51fea7388ce184d335b6246a"
+          },
+          "receiptPath": ".build/pr26-hosted-browser/browser-results-firefox.json",
+          "receiptSha256": "8e6d957c55b1181d7f88d68fc48cfaec659732954b3fd33a7f6b53485ed40351",
+          "sourceInputCount": 28,
+          "sourceInputsMatchExactHead": true,
+          "testsPassed": 30
+        },
+        {
+          "browserVersion": "26.5",
+          "completedAt": "2026-11-30T21:17:16.088Z",
+          "engine": "webkit",
+          "executions": 112,
+          "manifest": {
+            "bytes": 85092,
+            "path": ".build/compiled-wasm-applications/manifest.json",
+            "sha256": "e1bfe5b08e7630d3c5fed2b362332415ac213c6d51fea7388ce184d335b6246a"
+          },
+          "receiptPath": ".build/pr26-hosted-browser/browser-results-webkit.json",
+          "receiptSha256": "9b159838d3fc0b369675abca441cd08bb9889d7fc4487ab1a047242271c254cf",
+          "sourceInputCount": 28,
+          "sourceInputsMatchExactHead": true,
+          "testsPassed": 30
+        }
+      ],
+      "sameFixtureAndManifestIdentity": true
+    },
+    "jobResults": [
+      {
+        "conclusion": "success",
+        "jobId": 142163743006,
+        "name": "source",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163742198,
+        "name": "imported-history",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163742985,
+        "name": "board-targets",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163742936,
+        "name": "Native x64",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163742732,
+        "name": "Native arm64",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163742871,
+        "name": "wasm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544466,
+        "name": "Portable CLI ubuntu-24.04-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544754,
+        "name": "Portable CLI macos-15",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544666,
+        "name": "Portable CLI macos-15-intel",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544496,
+        "name": "Portable CLI windows-2025",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544543,
+        "name": "Portable CLI windows-11-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": null,
+        "jobId": 142188544566,
+        "name": "Native compiled C on macOS arm64",
+        "passed": false,
+        "runId": 46508109494,
+        "status": "queued",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544392,
+        "name": "Native compiled C on macOS x64",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544335,
+        "name": "Native compiled C on Windows x64",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544405,
+        "name": "Compiled BASIC on arduino-uno",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142188544406,
+        "name": "Compiled BASIC on pico",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163728820,
+        "name": "linux-armv7 on cortex-a7",
+        "passed": true,
+        "runId": 46508110005,
+        "status": "completed",
+        "workflow": "cpu-emulation.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163728413,
+        "name": "linux-arm64 on cortex-a53",
+        "passed": true,
+        "runId": 46508110005,
+        "status": "completed",
+        "workflow": "cpu-emulation.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163727128,
+        "name": "Full SDL linux-x64",
+        "passed": true,
+        "runId": 46508109443,
+        "status": "completed",
+        "workflow": "sdl-bundles.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163727061,
+        "name": "Full SDL linux-arm64",
+        "passed": true,
+        "runId": 46508109443,
+        "status": "completed",
+        "workflow": "sdl-bundles.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163726461,
+        "name": "Full SDL ARMv7 CPU execution",
+        "passed": true,
+        "runId": 46508109443,
+        "status": "completed",
+        "workflow": "sdl-bundles.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163727171,
+        "name": "Full SDL single offline HTML page",
+        "passed": true,
+        "runId": 46508109443,
+        "status": "completed",
+        "workflow": "sdl-bundles.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731583,
+        "name": "riscv32",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731103,
+        "name": "wasm",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731645,
+        "name": "sdk (microbit-v2)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731753,
+        "name": "sdk (esp8266)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731850,
+        "name": "sdk (stm32)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731724,
+        "name": "sdk (pybadge)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731840,
+        "name": "sdk (esp32)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731889,
+        "name": "sdk (esp32-c3)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731865,
+        "name": "sdk (esp32-s3)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731800,
+        "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731363,
+        "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731586,
+        "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163731685,
+        "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163726694,
+        "name": "compact",
+        "passed": true,
+        "runId": 46508109584,
+        "status": "completed",
+        "workflow": "compact-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "jobId": 142163729168,
+        "name": "Windows x64 builds and executes WebAssembly",
+        "passed": true,
+        "runId": 46508109707,
+        "status": "completed",
+        "workflow": "windows-wasm.yml"
+      }
+    ],
+    "mergePerformedByThisEvaluator": false,
+    "observedAt": "2026-11-30T21:39:09.025Z",
+    "problems": [],
+    "pullRequest": 26,
+    "qualification": "pending",
+    "qualifiedHead": "ce539981c69a147c348d8301bbdaee75f105b8b9",
+    "reportDate": "2026-11-30",
+    "repository": "CrispStrobe/crispbasic",
+    "requiredJobs": 37,
+    "requiredStepResults": [
+      {
+        "conclusion": "success",
+        "job": "wasm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Build and verify portable compiled WASM applications for both targets and every logical board",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "wasm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Verify real browser workers and offline single-file bundles",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI ubuntu-24.04-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require compiled application host and worker contract tests on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI ubuntu-24.04-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI macos-15",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require compiled application host and worker contract tests on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI macos-15",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI macos-15-intel",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require compiled application host and worker contract tests on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI macos-15-intel",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI windows-2025",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require compiled application host and worker contract tests on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI windows-2025",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI windows-11-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require compiled application host and worker contract tests on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Portable CLI windows-11-arm",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Compiled BASIC on pico",
+        "passed": true,
+        "runId": 46508109494,
+        "status": "completed",
+        "step": "Require actual RP2040 SRAM compilation and CPU execution",
+        "workflow": "ci.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "wasm",
+        "passed": true,
+        "runId": 46508109596,
+        "status": "completed",
+        "step": "Require independent Clang WASI applications through production direct and worker hosts",
+        "workflow": "direct-targets.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Windows x64 builds and executes WebAssembly",
+        "passed": true,
+        "runId": 46508109707,
+        "status": "completed",
+        "step": "Require production compiled application host and worker contracts",
+        "workflow": "windows-wasm.yml"
+      },
+      {
+        "conclusion": "success",
+        "job": "Windows x64 builds and executes WebAssembly",
+        "passed": true,
+        "runId": 46508109707,
+        "status": "completed",
+        "step": "Execute production compiled application hosts and every logical board profile",
+        "workflow": "windows-wasm.yml"
+      }
+    ],
+    "requiredSteps": 16,
+    "reviewObservation": {
+      "branchProtection": {
+        "error": "GitHub API error 403: {\"message\":\"Resource not accessible by integration\",\"documentation_url\":\"https://docs.github.com/rest/branches/branch-protection#get-branch-protection\",\"status\":\"403\"}",
+        "error_code": "FORBIDDEN",
+        "error_data": {
+          "documentation_url": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection",
+          "message": "Resource not accessible by integration",
+          "status": "403"
+        }
+      },
+      "note": "No submitted reviews or review threads were visible. Classic branch protection returns 403 to this integration; normal server enforcement must still apply.",
+      "requestedReviewers": null,
+      "requestedTeamReviewers": null,
+      "reviewRulesSatisfied": "not-fully-observable",
+      "reviews": [],
+      "rulesets": [],
+      "unresolvedThreadCount": 0
+    },
+    "runSelection": {
+      "excludedRuns": [
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508111145,
+          "workflow": "sdl-bundles.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508110601,
+          "workflow": "direct-targets.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508110202,
+          "workflow": "cpu-emulation.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508110112,
+          "workflow": "compact-targets.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508110566,
+          "workflow": "windows-wasm.yml"
+        },
+        {
+          "reason": "Unrelated-label trigger; multiple required jobs skipped. Aggregate success does not count.",
+          "runId": 46508110131,
+          "workflow": "ci.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088468,
+          "workflow": "sdl-bundles.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088478,
+          "workflow": "cpu-emulation.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088425,
+          "workflow": "ci.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088511,
+          "workflow": "windows-wasm.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088644,
+          "workflow": "compact-targets.yml"
+        },
+        {
+          "reason": "Skipped or cancelled attempt is not a full successful qualification",
+          "runId": 46508088486,
+          "workflow": "direct-targets.yml"
+        }
+      ],
+      "inventoryComplete": true,
+      "selectedRunIds": [
+        46508109443,
+        46508109494,
+        46508109584,
+        46508109596,
+        46508109707,
+        46508110005
+      ]
+    },
+    "schemaVersion": 1,
+    "scope": "PR26 hosted qualification only; no later SDL continuation source is qualified by these checks.",
+    "sourceEvidence": {
+      "acceptancePath": "validation/wasm-platforms-20261130/hosted-acceptance.json",
+      "acceptanceSha256": "46f2283436d9ecc50c217c096f61a26131f85b84c04bfeebd9ad24a0bad30370",
+      "observationPath": ".build/pr26-hosted-observation.json",
+      "observationSha256": "88557b3c0f2180af60da516ad047739565d71332af21250a8e1a98bd44ea357a"
+    },
+    "successfulRequiredJobs": 36,
+    "successfulRequiredSteps": 16,
+    "testedHeadTree": "7937aed398eba29847346db48a42af4c7ba3bf56",
+    "treeProof": {
+      "currentBaseTree": "01da6e6f5b5ba67957ae2e2a437d3f7d3b8f9789",
+      "equal": true,
+      "note": "The current synthetic merge retains the pre-retarget base parent. Its base parent and current main have identical trees.",
+      "parents": [
+        {
+          "commit": "9aee1da5a16a90a529a41c0752e44c011ae41474",
+          "tree": "01da6e6f5b5ba67957ae2e2a437d3f7d3b8f9789"
+        },
+        {
+          "commit": "ce539981c69a147c348d8301bbdaee75f105b8b9",
+          "tree": "7937aed398eba29847346db48a42af4c7ba3bf56"
+        }
+      ],
+      "source": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/e1827e6f97ecd625a5d922ea0bfc7f6dea4822fb",
+      "syntheticBaseParentTreeEqualsCurrentMain": true,
+      "syntheticMergeCommit": "e1827e6f97ecd625a5d922ea0bfc7f6dea4822fb",
+      "syntheticMergeTree": "7937aed398eba29847346db48a42af4c7ba3bf56",
+      "testedHeadTree": "7937aed398eba29847346db48a42af4c7ba3bf56"
+    }
+  },
+  "priorQualifiedIntegration": {
+    "integrationCommit": "319489e7342999bb2afad7742005f55435de5694",
+    "pr": 25,
+    "qualifiedHead": "9aee1da5a16a90a529a41c0752e44c011ae41474",
+    "requiredSuccessfulJobs": 37,
+    "scope": "Qualification of PR25 only; does not qualify subsequent PR26 or SDL continuation changes.",
+    "sramExecutionStep": [
+      {
+        "conclusion": "success",
+        "id": 142159544805,
+        "name": "Compiled BASIC on pico",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install native toolchain dependencies",
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Install the binary64-capable AVR toolchain",
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Require AVR GCC14 libf7 and verify temporary stack storage",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install Pico cross toolchain",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Check out the Pico SDK",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install the exact Brickwright CPU adapters",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Require actual RP2040 SRAM compilation and CPU execution",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compare all ten compiler fixtures on two cold boots",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retain compiler, firmware and simulator evidence",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Check out the Pico SDK",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "conclusion": "success",
+        "name": "Require actual RP2040 SRAM compilation and CPU execution",
+        "status": "completed"
+      }
+    ],
+    "tree": "01da6e6f5b5ba67957ae2e2a437d3f7d3b8f9789",
+    "treeEqual": true
+  },
+  "reportDate": "2026-11-30",
+  "runtime": {
+    "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.64 (a1fe3902bf73a3802eae0357d273d0e37ea79898)",
+    "moduleSha256": "491273673eaef7ac57ea7a16c7fb7ed407fdfd8295bcc20219875543092c4450",
+    "receiptSha256": "6a0978aed8f2c029c1e12c37b3b0a2ff73cf901a3292c99728990292bb703157",
+    "sourceInputsMatchCurrentWorkingTree": true,
+    "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+    "wasmSha256": "3fecf4711c802564060ddf098041d902980fcf0013ad735f1ef50b815752db55"
+  },
+  "schemaVersion": 1,
+  "sourceSnapshotSha256": "5e0149d1ab5e6b5be7c8a1778c99c7ac7d36ce857e70c9bad31925143e5a9ce0",
+  "vendorExportEvidence": {
+    "command": [
+      "npm",
+      "test"
+    ],
+    "excludedPrefixes": [
+      ".github/",
+      "tools/"
+    ],
+    "exitCode": 0,
+    "schemaVersion": 1,
+    "sourceTree": "79891dbd299e5ce83e0f88bfefdd625ad0c4ac99",
+    "verifiedFiles": 638
+  }
+}
