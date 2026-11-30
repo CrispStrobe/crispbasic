@@ -15,6 +15,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 - **Distribute applications.** Produce native Linux executables containing the full SDL interpreter and program, or a single self-contained offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
 - **Share the SDL graphics path.** Capture a compiled program's raw VDU output and use `render` to package it with the same full SDL renderer as a Linux viewer or offline web page. Compiled `COLOUR`/`COLOR` supports text colours and palette definitions; [replay and live-host boundaries are explicit](GRAPHICS.md).
 - **Compile for modern and historical machines.** The [34 compiler targets](COMPILATION-TARGETS.md) cover native hosts, AVR, RP2040, Espressif, STM32, micro:bit, PyBadge, WASM, Linux cross targets, CP/M, DOS, BBC/Eater 6502, FUZIX, BK, Atari TOS and CP/M-68K. Small targets use an explicit checked-integer profile.
+- **Use the compiler and compiled WASM in browser applications.** Browser code can discover every compiler target and generate its C. The [portable application host](COMPILED-WASM.md) executes generated WASI and Brickwright WASM in Node or browser workers, with exact byte I/O, fresh state, cancellation and all 18 logical board profiles. Final C compilation still uses the selected external toolchain.
 - **Connect software to physical-computing models.** The opt-in simulation bridge supports 18 named logical controller profiles, deterministic pin and clock traces, and custom host adapters. Brickwright can connect it to its electrical solver and CAD motor/physics world.
 - **Test compatibility against real implementations.** Compare generated programs with pinned native and WASM BBCSDL, including numeric behavior, string operations, error locations, exact output bytes and GPIO traces. Record unsupported features rather than silently accepting different semantics.
 
@@ -29,6 +30,7 @@ CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickw
 | `compile` | Independently generated C99 and support runtime | Native executable or C source |
 | `compile --target pico` / `arduino-uno` | Generated C and a real MCU cross toolchain | Pico UF2/ELF/BIN; Uno HEX/ELF |
 | `compile --target NAME` | CrispBASIC C99 or compact C89 plus the selected C toolchain | [Target-specific firmware and OS executables](COMPILATION-TARGETS.md) |
+| Browser `compileSource` and `createCompiledWasmSession` | Shared compiler catalog/C generation; portable WASI command host | C for all 34 targets; execution of built WASM applications and 18 logical profiles |
 | PicoBB | Unmodified pinned PicoBB firmware executing BASIC plus our library | RP2040 console interpreter |
 
 The [platform support matrix](PLATFORM-SUPPORT.md), [portability guide](PORTABILITY.md) and [compiler specification](COMPILER.md) define the exact platform, language and host boundaries. A logical GPIO target is **not** a firmware target, and a successful build is not proof of execution on a physical board.
@@ -216,6 +218,28 @@ try {
 ```
 
 Both APIs support output and input events, fixed or interactive input, `writeInput()`, `endInput()`, `cancel()`, `reset()`, `dispose()`, and independent fresh execution instances. The browser entry avoids native process dependencies. Custom simulation adapters can be supplied for WASM sessions under the ownership and cancellation contract in [SIMULATION.md](SIMULATION.md); the native headless backend does not implement that bridge.
+
+### Compiled WASM application API
+
+```js
+import {compileSource, listCompilerTargets, createCompiledWasmSession} from './browser.mjs';
+
+const generated = compileSource('PRINT "hello"\nEND\n', {target: 'wasm32-wasi'});
+console.log(listCompilerTargets(), generated.c);
+// Build the C with the documented toolchain, then load the resulting module.
+const bytes = new Uint8Array(await (await fetch('./hello.wasm')).arrayBuffer());
+const session = createCompiledWasmSession({timeoutMs: 5000});
+try {
+    const result = await session.run(bytes);
+    console.log(result.exitCode, result.stdout, result.stderr);
+} finally { await session.dispose(); }
+```
+
+Compiled applications accept finite byte input and synchronous GPIO/timing
+callbacks. Worker execution provides deadlines even for loops without host
+calls. This is separate from the interpreter's interactive input API above.
+[COMPILED-WASM.md](COMPILED-WASM.md) specifies options, error handling,
+simulation ownership, browser asset loading and reproducible qualification.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the runtime, process and worker protocols.
 

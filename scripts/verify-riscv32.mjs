@@ -21,7 +21,7 @@ const machineFiles = ['riscv32-machine.js', 'riscv32.js', 'riscv32-clint.js',
     'riscv32-uart.js', 'riscv32-plic.js', 'riscv32-virtio-blk.js'];
 const compilerFiles = ['src/compiler/index.mjs', 'src/compiler/runtime.mjs',
     'src/compiler/platform.mjs', 'src/compiler/freestanding-platforms.mjs',
-    'src/compiler-targets.mjs', 'src/compiler-freestanding-targets.mjs',
+    'src/compiler-targets.mjs', 'src/compiler-target-catalog.mjs', 'src/compiler-freestanding-targets.mjs',
     'compiler-platforms/riscv32/start.S', 'compiler-platforms/riscv32/board.c',
     'compiler-platforms/riscv32/memory.ld', 'compiler-platforms/libc-console.c',
     'scripts/verify-riscv32.mjs'];
