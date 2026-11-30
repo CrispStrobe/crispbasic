@@ -2,9 +2,9 @@
 // Real AVR and standalone WASI builds; no host-executable fallback.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
-import {constants as fsConstants} from 'node:fs';
+import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
 import path from 'node:path';
+import {isEmscriptenCommand, resolveNativeTool, resolveToolCommand} from './toolchain-command.mjs';
 
 const definitions = [
     {id: 'arduino-nano', aliases: ['nano', 'arduino_nano'], toolchain: 'avr-gcc', format: 'ihex',
@@ -28,21 +28,18 @@ class ExtendedBuildError extends Error {
     constructor(code, message, details = {}) { super(message); this.name = 'CompilerBuildError'; this.code = code; Object.assign(this, details); }
 }
 
-const executablePath = value => value && /[\\/]/.test(value) ? path.resolve(value) : value;
 async function linkerPath(value, BuildError) {
     if (!value) return null;
-    const candidates = /[\\/]/.test(value) ? [path.resolve(value)]
-        : (process.env.PATH || '').split(path.delimiter).map(directory => path.resolve(directory || '.', value));
-    for (const candidate of candidates) {
-        try { await access(candidate, fsConstants.X_OK); return candidate; } catch { /* try next PATH directory */ }
-    }
-    throw new BuildError('toolchain-unavailable', `WebAssembly linker ${value} is not executable or not on PATH`);
+    try { return resolveNativeTool(value); }
+    catch (error) { throw new BuildError('toolchain-unavailable', error.message); }
 }
 const companion = output => path.join(path.dirname(output), `${path.parse(output).name}.elf`);
 
 async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, BuildError) {
     if (typeof executable !== 'string' || !executable || executable.includes('\0')) throw new TypeError('Compiler executable must be a nonempty executable name or path');
-    const command = {executable, args: [...args]};
+    let command;
+    try { command = resolveToolCommand(executable, args); }
+    catch (error) { throw new BuildError('toolchain-unavailable', error.message); }
     commands.push(command);
     return new Promise((resolve, reject) => {
         let done = false, stdout = '', stderr = '', bytes = 0, timer;
@@ -52,7 +49,7 @@ async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, Bui
             error ? reject(error) : resolve(result);
         };
         let child;
-        try { child = spawn(executable, args, {cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false}); }
+        try { child = spawn(command.executable, command.args, {cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false}); }
         catch (error) { finish(new BuildError('toolchain-unavailable', `${executable}: ${error.message}`, {command})); return; }
         timer = setTimeout(() => {
             child.kill('SIGKILL');
@@ -197,7 +194,7 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
     // Always isolate intermediates, including when a caller retains a build directory.
     const work = await mkdtemp(path.join(stagingRoot, '.crispbasic-build-'));
     const commands = [], artifacts = [], runOptions = {cwd: work, timeoutMs, signal};
-    const run = (executable, args) => runTool(executablePath(executable), args, runOptions, commands, BuildError);
+    const run = (executable, args) => runTool(executable, args, runOptions, commands, BuildError);
     let resources, abi;
     try {
         await copyFile(source, path.join(work, 'program.c'));
@@ -226,7 +223,7 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             artifacts.push(await publish(path.join(work, 'program.hex'), destination, 'ihex'), await publish(path.join(work, 'program.elf'), companion(destination), 'elf'));
         } else {
             const compiler = cc || process.env.WASI_CC || (wasiSdkPath && path.join(wasiSdkPath, 'bin', 'clang')) || process.env.EMCC || 'emcc';
-            const emscripten = /(?:^|[\\/])emcc(?:\.py|\.bat)?$/.test(compiler);
+            const emscripten = isEmscriptenCommand(compiler);
             const flags = ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections'];
             if (emscripten) flags.push('-sSTANDALONE_WASM=1', '-sALLOW_MEMORY_GROWTH=0', '-sABORTING_MALLOC=0',
                 `-sINITIAL_MEMORY=${memoryBytes}`, `-sSTACK_SIZE=${stackBytes}`, '-sERROR_ON_UNDEFINED_SYMBOLS=0', '-sWARN_ON_UNDEFINED_SYMBOLS=0');
