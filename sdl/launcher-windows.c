@@ -36,7 +36,7 @@ static int safe_path(char *path) {
             if (!n || part[n-1]=='.' || part[n-1]==' ') return 0;
             char base[5]={0}; size_t b=0; while(b<n && b<4 && part[b]!='.') { base[b]=part[b]; b++; }
             if ((b==3 && (!_stricmp(base,"CON") || !_stricmp(base,"PRN") || !_stricmp(base,"AUX") || !_stricmp(base,"NUL"))) ||
-                (b==4 && (!_strnicmp(base,"COM",3) || !_strnicmp(base,"LPT",3)) && base[3]>='1' && base[3]<='9')) return 0;
+                (b==4 && (n==4 || part[4]=='.') && (!_strnicmp(base,"COM",3) || !_strnicmp(base,"LPT",3)) && base[3]>='1' && base[3]<='9')) return 0;
             if (!c) return 1;
             part=p+1;
         }
