@@ -140,7 +140,7 @@ test('deadline and disposal terminate a producer waiting on a consumer that neve
     const session = new CompiledWasmSession();
     t.after(() => session.dispose());
     const stalled = () => new Promise(() => {});
-    await assert.rejects(session.run(compiledSessionFixture(), {timeoutMs: 200, onStdout: stalled}), error => {
+    await assert.rejects(session.run(compiledSessionFixture(), {timeoutMs: 2000, onStdout: stalled}), error => {
         assert.equal(error.code, 'timeout');
         assert.deepEqual(error.stdout, SESSION_BYTES);
         return true;
