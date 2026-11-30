@@ -92,16 +92,16 @@ function jobSelected(filename, name, item) {
 }
 
 test('qualification labels select every host job and its WASM prerequisite', () => {
-    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler'];
-    const dependent = ['portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler'];
+    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler', 'windows-arm64-compiler'];
+    const dependent = ['portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler', 'windows-arm64-compiler'];
     for (const name of dependent) {
         assert.match(jobBlock(workflow, name), /^    needs: wasm\s*$/m,
             name + ' consumes this revision\'s independent WASM reference');
     }
-    const none = [false, false, false, false, false, false];
-    const hardware = [false, true, false, true, false, false];
-    const compiler = [true, true, true, false, true, true];
-    const all = [true, true, true, true, true, true];
+    const none = [false, false, false, false, false, false, false];
+    const hardware = [false, true, false, true, false, false, false];
+    const compiler = [true, true, true, false, true, true, true];
+    const all = [true, true, true, true, true, true, true];
     const selections = [
         {name: 'hardware-only synchronize', labels: ['ci:hardware'], want: hardware},
         {name: 'new hardware label', labels: ['ci:hardware'], action: 'labeled', label: 'ci:hardware', want: hardware},
@@ -311,4 +311,18 @@ test('Pico qualification requires the separate RP2040 SRAM route and retains its
     assert.match(step, /node --test --test-reporter=tap --test-name-pattern=RP2040 tests\/compiler-freestanding\.test\.mjs \| tee \.build\/compiler-board-proof\/rp2040-sram\/tests\.tap/);
     assert.match(boards, /^          path: \.build\/compiler-board-proof\/$/m,
         'the existing board artifact includes the SRAM log, actual images and execution receipts');
+});
+
+
+test('Windows ARM64 compiler gate executes actual native images using the pinned toolchain', () => {
+    const arm = jobBlock(workflow, 'windows-arm64-compiler');
+    assert.match(arm, /runs-on: windows-11-arm/);
+    assert.match(arm, /install-windows-arm64-compiler\.ps1/);
+    assert.match(arm, /verify-windows-compiler\.mjs/);
+    assert.match(arm, /tests\/compiler-windows\.test\.mjs tests\/compiler-native-artifacts\.test\.mjs/);
+    assert.match(arm, /name: crispbasic-windows-arm64-compiler-/);
+    const install = readFileSync(new URL('../scripts/install-windows-arm64-compiler.ps1', import.meta.url), 'utf8');
+    assert.match(install, /Get-FileHash.*SHA256/);
+    assert.match(install, /c7f56de1d7aca15196c19083a799205390397b8b87a825aec3485e1e4f3c2cdd/);
+    assert.match(install, /aarch64-w64-mingw32-clang\.exe/);
 });

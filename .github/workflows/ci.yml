@@ -290,6 +290,39 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  windows-arm64-compiler:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    name: Native compiled C on Windows ARM64
+    needs: wasm
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crispbasic-wasm-${{ github.sha }}
+          path: .build/wasm
+      - name: Install the pinned native ARM64 C99 toolchain
+        shell: pwsh
+        run: .github/scripts/install-windows-arm64-compiler.ps1
+      - name: Build real PE applications and compare raw bytes with the independent interpreter
+        run: node .github/scripts/verify-windows-compiler.mjs
+      - name: Require binary stream, host clock, PE identity and source preservation checks
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs
+      - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
+        run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
+      - name: Retain complete Windows executables and qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-windows-arm64-compiler-${{ github.sha }}
+          path: .build/windows-compiler
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
   compiled-boards:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:hardware')) }}
     name: Compiled BASIC on ${{ matrix.target }}
