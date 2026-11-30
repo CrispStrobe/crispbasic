@@ -124,12 +124,30 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
     await assert.rejects(bundleSDLWeb('END', {filename, output, runtimePack: pack}), /path/);
 });
 
-function audioPage({startupFailed = false} = {}) {
+function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false, outputBytes = []} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
-    let factoryAudio, threadStops = 0;
-    const module = {_crisp_sdl_output_length: () => 0, _crisp_sdl_startup_failed: () => Number(startupFailed),
-        _crisp_sdl_exit_code: () => 7, _crisp_sdl_stop: () => {}, PThread: {terminateAllThreads: () => threadStops++}};
+    let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
+    const calls = [];
+    const callC = (name, value) => {
+        calls.push(name);
+        assert.ok(initialized, 'C exports cannot be called before runtime initialization');
+        return value;
+    };
+    const module = {_crisp_sdl_output_length: () => {
+        callC('output_length');
+        if (captureBroken) throw new Error('test capture export failure');
+        return outputBytes.length;
+    },
+        _crisp_sdl_output: () => callC('output', 0), HEAPU8: new Uint8Array(outputBytes),
+        _crisp_sdl_startup_failed: () => callC('startup_failed', Number(startupFailed)),
+        _crisp_sdl_exit_code: () => callC('exit_code', startupFailed ? 7 : 0),
+        _crisp_sdl_output_overflow: () => callC('output_overflow', 0),
+        _crisp_sdl_finished: () => callC('finished', Number(finished)),
+        _crisp_sdl_stop: () => { callC('stop'); events.push('stop'); },
+        PThread: {terminateAllThreads: () => { threadStops++; events.push('threads'); }},
+        FS: {mkdirTree() {}, writeFile() { if (preRunFailure) throw new Error('test asset failure'); }}, ENV: {}};
+    if (!legacy) module._crisp_sdl_dispose = () => { callC('dispose'); events.push('dispose'); };
     const element = id => {
         if (!elements.has(id)) elements.set(id, {textContent: id === 'crispbasic-sdl-payload' ? JSON.stringify(payload) : '',
             addEventListener() {}, focus() {}});
@@ -146,10 +164,18 @@ function audioPage({startupFailed = false} = {}) {
     const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
         Uint8Array, TextDecoder, Blob, atob, URL: {createObjectURL: () => 'blob:owned-runtime', revokeObjectURL() {}},
-        setInterval: () => 1, clearInterval() {}, setTimeout,
+        setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, setTimeout,
         addEventListener: (name, callback) => pageEvents.set(name, callback),
-        createCrispBasicSDL: async options => { events.push('factory'); factoryAudio = options.SDL2?.audioContext; return module; }});
-    return {api: window.crispbasicSDL, contexts, events, pageEvents,
+        createCrispBasicSDL: async options => {
+            factoryOptions = options;
+            events.push('factory'); factoryAudio = options.SDL2?.audioContext;
+            for (const preRun of options.preRun) preRun(module);
+            initialized = true;
+            options.onRuntimeInitialized();
+            return module;
+        }});
+    return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, tick: () => timer(),
+        failCapture: () => { captureBroken = true; }, abort: message => factoryOptions.onAbort(message),
         get factoryAudio() { return factoryAudio; }, get threadStops() { return threadStops; }};
 }
 
@@ -165,6 +191,10 @@ test('Start creates and resumes audio before async loading and SDL reuses that o
     assert.equal((await completion).status, 'cancelled');
     assert.equal(page.contexts[0].state, 'closed');
     assert.equal(page.threadStops, 1);
+    assert.deepEqual(page.events.slice(-4), ['stop', 'dispose', 'threads', 'close'],
+        'SDL joins its own threads before the remaining JS workers are terminated');
+    page.api.stop();
+    assert.equal(page.threadStops, 1, 'repeated cancellation releases a runtime once');
 });
 
 test('startup failure and page departure close the owned audio context and terminate SDL workers', async () => {
@@ -172,6 +202,7 @@ test('startup failure and page departure close the owned audio context and termi
     assert.equal((await failed.api.run()).status, 'failed');
     assert.equal(failed.contexts[0].state, 'closed');
     assert.equal(failed.threadStops, 1);
+    assert.deepEqual(failed.events.slice(-4), ['stop', 'dispose', 'threads', 'close']);
     const departed = audioPage();
     const completion = departed.api.run();
     await new Promise(resolve => setImmediate(resolve));
@@ -181,4 +212,66 @@ test('startup failure and page departure close the owned audio context and termi
     departed.api.stop();
     await completion;
     assert.equal(departed.events.filter(value => value === 'close').length, 1, 'cleanup closes each owned context once');
+});
+
+test('Stop during embedded script loading closes audio and prevents a later runtime from starting', async () => {
+    const page = audioPage();
+    const completion = page.api.run();
+    page.api.stop();
+    assert.equal((await completion).status, 'cancelled');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.api.status, 'cancelled');
+    assert.deepEqual(page.events, ['create', 'resume', 'close']);
+    assert.equal(page.threadStops, 0, 'cancellation prevents the worker pool from being created');
+    assert.equal(page.contexts[0].state, 'closed');
+});
+
+test('preRun failure releases preloaded workers without invoking uninitialized C exports', async () => {
+    const page = audioPage({preRunFailure: true});
+    const result = await page.api.run();
+    assert.equal(result.status, 'failed');
+    assert.match(result.error, /test asset failure/);
+    assert.deepEqual(page.calls, []);
+    assert.deepEqual(page.events, ['create', 'resume', 'factory', 'threads', 'close']);
+    assert.equal(page.threadStops, 1);
+});
+
+test('normal completion retains the canvas runtime until page departure and legacy packs remain cancellable', async () => {
+    const page = audioPage({finished: true});
+    const completion = page.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    page.tick();
+    assert.equal((await completion).status, 'completed');
+    assert.equal(page.threadStops, 0, 'successful completion keeps the renderer active');
+    assert.equal(page.contexts[0].state, 'running');
+    page.pageEvents.get('pagehide')();
+    assert.deepEqual(page.events.slice(-4), ['stop', 'dispose', 'threads', 'close']);
+    assert.equal(page.api.status, 'completed', 'departure does not rewrite a successful result');
+
+    const legacy = audioPage({legacy: true});
+    const cancelled = legacy.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    legacy.api.stop();
+    assert.equal((await cancelled).status, 'cancelled');
+    assert.deepEqual(legacy.events.slice(-3), ['stop', 'threads', 'close']);
+});
+
+test('capture export failures preserve the output prefix and settle with cleanup after abort or polling', async () => {
+    for (const kind of ['abort', 'polling']) {
+        const page = audioPage({outputBytes: [0, 255, 65]});
+        const completion = page.api.run({capture: true});
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual([...page.api.output], [0, 255, 65]);
+        page.failCapture();
+        if (kind === 'abort') page.abort('original runtime abort');
+        else page.tick();
+        const result = await completion;
+        assert.equal(result.status, 'failed');
+        assert.equal(result.error, kind === 'abort' ? 'original runtime abort' : 'test capture export failure');
+        assert.deepEqual([...result.output], [0, 255, 65]);
+        assert.deepEqual([...page.api.output], [0, 255, 65], 'failed pages return their retained snapshot');
+        assert.ok(page.api.errors.some(message => message.includes('test capture export failure')));
+        assert.deepEqual(page.events.slice(-4), ['stop', 'dispose', 'threads', 'close']);
+        assert.equal(page.threadStops, 1);
+    }
 });

@@ -214,8 +214,11 @@ test('SDL qualification requires all three real browser engines and preserves th
         assert.ok(web.includes(`CRISPBASIC_BROWSER=${engine} ${display}node scripts/test-sdl-stream-browser.mjs`),
             engine + ' requires actual live stream rendering');
     }
-    assert.match(web, /sudo apt-get install -y --no-install-recommends xvfb xauth/,
+    assert.match(web, /sudo apt-get install -y --no-install-recommends xvfb xauth pulseaudio pulseaudio-utils/,
         'Firefox receives a real software display because its headless host has no WebGL');
+    assert.match(web, /pactl load-module module-null-sink sink_name=crispbasic_ci/,
+        'Firefox receives an actual audio device clock for the nonzero PCM assertion');
+    assert.match(web, /pactl set-default-sink crispbasic_ci/);
     assert.match(web, /assert\.equal\(live\.tests\.length, 6\)/, 'all live producer and ring buffer probes are required');
     assert.match(web, /assert\.equal\(result\.passed, true\)/, 'all required browser receipts must be passing');
     assert.match(web, /assert\.equal\(result\.tests\.length, 15\)/, 'partial browser results cannot qualify');

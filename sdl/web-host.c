@@ -14,6 +14,15 @@ extern int crisp_sdl_main(int, char **);
 extern void crisp_sdl_shutdown(void);
 extern void oswrch(unsigned char);
 
+/* SDL 2.28.4 uses the literal selector #canvas. Bind that selector inside this
+ * modularized Emscripten instance so the caller's canvas is authoritative,
+ * including custom IDs and multiple independent displays on the same page.
+ * The SDK documents specialHTMLTargets for exactly these local mappings. */
+EM_JS_DEPS(crisp_canvas_target, "$specialHTMLTargets");
+EM_JS(void, crisp_sdl_bind_canvas, (void), {
+    specialHTMLTargets['#canvas'] = Module['canvas'];
+});
+
 #define CRISP_SDL_CAPTURE_LIMIT (16u * 1024u * 1024u)
 static unsigned char crisp_capture[CRISP_SDL_CAPTURE_LIMIT];
 static uint32_t crisp_capture_length;
@@ -111,6 +120,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_dispose(void) {
 }
 
 int main(int argc, char **argv) {
+    crisp_sdl_bind_canvas();
     /* Successful startup enters emscripten_set_main_loop and unwinds.
      * Early return must publish failure despite noExitRuntime=true. */
     int code = crisp_disposed ? 130 : crisp_sdl_main(argc, argv);

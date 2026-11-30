@@ -77,6 +77,7 @@ before(async () => {
     const override = process.env.CRISP_BASIC_PLAYWRIGHT;
     const engines = await import(override && isAbsolute(override) ? pathToFileURL(override).href : override || 'playwright');
     temporary = await mkdtemp(join(tmpdir(), 'crisp-sdl-browser-'));
+    await mkdir(resultsDirectory, {recursive: true});
     const receiptBytes = await readFile(join(runtimePack, 'build.json'));
     const receipt = JSON.parse(receiptBytes);
     [runtimeJS, runtimeWasm] = await Promise.all([
@@ -222,7 +223,7 @@ async function offline(context) {
     await context.routeWebSocket(/^wss?:\/\//, socket => socket.close({code: 1001, reason: 'offline qualification'}));
 }
 
-async function canvasSnapshot(page, anchors, expectedAnchors) {
+async function canvasSnapshot(page, anchors, expectedAnchors, artifactName) {
     // Screenshot the displayed surface rather than reading a possibly discarded
     // WebGL backbuffer. Normalize CSS so source and bundle have one device pixel
     // per canvas pixel, independent of the surrounding application's styling.
@@ -234,6 +235,7 @@ async function canvasSnapshot(page, anchors, expectedAnchors) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const snapshot = async () => {
         const png = await page.locator('#canvas').screenshot({animations: 'disabled'});
+        if (artifactName) await writeFile(join(resultsDirectory, artifactName), png);
         return page.evaluate(async ({image, anchors}) => {
         const decoded = new Image();
         decoded.src = 'data:image/png;base64,' + image;
@@ -312,6 +314,10 @@ for (const [index, fixture] of fixtures.entries()) {
             assert.deepEqual(pageErrors, []);
             if (fixture.file) assert.deepEqual(await page.evaluate(path => [...crispbasicSDL.readFile(path)], fixture.file), fixture.fileBytes);
             if (fixture.audio) {
+                // BASIC completion can precede the audio device's first real
+                // callback. Wait for observed PCM, never infer sound from bytes
+                // or replace the browser's audio implementation.
+                await page.waitForFunction(() => observedAudioSamples > 0, undefined, {timeout: 3000});
                 record.audioSamples = await page.evaluate(() => observedAudioSamples);
                 assert.ok(record.audioSamples > 0, 'SDL should produce nonzero PCM audio');
             }
@@ -334,8 +340,9 @@ test('compiled VDU replay shares exact offline SDL pixels with source graphics',
     const compiled = await execute(await build(await workspace(t), source, [], 'binary64'));
     assert.equal(compiled.status, 0, compiled.stderr.toString());
     assert.equal(compiled.stderr.length, 0);
-    const anchors = [[500, 100], [80, 470], [300, 421], [450, 421]];
-    const anchorPixels = [[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
+    const anchors = [[500, 100], [80, 470], [300, 421], [450, 421], [40, 271], [80, 351], [250, 311]];
+    const anchorPixels = [[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255],
+        [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
     const reference = await referenceServer({source});
     const referenceContext = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
     let expected;
@@ -348,7 +355,7 @@ test('compiled VDU replay shares exact offline SDL pixels with source graphics',
         assert.equal(result.status, 'completed', result.error);
         assert.equal(result.exitCode, 0);
         assert.deepEqual(Buffer.from(result.output), compiled.stdout);
-        expected = await canvasSnapshot(page, anchors, anchorPixels);
+        expected = await canvasSnapshot(page, anchors, anchorPixels, `canvas-reference-${engineName}.png`);
         assert.equal(expected.width, 640);
         assert.equal(expected.height, 512);
         assert.deepEqual(expected.pixels, anchorPixels, 'independent RGB anchors must be visible');
@@ -373,7 +380,7 @@ test('compiled VDU replay shares exact offline SDL pixels with source graphics',
         assert.equal(result.status, 'completed', JSON.stringify(result.errors));
         assert.equal(result.exitCode, 0);
         assert.deepEqual(Buffer.from(result.output), compiled.stdout);
-        const actual = await canvasSnapshot(page, anchors, anchorPixels);
+        const actual = await canvasSnapshot(page, anchors, anchorPixels, `canvas-replay-${engineName}.png`);
         assert.deepEqual(actual, expected, 'all SDL canvas pixels must match independent source execution');
         assert.deepEqual(actual.pixels, anchorPixels);
         assert.deepEqual(requests, [server.url], 'VDU replay must require only its offline HTML document');

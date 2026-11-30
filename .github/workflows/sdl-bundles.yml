@@ -126,7 +126,13 @@ jobs:
           .build/emsdk/emsdk activate 3.1.64
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium firefox webkit
-          sudo apt-get install -y --no-install-recommends xvfb xauth
+          sudo apt-get install -y --no-install-recommends xvfb xauth pulseaudio pulseaudio-utils
+      - name: Start an actual software audio sink for browser PCM qualification
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=crispbasic_ci
+          pactl set-default-sink crispbasic_ci
+          pactl info
       - name: Build the complete graphical WASM host
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
@@ -160,8 +166,11 @@ jobs:
             const live = JSON.parse(await readFile(`.build/sdl-stream-${engine}.json`, 'utf8'));
             assert.equal(live.engine, engine);
             assert.equal(live.passed, true);
+            assert.equal(live.expectedTests, 6);
             assert.equal(live.tests.length, 6);
             assert.ok(live.tests.every(test => test.status === 'passed'));
+            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
+              assert.equal(live.runtime[key], result.runtime[key], 'offline and live suites must execute the same graphical runtime');
           }
           JS
           node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json

@@ -34,8 +34,9 @@ let browser, server, origin, runtime, runtimeJS, runtimeWasm;
 const records = [];
 const headers = {'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin'};
-const anchors = [[500, 100], [80, 470], [300, 421], [450, 421]];
-const anchorPixels = [[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
+const anchors = [[500, 100], [80, 470], [300, 421], [450, 421], [40, 271], [80, 351], [250, 311]];
+const anchorPixels = [[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255],
+    [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
 
 function verify(name, run) {
     records.push(name);
@@ -173,14 +174,76 @@ after(async () => {
     assert.equal(report.passed, true, 'all live SDL tests must actually pass');
 });
 
-async function open(t, reference = false) {
+function trackSDLResources() {
+    const workers = [], listeners = [], attempts = [];
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+        constructor(...args) {
+            super(...args);
+            workers.push({worker: this, terminated: false});
+        }
+        terminate() {
+            super.terminate();
+            workers.find(entry => entry.worker === this).terminated = true;
+        }
+    };
+    const add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener;
+    const capture = options => typeof options === 'boolean' ? options : Boolean(options?.capture);
+    EventTarget.prototype.addEventListener = function(type, callback, options) {
+        if (callback && !listeners.some(entry => !entry.removed && entry.target === this &&
+            entry.type === type && entry.callback === callback && entry.capture === capture(options)))
+            listeners.push({target: this, type, callback, capture: capture(options), removed: false});
+        return add.call(this, type, callback, options);
+    };
+    EventTarget.prototype.removeEventListener = function(type, callback, options) {
+        for (const entry of listeners) {
+            if (entry.target === this && entry.type === type && entry.callback === callback &&
+                entry.capture === capture(options)) entry.removed = true;
+        }
+        return remove.call(this, type, callback, options);
+    };
+    window.sdlResources = {
+        get attemptCount() { return attempts.length; },
+        begin(canvas) {
+            // Take the baseline inside the factory, after Playwright installs
+            // its own input handlers for the start-button click.
+            const attempt = {canvas, workerStart: workers.length, listenerStart: listeners.length, module: null};
+            attempts.push(attempt);
+            return attempt;
+        },
+        snapshot(index = attempts.length - 1) {
+            const attempt = attempts[index], next = attempts[index + 1];
+            if (!attempt) return null;
+            return {
+                workerTerminated: workers.slice(attempt.workerStart, next?.workerStart).map(entry => entry.terminated),
+                listeners: listeners.slice(attempt.listenerStart, next?.listenerStart).filter(entry => !entry.removed &&
+                    [window, document, attempt.canvas].includes(entry.target)).map(entry => ({
+                    target: entry.target === window ? 'window' : entry.target === document ? 'document' : 'canvas',
+                    type: entry.type})),
+                pool: attempt.module ? {running: attempt.module.PThread.runningWorkers.length,
+                    unused: attempt.module.PThread.unusedWorkers.length} : null,
+                canvas: [attempt.canvas.width, attempt.canvas.height]
+            };
+        }
+    };
+}
+
+async function open(t, reference = false, tracking = false) {
     const context = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
     t.after(() => context.close());
     const page = await context.newPage(), errors = [];
+    if (tracking) await page.addInitScript(trackSDLResources);
     page.on('pageerror', failure => errors.push(failure.message));
     await page.goto(origin + (reference ? '/reference' : '/'));
     if (!reference) await page.waitForFunction(() => window.ready);
     assert.equal(await page.evaluate(() => crossOriginIsolated), true);
+    if (tracking) await page.evaluate(() => {
+        const factory = window.createCrispBasicSDL;
+        window.createCrispBasicSDL = options => {
+            const attempt = sdlResources.begin(options.canvas);
+            return Promise.resolve(factory(options)).then(module => { attempt.module = module; return module; });
+        };
+    });
     await page.locator('#start').click();
     await page.waitForFunction(reference ? () => window.reference : () => window.stream || window.initializationError);
     assert.equal(await page.evaluate(() => window.initializationError || window.reference?.error), undefined);
@@ -188,13 +251,13 @@ async function open(t, reference = false) {
     return page;
 }
 
-async function pixelSnapshot(page, name) {
-    await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
+async function pixelSnapshot(page, name, selector = '#canvas') {
+    await page.locator(selector).evaluate(canvas => Object.assign(canvas.style, {
         width: `${canvas.width}px`, height: `${canvas.height}px`, maxWidth: 'none', border: 'none',
         outline: 'none', padding: '0', margin: '0', display: 'block', position: 'fixed',
         left: '0', top: '0', boxSizing: 'content-box'}));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const png = await page.locator('#canvas').screenshot({animations: 'disabled'});
+    const png = await page.locator(selector).screenshot({animations: 'disabled'});
     await writeFile(join(artifacts, `${engine}-${name}.png`), png);
     return page.evaluate(async ({image, anchors}) => {
         const decoded = new Image(); decoded.src = 'data:image/png;base64,' + image; await decoded.decode();
@@ -207,14 +270,14 @@ async function pixelSnapshot(page, name) {
     }, {image: png.toString('base64'), anchors});
 }
 
-async function pixels(page, name) {
+async function pixels(page, name, selector = '#canvas') {
     // Byte consumption and browser presentation are separate events. Wait for
     // the real surface under a fixed deadline; all anchor and full-image
     // comparisons remain exact, including for a still-running producer.
     const deadline = Date.now() + 3000;
     let actual;
     do {
-        actual = await pixelSnapshot(page, name);
+        actual = await pixelSnapshot(page, name, selector);
         if (JSON.stringify(actual.pixels) === JSON.stringify(anchorPixels)) return actual;
         await page.waitForTimeout(30);
     } while (Date.now() < deadline);
@@ -289,19 +352,135 @@ verify('binary fragments, all byte values, multiple ring wraps and owned snapsho
     assert.equal(result.state, 'disposed'); Object.assign(record, result);
 });
 
-verify('empty EOF and cancellation retain no decoder or producer activity', async (record, t) => {
-    const page = await open(t);
-    const result = await page.evaluate(async () => {
-        const empty = await stream.close(); await stream.dispose();
-        const canvas = document.createElement('canvas'); document.body.appendChild(canvas);
+verify('empty EOF, blocked writes and startup cancellation release SDL resources', async (record, t) => {
+    const page = await open(t, false, true);
+    const bounded = async (pending, label) => {
+        let timer;
+        try {
+            // Use a host-side deadline: a synchronous C join deadlock also
+            // blocks the page's own timers and must still fail this test.
+            return await Promise.race([pending, new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error(label + ' exceeded 10 seconds')), 10000);
+            })]);
+        } finally { clearTimeout(timer); }
+    };
+    const released = (snapshot, label, initialized = true) => {
+        assert.ok(snapshot.workerTerminated.length > 0, label + ' actually allocated workers');
+        assert.ok(snapshot.workerTerminated.every(Boolean), label + ' terminated every created worker');
+        assert.deepEqual(snapshot.listeners, [], label + ' removed its global and canvas event listeners');
+        if (initialized) {
+            assert.deepEqual(snapshot.pool, {running: 0, unused: 0}, label + ' emptied the pthread pool');
+            assert.deepEqual(snapshot.canvas, [0, 0], label + ' destroyed the SDL display');
+        }
+    };
+    const empty = await bounded(page.evaluate(async () => {
+        const before = sdlResources.snapshot();
+        const result = await stream.close(), afterClose = sdlResources.snapshot();
+        await stream.dispose();
+        return {output: [...result.output], exitCode: result.exitCode, before, afterClose,
+            afterDispose: sdlResources.snapshot(), state: stream.state};
+    }), 'Empty stream disposal');
+    record.empty = empty;
+    assert.deepEqual(empty.output, []); assert.equal(empty.exitCode, 0); assert.equal(empty.state, 'disposed');
+    assert.ok(empty.before.listeners.length > 0, 'SDL actually registered display event listeners');
+    assert.ok(empty.afterClose.canvas.every(size => size > 0), 'close retains the canvas until disposal');
+    assert.ok(empty.afterClose.workerTerminated.some(terminated => !terminated), 'close retains display workers');
+    assert.ok(empty.afterClose.listeners.length > 0, 'close retains display event handlers');
+    released(empty.afterDispose, 'Completed stream disposal');
+
+    const customDisplay = await bounded(page.evaluate(async () => {
+        // Keep an unrelated #canvas present to catch the pinned SDL2 port's
+        // default selector. Every later runtime must use its supplied canvas.
+        const unrelated = document.createElement('canvas'); unrelated.id = 'canvas';
+        unrelated.width = 73; unrelated.height = 41;
+        const context = unrelated.getContext('2d'); context.fillStyle = 'rgb(19,37,73)';
+        context.fillRect(0, 0, unrelated.width, unrelated.height);
+        document.getElementById('canvas').replaceWith(unrelated);
+        const canvas = document.createElement('canvas'); canvas.id = 'custom-display';
+        canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);
+        await startLive({canvas});
+        await startCompiled('wasm32-wasi');
+        const application = await producer; await session.dispose();
+        const display = await stream.close();
+        return {applicationExit: application.exitCode, displayExit: display.exitCode,
+            afterClose: sdlResources.snapshot()};
+    }), 'Custom canvas graphics');
+    record.customDisplay = customDisplay;
+    assert.equal(customDisplay.applicationExit, 0); assert.equal(customDisplay.displayExit, 0);
+    customDisplay.pixels = await pixels(page, 'custom-display', '#custom-display');
+    assert.deepEqual(customDisplay.pixels.pixels, anchorPixels);
+    assert.deepEqual([customDisplay.pixels.width, customDisplay.pixels.height], [640, 512]);
+    customDisplay.afterDispose = await bounded(page.evaluate(async () => {
+        await stream.dispose(); return sdlResources.snapshot();
+    }), 'Custom canvas disposal');
+    released(customDisplay.afterDispose, 'Custom canvas disposal');
+
+    const cancellation = await bounded(page.evaluate(async () => {
+        const canvas = document.createElement('canvas'); canvas.id = 'custom-cancel';
+        canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);
         const controller = new AbortController();
         const second = await startLive({canvas, signal: controller.signal});
+        const before = sdlResources.snapshot();
         controller.abort(); let code;
         try { await stream.closed; } catch (error) { code = error.code; }
+        const afterAbort = sdlResources.snapshot();
         await stream.dispose();
-        return {empty: [...empty.output], emptyExit: empty.exitCode, second, code, final: stream.state};
+        return {second, code, final: stream.state, before, afterAbort, afterDispose: sdlResources.snapshot()};
+    }), 'Active stream cancellation');
+    record.cancellation = cancellation;
+    assert.equal(cancellation.second, 'open'); assert.equal(cancellation.code, 'cancelled');
+    assert.equal(cancellation.final, 'disposed');
+    released(cancellation.afterAbort, 'Abort signal cleanup');
+    released(cancellation.afterDispose, 'Idempotent disposal after abort');
+
+    const blockedWrite = await bounded(page.evaluate(async () => {
+        const canvas = document.createElement('canvas'); canvas.id = 'custom-blocked';
+        canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);
+        await startLive({canvas});
+        let settled = 'pending';
+        const writing = stream.write(new Uint8Array(1024 * 1024).fill(65));
+        const outcome = writing.then(() => { settled = 'resolved'; return settled; },
+            error => { settled = error.code; return settled; });
+        await new Promise(resolve => setTimeout(resolve, 20));
+        const before = {settled, queuedBytes: stream.queuedBytes, bytesWritten: stream.bytesWritten,
+            resources: sdlResources.snapshot()};
+        const closed = stream.closed.catch(error => error.code);
+        await stream.dispose();
+        return {before, writeCode: await outcome, closedCode: await closed, final: stream.state,
+            queuedBytes: stream.queuedBytes, afterDispose: sdlResources.snapshot()};
+    }), 'Disposal during a blocked SDL write');
+    record.blockedWrite = blockedWrite;
+    assert.equal(blockedWrite.before.settled, 'pending', 'the producer must still be blocked at disposal');
+    assert.ok(blockedWrite.before.queuedBytes > 0);
+    assert.ok(blockedWrite.before.bytesWritten > 0 && blockedWrite.before.bytesWritten < 1024 * 1024);
+    assert.equal(blockedWrite.writeCode, 'cancelled'); assert.equal(blockedWrite.closedCode, 'cancelled');
+    assert.equal(blockedWrite.final, 'disposed'); assert.equal(blockedWrite.queuedBytes, 0);
+    released(blockedWrite.afterDispose, 'Blocked-write disposal');
+
+    const startupAbort = await bounded(page.evaluate(async () => {
+        const canvas = document.createElement('canvas'); canvas.id = 'custom-startup';
+        canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);
+        const controller = new AbortController(), attempt = sdlResources.attemptCount;
+        const starting = startLive({canvas, signal: controller.signal});
+        controller.abort();
+        let code;
+        try { await starting; } catch (error) { code = error.code; }
+        return {code, attempt};
+    }), 'Immediate startup cancellation');
+    record.startupAbort = startupAbort;
+    assert.equal(startupAbort.code, 'cancelled');
+    // The factory may allocate its worker pool after the public startup promise
+    // has rejected. Wait for that real pool to be released, not just rejection.
+    await page.waitForFunction(attempt => {
+        const snapshot = sdlResources.snapshot(attempt);
+        return snapshot?.workerTerminated.length > 0 && snapshot.workerTerminated.every(Boolean);
+    }, startupAbort.attempt, {timeout: 10000});
+    startupAbort.afterCleanup = await page.evaluate(attempt => sdlResources.snapshot(attempt), startupAbort.attempt);
+    released(startupAbort.afterCleanup, 'Immediate startup abort', false);
+    record.unrelatedCanvas = await page.evaluate(() => {
+        const canvas = document.getElementById('canvas');
+        return {size: [canvas.width, canvas.height], pixel: [...canvas.getContext('2d').getImageData(0, 0, 1, 1).data]};
     });
-    assert.deepEqual(result.empty, []); assert.equal(result.emptyExit, 0);
-    assert.equal(result.second, 'open'); assert.equal(result.code, 'cancelled'); assert.equal(result.final, 'disposed');
-    Object.assign(record, result);
+    assert.deepEqual(record.unrelatedCanvas, {size: [73, 41], pixel: [19, 37, 73, 255]},
+        'custom SDL runtimes must leave the unrelated #canvas untouched');
 });

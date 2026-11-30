@@ -155,6 +155,11 @@ call `await display.write(bytes)` directly.
 | `capture: true` | Retains a byte-exact decoder tee, limited to 16 MiB. Capture is off by default, so this display-side capture limit does not constrain ordinary streams |
 | Application output limit | The compiled host retains its separate `maxOutputBytes` limit; streaming does not disable that resource contract |
 
+The supplied canvas is the display target even if it has a custom ID or another
+element uses `id="canvas"`. The runtime maps SDL's legacy canvas selector within
+each Emscripten instance; it does not rename DOM elements or redirect other
+instances. Each stream still owns a separate runtime and canvas.
+
 The host copies `wasmBinary`, when supplied, before asynchronous startup. It
 rejects an older SDL pack without the streaming exports. Factory code, URLs,
 runtime bytes and worker assets are selected by the embedding application;
