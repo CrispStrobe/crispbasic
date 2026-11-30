@@ -72,8 +72,8 @@ test('bounded byte-only input and explicit replay options reject unsuitable cont
     await assert.rejects(bundleVDU(new Uint8Array(new SharedArrayBuffer(1))), /SharedArrayBuffer/);
     await assert.rejects(bundleVDU(Buffer.alloc(0), {target: 'arduino-uno'}), /Unsupported VDU replay target/);
     await assert.rejects(bundleVDU(Buffer.alloc(0), {profile: 'headless'}), /Unsupported VDU replay option/);
-    await assert.rejects(bundleVDU(Buffer.alloc(0), {hold: 1}), /hold must be a boolean/);
-    await assert.rejects(bundleVDU(Buffer.alloc(0), {overwrite: 1}), /overwrite must be a boolean/);
+    await assert.rejects(bundleVDU(Buffer.alloc(0), {target: 'web', hold: 1}), /hold must be a boolean/);
+    await assert.rejects(bundleVDU(Buffer.alloc(0), {target: 'web', overwrite: 1}), /overwrite must be a boolean/);
     assert.throws(() => createVDUReplaySource({hold: 'yes'}), /hold must be a boolean/);
     assert.match(createVDUReplaySource({hold: true}), /CLOSE#f%\nkey%=GET\nEND\n$/);
     assert.doesNotMatch(createVDUReplaySource(), /key%=GET/);

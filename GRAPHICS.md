@@ -118,8 +118,8 @@ conversion errors and source locations. Replay tests cover raw-byte identity,
 empty streams, asset lifetime, input/output alias protection and the real SDL
 renderer. The browser gate compares compiled output with separately served
 full SDL source, then checks the offline replay's captured bytes and rendered
-pixels. Applicable native SDL jobs execute the same replay tests on x64,
-ARM64 and ARMv7 under CPU emulation.
+pixels. Applicable native SDL jobs execute the same replay tests natively on
+x64 and ARM64, and through QEMU CPU emulation on ARMv7.
 
 ```sh
 node --test tests/compiler-colour-core.test.mjs tests/compiler-colour.test.mjs tests/compiler-colour-wasm.test.mjs
