@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {buildCompiledC, verifyNativeCompiledExecutable, verifyWindowsCompiledExecutable} from '../src/compiler-targets.mjs';
+import {nativePeFixture as pe} from './fixtures/native-pe.mjs';
 
 function elf({architecture = 'x64', type = 3, byteOrder = 'LE'} = {}) {
     const [elfClass, machine] = {x64: [2, 62], arm64: [2, 183], arm: [1, 40], ia32: [1, 3], ppc: [1, 20]}[architecture];
@@ -43,15 +44,6 @@ function macho({architecture = 'arm64', legacy = false} = {}) {
         u32(112, architecture === 'x64' ? 4 : 6); u32(116, words);
         u64(104 + (architecture === 'x64' ? 144 : 272), 0x100000200n);
     } else u64(112, 512);
-    return bytes;
-}
-
-function pe() {
-    const bytes = new Uint8Array(512), view = new DataView(bytes.buffer);
-    bytes.set([0x4d, 0x5a]); view.setUint32(0x3c, 128, true);
-    view.setUint32(128, 0x00004550, true); view.setUint16(132, 0x8664, true);
-    view.setUint16(134, 1, true); view.setUint16(148, 240, true);
-    view.setUint16(150, 0x22, true); view.setUint16(152, 0x20b, true);
     return bytes;
 }
 
@@ -211,6 +203,27 @@ test('a successful compiler process cannot publish invalid output over an existi
         await writeFile(sourcePath, input); await writeFile(output, 'previous application');
         await assert.rejects(buildCompiledC({sourcePath, output, cc: copier}), error => error.code === 'invalid-artifact');
         assert.equal(await readFile(output, 'utf8'), 'previous application');
+        assert.deepEqual(await readFile(sourcePath), Buffer.from(input));
+    }
+    // Exercise the real Windows publication path on every CI host. The helper
+    // is still a native test executable; it deliberately returns malformed PE
+    // bytes, which must be rejected before the existing output is replaced.
+    const module = new URL('../src/compiler-targets.mjs', import.meta.url).href;
+    const noEntry = pe(); noEntry.writeUInt32LE(0, 152 + 16);
+    const dataEntry = pe(); dataEntry.writeUInt32LE(0x2000, 152 + 16);
+    for (const input of [pe().subarray(0, 512), pe().subarray(0, 1535), noEntry, dataEntry]) {
+        await writeFile(sourcePath, input); await writeFile(output, 'previous Windows application');
+        const check = spawnSync(process.execPath, ['--input-type=module', '-e', `
+            import assert from 'node:assert/strict';
+            Object.defineProperty(process, 'platform', {value: 'win32'});
+            Object.defineProperty(process, 'arch', {value: 'x64'});
+            const {buildCompiledC} = await import(${JSON.stringify(module)});
+            await assert.rejects(buildCompiledC({sourcePath: ${JSON.stringify(sourcePath)},
+                output: ${JSON.stringify(output)}, cc: ${JSON.stringify(copier)}}),
+                error => error.code === 'invalid-artifact');
+        `], {encoding: 'utf8', timeout: 10000});
+        assert.ifError(check.error); assert.equal(check.status, 0, check.stderr);
+        assert.equal(await readFile(output, 'utf8'), 'previous Windows application');
         assert.deepEqual(await readFile(sourcePath), Buffer.from(input));
     }
 });

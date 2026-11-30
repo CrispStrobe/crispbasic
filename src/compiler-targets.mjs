@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
-import {verifyElfNativeExecutable, verifyMachONativeExecutable} from './compiler-native-artifacts.mjs';
+import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
 import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
@@ -32,19 +32,8 @@ export class CompilerBuildError extends Error {
  * This rejects a wrong toolchain before publishing a misleading artifact;
  * successful execution remains a separate qualification step. */
 export function verifyWindowsCompiledExecutable(bytes, architecture = process.arch) {
-    bytes = Buffer.from(bytes);
-    const machines = {ia32: [0x014c, 0x010b], x64: [0x8664, 0x020b], arm64: [0xaa64, 0x020b]};
-    const expected = Object.hasOwn(machines, architecture) && machines[architecture];
-    const invalid = () => { throw new CompilerBuildError('invalid-artifact', `Native compiler did not produce a Windows ${architecture} PE executable`); };
-    if (!expected || bytes.length < 64 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) invalid();
-    const offset = bytes.readUInt32LE(0x3c);
-    if (offset < 64 || offset > bytes.length - 26 || bytes.readUInt32LE(offset) !== 0x00004550 ||
-        bytes.readUInt16LE(offset + 4) !== expected[0] || !bytes.readUInt16LE(offset + 6) ||
-        bytes.readUInt16LE(offset + 20) < (expected[1] === 0x020b ? 112 : 96) ||
-        offset + 24 + bytes.readUInt16LE(offset + 20) + 40 * bytes.readUInt16LE(offset + 6) > bytes.length ||
-        bytes.readUInt16LE(offset + 24) !== expected[1] ||
-        !(bytes.readUInt16LE(offset + 22) & 0x0002) || (bytes.readUInt16LE(offset + 22) & 0x2000)) invalid();
-    return {format: expected[1] === 0x020b ? 'pe32+' : 'pe32', architecture, machine: expected[0]};
+    try { return verifyPeNativeExecutable(Buffer.from(bytes), architecture); }
+    catch (error) { throw new CompilerBuildError('invalid-artifact', error.message); }
 }
 
 /** Check the real host image before it can replace an existing application. */
