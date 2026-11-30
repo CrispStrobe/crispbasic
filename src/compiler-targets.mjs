@@ -4,6 +4,8 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {endianness} from 'node:os';
+import {verifyElfNativeExecutable, verifyMachONativeExecutable} from './compiler-native-artifacts.mjs';
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
 import {FREESTANDING_COMPILER_TARGETS, buildFreestandingC} from './compiler-freestanding-targets.mjs';
@@ -16,7 +18,7 @@ const targets = Object.freeze({
     'arduino-uno': Object.freeze({id: 'arduino-uno', aliases: ['uno', 'arduino_uno', 'atmega328p'], toolchain: 'avr-gcc', format: 'ihex', extension: '.hex', numericProfile: 'binary64'})
 });
 
-export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS, ...COMPACT_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
+export function listCompilerTargets() { return [...Object.values(targets), ...listExtendedCompilerTargets(), ...SDK_COMPILER_TARGETS, ...FREESTANDING_COMPILER_TARGETS, ...COMPACT_COMPILER_TARGETS].map(entry => ({numericProfile: 'binary64', ...entry, backend: entry.numericProfile === 'portable-integer' ? 'crispbasic-c89' : 'crispbasic-c99', extension: entry.id === 'native' && process.platform === 'win32' ? '.exe' : entry.extension ?? ({ihex: '.hex', wasm: '.wasm', elf: '.elf'}[entry.format] || '')})); }
 export function resolveCompilerTarget(name = 'native') {
     const key = typeof name === 'string' ? name.toLowerCase() : '';
     const target = listCompilerTargets().find(entry => entry.id === key || entry.aliases.includes(key));
@@ -30,6 +32,39 @@ export class CompilerBuildError extends Error {
         this.name = 'CompilerBuildError';
         this.code = code;
         Object.assign(this, details);
+    }
+}
+
+/** A native Windows compiler must produce the actual host PE architecture.
+ * This rejects a wrong toolchain before publishing a misleading artifact;
+ * successful execution remains a separate qualification step. */
+export function verifyWindowsCompiledExecutable(bytes, architecture = process.arch) {
+    bytes = Buffer.from(bytes);
+    const machines = {ia32: [0x014c, 0x010b], x64: [0x8664, 0x020b], arm64: [0xaa64, 0x020b]};
+    const expected = Object.hasOwn(machines, architecture) && machines[architecture];
+    const invalid = () => { throw new CompilerBuildError('invalid-artifact', `Native compiler did not produce a Windows ${architecture} PE executable`); };
+    if (!expected || bytes.length < 64 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) invalid();
+    const offset = bytes.readUInt32LE(0x3c);
+    if (offset < 64 || offset > bytes.length - 26 || bytes.readUInt32LE(offset) !== 0x00004550 ||
+        bytes.readUInt16LE(offset + 4) !== expected[0] || !bytes.readUInt16LE(offset + 6) ||
+        bytes.readUInt16LE(offset + 20) < (expected[1] === 0x020b ? 112 : 96) ||
+        offset + 24 + bytes.readUInt16LE(offset + 20) + 40 * bytes.readUInt16LE(offset + 6) > bytes.length ||
+        bytes.readUInt16LE(offset + 24) !== expected[1] ||
+        !(bytes.readUInt16LE(offset + 22) & 0x0002) || (bytes.readUInt16LE(offset + 22) & 0x2000)) invalid();
+    return {format: expected[1] === 0x020b ? 'pe32+' : 'pe32', architecture, machine: expected[0]};
+}
+
+/** Check the real host image before it can replace an existing application. */
+export function verifyNativeCompiledExecutable(bytes, {platform = process.platform,
+    architecture = process.arch, byteOrder = endianness()} = {}) {
+    try {
+        if (platform === 'win32') return verifyWindowsCompiledExecutable(bytes, architecture);
+        if (platform === 'linux') return verifyElfNativeExecutable(bytes, architecture, byteOrder);
+        if (platform === 'darwin') return verifyMachONativeExecutable(bytes, architecture);
+        throw new Error('Native executable validation is unavailable for ' + platform);
+    } catch (error) {
+        if (error instanceof CompilerBuildError) throw error;
+        throw new CompilerBuildError('invalid-artifact', error.message);
     }
 }
 
@@ -142,7 +177,9 @@ function artifactPaths(target, destination) {
     if (target === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
     if (target === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
     const record = resolveCompilerTarget(target);
-    if (record.extension && !destination.endsWith(record.extension)) throw new TypeError(`${target} output must use the ${record.extension} extension`);
+    // Native callers may choose an explicit filename; the CLI's default is
+    // .exe on Windows. Firmware and non-host formats retain required suffixes.
+    if (target !== 'native' && record.extension && !destination.endsWith(record.extension)) throw new TypeError(`${target} output must use the ${record.extension} extension`);
     if (record.artifactExtensions) return [destination, ...record.artifactExtensions.map(extension => companionOutput(destination, extension))];
     if (record.format === 'wasm') return [destination];
     return [destination, ...(target === 'native' || record.format === 'elf' || record.format === 'executable' ? [] : [companionOutput(destination, '.elf')]),
@@ -167,7 +204,7 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
     if (!emitCOnly && buildDirectory && fixedWorkDirectory) {
         const work = path.resolve(buildDirectory), input = path.join(work, 'program.c');
         if (generatedCPath || !await sameFile(source, input)) writes.push(input);
-        const scratch = target === 'native' ? ['program'] : target === 'arduino-uno'
+        const scratch = target === 'native' ? ['program', ...(process.platform === 'win32' ? ['program.exe'] : [])] : target === 'arduino-uno'
             ? ['program.elf', 'program.hex'] : target === 'pico' ? ['CMakeLists.txt'] : ['program.elf'];
         writes.push(...scratch.map(filename => path.join(work, filename)));
         if (target === 'pico') {
@@ -226,8 +263,12 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         if (target.id === 'native') {
             const executable = cc || resolveExecutable(process.env.CC) || 'gcc';
             const removeUnusedSections = process.platform === 'darwin' ? '-Wl,-dead_strip' : '-Wl,--gc-sections';
-            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', 'program'], runOptions, commands);
-            artifacts.push({...await publish(path.join(work, 'program'), destination), format: 'executable'});
+            // MinGW appends .exe even when -o names an extensionless file.
+            // Use the exact staging name for validation, invocation and copy.
+            const stagedExecutable = process.platform === 'win32' ? 'program.exe' : 'program';
+            await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', stagedExecutable], runOptions, commands);
+            const nativeAbi = verifyNativeCompiledExecutable(await readFile(path.join(work, stagedExecutable)));
+            artifacts.push({...await publish(path.join(work, stagedExecutable), destination), format: 'executable', abi: nativeAbi});
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
             try {

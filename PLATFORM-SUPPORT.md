@@ -1,0 +1,137 @@
+# Platform and architecture support
+
+There is no single universal support level. CrispBASIC has an interpreter,
+an independent compiler, SDL application bundles, and logical simulation
+adapters. A target in one route does not automatically exist in the others.
+
+The compiler catalog contains **34 canonical application targets** and covers
+the application routes in the [pinned target reference](compiler-platforms/target-reference.json).
+The full target names, formats, CPU requirements and language profiles are in
+[COMPILATION-TARGETS.md](COMPILATION-TARGETS.md). This page records the host and
+graphics distinctions that a target count alone cannot describe.
+
+## Desktop and browser hosts
+
+| Host / architecture | Independent compiled application | Native interpreter | Full SDL application | Restricted WASM interpreter |
+| --- | --- | --- | --- | --- |
+| Linux x86-64 | `native`, actual executable tests | Yes | Native pack and replay viewer | Node and browser |
+| Linux ARM64 | `native`, actual ARM64 CI and CPU-emulation comparisons | Yes | Native pack and replay viewer | Node; browser uses the common restricted WASM artifact |
+| Linux ARMv7 hard-float | `native` / `lxthumb2`, CPU-emulated execution | Yes, VFPv3-D16 | Native pack, requires NEON; CPU-emulated qualification | Common WASM artifact; no separate ARMv7 Node/browser qualification claim |
+| macOS ARM64 | `native`, actual Mach-O compiler CI | No native host in this repository | Full SDL through the web pack | Actual macOS Node CLI CI |
+| macOS x86-64 | `native`, dedicated Intel Mach-O compiler execution gate | No | Web pack; no native package | Dedicated Intel Node CLI gate |
+| Windows x86-64 | `native`, MinGW GCC C99; real PE execution gate | No | Full SDL through the web pack | Node CLI plus fresh Windows Emscripten interpreter/application build gates |
+| Windows ARM64 | No qualified native C compiler route | No | Web pack; no native package | Dedicated ARM64 Node CLI execution gate |
+| Browser with required WASM features | Compiled WASI applications need a matching host | Not applicable | Full SDL WASM pack and offline replay | Worker runtime; Chromium execution gate |
+
+Windows native compiled programs use binary C standard streams, preserving
+VDU bytes and byte `0x1a` input. Staging uses `program.exe`; CLI output defaults
+to `.exe` on Windows. The new gate checks actual PE machine identity, two
+fresh executions per fixture, fixed expected bytes and an independent pinned
+WASM interpreter. Read the
+[current qualification record](validation/shared-graphics-platforms-20261130/README.md)
+for that job's observed result; the presence of a job is not a passing result.
+
+`native` uses the host C toolchain; it is not a cross-OS alias. Native SDL
+packaging remains Linux-specific. A macOS or Windows user can produce the web
+SDL artifact, but cannot select `linux-x64` and expect a native macOS/Windows
+application. Android/iOS packaging, native desktop SDL ports and additional
+browser-engine qualification remain separate work.
+
+## Native artifact and Windows toolchain contracts
+
+The native compiler checks the emitted application's format and architecture
+before it replaces an output file. Linux builds require a matching ELF
+executable or PIE with a file-backed executable entry. macOS builds require
+a matching x64 or ARM64 Mach-O executable and a valid entry command. Windows
+retains its PE machine/class and executable-image checks. Native build
+receipts retain the checked ABI beside the artifact hash. A compiler process
+exiting successfully is insufficient when its output is truncated, belongs
+to another architecture or has the wrong format. Structural checks are
+separate from actual execution and do not establish deployment compatibility
+or peripheral behavior.
+
+Windows Emscripten entry points are resolved without a command shell:
+an explicit `emcc.bat` or `emcc.py` locates the sibling Python source and
+uses `EMSDK_PYTHON`, `PYTHON`, or a discoverable Python 3 executable.
+Paths containing spaces and shell metacharacters remain individual argument
+values. WASI SDK `clang` and linker lookup resolve native `.exe` suffixes.
+The interpreter receipt records the resolved compiler command, and changes
+to the resolver invalidate cached WASM build provenance.
+
+The Windows WASM gate installs the pinned SDK in a path containing spaces,
+builds the restricted interpreter on Windows, and builds both application
+targets. It compares two executions of each fixture against fixed bytes and
+an independent interpreter, preserving complete artifacts and command records.
+
+## Qualification after source updates
+
+`ci:full` selects every runtime, compiler, graphics and target family.
+Family labels remain available for focused qualification. Direct and compact
+target workflows follow new commits, reopened PRs and ready-for-review
+transitions while their selection labels remain present. Unrelated labels
+and ordinary pushes cannot cancel a different selected qualification run.
+Expanded PR jobs wait until the PR is ready; explicit manual dispatch remains
+available for a draft. Only actual successful jobs at the candidate revision
+count toward its qualification.
+
+## Other compiled architectures
+
+| Family | Canonical routes | Executed artifact / qualification boundary | Graphics |
+| --- | --- | --- | --- |
+| Linux cross targets | `lx386`, `lxthumb2`, `lxppc`, `lx68k` | Real static ELF builds and CPU/OS-call execution tests; selected libc defines the minimum ABI | Console/VDU output; replay on a supported SDL host |
+| WASM | `wasm32-wasi`, `wasm32-brickwright` | Actual WASM command execution; the second adds the documented six GPIO/timing imports | Console/VDU output; no linked SDL renderer or live readback |
+| RP2040 | `pico`, `rp2040-sram` | Flash UF2/ELF/BIN or SRAM image; firmware and machine-adapter tests are separate routes | UART/VDU output; no display driver implied |
+| AVR | `arduino-uno`, `arduino-nano`, `arduino-mega`, `atmega168p` | Actual binary64-capable AVR toolchain and per-device memory limits; Uno has repeated machine-adapter execution | UART/VDU output; no SDL |
+| SDK boards | `microbit-v2`, `esp8266`, `stm32`, `pybadge`, `esp32`, `esp32-c3`, `esp32-s3` | Complete pinned SDK builds and firmware packaging, with actual target/flash/RAM checks | Console and digital I/O; on-board displays and general peripherals are not automatically supported |
+| Generic RV32 | `riscv32` | Real RV32IMAC/ILP32 binary and repeated console-machine execution | Console only; no input or GPIO in this generic contract |
+| 8080 / Z80 | `cpm8080`, `cpmz80` | Compact C89, CP/M COM image and CPU execution | Compact console subset |
+| 8086 / PDP-11 | `msdos`, `unixv7`, `bk10dx` | Compact C89; real DOS MZ, UNIX V7 or BK image and CPU/OS-call harnesses | Compact console subset; BK additionally requires its EIS ROM contract |
+| 6502 / 65C02 | `bbct`, `bbctiny`, `bbct6502`, `eater6502` | Compact C89; MOS images or Eater ROM with reset vector | Compact console subset |
+| 8051 / 6303 | `stc89c52rc`, `fuzix6303` | Compact C89; bounded flash/FUZIX images and machine execution harnesses | Compact console subset |
+| 68000 | `ataritos`, `amigacpm` | Compact C89; genuine TOS relocation or CP/M-68K format, separate from Linux m68k | Compact console subset |
+
+There are 14 canonical flash/ROM firmware routes in the catalog. They do not
+all run the same language profile: STC89C52RC and Eater 6502 use the compact
+integer compiler, while the other firmware routes use the documented C99
+subset. Resource limits, toolchain requirements and supported pins remain
+target-specific. Build and emulator evidence does not establish physical-board
+flashing, electrical behavior or complete peripheral support.
+
+The `lx386` name does not establish original 80386 compatibility: the qualified
+Debian libc requires i686. Linux m68k uses a 68020/68881 ABI, while TOS and
+CP/M-68K use 68000-only startup/arithmetic. These CPU/OS requirements are
+deliberate parts of the catalog, not interchangeable architecture names.
+
+## Graphics support is a separate contract
+
+The [shared SDL replay API](GRAPHICS.md) makes captured output useful across
+hosts without introducing a second VDU renderer. It accepts exact binary
+output from a producer, including compiled C99 programs and restricted
+interpreter sessions. It does not supply live keyboard/mouse interaction,
+query responses, original timing or sound to that producer.
+
+Full graphical source execution should use the full SDL interpreter/bundler.
+Compiled programs currently have supported VDU emission and replay. Compact
+targets continue to reject the broader graphics syntax rather than claiming
+that desktop SDL runs on small machines. Brickwright's partial canvas preview
+also remains a separate consumer.
+
+## Work still needed for broader parity
+
+- Native SDL packs and launchers for macOS and Windows, with platform library
+  packaging, artifact validation and real desktop execution.
+- A live compiled graphics-host interface for event input, timing, sound and
+  synchronous queries such as `POINT`; VDU replay alone cannot provide these.
+- Native C compiler qualification for Windows ARM64 and execution on further
+  browser engines. The ARM64 portable CLI and both macOS native compiler
+  architectures have dedicated hosted gates; their successful runs qualify
+  those specific routes.
+- Display/peripheral adapters for boards that have hardware beyond the
+  documented digital-I/O/timing and console interfaces.
+- Physical-board and desktop-device qualification where only build or
+  emulator evidence currently exists.
+
+Use `compile --list-targets --json` for the compiler inventory and ordinary
+`--list-targets` for logical simulation profiles. They answer different
+questions. The [portability guide](PORTABILITY.md) describes Circuit, CAD and
+producer integrations; a logical profile does not itself compile firmware.

@@ -51,7 +51,7 @@ commit recorded in `upstream.lock.json` and verify the SHA-256 of every input.
 
 ```sh
 npm test                    # source, CLI options, simulation contract; no build needed
-node --test .github/tests/release-workflow.test.mjs # upstream repository CI contracts
+node --test .github/tests/*.test.mjs # upstream repository CI contracts
 node .github/scripts/check-vendor-export.mjs # exact tracked consumer export at HEAD
 npm run build:native        # .build/crispbasic-native
 npm run test:native
@@ -81,25 +81,42 @@ imported-history and board-catalog checks. Expanded jobs are selected explicitly
 
 | Request | Expanded scope |
 | --- | --- |
-| PR `ci:compiler` | Native, WASM, portable CLI, CPU-emulation and SDL bundle jobs |
+| PR `ci:compiler` | Native, WASM, portable CLI, actual macOS/Windows C compilation, CPU-emulation and SDL bundle jobs |
 | PR `ci:hardware` | WASM prerequisite and compiled MCU board jobs |
-| PR `ci:full` | All of the above |
+| PR `ci:full` | Every host/runtime, MCU, SDL, direct target and compact CPU job |
 | PR `ci:targets` | Direct SDK, Linux, WASM and RISC-V targets plus all compact CPUs |
+| PR `ci:sdk`, `ci:linux`, `ci:wasm`, `ci:riscv32`, `ci:compact` | Only the named direct or compact target family |
 | Manual dispatch | Selected workflow's expanded jobs; `release_dry_run` only stages assets |
 | Version tag push | Main `ci.yml` qualification and release publication gates; CPU/SDL workflows have separate selectors |
 
-Unrelated label events do not select expanded jobs. See the [hardware selection regression](validation/hardware-selection-20261129.md) and actual workflow expressions. A source-only run or skipped job is not target-execution evidence.
+Add `ci:full` once to a ready PR to request the complete platform qualification.
+Existing labels also select their tiers on new commits, reopening and marking
+ready for review. Expanded PR jobs wait while a PR is a draft; ordinary source,
+history and board-catalog checks still run. An explicit workflow dispatch can
+qualify a draft revision. Direct workflow dispatch retains its `suite` selector.
+
+Label events select only the incoming label's tier. Each label has its own
+concurrency group, separate from source-update and manual-dispatch groups, so
+adding documentation or another tier cannot cancel active qualification. A
+newer run can replace an older run in the same group. An older label-triggered
+run may finish after a new commit; integration must require the actual current
+candidate's executed jobs. The label is a scheduling request, never evidence.
+The [workflow policy regressions](tests/release-workflow.test.mjs) exercise these
+selection, dependency and cancellation contracts. A source-only run or skipped
+job is not target-execution evidence.
 
 - [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
-  qualification of the built WASM on Linux ARM64, macOS and Windows. It also
+  qualification of the built WASM on Linux ARM64, macOS ARM64/x64 and Windows
+  x64/ARM64. Separate native compiler jobs build and execute real Mach-O
+  applications on both macOS CPUs and PE applications on Windows x64. It also
   verifies the extracted baseline remains in history, and checks the generated
   board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag push
   it publishes the qualified WASM runtime as release assets with a `SHA256SUMS`
   file; `workflow_dispatch` with `release_dry_run` stages the same assets as an
   Actions artifact without publishing, including when dispatched against a tag.
   The independent compiler runs against native and binary64 interpreter
-  references. Board jobs require eight firmware fixtures, each run from two
+  references. Board jobs require ten firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
 - [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.

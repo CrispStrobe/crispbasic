@@ -3,11 +3,32 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join, posix, win32} from 'node:path';
 import {Script} from 'node:vm';
 import {bundleSDLWeb} from '../src/bundle-sdl-web.mjs';
+import {isFileWithinDirectory} from '../src/bundle-paths.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+
+test('runtime containment follows POSIX and Windows drive/UNC path boundaries', () => {
+    const cases = [
+        [posix, '/packs/runtime', '/packs/runtime/runtime.wasm', true],
+        [posix, '/packs/runtime', '/packs/runtime/..cache/runtime.wasm', true],
+        [posix, '/packs/runtime', '/packs/runtime-copy/runtime.wasm', false],
+        [posix, '/packs/runtime', '/packs/runtime/../runtime.wasm', false],
+        [posix, '/packs/runtime', '/packs/runtime', false],
+        [win32, 'C:\\packs\\runtime', 'C:\\packs\\runtime\\runtime.wasm', true],
+        [win32, 'C:\\packs\\runtime', 'c:\\PACKS\\RUNTIME\\..cache\\runtime.wasm', true],
+        [win32, 'C:\\packs\\runtime', 'C:\\packs\\runtime-copy\\runtime.wasm', false],
+        [win32, 'C:\\packs\\runtime', 'C:\\packs\\runtime\\..\\runtime.wasm', false],
+        [win32, 'C:\\packs\\runtime', 'C:\\packs\\runtime', false],
+        [win32, 'C:\\packs\\runtime', 'D:\\packs\\runtime\\runtime.wasm', false],
+        [win32, '\\\\server\\share\\runtime', '\\\\server\\share\\runtime\\runtime.wasm', true],
+        [win32, '\\\\server\\share\\runtime', '\\\\server\\other\\runtime\\runtime.wasm', false]
+    ];
+    for (const [paths, directory, filename, expected] of cases)
+        assert.equal(isFileWithinDirectory(directory, filename, paths), expected, filename);
+});
 async function setup(t) {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-sdl-web-test-'));
     t.after(() => rm(dir, {recursive: true, force: true}));

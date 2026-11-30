@@ -9,14 +9,19 @@ on:
         default: all
         options: [all, sdk, wasm, linux, riscv32]
   pull_request:
-    types: [labeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 permissions:
   contents: read
 
+# Label events cannot cancel updates or another selected qualification tier.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+  cancel-in-progress: true
+
 jobs:
   riscv32:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'riscv32')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:riscv32'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'riscv32')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:riscv32')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:riscv32')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -43,11 +48,13 @@ jobs:
           mkdir -p .build/direct/riscv32
           set -o pipefail
           node --test --test-reporter=tap --test-name-pattern=RV32 tests/compiler-freestanding.test.mjs | tee .build/direct/riscv32/tests.tap
-      - name: Save complete images and two checked cold executions of array parameters
+      - name: Save complete images and two cold executions of each parameter fixture
         env:
           RISCV_CC: ${{ github.workspace }}/.build/toolchains/riscv32/bin/riscv-none-elf-gcc
           BW_BOARD_ROOT: ${{ github.workspace }}/.build/bw-board
-        run: node scripts/verify-riscv32.mjs --toolchain-provenance .build/toolchains/riscv32/toolchain-provenance.json --output .build/direct/riscv32
+        run: |
+          node scripts/verify-riscv32.mjs --toolchain-provenance .build/toolchains/riscv32/toolchain-provenance.json --output .build/direct/riscv32
+          node scripts/verify-riscv32.mjs --toolchain-provenance .build/toolchains/riscv32/toolchain-provenance.json --fixture return-parameters --output .build/direct/riscv32/return-parameters
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -58,7 +65,7 @@ jobs:
           if-no-files-found: error
 
   sdk:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'sdk')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:sdk'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'sdk')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:sdk')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:sdk')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -77,6 +84,7 @@ jobs:
         run: |
           mkdir -p .build/direct
           node bin/crispbasic.mjs compile examples/compiler/targets/numeric.bas --target '${{ matrix.target }}' --timeout 900000 -o '.build/direct/${{ matrix.target }}.zip' --json > .build/direct/receipt.json
+          node bin/crispbasic.mjs compile examples/compiler/return-parameters.bas --target '${{ matrix.target }}' --timeout 900000 -o '.build/direct/${{ matrix.target }}-return.zip' --json > .build/direct/return-receipt.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -85,7 +93,7 @@ jobs:
           if-no-files-found: error
 
   wasm:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'wasm')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'wasm')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm')) }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -103,12 +111,15 @@ jobs:
           for target in wasm32-wasi wasm32-brickwright; do
             node bin/crispbasic.mjs compile examples/compiler/targets/portable.bas --target "$target" -o ".build/direct/$target.wasm" --json > ".build/direct/$target.json"
             node tests/fixtures/compiler-wasm-runner.mjs ".build/direct/$target.wasm" > ".build/direct/$target.stdout"
+            node bin/crispbasic.mjs compile examples/compiler/return-parameters.bas --target "$target" -o ".build/direct/$target-return.wasm" --json > ".build/direct/$target-return.json"
+            node tests/fixtures/compiler-wasm-runner.mjs ".build/direct/$target-return.wasm" > ".build/direct/$target-return.stdout"
           done
           python3 - <<'PY'
           from pathlib import Path
           expected=b'CrispBASIC target qualification\r\n        55\r\n      3.75\r\n'
           for target in ('wasm32-wasi','wasm32-brickwright'):
               assert Path(f'.build/direct/{target}.stdout').read_bytes()==expected,target
+              assert Path(f'.build/direct/{target}-return.stdout').read_bytes()==b'8:go!:10\r\n',target
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -118,7 +129,7 @@ jobs:
           if-no-files-found: error
 
   linux:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'linux')) || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:linux'
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'linux')) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:linux')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:linux')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -139,9 +150,12 @@ jobs:
           mkdir -p .build/direct
           node bin/crispbasic.mjs compile examples/compiler/targets/portable.bas --target '${{ matrix.target }}' -o '.build/direct/program.elf' --json > .build/direct/receipt.json
           '${{ matrix.emulator }}' -L '/usr/${{ matrix.triplet }}' .build/direct/program.elf > .build/direct/stdout
+          node bin/crispbasic.mjs compile examples/compiler/return-parameters.bas --target '${{ matrix.target }}' -o '.build/direct/return.elf' --json > .build/direct/return-receipt.json
+          '${{ matrix.emulator }}' -L '/usr/${{ matrix.triplet }}' .build/direct/return.elf > .build/direct/return.stdout
           python3 - <<'PY'
           from pathlib import Path
           assert Path('.build/direct/stdout').read_bytes()==b'CrispBASIC target qualification\r\n        55\r\n      3.75\r\n'
+          assert Path('.build/direct/return.stdout').read_bytes()==b'8:go!:10\r\n'
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

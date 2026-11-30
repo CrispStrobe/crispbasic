@@ -49,61 +49,235 @@ for (const item of cases) {
     });
 }
 
-// Follow the actual job gates and dependency, rather than a second selector.
-// This is the fixed boolean/string subset used by these qualification gates;
-// future syntax outside it must fail rather than silently change the model.
-test('qualification labels select the required WASM prerequisite and requested jobs', () => {
-    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler'];
-    const blocks = Object.fromEntries(jobNames.map(name => {
-        const parts = workflow.split(new RegExp(`^  ${name}:[ \\t]*$`, 'm'));
-        assert.equal(parts.length, 2, `exactly one ${name} job`);
-        return [name, parts[1].split(/^  [\w-]+:[ \t]*$/m)[0]];
-    }));
-    const dependency = blocks['compiled-boards'].match(/^    needs: ([\w-]+)[ \t]*$/m);
-    assert.equal(dependency?.[1], 'wasm', 'boards consume the actual WASM prerequisite');
-    const gates = Object.fromEntries(jobNames.map(name => {
-        const match = blocks[name].match(/^    if: \$\{\{ (.+) \}\}$/m);
-        assert.ok(match, `${name} has one explicit selection condition`);
-        const expression = match[1].replaceAll('github.event.pull_request.labels.*.name', 'labelNames');
-        const unsupported = expression.replace(
-            /github\.(?:event_name|ref_type|event\.(?:action|label\.name))\b|labelNames|contains|'[^']*'|[\s(),&|=!]/g, '');
-        assert.equal(unsupported, '', `${name} condition stays in the tested subset`);
-        return [name, context => Boolean(runInNewContext(expression, context, {timeout: 100}))];
-    }));
-    assert.match(blocks['macos-compiler'], /^    needs: wasm\s*$/m,
-        'Darwin native builds use this revision\'s independent WASM reference');
-    const none = [false, false, false, false, false];
-    const hardware = [false, true, false, true, false];
-    const compiler = [true, true, true, false, true];
-    const all = [true, true, true, true, true];
+// Evaluate the actual workflow expressions. Unknown expression syntax must fail
+// rather than silently selecting the wrong qualification tier.
+const qualificationFiles = ['ci.yml', 'cpu-emulation.yml', 'sdl-bundles.yml',
+    'direct-targets.yml', 'compact-targets.yml'];
+const qualificationWorkflows = Object.fromEntries(qualificationFiles.map(name =>
+    [name, readFileSync(new URL('../workflows/' + name, import.meta.url), 'utf8')]));
+
+function jobBlock(contents, name) {
+    const parts = contents.split(new RegExp('^  ' + name + ':[ \\t]*$', 'm'));
+    assert.equal(parts.length, 2, 'exactly one ' + name + ' job');
+    return parts[1].split(/^  [\w-]+:[ \t]*$/m)[0];
+}
+
+function actionsValue(expression, context) {
+    const translated = expression.replaceAll('github.event.pull_request.labels.*.name', 'labelNames');
+    const unsupported = translated.replace(
+        /github\.(?:event_name|ref_type|workflow|ref|event\.(?:action|label\.name|pull_request\.draft))\b|inputs\.(?:suite|release_dry_run)\b|labelNames|contains|\b(?:true|false)\b|'[^']*'|[\s(),&|=!]/g, '');
+    assert.equal(unsupported, '', 'workflow expression stays in the tested subset');
+    return runInNewContext(translated, context, {timeout: 100});
+}
+
+function qualificationContext(item = {}) {
+    return {
+        github: {
+            event_name: item.event || 'pull_request', ref_type: item.refType || 'branch',
+            workflow: item.workflow || 'qualification', ref: item.ref || 'refs/pull/42/merge',
+            event: {action: item.action || 'synchronize', label: {name: item.label || ''},
+                pull_request: {draft: item.draft || false}}
+        },
+        inputs: {suite: item.suite || 'all'},
+        labelNames: item.labels || [],
+        contains: (values, value) => values.includes(value)
+    };
+}
+
+function jobSelected(filename, name, item) {
+    const block = jobBlock(qualificationWorkflows[filename], name);
+    const match = block.match(/^    if: \$\{\{ (.+) \}\}$/m);
+    assert.ok(match, filename + ': ' + name + ' has an explicit selection gate');
+    return Boolean(actionsValue(match[1], qualificationContext(item)));
+}
+
+test('qualification labels select every host job and its WASM prerequisite', () => {
+    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler'];
+    const dependent = ['portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler'];
+    for (const name of dependent) {
+        assert.match(jobBlock(workflow, name), /^    needs: wasm\s*$/m,
+            name + ' consumes this revision\'s independent WASM reference');
+    }
+    const none = [false, false, false, false, false, false];
+    const hardware = [false, true, false, true, false, false];
+    const compiler = [true, true, true, false, true, true];
+    const all = [true, true, true, true, true, true];
     const selections = [
-        {name: 'hardware-only synchronize', labels: ['ci:hardware'], action: 'synchronize', want: hardware},
+        {name: 'hardware-only synchronize', labels: ['ci:hardware'], want: hardware},
         {name: 'new hardware label', labels: ['ci:hardware'], action: 'labeled', label: 'ci:hardware', want: hardware},
-        {name: 'hardware label on a compiler-labelled PR', labels: ['ci:compiler', 'ci:hardware'],
+        {name: 'hardware label on compiler PR', labels: ['ci:compiler', 'ci:hardware'],
             action: 'labeled', label: 'ci:hardware', want: hardware},
-        {name: 'unlabelled PR', labels: [], action: 'opened', want: none},
-        {name: 'ordinary branch push', event: 'push', labels: [], want: none},
-        {name: 'unrelated new label', labels: ['ci:full', 'ci:hardware', 'documentation'],
+        {name: 'unlabelled PR', action: 'opened', want: none},
+        {name: 'ordinary branch push', event: 'push', want: none},
+        {name: 'unrelated new label', labels: ['ci:full', 'documentation'],
             action: 'labeled', label: 'documentation', want: none},
-        {name: 'compiler-only synchronize', labels: ['ci:compiler'], action: 'synchronize', want: compiler},
+        {name: 'targets label on full PR', labels: ['ci:full', 'ci:targets'],
+            action: 'labeled', label: 'ci:targets', want: none},
+        {name: 'compiler-only synchronize', labels: ['ci:compiler'], want: compiler},
         {name: 'new compiler label', labels: ['ci:compiler'], action: 'labeled', label: 'ci:compiler', want: compiler},
-        {name: 'full synchronize', labels: ['ci:full'], action: 'synchronize', want: all},
+        {name: 'full synchronize', labels: ['ci:full'], want: all},
+        {name: 'full reopened', labels: ['ci:full'], action: 'reopened', want: all},
+        {name: 'full ready for review', labels: ['ci:full'], action: 'ready_for_review', want: all},
         {name: 'new full label', labels: ['ci:full'], action: 'labeled', label: 'ci:full', want: all},
-        {name: 'release tag push', event: 'push', ref: 'tag', labels: [], want: all},
-        {name: 'manual qualification', event: 'workflow_dispatch', labels: [], want: all}
+        {name: 'draft synchronize', labels: ['ci:full'], draft: true, want: none},
+        {name: 'draft full label', labels: ['ci:full'], draft: true, action: 'labeled', label: 'ci:full', want: none},
+        {name: 'release tag push', event: 'push', refType: 'tag', want: all},
+        {name: 'manual qualification', event: 'workflow_dispatch', want: all},
+        {name: 'explicit manual qualification bypasses draft selection', event: 'workflow_dispatch', draft: true, want: all}
     ];
     for (const item of selections) {
-        const context = {
-            github: {event_name: item.event || 'pull_request', ref_type: item.ref || 'branch',
-                event: {action: item.action || '', label: {name: item.label || ''}}},
-            labelNames: item.labels,
-            contains: (values, value) => values.includes(value)
-        };
-        const selected = Object.fromEntries(jobNames.map(name => [name, gates[name](context)]));
+        const selected = Object.fromEntries(jobNames.map(name => [name, jobSelected('ci.yml', name, item)]));
         assert.deepEqual(jobNames.map(name => selected[name]), item.want, item.name);
-        assert.equal(selected['compiled-boards'] && selected[dependency[1]], item.want[3],
-            `${item.name}: selected boards can actually run after their dependency`);
-        assert.equal(selected['macos-compiler'] && selected.wasm, item.want[4],
-            `${item.name}: native Darwin builds can use their independent oracle`);
+        for (const name of dependent) {
+            assert.equal(selected[name] && selected.wasm, selected[name],
+                item.name + ': ' + name + ' has its selected prerequisite');
+        }
     }
+});
+
+test('one full label selects all direct and compact targets and persists across updates', () => {
+    const direct = ['riscv32', 'sdk', 'wasm', 'linux'];
+    const all = [true, true, true, true, true], none = [false, false, false, false, false];
+    const selections = [
+        {name: 'unlabelled PR', action: 'opened', want: none},
+        {name: 'ordinary branch push', event: 'push', labels: ['ci:full'], want: none},
+        {name: 'compiler scope stays separate', labels: ['ci:compiler'], want: none},
+        {name: 'hardware scope stays separate', labels: ['ci:hardware'], want: none},
+        {name: 'unrelated label on full PR', labels: ['ci:full', 'docs'], action: 'labeled', label: 'docs', want: none},
+        {name: 'draft full label', labels: ['ci:full'], action: 'labeled', label: 'ci:full', draft: true, want: none},
+        {name: 'draft targets update', labels: ['ci:targets'], draft: true, want: none},
+        ...['ci:full', 'ci:targets'].flatMap(label => [
+            {name: label + ' newly selected', labels: [label], action: 'labeled', label, want: all},
+            ...['opened', 'synchronize', 'reopened', 'ready_for_review'].map(action =>
+                ({name: label + ' ' + action, labels: [label], action, want: all}))
+        ]),
+        ...[...direct, 'compact'].flatMap((family, index) => {
+            const want = all.map((_, column) => column === index);
+            const label = 'ci:' + family;
+            return [
+                {name: label + ' synchronize', labels: [label], want},
+                {name: label + ' scoped incoming label', labels: ['ci:full', label],
+                    action: 'labeled', label, want}
+            ];
+        })
+    ];
+    for (const item of selections) {
+        const selected = [...direct.map(name => jobSelected('direct-targets.yml', name, item)),
+            jobSelected('compact-targets.yml', 'compact', item)];
+        assert.deepEqual(selected, item.want, item.name);
+    }
+    for (const suite of ['all', ...direct]) {
+        const item = {event: 'workflow_dispatch', suite, draft: true};
+        assert.deepEqual(direct.map(name => jobSelected('direct-targets.yml', name, item)),
+            direct.map(name => suite === 'all' || suite === name), 'manual suite ' + suite);
+        assert.equal(jobSelected('compact-targets.yml', 'compact', item), true,
+            'explicit compact dispatch runs independently of direct workflow inputs');
+    }
+});
+
+test('ARM and SDL tiers follow compiler and full updates without running on drafts', () => {
+    const jobs = [['cpu-emulation.yml', 'arm-cpu'], ['sdl-bundles.yml', 'native'],
+        ['sdl-bundles.yml', 'armv7'], ['sdl-bundles.yml', 'web']];
+    const selections = [
+        {name: 'unlabelled', want: false},
+        {name: 'ordinary push', event: 'push', want: false},
+        {name: 'tag is not an implicit SDL dispatch', event: 'push', refType: 'tag', want: false},
+        {name: 'hardware only', labels: ['ci:hardware'], want: false},
+        {name: 'targets only', labels: ['ci:targets'], want: false},
+        {name: 'unrelated label', labels: ['ci:full', 'update'], action: 'labeled', label: 'update', want: false},
+        {name: 'draft compiler', labels: ['ci:compiler'], draft: true, want: false},
+        {name: 'draft full label', labels: ['ci:full'], action: 'labeled', label: 'ci:full', draft: true, want: false},
+        {name: 'explicit dispatch', event: 'workflow_dispatch', draft: true, want: true},
+        ...['ci:full', 'ci:compiler'].flatMap(label => [
+            {name: label + ' label', labels: [label], action: 'labeled', label, want: true},
+            ...['synchronize', 'reopened', 'ready_for_review'].map(action =>
+                ({name: label + ' ' + action, labels: [label], action, want: true}))
+        ])
+    ];
+    for (const [filename, name] of jobs) {
+        for (const item of selections) {
+            assert.equal(jobSelected(filename, name, item), item.want, filename + '/' + name + ': ' + item.name);
+        }
+    }
+});
+
+test('every selected tier receives new commits and ready-for-review events', () => {
+    for (const [filename, contents] of Object.entries(qualificationWorkflows)) {
+        const trigger = contents.split(/^  pull_request:\s*$/m)[1]?.split(/^  [\w-]+:\s*$/m)[0];
+        assert.ok(trigger, filename + ' has a pull request trigger');
+        const types = trigger.match(/^    types: \[([^\]]+)\]\s*$/m)?.[1].split(',').map(value => value.trim());
+        assert.deepEqual(types, ['opened', 'synchronize', 'reopened', 'ready_for_review', 'labeled'],
+            filename + ' reruns selected tiers when reviewable source changes');
+    }
+    assert.match(jobBlock(workflow, 'source'), /^    if: github\.event\.action != 'labeled'\s*$/m,
+        'ordinary commits and draft PRs retain the lightweight source gate');
+});
+
+function concurrencyGroup(contents, item) {
+    const template = contents.match(/^  group: (.+)$/m)?.[1];
+    assert.ok(template, 'one concurrency group is present');
+    const context = qualificationContext(item);
+    return template.replace(/\$\{\{ (.+?) \}\}/g,
+        (_, expression) => String(actionsValue(expression, context)));
+}
+
+test('unrelated labels cannot cancel full, family, source or manual qualification', () => {
+    for (const [filename, contents] of Object.entries(qualificationWorkflows)) {
+        const group = item => concurrencyGroup(contents, {workflow: filename, ...item});
+        const update = group({action: 'synchronize'});
+        assert.equal(update, group({action: 'reopened'}), filename + ': a newer update replaces an older update');
+        assert.equal(update, group({action: 'ready_for_review'}), filename + ': readiness uses the current update slot');
+        const labels = ['ci:full', 'ci:compiler', 'ci:targets', 'ci:hardware',
+            'ci:sdk', 'ci:compact', 'documentation', 'update', 'none'];
+        const keys = labels.map(label => group({action: 'labeled', label}));
+        assert.equal(new Set([update, ...keys]).size, labels.length + 1,
+            filename + ': every label event is isolated from updates and other tiers');
+        assert.equal(group({action: 'labeled', label: 'ci:full'}),
+            group({action: 'labeled', label: 'ci:full'}), filename + ': repeated requests replace their own tier');
+        const manual = group({event: 'workflow_dispatch', action: '', ref: 'refs/heads/work'});
+        const push = group({event: 'push', action: '', ref: 'refs/heads/work'});
+        assert.notEqual(manual, push, filename + ': lightweight push cannot cancel explicit manual qualification');
+        assert.notEqual(update, group({ref: 'refs/pull/43/merge'}), filename + ': separate PRs are isolated');
+        const cancel = contents.match(/^  cancel-in-progress: (.+)$/m)?.[1];
+        assert.ok(cancel, filename + ': obsolete runs in the same slot can be cancelled');
+        if (filename === 'ci.yml') {
+            assert.equal(cancel, '$' + '{{ github.ref_type != \'tag\' }}');
+        } else {
+            assert.equal(cancel, 'true');
+        }
+    }
+});
+
+test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () => {
+    const portable = jobBlock(workflow, 'portable-cli');
+    const runners = portable.match(/^        runner: \[([^\]]+)\]\s*$/m)?.[1].split(',').map(value => value.trim());
+    assert.deepEqual(runners, ['ubuntu-24.04-arm', 'macos-15', 'macos-15-intel', 'windows-2025', 'windows-11-arm']);
+    const macos = jobBlock(workflow, 'macos-compiler');
+    assert.match(macos, /- \{runner: macos-15, arch: arm64\}/);
+    assert.match(macos, /- \{runner: macos-15-intel, arch: x64\}/);
+    assert.match(macos, /^    runs-on: \$\{\{ matrix\.runner \}\}$/m);
+    assert.match(macos, /^      CRISPBASIC_EXPECTED_ARCH: \$\{\{ matrix\.arch \}\}$/m);
+    assert.match(macos, /name: crispbasic-macos-compiler-\$\{\{ matrix\.arch \}\}-\$\{\{ github\.sha \}\}/,
+        'architecture-specific artifacts cannot overwrite one another');
+    assert.match(jobBlock(workflow, 'windows-compiler'),
+        /run: node --test tests\/compiler-windows\.test\.mjs tests\/compiler-native-artifacts\.test\.mjs/,
+        'actual Windows compilation retains both behavior and binary-identity checks');
+});
+
+test('Pico qualification requires the separate RP2040 SRAM route and retains its actual CPU images', () => {
+    const boards = jobBlock(workflow, 'compiled-boards');
+    const installAt = boards.indexOf('      - name: Install the exact Brickwright CPU adapters');
+    const stepAt = boards.indexOf('      - name: Require actual RP2040 SRAM compilation and CPU execution');
+    assert.ok(installAt >= 0 && stepAt > installAt, 'the pinned CPU dependency is installed before SRAM execution');
+    const step = boards.slice(stepAt).split(/^      - name: /m)[1];
+    assert.match(step, /^        if: matrix\.target == 'pico'$/m);
+    assert.match(step, /^          ARM_CC: arm-none-eabi-gcc$/m);
+    assert.match(step, /^          CRISPBASIC_REQUIRE_FREESTANDING: '1'$/m,
+        'missing compiler or emulator fails instead of skipping the target');
+    assert.match(step, /CRISPBASIC_RP2040JS_ROOT:.*\/\.build\/bw-board\/node_modules\/rp2040js/);
+    assert.match(step, /CRISPBASIC_FREESTANDING_ARTIFACTS:.*\/\.build\/compiler-board-proof\/rp2040-sram\/artifacts/);
+    assert.match(step, /set -o pipefail/);
+    assert.match(step, /node --test --test-reporter=tap --test-name-pattern=RP2040 tests\/compiler-freestanding\.test\.mjs \| tee \.build\/compiler-board-proof\/rp2040-sram\/tests\.tap/);
+    assert.match(boards, /^          path: \.build\/compiler-board-proof\/$/m,
+        'the existing board artifact includes the SRAM log, actual images and execution receipts');
 });

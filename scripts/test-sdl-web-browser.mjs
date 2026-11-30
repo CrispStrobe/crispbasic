@@ -9,8 +9,10 @@ import {tmpdir} from 'node:os';
 import {dirname, isAbsolute, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {bundleSDLWeb} from '../src/bundle-sdl-web.mjs';
+import {bundleVDU} from '../src/vdu-replay.mjs';
 import {prepareSource} from '../src/source.mjs';
 import {serveBundle} from '../src/serve-bundle.mjs';
+import {workspace, build, execute} from '../tests/compiler-regression-helpers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runtimePack = resolve(process.env.CRISP_BASIC_SDL_WEB_PACK || join(root, '.build/sdl-web'));
@@ -104,6 +106,34 @@ async function observeAudio(context) {
     });
 }
 
+async function canvasSnapshot(page, anchors) {
+    // Screenshot the displayed surface rather than reading a possibly discarded
+    // WebGL backbuffer. Normalize CSS so source and bundle have one device pixel
+    // per canvas pixel, independent of the surrounding application's styling.
+    await page.locator('#canvas').evaluate(canvas => {
+        Object.assign(canvas.style, {width: `${canvas.width}px`, height: `${canvas.height}px`,
+            maxWidth: 'none', border: 'none', outline: 'none', padding: '0', margin: '0',
+            display: 'block', position: 'fixed', left: '0', top: '0', boxSizing: 'content-box'});
+    });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const png = await page.locator('#canvas').screenshot({animations: 'disabled'});
+    return page.evaluate(async ({image, anchors}) => {
+        const decoded = new Image();
+        decoded.src = 'data:image/png;base64,' + image;
+        await decoded.decode();
+        const surface = document.createElement('canvas');
+        surface.width = decoded.naturalWidth;
+        surface.height = decoded.naturalHeight;
+        const context = surface.getContext('2d', {willReadFrequently: true});
+        context.drawImage(decoded, 0, 0);
+        const rgba = context.getImageData(0, 0, surface.width, surface.height).data;
+        const sha256 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', rgba))]
+            .map(value => value.toString(16).padStart(2, '0')).join('');
+        return {width: surface.width, height: surface.height, sha256,
+            pixels: anchors.map(([x, y]) => [...rgba.slice((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)])};
+    }, {image: png.toString('base64'), anchors});
+}
+
 for (const [index, fixture] of fixtures.entries()) {
     test('offline full SDL: ' + fixture.name, {timeout: 60000}, async () => {
         const reference = await referenceServer(fixture);
@@ -154,6 +184,93 @@ for (const [index, fixture] of fixtures.entries()) {
         } finally { await context.close(); await server.close(); }
     });
 }
+
+test('compiled VDU replay shares exact offline SDL pixels with source graphics', {timeout: 60000}, async t => {
+    // The original BASIC runs in full SDL; the comparison stream comes from the
+    // independent C99 compiler and a native executable, never an interpreter tee.
+    // OFF removes caret blink as a source of nondeterministic pixel differences.
+    const source = 'MODE 8\nOFF\nCOLOUR 0,0,0,0\n' +
+        'COLOUR 1,255,0,0\nCOLOR 2,0,255,0\nCOLOUR 3,0,0,255\n' +
+        'GCOL 0,128\nCLG\nGCOL 0,1\nRECTANGLE FILL 40,40,240,160\n' +
+        'GCOL 0,2\nCIRCLE FILL 600,180,70\nGCOL 0,3\nELLIPSE FILL 900,180,80,40\n' +
+        'GCOL 0,1\nLINE 40,480,240,480\nORIGIN 100,300\nGCOL 0,2\n' +
+        'MOVE 20,20\nDRAW BY 200,0\nGCOL 0,3\nPLOT 69,400,100\n' +
+        'ORIGIN 0,0\nVDU 27,12,0,255\nEND\n';
+    const compiled = await execute(await build(await workspace(t), source, [], 'binary64'));
+    assert.equal(compiled.status, 0, compiled.stderr.toString());
+    assert.equal(compiled.stderr.length, 0);
+    const anchors = [[500, 100], [80, 470], [300, 421], [450, 421]];
+    const anchorPixels = [[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
+    const reference = await referenceServer({source});
+    const referenceContext = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
+    let expected;
+    try {
+        const page = await referenceContext.newPage();
+        await page.goto(reference.url);
+        await page.locator('#start').click();
+        await page.waitForFunction(() => window.referenceResult, undefined, {timeout: 20000});
+        const result = await page.evaluate(() => window.referenceResult);
+        assert.equal(result.status, 'completed', result.error);
+        assert.equal(result.exitCode, 0);
+        assert.deepEqual(Buffer.from(result.output), compiled.stdout);
+        expected = await canvasSnapshot(page, anchors);
+        assert.equal(expected.width, 640);
+        assert.equal(expected.height, 512);
+        assert.deepEqual(expected.pixels, anchorPixels, 'independent RGB anchors must be visible');
+    } finally { await referenceContext.close(); await reference.close(); }
+
+    const output = join(temporary, 'compiled-vdu-replay.html');
+    await bundleVDU(compiled.stdout, {filename: 'compiled-graphics.vdu', target: 'web', output, runtimePack});
+    const server = await serveBundle(output, {port: 0});
+    const context = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
+    try {
+        const page = await context.newPage(), requests = [], pageErrors = [];
+        page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
+        page.on('pageerror', error => pageErrors.push(error.message));
+        await page.goto(server.url);
+        assert.equal(await page.evaluate(() => crossOriginIsolated), true);
+        await context.setOffline(true);
+        await page.locator('#capture').check();
+        await page.locator('#start').click();
+        await page.waitForFunction(() => ['completed', 'failed'].includes(crispbasicSDL.status), undefined, {timeout: 20000});
+        const result = await page.evaluate(() => ({status: crispbasicSDL.status, exitCode: crispbasicSDL.exitCode,
+            output: [...crispbasicSDL.output], errors: crispbasicSDL.errors}));
+        assert.equal(result.status, 'completed', JSON.stringify(result.errors));
+        assert.equal(result.exitCode, 0);
+        assert.deepEqual(Buffer.from(result.output), compiled.stdout);
+        const actual = await canvasSnapshot(page, anchors);
+        assert.deepEqual(actual, expected, 'all SDL canvas pixels must match independent source execution');
+        assert.deepEqual(actual.pixels, anchorPixels);
+        assert.deepEqual(requests, [server.url], 'VDU replay must require only its offline HTML document');
+        assert.deepEqual(pageErrors, []);
+        t.diagnostic(JSON.stringify({compiledVduBytes: compiled.stdout.length, canvas: actual}));
+    } finally { await context.close(); await server.close(); }
+});
+
+test('SDL replay can hold for a key without echoing or appending output bytes', {timeout: 30000}, async () => {
+    const capture = Buffer.from([12, 65, 0, 255, 13, 10]);
+    const output = join(temporary, 'held-vdu-replay.html');
+    await bundleVDU(capture, {filename: 'held.vdu', target: 'web', output, runtimePack, hold: true});
+    const server = await serveBundle(output, {port: 0});
+    const context = await browser.newContext();
+    try {
+        const page = await context.newPage();
+        await page.goto(server.url);
+        await context.setOffline(true);
+        await page.locator('#capture').check();
+        await page.locator('#start').click();
+        await page.waitForFunction(length => crispbasicSDL.output.length === length, capture.length, {timeout: 20000});
+        assert.equal(await page.evaluate(() => crispbasicSDL.status), 'running');
+        assert.deepEqual(await page.evaluate(() => [...crispbasicSDL.output]), [...capture]);
+        await page.evaluate(() => crispbasicSDL.writeInput('x'));
+        await page.waitForFunction(() => ['completed', 'failed'].includes(crispbasicSDL.status), undefined, {timeout: 10000});
+        const result = await page.evaluate(() => ({status: crispbasicSDL.status, exitCode: crispbasicSDL.exitCode,
+            output: [...crispbasicSDL.output], errors: crispbasicSDL.errors}));
+        assert.equal(result.status, 'completed', JSON.stringify(result.errors));
+        assert.equal(result.exitCode, 0);
+        assert.deepEqual(result.output, [...capture]);
+    } finally { await context.close(); await server.close(); }
+});
 
 test('full SDL file-origin diagnostic and explicit Stop', {timeout: 40000}, async () => {
     const output = join(temporary, 'stop.html');

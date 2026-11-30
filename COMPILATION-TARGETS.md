@@ -14,6 +14,11 @@ an application target. CrispBASIC's existing JavaScript compiler modules run
 in browsers directly; no additional compiler-in-WASM process is needed to
 generate C there.
 
+This is compiler-route coverage, not a claim of identical interpreter, SDL,
+peripheral or physical-hardware support. The [platform support matrix](PLATFORM-SUPPORT.md)
+distinguishes those capabilities, including native macOS/Windows compilation
+and the separate [shared SDL VDU replay route](GRAPHICS.md).
+
 ```sh
 node bin/crispbasic.mjs compile --list-targets
 node bin/crispbasic.mjs compile --list-targets --json
@@ -37,7 +42,7 @@ a DOS, TOS, CP/M or bare-metal executable.
 
 | Canonical target | Machine / environment | Direct C toolchain | Produced application |
 | --- | --- | --- | --- |
-| `native` | Host OS; aliases `host`, `cgen-host`, `cgen-console` | Host GCC-compatible C99 compiler | Native executable |
+| `native` | Host OS; aliases `host`, `cgen-host`, `cgen-console` | Host GCC-compatible C99 compiler | Host-validated ELF, Mach-O or PE application |
 | `pico` | Raspberry Pi Pico, RP2040 flash boot | ARM GCC and pinned Pico SDK | `.uf2`, `.elf`, `.bin` |
 | `arduino-uno` | ATmega328P, 16 MHz | AVR GCC with binary64 / libf7 | `.hex`, `.elf` |
 | `arduino-nano` | Classic ATmega328P Nano, 16 MHz | AVR GCC with binary64 / libf7 | `.hex`, `.elf`; separate bootloader budget |

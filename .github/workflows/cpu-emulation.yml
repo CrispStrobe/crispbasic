@@ -7,12 +7,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Label events cannot cancel updates or another selected qualification tier.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
   cancel-in-progress: true
 jobs:
   arm-cpu:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: ${{ matrix.target }} on ${{ matrix.cpu }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -42,7 +43,7 @@ jobs:
       - name: Verify source, target and launch contracts
         run: |
           npm test
-          node --test .github/tests/release-workflow.test.mjs
+          node --test .github/tests/*.test.mjs
           node .github/scripts/check-vendor-export.mjs
           python3 -m unittest discover -s tests -p 'test_compiler_cpu_runner.py' -v
       - name: Cross-build the pinned interpreter for the guest CPU
