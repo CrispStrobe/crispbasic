@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {createWasmSession} from '../../index.mjs';
+import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 
 assert.equal(process.platform, 'darwin', 'this qualification requires an actual Darwin host');
 const directory = resolve('.build/macos-compiler');
@@ -50,7 +51,11 @@ assert.ok(receipt.commands.some(item => item.args.includes('-Wl,-dead_strip')),
     'the real native builder must use Darwin section removal');
 assert.ok(receipt.commands.every(item => !item.args.includes('-Wl,--gc-sections')));
 const executableBytes = await readFile(binary);
-assert.equal(executableBytes.readUInt32LE(0), 0xfeedfacf, 'the output is a 64-bit Mach-O executable');
+const abi = verifyNativeCompiledExecutable(executableBytes);
+assert.equal(abi.format, 'mach-o-64');
+assert.equal(abi.architecture, process.arch);
+assert.equal(abi.fileType, 2);
+assert.deepEqual(receipt.artifacts[0].abi, abi, 'the retained image matches its host ABI receipt');
 for (const artifact of receipt.artifacts) {
     const bytes = await readFile(artifact.path);
     assert.equal(bytes.length, artifact.bytes);
@@ -79,6 +84,6 @@ for (let boot = 1; boot <= 2; boot++) {
 assert.deepEqual(await readFile(binary), executableBytes, 'execution preserves the complete artifact');
 const qualification = {schemaVersion: 1, status: 'passed', sourceSha256: digest(Buffer.from(source)),
     binaryBytes: executableBytes.length, binarySha256: digest(executableBytes),
-    format: 'mach-o-64', reference: 'pinned BBCSDL WASM interpreter', executions};
+    format: 'mach-o-64', architecture: process.arch, abi, reference: 'pinned BBCSDL WASM interpreter', executions};
 await json('qualification.json', qualification);
 console.log(JSON.stringify(qualification));
