@@ -904,6 +904,13 @@ class Parser {
         if (this.take('OFF')) return {kind: 'vdu-bytes', bytes: [23, 1, 0, 0, 0, 0, 0, 0, 0, 0], t};
         if (this.take('MODE')) return {kind: 'vdu-mode', mode: this.expression(), t};
         if (this.take('WIDTH')) return {kind: 'vdu-width', width: this.expression(), t};
+        if (this.take('COLOUR') || this.take('COLOR')) {
+            const args = [this.expression()];
+            while (this.take(',')) args.push(this.expression());
+            if (![1, 2, 4].includes(args.length))
+                this.error('COLOUR accepts one, two or four arguments in the compiled subset', t, 'arity');
+            return {kind: 'vdu-colour', args, t};
+        }
         if (this.take('GCOL')) {
             const args = [this.expression()];
             while (this.take(',')) args.push(this.expression());
@@ -1740,6 +1747,21 @@ class Generator {
             case 'vdu-width':
                 this.emit(`cb_width = (unsigned char)cb_as_int64(${this.expression(s.width)});`);
                 break;
+            case 'vdu-colour': {
+                // The interpreter converts every expression before emitting a
+                // complete colour command. Function output and failures must
+                // not appear inside its byte sequence.
+                const args = s.args.map(argument => {
+                    const value = this.fresh('colour');
+                    this.emit(`int64_t ${value} = cb_as_int64(${this.expression(argument)});`);
+                    return value;
+                });
+                const bytes = args.length === 1 ? [17, args[0]] : args.length === 2
+                    ? [19, args[0], args[1], 0, 0, 0]
+                    : [19, args[0], 16, ...args.slice(1)];
+                for (const byte of bytes) this.emit(`cb_raw((unsigned char)${byte});`);
+                break;
+            }
             case 'vdu-gcol': {
                 // BBCSDL evaluates and converts all arguments before issuing
                 // any command bytes. Preserve function output and failures.
