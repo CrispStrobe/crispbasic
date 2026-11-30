@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/overflow.bas",
+  "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+  "generatedCSha256": "42aa28f1777f6e8690500ba6fcabd45c0b077a57e80d0cb2faac4fe505ac6da1",
+  "target": "arduino-uno",
+  "build": {
+    "schemaVersion": 1,
+    "target": "arduino-uno",
+    "toolchain": "avr-gcc",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-overflow.hex",
+        "bytes": 43770,
+        "sha256": "3dc4f563f663b7e4a2a9237814ff17cefd4aef9c5225508d11ced6152a2a2a0b",
+        "format": "ihex"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-overflow.elf",
+        "bytes": 47536,
+        "sha256": "9dd4f3bbe032a7075e6ad86716af729c5dfc77caab0bc1ed754a5106f9ec1ec5",
+        "format": "elf"
+      }
+    ],
+    "resources": {
+      "flashBytes": 15554,
+      "staticRamBytes": 372,
+      "flashLimitBytes": 32256,
+      "staticRamLimitBytes": 1536,
+      "reservedStackBytes": 512,
+      "numericFormat": "binary64"
+    },
+    "commands": [
+      {
+        "executable": "avr-gcc",
+        "args": [
+          "-std=c99",
+          "-Os",
+          "-mmcu=atmega328p",
+          "-DF_CPU=16000000UL",
+          "-mdouble=64",
+          "-mlong-double=64",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "program.c",
+          "-Wl,--gc-sections",
+          "-Wl,-u,vfprintf",
+          "-lprintf_flt",
+          "-lm",
+          "-o",
+          "program.elf"
+        ]
+      },
+      {
+        "executable": "avr-size",
+        "args": [
+          "-A",
+          "program.elf"
+        ]
+      },
+      {
+        "executable": "avr-objcopy",
+        "args": [
+          "-O",
+          "ihex",
+          "-R",
+          ".eeprom",
+          "program.elf",
+          "program.hex"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [],
+    "output": "before overflow\r\n",
+    "status": "error",
+    "error": {
+      "code": 20,
+      "message": "Number too big",
+      "basicLine": 3,
+      "kind": "basic",
+      "line": 3,
+      "filename": "overflow.bas"
+    }
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/avr8js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-prefix-and-runtime-error"
+  },
+  "simulatorSourceHashes": {
+    "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+    "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+  },
+  "coldBoots": [
+    {
+      "pin": "D13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\n",
+      "programOutput": "before overflow\r\n",
+      "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\n",
+      "simulatedMs": 100.003688,
+      "stats": {
+        "pinChangeCount": 20,
+        "advanceToCount": 100,
+        "adcReadCount": 0,
+        "instructions": 909281,
+        "sleptCycles": 0
+      }
+    },
+    {
+      "pin": "D13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\n",
+      "programOutput": "before overflow\r\n",
+      "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\n",
+      "simulatedMs": 100.003688,
+      "stats": {
+        "pinChangeCount": 20,
+        "advanceToCount": 100,
+        "adcReadCount": 0,
+        "instructions": 909281,
+        "sleptCycles": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "artifactId": 15349058293,
+  "runId": 46359247834,
+  "size": 6392,
+  "sha256": "b2924a576c9bd9c6426496767fb43f2fe552d2367d6c238f44b3399cca69c445",
+  "entries": [
+    {
+      "path": "compact-proof/compact.json",
+      "size": 6741,
+      "sha256": "41a7e2090fc2920a8161c8d7b8443c154c2c117fb9f4ad4f27a7152baab83732"
+    },
+    {
+      "path": "toolchains/ack/toolchain-provenance.json",
+      "size": 189,
+      "sha256": "54b514dd211ccbe3d9f877599b371a0d60f380f9c4f86033f26a27c9223b46d7"
+    },
+    {
+      "path": "compact-proof/tests.tap",
+      "size": 16144,
+      "sha256": "e8355094c8329ac1cada979acde133adf3f9f3a1209e6c1ee32a51d15cfddf0d"
+    },
+    {
+      "path": "toolchains/fcc/toolchain-provenance.json",
+      "size": 187,
+      "sha256": "f25a54cf02ed7220675cb07c7946581467e3b5aa1784ac4f35a432ede690972b"
+    },
+    {
+      "path": "legacy-emulators/manifest.json",
+      "size": 874,
+      "sha256": "d8e21352adf67ba85c1352da468238785b28ca2ef0832e40f5e73e49b7443c23"
+    },
+    {
+      "path": "dos-emulator/manifest.json",
+      "size": 792,
+      "sha256": "5d83d5b3f2d3b03a9c0bf1884937456aad1fe1a49d4d7975965231d9cedb661c"
+    }
+  ]
+}

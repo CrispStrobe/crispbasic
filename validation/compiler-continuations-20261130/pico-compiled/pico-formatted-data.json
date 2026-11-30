@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/formatted-data.bas",
+  "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+  "generatedCSha256": "f357a17d465e7b9075ce69c6d65909f4f735d6b5b75a2a09f4006cd2924b930b",
+  "target": "pico",
+  "build": {
+    "schemaVersion": 1,
+    "target": "pico",
+    "toolchain": "pico-sdk",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-formatted-data.uf2",
+        "bytes": 100352,
+        "sha256": "608d45a3b3967e69762c5f6573547985a559e2d860440286f8f701262db0503e",
+        "format": "uf2"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-formatted-data.elf",
+        "bytes": 665764,
+        "sha256": "86506a87cc66ed7632dc6398584f3ac4614f06b9d7804ac4bd2bbf470d55c5ff",
+        "format": "elf"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-formatted-data.bin",
+        "bytes": 50052,
+        "sha256": "d7577a0e8f301aecd4b4a94264b2c1f8694c8b308229c1273cb7af228d094651",
+        "format": "bin"
+      }
+    ],
+    "commands": [
+      {
+        "executable": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build",
+          "-DPICO_SDK_PATH=/home/runner/work/crispbasic/crispbasic/.build/pico-sdk",
+          "-DPICO_BOARD=pico",
+          "-DPICO_PLATFORM=rp2040",
+          "-DPICO_SDK_FETCH_FROM_GIT=OFF",
+          "-DCMAKE_BUILD_TYPE=MinSizeRel"
+        ]
+      },
+      {
+        "executable": "cmake",
+        "args": [
+          "--build",
+          "build",
+          "--parallel",
+          "2"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [],
+    "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+    "status": "completed"
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/rp2040js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-bytes"
+  },
+  "simulatorSourceHashes": {
+    "rp2040js-adapter.js": "78e0321b04421dd544209311d229a4e9a06369b1f681c0b0ebbfa4d49a59b7d2",
+    "uf2.js": "9743cf378e7ff1163ba69b5f90566a191f490b1028372ac8807f73c828551fc4"
+  },
+  "coldBoots": [
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+      "simulatedMs": 100.0008,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    },
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+      "simulatedMs": 100.0008,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    }
+  ]
+}

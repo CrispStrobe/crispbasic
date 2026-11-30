@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 /home/runner/work/crispbasic/crispbasic/scripts/run-compiler-cpu-tests.py --compiler-wrapper /home/runner/work/crispbasic/crispbasic/.build/compiler-cpu-linux-arm64/configuration.json "$@"

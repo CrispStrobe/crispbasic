@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/input.bas",
+  "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+  "generatedCSha256": "79880857b7d050afd8136147d3ed14ef791e0c9f24d71ca11a4e8ae21a477295",
+  "target": "pico",
+  "build": {
+    "schemaVersion": 1,
+    "target": "pico",
+    "toolchain": "pico-sdk",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-input.uf2",
+        "bytes": 100864,
+        "sha256": "efd8c51055e232cb0ab214ae47af5c3c1273ded7f7e4bea0a4d122e52677cdf4",
+        "format": "uf2"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-input.elf",
+        "bytes": 667428,
+        "sha256": "6300a68051873c541d234582d2680c690977373b7ae35587f3bbb83b6dbda5ee",
+        "format": "elf"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-input.bin",
+        "bytes": 50324,
+        "sha256": "c2e081dae49aaad87598f8343d0caf525550d3099544cb2cdbdaf375fc780a32",
+        "format": "bin"
+      }
+    ],
+    "commands": [
+      {
+        "executable": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build",
+          "-DPICO_SDK_PATH=/home/runner/work/crispbasic/crispbasic/.build/pico-sdk",
+          "-DPICO_BOARD=pico",
+          "-DPICO_PLATFORM=rp2040",
+          "-DPICO_SDK_FETCH_FROM_GIT=OFF",
+          "-DCMAKE_BUILD_TYPE=MinSizeRel"
+        ]
+      },
+      {
+        "executable": "cmake",
+        "args": [
+          "--build",
+          "build",
+          "--parallel",
+          "2"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [],
+    "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+    "status": "completed"
+  },
+  "input": {
+    "text": "Ada\r\n7,1.25\r\none,two,three\r\n",
+    "bytes": 28,
+    "sha256": "19a001c28357bdc50aa8ff4ab54e574b40945efbc76f052af46ae6c3a9c70762"
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/rp2040js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-bytes",
+    "uartInputBytes": 28
+  },
+  "simulatorSourceHashes": {
+    "rp2040js-adapter.js": "78e0321b04421dd544209311d229a4e9a06369b1f681c0b0ebbfa4d49a59b7d2",
+    "uf2.js": "9743cf378e7ff1163ba69b5f90566a191f490b1028372ac8807f73c828551fc4"
+  },
+  "coldBoots": [
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+      "uartInput": [
+        {
+          "prompt": "name: ",
+          "input": "Ada\r\n",
+          "bytes": 5,
+          "atMs": 1
+        },
+        {
+          "prompt": "pair: ",
+          "input": "7,1.25\r\n",
+          "bytes": 8,
+          "atMs": 2
+        },
+        {
+          "prompt": "line: ",
+          "input": "one,two,three\r\n",
+          "bytes": 15,
+          "atMs": 3.000008
+        }
+      ],
+      "simulatedMs": 100.000776,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    },
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+      "uartInput": [
+        {
+          "prompt": "name: ",
+          "input": "Ada\r\n",
+          "bytes": 5,
+          "atMs": 1
+        },
+        {
+          "prompt": "pair: ",
+          "input": "7,1.25\r\n",
+          "bytes": 8,
+          "atMs": 2
+        },
+        {
+          "prompt": "line: ",
+          "input": "one,two,three\r\n",
+          "bytes": 15,
+          "atMs": 3.000008
+        }
+      ],
+      "simulatedMs": 100.000776,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    }
+  ]
+}

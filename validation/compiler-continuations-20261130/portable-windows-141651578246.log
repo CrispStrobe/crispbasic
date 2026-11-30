@@ -1,0 +1,263 @@
+﻿2026-11-30T05:26:41.4430393Z Current runner version: '2.338.2'
+2026-11-30T05:26:41.4451671Z ##[group]Runner Image Provisioner
+2026-11-30T05:26:41.4452289Z Hosted Compute Agent
+2026-11-30T05:26:41.4452753Z Version: 20261111.635
+2026-11-30T05:26:41.4453251Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T05:26:41.4453792Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T05:26:41.4454325Z Worker ID: {117e5668-b13d-4f15-bf7e-01e654fa45dd}
+2026-11-30T05:26:41.4454847Z Region: westus3
+2026-11-30T05:26:41.4455258Z Cloud: Azure
+2026-11-30T05:26:41.4455673Z ##[endgroup]
+2026-11-30T05:26:41.4456618Z ##[group]Operating System
+2026-11-30T05:26:41.4457104Z Microsoft Windows Server 2025
+2026-11-30T05:26:41.4457556Z 10.0.26100
+2026-11-30T05:26:41.4457944Z Datacenter
+2026-11-30T05:26:41.4458325Z ##[endgroup]
+2026-11-30T05:26:41.4458712Z ##[group]Runner Image
+2026-11-30T05:26:41.4459165Z Image: windows-2025-vs2026
+2026-11-30T05:26:41.4459603Z Version: 20261123.321.1
+2026-11-30T05:26:41.4460886Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-30T05:26:41.4462134Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-30T05:26:41.4463275Z ##[endgroup]
+2026-11-30T05:26:41.4464121Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T05:26:41.4465661Z Contents: read
+2026-11-30T05:26:41.4466129Z Metadata: read
+2026-11-30T05:26:41.4466549Z ##[endgroup]
+2026-11-30T05:26:41.4468150Z Secret source: Actions
+2026-11-30T05:26:41.4468821Z Cache mode: write
+2026-11-30T05:26:41.4469368Z Prepare workflow directory
+2026-11-30T05:26:41.4758617Z Prepare all required actions
+2026-11-30T05:26:41.4798707Z Getting action download info
+2026-11-30T05:26:41.8094950Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T05:26:41.9150965Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-30T05:26:42.0661035Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-11-30T05:26:42.7897596Z Complete job name: Portable CLI windows-2025
+2026-11-30T05:26:43.0216104Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-11-30T05:26:43.0217178Z with:
+2026-11-30T05:26:43.0217496Z   repository: CrispStrobe/crispbasic
+2026-11-30T05:26:43.0220967Z   token: ***
+2026-11-30T05:26:43.0221276Z   ssh-strict: true
+2026-11-30T05:26:43.0221589Z   ssh-user: git
+2026-11-30T05:26:43.0221908Z   persist-credentials: true
+2026-11-30T05:26:43.0222251Z   clean: true
+2026-11-30T05:26:43.0222565Z   sparse-checkout-cone-mode: true
+2026-11-30T05:26:43.0222929Z   fetch-depth: 1
+2026-11-30T05:26:43.0223224Z   fetch-tags: false
+2026-11-30T05:26:43.0223529Z   show-progress: true
+2026-11-30T05:26:43.0223849Z   lfs: false
+2026-11-30T05:26:43.0224333Z   submodules: false
+2026-11-30T05:26:43.0224837Z   set-safe-directory: true
+2026-11-30T05:26:43.0225193Z   allow-unsafe-pr-checkout: false
+2026-11-30T05:26:43.0225772Z ##[endgroup]
+2026-11-30T05:26:43.2955204Z Syncing repository: CrispStrobe/crispbasic
+2026-11-30T05:26:43.2956762Z ##[group]Getting Git version info
+2026-11-30T05:26:43.2957299Z Working directory is 'D:\a\crispbasic\crispbasic'
+2026-11-30T05:26:43.4662716Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T05:26:44.0893807Z git version 2.56.1.windows.1
+2026-11-30T05:26:44.0932273Z ##[endgroup]
+2026-11-30T05:26:44.0947743Z Temporarily overriding HOME='D:\a\_temp\0265a4d9-5a74-4ccc-903c-20032e408bde' before making global git config changes
+2026-11-30T05:26:44.0949062Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T05:26:44.0957013Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\crispbasic\crispbasic
+2026-11-30T05:26:44.2326975Z Deleting the contents of 'D:\a\crispbasic\crispbasic'
+2026-11-30T05:26:44.2332109Z ##[group]Initializing the repository
+2026-11-30T05:26:44.2340432Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\crispbasic\crispbasic
+2026-11-30T05:26:44.3049671Z Initialized empty Git repository in D:/a/crispbasic/crispbasic/.git/
+2026-11-30T05:26:44.3093627Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/CrispStrobe/crispbasic
+2026-11-30T05:26:44.3773895Z ##[endgroup]
+2026-11-30T05:26:44.3775014Z ##[group]Disabling automatic garbage collection
+2026-11-30T05:26:44.3780556Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-30T05:26:44.4069292Z ##[endgroup]
+2026-11-30T05:26:44.4070577Z ##[group]Setting up auth
+2026-11-30T05:26:44.4078762Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T05:26:44.4422955Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T05:26:46.5995209Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T05:26:46.6284186Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T05:26:47.0621640Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T05:26:47.0922718Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T05:26:47.5227423Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-30T05:26:47.5530418Z ##[endgroup]
+2026-11-30T05:26:47.5530982Z ##[group]Fetching the repository
+2026-11-30T05:26:47.5542732Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7:refs/remotes/pull/16/merge
+2026-11-30T05:26:49.2719266Z From https://github.com/CrispStrobe/crispbasic
+2026-11-30T05:26:49.2719935Z  * [new ref]         fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7 -> pull/16/merge
+2026-11-30T05:26:49.2750441Z ##[endgroup]
+2026-11-30T05:26:49.2751176Z ##[group]Determining the checkout info
+2026-11-30T05:26:49.2753169Z ##[endgroup]
+2026-11-30T05:26:49.2760564Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-30T05:26:49.3245586Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-30T05:26:49.3529432Z ##[group]Checking out the ref
+2026-11-30T05:26:49.3535951Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/16/merge
+2026-11-30T05:26:49.5288194Z Note: switching to 'refs/remotes/pull/16/merge'.
+2026-11-30T05:26:49.5288590Z 
+2026-11-30T05:26:49.5288872Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-30T05:26:49.5289501Z changes and commit them, and you can discard any commits you make in this
+2026-11-30T05:26:49.5290079Z state without impacting any branches by switching back to a branch.
+2026-11-30T05:26:49.5290418Z 
+2026-11-30T05:26:49.5290631Z If you want to create a new branch to retain commits you create, you may
+2026-11-30T05:26:49.5291201Z do so (now or later) by using -c with the switch command. Example:
+2026-11-30T05:26:49.5291419Z 
+2026-11-30T05:26:49.5291525Z   git switch -c <new-branch-name>
+2026-11-30T05:26:49.5291673Z 
+2026-11-30T05:26:49.5291748Z Or undo this operation with:
+2026-11-30T05:26:49.5291881Z 
+2026-11-30T05:26:49.5291945Z   git switch -
+2026-11-30T05:26:49.5292077Z 
+2026-11-30T05:26:49.5293074Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-30T05:26:49.5293308Z 
+2026-11-30T05:26:49.5293596Z HEAD is now at fa4d1e5 Merge 4fce04bf55990ac15da949f78adba841b0375fc4 into 344c1b43ba5125852b86dedaa8b1a6d306175c7c
+2026-11-30T05:26:49.5400242Z ##[endgroup]
+2026-11-30T05:26:49.6172978Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-30T05:26:49.6441162Z fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7
+2026-11-30T05:26:49.7106019Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-11-30T05:26:49.7106378Z with:
+2026-11-30T05:26:49.7106537Z   node-version: 22
+2026-11-30T05:26:49.7106699Z   always-auth: false
+2026-11-30T05:26:49.7106862Z   check-latest: false
+2026-11-30T05:26:49.7109180Z   token: ***
+2026-11-30T05:26:49.7109340Z ##[endgroup]
+2026-11-30T05:26:49.8603125Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+2026-11-30T05:26:49.8609588Z (node:4072) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:49.8610282Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:49.8612164Z ##[group]Environment details
+2026-11-30T05:26:56.1822145Z node: v22.23.5
+2026-11-30T05:26:56.1822406Z npm: 10.9.9
+2026-11-30T05:26:56.1822585Z yarn: 1.22.22
+2026-11-30T05:26:56.1823340Z ##[endgroup]
+2026-11-30T05:26:56.2102968Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-11-30T05:26:56.2103356Z with:
+2026-11-30T05:26:56.2103587Z   name: crispbasic-wasm-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7
+2026-11-30T05:26:56.2103865Z   path: .build/wasm
+2026-11-30T05:26:56.2104022Z   merge-multiple: false
+2026-11-30T05:26:56.2104198Z   repository: CrispStrobe/crispbasic
+2026-11-30T05:26:56.2104383Z   run-id: 46359249920
+2026-11-30T05:26:56.2104531Z ##[endgroup]
+2026-11-30T05:26:56.3484445Z Downloading single artifact
+2026-11-30T05:26:56.3661088Z (node:5000) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:56.3661746Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:56.5850369Z Preparing to download the following artifacts:
+2026-11-30T05:26:56.5851251Z - crispbasic-wasm-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7 (ID: 15349308605, Size: 123056, Expected Digest: sha256:03176175023cfd85d8d86e24b226efb6ef7e9e2e150699f83fad532dc399384b)
+2026-11-30T05:26:56.7908987Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/ef93eefe-987c-8fdc-9f75-2fd18282e002/workflow-job-run-425da334-18cb-5f8f-b4c0-49991c79b283/artifacts/e2ddea8523ed7f03ad83214e5b50d9a891be9f7a2369644ae5ad869e82adc9d7.zip
+2026-11-30T05:26:56.7910758Z Starting download of artifact to: D:\a\crispbasic\crispbasic\.build\wasm
+2026-11-30T05:26:57.0311878Z (node:5000) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-11-30T05:26:57.1349058Z SHA256 digest of downloaded artifact is 03176175023cfd85d8d86e24b226efb6ef7e9e2e150699f83fad532dc399384b
+2026-11-30T05:26:57.1349571Z Artifact download completed successfully.
+2026-11-30T05:26:57.1349842Z Total of 1 artifact(s) downloaded
+2026-11-30T05:26:57.1357100Z Download artifact has finished successfully
+2026-11-30T05:26:57.1615280Z ##[group]Run node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
+2026-11-30T05:26:57.1615787Z [36;1mnode --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs[0m
+2026-11-30T05:26:57.2592643Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T05:26:57.2592952Z ##[endgroup]
+2026-11-30T05:26:57.7312474Z TAP version 13
+2026-11-30T05:26:58.3588025Z # Subtest: CLI capability discovery requires no program or built interpreter artifact
+2026-11-30T05:26:58.3596480Z ok 1 - CLI capability discovery requires no program or built interpreter artifact
+2026-11-30T05:26:58.3597434Z   ---
+2026-11-30T05:26:58.3600393Z   duration_ms: 182.1219
+2026-11-30T05:26:58.3600812Z   type: 'test'
+2026-11-30T05:26:58.3601213Z   ...
+2026-11-30T05:26:58.3618576Z # Subtest: CLI and package version describe the same runtime revision
+2026-11-30T05:26:58.3623476Z ok 2 - CLI and package version describe the same runtime revision
+2026-11-30T05:26:58.3628964Z   ---
+2026-11-30T05:26:58.3629445Z   duration_ms: 0.3621
+2026-11-30T05:26:58.3629819Z   type: 'test'
+2026-11-30T05:26:58.3630190Z   ...
+2026-11-30T05:26:58.3630702Z # Subtest: CLI rejects ambiguous backend and discovery arguments before source access
+2026-11-30T05:26:58.3631993Z ok 3 - CLI rejects ambiguous backend and discovery arguments before source access
+2026-11-30T05:26:58.3632542Z   ---
+2026-11-30T05:26:58.3632850Z   duration_ms: 338.874
+2026-11-30T05:26:58.3633196Z   type: 'test'
+2026-11-30T05:26:58.3633506Z   ...
+2026-11-30T05:26:58.3634128Z # Subtest: fixture discovery reports the selected pins and limits without connecting hardware
+2026-11-30T05:26:58.3635447Z ok 4 - fixture discovery reports the selected pins and limits without connecting hardware
+2026-11-30T05:26:58.3636051Z   ---
+2026-11-30T05:26:58.3636365Z   duration_ms: 69.7243
+2026-11-30T05:26:58.3636712Z   type: 'test'
+2026-11-30T05:26:58.3637021Z   ...
+2026-11-30T05:26:58.3637671Z # Subtest: fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+2026-11-30T05:26:58.3638591Z ok 5 - fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+2026-11-30T05:26:58.3639182Z   ---
+2026-11-30T05:26:58.3639497Z   duration_ms: 1.0523
+2026-11-30T05:26:58.3639861Z   type: 'test'
+2026-11-30T05:26:58.3640160Z   ...
+2026-11-30T05:26:58.3640858Z # Subtest: invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+2026-11-30T05:26:58.3645002Z ok 6 - invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+2026-11-30T05:26:58.3645681Z   ---
+2026-11-30T05:26:58.3646373Z   duration_ms: 0.7664
+2026-11-30T05:26:58.3647003Z   type: 'test'
+2026-11-30T05:26:58.3647342Z   ...
+2026-11-30T05:26:58.5459932Z # Subtest: portable CLI qualification requires the real WASM artifact
+2026-11-30T05:26:58.5460971Z ok 7 - portable CLI qualification requires the real WASM artifact
+2026-11-30T05:26:58.5461419Z   ---
+2026-11-30T05:26:58.5461686Z   duration_ms: 32.3014
+2026-11-30T05:26:58.5461955Z   type: 'test'
+2026-11-30T05:26:58.5462165Z   ...
+2026-11-30T05:26:58.5462705Z # Subtest: WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-11-30T05:26:58.5463750Z ok 8 - WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-11-30T05:26:58.5464234Z   ---
+2026-11-30T05:26:58.5464429Z   duration_ms: 367.192
+2026-11-30T05:26:58.5464662Z   type: 'test'
+2026-11-30T05:26:58.5464871Z   ...
+2026-11-30T05:26:58.5466800Z # Subtest: WASM CLI supplies both piped and file input and terminates after EOF
+2026-11-30T05:26:58.5468296Z ok 9 - WASM CLI supplies both piped and file input and terminates after EOF
+2026-11-30T05:26:58.5468761Z   ---
+2026-11-30T05:26:58.5469002Z   duration_ms: 395.8534
+2026-11-30T05:26:58.5469270Z   type: 'test'
+2026-11-30T05:26:58.5469473Z   ...
+2026-11-30T05:26:58.8504408Z # Subtest: WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-11-30T05:26:58.8507518Z ok 10 - WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-11-30T05:26:58.8508077Z   ---
+2026-11-30T05:26:58.8508329Z   duration_ms: 304.2104
+2026-11-30T05:26:58.8508599Z   type: 'test'
+2026-11-30T05:26:58.8508824Z   ...
+2026-11-30T05:26:59.2105718Z # Subtest: WASM CLI timeout and output bounds have stable terminal exit codes
+2026-11-30T05:26:59.2106749Z ok 11 - WASM CLI timeout and output bounds have stable terminal exit codes
+2026-11-30T05:26:59.2107207Z   ---
+2026-11-30T05:26:59.2107461Z   duration_ms: 360.1566
+2026-11-30T05:26:59.2108028Z   type: 'test'
+2026-11-30T05:26:59.2108233Z   ...
+2026-11-30T05:26:59.4668957Z # Subtest: portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-11-30T05:26:59.4670014Z ok 12 - portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-11-30T05:26:59.4670434Z   ---
+2026-11-30T05:26:59.4670655Z   duration_ms: 256.4461
+2026-11-30T05:26:59.4670954Z   type: 'test'
+2026-11-30T05:26:59.4671172Z   ...
+2026-11-30T05:26:59.5970614Z # Subtest: simulation budget is terminal and retains the completed trace
+2026-11-30T05:26:59.5971654Z ok 13 - simulation budget is terminal and retains the completed trace
+2026-11-30T05:26:59.5972057Z   ---
+2026-11-30T05:26:59.5972219Z   duration_ms: 130.1717
+2026-11-30T05:26:59.5972401Z   type: 'test'
+2026-11-30T05:26:59.5972554Z   ...
+2026-11-30T05:26:59.6627483Z # Subtest: invalid simulation fixtures never run or emit partial program output
+2026-11-30T05:26:59.6628305Z ok 14 - invalid simulation fixtures never run or emit partial program output
+2026-11-30T05:26:59.6628824Z   ---
+2026-11-30T05:26:59.6629042Z   duration_ms: 65.4051
+2026-11-30T05:26:59.6629292Z   type: 'test'
+2026-11-30T05:26:59.6629755Z   ...
+2026-11-30T05:26:59.6732721Z 1..14
+2026-11-30T05:26:59.6732930Z # tests 14
+2026-11-30T05:26:59.6733171Z # suites 0
+2026-11-30T05:26:59.6733542Z # pass 14
+2026-11-30T05:26:59.6734220Z # fail 0
+2026-11-30T05:26:59.6735021Z # cancelled 0
+2026-11-30T05:26:59.6736076Z # skipped 0
+2026-11-30T05:26:59.6736396Z # todo 0
+2026-11-30T05:26:59.6737147Z # duration_ms 2032.8135
+2026-11-30T05:26:59.7981966Z Post job cleanup.
+2026-11-30T05:26:59.9165572Z (node:8012) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:59.9166593Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:59.9422837Z Post job cleanup.
+2026-11-30T05:27:00.0773225Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T05:27:00.1118085Z git version 2.56.1.windows.1
+2026-11-30T05:27:00.1179260Z Temporarily overriding HOME='D:\a\_temp\c299a040-2d42-4df8-9b2d-369d5d9e3554' before making global git config changes
+2026-11-30T05:27:00.1180272Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T05:27:00.1189136Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\crispbasic\crispbasic
+2026-11-30T05:27:00.1573211Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T05:27:00.1896185Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T05:27:00.6398872Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T05:27:00.6665483Z http.https://github.com/.extraheader
+2026-11-30T05:27:00.6701221Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T05:27:00.6994621Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T05:27:01.1491829Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T05:27:01.1832724Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T05:27:01.6663318Z Cleaning up orphan processes
+2026-11-30T05:27:01.6771048Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

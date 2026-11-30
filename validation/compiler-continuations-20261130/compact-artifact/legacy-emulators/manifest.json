@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "purpose": "independent test CPU oracles; never linked into target programs",
+  "apout": {
+    "repository": "https://github.com/DoctorWkt/Apout",
+    "commit": "e88a446ace064f5a41e1a47d9ae8278b83b27a20",
+    "patches": {
+      "apout-align-stack.patch": "f84bf7337751af85d7781f33aeaf64f0400432810609a02b53fcde590334d4f0",
+      "apout-fixed-width.patch": "cb6c2720fb27ce5cc7840df20f7a32184dafa2ca4b2c14303df3ee9dace9a52c"
+    }
+  },
+  "musashi": {
+    "repository": "https://github.com/kstenerud/Musashi",
+    "commit": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd"
+  },
+  "binaries": {
+    "apout-v7": "660659dd1b1dfec8b13e038166b6477d38fbdb0a7d81adac2d9b35b984bb511c",
+    "bk-oracle": "cbdc1966a600a06e228c38a90141bffdd7ecd1aad862fc0c4b543e96c233cd3a",
+    "m68000-oracle": "86e69c083506ef80929d06fa45c75b375abb989843b13412fe02abc3b0f81bab"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/overflow.bas",
+  "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+  "generatedCSha256": "fe9e2f9475e2b68e1ae5829ce861c9567d2a71e9a01fc30f939a1a038306523d",
+  "target": "pico",
+  "build": {
+    "schemaVersion": 1,
+    "target": "pico",
+    "toolchain": "pico-sdk",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-overflow.uf2",
+        "bytes": 96256,
+        "sha256": "841f86ef9458a51f9534671dd5adc32ef3e8c2cffcd7132ac5fb267af06fc071",
+        "format": "uf2"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-overflow.elf",
+        "bytes": 648552,
+        "sha256": "db3d5af1297c16b8f755cccf72a8ddc3a77f94aa0b3730e2f2e79c1eb4fc43d4",
+        "format": "elf"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-overflow.bin",
+        "bytes": 47916,
+        "sha256": "a953dc27db3586ece7fa91893781a725a95974dfbd5fa29456447fdfb785e94d",
+        "format": "bin"
+      }
+    ],
+    "commands": [
+      {
+        "executable": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build",
+          "-DPICO_SDK_PATH=/home/runner/work/crispbasic/crispbasic/.build/pico-sdk",
+          "-DPICO_BOARD=pico",
+          "-DPICO_PLATFORM=rp2040",
+          "-DPICO_SDK_FETCH_FROM_GIT=OFF",
+          "-DCMAKE_BUILD_TYPE=MinSizeRel"
+        ]
+      },
+      {
+        "executable": "cmake",
+        "args": [
+          "--build",
+          "build",
+          "--parallel",
+          "2"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [],
+    "output": "before overflow\r\n",
+    "status": "error",
+    "error": {
+      "code": 20,
+      "message": "Number too big",
+      "basicLine": 3,
+      "kind": "basic",
+      "line": 3,
+      "filename": "overflow.bas"
+    }
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/rp2040js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-prefix-and-runtime-error"
+  },
+  "simulatorSourceHashes": {
+    "rp2040js-adapter.js": "78e0321b04421dd544209311d229a4e9a06369b1f681c0b0ebbfa4d49a59b7d2",
+    "uf2.js": "9743cf378e7ff1163ba69b5f90566a191f490b1028372ac8807f73c828551fc4"
+  },
+  "coldBoots": [
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\r\n",
+      "programOutput": "before overflow\r\n",
+      "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\r\n",
+      "simulatedMs": 100.000792,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    },
+    {
+      "pin": "GP13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\r\n",
+      "programOutput": "before overflow\r\n",
+      "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\r\n",
+      "simulatedMs": 100.000792,
+      "stats": {
+        "pinChangeCount": 33,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    }
+  ]
+}

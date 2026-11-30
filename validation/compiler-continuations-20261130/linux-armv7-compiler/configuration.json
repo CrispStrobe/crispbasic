@@ -1,0 +1,11 @@
+{
+  "triplet": "arm-linux-gnueabihf",
+  "emulator": "/usr/bin/qemu-arm",
+  "cpu": "cortex-a7",
+  "elf_class": 1,
+  "machine": 40,
+  "target": "linux-armv7",
+  "cc": "/usr/bin/arm-linux-gnueabihf-gcc-13",
+  "sysroot": "/usr/arm-linux-gnueabihf",
+  "elf_log": "/home/runner/work/crispbasic/crispbasic/.build/compiler-cpu-linux-armv7/compiled-elfs.jsonl"
+}

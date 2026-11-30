@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/input.bas",
+  "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+  "generatedCSha256": "410accaad6ff00fe77c76e3ce56a1752edb779c96aba925b0f59a62915af03a6",
+  "target": "arduino-uno",
+  "build": {
+    "schemaVersion": 1,
+    "target": "arduino-uno",
+    "toolchain": "avr-gcc",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-input.hex",
+        "bytes": 51862,
+        "sha256": "e5196df96c99c72e8a7eca457ad48175b45b6db02bb42c6f8f2c1f454e0fbe1c",
+        "format": "ihex"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-input.elf",
+        "bytes": 55368,
+        "sha256": "584b5bfb8da87e95481689d597ccf39eb5c91905359bac4883cbbc5efeaec40b",
+        "format": "elf"
+      }
+    ],
+    "resources": {
+      "flashBytes": 18430,
+      "staticRamBytes": 656,
+      "flashLimitBytes": 32256,
+      "staticRamLimitBytes": 1536,
+      "reservedStackBytes": 512,
+      "numericFormat": "binary64"
+    },
+    "commands": [
+      {
+        "executable": "avr-gcc",
+        "args": [
+          "-std=c99",
+          "-Os",
+          "-mmcu=atmega328p",
+          "-DF_CPU=16000000UL",
+          "-mdouble=64",
+          "-mlong-double=64",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "program.c",
+          "-Wl,--gc-sections",
+          "-Wl,-u,vfprintf",
+          "-lprintf_flt",
+          "-lm",
+          "-o",
+          "program.elf"
+        ]
+      },
+      {
+        "executable": "avr-size",
+        "args": [
+          "-A",
+          "program.elf"
+        ]
+      },
+      {
+        "executable": "avr-objcopy",
+        "args": [
+          "-O",
+          "ihex",
+          "-R",
+          ".eeprom",
+          "program.elf",
+          "program.hex"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [],
+    "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+    "status": "completed"
+  },
+  "input": {
+    "text": "Ada\r\n7,1.25\r\none,two,three\r\n",
+    "bytes": 28,
+    "sha256": "19a001c28357bdc50aa8ff4ab54e574b40945efbc76f052af46ae6c3a9c70762"
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/avr8js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-bytes",
+    "uartInputBytes": 28
+  },
+  "simulatorSourceHashes": {
+    "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+    "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+  },
+  "coldBoots": [
+    {
+      "pin": "D13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+      "uartInput": [
+        {
+          "prompt": "name: ",
+          "input": "Ada\r\n",
+          "bytes": 5,
+          "atMs": 6.000188
+        },
+        {
+          "prompt": "pair: ",
+          "input": "7,1.25\r\n",
+          "bytes": 8,
+          "atMs": 18.00075
+        },
+        {
+          "prompt": "line: ",
+          "input": "one,two,three\r\n",
+          "bytes": 15,
+          "atMs": 34.0015
+        }
+      ],
+      "simulatedMs": 111.00375,
+      "stats": {
+        "pinChangeCount": 20,
+        "advanceToCount": 111,
+        "adcReadCount": 0,
+        "instructions": 1035184,
+        "sleptCycles": 0
+      }
+    },
+    {
+      "pin": "D13",
+      "edges": [],
+      "authoredEdges": [],
+      "intervals": [],
+      "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+      "uartInput": [
+        {
+          "prompt": "name: ",
+          "input": "Ada\r\n",
+          "bytes": 5,
+          "atMs": 6.000188
+        },
+        {
+          "prompt": "pair: ",
+          "input": "7,1.25\r\n",
+          "bytes": 8,
+          "atMs": 18.00075
+        },
+        {
+          "prompt": "line: ",
+          "input": "one,two,three\r\n",
+          "bytes": 15,
+          "atMs": 34.0015
+        }
+      ],
+      "simulatedMs": 111.00375,
+      "stats": {
+        "pinChangeCount": 20,
+        "advanceToCount": 111,
+        "adcReadCount": 0,
+        "instructions": 1035184,
+        "sleptCycles": 0
+      }
+    }
+  ]
+}

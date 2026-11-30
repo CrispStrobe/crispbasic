@@ -1,0 +1,2108 @@
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 test:compiler:parity
+> node --test tests/compiler-parity.test.mjs tests/compiler-regressions.test.mjs tests/compiler-for.test.mjs tests/compiler-keyword-boundaries.test.mjs tests/compiler-data.test.mjs tests/compiler-format.test.mjs tests/compiler-storage-extensions.test.mjs tests/compiler-output.test.mjs tests/compiler-target-regressions.test.mjs tests/compiler-continuation.test.mjs
+
+TAP version 13
+# Subtest: independent C99 / BBCSDL native continuation: continued literal strings concatenate across three physical records
+ok 1 - independent C99 / BBCSDL native continuation: continued literal strings concatenate across three physical records
+  ---
+  duration_ms: 375.312142
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued string functions keep evaluation order and results
+ok 2 - independent C99 / BBCSDL native continuation: continued string functions keep evaluation order and results
+  ---
+  duration_ms: 354.349247
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued arithmetic retains precedence and unary binding
+ok 3 - independent C99 / BBCSDL native continuation: continued arithmetic retains precedence and unary binding
+  ---
+  duration_ms: 391.492012
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued PRINT apostrophes follow completed function calls
+ok 4 - independent C99 / BBCSDL native continuation: continued PRINT apostrophes follow completed function calls
+  ---
+  duration_ms: 323.359659
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued PRINT items retain width instead of merging numeric tokens
+ok 5 - independent C99 / BBCSDL native continuation: continued PRINT items retain width instead of merging numeric tokens
+  ---
+  duration_ms: 217.676232
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued PRINT preserves separators and Latin-1 strings
+ok 6 - independent C99 / BBCSDL native continuation: continued PRINT preserves separators and Latin-1 strings
+  ---
+  duration_ms: 246.965864
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued function arguments retain left-to-right side effects
+ok 7 - independent C99 / BBCSDL native continuation: continued function arguments retain left-to-right side effects
+  ---
+  duration_ms: 427.969921
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued arguments may begin after an opening parenthesis
+ok 8 - independent C99 / BBCSDL native continuation: continued arguments may begin after an opening parenthesis
+  ---
+  duration_ms: 310.689359
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued array expressions retain multidimensional indexing
+ok 9 - independent C99 / BBCSDL native continuation: continued array expressions retain multidimensional indexing
+  ---
+  duration_ms: 275.029064
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued statements execute within ordinary structured loops
+ok 10 - independent C99 / BBCSDL native continuation: continued statements execute within ordinary structured loops
+  ---
+  duration_ms: 330.618663
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: continued arithmetic inside a parenthesis closes on a later record
+ok 11 - independent C99 / BBCSDL native continuation: continued arithmetic inside a parenthesis closes on a later record
+  ---
+  duration_ms: 291.875336
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: literal backslashes remain data in strings REM and DATA
+ok 12 - independent C99 / BBCSDL native continuation: literal backslashes remain data in strings REM and DATA
+  ---
+  duration_ms: 280.75479
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native continuation: numbered continuation records retain their source identities
+ok 13 - independent C99 / BBCSDL native continuation: numbered continuation records retain their source identities
+  ---
+  duration_ms: 275.575459
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: division after a continued operand is attributed to that record
+ok 14 - independent continuation errors / native: division after a continued operand is attributed to that record
+  ---
+  duration_ms: 298.510432
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: DIV lookahead crosses a continuation before performing the operation
+ok 15 - independent continuation errors / native: DIV lookahead crosses a continuation before performing the operation
+  ---
+  duration_ms: 361.637597
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: exponentiation fails before its subsequent continuation lookahead
+ok 16 - independent continuation errors / native: exponentiation fails before its subsequent continuation lookahead
+  ---
+  duration_ms: 285.448096
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a closing parenthesis keeps inner arithmetic before the continuation
+ok 17 - independent continuation errors / native: a closing parenthesis keeps inner arithmetic before the continuation
+  ---
+  duration_ms: 344.134716
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: an undefined leaf before continuation fails before lookahead
+ok 18 - independent continuation errors / native: an undefined leaf before continuation fails before lookahead
+  ---
+  duration_ms: 260.423637
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: an undefined leaf after continuation uses the later record
+ok 19 - independent continuation errors / native: an undefined leaf after continuation uses the later record
+  ---
+  duration_ms: 259.836356
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a failing complete builtin precedes following continuation lookahead
+ok 20 - independent continuation errors / native: a failing complete builtin precedes following continuation lookahead
+  ---
+  duration_ms: 312.244924
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a builtin with a continued argument fails on the argument record
+ok 21 - independent continuation errors / native: a builtin with a continued argument fails on the argument record
+  ---
+  duration_ms: 263.79346
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a builtin argument lookahead crosses the join before its closing parenthesis
+ok 22 - independent continuation errors / native: a builtin argument lookahead crosses the join before its closing parenthesis
+  ---
+  duration_ms: 300.306965
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a continued FN call restores its caller line before later arithmetic
+ok 23 - independent continuation errors / native: a continued FN call restores its caller line before later arithmetic
+  ---
+  duration_ms: 303.651537
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a function failure retains the function body source line
+ok 24 - independent continuation errors / native: a function failure retains the function body source line
+  ---
+  duration_ms: 286.462315
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a first FN argument fails before later continued arguments
+ok 25 - independent continuation errors / native: a first FN argument fails before later continued arguments
+  ---
+  duration_ms: 322.641262
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: a later FN argument failure uses its continuation record
+ok 26 - independent continuation errors / native: a later FN argument failure uses its continuation record
+  ---
+  duration_ms: 280.749225
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: an earlier string argument type failure prevents later continued effects
+ok 27 - independent continuation errors / native: an earlier string argument type failure prevents later continued effects
+  ---
+  duration_ms: 242.234939
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: an earlier array bound failure prevents later continued effects
+ok 28 - independent continuation errors / native: an earlier array bound failure prevents later continued effects
+  ---
+  duration_ms: 243.356617
+  type: 'test'
+  ...
+# Subtest: independent continuation errors / native: numbered runtime failures retain physical and BASIC line identities
+ok 29 - independent continuation errors / native: numbered runtime failures retain physical and BASIC line identities
+  ---
+  duration_ms: 238.494667
+  type: 'test'
+  ...
+# Subtest: explicit continuation boundary / native: false IF cannot see ELSE on a continuation record
+ok 30 - explicit continuation boundary / native: false IF cannot see ELSE on a continuation record
+  ---
+  duration_ms: 29.101471
+  type: 'test'
+  ...
+# Subtest: explicit continuation boundary / native: THEN followed by a join is not physical end-of-line block syntax
+ok 31 - explicit continuation boundary / native: THEN followed by a join is not physical end-of-line block syntax
+  ---
+  duration_ms: 26.305896
+  type: 'test'
+  ...
+# Subtest: explicit continuation boundary / native: REM followed by a final slash skips a following leading-slash record
+ok 32 - explicit continuation boundary / native: REM followed by a final slash skips a following leading-slash record
+  ---
+  duration_ms: 33.182313
+  type: 'test'
+  ...
+# Subtest: explicit continuation boundary / native: an incomplete exponent before continuation is not a separate E variable
+ok 33 - explicit continuation boundary / native: an incomplete exponent before continuation is not a separate E variable
+  ---
+  duration_ms: 30.517328
+  type: 'test'
+  ...
+# Subtest: native: unsupported continuation shapes retain source-position diagnostics
+ok 34 - native: unsupported continuation shapes retain source-position diagnostics
+  ---
+  duration_ms: 1.650537
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA preserves unquoted spaces, trailing spaces, empty items and quoted commas
+ok 35 - independent C99 / BBCSDL native DATA: DATA preserves unquoted spaces, trailing spaces, empty items and quoted commas
+  ---
+  duration_ms: 288.299635
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA numeric literals use the qualified decimal and radix paths
+ok 36 - independent C99 / BBCSDL native DATA: DATA numeric literals use the qualified decimal and radix paths
+  ---
+  duration_ms: 326.97999
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: READ type chooses text or numeric interpretation and RESTORE resets the cursor
+ok 37 - independent C99 / BBCSDL native DATA: READ type chooses text or numeric interpretation and RESTORE resets the cursor
+  ---
+  duration_ms: 225.159687
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: a bare zero RESTORE literal is tokenized as a reset
+ok 38 - independent C99 / BBCSDL native DATA: a bare zero RESTORE literal is tokenized as a reset
+  ---
+  duration_ms: 258.654038
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: numeric DATA evaluates variables and ASCII operators when READ executes
+ok 39 - independent C99 / BBCSDL native DATA: numeric DATA evaluates variables and ASCII operators when READ executes
+  ---
+  duration_ms: 410.756568
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA after another statement is not found by READ
+ok 40 - independent C99 / BBCSDL native DATA: DATA after another statement is not found by READ
+  ---
+  duration_ms: 274.177466
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: RESTORE selects an existing non-DATA line and searches forward
+ok 41 - independent C99 / BBCSDL native DATA: RESTORE selects an existing non-DATA line and searches forward
+  ---
+  duration_ms: 242.237217
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: numeric and string READ follow their different DATA colon boundaries
+ok 42 - independent C99 / BBCSDL native DATA: numeric and string READ follow their different DATA colon boundaries
+  ---
+  duration_ms: 238.726182
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: empty DATA supplies one empty string before the next DATA record
+ok 43 - independent C99 / BBCSDL native DATA: empty DATA supplies one empty string before the next DATA record
+  ---
+  duration_ms: 282.088232
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA text does not tokenize function names
+ok 44 - independent C99 / BBCSDL native DATA: DATA text does not tokenize function names
+  ---
+  duration_ms: 272.990179
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: literal DATA backslashes survive string reads
+ok 45 - independent C99 / BBCSDL native DATA: literal DATA backslashes survive string reads
+  ---
+  duration_ms: 305.618967
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: numeric DATA array expressions retain argument commas
+ok 46 - independent C99 / BBCSDL native DATA: numeric DATA array expressions retain argument commas
+  ---
+  duration_ms: 360.127612
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: RESTORE evaluates an absolute expression and retains line-number wrapping
+ok 47 - independent C99 / BBCSDL native DATA: RESTORE evaluates an absolute expression and retains line-number wrapping
+  ---
+  duration_ms: 302.213301
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA preserves exact integers above two to the power of53
+ok 48 - independent C99 / BBCSDL native DATA: DATA preserves exact integers above two to the power of53
+  ---
+  duration_ms: 369.128086
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: no DATA
+ok 49 - independent C99 / BBCSDL native DATA: no DATA
+  ---
+  duration_ms: 157.907255
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: READ past final item
+ok 50 - independent C99 / BBCSDL native DATA: READ past final item
+  ---
+  duration_ms: 214.4143
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: RESTORE missing line
+ok 51 - independent C99 / BBCSDL native DATA: RESTORE missing line
+  ---
+  duration_ms: 157.299106
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: RESTORE parenthesized zero requires an existing line
+ok 52 - independent C99 / BBCSDL native DATA: RESTORE parenthesized zero requires an existing line
+  ---
+  duration_ms: 213.584056
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: RESTORE after the final DATA
+ok 53 - independent C99 / BBCSDL native DATA: RESTORE after the final DATA
+  ---
+  duration_ms: 183.664575
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: empty numeric DATA
+ok 54 - independent C99 / BBCSDL native DATA: empty numeric DATA
+  ---
+  duration_ms: 160.442397
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: quoted DATA is not a numeric expression
+ok 55 - independent C99 / BBCSDL native DATA: quoted DATA is not a numeric expression
+  ---
+  duration_ms: 178.907231
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: numeric DATA error uses its DATA source line
+ok 56 - independent C99 / BBCSDL native DATA: numeric DATA error uses its DATA source line
+  ---
+  duration_ms: 244.654523
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: DATA numeric overflow uses its DATA source line
+ok 57 - independent C99 / BBCSDL native DATA: DATA numeric overflow uses its DATA source line
+  ---
+  duration_ms: 243.982382
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: invalid separator is diagnosed at the next READ
+ok 58 - independent C99 / BBCSDL native DATA: invalid separator is diagnosed at the next READ
+  ---
+  duration_ms: 220.487273
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native DATA: un-tokenized function spelling is a DATA variable name
+ok 59 - independent C99 / BBCSDL native DATA: un-tokenized function spelling is a DATA variable name
+  ---
+  duration_ms: 186.193152
+  type: 'test'
+  ...
+# Subtest: native DATA: relative RESTORE and numeric DATA indirection have source-line refusals
+ok 60 - native DATA: relative RESTORE and numeric DATA indirection have source-line refusals
+  ---
+  duration_ms: 1.476157
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL FOR native: FOR compares fractional sums before integer variable storage
+ok 61 - independent C99 / BBCSDL FOR native: FOR compares fractional sums before integer variable storage
+  ---
+  duration_ms: 498.224478
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL FOR native: FOR preserves real-valued integral increments
+ok 62 - independent C99 / BBCSDL FOR native: FOR preserves real-valued integral increments
+  ---
+  duration_ms: 493.847469
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL FOR native: zero STEP retains target-profile handling
+ok 63 - independent C99 / BBCSDL FOR native: zero STEP retains target-profile handling
+  ---
+  duration_ms: 643.15108
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: initial format binding and default conversions
+ok 64 - independent C99 / BBCSDL native numeric format: initial format binding and default conversions
+  ---
+  duration_ms: 351.012933
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: fixed fields, comma alignment and semicolon suppression
+ok 65 - independent C99 / BBCSDL native numeric format: fixed fields, comma alignment and semicolon suppression
+  ---
+  duration_ms: 376.158243
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: general precision, default precision and ignored mode bits
+ok 66 - independent C99 / BBCSDL native numeric format: general precision, default precision and ignored mode bits
+  ---
+  duration_ms: 384.658013
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: exponential precision and padded exponent fields
+ok 67 - independent C99 / BBCSDL native numeric format: exponential precision and padded exponent fields
+  ---
+  duration_ms: 359.650204
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: STR formatting opt-in and decimal commas
+ok 68 - independent C99 / BBCSDL native numeric format: STR formatting opt-in and decimal commas
+  ---
+  duration_ms: 447.165138
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: fixed rounding and signed zero
+ok 69 - independent C99 / BBCSDL native numeric format: fixed rounding and signed zero
+  ---
+  duration_ms: 416.903435
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: exact large integers at high general precision
+ok 70 - independent C99 / BBCSDL native numeric format: exact large integers at high general precision
+  ---
+  duration_ms: 360.684547
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: all precision bytes and results beyond the local buffer
+ok 71 - independent C99 / BBCSDL native numeric format: all precision bytes and results beyond the local buffer
+  ---
+  duration_ms: 391.81238
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: negative control word and hexadecimal independence
+ok 72 - independent C99 / BBCSDL native numeric format: negative control word and hexadecimal independence
+  ---
+  duration_ms: 400.301965
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native numeric format: localized formatting control and caller width restoration
+ok 73 - independent C99 / BBCSDL native numeric format: localized formatting control and caller width restoration
+  ---
+  duration_ms: 336.569298
+  type: 'test'
+  ...
+# Subtest: formatting control cannot silently become an array
+ok 74 - formatting control cannot silently become an array
+  ---
+  duration_ms: 1.235563
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: ORDER%
+ok 75 - reserved prefix cannot become an assignment variable: ORDER%
+  ---
+  duration_ms: 45.800484
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: ANDvalue%
+ok 76 - reserved prefix cannot become an assignment variable: ANDvalue%
+  ---
+  duration_ms: 33.769099
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: DIVvalue%
+ok 77 - reserved prefix cannot become an assignment variable: DIVvalue%
+  ---
+  duration_ms: 36.994938
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: EORvalue%
+ok 78 - reserved prefix cannot become an assignment variable: EORvalue%
+  ---
+  duration_ms: 36.167258
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: MODvalue%
+ok 79 - reserved prefix cannot become an assignment variable: MODvalue%
+  ---
+  duration_ms: 35.581725
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: MODEvalue%
+ok 80 - reserved prefix cannot become an assignment variable: MODEvalue%
+  ---
+  duration_ms: 36.815536
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: NOTvalue%
+ok 81 - reserved prefix cannot become an assignment variable: NOTvalue%
+  ---
+  duration_ms: 33.394712
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: OPENINvalue%
+ok 82 - reserved prefix cannot become an assignment variable: OPENINvalue%
+  ---
+  duration_ms: 26.85114
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: OPENOUTvalue%
+ok 83 - reserved prefix cannot become an assignment variable: OPENOUTvalue%
+  ---
+  duration_ms: 26.461682
+  type: 'test'
+  ...
+# Subtest: reserved prefix cannot become an assignment variable: OPENUPvalue%
+ok 84 - reserved prefix cannot become an assignment variable: OPENUPvalue%
+  ---
+  duration_ms: 25.092812
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native keyword delimiters: legal delimited keyword prefixes remain variables
+ok 85 - independent C99 / BBCSDL native keyword delimiters: legal delimited keyword prefixes remain variables
+  ---
+  duration_ms: 314.501943
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native keyword delimiters: literal backslashes in strings and comments remain data
+ok 86 - independent C99 / BBCSDL native keyword delimiters: literal backslashes in strings and comments remain data
+  ---
+  duration_ms: 213.03832
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: WIDTH wraps printed text
+ok 87 - compiler output / BBCSDL native: WIDTH wraps printed text
+  ---
+  duration_ms: 218.695361
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: raw VDU preserves PRINT comma count
+ok 88 - compiler output / BBCSDL native: raw VDU preserves PRINT comma count
+  ---
+  duration_ms: 236.073619
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: raw carriage return preserves PRINT comma count
+ok 89 - compiler output / BBCSDL native: raw carriage return preserves PRINT comma count
+  ---
+  duration_ms: 249.358854
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: graphics bytes bypass PRINT count and WIDTH
+ok 90 - compiler output / BBCSDL native: graphics bytes bypass PRINT count and WIDTH
+  ---
+  duration_ms: 267.171543
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: GCOL evaluates arguments before command output
+ok 91 - compiler output / BBCSDL native: GCOL evaluates arguments before command output
+  ---
+  duration_ms: 289.154766
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: MODE and PLOT evaluate arguments in order
+ok 92 - compiler output / BBCSDL native: MODE and PLOT evaluate arguments in order
+  ---
+  duration_ms: 267.60117
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: VDU retains optional commas and all trailing delimiters
+ok 93 - compiler output / BBCSDL native: VDU retains optional commas and all trailing delimiters
+  ---
+  duration_ms: 181.231284
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT control bytes retain BBCSDL count behavior
+ok 94 - compiler output / BBCSDL native: PRINT control bytes retain BBCSDL count behavior
+  ---
+  duration_ms: 248.359936
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: COUNT and WIDTH reflect logical output state
+ok 95 - compiler output / BBCSDL native: COUNT and WIDTH reflect logical output state
+  ---
+  duration_ms: 257.626008
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: COUNT can exceed 255
+ok 96 - compiler output / BBCSDL native: COUNT can exceed 255
+  ---
+  duration_ms: 266.7113
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: changing WIDTH does not retroactively wrap
+ok 97 - compiler output / BBCSDL native: changing WIDTH does not retroactively wrap
+  ---
+  duration_ms: 255.455456
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: WIDTH narrows integer expressions to eight bits
+ok 98 - compiler output / BBCSDL native: WIDTH narrows integer expressions to eight bits
+  ---
+  duration_ms: 255.186767
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: CLS and MODE reset COUNT while CLG and OFF retain it
+ok 99 - compiler output / BBCSDL native: CLS and MODE reset COUNT while CLG and OFF retain it
+  ---
+  duration_ms: 243.717432
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: WIDTH stops comma padding after a wrapped line
+ok 100 - compiler output / BBCSDL native: WIDTH stops comma padding after a wrapped line
+  ---
+  duration_ms: 186.460382
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT trailing comma keeps its final newline
+ok 101 - compiler output / BBCSDL native: PRINT trailing comma keeps its final newline
+  ---
+  duration_ms: 234.024337
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT hex mode persists across adjacent values
+ok 102 - compiler output / BBCSDL native: PRINT hex mode persists across adjacent values
+  ---
+  duration_ms: 220.754483
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT hex mode permits strings
+ok 103 - compiler output / BBCSDL native: PRINT hex mode permits strings
+  ---
+  duration_ms: 226.188212
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT hex marker without a value
+ok 104 - compiler output / BBCSDL native: PRINT hex marker without a value
+  ---
+  duration_ms: 154.085572
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT newline retains hex mode
+ok 105 - compiler output / BBCSDL native: PRINT newline retains hex mode
+  ---
+  duration_ms: 221.804854
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: PRINT semicolon and comma reset hex mode
+ok 106 - compiler output / BBCSDL native: PRINT semicolon and comma reset hex mode
+  ---
+  duration_ms: 239.298177
+  type: 'test'
+  ...
+# Subtest: compiler output / BBCSDL native: nested PRINT does not change its caller hex mode
+ok 107 - compiler output / BBCSDL native: nested PRINT does not change its caller hex mode
+  ---
+  duration_ms: 242.231795
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: VDU "bad"
+ok 108 - compiler output failure / BBCSDL native: VDU "bad"
+  ---
+  duration_ms: 204.256545
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: MODE "bad"
+ok 109 - compiler output failure / BBCSDL native: MODE "bad"
+  ---
+  duration_ms: 173.844296
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: GCOL 1,"bad"
+ok 110 - compiler output failure / BBCSDL native: GCOL 1,"bad"
+  ---
+  duration_ms: 202.655988
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: PLOT 1,"bad",2
+ok 111 - compiler output failure / BBCSDL native: PLOT 1,"bad",2
+  ---
+  duration_ms: 241.535591
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: MOVE "bad",2
+ok 112 - compiler output failure / BBCSDL native: MOVE "bad",2
+  ---
+  duration_ms: 216.574678
+  type: 'test'
+  ...
+# Subtest: compiler output failure / BBCSDL native: DRAW BY 1,"bad"
+ok 113 - compiler output failure / BBCSDL native: DRAW BY 1,"bad"
+  ---
+  duration_ms: 243.477949
+  type: 'test'
+  ...
+# Subtest: compiler output diagnostic / BBCSDL native: empty VDU
+ok 114 - compiler output diagnostic / BBCSDL native: empty VDU
+  ---
+  duration_ms: 36.236402
+  type: 'test'
+  ...
+# Subtest: compiler output diagnostic / BBCSDL native: excess GCOL arguments
+ok 115 - compiler output diagnostic / BBCSDL native: excess GCOL arguments
+  ---
+  duration_ms: 37.846188
+  type: 'test'
+  ...
+# Subtest: compiler output diagnostic / BBCSDL native: comma following a VDU word separator
+ok 116 - compiler output diagnostic / BBCSDL native: comma following a VDU word separator
+  ---
+  duration_ms: 37.300385
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: keyword delimiters preserve legal variable names
+ok 117 - independent C99 / BBCSDL native: keyword delimiters preserve legal variable names
+  ---
+  duration_ms: 282.528733
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: default numeric storage preserves exact integer values
+ok 118 - independent C99 / BBCSDL native: default numeric storage preserves exact integer values
+  ---
+  duration_ms: 367.382287
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: VAL preserves exact integer tags and explicit real syntax
+ok 119 - independent C99 / BBCSDL native: VAL preserves exact integer tags and explicit real syntax
+  ---
+  duration_ms: 380.334064
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: decimal source and VAL share BBC digit scaling and exponent conversion
+ok 120 - independent C99 / BBCSDL native: decimal source and VAL share BBC digit scaling and exponent conversion
+  ---
+  duration_ms: 319.830322
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: scalar types and numeric print fields
+ok 121 - independent C99 / BBCSDL native: scalar types and numeric print fields
+  ---
+  duration_ms: 413.316477
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: integer arithmetic and signed division
+ok 122 - independent C99 / BBCSDL native: integer arithmetic and signed division
+  ---
+  duration_ms: 501.730416
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: FOR WHILE REPEAT and CASE
+ok 123 - independent C99 / BBCSDL native: FOR WHILE REPEAT and CASE
+  ---
+  duration_ms: 412.556106
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: FOR post-test entry and evaluated bounds
+ok 124 - independent C99 / BBCSDL native: FOR post-test entry and evaluated bounds
+  ---
+  duration_ms: 316.925836
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: nested block and inline conditionals
+ok 125 - independent C99 / BBCSDL native: nested block and inline conditionals
+  ---
+  duration_ms: 436.198494
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: dynamic LOCAL and parameter restoration
+ok 126 - independent C99 / BBCSDL native: dynamic LOCAL and parameter restoration
+  ---
+  duration_ms: 283.726242
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: recursive functions and string returns
+ok 127 - independent C99 / BBCSDL native: recursive functions and string returns
+  ---
+  duration_ms: 407.027702
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: left to right effects and CASE evaluates once
+ok 128 - independent C99 / BBCSDL native: left to right effects and CASE evaluates once
+  ---
+  duration_ms: 285.02753
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: multidimensional arrays and inclusive bounds
+ok 129 - independent C99 / BBCSDL native: multidimensional arrays and inclusive bounds
+  ---
+  duration_ms: 475.947533
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: string bytes slicing search and conversion
+ok 130 - independent C99 / BBCSDL native: string bytes slicing search and conversion
+  ---
+  duration_ms: 509.256552
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: mathematical functions
+ok 131 - independent C99 / BBCSDL native: mathematical functions
+  ---
+  duration_ms: 378.418465
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: TIME assignment and centiseconds
+ok 132 - independent C99 / BBCSDL native: TIME assignment and centiseconds
+  ---
+  duration_ms: 389.117692
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: line INPUT and numeric INPUT
+ok 133 - independent C99 / BBCSDL native: line INPUT and numeric INPUT
+  ---
+  duration_ms: 469.553977
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: INPUT LINE preserves commas
+ok 134 - independent C99 / BBCSDL native: INPUT LINE preserves commas
+  ---
+  duration_ms: 327.904657
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: INPUT prompt punctuation preserves question marks
+ok 135 - independent C99 / BBCSDL native: INPUT prompt punctuation preserves question marks
+  ---
+  duration_ms: 370.984577
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: numbered compact source
+ok 136 - independent C99 / BBCSDL native: numbered compact source
+  ---
+  duration_ms: 314.172422
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: embedded NUL string comparison
+ok 137 - independent C99 / BBCSDL native: embedded NUL string comparison
+  ---
+  duration_ms: 541.91845
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: empty program
+ok 138 - independent C99 / BBCSDL native: empty program
+  ---
+  duration_ms: 199.825525
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: seeded RND integer results and parameter conversion
+ok 139 - independent C99 / BBCSDL native: seeded RND integer results and parameter conversion
+  ---
+  duration_ms: 506.649831
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: signed zero retains numeric profile semantics
+ok 140 - independent C99 / BBCSDL native: signed zero retains numeric profile semantics
+  ---
+  duration_ms: 421.802183
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: integer exponentiation preserves arithmetic tags and order
+ok 141 - independent C99 / BBCSDL native: integer exponentiation preserves arithmetic tags and order
+  ---
+  duration_ms: 433.129305
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: fresh numeric zeros and double storage normalization
+ok 142 - independent C99 / BBCSDL native: fresh numeric zeros and double storage normalization
+  ---
+  duration_ms: 523.488677
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: integer results from builtins retain exact tags
+ok 143 - independent C99 / BBCSDL native: integer results from builtins retain exact tags
+  ---
+  duration_ms: 498.888726
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: shifts retain int64 intermediates and default result widths
+ok 144 - independent C99 / BBCSDL native: shifts retain int64 intermediates and default result widths
+  ---
+  duration_ms: 600.252449
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: integer assignment truncates in-range fractional boundaries
+ok 145 - independent C99 / BBCSDL native: integer assignment truncates in-range fractional boundaries
+  ---
+  duration_ms: 315.946973
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native: FOR exact positive and negative integer bounds terminate
+ok 146 - independent C99 / BBCSDL native: FOR exact positive and negative integer bounds terminate
+  ---
+  duration_ms: 424.413726
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: unary signs bind before exponentiation
+ok 147 - independent C99 / BBCSDL regression: unary signs bind before exponentiation
+  ---
+  duration_ms: 410.086348
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: predefined static integer variables and LOCAL restoration
+ok 148 - independent C99 / BBCSDL regression: predefined static integer variables and LOCAL restoration
+  ---
+  duration_ms: 283.035198
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: signed radix literals and decimal leading zeroes
+ok 149 - independent C99 / BBCSDL regression: signed radix literals and decimal leading zeroes
+  ---
+  duration_ms: 272.428662
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: lowercase e remains a variable boundary
+ok 150 - independent C99 / BBCSDL regression: lowercase e remains a variable boundary
+  ---
+  duration_ms: 287.912788
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: large and negative shift counts
+ok 151 - independent C99 / BBCSDL regression: large and negative shift counts
+  ---
+  duration_ms: 352.652028
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: negative and wrapped substring bounds
+ok 152 - independent C99 / BBCSDL regression: negative and wrapped substring bounds
+  ---
+  duration_ms: 429.744338
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: keyword and punctuation strings do not become tokens
+ok 153 - independent C99 / BBCSDL regression: keyword and punctuation strings do not become tokens
+  ---
+  duration_ms: 274.87041
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: nested inline IF keeps the nearest ELSE
+ok 154 - independent C99 / BBCSDL regression: nested inline IF keeps the nearest ELSE
+  ---
+  duration_ms: 260.598278
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: NEXT list closes the named nested loops
+ok 155 - independent C99 / BBCSDL regression: NEXT list closes the named nested loops
+  ---
+  duration_ms: 374.592887
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: VAL does not inherit C radix or special-value syntax
+ok 156 - independent C99 / BBCSDL regression: VAL does not inherit C radix or special-value syntax
+  ---
+  duration_ms: 385.249593
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: INPUT preserves trailing whitespace in strings
+ok 157 - independent C99 / BBCSDL regression: INPUT preserves trailing whitespace in strings
+  ---
+  duration_ms: 293.284958
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: INPUT unescapes doubled quotes
+ok 158 - independent C99 / BBCSDL regression: INPUT unescapes doubled quotes
+  ---
+  duration_ms: 326.941595
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: empty and invalid numeric input retain BBC conversion
+ok 159 - independent C99 / BBCSDL regression: empty and invalid numeric input retain BBC conversion
+  ---
+  duration_ms: 295.005514
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: INSTR empty needle and wrapped start
+ok 160 - independent C99 / BBCSDL regression: INSTR empty needle and wrapped start
+  ---
+  duration_ms: 336.169363
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: argument values are evaluated before formal binding
+ok 161 - independent C99 / BBCSDL regression: argument values are evaluated before formal binding
+  ---
+  duration_ms: 297.907823
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: formal globals are captured before argument side effects
+ok 162 - independent C99 / BBCSDL regression: formal globals are captured before argument side effects
+  ---
+  duration_ms: 237.690284
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: compound assignment observes RHS side effects
+ok 163 - independent C99 / BBCSDL regression: compound assignment observes RHS side effects
+  ---
+  duration_ms: 258.810827
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: nested PRINT retains the caller formatting state
+ok 164 - independent C99 / BBCSDL regression: nested PRINT retains the caller formatting state
+  ---
+  duration_ms: 239.667597
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: deterministic RND reseeding
+ok 165 - independent C99 / BBCSDL regression: deterministic RND reseeding
+  ---
+  duration_ms: 323.965659
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: function result retains a LOCAL string array element
+ok 166 - independent C99 / BBCSDL regression: function result retains a LOCAL string array element
+  ---
+  duration_ms: 336.297509
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: large decimal integer arithmetic
+ok 167 - independent C99 / BBCSDL regression: large decimal integer arithmetic
+  ---
+  duration_ms: 323.406761
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: CASE without a matching branch continues
+ok 168 - independent C99 / BBCSDL regression: CASE without a matching branch continues
+  ---
+  duration_ms: 255.36915
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL regression: string CASE permits early results and loop exits
+ok 169 - independent C99 / BBCSDL regression: string CASE permits early results and loop exits
+  ---
+  duration_ms: 382.168532
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: STOP cannot silently become END
+ok 170 - compiler source refusal: STOP cannot silently become END
+  ---
+  duration_ms: 0.950495
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: execution cannot silently skip a definition
+ok 171 - compiler source refusal: execution cannot silently skip a definition
+  ---
+  duration_ms: 0.22305
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: PROC result is a source diagnostic
+ok 172 - compiler source refusal: PROC result is a source diagnostic
+  ---
+  duration_ms: 0.139937
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: EVAL
+ok 173 - compiler source refusal: EVAL
+  ---
+  duration_ms: 0.089206
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: inline assembler
+ok 174 - compiler source refusal: inline assembler
+  ---
+  duration_ms: 0.139657
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: indirection
+ok 175 - compiler source refusal: indirection
+  ---
+  duration_ms: 0.083414
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: raw memory DIM
+ok 176 - compiler source refusal: raw memory DIM
+  ---
+  duration_ms: 0.108839
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: dynamic variables
+ok 177 - compiler source refusal: dynamic variables
+  ---
+  duration_ms: 0.228418
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: OS calls
+ok 178 - compiler source refusal: OS calls
+  ---
+  duration_ms: 0.156645
+  type: 'test'
+  ...
+# Subtest: compiler source refusal: OS commands
+ok 179 - compiler source refusal: OS commands
+  ---
+  duration_ms: 0.084944
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT ~2147483648
+ok 180 - compiled runtime keeps an interpreter failure: PRINT ~2147483648
+  ---
+  duration_ms: 225.431331
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT STR$~(-2147483649)
+ok 181 - compiled runtime keeps an interpreter failure: PRINT STR$~(-2147483649)
+  ---
+  duration_ms: 222.892658
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT ~4294967296
+ok 182 - compiled runtime keeps an interpreter failure: PRINT ~4294967296
+  ---
+  duration_ms: 189.555413
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT STR$~(4294967296)
+ok 183 - compiled runtime keeps an interpreter failure: PRINT STR$~(4294967296)
+  ---
+  duration_ms: 274.208102
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT SQR(-1)
+ok 184 - compiled runtime keeps an interpreter failure: PRINT SQR(-1)
+  ---
+  duration_ms: 261.336755
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: PRINT RND2
+ok 185 - compiled runtime keeps an interpreter failure: PRINT RND2
+  ---
+  duration_ms: 170.839948
+  type: 'test'
+  ...
+# Subtest: compiled runtime keeps an interpreter failure: DIM a%(1):DIM a%(2)
+ok 186 - compiled runtime keeps an interpreter failure: DIM a%(1):DIM a%(2)
+  ---
+  duration_ms: 206.319519
+  type: 'test'
+  ...
+# Subtest: string CASE returns and exits retain a bounded number of heap allocations
+ok 187 - string CASE returns and exits retain a bounded number of heap allocations
+  ---
+  duration_ms: 712.711318
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: a%=2147483648
+ok 188 - independent C99 / BBCSDL native range error: a%=2147483648
+  ---
+  duration_ms: 188.147807
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: a%=-2147483649
+ok 189 - independent C99 / BBCSDL native range error: a%=-2147483649
+  ---
+  duration_ms: 238.707665
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: a%=2147483647:a%+=1
+ok 190 - independent C99 / BBCSDL native range error: a%=2147483647:a%+=1
+  ---
+  duration_ms: 312.826313
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: a%=-2147483648:a%-=1
+ok 191 - independent C99 / BBCSDL native range error: a%=-2147483648:a%-=1
+  ---
+  duration_ms: 279.212642
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: a%=4294967296.0
+ok 192 - independent C99 / BBCSDL native range error: a%=4294967296.0
+  ---
+  duration_ms: 270.597537
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: FOR i%=2147483647 TO 2147483647:PRINT ;i%:NEXT
+ok 193 - independent C99 / BBCSDL native range error: FOR i%=2147483647 TO 2147483647:PRINT ;i%:NEXT
+  ---
+  duration_ms: 304.792667
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native range error: FOR i%=-2147483648 TO -2147483648 STEP -1:PRINT ;i%:NEXT
+ok 194 - independent C99 / BBCSDL native range error: FOR i%=-2147483648 TO -2147483648 STEP -1:PRINT ;i%:NEXT
+  ---
+  duration_ms: 263.673175
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: 1E100
+ok 195 - independent C99 / BBCSDL native real assignment conversion: 1E100
+  ---
+  duration_ms: 223.257151
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: -1E100
+ok 196 - independent C99 / BBCSDL native real assignment conversion: -1E100
+  ---
+  duration_ms: 286.155195
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: 18446744073709551616.0
+ok 197 - independent C99 / BBCSDL native real assignment conversion: 18446744073709551616.0
+  ---
+  duration_ms: 271.645937
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: -18446744073709551616.0
+ok 198 - independent C99 / BBCSDL native real assignment conversion: -18446744073709551616.0
+  ---
+  duration_ms: 237.454267
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: 18446744073709549568.0
+ok 199 - independent C99 / BBCSDL native real assignment conversion: 18446744073709549568.0
+  ---
+  duration_ms: 217.827509
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native real assignment conversion: -18446744073709549568.0
+ok 200 - independent C99 / BBCSDL native real assignment conversion: -18446744073709549568.0
+  ---
+  duration_ms: 236.444878
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native integer conversion: PRINT (9223372036854775808.0>>0)
+ok 201 - independent C99 / BBCSDL native integer conversion: PRINT (9223372036854775808.0>>0)
+  ---
+  duration_ms: 240.35702
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native integer conversion: PRINT (1E100<<1)
+ok 202 - independent C99 / BBCSDL native integer conversion: PRINT (1E100<<1)
+  ---
+  duration_ms: 237.660668
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: STRING$ returns empty for nonpositive counts and truncates fractional counts
+ok 203 - independent C99 / BBCSDL native storage extensions: STRING$ returns empty for nonpositive counts and truncates fractional counts
+  ---
+  duration_ms: 496.427065
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: STRING$ returns an empty source immediately for full-width integer counts
+ok 204 - independent C99 / BBCSDL native storage extensions: STRING$ returns an empty source immediately for full-width integer counts
+  ---
+  duration_ms: 341.993643
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: substring and CHR$ narrowing retains exact integer low bits
+ok 205 - independent C99 / BBCSDL native storage extensions: substring and CHR$ narrowing retains exact integer low bits
+  ---
+  duration_ms: 477.994073
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: byte storage uses checked integer conversion before low-byte wrap
+ok 206 - independent C99 / BBCSDL native storage extensions: byte storage uses checked integer conversion before low-byte wrap
+  ---
+  duration_ms: 430.705697
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: same-type byte numeric string and array-element SWAP
+ok 207 - independent C99 / BBCSDL native storage extensions: same-type byte numeric string and array-element SWAP
+  ---
+  duration_ms: 392.547901
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: slice count functions may change the string before RHS evaluation
+ok 208 - independent C99 / BBCSDL native storage extensions: slice count functions may change the string before RHS evaluation
+  ---
+  duration_ms: 336.925802
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: slice array target identity survives a count function swapping arrays
+ok 209 - independent C99 / BBCSDL native storage extensions: slice array target identity survives a count function swapping arrays
+  ---
+  duration_ms: 329.27603
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: optional LEFT and RIGHT assignment counts retain BBCSDL defaults
+ok 210 - independent C99 / BBCSDL native storage extensions: optional LEFT and RIGHT assignment counts retain BBCSDL defaults
+  ---
+  duration_ms: 426.628934
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: whole-array SWAP retains descriptors bounds values and self-swap
+ok 211 - independent C99 / BBCSDL native storage extensions: whole-array SWAP retains descriptors bounds values and self-swap
+  ---
+  duration_ms: 401.164073
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: short and clipped LEFT and RIGHT replacements
+ok 212 - independent C99 / BBCSDL native storage extensions: short and clipped LEFT and RIGHT replacements
+  ---
+  duration_ms: 402.008824
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: MID assignment positions and exact minus-one length
+ok 213 - independent C99 / BBCSDL native storage extensions: MID assignment positions and exact minus-one length
+  ---
+  duration_ms: 416.966162
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: slice arguments narrow through signed32 after integer conversion
+ok 214 - independent C99 / BBCSDL native storage extensions: slice arguments narrow through signed32 after integer conversion
+  ---
+  duration_ms: 411.365089
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: slice fractional arguments truncate before signed32 narrowing
+ok 215 - independent C99 / BBCSDL native storage extensions: slice fractional arguments truncate before signed32 narrowing
+  ---
+  duration_ms: 323.28973
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: byte LOCAL and array-element storage retain values
+ok 216 - independent C99 / BBCSDL native storage extensions: byte LOCAL and array-element storage retain values
+  ---
+  duration_ms: 352.906939
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: existing raw VDU command bytes are unchanged
+ok 217 - independent C99 / BBCSDL native storage extensions: existing raw VDU command bytes are unchanged
+  ---
+  duration_ms: 211.534855
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native storage extensions: existing raw VDU controls preserve following PRINT columns
+ok 218 - independent C99 / BBCSDL native storage extensions: existing raw VDU controls preserve following PRINT columns
+  ---
+  duration_ms: 226.180568
+  type: 'test'
+  ...
+# Subtest: native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(2147483648,"x"))
+ok 219 - native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(2147483648,"x"))
+  ---
+  duration_ms: 369.008483
+  type: 'test'
+  ...
+# Subtest: native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(1073741824,"ab"))
+ok 220 - native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(1073741824,"ab"))
+  ---
+  duration_ms: 293.193872
+  type: 'test'
+  ...
+# Subtest: native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(9223372036854775807,"abc"))
+ok 221 - native storage extensions: STRING$ rejects an oversized result before allocating it: PRINT LEN(STRING$(9223372036854775807,"abc"))
+  ---
+  duration_ms: 359.366304
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: CHR$(1E100)
+ok 222 - native storage extensions: string argument conversion retains the target integer range: CHR$(1E100)
+  ---
+  duration_ms: 271.506637
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: LEFT$("abc",1E100)
+ok 223 - native storage extensions: string argument conversion retains the target integer range: LEFT$("abc",1E100)
+  ---
+  duration_ms: 298.96595
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: RIGHT$("abc",1E100)
+ok 224 - native storage extensions: string argument conversion retains the target integer range: RIGHT$("abc",1E100)
+  ---
+  duration_ms: 287.543298
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: MID$("abc",1,1E100)
+ok 225 - native storage extensions: string argument conversion retains the target integer range: MID$("abc",1,1E100)
+  ---
+  duration_ms: 269.423929
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: STRING$(1E100,"")
+ok 226 - native storage extensions: string argument conversion retains the target integer range: STRING$(1E100,"")
+  ---
+  duration_ms: 295.511254
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: CHR$(-1E100)
+ok 227 - native storage extensions: string argument conversion retains the target integer range: CHR$(-1E100)
+  ---
+  duration_ms: 297.817371
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: LEFT$("abc",-1E100)
+ok 228 - native storage extensions: string argument conversion retains the target integer range: LEFT$("abc",-1E100)
+  ---
+  duration_ms: 301.9105
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: RIGHT$("abc",-1E100)
+ok 229 - native storage extensions: string argument conversion retains the target integer range: RIGHT$("abc",-1E100)
+  ---
+  duration_ms: 313.579248
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: MID$("abc",1,-1E100)
+ok 230 - native storage extensions: string argument conversion retains the target integer range: MID$("abc",1,-1E100)
+  ---
+  duration_ms: 240.530261
+  type: 'test'
+  ...
+# Subtest: native storage extensions: string argument conversion retains the target integer range: STRING$(-1E100,"")
+ok 231 - native storage extensions: string argument conversion retains the target integer range: STRING$(-1E100,"")
+  ---
+  duration_ms: 230.568963
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: a&=2147483648
+ok 232 - native storage extensions: byte assignment preserves BBCSDL range error: a&=2147483648
+  ---
+  duration_ms: 178.394095
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: a&=-2147483649
+ok 233 - native storage extensions: byte assignment preserves BBCSDL range error: a&=-2147483649
+  ---
+  duration_ms: 180.450979
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: a&=4294967296
+ok 234 - native storage extensions: byte assignment preserves BBCSDL range error: a&=4294967296
+  ---
+  duration_ms: 176.47439
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: a&=2147483648.0
+ok 235 - native storage extensions: byte assignment preserves BBCSDL range error: a&=2147483648.0
+  ---
+  duration_ms: 202.170898
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: a&=-2147483649.0
+ok 236 - native storage extensions: byte assignment preserves BBCSDL range error: a&=-2147483649.0
+  ---
+  duration_ms: 207.931792
+  type: 'test'
+  ...
+# Subtest: native storage extensions: byte assignment preserves BBCSDL range error: DIM a&(1):a&(1)=4294967296
+ok 237 - native storage extensions: byte assignment preserves BBCSDL range error: DIM a&(1):a&(1)=4294967296
+  ---
+  duration_ms: 193.16358
+  type: 'test'
+  ...
+# Subtest: native storage extensions: SWAP preserves BBCSDL type error: a%=7:b=2.5:SWAP a%,b
+ok 238 - native storage extensions: SWAP preserves BBCSDL type error: a%=7:b=2.5:SWAP a%,b
+  ---
+  duration_ms: 217.444265
+  type: 'test'
+  ...
+# Subtest: native storage extensions: SWAP preserves BBCSDL type error: a%=7:b&=2:SWAP a%,b&
+ok 239 - native storage extensions: SWAP preserves BBCSDL type error: a%=7:b&=2:SWAP a%,b&
+  ---
+  duration_ms: 197.492177
+  type: 'test'
+  ...
+# Subtest: native storage extensions: SWAP preserves BBCSDL type error: a=7:b\#=2.5:SWAP a,b\#
+ok 240 - native storage extensions: SWAP preserves BBCSDL type error: a=7:b\#=2.5:SWAP a,b\#
+  ---
+  duration_ms: 221.646888
+  type: 'test'
+  ...
+# Subtest: native storage extensions: SWAP preserves BBCSDL type error: a%=7:b$="text":SWAP a%,b$
+ok 241 - native storage extensions: SWAP preserves BBCSDL type error: a%=7:b$="text":SWAP a%,b$
+  ---
+  duration_ms: 194.24515
+  type: 'test'
+  ...
+# Subtest: native storage extensions: SWAP checks undefined operands before comparing their types
+ok 242 - native storage extensions: SWAP checks undefined operands before comparing their types
+  ---
+  duration_ms: 189.012258
+  type: 'test'
+  ...
+# Subtest: native storage extensions: whole-array SWAP preserves undefined-array and type errors
+ok 243 - native storage extensions: whole-array SWAP preserves undefined-array and type errors
+  ---
+  duration_ms: 361.089981
+  type: 'test'
+  ...
+# Subtest: native storage extensions: whole-array SWAP refuses unqualified LOCAL lifetimes and mixed operands
+ok 244 - native storage extensions: whole-array SWAP refuses unqualified LOCAL lifetimes and mixed operands
+  ---
+  duration_ms: 1.797881
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice validates target before count and RHS side effects: LEFT$(missing$)=FNside$
+ok 245 - native storage extensions: slice validates target before count and RHS side effects: LEFT$(missing$)=FNside$
+  ---
+  duration_ms: 196.01235
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice validates target before count and RHS side effects: RIGHT$(missing$)=FNside$
+ok 246 - native storage extensions: slice validates target before count and RHS side effects: RIGHT$(missing$)=FNside$
+  ---
+  duration_ms: 197.565329
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice validates target before count and RHS side effects: LEFT$(missing$,FNcount)=FNside$
+ok 247 - native storage extensions: slice validates target before count and RHS side effects: LEFT$(missing$,FNcount)=FNside$
+  ---
+  duration_ms: 203.898233
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice validates target before count and RHS side effects: MID$(missing$,FNcount,2)=FNside$
+ok 248 - native storage extensions: slice validates target before count and RHS side effects: MID$(missing$,FNcount,2)=FNside$
+  ---
+  duration_ms: 207.163523
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice validates target before count and RHS side effects: n%=1:LEFT$(n%,FNcount)=FNside$
+ok 249 - native storage extensions: slice validates target before count and RHS side effects: n%=1:LEFT$(n%,FNcount)=FNside$
+  ---
+  duration_ms: 210.628954
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses allocation-sensitive RHS mutation: LEFT$(s$)
+ok 250 - native storage extensions: slice refuses allocation-sensitive RHS mutation: LEFT$(s$)
+  ---
+  duration_ms: 27.402381
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses allocation-sensitive RHS mutation: RIGHT$(s$)
+ok 251 - native storage extensions: slice refuses allocation-sensitive RHS mutation: RIGHT$(s$)
+  ---
+  duration_ms: 27.233997
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses allocation-sensitive RHS mutation: LEFT$(s$,2)
+ok 252 - native storage extensions: slice refuses allocation-sensitive RHS mutation: LEFT$(s$,2)
+  ---
+  duration_ms: 27.019901
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses allocation-sensitive RHS mutation: RIGHT$(s$,2)
+ok 253 - native storage extensions: slice refuses allocation-sensitive RHS mutation: RIGHT$(s$,2)
+  ---
+  duration_ms: 26.801541
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses allocation-sensitive RHS mutation: MID$(s$,2,2)
+ok 254 - native storage extensions: slice refuses allocation-sensitive RHS mutation: MID$(s$,2,2)
+  ---
+  duration_ms: 26.791751
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice refuses RHS SWAP aliases before emitting incorrect assignments
+ok 255 - native storage extensions: slice refuses RHS SWAP aliases before emitting incorrect assignments
+  ---
+  duration_ms: 27.003549
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice RHS analysis follows nested expressions and transitive PROC calls
+ok 256 - native storage extensions: slice RHS analysis follows nested expressions and transitive PROC calls
+  ---
+  duration_ms: 1.37506
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice RHS analysis conservatively includes every string-storage write form
+ok 257 - native storage extensions: slice RHS analysis conservatively includes every string-storage write form
+  ---
+  duration_ms: 1.602756
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice parameter conversion retains the target profile before RHS evaluation: LEFT$(s$,1E100)
+ok 258 - native storage extensions: slice parameter conversion retains the target profile before RHS evaluation: LEFT$(s$,1E100)
+  ---
+  duration_ms: 224.966583
+  type: 'test'
+  ...
+# Subtest: native storage extensions: slice parameter conversion retains the target profile before RHS evaluation: MID$(s$,1,1E100)
+ok 259 - native storage extensions: slice parameter conversion retains the target profile before RHS evaluation: MID$(s$,1,1E100)
+  ---
+  duration_ms: 224.629262
+  type: 'test'
+  ...
+# Subtest: native storage extensions: known slice counts below minus one are refused at the original source line
+ok 260 - native storage extensions: known slice counts below minus one are refused at the original source line
+  ---
+  duration_ms: 1.113567
+  type: 'test'
+  ...
+# Subtest: native storage extensions: dynamic unsupported slice counts receive a runtime source diagnostic
+ok 261 - native storage extensions: dynamic unsupported slice counts receive a runtime source diagnostic
+  ---
+  duration_ms: 180.971166
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: LEFT$(1,FNnumber)
+ok 262 - string argument order / BBCSDL native: LEFT$(1,FNnumber)
+  ---
+  duration_ms: 171.560989
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: RIGHT$(1,FNnumber)
+ok 263 - string argument order / BBCSDL native: RIGHT$(1,FNnumber)
+  ---
+  duration_ms: 170.369458
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: MID$(1,FNnumber,FNnumber)
+ok 264 - string argument order / BBCSDL native: MID$(1,FNnumber,FNnumber)
+  ---
+  duration_ms: 168.65969
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: MID$("abc","bad",FNnumber)
+ok 265 - string argument order / BBCSDL native: MID$("abc","bad",FNnumber)
+  ---
+  duration_ms: 207.48255
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: STRING$("bad",FNtext$)
+ok 266 - string argument order / BBCSDL native: STRING$("bad",FNtext$)
+  ---
+  duration_ms: 211.819155
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: INSTR(1,FNtext$)
+ok 267 - string argument order / BBCSDL native: INSTR(1,FNtext$)
+  ---
+  duration_ms: 170.222147
+  type: 'test'
+  ...
+# Subtest: string argument order / BBCSDL native: INSTR("abc",1,FNnumber)
+ok 268 - string argument order / BBCSDL native: INSTR("abc",1,FNnumber)
+  ---
+  duration_ms: 178.242804
+  type: 'test'
+  ...
+# Subtest: string argument conversion order / BBCSDL native: MID$("abc",1E100,FNnumber)
+ok 269 - string argument conversion order / BBCSDL native: MID$("abc",1E100,FNnumber)
+  ---
+  duration_ms: 220.068628
+  type: 'test'
+  ...
+# Subtest: string argument conversion order / BBCSDL native: MID$("abc",-1E100,FNnumber)
+ok 270 - string argument conversion order / BBCSDL native: MID$("abc",-1E100,FNnumber)
+  ---
+  duration_ms: 224.426209
+  type: 'test'
+  ...
+# Subtest: string argument conversion order / BBCSDL native: STRING$(1E100,FNempty$)
+ok 271 - string argument conversion order / BBCSDL native: STRING$(1E100,FNempty$)
+  ---
+  duration_ms: 224.217057
+  type: 'test'
+  ...
+# Subtest: string argument conversion order / BBCSDL native: STRING$(-1E100,FNempty$)
+ok 272 - string argument conversion order / BBCSDL native: STRING$(-1E100,FNempty$)
+  ---
+  duration_ms: 228.480831
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: LEFT$(FNtext$,FNnumber)
+ok 273 - valid string arguments execute once / BBCSDL native: LEFT$(FNtext$,FNnumber)
+  ---
+  duration_ms: 213.906707
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: RIGHT$(FNtext$,FNnumber)
+ok 274 - valid string arguments execute once / BBCSDL native: RIGHT$(FNtext$,FNnumber)
+  ---
+  duration_ms: 213.239962
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: MID$(FNtext$,FNnumber,FNnumber)
+ok 275 - valid string arguments execute once / BBCSDL native: MID$(FNtext$,FNnumber,FNnumber)
+  ---
+  duration_ms: 218.868864
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: STRING$(FNnumber,FNtext$)
+ok 276 - valid string arguments execute once / BBCSDL native: STRING$(FNnumber,FNtext$)
+  ---
+  duration_ms: 220.172889
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: STRING$(-1,FNtext$)
+ok 277 - valid string arguments execute once / BBCSDL native: STRING$(-1,FNtext$)
+  ---
+  duration_ms: 211.932287
+  type: 'test'
+  ...
+# Subtest: valid string arguments execute once / BBCSDL native: INSTR(FNtext$,FNtext$,FNnumber)
+ok 278 - valid string arguments execute once / BBCSDL native: INSTR(FNtext$,FNtext$,FNnumber)
+  ---
+  duration_ms: 222.689559
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: unassigned scalar getput and compound assignment operators
+ok 279 - independent C99 / BBCSDL native corpus parity: unassigned scalar getput and compound assignment operators
+  ---
+  duration_ms: 375.236504
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: IF WHILE and UNTIL truncate fractional conditions via expri
+ok 280 - independent C99 / BBCSDL native corpus parity: IF WHILE and UNTIL truncate fractional conditions via expri
+  ---
+  duration_ms: 390.440858
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: single-line IF chaining short-circuits to next ELSE on physical line
+ok 281 - independent C99 / BBCSDL native corpus parity: single-line IF chaining short-circuits to next ELSE on physical line
+  ---
+  duration_ms: 380.86129
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: PRINT adjacent string-unary boundary shift precedence and relational aliases
+ok 282 - independent C99 / BBCSDL native corpus parity: PRINT adjacent string-unary boundary shift precedence and relational aliases
+  ---
+  duration_ms: 417.215045
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: backtick identifiers digit-prefixed PROC/FN and inline DEF bodies
+ok 283 - independent C99 / BBCSDL native corpus parity: backtick identifiers digit-prefixed PROC/FN and inline DEF bodies
+  ---
+  duration_ms: 431.764332
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: EXIT FOR with optional outer control variable exits matching nested loop
+ok 284 - independent C99 / BBCSDL native corpus parity: EXIT FOR with optional outer control variable exits matching nested loop
+  ---
+  duration_ms: 332.559486
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native corpus parity: raw VDU graphics byte sequences for ORIGIN PLOT FILL LINE CIRCLE ELLIPSE RECTANGLE
+ok 285 - independent C99 / BBCSDL native corpus parity: raw VDU graphics byte sequences for ORIGIN PLOT FILL LINE CIRCLE ELLIPSE RECTANGLE
+  ---
+  duration_ms: 234.603927
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: IF "bad" THEN PRINT "unreachable"
+ok 286 - native corpus parity: runtime type error matches BBCSDL output and line: IF "bad" THEN PRINT "unreachable"
+  ---
+  duration_ms: 177.693071
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: WHILE "bad" / ENDWHILE
+ok 287 - native corpus parity: runtime type error matches BBCSDL output and line: WHILE "bad" / ENDWHILE
+  ---
+  duration_ms: 174.262129
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: REPEAT / UNTIL "bad"
+ok 288 - native corpus parity: runtime type error matches BBCSDL output and line: REPEAT / UNTIL "bad"
+  ---
+  duration_ms: 174.365939
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: PRINT "a"+1
+ok 289 - native corpus parity: runtime type error matches BBCSDL output and line: PRINT "a"+1
+  ---
+  duration_ms: 205.286252
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: PRINT "a"<<1
+ok 290 - native corpus parity: runtime type error matches BBCSDL output and line: PRINT "a"<<1
+  ---
+  duration_ms: 206.895062
+  type: 'test'
+  ...
+# Subtest: native corpus parity: runtime type error matches BBCSDL output and line: CIRCLE FNemit(10), FNemit(20), "bad"
+ok 291 - native corpus parity: runtime type error matches BBCSDL output and line: CIRCLE FNemit(10), FNemit(20), "bad"
+  ---
+  duration_ms: 212.977459
+  type: 'test'
+  ...
+# Subtest: native corpus parity: RECTANGLE ... TO emits source setup VDU packets before evaluating destination
+ok 292 - native corpus parity: RECTANGLE ... TO emits source setup VDU packets before evaluating destination
+  ---
+  duration_ms: 200.429987
+  type: 'test'
+  ...
+# Subtest: native corpus parity: condition integer range matches target BBCSDL profile: IF 1E100 THEN PRINT "sat"
+ok 293 - native corpus parity: condition integer range matches target BBCSDL profile: IF 1E100 THEN PRINT "sat"
+  ---
+  duration_ms: 193.656942
+  type: 'test'
+  ...
+# Subtest: native corpus parity: condition integer range matches target BBCSDL profile: w = 1E100 : WHILE w : PRINT "sat" : w = 0 : ENDWHILE
+ok 294 - native corpus parity: condition integer range matches target BBCSDL profile: w = 1E100 : WHILE w : PRINT "sat" : w = 0 : ENDWHILE
+  ---
+  duration_ms: 218.233001
+  type: 'test'
+  ...
+# Subtest: native corpus parity: condition integer range matches target BBCSDL profile: REPEAT : UNTIL 1E100 : PRINT "sat"
+ok 295 - native corpus parity: condition integer range matches target BBCSDL profile: REPEAT : UNTIL 1E100 : PRINT "sat"
+  ---
+  duration_ms: 192.387178
+  type: 'test'
+  ...
+# Subtest: native corpus parity: compiler diagnoses non-chaining relops, invalid assignments, and graphics syntax errors
+ok 296 - native corpus parity: compiler diagnoses non-chaining relops, invalid assignments, and graphics syntax errors
+  ---
+  duration_ms: 1.160065
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: numeric FN dollar result supports every expression level
+ok 297 - independent C99 / BBCSDL native function results: numeric FN dollar result supports every expression level
+  ---
+  duration_ms: 385.123379
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: numeric FN dollar subtraction evaluates each side once in order
+ok 298 - independent C99 / BBCSDL native function results: numeric FN dollar subtraction evaluates each side once in order
+  ---
+  duration_ms: 313.40258
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: numeric FN dollar results retain assignment condition and loop arithmetic
+ok 299 - independent C99 / BBCSDL native function results: numeric FN dollar results retain assignment condition and loop arithmetic
+  ---
+  duration_ms: 333.122849
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: constant string return boundaries ignore the FN name suffix
+ok 300 - independent C99 / BBCSDL native function results: constant string return boundaries ignore the FN name suffix
+  ---
+  duration_ms: 206.589798
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: builtin and typed variable returns establish string boundaries
+ok 301 - independent C99 / BBCSDL native function results: builtin and typed variable returns establish string boundaries
+  ---
+  duration_ms: 253.817912
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: forward return calls propagate string types to a fixed point
+ok 302 - independent C99 / BBCSDL native function results: forward return calls propagate string types to a fixed point
+  ---
+  duration_ms: 203.707587
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: consistent conditional string returns preserve both branches
+ok 303 - independent C99 / BBCSDL native function results: consistent conditional string returns preserve both branches
+  ---
+  duration_ms: 231.374096
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: consistent conditional numeric FN dollar returns preserve both branches
+ok 304 - independent C99 / BBCSDL native function results: consistent conditional numeric FN dollar returns preserve both branches
+  ---
+  duration_ms: 257.662703
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: recursive string concatenation retains a following PRINT item
+ok 305 - independent C99 / BBCSDL native function results: recursive string concatenation retains a following PRINT item
+  ---
+  duration_ms: 328.945157
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: mutually recursive returns propagate their string base cases
+ok 306 - independent C99 / BBCSDL native function results: mutually recursive returns propagate their string base cases
+  ---
+  duration_ms: 320.651339
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: recursive numeric FN dollar return keeps subtraction inside the expression
+ok 307 - independent C99 / BBCSDL native function results: recursive numeric FN dollar return keeps subtraction inside the expression
+  ---
+  duration_ms: 325.714034
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: mixed return functions work through explicit typed intermediates
+ok 308 - independent C99 / BBCSDL native function results: mixed return functions work through explicit typed intermediates
+  ---
+  duration_ms: 266.908145
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: mixed returns remain supported when token consumption is unambiguous
+ok 309 - independent C99 / BBCSDL native function results: mixed returns remain supported when token consumption is unambiguous
+  ---
+  duration_ms: 326.048678
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: user FN definition overrides the numeric portable builtin return type
+ok 310 - independent C99 / BBCSDL native function results: user FN definition overrides the numeric portable builtin return type
+  ---
+  duration_ms: 192.458721
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: unrooted recursive return aliases do not prevent compilation
+ok 311 - independent C99 / BBCSDL native function results: unrooted recursive return aliases do not prevent compilation
+  ---
+  duration_ms: 177.085875
+  type: 'test'
+  ...
+# Subtest: independent C99 / BBCSDL native function results: string result output precedes the next PRINT item side effect
+ok 312 - independent C99 / BBCSDL native function results: string result output precedes the next PRINT item side effect
+  ---
+  duration_ms: 261.839646
+  type: 'test'
+  ...
+# Subtest: native function results: ambiguous boundaries are refused even for a numeric selected path
+ok 313 - native function results: ambiguous boundaries are refused even for a numeric selected path
+  ---
+  duration_ms: 240.767473
+  type: 'test'
+  ...
+# Subtest: native function results: mixed string boundary has an explicit source diagnostic
+ok 314 - native function results: mixed string boundary has an explicit source diagnostic
+  ---
+  duration_ms: 54.219276
+  type: 'test'
+  ...
+# Subtest: native function results: undefined diagnostics and numeric builtin fallbacks remain distinct
+ok 315 - native function results: undefined diagnostics and numeric builtin fallbacks remain distinct
+  ---
+  duration_ms: 0.53472
+  type: 'test'
+  ...
+# Subtest: native function results: unreachable mixed return sites retain the documented conservative refusal
+ok 316 - native function results: unreachable mixed return sites retain the documented conservative refusal
+  ---
+  duration_ms: 26.008281
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT preserves exact integer low bits
+ok 317 - compiler target regression / native: QUIT preserves exact integer low bits
+  ---
+  duration_ms: 187.370175
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT uses the target integer overflow conversion
+ok 318 - compiler target regression / native: QUIT uses the target integer overflow conversion
+  ---
+  duration_ms: 147.018521
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -1 retains its signed-32 error control
+ok 319 - compiler target regression / native: QUIT -1 retains its signed-32 error control
+  ---
+  duration_ms: 210.946599
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -2 retains its signed-32 error control
+ok 320 - compiler target regression / native: QUIT -2 retains its signed-32 error control
+  ---
+  duration_ms: 232.3777
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -17 retains its signed-32 error control
+ok 321 - compiler target regression / native: QUIT -17 retains its signed-32 error control
+  ---
+  duration_ms: 166.031254
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -256 retains its signed-32 error control
+ok 322 - compiler target regression / native: QUIT -256 retains its signed-32 error control
+  ---
+  duration_ms: 214.25388
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT 4294967295 retains its signed-32 error control
+ok 323 - compiler target regression / native: QUIT 4294967295 retains its signed-32 error control
+  ---
+  duration_ms: 184.557587
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT 4294967294 retains its signed-32 error control
+ok 324 - compiler target regression / native: QUIT 4294967294 retains its signed-32 error control
+  ---
+  duration_ms: 221.766148
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -257 retains its signed-32 normal termination
+ok 325 - compiler target regression / native: QUIT -257 retains its signed-32 normal termination
+  ---
+  duration_ms: 218.795359
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT 4294967039 retains its signed-32 normal termination
+ok 326 - compiler target regression / native: QUIT 4294967039 retains its signed-32 normal termination
+  ---
+  duration_ms: 178.625142
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT -4294967295 retains its signed-32 normal termination
+ok 327 - compiler target regression / native: QUIT -4294967295 retains its signed-32 normal termination
+  ---
+  duration_ms: 215.951645
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: QUIT 256 retains its signed-32 normal termination
+ok 328 - compiler target regression / native: QUIT 256 retains its signed-32 normal termination
+  ---
+  duration_ms: 190.018707
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: TIME uses the target integer overflow conversion
+ok 329 - compiler target regression / native: TIME uses the target integer overflow conversion
+  ---
+  duration_ms: 183.758828
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR preserves exact integer low bits
+ok 330 - compiler target regression / native: ERROR preserves exact integer low bits
+  ---
+  duration_ms: 176.389876
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR converts its code before message functions
+ok 331 - compiler target regression / native: ERROR converts its code before message functions
+  ---
+  duration_ms: 253.303951
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR 0 evaluates its message and retains error or termination semantics
+ok 332 - compiler target regression / native: ERROR 0 evaluates its message and retains error or termination semantics
+  ---
+  duration_ms: 239.005746
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR -1 evaluates its message and retains error or termination semantics
+ok 333 - compiler target regression / native: ERROR -1 evaluates its message and retains error or termination semantics
+  ---
+  duration_ms: 245.26809
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR -2 evaluates its message and retains error or termination semantics
+ok 334 - compiler target regression / native: ERROR -2 evaluates its message and retains error or termination semantics
+  ---
+  duration_ms: 177.120729
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR -2147483648 evaluates its message and retains error or termination semantics
+ok 335 - compiler target regression / native: ERROR -2147483648 evaluates its message and retains error or termination semantics
+  ---
+  duration_ms: 181.697736
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: ERROR 256 evaluates its message and retains error or termination semantics
+ok 336 - compiler target regression / native: ERROR 256 evaluates its message and retains error or termination semantics
+  ---
+  duration_ms: 170.797686
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: FOR checks TO before STEP functions
+ok 337 - compiler target regression / native: FOR checks TO before STEP functions
+  ---
+  duration_ms: 225.933941
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: array bounds and indices narrow exact integer expressions
+ok 338 - compiler target regression / native: array bounds and indices narrow exact integer expressions
+  ---
+  duration_ms: 209.522259
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: DIM accepts the same shape without resetting numeric or string elements
+ok 339 - compiler target regression / native: DIM accepts the same shape without resetting numeric or string elements
+  ---
+  duration_ms: 232.118081
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: DIM rejects an earlier negative bound before later functions
+ok 340 - compiler target regression / native: DIM rejects an earlier negative bound before later functions
+  ---
+  duration_ms: 176.195447
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: DIM checks integer overflow before later functions
+ok 341 - compiler target regression / native: DIM checks integer overflow before later functions
+  ---
+  duration_ms: 199.293459
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: DIM shape mismatch evaluates its complete bound list
+ok 342 - compiler target regression / native: DIM shape mismatch evaluates its complete bound list
+  ---
+  duration_ms: 184.19423
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: array lookup resolves the array before index functions
+ok 343 - compiler target regression / native: array lookup resolves the array before index functions
+  ---
+  duration_ms: 168.580925
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: array lookup stops after an earlier invalid subscript
+ok 344 - compiler target regression / native: array lookup stops after an earlier invalid subscript
+  ---
+  duration_ms: 204.211059
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: array lookup checks integer overflow before later functions
+ok 345 - compiler target regression / native: array lookup checks integer overflow before later functions
+  ---
+  duration_ms: 227.517587
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: extra index expressions are not evaluated
+ok 346 - compiler target regression / native: extra index expressions are not evaluated
+  ---
+  duration_ms: 187.823778
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: missing index is checked after supplied index expressions
+ok 347 - compiler target regression / native: missing index is checked after supplied index expressions
+  ---
+  duration_ms: 194.295866
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: array lookup retains its descriptor across an index function SWAP
+ok 348 - compiler target regression / native: array lookup retains its descriptor across an index function SWAP
+  ---
+  duration_ms: 230.044909
+  type: 'test'
+  ...
+# Subtest: compiler target regression / native: captured array bounds remain active after an index function SWAP
+ok 349 - compiler target regression / native: captured array bounds remain active after an index function SWAP
+  ---
+  duration_ms: 216.932628
+  type: 'test'
+  ...
+1..349
+# tests 349
+# suites 0
+# pass 349
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39719.912502

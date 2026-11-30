@@ -1,0 +1,332 @@
+{
+  "receiptWrittenAt": "2026-11-30 05:30:15 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "run": {
+    "id": 46359247834,
+    "name": "Compact CrispBASIC CPU qualification",
+    "node_id": "WFR_kwLOV_dKSc8AAAAKyzn72g",
+    "head_branch": "feat/compiler-continuations-20261130",
+    "head_sha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+    "path": ".github/workflows/compact-targets.yml",
+    "display_title": "Compile paired source continuations with exact error ordering",
+    "run_number": 6,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 435001293,
+    "check_suite_id": 125396139587,
+    "check_suite_node_id": "CS_kwDOV_dKSc8AAAAdMjE-Qw",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359247834",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/16",
+        "id": 5559513956,
+        "number": 16,
+        "head": {
+          "ref": "feat/compiler-continuations-20261130",
+          "sha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "feat/cowgol-target-parity-20261129",
+          "sha": "344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ],
+    "created_at": "2026-11-30T05:23:21Z",
+    "updated_at": "2026-11-30T05:25:02Z",
+    "actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-11-30T05:23:21Z",
+    "triggering_actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834/logs",
+    "check_suite_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-suites/125396139587",
+    "artifacts_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834/artifacts",
+    "cancel_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834/cancel",
+    "rerun_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46359247834/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/workflows/435001293",
+    "head_commit": {
+      "id": "4fce04bf55990ac15da949f78adba841b0375fc4",
+      "tree_id": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+      "message": "Support bounded paired continuations and preserve compact error ordering",
+      "timestamp": "2026-11-30T05:22:11Z",
+      "author": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      },
+      "committer": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      }
+    },
+    "repository": {
+      "id": 1475824201,
+      "node_id": "R_kgDOV_dKSQ",
+      "name": "crispbasic",
+      "full_name": "CrispStrobe/crispbasic",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/crispbasic",
+      "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+      "fork": false,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments"
+    },
+    "head_repository": {
+      "id": 1475824201,
+      "node_id": "R_kgDOV_dKSQ",
+      "name": "crispbasic",
+      "full_name": "CrispStrobe/crispbasic",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/crispbasic",
+      "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+      "fork": false,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments"
+    }
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 141650416163,
+        "name": "compact",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46359247834,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install C tools and CPU simulator dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Build the pinned direct C toolchains",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Build independent CPU execution tools and the BBC language reference",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Require actual compilation and CPU execution on all thirteen compact targets",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ]
+  }
+}

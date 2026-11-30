@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "target": "linux-armv7",
+  "sourceCommit": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+  "command": [
+    "/opt/hostedtoolcache/node/22.23.5/x64/lib/node_modules/npm/bin/npm-cli.js",
+    "run",
+    "test:compiler:parity"
+  ],
+  "configuration": {
+    "triplet": "arm-linux-gnueabihf",
+    "emulator": "/usr/bin/qemu-arm",
+    "cpu": "cortex-a7",
+    "elf_class": 1,
+    "machine": 40,
+    "target": "linux-armv7",
+    "cc": "/usr/bin/arm-linux-gnueabihf-gcc-13",
+    "sysroot": "/usr/arm-linux-gnueabihf",
+    "elf_log": "/home/runner/work/crispbasic/crispbasic/.build/compiler-cpu-linux-armv7/compiled-elfs.jsonl"
+  },
+  "compiler": {
+    "path": "/usr/bin/arm-linux-gnueabihf-gcc-13",
+    "sha256": "73c40a8b836981da0da98dfae66073ed4b9d485cf786899d0c5ef3eeb311e548",
+    "version": "arm-linux-gnueabihf-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+  },
+  "emulator": {
+    "path": "/usr/bin/qemu-arm",
+    "sha256": "4876ad2fd157fc99ebe5f9ec59719fb4a79e5506a91b8c5ae934c953fb5e6190",
+    "version": "qemu-arm version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)\nCopyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers"
+  },
+  "interpreter": {
+    "path": "/home/runner/work/crispbasic/crispbasic/.build/targets/linux-armv7/crispbasic-native",
+    "elfClass": 1,
+    "machine": 40,
+    "bytes": 136152,
+    "sha256": "7666624bb984edc84fb4844179b65754da36db7968a1290e41919ef79eeb0b18"
+  },
+  "runnerSha256": "3e164c9f82ef584abae59939769d21f45ce82f2c01846a35106230809eac67c1",
+  "limits": [
+    "Guest CPU emulation; not physical hardware or a full machine.",
+    "The interpreter and independent generated C both execute target-specific guest ELF instructions."
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 349,
+    "pass": 349,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "compiledElfCount": 308,
+  "testLogSha256": "17fec0e86adb12ca655df3c7efa68b4c121675fbde36de3f5cef6f7e8b9a49e2",
+  "compiledElfLogSha256": "8a06517f554fbcb5e550f6cdaa8b68f7ef3b1c55decf2a64a9d07d4141413b69"
+}

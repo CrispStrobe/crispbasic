@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 2,
+  "target": "arduino-uno",
+  "fixtures": [
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/pins.bas",
+      "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+      "generatedCSha256": "5b21a24bf1feb56a36274199ff02f041c09d3ce56f05d211186302ef888038da",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-pins.hex",
+            "bytes": 21041,
+            "sha256": "61e32f0ad959ee4668c858a5278fbfb3200d2feea9cf94f1d61e404246284b9c",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-pins.elf",
+            "bytes": 31508,
+            "sha256": "f08bdfd19a863b639f9d0379cecc85318b41fd61e88dc320ce0e2d74be03306b",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 7472,
+          "staticRamBytes": 396,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [
+          {
+            "sequence": 1,
+            "atMs": 0,
+            "type": "pin-mode",
+            "pin": 13,
+            "mode": "output"
+          },
+          {
+            "sequence": 2,
+            "atMs": 0,
+            "type": "digital-write",
+            "pin": 13,
+            "value": 1
+          },
+          {
+            "sequence": 3,
+            "atMs": 10,
+            "type": "delay",
+            "fromMs": 0,
+            "milliseconds": 10
+          },
+          {
+            "sequence": 4,
+            "atMs": 10,
+            "type": "digital-write",
+            "pin": 13,
+            "value": 0
+          },
+          {
+            "sequence": 5,
+            "atMs": 15,
+            "type": "delay",
+            "fromMs": 10,
+            "milliseconds": 5
+          },
+          {
+            "sequence": 6,
+            "atMs": 15,
+            "type": "digital-toggle",
+            "pin": 13,
+            "value": 1
+          }
+        ],
+        "output": "",
+        "status": "completed"
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-bytes"
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [
+            {
+              "atMs": 0.663313,
+              "value": 0
+            },
+            {
+              "atMs": 1.527813,
+              "value": 1
+            },
+            {
+              "atMs": 11.866313,
+              "value": 0
+            },
+            {
+              "atMs": 17.6475,
+              "value": 1
+            }
+          ],
+          "authoredEdges": [
+            {
+              "atMs": 1.527813,
+              "value": 1
+            },
+            {
+              "atMs": 11.866313,
+              "value": 0
+            },
+            {
+              "atMs": 17.6475,
+              "value": 1
+            }
+          ],
+          "intervals": [
+            {
+              "expectedMs": 10,
+              "observedMs": 10.3385,
+              "errorMs": 0.3384999999999998
+            },
+            {
+              "expectedMs": 5,
+              "observedMs": 5.781187000000001,
+              "errorMs": 0.781187000000001
+            }
+          ],
+          "output": "",
+          "simulatedMs": 100.000313,
+          "stats": {
+            "pinChangeCount": 44,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 867578,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [
+            {
+              "atMs": 0.663313,
+              "value": 0
+            },
+            {
+              "atMs": 1.527813,
+              "value": 1
+            },
+            {
+              "atMs": 11.866313,
+              "value": 0
+            },
+            {
+              "atMs": 17.6475,
+              "value": 1
+            }
+          ],
+          "authoredEdges": [
+            {
+              "atMs": 1.527813,
+              "value": 1
+            },
+            {
+              "atMs": 11.866313,
+              "value": 0
+            },
+            {
+              "atMs": 17.6475,
+              "value": 1
+            }
+          ],
+          "intervals": [
+            {
+              "expectedMs": 10,
+              "observedMs": 10.3385,
+              "errorMs": 0.3384999999999998
+            },
+            {
+              "expectedMs": 5,
+              "observedMs": 5.781187000000001,
+              "errorMs": 0.781187000000001
+            }
+          ],
+          "output": "",
+          "simulatedMs": 100.000313,
+          "stats": {
+            "pinChangeCount": 44,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 867578,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/console.bas",
+      "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+      "generatedCSha256": "aee8d9671e20b12ee02785d50d23a6664f79de41bae84f44232ebf1f8241923a",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-console.hex",
+            "bytes": 70574,
+            "sha256": "2c0da7c2500e480c248e1729a71e32f09bafc7c8a3aaa8b693c4a72559601a05",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-console.elf",
+            "bytes": 72684,
+            "sha256": "bf9d1997ca76925d73f89e70a919dc1f1d153b726d9543c59bca67e86491712a",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 25082,
+          "staticRamBytes": 610,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [],
+        "output": "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+        "status": "completed"
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-bytes"
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+          "simulatedMs": 100.002438,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 915099,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "board console\r\n     12345\r\n      1.25\r\n      11.5\r\nstrck\r\ndone\r\n",
+          "simulatedMs": 100.002438,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 915099,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/decimal.bas",
+      "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+      "generatedCSha256": "ef6d0cf179984503dff122813ecc77f15bb7f2c5158aae3fce45d1e4ba0f58bb",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-decimal.hex",
+            "bytes": 53289,
+            "sha256": "3c13475f724cbc9fac4d5fe1edf8894ce67cd8eda22033a53f8479a27df47bfe",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-decimal.elf",
+            "bytes": 54348,
+            "sha256": "492c16af3f5ad1fcb1e996383d3a3ac81d14cb09bac02c86829320aacbabef12",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 18942,
+          "staticRamBytes": 566,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [],
+        "output": "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+        "status": "completed"
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-bytes"
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+          "simulatedMs": 575.01675,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 575,
+            "adcReadCount": 0,
+            "instructions": 5854838,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "   1.7E308\r\n    1E-308\r\n4.94065646E-324\r\n4.94065646E-324\r\n4.94065646E-324\r\n        -0\r\n1.23456788\r\n       1E9\r\n    0.0001\r\n         0\r\n        -1\r\n      -125\r\ndone\r\n",
+          "simulatedMs": 575.01675,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 575,
+            "adcReadCount": 0,
+            "instructions": 5854838,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/overflow.bas",
+      "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+      "generatedCSha256": "42aa28f1777f6e8690500ba6fcabd45c0b077a57e80d0cb2faac4fe505ac6da1",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-overflow.hex",
+            "bytes": 43770,
+            "sha256": "3dc4f563f663b7e4a2a9237814ff17cefd4aef9c5225508d11ced6152a2a2a0b",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-overflow.elf",
+            "bytes": 47536,
+            "sha256": "9dd4f3bbe032a7075e6ad86716af729c5dfc77caab0bc1ed754a5106f9ec1ec5",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 15554,
+          "staticRamBytes": 372,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [],
+        "output": "before overflow\r\n",
+        "status": "error",
+        "error": {
+          "code": 20,
+          "message": "Number too big",
+          "basicLine": 3,
+          "kind": "basic",
+          "line": 3,
+          "filename": "overflow.bas"
+        }
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-prefix-and-runtime-error"
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\n",
+          "programOutput": "before overflow\r\n",
+          "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\n",
+          "simulatedMs": 100.003688,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 909281,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "before overflow\r\nBASIC line 3: numeric overflow or domain error\n",
+          "programOutput": "before overflow\r\n",
+          "runtimeDiagnostic": "BASIC line 3: numeric overflow or domain error\n",
+          "simulatedMs": 100.003688,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 909281,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/formatted-data.bas",
+      "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+      "generatedCSha256": "a7f07e7cfde2e1f0e41133c398ef6c970ab07f25fc291766c8ade96fadf97811",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-formatted-data.hex",
+            "bytes": 53437,
+            "sha256": "c2641f940ca8847eb78799d0ab317ac0382377802866783557251afb43cd3432",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-formatted-data.elf",
+            "bytes": 55116,
+            "sha256": "c9eecd9093a983559e61239205fba93f280ae5873060364238d90ce925f28e3d",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 18990,
+          "staticRamBytes": 710,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [],
+        "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+        "status": "completed"
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-bytes"
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+          "simulatedMs": 100.00225,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 894844,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "hello world\r\n      3.50\r\n42\r\n      0.33\r\nhello world\r\n",
+          "simulatedMs": 100.00225,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 100,
+            "adcReadCount": 0,
+            "instructions": 894844,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixture": "examples/compiler/input.bas",
+      "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+      "generatedCSha256": "410accaad6ff00fe77c76e3ce56a1752edb779c96aba925b0f59a62915af03a6",
+      "target": "arduino-uno",
+      "build": {
+        "schemaVersion": 1,
+        "target": "arduino-uno",
+        "toolchain": "avr-gcc",
+        "artifacts": [
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-input.hex",
+            "bytes": 51862,
+            "sha256": "e5196df96c99c72e8a7eca457ad48175b45b6db02bb42c6f8f2c1f454e0fbe1c",
+            "format": "ihex"
+          },
+          {
+            "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/arduino-uno-input.elf",
+            "bytes": 55368,
+            "sha256": "584b5bfb8da87e95481689d597ccf39eb5c91905359bac4883cbbc5efeaec40b",
+            "format": "elf"
+          }
+        ],
+        "resources": {
+          "flashBytes": 18430,
+          "staticRamBytes": 656,
+          "flashLimitBytes": 32256,
+          "staticRamLimitBytes": 1536,
+          "reservedStackBytes": 512,
+          "numericFormat": "binary64"
+        },
+        "commands": [
+          {
+            "executable": "avr-gcc",
+            "args": [
+              "-std=c99",
+              "-Os",
+              "-mmcu=atmega328p",
+              "-DF_CPU=16000000UL",
+              "-mdouble=64",
+              "-mlong-double=64",
+              "-ffunction-sections",
+              "-fdata-sections",
+              "program.c",
+              "-Wl,--gc-sections",
+              "-Wl,-u,vfprintf",
+              "-lprintf_flt",
+              "-lm",
+              "-o",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-size",
+            "args": [
+              "-A",
+              "program.elf"
+            ]
+          },
+          {
+            "executable": "avr-objcopy",
+            "args": [
+              "-O",
+              "ihex",
+              "-R",
+              ".eeprom",
+              "program.elf",
+              "program.hex"
+            ]
+          }
+        ],
+        "validation": {
+          "status": "build-only",
+          "simulator": "not-run",
+          "hardware": "not-run"
+        }
+      },
+      "reference": {
+        "backend": "BBCSDL-WASM",
+        "trace": [],
+        "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+        "status": "completed"
+      },
+      "input": {
+        "text": "Ada\r\n7,1.25\r\none,two,three\r\n",
+        "bytes": 28,
+        "sha256": "19a001c28357bdc50aa8ff4ab54e574b40945efbc76f052af46ae6c3a9c70762"
+      },
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "coldBoots": 2,
+        "timingToleranceMs": 1,
+        "uartComparison": "exact-bytes",
+        "uartInputBytes": 28
+      },
+      "simulatorSourceHashes": {
+        "avr8js-adapter.js": "16f15a2a0111ccad27ff34dc213c21d59a70c6be93dc53430609c998ed0e3589",
+        "intel-hex.js": "625efa84278ae2e3ba629ec22939d051de223313eeb5605c1f1639fcc0ea3fa5"
+      },
+      "coldBoots": [
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+          "uartInput": [
+            {
+              "prompt": "name: ",
+              "input": "Ada\r\n",
+              "bytes": 5,
+              "atMs": 6.000188
+            },
+            {
+              "prompt": "pair: ",
+              "input": "7,1.25\r\n",
+              "bytes": 8,
+              "atMs": 18.00075
+            },
+            {
+              "prompt": "line: ",
+              "input": "one,two,three\r\n",
+              "bytes": 15,
+              "atMs": 34.0015
+            }
+          ],
+          "simulatedMs": 111.00375,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 111,
+            "adcReadCount": 0,
+            "instructions": 1035184,
+            "sleptCycles": 0
+          }
+        },
+        {
+          "pin": "D13",
+          "edges": [],
+          "authoredEdges": [],
+          "intervals": [],
+          "output": "name: \r\npair: \r\nline: \r\nAda\r\n7,1.25\r\none,two,three\r\ninput done\r\n",
+          "uartInput": [
+            {
+              "prompt": "name: ",
+              "input": "Ada\r\n",
+              "bytes": 5,
+              "atMs": 6.000188
+            },
+            {
+              "prompt": "pair: ",
+              "input": "7,1.25\r\n",
+              "bytes": 8,
+              "atMs": 18.00075
+            },
+            {
+              "prompt": "line: ",
+              "input": "one,two,three\r\n",
+              "bytes": 15,
+              "atMs": 34.0015
+            }
+          ],
+          "simulatedMs": 111.00375,
+          "stats": {
+            "pinChangeCount": 20,
+            "advanceToCount": 111,
+            "adcReadCount": 0,
+            "instructions": 1035184,
+            "sleptCycles": 0
+          }
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/avr8js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "fixtures": 6,
+    "coldBootsPerFixture": 2,
+    "timingToleranceMs": 1
+  }
+}

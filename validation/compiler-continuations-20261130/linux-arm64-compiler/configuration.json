@@ -1,0 +1,11 @@
+{
+  "triplet": "aarch64-linux-gnu",
+  "emulator": "/usr/bin/qemu-aarch64",
+  "cpu": "cortex-a53",
+  "elf_class": 2,
+  "machine": 183,
+  "target": "linux-arm64",
+  "cc": "/usr/bin/aarch64-linux-gnu-gcc-13",
+  "sysroot": "/usr/aarch64-linux-gnu",
+  "elf_log": "/home/runner/work/crispbasic/crispbasic/.build/compiler-cpu-linux-arm64/compiled-elfs.jsonl"
+}

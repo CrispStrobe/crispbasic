@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "fixture": "examples/compiler/pins.bas",
+  "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+  "generatedCSha256": "fa3a9a23b17f3b11e72c9715f0f56a28dbf81c2b54fec37659e6d358d72a7aa1",
+  "target": "pico",
+  "build": {
+    "schemaVersion": 1,
+    "target": "pico",
+    "toolchain": "pico-sdk",
+    "artifacts": [
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-pins.uf2",
+        "bytes": 81920,
+        "sha256": "221c4d3040b9c5ec90ee1bb2eaf99ab7a171c7fc9000a2d2cf63d7b51ac86e9e",
+        "format": "uf2"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-pins.elf",
+        "bytes": 595548,
+        "sha256": "0edb6609b8fac8011e125b51c11b8e3a411109f39193eaf97125e241550838bf",
+        "format": "elf"
+      },
+      {
+        "path": "/home/runner/work/crispbasic/crispbasic/.build/compiler-board-proof/pico-pins.bin",
+        "bytes": 40748,
+        "sha256": "a4017fb7853a4741bc9d1bc599e30e313af1c4f2e92c58246ecf93fa670b07aa",
+        "format": "bin"
+      }
+    ],
+    "commands": [
+      {
+        "executable": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build",
+          "-DPICO_SDK_PATH=/home/runner/work/crispbasic/crispbasic/.build/pico-sdk",
+          "-DPICO_BOARD=pico",
+          "-DPICO_PLATFORM=rp2040",
+          "-DPICO_SDK_FETCH_FROM_GIT=OFF",
+          "-DCMAKE_BUILD_TYPE=MinSizeRel"
+        ]
+      },
+      {
+        "executable": "cmake",
+        "args": [
+          "--build",
+          "build",
+          "--parallel",
+          "2"
+        ]
+      }
+    ],
+    "validation": {
+      "status": "build-only",
+      "simulator": "not-run",
+      "hardware": "not-run"
+    }
+  },
+  "reference": {
+    "backend": "BBCSDL-WASM",
+    "trace": [
+      {
+        "sequence": 1,
+        "atMs": 0,
+        "type": "pin-mode",
+        "pin": 13,
+        "mode": "output"
+      },
+      {
+        "sequence": 2,
+        "atMs": 0,
+        "type": "digital-write",
+        "pin": 13,
+        "value": 1
+      },
+      {
+        "sequence": 3,
+        "atMs": 10,
+        "type": "delay",
+        "fromMs": 0,
+        "milliseconds": 10
+      },
+      {
+        "sequence": 4,
+        "atMs": 10,
+        "type": "digital-write",
+        "pin": 13,
+        "value": 0
+      },
+      {
+        "sequence": 5,
+        "atMs": 15,
+        "type": "delay",
+        "fromMs": 10,
+        "milliseconds": 5
+      },
+      {
+        "sequence": 6,
+        "atMs": 15,
+        "type": "digital-toggle",
+        "pin": 13,
+        "value": 1
+      }
+    ],
+    "output": "",
+    "status": "completed"
+  },
+  "validation": {
+    "status": "simulator-pin-trace-passed",
+    "simulator": "Brickwright/rp2040js",
+    "hardware": "not-run",
+    "circuitPhysics": false,
+    "coldBoots": 2,
+    "timingToleranceMs": 1,
+    "uartComparison": "exact-bytes"
+  },
+  "simulatorSourceHashes": {
+    "rp2040js-adapter.js": "78e0321b04421dd544209311d229a4e9a06369b1f681c0b0ebbfa4d49a59b7d2",
+    "uf2.js": "9743cf378e7ff1163ba69b5f90566a191f490b1028372ac8807f73c828551fc4"
+  },
+  "coldBoots": [
+    {
+      "pin": "GP13",
+      "edges": [
+        {
+          "atMs": 0.232296,
+          "value": 0
+        },
+        {
+          "atMs": 0.252432,
+          "value": 1
+        },
+        {
+          "atMs": 10.280184,
+          "value": 0
+        },
+        {
+          "atMs": 15.300136,
+          "value": 1
+        }
+      ],
+      "authoredEdges": [
+        {
+          "atMs": 0.252432,
+          "value": 1
+        },
+        {
+          "atMs": 10.280184,
+          "value": 0
+        },
+        {
+          "atMs": 15.300136,
+          "value": 1
+        }
+      ],
+      "intervals": [
+        {
+          "expectedMs": 10,
+          "observedMs": 10.027752,
+          "errorMs": 0.027751999999999555
+        },
+        {
+          "expectedMs": 5,
+          "observedMs": 5.019952,
+          "errorMs": 0.01995199999999997
+        }
+      ],
+      "output": "",
+      "simulatedMs": 100.00068,
+      "stats": {
+        "pinChangeCount": 38,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    },
+    {
+      "pin": "GP13",
+      "edges": [
+        {
+          "atMs": 0.232296,
+          "value": 0
+        },
+        {
+          "atMs": 0.252432,
+          "value": 1
+        },
+        {
+          "atMs": 10.280184,
+          "value": 0
+        },
+        {
+          "atMs": 15.300136,
+          "value": 1
+        }
+      ],
+      "authoredEdges": [
+        {
+          "atMs": 0.252432,
+          "value": 1
+        },
+        {
+          "atMs": 10.280184,
+          "value": 0
+        },
+        {
+          "atMs": 15.300136,
+          "value": 1
+        }
+      ],
+      "intervals": [
+        {
+          "expectedMs": 10,
+          "observedMs": 10.027752,
+          "errorMs": 0.027751999999999555
+        },
+        {
+          "expectedMs": 5,
+          "observedMs": 5.019952,
+          "errorMs": 0.01995199999999997
+        }
+      ],
+      "output": "",
+      "simulatedMs": 100.00068,
+      "stats": {
+        "pinChangeCount": 38,
+        "advanceToCount": 100,
+        "adcReadCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "receiptWrittenAt": "2026-11-30T05:31:58.002710+00:00",
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 16,
+  "implementationHead": "4fce04bf55990ac15da949f78adba841b0375fc4",
+  "baseCommit": "344c1b43ba5125852b86dedaa8b1a6d306175c7c",
+  "testedSyntheticMerge": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+  "testedTree": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+  "implementationTree": "e11ea5c4b6b8d9c2b15564aa3b937e4ab602f32d",
+  "treeEqualityVerified": true,
+  "treeEqualityEvidence": "head-merge-equivalence.json",
+  "treeEqualityEvidenceSha256": "e2cc0c483c2ffc545589585ed873dfcd0e60b8d3905809d698340b6a588764ee",
+  "workflowRuns": [
+    {
+      "kind": "general",
+      "id": 46359249920,
+      "name": "CrispBASIC native and WASM runtimes",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249920",
+      "headSha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-11-30T05:23:22Z",
+      "updatedAt": "2026-11-30T05:29:25Z",
+      "jobCounts": {
+        "success": 10,
+        "skipped": 2,
+        "failure": 0,
+        "cancelled": 0
+      },
+      "jobs": [
+        {
+          "id": 141650427089,
+          "name": "board-targets",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650427465,
+          "name": "Native arm64",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650427509,
+          "name": "imported-history",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650427599,
+          "name": "wasm",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650427600,
+          "name": "Native x64",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650429067,
+          "name": "source",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651578221,
+          "name": "Compiled BASIC on pico",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651578246,
+          "name": "Portable CLI windows-2025",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651578248,
+          "name": "Compiled BASIC on arduino-uno",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651578308,
+          "name": "Portable CLI ubuntu-24.04-arm",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651578337,
+          "name": "Portable CLI macos-15",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141651720362,
+          "name": "release",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "rawReceipt": "general-46359249920-final.json",
+      "rawReceiptSha256": "d2400f7c6a318a222220773eaea712db0acb8c9d2f54f975367d31ecf20f812c"
+    },
+    {
+      "kind": "compact",
+      "id": 46359247834,
+      "name": "Compact CrispBASIC CPU qualification",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359247834",
+      "headSha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-11-30T05:23:21Z",
+      "updatedAt": "2026-11-30T05:25:02Z",
+      "jobCounts": {
+        "success": 1,
+        "skipped": 0,
+        "failure": 0,
+        "cancelled": 0
+      },
+      "jobs": [
+        {
+          "id": 141650416163,
+          "name": "compact",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "rawReceipt": "compact-46359247834-final.json",
+      "rawReceiptSha256": "472f026e0472d0d18778361e1990002111bf98176ff1e9c5da83f7cdb9254d37"
+    },
+    {
+      "kind": "cpu",
+      "id": 46359249908,
+      "name": "CrispBASIC ARM CPU emulation",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249908",
+      "headSha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-11-30T05:23:22Z",
+      "updatedAt": "2026-11-30T05:25:22Z",
+      "jobCounts": {
+        "success": 2,
+        "skipped": 0,
+        "failure": 0,
+        "cancelled": 0
+      },
+      "jobs": [
+        {
+          "id": 141650423550,
+          "name": "linux-armv7 on cortex-a7",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650423967,
+          "name": "linux-arm64 on cortex-a53",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "rawReceipt": "cpu-46359249908-final.json",
+      "rawReceiptSha256": "acb3ea00306288dcefa6579d040b75bc7bc47524d16997a1d623ac7eccf44ce2"
+    },
+    {
+      "kind": "sdl",
+      "id": 46359249966,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249966",
+      "headSha": "4fce04bf55990ac15da949f78adba841b0375fc4",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-11-30T05:23:22Z",
+      "updatedAt": "2026-11-30T05:26:43Z",
+      "jobCounts": {
+        "success": 4,
+        "skipped": 0,
+        "failure": 0,
+        "cancelled": 0
+      },
+      "jobs": [
+        {
+          "id": 141650423915,
+          "name": "Full SDL linux-x64",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650424242,
+          "name": "Full SDL single offline HTML page",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650424275,
+          "name": "Full SDL ARMv7 CPU execution",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "id": 141650424312,
+          "name": "Full SDL linux-arm64",
+          "html_url": null,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "rawReceipt": "sdl-46359249966-final.json",
+      "rawReceiptSha256": "d7ccdab0b0da0aad29b378f75e970f1b357bae6dd089de813b6b35c5ea440b2f"
+    }
+  ],
+  "native": {
+    "x64": {
+      "logFile": "native-x64-141650427600.log",
+      "logSha256": "eb4683a74f0bd4ac39e16ccd49ce0bed16bd1692c9ebfcc3a004b50481f1750a",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "release-workflows",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "host-compiler-core",
+          "tests": 198,
+          "pass": 164,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0
+        },
+        {
+          "name": "native-compiler-differential",
+          "tests": 349,
+          "pass": 349,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "arm64": {
+      "logFile": "native-arm64-141650427465.log",
+      "logSha256": "88d6d8ec3d375fae5321bb1e3a70339eb759f26ea7b58d72eb34e9c915097718",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "release-workflows",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "host-compiler-core",
+          "tests": 198,
+          "pass": 164,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 34,
+          "todo": 0
+        },
+        {
+          "name": "native-compiler-differential",
+          "tests": 349,
+          "pass": 349,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  },
+  "wasm": {
+    "logFile": "wasm-141650427599.log",
+    "logSha256": "95558adea812edaa6d4b6a3bd91d660eb0738b4a72c61723b06c3fef435b1ca6",
+    "suites": [
+      {
+        "name": "wasm-runtime",
+        "tests": 204,
+        "pass": 204,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      {
+        "name": "native-wasm-parity",
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      {
+        "name": "binary64-compiled-c-differential",
+        "tests": 307,
+        "pass": 307,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      {
+        "name": "external-corpus",
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      {
+        "name": "browser-worker",
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      {
+        "name": "offline-bundle",
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    ]
+  },
+  "portableCli": {
+    "windows-2025": {
+      "logFile": "portable-windows-141651578246.log",
+      "logSha256": "0fef0a0473dcaf54b18e34382aed5b60262d9c08021580219e753915eff17971",
+      "suites": [
+        {
+          "name": "portable-cli",
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "ubuntu-24.04-arm": {
+      "logFile": "portable-arm64-141651578308.log",
+      "logSha256": "12669854936a3d85f76f90386c749f2608fefd7dd30acb58d147df165694fa61",
+      "suites": [
+        {
+          "name": "portable-cli",
+          "tests": 15,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "macos-15": {
+      "logFile": "portable-macos-141651578337.log",
+      "logSha256": "3d4a895bf22a8a0a48e1f47a0243d6fe2592c4c26770744c739ac9a14e57f35b",
+      "suites": [
+        {
+          "name": "portable-cli",
+          "tests": 15,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  },
+  "compact": {
+    "logFile": "compact-141650416163.log",
+    "logSha256": "652b24a612050d5b413deb22b6f0ede284dd56f62164627387186741eb69694f",
+    "suites": [
+      {
+        "name": "required-compact-targets",
+        "tests": 75,
+        "pass": 75,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    ],
+    "numericProfile": "portable-integer",
+    "hardware": "not-run",
+    "structuredReceiptTargets": [
+      "cpm8080",
+      "cpmz80",
+      "bbct",
+      "bbctiny",
+      "bbct6502",
+      "eater6502",
+      "fuzix6303",
+      "stc89c52rc"
+    ],
+    "additionalTapExecutionTargets": [
+      "msdos",
+      "amigacpm",
+      "ataritos",
+      "bk10dx",
+      "unixv7"
+    ],
+    "executedTargetCount": 13,
+    "structuredReceipt": "compact-artifact/compact-proof/compact.json",
+    "structuredReceiptSha256": "41a7e2090fc2920a8161c8d7b8443c154c2c117fb9f4ad4f27a7152baab83732",
+    "tapReceipt": "compact-artifact/compact-proof/tests.tap",
+    "tapReceiptSha256": "e8355094c8329ac1cada979acde133adf3f9f3a1209e6c1ee32a51d15cfddf0d"
+  },
+  "armCpuEmulation": {
+    "linux-armv7": {
+      "logFile": "armv7-cpu-141650423550.log",
+      "logSha256": "713f9ee252e6f18b9ab430bd40223c958b05c6bd12ca856ce2189b7ae29d6412",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "release-workflows",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "compiler-differential",
+          "tests": 349,
+          "pass": 349,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ],
+      "cpu": "cortex-a7",
+      "emulator": "/usr/bin/qemu-arm",
+      "compiledElfCount": 308,
+      "counts": {
+        "tests": 349,
+        "pass": 349,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceCommit": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "receiptFile": "linux-armv7-compiler/receipt.json",
+      "receiptSha256": "cdbb908a1370fed670078cce8653255150a7cdd3b09657047fbd80219d726eb9",
+      "limits": [
+        "Guest CPU emulation; not physical hardware or a full machine.",
+        "The interpreter and independent generated C both execute target-specific guest ELF instructions."
+      ]
+    },
+    "linux-arm64": {
+      "logFile": "arm64-cpu-141650423967.log",
+      "logSha256": "eb4530425177b92ec516680b34b24830e6909512214aeb5a936df3b7c20b736f",
+      "suites": [
+        {
+          "name": "source-package",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "release-workflows",
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "vendor-export-source-package-repeat",
+          "tests": 230,
+          "pass": 230,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "native-runtime",
+          "tests": 87,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "compiler-differential",
+          "tests": 349,
+          "pass": 349,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ],
+      "cpu": "cortex-a53",
+      "emulator": "/usr/bin/qemu-aarch64",
+      "compiledElfCount": 308,
+      "counts": {
+        "tests": 349,
+        "pass": 349,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceCommit": "fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "receiptFile": "linux-arm64-compiler/receipt.json",
+      "receiptSha256": "d55959428bd0a3bc708db3c647baf0d2e63f37b6f7da393e78142cc956535288",
+      "limits": [
+        "Guest CPU emulation; not physical hardware or a full machine.",
+        "The interpreter and independent generated C both execute target-specific guest ELF instructions."
+      ]
+    }
+  },
+  "sdl": {
+    "linux-x64": {
+      "logFile": "sdl-x64-141650423915.log",
+      "logSha256": "29f2c1756470518fb6e4cc9c642161000af5609d500355f24fee9d2290b5e805",
+      "suites": [
+        {
+          "name": "sdl-runtime",
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "cli-defaults",
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "linux-arm64": {
+      "logFile": "sdl-arm64-141650424312.log",
+      "logSha256": "d5f98393a82a5ca348b8b764a6c4bdda2d5ea86d3f496b97d058f5a702984a00",
+      "suites": [
+        {
+          "name": "sdl-runtime",
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "cli-defaults",
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "armv7-cpu": {
+      "logFile": "sdl-armv7-141650424275.log",
+      "logSha256": "aed4953559f89007dd5427311716577de3b7623cbdbc3e79806de5fe12abe724",
+      "suites": [
+        {
+          "name": "sdl-runtime",
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    "offline-web": {
+      "logFile": "sdl-offline-141650424242.log",
+      "logSha256": "4f988b966e3453964a7bccc981175a19926d1f61574770fe5a3e33a05c12818c",
+      "suites": [
+        {
+          "name": "sdl-bundle-unit",
+          "tests": 15,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "name": "sdl-browser-runtime",
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  },
+  "firmwareSimulatorReceipts": [
+    {
+      "target": "pico",
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/rp2040js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "fixtures": 6,
+        "coldBootsPerFixture": 2,
+        "timingToleranceMs": 1
+      },
+      "totalColdBoots": 12,
+      "fixtures": [
+        {
+          "fixture": "examples/compiler/pins.bas",
+          "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/console.bas",
+          "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/decimal.bas",
+          "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/overflow.bas",
+          "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-prefix-and-runtime-error"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/formatted-data.bas",
+          "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/input.bas",
+          "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/rp2040js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes",
+            "uartInputBytes": 28
+          },
+          "observedColdBootCount": 2
+        }
+      ],
+      "receiptFile": "pico-compiled/pico.json",
+      "receiptSha256": "38e474cb8d2fd2d21d8edfbdd9a66e86373ed5f90393f27cb1f656c2db8b908d"
+    },
+    {
+      "target": "arduino-uno",
+      "validation": {
+        "status": "simulator-pin-trace-passed",
+        "simulator": "Brickwright/avr8js",
+        "hardware": "not-run",
+        "circuitPhysics": false,
+        "fixtures": 6,
+        "coldBootsPerFixture": 2,
+        "timingToleranceMs": 1
+      },
+      "totalColdBoots": 12,
+      "fixtures": [
+        {
+          "fixture": "examples/compiler/pins.bas",
+          "sourceSha256": "0262019990d4d3010d1ba4b7f3626b0b53a43fa8439fe4df9f580fa99e2f9c50",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/console.bas",
+          "sourceSha256": "5352a70d796ff9785ac51293bdfc4e77c39b49305cf077a1f0e3bf5f712820a7",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/decimal.bas",
+          "sourceSha256": "75bcfacd631e40302ae9de71ad467df68ac3367166413a44b424b985f8e6c4cf",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/overflow.bas",
+          "sourceSha256": "4535d9f30fd47c00179bb7b291b47f0defe4db597dc2be092f612705178a9e32",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-prefix-and-runtime-error"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/formatted-data.bas",
+          "sourceSha256": "0cb8de3e45d58024f0e2c3442b1de9e632d075276b20d074a4eaddbd963e9bf6",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes"
+          },
+          "observedColdBootCount": 2
+        },
+        {
+          "fixture": "examples/compiler/input.bas",
+          "sourceSha256": "dda985403fea46eb21df4e587b9423b0d42c9672f72713f6a9fed8f407965249",
+          "validation": {
+            "status": "simulator-pin-trace-passed",
+            "simulator": "Brickwright/avr8js",
+            "hardware": "not-run",
+            "circuitPhysics": false,
+            "coldBoots": 2,
+            "timingToleranceMs": 1,
+            "uartComparison": "exact-bytes",
+            "uartInputBytes": 28
+          },
+          "observedColdBootCount": 2
+        }
+      ],
+      "receiptFile": "uno-compiled/arduino-uno.json",
+      "receiptSha256": "0e91f8d689c6fbf32617a52720955dcc81d3a58720f2000e7dce9342ccc024e8"
+    }
+  ],
+  "repositoryCorpusAudit": {
+    "status": "passed",
+    "census": {
+      "trackedBasicFiles": 29,
+      "reusableFixtures": 51,
+      "programs": 80,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 80,
+      "emitted": 308,
+      "expectedRefusals": 12,
+      "interpreterExecutions": 144,
+      "unavailableNativePinReferences": 16,
+      "compiledExecutions": 154,
+      "exactComparisons": 139,
+      "failures": 0
+    },
+    "evidenceLog": "wasm-141650427599.log",
+    "evidenceArtifact": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249920/artifacts/15348894650"
+  },
+  "downloadedArtifacts": [
+    {
+      "id": 15349058293,
+      "name": "crispbasic-compact-cpus-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "runId": 46359247834,
+      "publicUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359247834/artifacts/15349058293",
+      "size": 6392,
+      "sha256": "b2924a576c9bd9c6426496767fb43f2fe552d2367d6c238f44b3399cca69c445",
+      "digestVerified": true,
+      "memberCount": 6,
+      "memberManifest": "compact-artifact-manifest.json",
+      "memberManifestSha256": "d87d7a0dbdb348bfdea6303ecd1d96c1974be8c53a00cf45124790ce7abdbeaa",
+      "expiresAt": "2027-02-28T05:23:21Z"
+    },
+    {
+      "id": 15349906851,
+      "name": "crispbasic-compiler-linux-armv7-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "runId": 46359249908,
+      "publicUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249908/artifacts/15349906851",
+      "size": 30080,
+      "sha256": "11efb7e0e88489e3e198b3c818dffc91608d3d1b233beb19bce641e8f0da1d9d",
+      "digestVerified": true,
+      "memberCount": 5,
+      "memberManifest": "linux-armv7-compiler-manifest.json",
+      "memberManifestSha256": "d473ac766cf158ae2c415232e0c16bcbe3e9f5c65b01a25f958acebd1ec64ca5",
+      "expiresAt": "2026-12-30T05:25:11Z"
+    },
+    {
+      "id": 15349322698,
+      "name": "crispbasic-compiler-linux-arm64-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "runId": 46359249908,
+      "publicUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249908/artifacts/15349322698",
+      "size": 29980,
+      "sha256": "dd9ce1189af7b2f64e9873ee6dbcb4a975082bb177ae0c7300c2f8e21d24aa3b",
+      "digestVerified": true,
+      "memberCount": 5,
+      "memberManifest": "linux-arm64-compiler-manifest.json",
+      "memberManifestSha256": "0722530e7bf04b3e015b48f4dbfa025fdd455c0fbf549b34618f26d9cb1e8592",
+      "expiresAt": "2026-12-30T05:25:15Z"
+    },
+    {
+      "id": 15349788091,
+      "name": "crispbasic-compiled-pico-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "runId": 46359249920,
+      "publicUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249920/artifacts/15349788091",
+      "size": 2134744,
+      "sha256": "e58ecfdad2159d9d3e36ad465b7a353a8b06e013d890558b99a28eea4ce977f4",
+      "digestVerified": true,
+      "memberCount": 31,
+      "memberManifest": "pico-compiled-manifest.json",
+      "memberManifestSha256": "8aba65a9b994c633a6c9af9c987391ff524fb84ab7f9402d3fa7f021f7eb11c2",
+      "expiresAt": "2026-12-30T05:29:21Z"
+    },
+    {
+      "id": 15349443771,
+      "name": "crispbasic-compiled-arduino-uno-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7",
+      "runId": 46359249920,
+      "publicUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/46359249920/artifacts/15349443771",
+      "size": 361172,
+      "sha256": "2c689326146ab53fddeadb2ffe1e54660a9624012a2a71cf031406866ecc05e8",
+      "digestVerified": true,
+      "memberCount": 25,
+      "memberManifest": "uno-compiled-manifest.json",
+      "memberManifestSha256": "512a2cd3082e3b6b89a633b508262d587eb99cc1be01a39849e197265323bb38",
+      "expiresAt": "2026-12-30T05:27:36Z"
+    }
+  ],
+  "countingNotes": [
+    "Suite counts overlap and must not be added together as unique tests.",
+    "The source-package suite runs again in the vendor export; both log summaries are retained, not counted as additional coverage.",
+    "Each host compiler core suite has 198 tests: 164 passed and 34 optional cross-tool cases skipped. The separate required compact suite has 75 passed, zero skipped, and executes all 13 compact targets.",
+    "Each compiler differential suite includes 34 continuation cases. A 349-test ARM differential suite produces 308 guest ELF binaries; refusal and other tests do not all compile an executable.",
+    "The general labeled-event run intentionally skips source (ci.yml source condition) and release (not a tag publication or release dry run). Its other 10 jobs passed."
+  ],
+  "limits": [
+    "Firmware results are CPU simulators, not physical board flashes; circuit physics is not simulated.",
+    "Compact checks execute guest instructions with the stated console or OS-call adapters; they do not qualify every peripheral or complete operating-system behavior.",
+    "BK EIS prerequisite/startup checks do not establish execution of the vendor EIS ROM.",
+    "SDL and ARM CPU jobs are additional existing regression coverage triggered by ci:full; the scoped compiler change does not add their optional upstream features.",
+    "The seven-board SDK firmware workflow was not rerun for this continuation increment; previous SDK qualification remains attached to its earlier revision.",
+    "The repository corpus audit records 16 unavailable native pin references explicitly; its 139 exact comparisons exclude unavailable references."
+  ]
+}

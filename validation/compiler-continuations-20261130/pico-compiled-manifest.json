@@ -1,0 +1,163 @@
+{
+  "artifactId": 15349788091,
+  "runId": 46359249920,
+  "size": 2134744,
+  "sha256": "e58ecfdad2159d9d3e36ad465b7a353a8b06e013d890558b99a28eea4ce977f4",
+  "entries": [
+    {
+      "path": "pico-console.bin",
+      "size": 65172,
+      "sha256": "a386cc71369b29e752ec72fb83311dc342e169d72f70a11e29bb563a109434ff"
+    },
+    {
+      "path": "pico-console.c",
+      "size": 57092,
+      "sha256": "6e34e5f4cd3aaa7a4e366d4cb80489caf1e66728a866916cd9d6b6b5f0b3adba"
+    },
+    {
+      "path": "pico-console.elf",
+      "size": 763148,
+      "sha256": "e0d57088cb31002499a37faf5eb5eabb0b174169241ce74fdd85176316f3097c"
+    },
+    {
+      "path": "pico-console.json",
+      "size": 3179,
+      "sha256": "b64f6f3b24c72a5f7a920d294f92e0463f3b895ea373ac6f18de8a7467a3821a"
+    },
+    {
+      "path": "pico-console.uf2",
+      "size": 130560,
+      "sha256": "6944f2b006fdf1c645f090d19f05417dd9a4e67d0fbc8f696d5944af5481e023"
+    },
+    {
+      "path": "pico-decimal.bin",
+      "size": 50108,
+      "sha256": "976904ee51814efd1beaf077601bcf3f191ba9457d1125786abfcc28b3df7a15"
+    },
+    {
+      "path": "pico-decimal.c",
+      "size": 60522,
+      "sha256": "5cfe46287028d8b85e130b0af57b6e35067310b21500cb0ff974a459ef66b49b"
+    },
+    {
+      "path": "pico-decimal.elf",
+      "size": 666772,
+      "sha256": "ade95996fa44786b12089ae4787b1f150fab3d5ca597bfc6ec829662f153f9bd"
+    },
+    {
+      "path": "pico-decimal.json",
+      "size": 3524,
+      "sha256": "c708985dfb7d4cbcf676b2f830dfba8fe1c46a48a684b1c05ea294ace7bfdfe1"
+    },
+    {
+      "path": "pico-decimal.uf2",
+      "size": 100352,
+      "sha256": "561a9b70935c15ecab4beb5b0fa0888b6fb5631859c7d8715628b5b5b66972c3"
+    },
+    {
+      "path": "pico-formatted-data.bin",
+      "size": 50052,
+      "sha256": "d7577a0e8f301aecd4b4a94264b2c1f8694c8b308229c1273cb7af228d094651"
+    },
+    {
+      "path": "pico-formatted-data.c",
+      "size": 59200,
+      "sha256": "f357a17d465e7b9075ce69c6d65909f4f735d6b5b75a2a09f4006cd2924b930b"
+    },
+    {
+      "path": "pico-formatted-data.elf",
+      "size": 665764,
+      "sha256": "86506a87cc66ed7632dc6398584f3ac4614f06b9d7804ac4bd2bbf470d55c5ff"
+    },
+    {
+      "path": "pico-formatted-data.json",
+      "size": 3167,
+      "sha256": "cfc3140064d3e695d93d530995da2340b95524fc3da4be8c461ac92b3b0d332a"
+    },
+    {
+      "path": "pico-formatted-data.uf2",
+      "size": 100352,
+      "sha256": "608d45a3b3967e69762c5f6573547985a559e2d860440286f8f701262db0503e"
+    },
+    {
+      "path": "pico-input.bin",
+      "size": 50324,
+      "sha256": "c2e081dae49aaad87598f8343d0caf525550d3099544cb2cdbdaf375fc780a32"
+    },
+    {
+      "path": "pico-input.c",
+      "size": 56721,
+      "sha256": "79880857b7d050afd8136147d3ed14ef791e0c9f24d71ca11a4e8ae21a477295"
+    },
+    {
+      "path": "pico-input.json",
+      "size": 4207,
+      "sha256": "08d5e2b9c572a7b054474136f2cb86b94540cb0170ff8ea5c946d94c5fc22738"
+    },
+    {
+      "path": "pico-input.elf",
+      "size": 667428,
+      "sha256": "6300a68051873c541d234582d2680c690977373b7ae35587f3bbb83b6dbda5ee"
+    },
+    {
+      "path": "pico-input.uf2",
+      "size": 100864,
+      "sha256": "efd8c51055e232cb0ab214ae47af5c3c1273ded7f7e4bea0a4d122e52677cdf4"
+    },
+    {
+      "path": "pico-overflow.bin",
+      "size": 47916,
+      "sha256": "a953dc27db3586ece7fa91893781a725a95974dfbd5fa29456447fdfb785e94d"
+    },
+    {
+      "path": "pico-overflow.c",
+      "size": 55394,
+      "sha256": "fe9e2f9475e2b68e1ae5829ce861c9567d2a71e9a01fc30f939a1a038306523d"
+    },
+    {
+      "path": "pico-overflow.elf",
+      "size": 648552,
+      "sha256": "db3d5af1297c16b8f755cccf72a8ddc3a77f94aa0b3730e2f2e79c1eb4fc43d4"
+    },
+    {
+      "path": "pico-overflow.json",
+      "size": 3550,
+      "sha256": "97b26e5672896fb4d8cb75ab9b429cb58231c755e9f160418b0fccecc955c9c0"
+    },
+    {
+      "path": "pico-overflow.uf2",
+      "size": 96256,
+      "sha256": "841f86ef9458a51f9534671dd5adc32ef3e8c2cffcd7132ac5fb267af06fc071"
+    },
+    {
+      "path": "pico-pins.bin",
+      "size": 40748,
+      "sha256": "a4017fb7853a4741bc9d1bc599e30e313af1c4f2e92c58246ecf93fa670b07aa"
+    },
+    {
+      "path": "pico-pins.c",
+      "size": 55329,
+      "sha256": "fa3a9a23b17f3b11e72c9715f0f56a28dbf81c2b54fec37659e6d358d72a7aa1"
+    },
+    {
+      "path": "pico-pins.elf",
+      "size": 595548,
+      "sha256": "0edb6609b8fac8011e125b51c11b8e3a411109f39193eaf97125e241550838bf"
+    },
+    {
+      "path": "pico-pins.uf2",
+      "size": 81920,
+      "sha256": "221c4d3040b9c5ec90ee1bb2eaf99ab7a171c7fc9000a2d2cf63d7b51ac86e9e"
+    },
+    {
+      "path": "pico-pins.json",
+      "size": 5252,
+      "sha256": "42f1f9168995ed567ea453658d2ecbfe40d44b224a5c3902772692f0f8d4a455"
+    },
+    {
+      "path": "pico.json",
+      "size": 26538,
+      "sha256": "38e474cb8d2fd2d21d8edfbdd9a66e86373ed5f90393f27cb1f656c2db8b908d"
+    }
+  ]
+}

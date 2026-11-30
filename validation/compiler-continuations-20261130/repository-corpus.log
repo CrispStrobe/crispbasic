@@ -1,0 +1,43 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 audit:corpus
+> node scripts/audit-corpus.mjs
+
+10/80 programs; 0 failures; file:examples/circuit-blink.bas
+20/80 programs; 0 failures; file:examples/hello.bas
+30/80 programs; 0 failures; compiler:keyword delimiters preserve legal variable names
+40/80 programs; 0 failures; compiler:recursive functions and string returns
+50/80 programs; 0 failures; compiler:embedded NUL string comparison
+60/80 programs; 0 failures; interpreter:overlapping string accumulator moves
+70/80 programs; 0 failures; interpreter:empty source
+80/80 programs; 0 failures; formatting:localized formatting control and caller width restoration
+{
+  "status": "passed",
+  "census": {
+    "trackedBasicFiles": 29,
+    "reusableFixtures": 51,
+    "programs": 80,
+    "profiles": [
+      "native",
+      "binary64",
+      "pico",
+      "arduino-uno"
+    ]
+  },
+  "totals": {
+    "prepared": 80,
+    "emitted": 308,
+    "expectedRefusals": 12,
+    "interpreterExecutions": 144,
+    "unavailableNativePinReferences": 16,
+    "compiledExecutions": 154,
+    "exactComparisons": 139,
+    "failures": 0
+  },
+  "failures": []
+}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

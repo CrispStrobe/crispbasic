@@ -1,0 +1,282 @@
+﻿2026-11-30T05:26:43.4433511Z Current runner version: '2.338.2'
+2026-11-30T05:26:43.4459630Z ##[group]Runner Image Provisioner
+2026-11-30T05:26:43.4460629Z Hosted Compute Agent
+2026-11-30T05:26:43.4461347Z Version: 20261111.635
+2026-11-30T05:26:43.4462073Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T05:26:43.4462804Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T05:26:43.4463626Z Worker ID: {de8ec0d1-19c3-4633-9b35-2f10159ca6fe}
+2026-11-30T05:26:43.4464414Z Region: northcentralus
+2026-11-30T05:26:43.4465055Z Cloud: Azure
+2026-11-30T05:26:43.4465612Z ##[endgroup]
+2026-11-30T05:26:43.4467391Z ##[group]Operating System
+2026-11-30T05:26:43.4468194Z Ubuntu
+2026-11-30T05:26:43.4468785Z 24.04.5
+2026-11-30T05:26:43.4469570Z LTS
+2026-11-30T05:26:43.4470250Z ##[endgroup]
+2026-11-30T05:26:43.4470904Z ##[group]Runner Image
+2026-11-30T05:26:43.4471612Z Image: ubuntu-24.04-arm
+2026-11-30T05:26:43.4472260Z Version: 20261122.193.1
+2026-11-30T05:26:43.4473719Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261122.193/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+2026-11-30T05:26:43.4475312Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261122.193
+2026-11-30T05:26:43.4476345Z ##[endgroup]
+2026-11-30T05:26:43.4477501Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T05:26:43.4480357Z Contents: read
+2026-11-30T05:26:43.4480986Z Metadata: read
+2026-11-30T05:26:43.4481546Z ##[endgroup]
+2026-11-30T05:26:43.4484695Z Secret source: Actions
+2026-11-30T05:26:43.4485686Z Cache mode: write
+2026-11-30T05:26:43.4486592Z Prepare workflow directory
+2026-11-30T05:26:43.4845619Z Prepare all required actions
+2026-11-30T05:26:43.4893683Z Getting action download info
+2026-11-30T05:26:43.7297437Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T05:26:43.8275374Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-30T05:26:43.9792005Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-11-30T05:26:44.4539008Z Complete job name: Portable CLI ubuntu-24.04-arm
+2026-11-30T05:26:44.5491624Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-11-30T05:26:44.5493319Z with:
+2026-11-30T05:26:44.5493951Z   repository: CrispStrobe/crispbasic
+2026-11-30T05:26:44.5498050Z   token: ***
+2026-11-30T05:26:44.5498654Z   ssh-strict: true
+2026-11-30T05:26:44.5499483Z   ssh-user: git
+2026-11-30T05:26:44.5500178Z   persist-credentials: true
+2026-11-30T05:26:44.5500798Z   clean: true
+2026-11-30T05:26:44.5501502Z   sparse-checkout-cone-mode: true
+2026-11-30T05:26:44.5502262Z   fetch-depth: 1
+2026-11-30T05:26:44.5502872Z   fetch-tags: false
+2026-11-30T05:26:44.5503532Z   show-progress: true
+2026-11-30T05:26:44.5504131Z   lfs: false
+2026-11-30T05:26:44.5504803Z   submodules: false
+2026-11-30T05:26:44.5505493Z   set-safe-directory: true
+2026-11-30T05:26:44.5506196Z   allow-unsafe-pr-checkout: false
+2026-11-30T05:26:44.5507507Z ##[endgroup]
+2026-11-30T05:26:44.6406228Z Syncing repository: CrispStrobe/crispbasic
+2026-11-30T05:26:44.6409847Z ##[group]Getting Git version info
+2026-11-30T05:26:44.6410902Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-11-30T05:26:44.6412609Z [command]/usr/bin/git version
+2026-11-30T05:26:44.6447607Z git version 2.56.1
+2026-11-30T05:26:44.6466310Z ##[endgroup]
+2026-11-30T05:26:44.6481130Z Temporarily overriding HOME='/home/runner/work/_temp/219cd7f9-293b-4bac-afe9-a9ac082a760d' before making global git config changes
+2026-11-30T05:26:44.6483215Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T05:26:44.6487655Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-11-30T05:26:44.6524354Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-11-30T05:26:44.6538732Z ##[group]Initializing the repository
+2026-11-30T05:26:44.6540446Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-11-30T05:26:44.6612157Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T05:26:44.6620915Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T05:26:44.6622817Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T05:26:44.6624009Z hint: call:
+2026-11-30T05:26:44.6624762Z hint:
+2026-11-30T05:26:44.6625515Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T05:26:44.6626333Z hint:
+2026-11-30T05:26:44.6627127Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T05:26:44.6628188Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T05:26:44.6629314Z hint:
+2026-11-30T05:26:44.6629963Z hint: 	git branch -m <name>
+2026-11-30T05:26:44.6630605Z hint:
+2026-11-30T05:26:44.6631380Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T05:26:44.6632594Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-11-30T05:26:44.6634787Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-11-30T05:26:44.6669314Z ##[endgroup]
+2026-11-30T05:26:44.6670702Z ##[group]Disabling automatic garbage collection
+2026-11-30T05:26:44.6672870Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T05:26:44.6709260Z ##[endgroup]
+2026-11-30T05:26:44.6730911Z ##[group]Setting up auth
+2026-11-30T05:26:44.6740732Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T05:26:44.6743961Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T05:26:44.7022461Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T05:26:44.7065637Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T05:26:44.7271765Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T05:26:44.7305258Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T05:26:44.7515213Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T05:26:44.7556443Z ##[endgroup]
+2026-11-30T05:26:44.7563923Z ##[group]Fetching the repository
+2026-11-30T05:26:44.7565604Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7:refs/remotes/pull/16/merge
+2026-11-30T05:26:45.3647670Z From https://github.com/CrispStrobe/crispbasic
+2026-11-30T05:26:45.3648891Z  * [new ref]         fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7 -> pull/16/merge
+2026-11-30T05:26:45.3652366Z ##[endgroup]
+2026-11-30T05:26:45.3653534Z ##[group]Determining the checkout info
+2026-11-30T05:26:45.3654634Z ##[endgroup]
+2026-11-30T05:26:45.3657935Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T05:26:45.3697754Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T05:26:45.3728893Z ##[group]Checking out the ref
+2026-11-30T05:26:45.3730016Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/16/merge
+2026-11-30T05:26:45.4055911Z Note: switching to 'refs/remotes/pull/16/merge'.
+2026-11-30T05:26:45.4056742Z 
+2026-11-30T05:26:45.4057430Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-30T05:26:45.4058338Z changes and commit them, and you can discard any commits you make in this
+2026-11-30T05:26:45.4059379Z state without impacting any branches by switching back to a branch.
+2026-11-30T05:26:45.4060424Z 
+2026-11-30T05:26:45.4060879Z If you want to create a new branch to retain commits you create, you may
+2026-11-30T05:26:45.4061632Z do so (now or later) by using -c with the switch command. Example:
+2026-11-30T05:26:45.4062105Z 
+2026-11-30T05:26:45.4062438Z   git switch -c <new-branch-name>
+2026-11-30T05:26:45.4062781Z 
+2026-11-30T05:26:45.4063049Z Or undo this operation with:
+2026-11-30T05:26:45.4063849Z 
+2026-11-30T05:26:45.4064217Z   git switch -
+2026-11-30T05:26:45.4065068Z 
+2026-11-30T05:26:45.4065634Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-30T05:26:45.4066158Z 
+2026-11-30T05:26:45.4066953Z HEAD is now at fa4d1e5 Merge 4fce04bf55990ac15da949f78adba841b0375fc4 into 344c1b43ba5125852b86dedaa8b1a6d306175c7c
+2026-11-30T05:26:45.4070131Z ##[endgroup]
+2026-11-30T05:26:45.4097769Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T05:26:45.4121330Z fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7
+2026-11-30T05:26:45.4430820Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-11-30T05:26:45.4431784Z with:
+2026-11-30T05:26:45.4432273Z   node-version: 22
+2026-11-30T05:26:45.4432793Z   always-auth: false
+2026-11-30T05:26:45.4433335Z   check-latest: false
+2026-11-30T05:26:45.4436354Z   token: ***
+2026-11-30T05:26:45.4436851Z ##[endgroup]
+2026-11-30T05:26:45.5666140Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/arm64
+2026-11-30T05:26:45.5668400Z (node:2257) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:45.5669656Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:45.5671592Z ##[group]Environment details
+2026-11-30T05:26:45.8414650Z node: v22.23.5
+2026-11-30T05:26:45.8415382Z npm: 10.9.9
+2026-11-30T05:26:45.8416045Z yarn: 1.22.22
+2026-11-30T05:26:45.8417093Z ##[endgroup]
+2026-11-30T05:26:45.8616115Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-11-30T05:26:45.8616999Z with:
+2026-11-30T05:26:45.8617753Z   name: crispbasic-wasm-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7
+2026-11-30T05:26:45.8618354Z   path: .build/wasm
+2026-11-30T05:26:45.8618910Z   merge-multiple: false
+2026-11-30T05:26:45.8619799Z   repository: CrispStrobe/crispbasic
+2026-11-30T05:26:45.8620348Z   run-id: 46359249920
+2026-11-30T05:26:45.8620879Z ##[endgroup]
+2026-11-30T05:26:45.9890295Z Downloading single artifact
+2026-11-30T05:26:46.0023802Z (node:2289) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:46.0025279Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:46.1303056Z Preparing to download the following artifacts:
+2026-11-30T05:26:46.1304794Z - crispbasic-wasm-fa4d1e5a26273bf06a5ff7fd3da42e93e2018dc7 (ID: 15349308605, Size: 123056, Expected Digest: sha256:03176175023cfd85d8d86e24b226efb6ef7e9e2e150699f83fad532dc399384b)
+2026-11-30T05:26:46.2815757Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/ef93eefe-987c-8fdc-9f75-2fd18282e002/workflow-job-run-425da334-18cb-5f8f-b4c0-49991c79b283/artifacts/e2ddea8523ed7f03ad83214e5b50d9a891be9f7a2369644ae5ad869e82adc9d7.zip
+2026-11-30T05:26:46.2817498Z Starting download of artifact to: /home/runner/work/crispbasic/crispbasic/.build/wasm
+2026-11-30T05:26:46.3707772Z (node:2289) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-11-30T05:26:46.4173015Z SHA256 digest of downloaded artifact is 03176175023cfd85d8d86e24b226efb6ef7e9e2e150699f83fad532dc399384b
+2026-11-30T05:26:46.4174117Z Artifact download completed successfully.
+2026-11-30T05:26:46.4174667Z Total of 1 artifact(s) downloaded
+2026-11-30T05:26:46.4177466Z Download artifact has finished successfully
+2026-11-30T05:26:46.4321796Z ##[group]Run node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs
+2026-11-30T05:26:46.4323174Z [36;1mnode --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs[0m
+2026-11-30T05:26:46.4362441Z shell: /usr/bin/bash -e {0}
+2026-11-30T05:26:46.4362878Z ##[endgroup]
+2026-11-30T05:26:46.4818888Z TAP version 13
+2026-11-30T05:26:46.8573336Z # Subtest: CLI capability discovery requires no program or built interpreter artifact
+2026-11-30T05:26:46.8579651Z ok 1 - CLI capability discovery requires no program or built interpreter artifact
+2026-11-30T05:26:46.8580931Z   ---
+2026-11-30T05:26:46.8587757Z   duration_ms: 88.717077
+2026-11-30T05:26:46.8588818Z   type: 'test'
+2026-11-30T05:26:46.8589736Z   ...
+2026-11-30T05:26:46.8590745Z # Subtest: CLI and package version describe the same runtime revision
+2026-11-30T05:26:46.8592019Z ok 2 - CLI and package version describe the same runtime revision
+2026-11-30T05:26:46.8592778Z   ---
+2026-11-30T05:26:46.8593662Z   duration_ms: 0.306293
+2026-11-30T05:26:46.8594305Z   type: 'test'
+2026-11-30T05:26:46.8594988Z   ...
+2026-11-30T05:26:46.8596002Z # Subtest: CLI rejects ambiguous backend and discovery arguments before source access
+2026-11-30T05:26:46.8606126Z ok 3 - CLI rejects ambiguous backend and discovery arguments before source access
+2026-11-30T05:26:46.8608136Z   ---
+2026-11-30T05:26:46.8609681Z   duration_ms: 194.156006
+2026-11-30T05:26:46.8610608Z   type: 'test'
+2026-11-30T05:26:46.8611214Z   ...
+2026-11-30T05:26:46.8612247Z # Subtest: fixture discovery reports the selected pins and limits without connecting hardware
+2026-11-30T05:26:46.8613637Z ok 4 - fixture discovery reports the selected pins and limits without connecting hardware
+2026-11-30T05:26:46.8614467Z   ---
+2026-11-30T05:26:46.8615229Z   duration_ms: 41.284511
+2026-11-30T05:26:46.8615864Z   type: 'test'
+2026-11-30T05:26:46.8616523Z   ...
+2026-11-30T05:26:46.8617430Z # Subtest: fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+2026-11-30T05:26:46.8618663Z ok 5 - fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+2026-11-30T05:26:46.8619759Z   ---
+2026-11-30T05:26:46.8620344Z   duration_ms: 0.981067
+2026-11-30T05:26:46.8621132Z   type: 'test'
+2026-11-30T05:26:46.8621740Z   ...
+2026-11-30T05:26:46.8622820Z # Subtest: invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+2026-11-30T05:26:46.8624020Z ok 6 - invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+2026-11-30T05:26:46.8624822Z   ---
+2026-11-30T05:26:46.8625610Z   duration_ms: 1.603627
+2026-11-30T05:26:46.8626207Z   type: 'test'
+2026-11-30T05:26:46.8626865Z   ...
+2026-11-30T05:26:47.0747001Z # Subtest: portable CLI qualification requires the real WASM artifact
+2026-11-30T05:26:47.0748196Z ok 7 - portable CLI qualification requires the real WASM artifact
+2026-11-30T05:26:47.0755171Z   ---
+2026-11-30T05:26:47.0755953Z   duration_ms: 42.481668
+2026-11-30T05:26:47.0757210Z   type: 'test'
+2026-11-30T05:26:47.0757672Z   ...
+2026-11-30T05:26:47.0758571Z # Subtest: WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-11-30T05:26:47.0759709Z ok 8 - WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-11-30T05:26:47.0760325Z   ---
+2026-11-30T05:26:47.0760680Z   duration_ms: 206.709286
+2026-11-30T05:26:47.0761030Z   type: 'test'
+2026-11-30T05:26:47.0761486Z   ...
+2026-11-30T05:26:47.0762065Z # Subtest: WASM CLI supplies both piped and file input and terminates after EOF
+2026-11-30T05:26:47.0762879Z ok 9 - WASM CLI supplies both piped and file input and terminates after EOF
+2026-11-30T05:26:47.0763426Z   ---
+2026-11-30T05:26:47.0763806Z   duration_ms: 314.253668
+2026-11-30T05:26:47.0764214Z   type: 'test'
+2026-11-30T05:26:47.0764528Z   ...
+2026-11-30T05:26:47.3248752Z # Subtest: WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-11-30T05:26:47.3250572Z ok 10 - WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-11-30T05:26:47.3251258Z   ---
+2026-11-30T05:26:47.3251687Z   duration_ms: 252.232925
+2026-11-30T05:26:47.3252536Z   type: 'test'
+2026-11-30T05:26:47.3252856Z   ...
+2026-11-30T05:26:47.6717283Z # Subtest: WASM CLI timeout and output bounds have stable terminal exit codes
+2026-11-30T05:26:47.6749907Z ok 11 - WASM CLI timeout and output bounds have stable terminal exit codes
+2026-11-30T05:26:47.6759852Z   ---
+2026-11-30T05:26:47.6770053Z   duration_ms: 345.389973
+2026-11-30T05:26:47.6785722Z   type: 'test'
+2026-11-30T05:26:47.6786650Z   ...
+2026-11-30T05:26:47.8895393Z # Subtest: portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-11-30T05:26:47.8897185Z ok 12 - portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-11-30T05:26:47.8898071Z   ---
+2026-11-30T05:26:47.8899993Z   duration_ms: 219.117312
+2026-11-30T05:26:47.8900671Z   type: 'test'
+2026-11-30T05:26:47.8900940Z   ...
+2026-11-30T05:26:47.9974277Z # Subtest: simulation budget is terminal and retains the completed trace
+2026-11-30T05:26:47.9980736Z ok 13 - simulation budget is terminal and retains the completed trace
+2026-11-30T05:26:47.9982652Z   ---
+2026-11-30T05:26:47.9987916Z   duration_ms: 107.683309
+2026-11-30T05:26:47.9988471Z   type: 'test'
+2026-11-30T05:26:47.9991285Z   ...
+2026-11-30T05:26:48.0410203Z # Subtest: invalid simulation fixtures never run or emit partial program output
+2026-11-30T05:26:48.0410973Z ok 14 - invalid simulation fixtures never run or emit partial program output
+2026-11-30T05:26:48.0422399Z   ---
+2026-11-30T05:26:48.0422709Z   duration_ms: 43.54081
+2026-11-30T05:26:48.0423012Z   type: 'test'
+2026-11-30T05:26:48.0423534Z   ...
+2026-11-30T05:26:48.2588815Z # Subtest: SIGTERM cancels the portable worker and completes the CLI result
+2026-11-30T05:26:48.2589871Z ok 15 - SIGTERM cancels the portable worker and completes the CLI result
+2026-11-30T05:26:48.2602974Z   ---
+2026-11-30T05:26:48.2603649Z   duration_ms: 217.705536
+2026-11-30T05:26:48.2603982Z   type: 'test'
+2026-11-30T05:26:48.2604611Z   ...
+2026-11-30T05:26:48.2648211Z 1..15
+2026-11-30T05:26:48.2649008Z # tests 15
+2026-11-30T05:26:48.2649474Z # suites 0
+2026-11-30T05:26:48.2649768Z # pass 15
+2026-11-30T05:26:48.2650032Z # fail 0
+2026-11-30T05:26:48.2650288Z # cancelled 0
+2026-11-30T05:26:48.2650565Z # skipped 0
+2026-11-30T05:26:48.2664946Z # todo 0
+2026-11-30T05:26:48.2665344Z # duration_ms 1796.779348
+2026-11-30T05:26:48.2827346Z Post job cleanup.
+2026-11-30T05:26:48.3854387Z (node:2553) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T05:26:48.3855124Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T05:26:48.4052352Z Post job cleanup.
+2026-11-30T05:26:48.4797004Z [command]/usr/bin/git version
+2026-11-30T05:26:48.4836695Z git version 2.56.1
+2026-11-30T05:26:48.4870078Z Temporarily overriding HOME='/home/runner/work/_temp/86a824c8-17fc-4119-bca7-31e930ee0dce' before making global git config changes
+2026-11-30T05:26:48.4876267Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T05:26:48.4877464Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-11-30T05:26:48.4911292Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T05:26:48.4942252Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T05:26:48.5160557Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T05:26:48.5187857Z http.https://github.com/.extraheader
+2026-11-30T05:26:48.5195150Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T05:26:48.5228185Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T05:26:48.5428746Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T05:26:48.5461439Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T05:26:48.5799670Z Cleaning up orphan processes
+2026-11-30T05:26:48.6218995Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

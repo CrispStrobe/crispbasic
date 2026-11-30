@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "purpose": "independent test-only 8086/DOS CPU oracle; never linked into target programs",
+  "repository": "https://github.com/dmsc/emu2.git",
+  "commit": "9d8698d06e67359bc8b230c2d19d5b1503e60819",
+  "patches": [],
+  "sourceDateEpoch": 1777221194,
+  "license": {
+    "name": "GNU General Public License, Version 2 (upstream LICENSE)",
+    "file": "LICENSE.emu2",
+    "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+  },
+  "compiler": {
+    "executable": "cc",
+    "cflags": "-O2 -Wall -Werror=implicit-function-declaration",
+    "version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "binary": {
+    "path": "bin/emu2",
+    "bytes": 204888,
+    "sha256": "5b5931537b6f78cf4839c808d5eb9e25d0404a04f5378cf7b5e654ee7a01445e"
+  }
+}

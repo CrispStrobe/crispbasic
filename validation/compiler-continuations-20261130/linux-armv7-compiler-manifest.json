@@ -1,0 +1,31 @@
+{
+  "artifactId": 15349906851,
+  "sha256": "11efb7e0e88489e3e198b3c818dffc91608d3d1b233beb19bce641e8f0da1d9d",
+  "entries": [
+    {
+      "path": "compiled-elfs.jsonl",
+      "size": 56418,
+      "sha256": "8a06517f554fbcb5e550f6cdaa8b68f7ef3b1c55decf2a64a9d07d4141413b69"
+    },
+    {
+      "path": "receipt.json",
+      "size": 2279,
+      "sha256": "cdbb908a1370fed670078cce8653255150a7cdd3b09657047fbd80219d726eb9"
+    },
+    {
+      "path": "gcc-through-qemu",
+      "size": 221,
+      "sha256": "050ddbe21f9652385537803d04c99ac9c930dc78b3363c37011670a62911846e"
+    },
+    {
+      "path": "configuration.json",
+      "size": 354,
+      "sha256": "49e553f7644476f3d728a85883094b3d92baeaa538b96318b98fe7c7e8974971"
+    },
+    {
+      "path": "tests.log",
+      "size": 87731,
+      "sha256": "17fec0e86adb12ca655df3c7efa68b4c121675fbde36de3f5cef6f7e8b9a49e2"
+    }
+  ]
+}

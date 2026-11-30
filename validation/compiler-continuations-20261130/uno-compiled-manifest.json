@@ -1,0 +1,133 @@
+{
+  "artifactId": 15349443771,
+  "runId": 46359249920,
+  "size": 361172,
+  "sha256": "2c689326146ab53fddeadb2ffe1e54660a9624012a2a71cf031406866ecc05e8",
+  "entries": [
+    {
+      "path": "arduino-uno-console.c",
+      "size": 59008,
+      "sha256": "aee8d9671e20b12ee02785d50d23a6664f79de41bae84f44232ebf1f8241923a"
+    },
+    {
+      "path": "arduino-uno-console.json",
+      "size": 3532,
+      "sha256": "f8be519ab48c67a23baac308f7adab5c2d792412a3d72a30a0030616231981cd"
+    },
+    {
+      "path": "arduino-uno-console.hex",
+      "size": 70574,
+      "sha256": "2c0da7c2500e480c248e1729a71e32f09bafc7c8a3aaa8b693c4a72559601a05"
+    },
+    {
+      "path": "arduino-uno-console.elf",
+      "size": 72684,
+      "sha256": "bf9d1997ca76925d73f89e70a919dc1f1d153b726d9543c59bca67e86491712a"
+    },
+    {
+      "path": "arduino-uno-decimal.c",
+      "size": 62438,
+      "sha256": "ef6d0cf179984503dff122813ecc77f15bb7f2c5158aae3fce45d1e4ba0f58bb"
+    },
+    {
+      "path": "arduino-uno-decimal.elf",
+      "size": 54348,
+      "sha256": "492c16af3f5ad1fcb1e996383d3a3ac81d14cb09bac02c86829320aacbabef12"
+    },
+    {
+      "path": "arduino-uno-decimal.hex",
+      "size": 53289,
+      "sha256": "3c13475f724cbc9fac4d5fe1edf8894ce67cd8eda22033a53f8479a27df47bfe"
+    },
+    {
+      "path": "arduino-uno-decimal.json",
+      "size": 3877,
+      "sha256": "79e2c07a93f2e217be45b951aca52647d7f0c01606fe138cb167cce45e66f455"
+    },
+    {
+      "path": "arduino-uno-formatted-data.c",
+      "size": 61116,
+      "sha256": "a7f07e7cfde2e1f0e41133c398ef6c970ab07f25fc291766c8ade96fadf97811"
+    },
+    {
+      "path": "arduino-uno-formatted-data.elf",
+      "size": 55116,
+      "sha256": "c9eecd9093a983559e61239205fba93f280ae5873060364238d90ce925f28e3d"
+    },
+    {
+      "path": "arduino-uno-formatted-data.hex",
+      "size": 53437,
+      "sha256": "c2641f940ca8847eb78799d0ab317ac0382377802866783557251afb43cd3432"
+    },
+    {
+      "path": "arduino-uno-formatted-data.json",
+      "size": 3515,
+      "sha256": "54304b6a244bbd0dd962395e55cecac0af3f71026973c890326cf8647c62558e"
+    },
+    {
+      "path": "arduino-uno-input.c",
+      "size": 58637,
+      "sha256": "410accaad6ff00fe77c76e3ce56a1752edb779c96aba925b0f59a62915af03a6"
+    },
+    {
+      "path": "arduino-uno-input.elf",
+      "size": 55368,
+      "sha256": "584b5bfb8da87e95481689d597ccf39eb5c91905359bac4883cbbc5efeaec40b"
+    },
+    {
+      "path": "arduino-uno-input.hex",
+      "size": 51862,
+      "sha256": "e5196df96c99c72e8a7eca457ad48175b45b6db02bb42c6f8f2c1f454e0fbe1c"
+    },
+    {
+      "path": "arduino-uno-input.json",
+      "size": 4588,
+      "sha256": "6e29f8e974532c6269070ac7122cbb7e8cb83c4f3d830c9a7c3c1c1aec157946"
+    },
+    {
+      "path": "arduino-uno-overflow.c",
+      "size": 57310,
+      "sha256": "42aa28f1777f6e8690500ba6fcabd45c0b077a57e80d0cb2faac4fe505ac6da1"
+    },
+    {
+      "path": "arduino-uno-overflow.elf",
+      "size": 47536,
+      "sha256": "9dd4f3bbe032a7075e6ad86716af729c5dfc77caab0bc1ed754a5106f9ec1ec5"
+    },
+    {
+      "path": "arduino-uno-overflow.hex",
+      "size": 43770,
+      "sha256": "3dc4f563f663b7e4a2a9237814ff17cefd4aef9c5225508d11ced6152a2a2a0b"
+    },
+    {
+      "path": "arduino-uno-overflow.json",
+      "size": 3895,
+      "sha256": "701850a27b913a49b994db5379b83ba745b462cf153bf0d0a8996e689d9f9f7b"
+    },
+    {
+      "path": "arduino-uno-pins.c",
+      "size": 57245,
+      "sha256": "5b21a24bf1feb56a36274199ff02f041c09d3ce56f05d211186302ef888038da"
+    },
+    {
+      "path": "arduino-uno-pins.elf",
+      "size": 31508,
+      "sha256": "f08bdfd19a863b639f9d0379cecc85318b41fd61e88dc320ce0e2d74be03306b"
+    },
+    {
+      "path": "arduino-uno-pins.hex",
+      "size": 21041,
+      "sha256": "61e32f0ad959ee4668c858a5278fbfb3200d2feea9cf94f1d61e404246284b9c"
+    },
+    {
+      "path": "arduino-uno-pins.json",
+      "size": 5608,
+      "sha256": "e7478ff7df28ccf3873ecc47abbed3958d93d5bbf3391104e43b72b8eb8ecf60"
+    },
+    {
+      "path": "arduino-uno.json",
+      "size": 29183,
+      "sha256": "0e91f8d689c6fbf32617a52720955dcc81d3a58720f2000e7dce9342ccc024e8"
+    }
+  ]
+}
