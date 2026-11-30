@@ -84,7 +84,7 @@ packaging. The normal bundle receipt and license notices remain embedded.
 | Full native SDL interpreter | The pinned BBCSDL renderer, plus its native input, readback, sound and host facilities |
 | Full SDL web interpreter | The same renderer compiled to WASM, with browser-specific input, files and audio constraints |
 | Independent C99 compiler | Emits VDU for its documented graphics subset; both WASM targets additionally support the typed interactive graphics ABI |
-| `render` / `bundleVDU` | Replays captured bytes through a full SDL host; native Linux x64/ARM64/ARMv7 or offline web |
+| `render` / `bundleVDU` | Replays captured bytes through a full SDL host; Linux x64/ARM64/ARMv7, macOS ARM64/x64, Windows x64 or offline web |
 | `createSDLStream` | Live, byte-preserving output into the full SDL web renderer, plus ordered requests for readback, input, timing and sound; asynchronous browser backpressure |
 | Restricted interpreter sessions | Emit raw bytes; consumers can capture them for replay or supply their own display |
 | Brickwright canvas preview | A separate partial renderer, with the limits in [PORTABILITY.md](PORTABILITY.md); this change does not replace that consumer |

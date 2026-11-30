@@ -83,13 +83,31 @@ and cancellation of blocked input, waits, queries and a full sound queue.
 They are a recorded baseline, preceding the final Escape fix and desktop
 source-loader integration.
 
-Final browser qualification requires **35 tests per engine**: 15 offline
+Final local browser qualification passed **105/105 tests with no skips**:
+**35 tests per engine**, comprising 15 offline
 application tests, six live stream tests and 14 interactive tests, all against
 the same freshly built runtime. The interactive suite builds **22 actual
 applications**, eleven fixtures for each WASM target. It adds Escape during
 `GET`, positive `INKEY` and `WAIT` to the baseline checks. Test receipts retain
 source, runtime and compiled artifact hashes; absent runtimes or browsers
-fail the suite instead of producing successful skips.
+fail the suite instead of producing successful skips. Chromium 151.0.7922.34,
+Firefox 153.0 and WebKit 26.5 all executed the same runtime. Independent
+artifact verification matched all nine receipts, 62 source files against
+producer commit `68296e2886ca6a4ed202f0168588caa651579c20`, 22 interactive
+compiled applications and 19 runtime payload/notices files. The final
+transport suite passed **20/20** tests; the 679-file vendor export passed
+the same **361/361** source tests. A subsequent native fixture pointer-width
+correction and current-documentation updates do not alter any of those
+62 browser/runtime/compiler inputs; their original producer identity remains
+explicit in the receipts.
+
+Complete logs, the nine browser receipts, exact runtime/application artifacts,
+screenshots and diagnosed earlier failures are saved separately on
+[the evidence branch](https://github.com/CrispStrobe/crispbasic/tree/evidence/compiled-sdl-interaction-20261130/validation/compiled-sdl-interaction-20261130).
+The archive includes all runtime notices. The browser suite tests cancellation
+with a full sound queue; the C interleaving probe separately tests cancellation
+during the first audio-open fence. Neither establishes physical speaker or
+device behavior.
 
 The [native desktop evidence](../native-desktop-sdl-20261130/README.md)
 records a real Linux static-dependency build and 27 program executions
