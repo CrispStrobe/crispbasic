@@ -17,9 +17,12 @@ async function run(t, source, numericProfile) {
     await writeFile(program, compileSource(source, {numericProfile}).c);
     // Freeze the platform clock, so TIME assertions cannot depend on scheduler
     // delays or the host's centisecond boundary.
-    await writeFile(clock, '#include <sys/time.h>\nint __wrap_gettimeofday(struct timeval *t, void *z) {(void)z;t->tv_sec=100000;t->tv_usec=0;return 0;}\n');
+    const nativeClock = process.platform === 'darwin';
+    const clockName = nativeClock ? 'cb_test_gettimeofday' : '__wrap_gettimeofday';
+    await writeFile(clock, `#include <sys/time.h>\nint ${clockName}(struct timeval *t, void *z) {(void)z;t->tv_sec=100000;t->tv_usec=0;return 0;}\n`);
+    const clockFlags = nativeClock ? ['-Dgettimeofday=' + clockName] : ['-Wl,--wrap=gettimeofday'];
     const build = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
-        ['-std=c99', '-O2', program, clock, '-Wl,--wrap=gettimeofday', '-lm', '-o', executable],
+        ['-std=c99', '-O2', program, clock, ...clockFlags, '-lm', '-o', executable],
         {encoding: 'utf8', timeout: 30000});
     assert.ifError(build.error);
     assert.equal(build.status, 0, build.stderr);
