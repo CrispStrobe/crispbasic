@@ -53,7 +53,7 @@ for (const item of cases) {
 // This is the fixed boolean/string subset used by these qualification gates;
 // future syntax outside it must fail rather than silently change the model.
 test('qualification labels select the required WASM prerequisite and requested jobs', () => {
-    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards'];
+    const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler'];
     const blocks = Object.fromEntries(jobNames.map(name => {
         const parts = workflow.split(new RegExp(`^  ${name}:[ \\t]*$`, 'm'));
         assert.equal(parts.length, 2, `exactly one ${name} job`);
@@ -70,10 +70,12 @@ test('qualification labels select the required WASM prerequisite and requested j
         assert.equal(unsupported, '', `${name} condition stays in the tested subset`);
         return [name, context => Boolean(runInNewContext(expression, context, {timeout: 100}))];
     }));
-    const none = [false, false, false, false];
-    const hardware = [false, true, false, true];
-    const compiler = [true, true, true, false];
-    const all = [true, true, true, true];
+    assert.match(blocks['macos-compiler'], /^    needs: wasm\s*$/m,
+        'Darwin native builds use this revision\'s independent WASM reference');
+    const none = [false, false, false, false, false];
+    const hardware = [false, true, false, true, false];
+    const compiler = [true, true, true, false, true];
+    const all = [true, true, true, true, true];
     const selections = [
         {name: 'hardware-only synchronize', labels: ['ci:hardware'], action: 'synchronize', want: hardware},
         {name: 'new hardware label', labels: ['ci:hardware'], action: 'labeled', label: 'ci:hardware', want: hardware},
@@ -101,5 +103,7 @@ test('qualification labels select the required WASM prerequisite and requested j
         assert.deepEqual(jobNames.map(name => selected[name]), item.want, item.name);
         assert.equal(selected['compiled-boards'] && selected[dependency[1]], item.want[3],
             `${item.name}: selected boards can actually run after their dependency`);
+        assert.equal(selected['macos-compiler'] && selected.wasm, item.want[4],
+            `${item.name}: native Darwin builds can use their independent oracle`);
     }
 });

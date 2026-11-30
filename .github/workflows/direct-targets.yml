@@ -43,7 +43,7 @@ jobs:
           mkdir -p .build/direct/riscv32
           set -o pipefail
           node --test --test-reporter=tap --test-name-pattern=RV32 tests/compiler-freestanding.test.mjs | tee .build/direct/riscv32/tests.tap
-      - name: Save complete images and two checked cold executions of array queries
+      - name: Save complete images and two checked cold executions of array parameters
         env:
           RISCV_CC: ${{ github.workspace }}/.build/toolchains/riscv32/bin/riscv-none-elf-gcc
           BW_BOARD_ROOT: ${{ github.workspace }}/.build/bw-board
