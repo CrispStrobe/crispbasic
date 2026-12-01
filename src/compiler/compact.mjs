@@ -381,6 +381,9 @@ class CompactGenerator {
                 if (s.items.at(-1)?.kind !== 'semicolon') this.emit('cb_newline();');
                 return;
             }
+            case 'on-proc':
+                this.error('computed PROC dispatch requires the full C99 profile', s);
+                return;
             case 'if': {
                 const condition = this.expression(s.condition);
                 this.emit(`if (${s.physicalEmptyThen ? '1' : condition}) {`); ++this.indent; this.block(s.yes); --this.indent;

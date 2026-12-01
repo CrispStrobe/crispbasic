@@ -953,6 +953,31 @@ class Parser {
             const line = this.endStatement() ? null : this.expression();
             return {kind: 'restore', line, t};
         }
+        if (this.take('ON')) {
+            if (this.is('ERROR') || this.endStatement())
+                this.error('ON ERROR and bare ON are outside the compiled subset', t);
+            const selector = this.expression(), calls = [];
+            do {
+                const name = this.token;
+                if (name.kind !== 'name' || !name.value.startsWith('PROC'))
+                    this.error('computed ON supports a list of statically named PROC calls; GOTO, GOSUB and events remain outside the compiled subset', t);
+                this.i++;
+                const open = this.take('(');
+                if (open && (open.column !== name.column + name.value.length || this.is(')')))
+                    this.error('computed PROC arguments require adjacent nonempty parentheses; omit parentheses for a zero-argument call', open,
+                        'unsupported-on-proc-form');
+                const args = open ? this.list(')', () => this.callArgument()) : [];
+                calls.push({kind: 'procedure', name: name.value, args, endLine: this.tokens[this.i - 1].line, t: name});
+            } while (this.take(','));
+            const statement = {kind: 'on-proc', selector, calls, hasElse: this.is('ELSE'), t};
+            if (!statement.hasElse || this.inInlineIf) return statement;
+            // BBC's ELSE belongs to the physical line. Share the existing
+            // clause dispatcher so an enclosing IF or an IF inside the
+            // fallback observes the same first-ELSE and chained-ELSE rules.
+            const clauses = [[statement]];
+            while (this.take('ELSE')) clauses.push(this.inlineClause(true));
+            return {kind: 'inline-if', clauses, t};
+        }
         if (this.take('WAIT')) {
             this.graphics(t);
             const argument = this.endStatement() ? {kind: 'number', value: '-1', t} : this.expression();
@@ -2099,6 +2124,33 @@ class Generator {
             case 'procedure':
                 this.call(s);
                 break;
+            case 'on-proc': {
+                const value = this.expression(s.selector), index = this.fresh('on_index');
+                this.emit(`int32_t ${index} = cb_as_int32(${value});`);
+                this.emit(`cb_release(${value});`);
+                this.emit(`switch (${index}) {`);
+                this.indent++;
+                s.calls.forEach((call, branch) => {
+                    this.emit(`case ${branch + 1}: {`);
+                    this.indent++;
+                    // Captures, arguments and RETURN copyback all live inside
+                    // the selected arm; unselected calls have no side effects.
+                    this.call(call);
+                    this.emit('break;');
+                    this.indent--;
+                    this.emit('}');
+                });
+                this.emit('default:');
+                if (s.hasElse) {
+                    this.inlineUsedLabels.add(this.inlineFalseTarget);
+                    this.emit(`goto ${this.inlineFalseTarget};`);
+                } else {
+                    this.emit(`cb_basic_error(40, cb_string_value((const unsigned char *)"ON range", 8));`);
+                }
+                this.indent--;
+                this.emit('}');
+                break;
+            }
             case 'print': {
                 const savedWidth = this.fresh('print_width');
                 this.emit(`unsigned int ${savedWidth} = cb_print_width;`);

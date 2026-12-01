@@ -74,6 +74,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference and `RETURN` parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
+| Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
@@ -188,6 +189,38 @@ then reports the excess comma's physical line without evaluating that extra
 expression. C99 staging uses checked heap storage; compact C89 uses scalar
 temporaries and retains its no-heap contract. These temporaries contribute to
 a program's memory needs in addition to its declared array storage.
+
+### Computed procedure selection
+
+```basic
+choice%=2
+ON choice% PROCshow("red"),PROCshow("blue") ELSE PRINT "outside list"
+END
+DEF PROCshow(word$)
+PRINT word$
+ENDPROC
+```
+
+This prints `blue`. The selector is evaluated and converted once before any
+procedure arguments are evaluated. Every entry uses a full `PROCname`; all
+names and argument counts are checked statically, including unselected entries.
+Calls with arguments require adjacent, nonempty parentheses; zero-argument
+calls omit parentheses. Named array references and scalar `RETURN` parameters
+keep the same capture, dynamic-scope and ownership rules as ordinary calls.
+Unselected argument functions, array accesses and parameter captures never run.
+
+The fallback follows BBC BASIC's physical-line rules. A selected call skips an
+immediate `ELSE` and its remaining line; an out-of-range index enters it. An
+inline `IF` and an `ON` on the same line share the next physical `ELSE`, and an
+`IF` inside the fallback can advance to a subsequent `ELSE`. A colon ends the
+call list: a selected call continues after that colon, while an out-of-range
+index raises error 40 even if an `ELSE` appears later on that line.
+
+This is generated C99 control flow, with no runtime parser or function-pointer
+lookup. All 21 C99 targets support it; compact C89 retains its explicit
+procedure boundary. `ON ... GOTO`, `ON ... GOSUB`, error/event traps, bare `ON`,
+indirect procedure calls and continued `ON` statements remain outside this
+increment. Use the interpreter for those forms.
 
 ### Array queries and reductions
 
