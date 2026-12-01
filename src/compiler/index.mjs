@@ -3416,11 +3416,13 @@ export function compileSource(
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const enableFileIO = allowFileIO && hostedFileTarget && numericProfile !== 'portable-integer';
     if (typeof allowNativeGraphics !== 'boolean') throw new TypeError('allowNativeGraphics must be a boolean');
-    const enableNativeGraphics = allowNativeGraphics && target === 'native' && numericProfile !== 'portable-integer';
+    if (allowNativeGraphics && (target !== 'native' || numericProfile === 'portable-integer'))
+        throw new TypeError('allowNativeGraphics requires the native target with a C99 numeric profile');
+    const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
         if (parsed.parser.graphicsToken)
-            parsed.parser.error('interactive graphics require a wasm32-wasi or wasm32-brickwright application and a graphics host',
+            parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
         return generateCompactC({...parsed, target, numericProfile});
     }
@@ -3432,7 +3434,7 @@ export function compileSource(
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
-        parser.error('interactive graphics require a wasm32-wasi or wasm32-brickwright application and a graphics host',
+        parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
     const generator = new Generator(prepared, parser, target, numericProfile),
         body = generator.build(main);
