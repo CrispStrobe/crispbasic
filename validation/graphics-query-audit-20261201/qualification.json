@@ -1,0 +1,3899 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/crispbasic",
+  "pr": 32,
+  "head": "b8458b77f98d3f033d7e4c0129416323c2a45b36",
+  "tree": "96fa4e0d3fb5484ad1090d15a77307044d12d187",
+  "testedSyntheticMerge": "c80ea7e9a376597f8c5683cd58ed85e93b0fdd78",
+  "testedSyntheticTree": "96fa4e0d3fb5484ad1090d15a77307044d12d187",
+  "sdlRun": 46718354853,
+  "sdlWebJob": 142957347166,
+  "artifact": {
+    "id": 15539137800,
+    "file": "crispbasic-graphics-sdl-pr32.zip",
+    "bytes": 2673927,
+    "sha256": "4861e0e227680e916e5c0f5c30264281cfe0c3d360b4ee6a657060e210f62c05",
+    "zipCrcPassed": true
+  },
+  "browsers": [
+    {
+      "engine": "chromium",
+      "passed": true,
+      "tests": 14,
+      "expectedTests": 14,
+      "sourceInputs": [
+        {
+          "path": "scripts/test-sdl-interaction-browser.mjs",
+          "bytes": 36642,
+          "sha256": "96dee5a82ae99ad877d0df08f5c04eca409cd0f94d3ee707261472537620dd7e"
+        },
+        {
+          "path": "scripts/browser-qualification-receipt.mjs",
+          "bytes": 2153,
+          "sha256": "230efefd09459bd69d39573881d7954fdf25736f1f62de0757af520a63313dd3"
+        },
+        {
+          "path": "examples/compiler/interactive-readback.bas",
+          "bytes": 418,
+          "sha256": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04"
+        },
+        {
+          "path": "examples/compiler/interactive-keyboard.bas",
+          "bytes": 189,
+          "sha256": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292"
+        },
+        {
+          "path": "examples/compiler/interactive-mouse.bas",
+          "bytes": 106,
+          "sha256": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289"
+        },
+        {
+          "path": "examples/compiler/interactive-timing.bas",
+          "bytes": 140,
+          "sha256": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9"
+        },
+        {
+          "path": "examples/compiler/interactive-sound.bas",
+          "bytes": 100,
+          "sha256": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-get.bas",
+          "bytes": 28,
+          "sha256": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-wait.bas",
+          "bytes": 32,
+          "sha256": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-point.bas",
+          "bytes": 107,
+          "sha256": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-tint.bas",
+          "bytes": 106,
+          "sha256": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-sound.bas",
+          "bytes": 82,
+          "sha256": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b"
+        },
+        {
+          "path": "examples/compiler/interactive-escape-inkey.bas",
+          "bytes": 37,
+          "sha256": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a"
+        },
+        {
+          "path": "src/sdl-stream.mjs",
+          "bytes": 21719,
+          "sha256": "3e00e58b5f728c2b4d3c9f51db33946612c0090c194e2544c5f6b79ae8f4f59e"
+        },
+        {
+          "path": "src/graphics-protocol.mjs",
+          "bytes": 3080,
+          "sha256": "a732c5f81e6bccfb0e3f25056f086f711d0eb514985a23d96717b017980895e4"
+        },
+        {
+          "path": "src/compiled-wasm.mjs",
+          "bytes": 33336,
+          "sha256": "3187452b9a689d0a050579e0eb0c7032cfb82c9f968e91ee917154e4130ed10d"
+        },
+        {
+          "path": "src/compiled-wasm-worker.mjs",
+          "bytes": 4366,
+          "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2"
+        },
+        {
+          "path": "src/compiled-wasm-session.mjs",
+          "bytes": 21442,
+          "sha256": "f85338a2efcb5cb170eafbf42a391f4d5b33eeda7fa0a4a227d257cd0de90808"
+        },
+        {
+          "path": "src/compiler/index.mjs",
+          "bytes": 170654,
+          "sha256": "967a14059633bea479a30befbec5594393e9c469bc3c253fb317272d57636331"
+        },
+        {
+          "path": "src/compiler/runtime.mjs",
+          "bytes": 81644,
+          "sha256": "eeed4f1ef4d66c2e0ef0a3b1ceb9ffc6cb9517cba85c22c3e86eae2e98e5550a"
+        },
+        {
+          "path": "src/compiler/extended-platforms.mjs",
+          "bytes": 8475,
+          "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+        },
+        {
+          "path": "sdl/vdu-stream.h",
+          "bytes": 2645,
+          "sha256": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9"
+        },
+        {
+          "path": "sdl/web-host.c",
+          "bytes": 12757,
+          "sha256": "1530ed4d02d26f990811740ec26a6ede44b0136be13910aee9230c36956f9c3b"
+        },
+        {
+          "path": "sdl/patch-web.mjs",
+          "bytes": 4693,
+          "sha256": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4"
+        },
+        {
+          "path": "tests/fixtures/sdl-text-queries.mjs",
+          "bytes": 3677,
+          "sha256": "ac8cd285f1eb4bae73ff8f0d0d84b8f5c37fa6379e7964dc78a403f59dab0ab9"
+        }
+      ],
+      "readback": [
+        {
+          "name": "wasm32-wasi readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-wasi-text-queries",
+              "target": "wasm32-wasi",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "68f921eec5c961027c0d3dce13515030817f1005f79114064bdb5b8df3de9d01",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "wasm32-brickwright readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-brickwright-text-queries",
+              "target": "wasm32-brickwright",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "4a77af96b62b2f38626f81465afc26dfdc534b553cb90fca414d514e1688ac0d",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "passed": true,
+      "tests": 14,
+      "expectedTests": 14,
+      "sourceInputs": [
+        {
+          "path": "scripts/test-sdl-interaction-browser.mjs",
+          "bytes": 36642,
+          "sha256": "96dee5a82ae99ad877d0df08f5c04eca409cd0f94d3ee707261472537620dd7e"
+        },
+        {
+          "path": "scripts/browser-qualification-receipt.mjs",
+          "bytes": 2153,
+          "sha256": "230efefd09459bd69d39573881d7954fdf25736f1f62de0757af520a63313dd3"
+        },
+        {
+          "path": "examples/compiler/interactive-readback.bas",
+          "bytes": 418,
+          "sha256": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04"
+        },
+        {
+          "path": "examples/compiler/interactive-keyboard.bas",
+          "bytes": 189,
+          "sha256": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292"
+        },
+        {
+          "path": "examples/compiler/interactive-mouse.bas",
+          "bytes": 106,
+          "sha256": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289"
+        },
+        {
+          "path": "examples/compiler/interactive-timing.bas",
+          "bytes": 140,
+          "sha256": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9"
+        },
+        {
+          "path": "examples/compiler/interactive-sound.bas",
+          "bytes": 100,
+          "sha256": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-get.bas",
+          "bytes": 28,
+          "sha256": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-wait.bas",
+          "bytes": 32,
+          "sha256": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-point.bas",
+          "bytes": 107,
+          "sha256": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-tint.bas",
+          "bytes": 106,
+          "sha256": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-sound.bas",
+          "bytes": 82,
+          "sha256": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b"
+        },
+        {
+          "path": "examples/compiler/interactive-escape-inkey.bas",
+          "bytes": 37,
+          "sha256": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a"
+        },
+        {
+          "path": "src/sdl-stream.mjs",
+          "bytes": 21719,
+          "sha256": "3e00e58b5f728c2b4d3c9f51db33946612c0090c194e2544c5f6b79ae8f4f59e"
+        },
+        {
+          "path": "src/graphics-protocol.mjs",
+          "bytes": 3080,
+          "sha256": "a732c5f81e6bccfb0e3f25056f086f711d0eb514985a23d96717b017980895e4"
+        },
+        {
+          "path": "src/compiled-wasm.mjs",
+          "bytes": 33336,
+          "sha256": "3187452b9a689d0a050579e0eb0c7032cfb82c9f968e91ee917154e4130ed10d"
+        },
+        {
+          "path": "src/compiled-wasm-worker.mjs",
+          "bytes": 4366,
+          "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2"
+        },
+        {
+          "path": "src/compiled-wasm-session.mjs",
+          "bytes": 21442,
+          "sha256": "f85338a2efcb5cb170eafbf42a391f4d5b33eeda7fa0a4a227d257cd0de90808"
+        },
+        {
+          "path": "src/compiler/index.mjs",
+          "bytes": 170654,
+          "sha256": "967a14059633bea479a30befbec5594393e9c469bc3c253fb317272d57636331"
+        },
+        {
+          "path": "src/compiler/runtime.mjs",
+          "bytes": 81644,
+          "sha256": "eeed4f1ef4d66c2e0ef0a3b1ceb9ffc6cb9517cba85c22c3e86eae2e98e5550a"
+        },
+        {
+          "path": "src/compiler/extended-platforms.mjs",
+          "bytes": 8475,
+          "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+        },
+        {
+          "path": "sdl/vdu-stream.h",
+          "bytes": 2645,
+          "sha256": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9"
+        },
+        {
+          "path": "sdl/web-host.c",
+          "bytes": 12757,
+          "sha256": "1530ed4d02d26f990811740ec26a6ede44b0136be13910aee9230c36956f9c3b"
+        },
+        {
+          "path": "sdl/patch-web.mjs",
+          "bytes": 4693,
+          "sha256": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4"
+        },
+        {
+          "path": "tests/fixtures/sdl-text-queries.mjs",
+          "bytes": 3677,
+          "sha256": "ac8cd285f1eb4bae73ff8f0d0d84b8f5c37fa6379e7964dc78a403f59dab0ab9"
+        }
+      ],
+      "readback": [
+        {
+          "name": "wasm32-wasi readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-wasi-text-queries",
+              "target": "wasm32-wasi",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "68f921eec5c961027c0d3dce13515030817f1005f79114064bdb5b8df3de9d01",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "wasm32-brickwright readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-brickwright-text-queries",
+              "target": "wasm32-brickwright",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "4a77af96b62b2f38626f81465afc26dfdc534b553cb90fca414d514e1688ac0d",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "passed": true,
+      "tests": 14,
+      "expectedTests": 14,
+      "sourceInputs": [
+        {
+          "path": "scripts/test-sdl-interaction-browser.mjs",
+          "bytes": 36642,
+          "sha256": "96dee5a82ae99ad877d0df08f5c04eca409cd0f94d3ee707261472537620dd7e"
+        },
+        {
+          "path": "scripts/browser-qualification-receipt.mjs",
+          "bytes": 2153,
+          "sha256": "230efefd09459bd69d39573881d7954fdf25736f1f62de0757af520a63313dd3"
+        },
+        {
+          "path": "examples/compiler/interactive-readback.bas",
+          "bytes": 418,
+          "sha256": "7dab3fb9705d5821d0d4dc2cee074cbee55f80df5ba9e1d807c282d25913fa04"
+        },
+        {
+          "path": "examples/compiler/interactive-keyboard.bas",
+          "bytes": 189,
+          "sha256": "53582a7514fa3bc3f02e6874c96803f079d789ca644040c624239332e01af292"
+        },
+        {
+          "path": "examples/compiler/interactive-mouse.bas",
+          "bytes": 106,
+          "sha256": "b1938073df7835e7af03cacd8d230da27dc35767559b4120915d52a99a774289"
+        },
+        {
+          "path": "examples/compiler/interactive-timing.bas",
+          "bytes": 140,
+          "sha256": "64714c0911cf22c6c41f193eee8d54d2e46d183bbf34426c75bc09fc4923baa9"
+        },
+        {
+          "path": "examples/compiler/interactive-sound.bas",
+          "bytes": 100,
+          "sha256": "cb54b59a0024b38d5144004591f21e6454a9c312f04f15d161aa598483ef1445"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-get.bas",
+          "bytes": 28,
+          "sha256": "7a5c1dc6352a81046d8a454eb83c10d225407a1d45bd18bd21cf512162ef3982"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-wait.bas",
+          "bytes": 32,
+          "sha256": "0996b6b16a9d9c7170b1308d8feb7c9ae28b5e5cc453582e42d8ca0ec2eae84d"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-point.bas",
+          "bytes": 107,
+          "sha256": "0d55147135bb0cb537f4ae4892f0802c45f053b5d9804c0f4424f1ab4c9ac0b2"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-tint.bas",
+          "bytes": 106,
+          "sha256": "013a66b1f190ec6d095de23cacb6403392c6c5cbee8de38462b4bb4308768ba3"
+        },
+        {
+          "path": "examples/compiler/interactive-cancel-sound.bas",
+          "bytes": 82,
+          "sha256": "075ed61a9cac4157267d31fe8850050ec661902135eedca3629cd8f93a6cc58b"
+        },
+        {
+          "path": "examples/compiler/interactive-escape-inkey.bas",
+          "bytes": 37,
+          "sha256": "f85ac2bd06443e9de464ac519ecc8b09b3e421ef48a03b461c0152823c59b39a"
+        },
+        {
+          "path": "src/sdl-stream.mjs",
+          "bytes": 21719,
+          "sha256": "3e00e58b5f728c2b4d3c9f51db33946612c0090c194e2544c5f6b79ae8f4f59e"
+        },
+        {
+          "path": "src/graphics-protocol.mjs",
+          "bytes": 3080,
+          "sha256": "a732c5f81e6bccfb0e3f25056f086f711d0eb514985a23d96717b017980895e4"
+        },
+        {
+          "path": "src/compiled-wasm.mjs",
+          "bytes": 33336,
+          "sha256": "3187452b9a689d0a050579e0eb0c7032cfb82c9f968e91ee917154e4130ed10d"
+        },
+        {
+          "path": "src/compiled-wasm-worker.mjs",
+          "bytes": 4366,
+          "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2"
+        },
+        {
+          "path": "src/compiled-wasm-session.mjs",
+          "bytes": 21442,
+          "sha256": "f85338a2efcb5cb170eafbf42a391f4d5b33eeda7fa0a4a227d257cd0de90808"
+        },
+        {
+          "path": "src/compiler/index.mjs",
+          "bytes": 170654,
+          "sha256": "967a14059633bea479a30befbec5594393e9c469bc3c253fb317272d57636331"
+        },
+        {
+          "path": "src/compiler/runtime.mjs",
+          "bytes": 81644,
+          "sha256": "eeed4f1ef4d66c2e0ef0a3b1ceb9ffc6cb9517cba85c22c3e86eae2e98e5550a"
+        },
+        {
+          "path": "src/compiler/extended-platforms.mjs",
+          "bytes": 8475,
+          "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+        },
+        {
+          "path": "sdl/vdu-stream.h",
+          "bytes": 2645,
+          "sha256": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9"
+        },
+        {
+          "path": "sdl/web-host.c",
+          "bytes": 12757,
+          "sha256": "1530ed4d02d26f990811740ec26a6ede44b0136be13910aee9230c36956f9c3b"
+        },
+        {
+          "path": "sdl/patch-web.mjs",
+          "bytes": 4693,
+          "sha256": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4"
+        },
+        {
+          "path": "tests/fixtures/sdl-text-queries.mjs",
+          "bytes": 3677,
+          "sha256": "ac8cd285f1eb4bae73ff8f0d0d84b8f5c37fa6379e7964dc78a403f59dab0ab9"
+        }
+      ],
+      "readback": [
+        {
+          "name": "wasm32-wasi readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-wasi-text-queries",
+              "target": "wasm32-wasi",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "68f921eec5c961027c0d3dce13515030817f1005f79114064bdb5b8df3de9d01",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "wasm32-brickwright readback matches actual full SDL source",
+          "hostTextQueries": {
+            "scope": "revision-2 host operations; compiler source emitter not used",
+            "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+            "groups": [
+              {
+                "name": "MODE, CLS, TAB and binary string widths",
+                "values": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ],
+                "packed": [
+                  9,
+                  3,
+                  65,
+                  66,
+                  -1,
+                  -1,
+                  -1,
+                  65,
+                  65,
+                  0,
+                  32,
+                  32,
+                  32,
+                  16,
+                  32,
+                  1048576
+                ]
+              },
+              {
+                "name": "Text-window-relative cursor and character coordinates",
+                "values": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ],
+                "packed": [
+                  2,
+                  1,
+                  81,
+                  32,
+                  -1
+                ]
+              },
+              {
+                "name": "Latin-1 screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  1,
+                  1,
+                  128,
+                  255
+                ],
+                "packed": [
+                  2,
+                  0,
+                  128,
+                  255,
+                  128,
+                  255,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "UTF-8 packed screen bytes and string readback",
+                "values": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  2,
+                  3,
+                  195,
+                  169,
+                  226,
+                  130,
+                  172
+                ],
+                "packed": [
+                  2,
+                  0,
+                  43459,
+                  11305698,
+                  43459,
+                  11305698,
+                  43459,
+                  43459,
+                  11305698,
+                  11305698,
+                  11305698
+                ]
+              },
+              {
+                "name": "Changed screen mode and font cell metrics",
+                "values": [
+                  5,
+                  1,
+                  65,
+                  128
+                ],
+                "packed": [
+                  5,
+                  1,
+                  65,
+                  128
+                ]
+              }
+            ],
+            "queryCount": 44,
+            "referenceOutputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          },
+          "compiledTextQueries": {
+            "scope": "BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer",
+            "application": {
+              "id": "wasm32-brickwright-text-queries",
+              "target": "wasm32-brickwright",
+              "sourceSha256": "80839e6642d47db032d4fc80aeb3bf67359caf412fabf8267e8244e345713dbb",
+              "cSha256": "4a77af96b62b2f38626f81465afc26dfdc534b553cb90fca414d514e1688ac0d",
+              "wasmSha256": "64feec652390958444084e17c7dabb4f2d1267216f2f0a624f9e5a233cca0ef4",
+              "wasmBytes": 122922
+            },
+            "queryCount": 44,
+            "outputSha256": "d8f648f775f2b909c8a59a419b15c2460ed1e7af0e574fde865e989e59011a41",
+            "requests": [
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  9
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  3
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  8,
+                  3
+                ],
+                "results": [
+                  66
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  2147483647,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  0
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  7,
+                  3
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 0,
+                "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 3,
+                "textSha256": "76fe3925c7167317f2df68454339f5ec3650e4062178b4f2be219b105a507907",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 5,
+                "textSha256": "ccfeda4dc458c9b06da00faeb54c893d91089953955571c892f01b67413578ce",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "27aca9b836e7ffd55725c078d4a0ec785d2264c70ef2b1b9a388a324794a42fa",
+                "results": [
+                  16
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "d87d01642f47a0d1901b1dfd2331c9def1bcfc69d8835c6cd911fe4165b804e4",
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 65536,
+                "textSha256": "1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3",
+                "results": [
+                  1048576
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  1
+                ],
+                "results": [
+                  81
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  32
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  -1,
+                  1
+                ],
+                "results": [
+                  -1
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  128
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  255
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  2
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  0
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  0,
+                  0
+                ],
+                "results": [
+                  43459
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  1,
+                  0
+                ],
+                "results": [
+                  11305698
+                ]
+              },
+              {
+                "operation": 13,
+                "args": [],
+                "results": [
+                  5
+                ]
+              },
+              {
+                "operation": 14,
+                "args": [],
+                "results": [
+                  1
+                ]
+              },
+              {
+                "operation": 15,
+                "args": [
+                  4,
+                  1
+                ],
+                "results": [
+                  65
+                ]
+              },
+              {
+                "operation": 16,
+                "textBytes": 2,
+                "textSha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+                "results": [
+                  128
+                ]
+              }
+            ],
+            "cleanup": {
+              "workerTerminated": [
+                true,
+                true,
+                true
+              ],
+              "listeners": [],
+              "pool": {
+                "running": 0,
+                "unused": 0
+              },
+              "canvas": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mergedMainCompatibility": {
+    "main": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+    "mergedTree": "f53a349f76d6dc138d2de41be5fee0ffb7336032",
+    "sourceTests": {
+      "passed": 380,
+      "failed": 0,
+      "skipped": 0,
+      "log": "graphics-merged-source-tests.log"
+    },
+    "workflowTests": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "log": "graphics-merged-workflow-tests.log"
+    }
+  },
+  "remainingGeneralRun": {
+    "id": 46718354196,
+    "wasm": {
+      "id": 142989073427,
+      "status": "queued"
+    },
+    "passing": [
+      "Native x64",
+      "Native arm64",
+      "source",
+      "board-targets",
+      "imported-history"
+    ]
+  }
+}
