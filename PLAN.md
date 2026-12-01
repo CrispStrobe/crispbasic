@@ -5,6 +5,58 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## Current Status — 2026-12-01
+
+Reconciled against public `main` at
+[`ae996ea`](https://github.com/CrispStrobe/crispbasic/commit/ae996ea436a5882d36578718f61e5b86c68e9c1c):
+Priorities 2–8 are implemented. The later compiler graphics emitter
+([#34](https://github.com/CrispStrobe/crispbasic/pull/34)), matrix dot product
+([#36](https://github.com/CrispStrobe/crispbasic/pull/36)), and opt-in hosted
+file I/O ([#37](https://github.com/CrispStrobe/crispbasic/pull/37)) are also
+merged. Windows ARM64 SDL/macOS distribution
+([#31](https://github.com/CrispStrobe/crispbasic/pull/31)) and the consumer
+reconciliation ([#38](https://github.com/CrispStrobe/crispbasic/pull/38)) have
+also merged. [#41](https://github.com/CrispStrobe/crispbasic/pull/41) repairs the
+opt-in native byte-stream contract with local differential and repository
+baseline qualification; its hosted gates remain pending. `PRINT#` and `INPUT#`
+remain refused, and the standard compiled WASI/Brickwright hosts expose no
+filesystem ABI. This file-I/O opt-in is therefore limited to `native`.
+
+The external corpus already has **34 required artifact-build routes and 68
+unchanged-original builds**, including Pico flash and all seven SDK boards.
+Priority 10.1 is complete at compiler `38117d7`; the exact successful run and
+the boundary for subsequent compiler-pin refreshes are recorded below.
+
+| Work still open | Existing owner / integration point |
+| --- | --- |
+| Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general WASM/descendant jobs remain required |
+| Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
+| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `dfa27f02`; channel-argument fixes and `compile --allow-file-io` have passing local qualification; final hosted gates remain queued |
+| Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45), stacked on #41; current-base checks, complete matrix coverage, partial retries and reviewer/status vetoes pass 87 workflow tests; integrate #41 first, then retarget to main and qualify that base |
+| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42) at `f0754af2`; concurrent compiler work already owns this extension |
+| Native compiled graphics pipe host | [#43](https://github.com/CrispStrobe/crispbasic/pull/43) at `bbeac1f3`; generic provider transport exists, while a pinned SDL provider and actual SDL differential execution remain unqualified |
+| Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `c5a95661`; preserve both its new test registration and #41's core/native file-test separation when reconciling package.json |
+| External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
+
+Native compiled SDL hosting is being implemented separately in PR #43;
+the completed WASM query tests do not qualify that native pipe/mailbox host.
+Developer ID signing/notarization hooks are present, but ad-hoc CI signatures
+do not establish a signed and notarized public distribution.
+
+Recheck remote heads and CI before continuing these lanes. Historical
+evidence/qualification/validation branches preserve receipts and are not
+additional implementation branches to merge.
+
+PRs #42–#44 appeared during the latest continuation and are still concurrent
+work. At the recorded heads, #42 combines with #41 without a Git conflict;
+#44 needs a `package.json` test-list reconciliation. PR #43 combines cleanly
+with #32 but conflicts with #41 in `src/compiler/index.mjs` and `package.json`.
+Preserve #41's strict boolean `allowFileIO` check and native-only admission
+when adding #43's graphics option: taking the older entire hunk would restore
+the unqualified WASI/cross-target file policy. Preserve the new graphics and
+INPUT tests alongside #41's separate native file-parity suite. A conflict-free
+merge is not combined semantic qualification.
+
 ---
 
 ## Global Invariants (Apply to Every Item)
@@ -44,8 +96,8 @@ checkout of this repository without prior session context.
    - `npm run test:compiler:parity` (when native interpreter binary is present)
    - `npm run test:compiler:wasm-parity` (when WASM interpreter module is present)
    - `npm run audit:corpus` (or `node scripts/audit-corpus.mjs --static` when
-     runtime binaries are absent): all 72 repository programs/fixtures must
-     produce 0 unexpected failures, and any intentional change to
+     runtime binaries are absent): every registered repository program and
+     fixture must produce 0 unexpected failures, and any intentional change to
      `compilerRefusals` in `scripts/audit-corpus.mjs` must be reviewed and
      justified.
 
@@ -87,12 +139,30 @@ cross-platform artifact validation).
    `arduino-uno` so interactive-graphics corpus coverage is tracked explicitly.
 
 ### Definition of Done (DoD)
-- [x] External `compiler.lock.json` points to the verified `main` commit.
+- [x] External `compiler.lock.json` points to the verified compiler revision
+      recorded below.
 - [x] All existing and newly added `expectedText` comparisons pass with 0
       failures across both native and WASM references.
 - [x] External target-corpus emission (34 targets), multi-route artifact builds,
       and Pico/Uno cold-boot verifications pass in CI without relaxing flash,
       SRAM, or timeout budgets.
+
+### Qualified Revision and Next Refresh
+
+The current external checkout is `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
+pinning CrispBASIC
+[`38117d7cfda90e2b782a88719858b7973ed9f134`](https://github.com/CrispStrobe/crispbasic/commit/38117d7cfda90e2b782a88719858b7973ed9f134).
+[Qualification run 46700477170](https://github.com/CrispStrobe/bbcbasic/actions/runs/46700477170)
+passed all **14 jobs** on 2026-12-01, including the full corpus audit,
+34-target gate, seven SDK jobs, and Pico/Uno firmware qualification.
+
+These completed checkboxes refer to that pinned revision. The subsequently
+merged graphics emitter, matrix dot product and opt-in hosted file I/O are
+outside this run's source identity. A follow-up lock refresh must select a
+qualified public compiler commit and rerun the existing full gate, preserving
+every original source, previous output anchor, resource limit and timeout.
+New filesystem or graphics execution claims need their own applicable host
+qualification; corpus C emission and firmware builds do not supply it.
 
 ---
 
@@ -480,12 +550,39 @@ host runner for compiled desktop applications.
      code in the compiled binary.
 
 ### Definition of Done (DoD)
-- [ ] `POS`, `VPOS`, `GET(x, y)`, `GET$(x, y)`, and `WIDTH(string$)` pass
+- [x] `POS`, `VPOS`, `GET(x, y)`, `GET$(x, y)`, and `WIDTH(string$)` pass
       browser differential tests across Chromium, Firefox, and WebKit against
-      full SDL BASIC.
-- [ ] Non-graphics targets continue to fail closed with
+      full SDL BASIC at the PR #32 revision recorded below.
+- [x] Non-graphics targets continue to fail closed with
       `unsupported-graphics-target`.
-- [ ] `docs/compiled-graphics-abi.md`, `GRAPHICS.md`, and `COMPILER.md` updated.
+- [x] `docs/compiled-graphics-abi.md`, `GRAPHICS.md`, and `COMPILER.md` updated
+      in the existing emitter/host changes.
+- [ ] Integrate PR #32 after its remaining general WASM and dependent platform
+      checks pass, and preserve qualification of the resulting main tree.
+
+### Qualified Browser Revision
+
+[Full SDL run 46718354853](https://github.com/CrispStrobe/crispbasic/actions/runs/46718354853)
+passed all seven jobs at PR #32 head
+`b8458b77f98d3f033d7e4c0129416323c2a45b36`. Each of Chromium, Firefox and WebKit
+passed 14 interaction tests. Each browser verified both `wasm32-wasi` and
+`wasm32-brickwright`, with 44 host-query and 44 compiled-query assertions per
+target and identical reference/generated output hashes. The run's synthetic
+merge `c80ea7e9` has the same tree as the PR head (`96fa4e0d`).
+
+Artifact `15539137800` was downloaded and verified: 2,673,927 bytes, ZIP CRC
+valid, SHA-256
+`4861e0e227680e916e5c0f5c30264281cfe0c3d360b4ee6a657060e210f62c05`.
+Every receipt's source fingerprint matches that head. The existing ARM CPU
+and Windows WASM runs also succeeded. A temporary combination with main
+`ae996ea` passed 380 source/package tests and 28 workflow tests, with no
+skips. These checks do not replace the queued general WASM job or claim
+that the host changes have already merged.
+
+[Preserved audit, browser receipts and integration-test logs](https://github.com/CrispStrobe/crispbasic/tree/4501aaa1d15a5dd997003df7fd77dee69f2573c8/validation/graphics-query-audit-20261201)
+record the original artifact hashes and historical tested base. The successful
+hosted runs identify base `3eafeb8e`; they do not qualify a later integration
+base automatically.
 
 ---
 
@@ -504,12 +601,20 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
 - `ACK-INTEGRATION.md`, `BRICKWRIGHT.md`, `PLATFORM-SUPPORT.md`
 
 ### Requirements
-1. **SDK board target-corpus verification**:
-   - Extend external target-corpus CI coverage from the current 26 build routes
-     to also run actual toolchain/SDK artifact builds for `pico` and the 7 SDK
-     board targets (`microbit-v2`, `esp8266`, `stm32`, `pybadge`, `esp32`,
-     `esp32-c3`, `esp32-s3`), recording artifact hashes and flash/RAM checks
-     without conflating build success with physical-board execution.
+1. **SDK board target-corpus verification — completed**:
+   - [External corpus PR #8](https://github.com/CrispStrobe/bbcbasic/pull/8)
+     added the `pico` flash route and all 7 SDK board targets (`microbit-v2`,
+     `esp8266`, `stm32`, `pybadge`, `esp32`, `esp32-c3`, `esp32-s3`) to the
+     previous 26 routes. The gate now requires 68 actual builds from two
+     unchanged originals across all 34 registered targets.
+   - Complete firmware/ELF/project/board companions, artifact sizes and
+     SHA-256 digests, exact SDK flash/RAM budgets, and Pico ELF/BIN memory
+     layout are checked before a successful build is recorded. Preserve
+     these checks when refreshing the compiler lock.
+   - The latest qualified compiler and successful 14-job run are recorded
+     under Priority 1. Artifact builds, selected host execution, MCU
+     simulation and physical-board execution remain separate evidence;
+     this gate does not claim physical-board qualification.
 2. **Native Windows ARM64 SDL & macOS signing**:
    - Add a `windows-arm64` full SDL runtime build/bundle path (built from
      pinned SDL2/SDL2_ttf/SDL2_net sources with LLVM-MinGW `aarch64-w64-mingw32`)
@@ -529,9 +634,11 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
      target profile is selected and qualified.
 
 ### Definition of Done (DoD)
-- [ ] All 34 registered targets have automated artifact-build coverage in CI,
-      with build vs emulator vs hardware evidence reported separately.
-- [ ] `windows-arm64` SDL bundle passes PE validation and native execution on
-      Windows ARM64 CI.
+- [x] All 34 registered targets have automated artifact-build coverage in CI,
+      with build vs emulator vs hardware evidence reported separately
+      (compiler `38117d7`, external run `46700477170`).
+- [x] `windows-arm64` SDL bundle passes PE validation and native execution on
+      Windows ARM64 CI; PR #31 is merged. Optional macOS signing/notarization
+      configuration is implemented, without claiming a public notarized release.
 - [ ] Downstream consumer pin updated with passing integration/browser suites,
       and `ACK-INTEGRATION.md` checklist items verified and checked off.
