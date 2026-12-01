@@ -8,12 +8,15 @@ checkout of this repository without prior session context.
 ## Current Status — 2026-12-01
 
 Reconciled against public `main` at
-[`11f2d0b`](https://github.com/CrispStrobe/crispbasic/commit/11f2d0b):
+[`ae996ea`](https://github.com/CrispStrobe/crispbasic/commit/ae996ea436a5882d36578718f61e5b86c68e9c1c):
 Priorities 2–8 are implemented. The later compiler graphics emitter
 ([#34](https://github.com/CrispStrobe/crispbasic/pull/34)), matrix dot product
 ([#36](https://github.com/CrispStrobe/crispbasic/pull/36)), and opt-in hosted
 file I/O ([#37](https://github.com/CrispStrobe/crispbasic/pull/37)) are also
-merged. [#41](https://github.com/CrispStrobe/crispbasic/pull/41) repairs the
+merged. Windows ARM64 SDL/macOS distribution
+([#31](https://github.com/CrispStrobe/crispbasic/pull/31)) and the consumer
+reconciliation ([#38](https://github.com/CrispStrobe/crispbasic/pull/38)) have
+also merged. [#41](https://github.com/CrispStrobe/crispbasic/pull/41) repairs the
 opt-in native byte-stream contract with local differential and repository
 baseline qualification; its hosted gates remain pending. `PRINT#` and `INPUT#`
 remain refused, and the standard compiled WASI/Brickwright hosts expose no
@@ -26,12 +29,16 @@ the boundary for subsequent compiler-pin refreshes are recorded below.
 
 | Work still open | Existing owner / integration point |
 | --- | --- |
-| Windows ARM64 SDL and macOS distribution signing | [#31](https://github.com/CrispStrobe/crispbasic/pull/31); final hosted gates remain required before integration |
-| Compiled graphics query host/browser qualification | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); qualify the merged emitter with the host at the current PR head |
-| Consumer-adoption record | [#38](https://github.com/CrispStrobe/crispbasic/pull/38); reconciles `ACK-INTEGRATION.md` with downstream work |
-| Native byte-stream file-I/O correction | [#41](https://github.com/CrispStrobe/crispbasic/pull/41); implementation and Windows CI wiring are saved, with hosted qualification still required |
-| Proposed automatic main integration | [#39](https://github.com/CrispStrobe/crispbasic/pull/39); the workflow still requires review and is not an adopted merge gate |
+| Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general WASM/descendant jobs remain required |
+| Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
+| Native byte-stream file-I/O correction | [#41](https://github.com/CrispStrobe/crispbasic/pull/41); reconciled with current main, with channel-argument parity and final hosted qualification still required |
+| Automatic integration gate repair | [#39](https://github.com/CrispStrobe/crispbasic/pull/39) has merged; its partial-check acceptance and Actions completion trigger need correction before relying on it for qualification |
 | External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
+
+Native compiled SDL hosting remains an optional, separate Priority 9 item;
+the completed WASM query tests do not implement a native pipe/mailbox host.
+Developer ID signing/notarization hooks are present, but ad-hoc CI signatures
+do not establish a signed and notarized public distribution.
 
 Recheck remote heads and CI before continuing these lanes. Historical
 evidence/qualification/validation branches preserve receipts and are not
@@ -76,7 +83,7 @@ additional implementation branches to merge.
    - `npm run test:compiler:parity` (when native interpreter binary is present)
    - `npm run test:compiler:wasm-parity` (when WASM interpreter module is present)
    - `npm run audit:corpus` (or `node scripts/audit-corpus.mjs --static` when
-     runtime binaries are absent): all 72 repository programs/fixtures must
+     runtime binaries are absent): every registered repository program/fixture must
      produce 0 unexpected failures, and any intentional change to
      `compilerRefusals` in `scripts/audit-corpus.mjs` must be reviewed and
      justified.
@@ -530,12 +537,34 @@ host runner for compiled desktop applications.
      code in the compiled binary.
 
 ### Definition of Done (DoD)
-- [ ] `POS`, `VPOS`, `GET(x, y)`, `GET$(x, y)`, and `WIDTH(string$)` pass
+- [x] `POS`, `VPOS`, `GET(x, y)`, `GET$(x, y)`, and `WIDTH(string$)` pass
       browser differential tests across Chromium, Firefox, and WebKit against
-      full SDL BASIC.
-- [ ] Non-graphics targets continue to fail closed with
+      full SDL BASIC at the PR #32 revision recorded below.
+- [x] Non-graphics targets continue to fail closed with
       `unsupported-graphics-target`.
-- [ ] `docs/compiled-graphics-abi.md`, `GRAPHICS.md`, and `COMPILER.md` updated.
+- [x] `docs/compiled-graphics-abi.md`, `GRAPHICS.md`, and `COMPILER.md` updated
+      in the existing emitter/host changes.
+- [ ] Integrate PR #32 after its remaining general WASM and dependent platform
+      checks pass, and preserve qualification of the resulting main tree.
+
+### Qualified Browser Revision
+
+[Full SDL run 46718354853](https://github.com/CrispStrobe/crispbasic/actions/runs/46718354853)
+passed all seven jobs at PR #32 head
+`b8458b77f98d3f033d7e4c0129416323c2a45b36`. Each of Chromium, Firefox and WebKit
+passed 14 interaction tests. Each browser verified both `wasm32-wasi` and
+`wasm32-brickwright`, with 44 host-query and 44 compiled-query assertions per
+target and identical reference/generated output hashes. The run's synthetic
+merge `c80ea7e9` has the same tree as the PR head (`96fa4e0d`).
+
+Artifact `15539137800` was downloaded and verified: 2,673,927 bytes, ZIP CRC
+valid, SHA-256
+`4861e0e227680e916e5c0f5c30264281cfe0c3d360b4ee6a657060e210f62c05`.
+Every receipt's source fingerprint matches that head. The existing ARM CPU
+and Windows WASM runs also succeeded. A temporary combination with main
+`ae996ea` passed 380 source/package tests and 28 workflow tests, with no
+skips. These checks do not replace the queued general WASM job or claim
+that the host changes have already merged.
 
 ---
 
@@ -590,7 +619,8 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
 - [x] All 34 registered targets have automated artifact-build coverage in CI,
       with build vs emulator vs hardware evidence reported separately
       (compiler `38117d7`, external run `46700477170`).
-- [ ] `windows-arm64` SDL bundle passes PE validation and native execution on
-      Windows ARM64 CI.
+- [x] `windows-arm64` SDL bundle passes PE validation and native execution on
+      Windows ARM64 CI; PR #31 is merged. Optional macOS signing/notarization
+      configuration is implemented, without claiming a public notarized release.
 - [ ] Downstream consumer pin updated with passing integration/browser suites,
       and `ACK-INTEGRATION.md` checklist items verified and checked off.
