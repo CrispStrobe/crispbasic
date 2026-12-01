@@ -6,7 +6,7 @@ source-preservation boundary is qualified in
 That consumer change is under review; supplier adoption and deployed-editor
 availability remain separate results, 2026-12-01.
 Standalone source inspected: `f4307b7a44b7e0ec54f5dd2de6c245ded030c56c`.
-Qualified consumer candidate: `7ec8d2d4e5583b193230bf95e679282d9f859af6`.
+Qualified consumer candidate: `9008c9cf30657ef3f1e77eef6e1110e3d38125eb`.
 
 The [Brickwright language plan](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md)
 adds an explicit retro-language route using the existing
@@ -58,7 +58,7 @@ compiler in the editor:
 These checked items describe the implementation and tests of the exact consumer
 candidate above. They do not assert that its PR is merged or that a deployed
 editor has adopted it. The owning
-[consumer contract and reproduction commands](https://github.com/CrispStrobe/brickwright/blob/7ec8d2d4e5583b193230bf95e679282d9f859af6/docs/CRISPBASIC-ACK-BOUNDARY.md)
+[consumer contract and reproduction commands](https://github.com/CrispStrobe/brickwright/blob/9008c9cf30657ef3f1e77eef6e1110e3d38125eb/docs/CRISPBASIC-ACK-BOUNDARY.md)
 record the detailed scope.
 
 ### Qualified consumer behavior
@@ -98,18 +98,31 @@ DOS COM wrapper have different startup contracts even if both use ACK C.
 | Packaged ACK BASIC and CP/M guest | Fixed string program prints exactly `ACK PROFILE\r\n`, exits 0 and has empty stderr |
 | CrispBASIC compact output, ACK C and CP/M guest | `PRINT 42` prints exactly eight spaces followed by `42\r\n`, exits 0 and has empty stderr |
 | Hosted service and deployed editor | Not exercised by these local compiler/guest checks; no deployment result is inferred |
-| Latest merged supplier adoption | Existing [Brickwright PR #1974](https://github.com/CrispStrobe/brickwright/pull/1974) already pins `f4307b7a44b7e0ec54f5dd2de6c245ded030c56c`; separate restaging qualification is saved in [PR #2042](https://github.com/CrispStrobe/brickwright/pull/2042) |
+| Adoption of the latest merged supplier | Existing [Brickwright PR #1974](https://github.com/CrispStrobe/brickwright/pull/1974) already pins `f4307b7a44b7e0ec54f5dd2de6c245ded030c56c`; separate restaging qualification is saved in [PR #2042](https://github.com/CrispStrobe/brickwright/pull/2042) |
+
+The boundary candidate incorporates main `adced254ee84a6aae904e0ae2bec002f17b8738e`.
+That final reconciliation adds only an adjacent lane-ownership note; the
+boundary implementation and its previously qualified inputs are unchanged.
 
 The additive restaging candidate
-`a5414e5d72d7efcc2e51bd47f42f549c946c7e91` is based on adoption PR #1974 at
-`640756827e45f7a1cde5d7f02c859b8d6ba6350d`. It verifies 680 unmodified
+`7bb9391d4d06e3d9aabc3cf41a7a894edcb4878b` incorporates adoption PR #1974 at
+`0f98f280ed4c047ebe459aab4d0c3404fe8ed5d3`. It verifies 680 unmodified
 supplier files, 40 runtime payload assets plus their manifest, and 11 compiler
 assets plus their manifest. Both `package:crispbasic:check` and
-`package:crispbasic:compiler:check` pass. The candidate fixes the editor-test
-harness to extract the actual `runCrispBasic(code, display = null)` method and
-adds a raw-display/Circuit-isolation regression. It passes 148 runtime,
-packaging, electrical and CAD checks, and 210 editor, host, ownership and
-compiler checks. Complete receipts and logs are retained with that PR.
+`package:crispbasic:compiler:check` pass again with identical manifests. The
+candidate fixes the editor-test harness to extract the actual
+`runCrispBasic(code, display = null)` method and
+adds a raw-display/Circuit-isolation regression. The initial validation passed
+148 runtime, packaging, electrical and CAD checks and 210 editor, host,
+ownership and compiler checks. The latest reconciliation reran those 210
+editor checks plus 11 firmware-route checks: **221 passed**, with no failures
+or skips. The earlier 148 runtime/CAD results remain tied to source
+`57e5e2400f412538588bd0de1975e5ad804d303a`; their supplier, package recipes,
+test fixtures, dependency locks and shipped CAD assets are unchanged. They
+are not presented as a second run. The
+[complete staging and reconciliation records](https://github.com/CrispStrobe/brickwright/blob/7bb9391d4d06e3d9aabc3cf41a7a894edcb4878b/docs/CRISPBASIC-RESTAGING-20261201.md)
+retain both snapshots and their logs. The adjacent rendering-harness lane
+owns its separate JSX-boundary fix; this candidate does not duplicate it.
 
 No duplicate supplier-pin change is needed: the existing adoption already
 selects the latest merged supplier. PR #2042 remains stacked on that adoption;
