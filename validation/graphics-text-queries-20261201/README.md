@@ -183,3 +183,23 @@ new source-language composition. A local broad-source/browser attempt was
 interrupted by resource pressure; no passing result is claimed for that
 attempt. The successful replay used the already-built pinned Emscripten 3.1.64
 cache with bounded compiler parallelism.
+
+### SDL receipt cleanup correction
+
+Independent review found the same receipt hazard in the full SDL harness:
+its case was marked passed before deferred context-close/page-error checks,
+and a rejected outer browser close could prevent replacing a previous receipt.
+The harness now executes all per-case cleanup inside the recorded test before
+assigning `passed`, records cleanup errors and aborted cases, then aggregates
+browser/server cleanup before writing the final receipt. It invalidates any
+previous receipt before attempting builds or browser startup. The shared
+receipt helper is included in the harness's source fingerprints.
+
+Four subprocess regressions exercise successful teardown, injected context
+close failure, injected browser close failure, and an aborted case. Success
+exits 0; each failed case exits 1 and replaces a deliberately stale green JSON
+file with `passed: false`. Remaining case cleanup and server cleanup still run
+after an earlier failure. The [SDL stream and receipt regression suite](sdl-receipt-cleanup.log)
+passed 26 checks without skips (22 existing stream checks plus these four
+receipt checks). These are receipt-control regressions, not additional browser
+renderer executions.

@@ -12,11 +12,13 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
+import {runRecordedBrowserCase, finalizeBrowserReceipt} from './browser-qualification-receipt.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pack = resolve(process.env.CRISP_BASIC_SDL_WEB_PACK || join(root, '.build/sdl-web'));
 const artifacts = join(root, '.build/sdl-interactive-applications');
 const engine = process.env.CRISPBASIC_BROWSER || 'chromium';
+const receiptPath = join(root, `.build/sdl-interaction-${engine}.json`);
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine));
 const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
@@ -26,7 +28,7 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
-const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', ...fixtureNames.map(name =>
+const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
@@ -46,8 +48,9 @@ function verify(name, run) {
     test(`${engine}: ${name}`, {timeout: 90000}, async t => {
         const record = {name, status: 'running'}, started = performance.now();
         report.tests.push(record);
-        try { await run(record, t); record.status = 'passed'; }
-        catch (failure) { record.status = 'failed'; record.error = String(failure); throw failure; }
+        // The scope registers context/page checks for execution inside the
+        // recorded test, before a successful status can be assigned.
+        try { await runRecordedBrowserCase(record, scope => run(record, scope), {signal: t.signal}); }
         finally { record.durationMs = Math.round(performance.now() - started); }
     });
 }
@@ -162,6 +165,8 @@ window.pageReady=true;
 </script>`;
 
 before(async () => {
+    await mkdir(dirname(receiptPath), {recursive: true});
+    await writeFile(receiptPath, JSON.stringify({...report, passed: false}, null, 2) + '\n');
     const fixtures = await buildApplications();
     report.applications = fixtures.map(({paths, ...identity}) => identity);
     const receiptBytes = await readFile(join(pack, 'build.json'));
@@ -215,18 +220,21 @@ before(async () => {
 }, {timeout: 180000});
 
 after(async () => {
-    await browser?.close();
-    if (server) await new Promise(resolve => server.close(resolve));
-    report.sourceInputsUnchanged = JSON.stringify(report.sourceInputs) === JSON.stringify(await fingerprints());
-    report.runtimeUnchanged = Boolean(report.runtime && digest(await readFile(join(pack, 'build.json'))) === report.runtime.receiptSha256 &&
-        digest(await readFile(join(pack, runtime.module))) === report.runtime.moduleSha256 &&
-        digest(await readFile(join(pack, runtime.wasm))) === report.runtime.wasmSha256);
-    report.expectedTests = records.length;
-    report.completedAt = new Date().toISOString();
-    report.passed = report.sourceInputsUnchanged && report.runtimeUnchanged && report.tests.length === records.length &&
-        report.tests.every(record => record.status === 'passed');
-    await writeFile(join(root, `.build/sdl-interaction-${engine}.json`), JSON.stringify(report, null, 2) + '\n');
-    assert.equal(report.passed, true, 'all interactive SDL tests must actually pass with unchanged inputs');
+    await finalizeBrowserReceipt(report, {
+        cleanups: [['browser', () => browser?.close()], ['server', async () => {
+            if (!server?.listening) return;
+            server.closeAllConnections();
+            await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+        }]],
+        inspectInputs: async () => ({
+            sourceInputsUnchanged: JSON.stringify(report.sourceInputs) === JSON.stringify(await fingerprints()),
+            runtimeUnchanged: Boolean(report.runtime && digest(await readFile(join(pack, 'build.json'))) === report.runtime.receiptSha256 &&
+                digest(await readFile(join(pack, runtime.module))) === report.runtime.moduleSha256 &&
+                digest(await readFile(join(pack, runtime.wasm))) === report.runtime.wasmSha256)
+        }),
+        writeReceipt: value => writeFile(receiptPath, JSON.stringify(value, null, 2) + '\n'),
+        expectedTests: records.length
+    });
 });
 function trackSDLResources() {
     const workers = [], listeners = [], attempts = [];

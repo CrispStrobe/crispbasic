@@ -1,9 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createSDLStream, SDLStreamError} from '../src/sdl-stream.mjs';
 
 const canvas = {getContext() {}};
 globalThis.crossOriginIsolated = true;
+
+for (const failure of ['none', 'context', 'browser', 'abort']) {
+    test(`SDL browser receipt includes ${failure === 'none' ? 'successful teardown' : failure + ' failure'}`, async t => {
+        const directory = await mkdtemp(join(tmpdir(), 'crispbasic-sdl-receipt-'));
+        t.after(() => rm(directory, {recursive: true, force: true}));
+        const destination = join(directory, 'receipt.json');
+        const helper = new URL('../scripts/browser-qualification-receipt.mjs', import.meta.url).href;
+        const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+            import {writeFile} from 'node:fs/promises';
+            import {runRecordedBrowserCase, finalizeBrowserReceipt} from ${JSON.stringify(helper)};
+            const failure = ${JSON.stringify(failure)}, destination = ${JSON.stringify(destination)};
+            await writeFile(destination, JSON.stringify({passed: true, stale: true}));
+            const record = {name: 'real assertions passed'}, report = {tests: [record]};
+            const controller = new AbortController();
+            try {
+                await runRecordedBrowserCase(record, async scope => {
+                    scope.after(() => { if (failure === 'context') throw Error('injected context close failure'); });
+                    scope.after(() => { report.remainingCaseCleanupRan = true; });
+                    if (failure === 'abort') controller.abort(Error('injected timeout'));
+                }, {signal: controller.signal});
+            } catch { report.caseFailed = true; }
+            await finalizeBrowserReceipt(report, {
+                cleanups: [['browser', () => { if (failure === 'browser') throw Error('injected browser close failure'); }],
+                    ['server', () => { report.serverCleanupRan = true; }]],
+                inspectInputs: async () => ({sourceInputsUnchanged: true, runtimeUnchanged: true}),
+                expectedTests: 1,
+                writeReceipt: value => writeFile(destination, JSON.stringify(value))
+            });
+        `], {encoding: 'utf8', timeout: 10000});
+        assert.equal(child.signal, null, child.stderr);
+        assert.equal(child.status, failure === 'none' ? 0 : 1, child.stderr);
+        const receipt = JSON.parse(await readFile(destination, 'utf8'));
+        assert.equal(receipt.passed, failure === 'none');
+        assert.equal(receipt.stale, undefined, 'the previous green receipt was replaced');
+        assert.equal(receipt.remainingCaseCleanupRan, true, 'all per-case cleanup callbacks ran');
+        assert.equal(receipt.serverCleanupRan, true, 'server cleanup ran even after browser failure');
+        assert.equal(receipt.tests[0].status, ['context', 'abort'].includes(failure) ? 'failed' : 'passed');
+        assert.equal(receipt.cleanupErrors.length, failure === 'browser' ? 1 : 0);
+        if (failure === 'context') assert.match(receipt.tests[0].cleanupErrors[0].error, /injected context close failure/);
+        if (failure === 'abort') assert.match(receipt.tests[0].error, /aborted/);
+    });
+}
 
 function fixture({accept = true, ready = true} = {}) {
     const bytes = [], memory = new Uint8Array(2 << 20);
