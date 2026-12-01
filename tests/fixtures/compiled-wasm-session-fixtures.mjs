@@ -27,7 +27,8 @@ const funcType = (parameters, returns = []) => [0x60, ...vector(parameters), ...
 
 export const SESSION_BYTES = Uint8Array.from([0, 0x41, 0x80, 0xff, 13, 10]);
 
-/** echo, fresh-memory, output, trap-after-output, exit, loop or empty. */
+/** echo, fresh-memory, output, trap-after-output, exit, loop, empty,
+ * output-loop, stream-sequence or long-output. */
 export function compiledSessionFixture(kind = 'output') {
     const imports = [];
     const types = [funcType([])];
@@ -59,19 +60,27 @@ export function compiledSessionFixture(kind = 'output') {
             data.set(SESSION_BYTES, 64);
         }
         body.push(...constant(1), ...constant(0), ...constant(1), ...constant(36), ...call(write), 0x1a);
+        if (kind === 'stream-sequence') {
+            // Separate fd_write calls, with mixed descriptors, establish the
+            // observable ordering of asynchronous output consumers.
+            body.push(...constant(2), ...constant(0), ...constant(1), ...constant(36), ...call(write), 0x1a);
+            body.push(...constant(1), ...constant(0), ...constant(1), ...constant(36), ...call(write), 0x1a);
+        }
+        if (kind === 'output-loop') body.push(0x03, 0x40, 0x0c, 0, 0x0b);
         if (kind === 'trap-after-output') body.push(0x00);
         if (kind === 'exit') {
             const exit = importFunction('proc_exit', [0x7f], []);
             body.push(...constant(23), ...call(exit));
         }
     }
+    if (kind === 'long-output') view.setUint32(4, 2 * 65536 - 64, true);
     const functionBody = [0, ...body, 0x0b];
     return Uint8Array.from([
         0, 97, 115, 109, 1, 0, 0, 0,
         ...section(1, vector(types)),
         ...(imports.length ? section(2, vector(imports)) : []),
         ...section(3, [1, 0]),
-        ...section(5, [1, 1, 1, 1]),
+        ...section(5, [1, 1, kind === 'long-output' ? 2 : 1, kind === 'long-output' ? 2 : 1]),
         ...section(7, vector([
             [...string('memory'), 2, 0], [...string('_start'), 0, ...uint(imports.length)]
         ])),

@@ -63,6 +63,14 @@ jobs:
         run: npm run test:compiled-wasm
       - name: Execute production compiled application hosts and every logical board profile
         run: npm run verify:compiled-wasm
+      - name: Build the full SDL WebAssembly host through all three Windows Python entry points
+        env:
+          CRISP_BASIC_SDL_WEB_OUTPUT: ${{ github.workspace }}/.build/windows-sdl evidence & bytes
+        run: node scripts/build-sdl-web.mjs
+      - name: Verify the full SDL build, tool provenance, input freshness and retained notices
+        env:
+          CRISP_BASIC_SDL_WEB_OUTPUT: ${{ github.workspace }}/.build/windows-sdl evidence & bytes
+        run: node .github/scripts/verify-windows-sdl-web.mjs
       - name: Preserve compiler commands, complete binaries and execution receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -76,6 +84,11 @@ jobs:
             .build/wasm/BBCSDL-LICENSE.txt
             .build/wasm/licenses
             .build/compiled-wasm-applications
+            .build/windows-sdl evidence & bytes/crispbasic-sdl.js
+            .build/windows-sdl evidence & bytes/crispbasic-sdl.wasm
+            .build/windows-sdl evidence & bytes/build.json
+            .build/windows-sdl evidence & bytes/licenses
+            .build/windows-sdl-web-qualification.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

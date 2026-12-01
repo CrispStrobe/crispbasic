@@ -45,6 +45,13 @@ export function isEmscriptenCommand(value) {
     return typeof value === 'string' && /(?:^|[\\/])emcc(?:\.(?:py|bat|cmd|exe))?$/i.test(value);
 }
 
+// Keep compiler detection above specific to emcc: callers use it to choose
+// compiler flags. These additional SDK utilities share the same Python entry
+// point convention, but are never C compilers.
+function isEmscriptenPythonTool(value) {
+    return /(?:^|[\\/])(?:emcc|embuilder|em-config)(?:\.(?:py|bat|cmd|exe))?$/i.test(value);
+}
+
 /** Return a native executable's absolute path, including .exe on Windows. */
 export function resolveNativeTool(value, options = {}) {
     checkName(value);
@@ -75,7 +82,7 @@ export function resolveNativeTool(value, options = {}) {
 /**
  * Return an executable and argument array suitable for spawn/execFile.
  * No command-line string is formed and caller arguments are not interpreted.
- * Windows emcc(.bat/.cmd/.py) is launched via its sibling emcc.py and Python.
+ * Windows emcc/embuilder/em-config wrappers use their sibling .py and Python.
  */
 export function resolveToolCommand(value, args = [], options = {}) {
     checkName(value);
@@ -85,7 +92,7 @@ export function resolveToolCommand(value, args = [], options = {}) {
     if (state.platform !== 'win32') {
         return {executable: valueIsPath(value) ? state.paths.resolve(state.cwd, value) : value, args: [...args]};
     }
-    if (!isEmscriptenCommand(value) || /\.exe$/i.test(value))
+    if (!isEmscriptenPythonTool(value) || /\.exe$/i.test(value))
         return {executable: resolveNativeTool(value, options), args: [...args]};
     let script;
     for (const candidate of searchPaths(value, state)) {
@@ -94,7 +101,8 @@ export function resolveToolCommand(value, args = [], options = {}) {
         if (/\.(?:bat|cmd)$/i.test(value) && !state.isFile(candidate)) continue;
         if (state.isFile(pythonScript)) { script = pythonScript; break; }
     }
-    if (!script) throw new Error('Emscripten emcc.py is not available beside ' + value);
+    if (!script) throw new Error('Emscripten ' + state.paths.basename(value).replace(/\.(?:py|bat|cmd)$/i, '') +
+        '.py is not available beside ' + value);
     const configuredPython = state.environment('EMSDK_PYTHON') || state.environment('PYTHON');
     let python;
     if (configuredPython) python = resolveNativeTool(configuredPython, options);

@@ -72,6 +72,73 @@ function sessionError(code, message) {
     return new CompiledWasmError(code, message, {stdout: new Uint8Array(), stderr: new Uint8Array()});
 }
 
+function streamedBytes(chunks) {
+    const bytes = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0));
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+    return bytes;
+}
+
+function outputChannel(onStdout, onStderr, maxOutputBytes) {
+    for (const callback of [onStdout, onStderr]) {
+        if (callback !== undefined && typeof callback !== 'function')
+            throw new TypeError('onStdout and onStderr must be functions');
+    }
+    if (onStdout === undefined && onStderr === undefined) return null;
+    if (typeof SharedArrayBuffer !== 'function' || typeof Atomics !== 'object' || typeof Atomics.wait !== 'function')
+        throw sessionError('streaming-unavailable', 'Live worker output requires SharedArrayBuffer; serve browser applications with cross-origin isolation headers');
+    return {acknowledgement: new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT)),
+        callbacks: [undefined, onStdout, onStderr], chunks: [undefined, [], []],
+        limit: outputLimit(maxOutputBytes ?? 1024 * 1024), bytes: 0, sequence: 0, pending: false, error: null};
+}
+
+function receiveOutput(active, message) {
+    const stream = active.stream;
+    if (!stream || stream.pending || stream.error || message.sequence !== stream.sequence + 1 ||
+        (message.fd !== 1 && message.fd !== 2) || !(message.bytes instanceof Uint8Array) ||
+        message.bytes.length < 1 || message.bytes.length > 65536 ||
+        message.bytes.length > stream.limit - stream.bytes) {
+        active.settle('error', sessionError('worker-protocol', 'Invalid compiled WASM output delivery'));
+        return;
+    }
+    stream.pending = true;
+    stream.sequence = message.sequence;
+    stream.bytes += message.bytes.length;
+    // Neither callback edits nor a retained callback view can alter evidence.
+    const bytes = message.bytes.slice();
+    stream.chunks[message.fd].push(bytes);
+    Promise.resolve().then(() => {
+        const callback = stream.callbacks[message.fd];
+        if (!active.settled) return callback?.(bytes.slice());
+    }).then(() => {
+        if (active.settled) return;
+        stream.pending = false;
+        Atomics.store(stream.acknowledgement, 0, 1);
+        Atomics.notify(stream.acknowledgement, 0);
+    }, error => {
+        if (active.settled) return;
+        stream.pending = false;
+        stream.error = `${message.fd === 1 ? 'onStdout' : 'onStderr'}: ${messageOf(error)}`;
+        // Let the worker reject from fd_write and return all captured bytes,
+        // including the current chunk, through the ordinary error protocol.
+        Atomics.store(stream.acknowledgement, 0, -1);
+        Atomics.notify(stream.acknowledgement, 0);
+    });
+}
+
+function matchesStream(stream, result) {
+    if (!stream) return true;
+    if (stream.pending || stream.error) return false;
+    return [1, 2].every(fd => {
+        const output = fd === 1 ? result.stdout : result.stderr;
+        let offset = 0;
+        for (const chunk of stream.chunks[fd]) {
+            for (const byte of chunk) if (output[offset++] !== byte) return false;
+        }
+        return offset === output.length;
+    });
+}
+
 function remoteError(value) {
     if (!value || typeof value !== 'object' || typeof value.code !== 'string' ||
         typeof value.message !== 'string' || !(value.stdout instanceof Uint8Array) ||
@@ -143,7 +210,10 @@ async function createWorker(url) {
  * enforced deadline even for a tight loop that never calls a host import.
  * Input is finite and copied before startup. Every run creates fresh memory,
  * streams and simulation state. workerURL must select a trusted package asset.
- * Forced termination cannot recover output still buffered inside the worker.
+ * Optional onStdout/onStderr callbacks accept byte snapshots and may return
+ * promises. With callbacks, a SharedArrayBuffer acknowledgement applies
+ * backpressure to the worker, never the main thread. Forced termination
+ * retains delivered bytes; bytes still buffered inside the worker are lost.
  */
 export class CompiledWasmSession {
     #state = 'idle';
@@ -162,8 +232,8 @@ export class CompiledWasmSession {
 
     get state() { return this.#state; }
 
-    run(wasm, {timeoutMs = this.#options.timeoutMs, signal, ...options} = {}) {
-        let application, copied;
+    run(wasm, {timeoutMs = this.#options.timeoutMs, signal, onStdout, onStderr, ...options} = {}) {
+        let application, copied, stream;
         try {
             if (this.#disposed) throw sessionError('disposed', 'Compiled WASM session is disposed');
             if (this.#active) throw sessionError('busy', 'Compiled WASM session is already running');
@@ -177,14 +247,27 @@ export class CompiledWasmSession {
                 ...(this.#options.maxMemoryBytes === undefined ? {} : {maxMemoryBytes: this.#options.maxMemoryBytes}),
                 ...options
             });
+            stream = outputChannel(onStdout, onStderr, copied.maxOutputBytes);
         } catch (error) { return Promise.reject(error); }
 
         let settle;
         const terminal = new Promise(resolve => { settle = resolve; });
-        const active = {id: ++lastRunId, terminal, settled: false, done: null, timer: null, abort: null,
+        const active = {id: ++lastRunId, terminal, settled: false, done: null, timer: null, abort: null, stream,
             settle(kind, value) {
                 if (active.settled) return false;
                 active.settled = true;
+                if (stream) {
+                    // This releases a paused producer even when its consumer
+                    // promise never resolves. Worker termination follows below.
+                    Atomics.store(stream.acknowledgement, 0, -2);
+                    Atomics.notify(stream.acknowledgement, 0);
+                    if (kind === 'error') {
+                        for (const [fd, key] of [[1, 'stdout'], [2, 'stderr']]) {
+                            const bytes = streamedBytes(stream.chunks[fd]);
+                            if (!(value[key] instanceof Uint8Array) || value[key].length < bytes.length) value[key] = bytes;
+                        }
+                    }
+                }
                 settle({kind, value});
                 return true;
             }};
@@ -216,19 +299,25 @@ export class CompiledWasmSession {
             }
             if (worker) {
                 unlisten = worker.listen(message => {
+                    if (active.settled) return;
                     if (!message || message.version !== 1 || message.runId !== active.id) {
                         active.settle('error', sessionError('worker-protocol', 'Invalid compiled WASM worker message'));
-                    } else if (message.type === 'result' && validResult(message.result)) {
+                    } else if (message.type === 'output') {
+                        receiveOutput(active, message);
+                    } else if (message.type === 'result' && validResult(message.result) && matchesStream(active.stream, message.result)) {
                         active.settle('result', message.result);
-                    } else if (message.type === 'error') {
-                        active.settle('error', remoteError(message.error));
+                    } else if (message.type === 'error' && !active.stream?.pending) {
+                        const error = remoteError(message.error);
+                        if (error.code === 'output-callback' && active.stream?.error) error.message = active.stream.error;
+                        active.settle('error', error);
                     } else {
                         active.settle('error', sessionError('worker-protocol', 'Invalid compiled WASM worker result'));
                     }
                 }, error => active.settle('error', sessionError('worker-error', messageOf(error))),
                 code => active.settle('error', sessionError('worker-exit', `Compiled WASM worker exited before reporting a result (${code})`)));
                 if (!active.settled) {
-                    try { worker.post({version: 1, type: 'run', runId: active.id, wasm, options}); }
+                    try { worker.post({version: 1, type: 'run', runId: active.id, wasm, options,
+                        ...(active.stream ? {outputChannel: active.stream.acknowledgement.buffer} : {})}); }
                     catch (error) { active.settle('error', sessionError('worker-message', messageOf(error))); }
                 }
             }

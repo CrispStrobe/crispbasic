@@ -110,9 +110,48 @@ APIs from `./compiled-wasm/session`.
 
 Keep `src/compiled-wasm-worker.mjs` and its relative module dependencies
 available when serving or bundling the package. `workerURL` can select an
-explicit trusted module-worker asset. No cross-origin isolation or
-`SharedArrayBuffer` is required. Native ES modules, WebAssembly, BigInt,
+explicit trusted module-worker asset. Ordinary buffered execution needs no
+cross-origin isolation or `SharedArrayBuffer`. Optional live worker output
+callbacks require shared memory for backpressure, and therefore browser
+cross-origin isolation. Native ES modules, WebAssembly, BigInt,
 structured cloning and the compiler's JSON-module imports must be supported.
+
+## Live output and the shared SDL display
+
+Both hosts accept optional `onStdout(bytes)` and `onStderr(bytes)` callbacks.
+Each receives a fresh byte snapshot in the application's write order. The
+normal execution result still retains the complete admitted output. Changing
+a callback's bytes does not modify that result.
+
+Direct execution requires synchronous callbacks. Returning a Promise rejects
+with `async-output`, because an ordinary synchronous WASM import cannot await
+the browser's event loop. Worker callbacks may be asynchronous:
+
+```js
+const result = await session.run(wasm, {
+    onStdout: bytes => display.write(bytes),
+    onStderr: bytes => console.error(new TextDecoder('windows-1252').decode(bytes))
+});
+await display.close();
+```
+
+Here `display` is the [shared SDL stream](GRAPHICS.md). It feeds the pinned
+BBCSDL decoder while the original compiled application is running. The
+browser worker waits for each consumer to finish before proceeding; only
+one output chunk of at most 64 KiB is outstanding. Waiting happens inside
+the producer worker, so the browser main thread can render the display.
+
+The host validates callback types before startup, copies callback identities
+before asynchronous work, checks message order, and preserves output budgets.
+A rejected consumer is an `output-callback` failure with its diagnostic and
+the output prefix already delivered. Cancellation or the external deadline
+can terminate a producer waiting on a consumer. These errors retain delivered
+bytes, but cannot recover data still in the application's C stdio buffer.
+
+Output becomes observable when the program's standard I/O implementation
+flushes it. Live display does not change compiled language semantics, provide
+interactive INPUT, enforce source-level animation timing, or implement
+`POINT`, `TINT`, sound or event replies.
 
 ## Direct execution and result contract
 
@@ -154,6 +193,7 @@ inside a worker when it is terminated. No partial output is invented.
 | `input` | Empty finite input; Latin-1 string or copied `Uint8Array`, at most 16 MiB. Exhaustion is EOF. |
 | `args` / `env` | Empty; explicit UTF-8 argument/environment data, at most 1 MiB combined and 1,024 entries each. No ambient environment is inherited. |
 | `maxOutputBytes` | 1 MiB combined stdout/stderr; configurable from zero through 64 MiB. A failure retains the accepted prefix. |
+| `onStdout` / `onStderr` | Optional byte-snapshot consumers. Synchronous in the direct host; optionally asynchronous with bounded backpressure in a worker. |
 | `maxMemoryBytes` | 64 MiB host ceiling; a multiple of 64 KiB through 2 GiB. Generated applications still declare their fixed 16 MiB memory. |
 | `simulation` | Optional `{target, fixture}` descriptor; creates and disposes fresh logical board state for each run. |
 | `simulationHost` | Optional caller-owned synchronous host for direct execution only. It is neither reset nor disposed by the runner. |
@@ -202,8 +242,8 @@ physics and physical hardware. Logical `stm32` is STM32F030; the firmware
 compiler's `stm32` target is STM32F103C8. See
 [BOARD-TARGETS.md](BOARD-TARGETS.md) for the exact profile inventory.
 
-VDU bytes remain available in `stdout`. They can be captured for the existing
-[SDL replay](GRAPHICS.md), but this host adds no live display readback,
+VDU bytes remain available in `stdout`. They can be streamed through the
+[live SDL display or captured for replay](GRAPHICS.md), but this host adds no synchronous display readback,
 keyboard, sound or peripheral adapter.
 
 ## Reproduce qualification

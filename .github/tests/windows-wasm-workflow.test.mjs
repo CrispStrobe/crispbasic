@@ -60,3 +60,18 @@ test('Windows WASM cannot be cancelled by an unrelated label or a branch push', 
     assert.equal(concurrency({action: 'synchronize'}), concurrency({action: 'reopened'}),
         'new source revisions supersede earlier source-triggered qualification');
 });
+
+test('Windows SDL requires a fresh graphical build through the SDK in a path containing spaces', () => {
+    const build = workflow.indexOf('      - name: Build the full SDL WebAssembly host through all three Windows Python entry points');
+    const verify = workflow.indexOf('      - name: Verify the full SDL build, tool provenance, input freshness and retained notices');
+    assert.ok(build >= 0 && verify > build, 'verify the fresh SDL artifact after its actual build');
+    const block = workflow.slice(build, verify);
+    assert.match(block, /CRISP_BASIC_SDL_WEB_OUTPUT: \$\{\{ github\.workspace \}\}\/\.build\/windows-sdl evidence & bytes/);
+    assert.match(block, /run: node scripts\/build-sdl-web\.mjs/);
+    assert.doesNotMatch(block, /continue-on-error|if:|shell:\s*(?:cmd|bash)/,
+        'SDL compilation is mandatory and Node owns tool invocation');
+    assert.match(workflow.slice(verify), /run: node \.github\/scripts\/verify-windows-sdl-web\.mjs/);
+    for (const artifact of ['crispbasic-sdl.js', 'crispbasic-sdl.wasm', 'build.json', 'licenses'])
+        assert.ok(workflow.includes('.build/windows-sdl evidence & bytes/' + artifact), 'retain ' + artifact);
+    assert.match(workflow, /\.build\/windows-sdl-web-qualification\.json/);
+});

@@ -22,6 +22,80 @@ function reader(bytes, littleEndian, invalid) {
     };
 }
 
+/** Validate an ordinary Windows application image, including the bytes that
+ * back its entry point. Header identity alone also matches truncated images.
+ * PE fields: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format
+ * This is a structural check; imported DLLs and execution are separate gates. */
+export function verifyPeNativeExecutable(bytes, architecture) {
+    const invalid = () => { throw new Error('Native compiler did not produce a Windows ' + architecture + ' PE executable'); };
+    const machines = {ia32: [0x014c, 0x010b], x64: [0x8664, 0x020b], arm64: [0xaa64, 0x020b]};
+    const expected = Object.hasOwn(machines, architecture) && machines[architecture];
+    if (!expected || !(bytes instanceof Uint8Array) || bytes.length < 64 ||
+        bytes[0] !== 0x4d || bytes[1] !== 0x5a) invalid();
+    const r = reader(bytes, true, invalid), offset = r.u32(0x3c);
+    if (offset < 64) invalid();
+    r.range(BigInt(offset), 24n);
+    const count = r.u16(offset + 6), optionalSize = r.u16(offset + 20);
+    const flags = r.u16(offset + 22), wide = expected[1] === 0x020b;
+    const optional = offset + 24, directoryOffset = wide ? 112 : 96;
+    if (r.u32(offset) !== 0x00004550 || r.u16(offset + 4) !== expected[0] ||
+        !count || count > 96 || !(flags & 0x0002) || (flags & 0x3000) ||
+        optionalSize < directoryOffset) invalid();
+    r.range(BigInt(optional), BigInt(optionalSize));
+    if (r.u16(optional) !== expected[1]) invalid();
+    const directories = r.u32(optional + directoryOffset - 4);
+    if (directories > Math.floor((optionalSize - directoryOffset) / 8)) invalid();
+    const sections = optional + optionalSize, sectionsEnd = sections + count * 40;
+    r.range(BigInt(sections), BigInt(count * 40));
+
+    const entry = r.u32(optional + 16), sectionAlignment = r.u32(optional + 32);
+    const fileAlignment = r.u32(optional + 36), imageSize = r.u32(optional + 56);
+    const headersSize = r.u32(optional + 60), subsystem = r.u16(optional + 68);
+    const imageBase = wide ? r.u64(optional + 24) : BigInt(r.u32(optional + 28));
+    const powerOfTwo = value => value > 0 && (BigInt(value) & (BigInt(value) - 1n)) === 0n;
+    const align = value => Math.ceil(value / sectionAlignment) * sectionAlignment;
+    if (!entry || !powerOfTwo(sectionAlignment) || !powerOfTwo(fileAlignment) ||
+        sectionAlignment < fileAlignment || fileAlignment > 65536 ||
+        (sectionAlignment < 4096 ? fileAlignment !== sectionAlignment : fileAlignment < 512) ||
+        !imageSize || imageSize % sectionAlignment || headersSize < sectionsEnd ||
+        headersSize > bytes.length || headersSize % fileAlignment || headersSize > imageSize ||
+        entry >= imageSize || ![2, 3].includes(subsystem) || imageBase % 65536n ||
+        imageBase + BigInt(imageSize) > 1n << BigInt(wide ? 64 : 32)) invalid();
+
+    // Number arithmetic remains exact: every field is uint32 and each sum is
+    // below 2^33. Never truncate an RVA or file end with a bitwise operation.
+    const fileRanges = [];
+    let memoryEnd = align(headersSize), entryInCode = false;
+    for (let index = 0; index < count; index++) {
+        const section = sections + index * 40, virtualSize = r.u32(section + 8);
+        const address = r.u32(section + 12), rawSize = r.u32(section + 16);
+        const fileOffset = r.u32(section + 20), characteristics = r.u32(section + 36);
+        const memorySize = Math.max(virtualSize, rawSize);
+        if (address % sectionAlignment || address < memoryEnd ||
+            address > imageSize || memorySize > imageSize - address) invalid();
+        memoryEnd = align(address + memorySize);
+        if (memoryEnd > imageSize) invalid();
+        if (rawSize) {
+            if (fileOffset < headersSize || fileOffset % fileAlignment || rawSize % fileAlignment ||
+                (sectionAlignment < 4096 && fileOffset !== address)) invalid();
+            r.range(BigInt(fileOffset), BigInt(rawSize));
+            const end = fileOffset + rawSize;
+            if (fileRanges.some(range => fileOffset < range.end && end > range.start)) invalid();
+            fileRanges.push({start: fileOffset, end});
+        }
+        // Raw data may be larger than VirtualSize because of file padding;
+        // VirtualSize may be larger because of zero-filled storage. Neither
+        // padding nor BSS provides a compiled application's entry instruction.
+        const backedSize = Math.min(virtualSize || rawSize, rawSize);
+        if ((characteristics & 0x20000000) && entry >= address && entry - address < backedSize)
+            entryInCode = true;
+    }
+    if (!entryInCode) invalid();
+    // Preserve the public receipt shape; structural validation is not a new
+    // execution or Windows ARM64 compiler qualification claim.
+    return {format: wide ? 'pe32+' : 'pe32', architecture, machine: expected[0]};
+}
+
 export function verifyElfNativeExecutable(bytes, architecture, byteOrder = 'LE') {
     const invalid = () => { throw new Error('Native compiler did not produce a Linux ' + architecture + ' ELF executable'); };
     const expected = Object.hasOwn(elfArchitectures, architecture) && elfArchitectures[architecture];

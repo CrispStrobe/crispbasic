@@ -8,3 +8,4 @@ export {compileSource, CompileError} from './src/compiler/index.mjs';
 export {listCompilerTargets, resolveCompilerTarget} from './src/compiler-target-catalog.mjs';
 export {runCompiledWasm, CompiledWasmError} from './src/compiled-wasm.mjs';
 export {CompiledWasmSession, createCompiledWasmSession, runCompiledWasmInWorker} from './src/compiled-wasm-session.mjs';
+export {createSDLStream, SDLStreamError} from './src/sdl-stream.mjs';

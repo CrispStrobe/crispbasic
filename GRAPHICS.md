@@ -6,7 +6,12 @@ corresponding VDU bytes. The `render` command connects these routes: it packages
 a captured byte stream with the existing SDL renderer, as a Linux application
 or a single offline HTML page.
 
-The BASIC program runs as generated machine code when its output is captured.
+Compiled WASM applications can also send their output **while they run** to a
+full SDL web canvas through `createSDLStream`. The producer runs in its own
+worker and the existing SDL decoder consumes a bounded byte queue. This live
+route and the captured replay route use the same pinned rendering code.
+
+For captured replay, the BASIC program runs as generated machine code when its output is captured.
 The viewer then runs a small fixed BASIC reader inside the SDL host. It does
 not rerun the original program or use a second drawing implementation.
 
@@ -78,6 +83,7 @@ packaging. The normal bundle receipt and license notices remain embedded.
 | Full SDL web interpreter | The same renderer compiled to WASM, with browser-specific input, files and audio constraints |
 | Independent C99 compiler | Emits VDU for its documented graphics subset; `COLOUR`/`COLOR`, `GCOL`, modes, origins, lines, circles, ellipses, rectangles and raw VDU are supported |
 | `render` / `bundleVDU` | Replays captured bytes through a full SDL host; native Linux x64/ARM64/ARMv7 or offline web |
+| `createSDLStream` | Live, byte-preserving output into the full SDL web renderer, including output from either compiled WASM target; asynchronous producer backpressure |
 | Restricted interpreter sessions | Emit raw bytes; consumers can capture them for replay or supply their own display |
 | Brickwright canvas preview | A separate partial renderer, with the limits in [PORTABILITY.md](PORTABILITY.md); this change does not replace that consumer |
 | Compact C89 and small-device targets | Their documented console/device contracts; the availability of a desktop viewer does not install SDL or graphics hardware on a target |
@@ -96,13 +102,86 @@ define an RGB entry respectively. `COLOR` is an equivalent spelling.
 Arguments are evaluated once in source order before a complete command is
 emitted, including when expressions have side effects or fail.
 
-## Replay boundaries
+## Live compiled output in a browser
+
+Build the current full web runtime with `npm run build:sdl:web`. Serve its
+`crispbasic-sdl.js`, `crispbasic-sdl.wasm`, and retained notices as trusted
+application assets with the isolation headers described in [SDL-WEB.md](SDL-WEB.md).
+Load the JavaScript as a classic script so its `createCrispBasicSDL` factory is
+available. Both compiled application targets work with this interface:
+
+```js
+import {createSDLStream} from '@crispstrobe/crispbasic/graphics/stream';
+import {createCompiledWasmSession} from '@crispstrobe/crispbasic/compiled-wasm/session';
+
+const display = await createSDLStream({
+    createModule: window.createCrispBasicSDL,
+    canvas: document.querySelector('canvas'),
+    mainScriptUrlOrBlob: new URL('/sdl/crispbasic-sdl.js', location.href).href,
+    locateFile: () => new URL('/sdl/crispbasic-sdl.wasm', location.href).href
+});
+const application = createCompiledWasmSession({timeoutMs: 30000});
+try {
+    const bytes = new Uint8Array(await (await fetch('/graphics.wasm')).arrayBuffer());
+    const result = await application.run(bytes, {
+        onStdout: output => display.write(output)
+    });
+    await display.close();
+    console.log('Application exit:', result.exitCode);
+} catch (error) {
+    await display.dispose();
+    throw error;
+} finally {
+    await application.dispose();
+}
+// Keep the completed canvas visible; release it when its component is removed:
+// await display.dispose();
+```
+
+[`examples/compiler/live-graphics.bas`](examples/compiler/live-graphics.bas)
+is a complete producer. Compile it with `--target wasm32-wasi` or
+`--target wasm32-brickwright`. The shared browser entry also exports
+`createSDLStream` and `SDLStreamError`. A producer other than compiled WASM can
+call `await display.write(bytes)` directly.
+
+| Operation or limit | Contract |
+| --- | --- |
+| `write(ArrayBuffer or typed-array view)` | Copies the exact supplied byte range before yielding; ordered writes never reinterpret NUL, high bytes, CR/LF or partial VDU commands |
+| Backpressure | The SDL ring holds 64 KiB. Each worker output message is at most 64 KiB and waits for the asynchronous consumer; the browser main thread does not block |
+| JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. A full queue rejects the new write; await accepted writes before submitting more |
+| `close()` / `closed` | Sends EOF after accepted writes and waits for the renderer's final normal presentation; returns byte count, exit status, and optional capture. Explicitly disabled refresh retains SDL semantics |
+| `dispose()` | Cancels unfinished work, stops the rendering loop, and releases runtime resources. `close()` retains the loop and SDL display so the completed canvas remains visible; dispose when removing the canvas, including after successful completion |
+| `signal` | An AbortSignal can cancel startup or an active display; the application worker has its own signal, deadline and cancellation API |
+| `capture: true` | Retains a byte-exact decoder tee, limited to 16 MiB. Capture is off by default, so this display-side capture limit does not constrain ordinary streams |
+| Application output limit | The compiled host retains its separate `maxOutputBytes` limit; streaming does not disable that resource contract |
+
+The supplied canvas is the display target even if it has a custom ID or another
+element uses `id="canvas"`. The runtime maps SDL's legacy canvas selector within
+each Emscripten instance; it does not rename DOM elements or redirect other
+instances. Each stream still owns a separate runtime and canvas.
+
+The host copies `wasmBinary`, when supplied, before asynchronous startup. It
+rejects an older SDL pack without the streaming exports. Factory code, URLs,
+runtime bytes and worker assets are selected by the embedding application;
+this API is not a runtime downloader or a C cross-compiler.
+
+`onStdout` and `onStderr` in the direct compiled host require synchronous
+consumers. The worker host accepts asynchronous consumers and is the route
+to use for a display. Callbacks receive independent byte snapshots; changing
+them cannot change the captured execution result. A consumer failure, guest
+trap, cancellation or deadline remains an explicit error. Worker error
+receipts retain output already delivered before termination.
+
+## Live and replay boundaries
 
 Replay preserves display commands and their order. It does not preserve the
 original time between commands, keyboard/mouse input, `SOUND`/`ENVELOPE`, file
 operations, or graphics-query results. `POINT`, `TINT`, `WIDTH(string$)` and
-other readback require a live graphics host; they have not been added to the
-compiler by this bridge. Incomplete or unsupported VDU sequences retain the
+other readback require a two-way graphics interface; they have not been added
+to the compiler by either bridge. The live stream displays output as the
+producer flushes standard I/O and as SDL/browser scheduling permits. It does
+not promise source-level timing, live keyboard/mouse replies, synchronous
+readback, or compiled `SOUND`/`ENVELOPE`. Incomplete or unsupported VDU sequences retain the
 selected SDL host's behavior rather than being rewritten by a new decoder.
 
 The full web pack still needs HTTP with cross-origin isolation headers. The
@@ -126,7 +205,16 @@ node --test tests/compiler-colour-core.test.mjs tests/compiler-colour.test.mjs t
 node --test tests/vdu-replay.test.mjs
 npm run test:bundle:sdl-native
 npm run test:bundle:sdl-web
+npm run test:sdl-stream
+npm run test:sdl-stream:browser
 ```
+
+The live browser gate builds actual applications for both WASM targets,
+compares complete 640x512 canvases and raw bytes against direct full SDL BASIC,
+and checks visible output from nonterminating producers before cancellation.
+It also tests every byte value, fragmented commands, ring wrap, input-buffer
+ownership, EOF and lifecycle cleanup. The C transport stress test crosses
+32-bit counter rollover with independent producer and consumer threads.
 
 Missing runtimes fail these execution suites. The session's
 [qualification record](validation/shared-graphics-platforms-20261130/README.md)

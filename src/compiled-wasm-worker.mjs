@@ -24,6 +24,27 @@ function failure(error) {
     return result;
 }
 
+function streamingCallbacks(channel, envelope) {
+    if (channel === undefined) return {};
+    if (typeof SharedArrayBuffer !== 'function' || !(channel instanceof SharedArrayBuffer) ||
+        channel.byteLength !== Int32Array.BYTES_PER_ELEMENT) {
+        throw new TypeError('Invalid compiled WASM output acknowledgement channel');
+    }
+    const acknowledgement = new Int32Array(channel);
+    let sequence = 0;
+    const output = (fd, bytes) => {
+        if (!(bytes instanceof Uint8Array) || bytes.length < 1 || bytes.length > 65536)
+            throw new TypeError('Invalid compiled WASM output chunk');
+        // Only this producer resets the slot. The next chunk cannot be sent
+        // until the consumer has finished with the previous one.
+        Atomics.store(acknowledgement, 0, 0);
+        send({...envelope, type: 'output', sequence: ++sequence, fd, bytes});
+        while (Atomics.load(acknowledgement, 0) === 0) Atomics.wait(acknowledgement, 0, 0);
+        if (Atomics.load(acknowledgement, 0) !== 1) throw new Error('Output consumer rejected the chunk');
+    };
+    return {onStdout: bytes => output(1, bytes), onStderr: bytes => output(2, bytes)};
+}
+
 async function execute(message) {
     if (started) return;
     started = true;
@@ -32,10 +53,13 @@ async function execute(message) {
         if (!message || message.version !== 1 || message.type !== 'run' ||
             !Number.isSafeInteger(message.runId) || message.runId < 1 ||
             !message.options || typeof message.options !== 'object' ||
-            Object.hasOwn(message.options, 'simulationHost')) {
+            Object.hasOwn(message.options, 'simulationHost') ||
+            Object.hasOwn(message.options, 'onStdout') || Object.hasOwn(message.options, 'onStderr')) {
             throw new TypeError('Invalid compiled WASM worker start record');
         }
-        const result = await runCompiledWasm(message.wasm, message.options);
+        const result = await runCompiledWasm(message.wasm, {
+            ...message.options, ...streamingCallbacks(message.outputChannel, envelope)
+        });
         send({...envelope, type: 'result', result});
     } catch (error) {
         send({...envelope, type: 'error', error: failure(error)});

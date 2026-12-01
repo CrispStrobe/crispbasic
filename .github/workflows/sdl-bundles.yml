@@ -120,28 +120,71 @@ jobs:
           ref: a7c808831a666cc903fedb906c171a718cd97341
           path: .build/emsdk
           persist-credentials: false
-      - name: Install the pinned SDK and real browser
+      - name: Install the pinned SDK and all three real browser engines
         run: |
           .build/emsdk/emsdk install 3.1.64
           .build/emsdk/emsdk activate 3.1.64
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
+          sudo apt-get install -y --no-install-recommends xvfb xauth pulseaudio pulseaudio-utils
+      - name: Start an actual software audio sink for browser PCM qualification
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=crispbasic_ci
+          pactl set-default-sink crispbasic_ci
+          pactl info
       - name: Build the complete graphical WASM host
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run build:sdl:web
       - name: Verify packaging boundaries and actual isolated browser execution
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          WASI_CC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: |
-          node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs
+          node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs
           npm run test:bundle:sdl-web
+          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a npm run test:bundle:sdl-web
+          CRISPBASIC_BROWSER=webkit npm run test:bundle:sdl-web
+          node scripts/test-sdl-stream-browser.mjs
+          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-stream-browser.mjs
+          CRISPBASIC_BROWSER=webkit node scripts/test-sdl-stream-browser.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          let runtime;
+          for (const engine of ['chromium', 'firefox', 'webkit']) {
+            const result = JSON.parse(await readFile(`.build/sdl-web-browser-results/browser-results-${engine}.json`, 'utf8'));
+            assert.equal(result.engine, engine);
+            assert.equal(result.passed, true);
+            assert.equal(result.expectedTests, 15);
+            assert.equal(result.tests.length, 15);
+            assert.ok(result.tests.every(test => test.status === 'passed'));
+            if (runtime) assert.deepEqual(result.runtime, runtime, 'every engine must execute the same graphical runtime');
+            runtime = result.runtime;
+            const live = JSON.parse(await readFile(`.build/sdl-stream-${engine}.json`, 'utf8'));
+            assert.equal(live.engine, engine);
+            assert.equal(live.passed, true);
+            assert.equal(live.expectedTests, 6);
+            assert.equal(live.tests.length, 6);
+            assert.ok(live.tests.every(test => test.status === 'passed'));
+            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
+              assert.equal(live.runtime[key], result.runtime[key], 'offline and live suites must execute the same graphical runtime');
+          }
+          JS
           node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json
           node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'web');console.log(r.path,r.bytes)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
         with:
           name: crispbasic-full-sdl-web-${{ github.sha }}
           path: |
             .build/hello.html
             .build/sdl-web/build.json
+            .build/sdl-web-browser-results/
+            .build/sdl-stream-*.json
+            .build/sdl-live-applications/
             .build/sdl-cli.json
           include-hidden-files: true
           if-no-files-found: error

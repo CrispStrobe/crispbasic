@@ -50,6 +50,31 @@ test('Windows emcc.bat runs its sibling Python entry point without interpreting 
     assert.deepEqual(args, expected, 'the caller argument array is preserved');
 });
 
+for (const name of ['embuilder', 'em-config']) {
+    test(`Windows ${name} SDK wrappers preserve paths and argv through native Python`, () => {
+        const directory = 'C:\\SDK & tools';
+        const python = 'C:\\Python with spaces\\python.exe';
+        const options = windows([`${directory}\\${name}.bat`, `${directory}\\${name}.cmd`,
+            `${directory}\\${name}.py`, python], {Path: directory, EMSDK_PYTHON: python});
+        const args = ['build & cache', 'literal%PATH%', 'literal!value!'];
+        for (const command of [name, `${directory}\\${name}`, `${directory}\\${name}.bat`,
+            `${directory}\\${name}.cmd`, `${directory}\\${name}.py`]) {
+            assert.deepEqual(resolveToolCommand(command, args, options), {
+                executable: python, args: [`${directory}\\${name}.py`, ...args]
+            });
+            assert.equal(isEmscriptenCommand(command), false, 'SDK utilities do not select C compiler flags');
+        }
+        assert.deepEqual(args, ['build & cache', 'literal%PATH%', 'literal!value!']);
+    });
+
+    test(`Windows ${name} refuses a missing requested wrapper or Python entry point`, () => {
+        const options = windows([`C:\\tools\\${name}.py`, 'C:\\tools\\python.exe']);
+        assert.throws(() => resolveToolCommand(`${name}.bat`, [], options), /not available beside/);
+        assert.throws(() => resolveToolCommand(name, [], windows(['C:\\tools\\python.exe'])), /not available beside/);
+        assert.throws(() => resolveToolCommand(`other-${name}.bat`, [], options), /Batch/);
+    });
+}
+
 test('bare emcc searches PATH for the Python entry point on Windows', () => {
     const options = windows(['C:\\tools\\emcc.py', 'C:\\tools\\python3.exe']);
     assert.deepEqual(resolveToolCommand('emcc', ['--version'], options),

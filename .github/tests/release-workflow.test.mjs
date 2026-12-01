@@ -201,6 +201,37 @@ test('ARM and SDL tiers follow compiler and full updates without running on draf
     }
 });
 
+test('SDL qualification requires all three real browser engines and preserves their complete receipts', () => {
+    const web = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'web');
+    assert.match(web, /node --test[^\n]*tests\/sdl-stream-transport\.test\.mjs/,
+        'the actual C ring transport is stressed before browser qualification');
+    assert.match(web, /npx playwright install --with-deps chromium firefox webkit/);
+    assert.match(web, /^          npm run test:bundle:sdl-web$/m, 'Chromium executes the whole renderer suite');
+    assert.match(web, /^          node scripts\/test-sdl-stream-browser\.mjs$/m,
+        'Chromium also requires actual live stream rendering');
+    for (const [engine, display] of [['firefox', 'CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a '], ['webkit', '']]) {
+        assert.ok(web.includes(`CRISPBASIC_BROWSER=${engine} ${display}npm run test:bundle:sdl-web`), engine + ' executes the same suite');
+        assert.ok(web.includes(`CRISPBASIC_BROWSER=${engine} ${display}node scripts/test-sdl-stream-browser.mjs`),
+            engine + ' requires actual live stream rendering');
+    }
+    assert.match(web, /sudo apt-get install -y --no-install-recommends xvfb xauth pulseaudio pulseaudio-utils/,
+        'Firefox receives a real software display because its headless host has no WebGL');
+    assert.match(web, /pactl load-module module-null-sink sink_name=crispbasic_ci/,
+        'Firefox receives an actual audio device clock for the nonzero PCM assertion');
+    assert.match(web, /pactl set-default-sink crispbasic_ci/);
+    assert.match(web, /assert\.equal\(live\.tests\.length, 6\)/, 'all live producer and ring buffer probes are required');
+    assert.match(web, /assert\.equal\(result\.passed, true\)/, 'all required browser receipts must be passing');
+    assert.match(web, /assert\.equal\(result\.tests\.length, 15\)/, 'partial browser results cannot qualify');
+    assert.match(web, /assert\.deepEqual\(result\.runtime, runtime/,
+        'different browser engines cannot accidentally qualify different runtime artifacts');
+    assert.match(web, /assert\.equal\(live\.runtime\[key\], result\.runtime\[key\]/,
+        'live rendering must use the exact same graphical runtime as offline rendering');
+    const upload = web.split(/      - uses: actions\/upload-artifact@/).at(-1);
+    assert.match(upload, /^        if: always\(\)$/m, 'failed browser receipts remain available');
+    assert.match(upload, /^            \.build\/sdl-web-browser-results\/$/m);
+    assert.match(upload, /^            \.build\/sdl-stream-\*\.json$/m);
+});
+
 test('every selected tier receives new commits and ready-for-review events', () => {
     for (const [filename, contents] of Object.entries(qualificationWorkflows)) {
         const trigger = contents.split(/^  pull_request:\s*$/m)[1]?.split(/^  [\w-]+:\s*$/m)[0];

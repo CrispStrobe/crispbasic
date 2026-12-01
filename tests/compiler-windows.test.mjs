@@ -8,21 +8,13 @@ import test from 'node:test';
 import {buildCompiledC, verifyWindowsCompiledExecutable} from '../src/compiler-targets.mjs';
 import {compilerPlatform} from '../src/compiler/platform.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
-
-function pe(machine = 0x8664, magic = 0x020b) {
-    const bytes = Buffer.alloc(512);
-    bytes.write('MZ'); bytes.writeUInt32LE(128, 0x3c);
-    bytes.writeUInt32LE(0x00004550, 128);
-    bytes.writeUInt16LE(machine, 132); bytes.writeUInt16LE(1, 134);
-    bytes.writeUInt16LE(240, 148); bytes.writeUInt16LE(0x0022, 150);
-    bytes.writeUInt16LE(magic, 152);
-    return bytes;
-}
+import {verifyPeNativeExecutable} from '../src/compiler-native-artifacts.mjs';
+import {nativePeFixture as pe} from './fixtures/native-pe.mjs';
 
 test('Windows native artifacts require the host PE machine, class and executable flag', () => {
-    for (const [architecture, machine, magic, format] of [
-        ['x64', 0x8664, 0x020b, 'pe32+'], ['ia32', 0x014c, 0x010b, 'pe32'], ['arm64', 0xaa64, 0x020b, 'pe32+']
-    ]) assert.deepEqual(verifyWindowsCompiledExecutable(pe(machine, magic), architecture), {format, architecture, machine});
+    for (const [architecture, machine, format] of [
+        ['x64', 0x8664, 'pe32+'], ['ia32', 0x014c, 'pe32'], ['arm64', 0xaa64, 'pe32+']
+    ]) assert.deepEqual(verifyWindowsCompiledExecutable(pe({architecture}), architecture), {format, architecture, machine});
     for (const mutate of [
         bytes => bytes.subarray(0, 63),
         bytes => { bytes[0] = 0; return bytes; },
@@ -37,6 +29,89 @@ test('Windows native artifacts require the host PE machine, class and executable
     ]) assert.throws(() => verifyWindowsCompiledExecutable(mutate(pe()), 'x64'),
         error => error.code === 'invalid-artifact');
     assert.throws(() => verifyWindowsCompiledExecutable(pe(), 'unknown'), /Windows unknown PE/);
+});
+
+const rejectedPe = bytes => assert.throws(() => verifyWindowsCompiledExecutable(bytes, 'x64'),
+    error => error.code === 'invalid-artifact');
+
+test('Windows native image accepts raw padding, BSS, GUI, low alignment and byte-array subviews', () => {
+    for (const architecture of ['ia32', 'x64', 'arm64']) {
+        for (const sectionAlignment of [512, 4096]) {
+            const bytes = pe({architecture, sectionAlignment, bss: true});
+            const expected = verifyWindowsCompiledExecutable(bytes, architecture);
+            bytes.writeUInt16LE(2, 152 + 68);
+            assert.deepEqual(verifyWindowsCompiledExecutable(bytes, architecture), expected);
+            const view = Buffer.concat([Buffer.alloc(7, 0xcc), bytes, Buffer.alloc(9, 0xcc)]).subarray(7, 7 + bytes.length);
+            assert.deepEqual(verifyPeNativeExecutable(view, architecture), expected);
+        }
+    }
+});
+
+test('Windows PE refuses truncated headers, directory declarations and loader extents', () => {
+    for (const mutate of [
+        bytes => bytes.subarray(0, 151),
+        bytes => bytes.subarray(0, 391),
+        bytes => bytes.subarray(0, 470),
+        bytes => { bytes.writeUInt16LE(97, 134); return bytes; },
+        bytes => { bytes.writeUInt32LE(17, 152 + 108); return bytes; },
+        bytes => { bytes.writeUInt32LE(0xffffffff, 152 + 108); return bytes; },
+        bytes => { bytes.writeUInt32LE(0, 152 + 32); return bytes; },
+        bytes => { bytes.writeUInt32LE(3000, 152 + 32); return bytes; },
+        bytes => { bytes.writeUInt32LE(256, 152 + 36); return bytes; },
+        bytes => { bytes.writeUInt32LE(8192, 152 + 36); return bytes; },
+        bytes => { bytes.writeUInt32LE(0, 152 + 56); return bytes; },
+        bytes => { bytes.writeUInt32LE(8193, 152 + 56); return bytes; },
+        bytes => { bytes.writeUInt32LE(4096, 152 + 56); return bytes; },
+        bytes => { bytes.writeUInt32LE(256, 152 + 60); return bytes; },
+        bytes => { bytes.writeUInt32LE(513, 152 + 60); return bytes; },
+        bytes => { bytes.writeUInt32LE(2048, 152 + 60); return bytes; },
+        bytes => { bytes.writeUInt16LE(10, 152 + 68); return bytes; },
+        bytes => { bytes.writeUInt16LE(0x1002, 150); return bytes; },
+        bytes => { bytes.writeBigUInt64LE(0x140000001n, 152 + 24); return bytes; },
+        bytes => { bytes.writeBigUInt64LE(0xffffffffffff0000n, 152 + 24);
+            bytes.writeUInt32LE(0x20000, 152 + 56); return bytes; }
+    ]) rejectedPe(mutate(pe()));
+});
+
+test('Windows PE entry must be backed by executable section data, excluding headers, padding and BSS', () => {
+    for (const mutate of [
+        bytes => { bytes.writeUInt32LE(0, 152 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(256, 152 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x3000, 152 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x1060, 152 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x2000, 152 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x40000020, 392 + 36); return bytes; },
+        bytes => { bytes.writeUInt32LE(0, 392 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x600, 392 + 8); bytes.writeUInt32LE(0x1200, 152 + 16); return bytes; },
+        bytes => bytes.subarray(0, 512),
+        bytes => bytes.subarray(0, 1023),
+        bytes => bytes.subarray(0, 1535)
+    ]) rejectedPe(mutate(pe()));
+    const headerOnly = pe();
+    headerOnly.fill(0, 152 + 16, 152 + 24);
+    headerOnly.fill(0, 392);
+    rejectedPe(headerOnly.subarray(0, 512));
+});
+
+test('Windows PE rejects overlapping sections, wrapped ranges and non-code truncation', () => {
+    for (const mutate of [
+        bytes => { bytes.writeUInt32LE(0x1000, 432 + 12); return bytes; },
+        bytes => { bytes.writeUInt32LE(0, 432 + 12); return bytes; },
+        bytes => { bytes.writeUInt32LE(0x2001, 432 + 12); return bytes; },
+        bytes => { bytes.writeUInt32LE(512, 432 + 20); return bytes; },
+        bytes => { bytes.writeUInt32LE(0, 392 + 20); return bytes; },
+        bytes => { bytes.writeUInt32LE(513, 392 + 20); return bytes; },
+        bytes => { bytes.writeUInt32LE(513, 432 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(1024, 432 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0xfffffe00, 432 + 20); return bytes; },
+        bytes => { bytes.writeUInt32LE(0xfffffe00, 432 + 16); return bytes; },
+        bytes => { bytes.writeUInt32LE(0xfffff000, 432 + 12); return bytes; },
+        bytes => { bytes.writeUInt32LE(0xffffffff, 432 + 8); return bytes; }
+    ]) rejectedPe(mutate(pe()));
+    const lowAligned = pe({sectionAlignment: 512});
+    lowAligned.writeUInt32LE(1024, 392 + 12);
+    lowAligned.writeUInt32LE(1024, 152 + 16);
+    rejectedPe(lowAligned);
 });
 
 test('generated MinGW C selects C99 stdio before any header and refuses a disabled formatter', () => {

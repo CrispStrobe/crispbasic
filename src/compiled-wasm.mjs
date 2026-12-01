@@ -236,8 +236,13 @@ export async function runCompiledWasm(wasm, options = {}) {
     try {
         if (!plainObject(options)) fail('invalid-options', 'Compiled WASM options must be an object');
         const allowed = ['input', 'args', 'env', 'maxOutputBytes', 'maxMemoryBytes',
-            'simulation', 'simulationHost', 'maxSimulationRequests'];
+            'simulation', 'simulationHost', 'maxSimulationRequests', 'onStdout', 'onStderr'];
         if (Object.keys(options).some(key => !allowed.includes(key))) fail('invalid-options', 'Unknown compiled WASM option');
+        // Snapshot callbacks before asynchronous compilation. Each callback
+        // receives its own bytes, separate from the retained output record.
+        const outputCallbacks = [undefined, options.onStdout, options.onStderr];
+        if (outputCallbacks.some(callback => callback !== undefined && typeof callback !== 'function'))
+            fail('invalid-options', 'onStdout and onStderr must be functions');
         const maxOutputBytes = integer(options.maxOutputBytes ?? 1024 * 1024, 0, MAX_BINARY_BYTES, 'maxOutputBytes');
         const maxMemoryBytes = integer(options.maxMemoryBytes ?? MAX_BINARY_BYTES, PAGE, 2 ** 31, 'maxMemoryBytes');
         if (maxMemoryBytes % PAGE) fail('invalid-options', 'maxMemoryBytes must be a multiple of 64 KiB');
@@ -403,11 +408,28 @@ export async function runCompiledWasm(wasm, options = {}) {
                 let written = 0;
                 for (const {address, length} of iovecs) {
                     const size = Math.min(length, maxOutputBytes - stdoutLength - stderrLength);
-                    if (size) {
-                        const bytes = new Uint8Array(memory.buffer, address, size).slice();
+                    // Bound callback deliveries independently of a guest's
+                    // iovec size. A worker can acknowledge each chunk before
+                    // accepting more output, without changing guest stdio.
+                    const callback = outputCallbacks[fd];
+                    for (let offset = 0; offset < size;) {
+                        const chunkSize = callback ? Math.min(size - offset, 65536) : size;
+                        const bytes = new Uint8Array(memory.buffer, address + offset, chunkSize).slice();
                         (fd === 1 ? stdout : stderr).push(bytes);
-                        if (fd === 1) stdoutLength += size; else stderrLength += size;
-                        written += size;
+                        if (fd === 1) stdoutLength += chunkSize; else stderrLength += chunkSize;
+                        written += chunkSize;
+                        offset += chunkSize;
+                        if (callback) {
+                            let response;
+                            try { response = callback(bytes.slice()); }
+                            catch (error) { fail('output-callback', `${fd === 1 ? 'onStdout' : 'onStderr'}: ${errorText(error)}`); }
+                            if (response && typeof response.then === 'function') {
+                                // Reject asynchronous callbacks on a synchronous
+                                // direct WASM stack, and consume their rejection.
+                                Promise.resolve(response).catch(() => {});
+                                fail('async-output', 'Direct compiled WASM output callbacks must return synchronously; use a worker session for asynchronous consumers');
+                            }
+                        }
                     }
                     if (size < length) fail('output-limit', 'Compiled WASM exceeded maxOutputBytes');
                 }
