@@ -179,6 +179,63 @@ test('deadline interrupts an uncooperative provider and reaps its child', posix,
         provider:{request(op,args,{signal}){requestSignal=signal;return new Promise(()=>{});}}}), /timed out/);
     assert.equal(requestSignal.aborted,true);wasReaped(await readFile(pidFile,'utf8'));
 });
+
+// Every helper retains the transport pipes for five seconds and never closes
+// them voluntarily. Completion within the shorter host deadline proves the
+// group was terminated, including when its original leader has already exited.
+const inheritedPipeHelper = `
+const helper=require('node:child_process').spawn(process.execPath,
+ ['-e','setTimeout(()=>{},5000)'],{stdio:['ignore',1,2,3,4]});
+helper.once('spawn',()=>{
+ fs.writeFileSync(process.env.GFX_TEST_HELPER_PID,String(helper.pid));
+`;
+async function helperFixture(t, ending, options) {
+    const dir=await directory(t), pidFile=path.join(dir,'pid'), helperPidFile=path.join(dir,'helper-pid');
+    // Keep an independently identified cleanup path for regression failures.
+    // On success the inherited pipes have already closed because the helper
+    // was killed; a transient orphan zombie may still await the system reaper.
+    t.after(async()=>{
+        try { process.kill(Number(await readFile(helperPidFile,'utf8')),'SIGKILL'); }
+        catch(error) { if(!['ENOENT','ESRCH'].includes(error.code)) throw error; }
+    });
+    const run=fixture(inheritedPipeHelper+ending+'});',{
+        ...options,env:{GFX_TEST_PID:pidFile,GFX_TEST_HELPER_PID:helperPidFile}
+    });
+    return {run,pidFile,helperPidFile};
+}
+test('deadline kills inherited-pipe helpers before settling', posix, async t => {
+    const started=performance.now();
+    const {run,pidFile,helperPidFile}=await helperFixture(t,'fs.writeSync(3,packet());reply();',{
+        timeoutMs:750,provider:{request:()=>new Promise(()=>{})}
+    });
+    await assert.rejects(run,/timed out/);
+    assert.ok(performance.now()-started<3500,'deadline must not wait for the five-second helper');
+    assert.match(await readFile(helperPidFile,'utf8'),/^\d+$/,'the helper actually started');
+    wasReaped(await readFile(pidFile,'utf8'));
+});
+test('deadline kills an inherited-pipe helper after the group leader exited', posix, async t => {
+    const started=performance.now();
+    const {run,pidFile,helperPidFile}=await helperFixture(t,'helper.unref();process.exit(0);',{
+        timeoutMs:750
+    });
+    await assert.rejects(run,/timed out/);
+    assert.ok(performance.now()-started<3500,'an exited leader must not disable group cleanup');
+    assert.match(await readFile(helperPidFile,'utf8'),/^\d+$/,'the helper actually started');
+    wasReaped(await readFile(pidFile,'utf8'));
+});
+test('cancellation kills inherited-pipe helpers while a provider ignores its signal', posix, async t => {
+    const controller=new AbortController();let notify;
+    const entered=new Promise(resolve=>{notify=resolve;});
+    const {run,pidFile,helperPidFile}=await helperFixture(t,'fs.writeSync(3,packet());reply();',{
+        signal:controller.signal,provider:{request(){notify();return new Promise(()=>{});}}
+    });
+    await entered;
+    const started=performance.now();controller.abort();
+    await assert.rejects(run,error=>error.name==='AbortError');
+    assert.ok(performance.now()-started<2000,'cancellation must not wait for the five-second helper');
+    assert.match(await readFile(helperPidFile,'utf8'),/^\d+$/,'the helper actually started');
+    wasReaped(await readFile(pidFile,'utf8'));
+});
 test('stdout and stderr share a hard output budget and requests have a separate finite budget', posix, async () => {
     for(const fd of [1,2]) await assert.rejects(fixture(`fs.writeSync(${fd},Buffer.alloc(5));`,{maxOutputBytes:4}), /output exceeded/);
     await assert.rejects(fixture('fs.writeSync(3,packet());reply();fs.writeSync(3,packet());reply();', {maxGraphicsRequests:1}), /exceeded 1 requests/);

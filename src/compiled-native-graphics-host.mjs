@@ -42,8 +42,9 @@ function response(status, results) {
  * or {status, results}. WIDTH arguments are owned Uint8Array bytes.
  *
  * Completion includes all output callbacks and reaping the child. Failure
- * aborts provider callbacks and kills/reaps the process, even if a callback
- * ignores cancellation. The caller owns provider.close()/dispose(). */
+ * aborts provider callbacks, kills the owned POSIX process group and reaps the
+ * child, even if a callback ignores cancellation or an inherited-pipe helper
+ * outlives the original process. The caller owns provider.close()/dispose(). */
 export async function runCompiledNativeGraphics(executable, {
     args = [], cwd, env = {}, input = '', provider, signal,
     timeoutMs = 15000, maxOutputBytes = 1 << 20,
@@ -75,7 +76,7 @@ export async function runCompiledNativeGraphics(executable, {
 
     return new Promise((resolve, reject) => {
         const controller = new AbortController();
-        const child = spawn(executable, args.slice(), {cwd, shell: false,
+        const child = spawn(executable, args.slice(), {cwd, shell: false, detached: true,
             env: {...process.env, ...env, CRISPBASIC_GFX_REQ_FD: '3', CRISPBASIC_GFX_RES_FD: '4'},
             stdio: ['pipe', 'pipe', 'pipe', 'pipe', 'pipe']});
         const stdoutChunks = [], stderrChunks = [], requests = [];
@@ -97,7 +98,14 @@ export async function runCompiledNativeGraphics(executable, {
             outputWake?.();
             child.stdin.destroy();
             child.stdio[4].destroy();
-            if (!closed) child.kill('SIGKILL');
+            // Descendants can inherit stdout, stderr or fd 3 and keep the
+            // child's 'close' event pending even after its own exit. Own the
+            // POSIX group and signal it regardless of the leader's state.
+            // A spawn failure has no pid; a group already gone is harmless.
+            if (child.pid) {
+                try { process.kill(-child.pid, 'SIGKILL'); }
+                catch { child.kill('SIGKILL'); }
+            }
             finish();
         }
         function finish() {
