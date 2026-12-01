@@ -1,8 +1,12 @@
 # CrispBASIC and the ACK integration plan
 
-Status: compact C89/ACK compilation implemented; broader language and consumer
-integration remain separate work, 2026-11-30.
-Source inspected: `9aee1da5a16a90a529a41c0752e44c011ae41474`.
+Status: compact C89/ACK compilation implemented; the downstream dialect and
+source-preservation boundary is qualified in
+[Brickwright PR #2039](https://github.com/CrispStrobe/brickwright/pull/2039).
+That consumer change is under review; supplier adoption and deployed-editor
+availability remain separate results, 2026-12-01.
+Standalone source inspected: `f4307b7a44b7e0ec54f5dd2de6c245ded030c56c`.
+Qualified consumer candidate: `5cdf55206b389777cd656acf65191f3aac06a8b9`.
 
 The [Brickwright language plan](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md)
 adds an explicit retro-language route using the existing
@@ -39,15 +43,70 @@ that consumer integration. Preserve these boundaries when adopting either
 compiler in the editor:
 
 - [x] Record the distinct language/runtime contracts and link the shared plan.
-- [ ] Keep the editor's BBC BASIC and ACK BASIC choices explicit when the ACK
-  frontend is exposed. Preserve authored source when switching profiles.
-- [ ] Report unsupported syntax or runtime requirements rather than interpreting
-  BBC `PROC`, `FN`, VDU or portable-pin programs as another BASIC dialect.
-- [ ] Keep the existing C99, Pico SDK and AVR binary64 toolchain requirements
+- [x] Keep the editor's BBC BASIC and ACK BASIC choices explicit when the ACK
+  frontend is exposed. Preserve both authored drafts, including through edits,
+  autosave and fresh restore, without translating source on a profile switch.
+- [x] Report recognizable BBC-only syntax and runtime requirements at ACK
+  admission: `PROC`/`ENDPROC`, VDU, multiline `FN`, and portable pin/timing
+  calls. Retain ACK's valid single-expression `DEF FN` syntax.
+- [x] Keep the existing C99, Pico SDK and AVR binary64 toolchain requirements
   for those profiles; compact targets select their own explicit C89 contract.
   Do not redirect a build merely because ACK accepts a file with a `.c` suffix.
-- [ ] Treat an ACK service response, a successful retro-machine run and an
+- [x] Treat an ACK service response, a successful retro-machine run and an
   available deployed editor route as independent acceptance results.
+
+These checked items describe the implementation and tests of the exact consumer
+candidate above. They do not assert that its PR is merged or that a deployed
+editor has adopted it. The owning
+[consumer contract and reproduction commands](https://github.com/CrispStrobe/brickwright/blob/5cdf55206b389777cd656acf65191f3aac06a8b9/docs/CRISPBASIC-ACK-BOUNDARY.md)
+record the detailed scope.
+
+### Qualified consumer behavior
+
+The **BAS / CrispBASIC (in app)** and **ACK BAS / ACK BASIC** editors remain
+separate. Their independent drafts use the existing persisted Code document
+format. Editing a draft advances revision identity without replacing the
+other dialect's source. Editing the primary source retains independent
+authored drafts while invalidating generated views. Tests reproduce the
+original source loss and then verify both starting dialects, repeated edits,
+exact line endings and a fresh editor restored from autosave.
+
+The shared ACK entry point checks requirements before loading a packaged
+compiler or sending a hosted request. Diagnostics retain filename, physical
+line and column, and the original BASIC line number. Strings, comments and
+DATA are excluded from the dialect check; ordinary ACK syntax and type
+diagnostics still belong to ACK. Neither admission nor switching rewrites the
+authored source.
+
+| Consumer source | Admitted build route |
+| --- | --- |
+| Authored BBC BASIC | The explicitly selected BBC/CrispBASIC interpreter or qualified standalone compiler profile |
+| Authored ACK BASIC | The explicitly selected ACK BASIC frontend; its own runtime limits still apply |
+| Generated CrispBASIC C99 | Its selected C99 toolchain and numeric profile; ACK admission refuses the generated C99 target header |
+| Generated compact C89 for `cpm8080` | The existing explicit ACK C / `cpm` consumer handoff |
+| Other generated compact C89 targets | Their standalone CrispBASIC startup/packaging adapters; the generic consumer ACK wrapper refuses mismatched targets |
+
+The consumer's narrow CP/M handoff does not reduce the standalone compact
+target catalog below. For example, standalone DOS MZ packaging and an editor
+DOS COM wrapper have different startup contracts even if both use ACK C.
+
+### Evidence and adoption
+
+| Layer | Result for the qualified consumer candidate |
+| --- | --- |
+| Source policy, document persistence, editor methods, route lifetime, language choices and tracked mirrors | 75 focused checks passed; both edited BASIC drafts survive fresh restore |
+| Packaged ACK BASIC and CP/M guest | Fixed string program prints exactly `ACK PROFILE\r\n`, exits 0 and has empty stderr |
+| CrispBASIC compact output, ACK C and CP/M guest | `PRINT 42` prints exactly eight spaces followed by `42\r\n`, exits 0 and has empty stderr |
+| Hosted service and deployed editor | Not exercised by these local compiler/guest checks; no deployment result is inferred |
+| Latest merged supplier adoption | Existing [Brickwright PR #1974](https://github.com/CrispStrobe/brickwright/pull/1974) already pins `f4307b7a44b7e0ec54f5dd2de6c245ded030c56c`; its restaging and integration gates remain distinct from PR #2039 |
+
+The real compiler/execution test covers both positive anchors above. A separate
+probe of the existing packaged ACK supplier
+`68e4084addf1bed99f559ac32c9795af71c4927a` accepts
+`DEF FNA(X)=X+1` with `PRINT FNA(41)`, but the CP/M runner prints `TRAP!\r\n`
+despite exit 0. That case remains unqualified. Preserving valid ACK syntax is
+not a claim of numeric runtime compatibility; exact expected output is
+required in addition to compilation and exit status.
 
 The upstream [CP/M platform](https://github.com/CrispStrobe/ack/blob/7afa32a0a0f13e865fa2e8104e442689005cd627/plat/cpm/README)
 does not support floating point. This is particularly relevant to BASIC:
