@@ -716,7 +716,14 @@ class Parser {
             if (arrayAt(this.i) || negate) {
                 if (negate) this.i++;
                 const array = this.wholeArrayOperand();
-                operations.push({op: negate ? '-' : operation, array, t: at, endLine: this.token.line});
+                if (!negate && operation === '=' && this.take('.')) {
+                    if (!arrayAt(this.i))
+                        this.error('matrix dot product requires a named whole-array right operand', this.token, 'unsupported-array-expression');
+                    const rhs = this.wholeArrayOperand();
+                    operations.push({op: '.', left: array, right: rhs, t: at, endLine: this.token.line});
+                } else {
+                    operations.push({op: negate ? '-' : operation, array, t: at, endLine: this.token.line});
+                }
             } else {
                 let value = strings ? this.primary(true)
                     : ['OR', 'EOR'].includes(operation) ? this.expr1(true)
@@ -2489,7 +2496,14 @@ class Generator {
                 this.emit(`cb_array ${array} = cb_copy_array(&${this.name(s.variable)});`);
                 this.emit(`cb_var *${values} = cb_array_expression_start(&${array});`);
                 for (const operation of s.operations) {
-                    if (operation.array) {
+                    if (operation.op === '.') {
+                        if (this.parser.hasContinuations) this.emit(`cb_line = ${operation.left.t.line};`);
+                        const lhs = this.fresh('array_lhs'), rhs = this.fresh('array_rhs');
+                        this.emit(`cb_array ${lhs} = cb_array_snapshot(&${this.name(operation.left)});`);
+                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${this.name(operation.right)});`);
+                        if (this.parser.hasContinuations) this.emit(`cb_line = ${operation.endLine};`);
+                        this.emit(`cb_array_expression_dot(&${array}, ${values}, &${lhs}, &${rhs});`);
+                    } else if (operation.array) {
                         if (this.parser.hasContinuations) this.emit(`cb_line = ${operation.array.t.line};`);
                         const rhs = this.fresh('array_rhs');
                         this.emit(`cb_array ${rhs} = cb_array_snapshot(&${this.name(operation.array)});`);
