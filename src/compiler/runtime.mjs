@@ -533,6 +533,15 @@ static void cb_bind_array(cb_array *array,cb_array argument) {
     cb_free_array(array);
     *array=argument;
 }
+#ifdef CB_RETURN_ARRAY_PARAMETERS
+static cb_array cb_return_array_argument(cb_array *array) {
+    /* RETURN may create a null caller binding, but cannot export a bare LOCAL
+     * marker. A dimensioned LOCAL allocation is an ordinary owned descriptor. */
+    if(!array->dimensions && array->kind==-1)cb_fail("Bad use of array");
+    if(!array->dimensions && array->kind>=0)array->kind=-2;
+    return cb_copy_array(array);
+}
+#endif
 #endif
 static cb_value cb_array_dimension(const cb_array *array,cb_value value) {
     /* DIM converts through the expression integer before retaining its low
@@ -688,6 +697,14 @@ static void cb_preserve_return_target(cb_scope_record *scope,cb_var *target) {
         scope->address=NULL;
     }
 }
+#ifdef CB_RETURN_ARRAY_PARAMETERS
+static void cb_preserve_return_array_target(cb_scope_record *scope,cb_array *target) {
+    for(;scope;scope=scope->next)if(scope->array==1&&scope->address==target) {
+        cb_free_array(&scope->saved.vector);
+        scope->address=NULL;
+    }
+}
+#endif
 #else
 /* Keep the established restore path unchanged for programs without RETURN
  * parameters, including firmware with a small remaining flash budget. */

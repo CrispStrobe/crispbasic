@@ -71,7 +71,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons (`=`, `==`, `<>`, `><`, `<`, `>`, `<=`, `=<`, `>=`, `=>`), `AND`/`OR`/`EOR`/`NOT`, and shifts (`<<`, `>>`, `>>>`). Comparisons and shifts share BBCSDL's non-chaining relational precedence level below `+`/`-`, and string expressions terminate before non-concatenation arithmetic operators (so `PRINT "a"-1` prints two items). Operands are evaluated in source order. True is `-1`; false is `0`. |
 | Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `^=`, `AND=`, `DIV=`, `EOR=`, `MOD=`, `OR=` (for strings, `=` and `+=`) and optional `LET`. Scalar assignment targets are created initialized to zero/empty before RHS evaluation (`getput` semantics). Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
 | Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Whole-array scalar fills, comma-separated initializer lists, rank/upper-bound queries, numeric/string `SUM` and string-byte `SUMLEN` are supported within the grammar below. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
-| Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
+| Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference and `RETURN` parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
@@ -345,14 +345,51 @@ active. Returned scalar string values retain their own ownership and survive
 the array's release. Generated C uses checked references to shared storage
 for saved bindings and staged array arguments, so recursive aliases and
 argument-time allocation neither double-free storage nor lose its last owner.
-Programs without array or scalar RETURN parameters keep their existing array allocation layout.
+Programs without array parameters, PRIVATE bindings or RETURN parameters keep their existing array allocation layout.
 
 Array actuals must be plain named whole arrays. Array-valued expressions,
 slices, an extra parenthesized wrapper, scalar/element actuals for array
-formals, array `RETURN` parameters, whole-array `SWAP` involving any formal-array
+formals, whole-array `SWAP` involving any formal-array
 name, and duplicate formals in the same scalar/array namespace are explicitly
 outside this subset. Compact C89 retains its existing exclusion of all user
 `PROC`/`FN` definitions; it does not claim array-reference parameter support.
+
+### Whole-array RETURN parameters
+
+C99 `PROC` and `FN` definitions accept `RETURN array%()` formals with named
+whole-array actuals of exactly the same element type. An ordinary array
+parameter shares element storage but only changes its own descriptor when
+`DIM` creates a new array. A RETURN array also copies its final descriptor
+back, allowing a procedure or function to create a previously undimensioned
+caller array:
+
+```basic
+PROCmake(values%())
+PRINT ;values%(0)
+END
+DEF PROCmake(RETURN result%())
+DIM result%(0)
+result%(0)=7
+ENDPROC
+```
+
+The caller descriptor and its current storage are captured before evaluating
+later arguments. An unseen caller name is created with a null binding. A bare,
+undimensioned LOCAL array marker raises `Bad use of array` before later
+argument effects; a dimensioned LOCAL array is valid. Body LOCAL and PRIVATE
+bindings restore before results are collected. All returned scalars and array
+descriptors are staged before reverse-order copyback, so crossed names,
+duplicate actuals and recursive forwarding preserve their BBC BASIC behavior.
+Same-named formal snapshots cannot overwrite a returned caller descriptor.
+Array storage uses checked shared references, and returned string values keep
+their own ownership across descriptor restoration and release.
+
+Only plain adjacent `name()` actuals are accepted. Mismatched element types
+receive `unsupported-return-array-type`: BBC BASIC can reinterpret their raw
+layout through this syntax, which is outside the typed compiled contract.
+Scalar actuals, array elements, extra parenthesized wrappers, slices, and
+array-valued expressions remain refused as whole-array RETURN destinations.
+The existing scoped whole-array SWAP and compact PROC/FN boundaries still apply.
 
 ### Scalar RETURN parameters
 
@@ -535,7 +572,7 @@ Other syntax outside the table also receives a source diagnostic. Current
 examples include `GOTO`/`GOSUB`, `ON ERROR`, file operations,
 `WIDTH(string$)`, screen-character `GET(x,y)`, unsupported graphics forms,
 interpreter formatting-system variables, whole-array
-expressions and whole-array `RETURN` parameters. `STOP` is refused because its interpreter
+expressions. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
 segments or `SPC` / `TAB(...)` formatting are outside the supported input grammar.

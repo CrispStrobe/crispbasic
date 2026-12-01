@@ -119,7 +119,7 @@ jobs:
           expected=b'CrispBASIC target qualification\r\n        55\r\n      3.75\r\n'
           for target in ('wasm32-wasi','wasm32-brickwright'):
               assert Path(f'.build/direct/{target}.stdout').read_bytes()==expected,target
-              assert Path(f'.build/direct/{target}-return.stdout').read_bytes()==b'8:go!:10\r\n',target
+              assert Path(f'.build/direct/{target}-return.stdout').read_bytes()==b'8:go!:10\r\n8:2\r\n',target
           PY
       - name: Require independent Clang WASI applications through production direct and worker hosts
         env:
@@ -161,7 +161,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           assert Path('.build/direct/stdout').read_bytes()==b'CrispBASIC target qualification\r\n        55\r\n      3.75\r\n'
-          assert Path('.build/direct/return.stdout').read_bytes()==b'8:go!:10\r\n'
+          assert Path('.build/direct/return.stdout').read_bytes()==b'8:go!:10\r\n8:2\r\n'
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

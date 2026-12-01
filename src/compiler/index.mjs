@@ -499,6 +499,7 @@ class Parser {
         this.localizedArrays = new Set();
         this.parameterArrays = new Set();
         this.hasReturnParameters = false;
+        this.hasReturnArrayParameters = false;
         this.hasPrivateBindings = false;
         this.graphicsToken = null;
         this.context = null;
@@ -825,8 +826,7 @@ class Parser {
                 parameter.returnParameter = true;
                 this.hasReturnParameters = true;
                 if (parameter.indices !== null)
-                    this.error('RETURN array parameters are outside the compiled subset', returnToken,
-                        'unsupported-return-array-parameter');
+                    this.hasReturnArrayParameters = true;
             }
             if (parameter.indices?.length)
                 this.error('array parameters require empty ()', parameter.t, 'unsupported-array-parameter');
@@ -1748,9 +1748,17 @@ class Generator {
             if (parameter?.array) {
                 if (argument.kind !== 'array-ref')
                     this.error('array parameters require a named whole-array argument', argument.t, 'unsupported-array-argument');
+                if (parameter.returnParameter && variableKind(parameter.name) !== variableKind(argument.name))
+                    this.error('RETURN array parameters require exactly matching element types; raw descriptor reinterpretation is outside the compiled subset',
+                        argument.t, 'unsupported-return-array-type');
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${argument.t.line};`);
                 const value = this.fresh('argument');
-                this.emit(`cb_array ${value} = cb_array_argument(&${this.name(argument)});`);
+                if (parameter.returnParameter) {
+                    const target = this.fresh('return_target');
+                    this.emit(`cb_array *${target} = &${this.name(argument)};`);
+                    this.emit(`cb_array ${value} = cb_return_array_argument(${target});`);
+                    returned.set(index, target);
+                } else this.emit(`cb_array ${value} = cb_array_argument(&${this.name(argument)});`);
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${argument.endLine};`);
                 if (variableKind(parameter.name) !== variableKind(argument.name))
                     this.emit('cb_fail("type mismatch in array argument");');
@@ -1798,9 +1806,17 @@ class Generator {
             // read. Stage every value before copyback so crossed names and
             // duplicate destinations cannot alter a later source value.
             this.emit('cb_restore_to(&cb_scope, cb_parameter_scope);');
-            const values = returned.map(({parameter, index}) => ({index,
-                value: this.temp(`cb_get(&${this.name(parameter)})`)}));
-            for (const {index, value} of values.reverse()) this.emit(`cb_set(cb_return_${index}, ${value});`);
+            const values = returned.map(({parameter, index}) => {
+                const name = this.name(parameter);
+                if (parameter.array) {
+                    const value = this.fresh('return_array');
+                    this.emit(`cb_array ${value} = cb_copy_array(&${name});`);
+                    return {index, value, array: true};
+                }
+                return {index, value: this.temp(`cb_get(&${name})`)};
+            });
+            for (const {index, value, array} of values.reverse())
+                this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
         }
         this.emit('cb_restore(&cb_scope);');
     }
@@ -2336,7 +2352,7 @@ class Generator {
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
                     `${p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
-                    ...(p.returnParameter ? [`cb_var *cb_return_${j}`] : [])
+                    ...(p.returnParameter ? [`${p.array ? 'cb_array' : 'cb_var'} *cb_return_${j}`] : [])
                 ])].join(', ')}) {`
             );
             this.indent++;
@@ -2351,7 +2367,7 @@ class Generator {
             }
             def.params.forEach((parameter, index) => {
                 if (parameter.returnParameter)
-                    this.emit(`cb_preserve_return_target(cb_scope, cb_return_${index});`);
+                    this.emit(`${parameter.array ? 'cb_preserve_return_array_target' : 'cb_preserve_return_target'}(cb_scope, cb_return_${index});`);
             });
             this.block(def.body);
             if (def.endLine !== undefined && def.params.some(parameter => parameter.returnParameter))
@@ -2434,7 +2450,7 @@ class Generator {
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.flatMap(p => [
-                    p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? ['cb_var *'] : [])
+                    p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.array ? 'cb_array *' : 'cb_var *'] : [])
                 ])].join(', ')});`
         );
         return [
@@ -2512,7 +2528,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
