@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {cp, mkdtemp, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {cp, mkdtemp, mkdir, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -235,6 +235,30 @@ verify('caller lifetime cancellation and failed display startup clean up every c
     assert.deepEqual(await privateDirectories(), before);
 });
 
+verify('an unsolicited successful renderer exit cannot masquerade as graceful provider shutdown', async t => {
+    const before = await privateDirectories(), display = await provider(t);
+    const added = (await privateDirectories()).filter(name => !before.includes(name));
+    assert.equal(added.length, 1);
+    const directory = join(tmpdir(), added[0]);
+    // Independent wire packet terminates the renderer without asking the
+    // provider to close. This reproduces a zero-status exit while the host
+    // still expects a live renderer (for example a window lifetime change).
+    const packet = Buffer.alloc(16);
+    packet.writeUInt32LE(0x31474243); packet.writeInt32LE(1, 4); packet.writeInt32LE(-1, 8);
+    await writeFile(join(directory, 'request.next'), packet);
+    await rename(join(directory, 'request.next'), join(directory, 'request.bin'));
+    const deadline = performance.now() + 2000;
+    for (;;) {
+        try { process.kill(display.pid, 0); }
+        catch (cause) { assert.equal(cause.code, 'ESRCH'); break; }
+        assert.ok(performance.now() < deadline, 'unsolicited QUIT must finish');
+        await sleep(5);
+    }
+    await assert.rejects(display.close(), cause => cause.code === 'renderer-exit' && cause.message.includes('before graceful shutdown (0)'));
+    await display.dispose(); requireReaped(display.pid);
+    assert.deepEqual(await privateDirectories(), before);
+});
+
 verify('wrong upstream pins and corrupt pack bytes are refused before renderer admission', async t => {
     const directory = await temporary(t), copy = join(directory, 'runtime');
     await cp(runtimePack, copy, {recursive: true});
@@ -255,8 +279,8 @@ after(async () => {
     const sourceInputs = await Promise.all(files.map(async path => ({path, sha256: createHash('sha256').update(await readFile(join(root, path))).digest('hex')})));
     const directory = join(root, '.build/native-sdl-qualification'); await mkdir(directory, {recursive: true});
     await writeFile(join(directory, 'results.json'), JSON.stringify({schemaVersion: 1, target,
-        passed: available && records.length === 9 && records.every(record => record.status === 'passed'),
-        expectedTests: 9, sourceInputs, runtime: providerReceipt, tests: records,
+        passed: available && records.length === 10 && records.every(record => record.status === 'passed'),
+        expectedTests: 10, sourceInputs, runtime: providerReceipt, tests: records,
         environment: env, scope: {realNativeSDL: available, directBASICOracle: true, independentC99Application: true,
             audibleOutput: false, physicalInput: false, windowsDescriptorTransport: false,
             get: 'Real blocking GET dispatch, timeout and cancellation; injected-key completion is not qualified'}}, null, 2) + '\n');
