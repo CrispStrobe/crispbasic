@@ -56,7 +56,7 @@ test('filesystem access requires an explicit boolean option', () => {
 });
 
 async function buildAndRunFileSource(directory, source, {numericProfile = 'native-bbcsdl', instrument = ''} = {}) {
-    const cFile = join(directory, 'file-io.c'), binary = join(directory, 'file-io');
+    const cFile = join(directory, 'file-io.c'), binary = join(directory, process.platform === 'win32' ? 'file-io.exe' : 'file-io');
     let c = compileSource(source, {allowFileIO: true, numericProfile}).c;
     if (instrument) c = instrument + c.replace('int main(void) {', 'int main(void) { atexit(allocation_report);');
     await writeFile(cFile, c);
