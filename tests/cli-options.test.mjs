@@ -45,6 +45,20 @@ test('CLI rejects ambiguous backend and discovery arguments before source access
     }
 });
 
+test('file-I/O compilation flag is refused by runtime and bundle commands before source access', () => {
+    for (const args of [
+        ['--allow-file-io', 'missing.bas'],
+        ['--backend', 'wasm', '--allow-file-io', 'missing.bas'],
+        ['bundle', 'missing.bas', '--allow-file-io']
+    ]) {
+        const result = spawnSync(process.execPath, [cli, ...args], {encoding: 'utf8', timeout: 10000});
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout, '');
+        assert.match(result.stderr, /Unknown option '--allow-file-io'/);
+        assert.doesNotMatch(result.stderr, /ENOENT|at file:/);
+    }
+});
+
 test('fixture discovery reports the selected pins and limits without connecting hardware', t => {
     const directory = mkdtempSync(join(tmpdir(), 'crispbasic-fixture-'));
     t.after(() => rmSync(directory, {recursive: true, force: true}));

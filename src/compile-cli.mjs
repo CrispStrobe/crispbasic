@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
+  --allow-file-io     Enable managed file byte streams for the native C99 target
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
   --cc PATH           Target C compiler executable (passed without a shell)
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
@@ -29,6 +30,8 @@ By default write program.c and build a native executable with GCC.
 
 EVAL, inline assembler, indirection, dynamic variables and OS calls are refused
 at their source line. Generated code does not embed the BBCSDL interpreter.
+File I/O is refused by default. --allow-file-io enables native regular-file byte
+streams; PRINT#/INPUT# records and all WASM/cross-target file I/O remain refused.
 Firmware results are build-only until an actual simulator or hardware run.
 `;
 
@@ -59,6 +62,7 @@ export async function runCompileCli(
                 output: {type: 'string', short: 'o'},
                 'emit-c': {type: 'boolean'},
                 'emit-project': {type: 'boolean'},
+                'allow-file-io': {type: 'boolean'},
                 cc: {type: 'string'},
                 'numeric-profile': {type: 'string'},
                 'pico-sdk': {type: 'string'},
@@ -78,6 +82,7 @@ export async function runCompileCli(
         }
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
+            if (values['allow-file-io']) throw new Error('--allow-file-io requires compilation of a source file');
             const result = {schemaVersion: 1, targets: listCompilerTargets()};
             writeOut(json ? `${JSON.stringify(result)}\n` : result.targets.map(t => `${t.id}\t${t.numericProfile}\t${t.toolchain}`).join('\n') + '\n');
             return result;
@@ -91,6 +96,8 @@ export async function runCompileCli(
             typeof targetRecord === 'string'
                 ? targetRecord
                 : targetRecord.id || targetRecord.name || targetRecord.target;
+        if (values['allow-file-io'] && (target !== 'native' || values['numeric-profile'] === 'portable-integer'))
+            throw new Error('--allow-file-io requires --target native with a C99 numeric profile');
         const timeoutMs = values.timeout === undefined ? 120000 : Number(values.timeout);
         if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) {
             throw new Error('--timeout must be an integer from 1 to 3600000');
@@ -120,6 +127,7 @@ export async function runCompileCli(
         const compiled = compileSource(source, {
             filename,
             target,
+            allowFileIO: values['allow-file-io'] ?? false,
             ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {})
         });
         await atomicWrite(cPath, compiled.c);

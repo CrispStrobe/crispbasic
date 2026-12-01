@@ -1657,189 +1657,312 @@ static void cb_quit(cb_value value){
 `;
 
 export const fileIORuntime = String.raw`
-static FILE *cb_files[16];
-static FILE *cb_file_handle(int32_t ch) {
-    if (ch < 1 || ch > 16 || !cb_files[ch - 1]) cb_fail("Invalid channel");
-    return cb_files[ch - 1];
+/* Managed regular-file channels use an original explicit byte-window model.
+ * The 256-byte pending window is separate from stdio: a BASIC error or QUIT
+ * must not publish that window merely because libc flushes open FILE streams.
+ * No interpreter parser, file-control block or implementation is embedded. */
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+/* ISO C99 mode can hide this POSIX declaration even when the native host
+ * provides it. FILE is already declared by the generated prelude. */
+extern int fileno(FILE *stream);
+#endif
+#define CB_FILE_COUNT 8
+#define CB_FILE_WINDOW 256
+static struct cb_file_state {
+    FILE *stream;
+    int active, failed;
+    long start;
+    size_t cursor, loaded, dirty;
+    unsigned char bytes[CB_FILE_WINDOW];
+} cb_files[CB_FILE_COUNT];
+/* BASIC arguments have finished evaluating before a file operation begins.
+ * Retain its owned temporaries here only until that operation returns so a
+ * trapped I/O error cannot abandon them when cb_basic_error longjmps. */
+static cb_value cb_file_argument;
+static int cb_file_argument_active;
+static unsigned char *cb_file_line_bytes;
+static void cb_file_cleanup(void) {
+    if (cb_file_argument_active) {
+        cb_release(cb_file_argument);
+        cb_file_argument_active = 0;
+    }
+    free(cb_file_line_bytes);
+    cb_file_line_bytes = NULL;
+}
+static void cb_file_error(int32_t code, const char *message) {
+    cb_file_cleanup();
+    cb_basic_error(code, cb_string_value((const unsigned char *)message, strlen(message)));
+}
+static void cb_file_unsupported(const char *message) {
+    cb_file_cleanup();
+    /* A compiler/host boundary is not a recoverable BBC BASIC I/O error. */
+    fprintf(stderr, "BASIC line %lu: %s\n", cb_line, message);
+    exit(1);
+}
+static int64_t cb_file_channel(cb_value value) {
+    int64_t channel;
+    if (value.string) {
+        cb_release(value);
+        cb_file_error(6, "Type mismatch");
+    }
+    channel = cb_as_int64(value);
+    cb_release(value);
+    return channel;
+}
+static struct cb_file_state *cb_file_handle(int64_t channel) {
+    if (channel < 0 || channel > CB_FILE_COUNT + 4)
+        cb_file_unsupported("raw file handles are outside the compiled managed-file subset");
+    if (channel < 5 || !cb_files[channel - 5].stream)
+        cb_file_error(222, "Invalid channel");
+    return &cb_files[channel - 5];
+}
+static void cb_file_usable(struct cb_file_state *file) {
+    if (file->failed)
+        cb_file_unsupported("file operations after a failed buffered write are outside the compiled subset; CLOSE the channel before continuing");
+}
+static long cb_file_position(struct cb_file_state *file) {
+    cb_file_usable(file);
+    if (file->cursor > (size_t)(LONG_MAX - file->start))
+        cb_file_unsupported("file position exceeds the compiled host offset range");
+    return file->start + (long)file->cursor;
+}
+/* Commit only the written prefix. Existing bytes following that prefix remain
+ * unchanged. Callers decide whether a flush failure is visible (CLOSE#0 ignores
+ * it) and preserve the still-open channel for a BASIC error handler. */
+static int cb_file_flush(struct cb_file_state *file) {
+    size_t amount, length = file->dirty;
+    if (!length) return 1;
+    file->dirty = 0;
+    if (fseek(file->stream, file->start, SEEK_SET) != 0) { file->failed = 1; return 0; }
+    amount = fwrite(file->bytes, 1, length, file->stream);
+    if (amount != length) file->failed = 1;
+    return amount == length;
+}
+static void cb_file_window(struct cb_file_state *file) {
+    long position;
+    cb_file_usable(file);
+    if (file->active && file->cursor != file->loaded && file->cursor != CB_FILE_WINDOW) return;
+    position = cb_file_position(file);
+    if (!cb_file_flush(file)) cb_file_error(189, "Couldn't write to file");
+    if (fseek(file->stream, position, SEEK_SET) != 0)
+        cb_file_error(189, "Couldn't set file pointer");
+    file->start = position;
+    file->cursor = 0;
+    file->loaded = fread(file->bytes, 1, CB_FILE_WINDOW, file->stream);
+    if (file->loaded < CB_FILE_WINDOW)
+        memset(file->bytes + file->loaded, 0, CB_FILE_WINDOW - file->loaded);
+    file->active = 1;
+}
+static int cb_file_path_is_regular(const char *path) {
+#ifdef _WIN32
+    struct _stat64 info;
+    if (_stat64(path, &info) != 0) return 1;
+    return (info.st_mode & _S_IFMT) == _S_IFREG;
+#else
+    struct stat info;
+    if (stat(path, &info) != 0) return 1;
+    return S_ISREG(info.st_mode);
+#endif
+}
+static int cb_file_stream_is_regular(FILE *stream) {
+#ifdef _WIN32
+    struct _stat64 info;
+    return _fstat64(_fileno(stream), &info) == 0 && (info.st_mode & _S_IFMT) == _S_IFREG;
+#else
+    struct stat info;
+    return fstat(fileno(stream), &info) == 0 && S_ISREG(info.st_mode);
+#endif
 }
 static cb_value cb_file_open(cb_value path_val, int mode) {
-    cb_string *s = cb_text(path_val);
-    size_t i;
-    int slot = -1;
-    FILE *fp;
-    const char *fmode = mode == 0 ? "rb" : mode == 1 ? "w+b" : "r+b";
-    for (i = 0; i < s->length; i++) if (s->data[i] == 0) { cb_release(path_val); cb_fail("invalid file path"); }
-    for (i = 0; i < 16; i++) if (!cb_files[i]) { slot = (int)i; break; }
-    if (slot < 0) { cb_release(path_val); cb_fail("too many open files"); }
-    fp = fopen((const char *)s->data, fmode);
+    cb_string *source = cb_text(path_val);
+    char path[256];
+    size_t begin = 0, end = source->length, length, i, basename = 0;
+    int extension = 0, slot;
+    FILE *stream;
+    while (begin < end && source->data[begin] == ' ') begin++;
+    for (i = begin; i < end; i++) {
+        if (source->data[i] == 0 || source->data[i] == 13 || source->data[i] == 10 || source->data[i] == '"') {
+            cb_release(path_val);
+            cb_file_unsupported("quoted or control-byte file paths are outside the compiled managed-file subset");
+        }
+    }
+    length = end - begin;
+    if (length >= sizeof path) {
+        cb_release(path_val);
+        cb_file_error(204, "Bad name");
+    }
+    if (length) memcpy(path, source->data + begin, length);
     cb_release(path_val);
-    if (!fp) return cb_integer_value(0);
-    cb_files[slot] = fp;
-    return cb_integer_value((int64_t)(slot + 1));
+    for (i = 0; i < length; i++)
+        if (path[i] == '/' || path[i] == '\\') basename = i + 1;
+    for (i = basename; i < length; i++) if (path[i] == '.') extension = 1;
+    if (extension && length > basename && path[length - 1] == '.' &&
+        (length == basename + 1 || path[length - 2] != '.')) length--;
+    else if (!extension && length > basename) {
+        if (length + 4 >= sizeof path) cb_file_error(204, "Bad name");
+        memcpy(path + length, ".bbc", 4);
+        length += 4;
+    }
+    path[length] = 0;
+    if (!strncmp(path, "/dev", 4) || !strncmp(path, "\\\\.\\", 4))
+        cb_file_unsupported("device files are outside the compiled managed-file subset");
+    for (i = 2; i < length; i++) if (path[i] == ':')
+        cb_file_unsupported("device or stream file names are outside the compiled managed-file subset");
+    /* stat follows regular-file symlinks, while refusing known FIFOs before
+     * fopen can block. Missing paths remain eligible for ordinary OPENOUT.
+     * Recheck the opened descriptor so the pathname alone is not the scope
+     * decision if its target changes between these operations. */
+    if (!cb_file_path_is_regular(path))
+        cb_file_unsupported("non-regular files are outside the compiled managed-file subset");
+    stream = fopen(path, mode == 0 ? "rb" : mode == 1 ? "w+b" : "r+b");
+    if (!stream) return cb_integer_value(0);
+    if (!cb_file_stream_is_regular(stream)) {
+        fclose(stream);
+        cb_file_unsupported("non-regular files are outside the compiled managed-file subset");
+    }
+    for (slot = 0; slot < CB_FILE_COUNT; slot++) if (!cb_files[slot].stream) break;
+    if (slot == CB_FILE_COUNT) {
+        fclose(stream);
+        cb_file_error(192, "Too many open files");
+    }
+    memset(&cb_files[slot], 0, sizeof cb_files[slot]);
+    cb_files[slot].stream = stream;
+    return cb_integer_value(slot + 5);
 }
 static void cb_file_close(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    cb_release(ch_val);
-    if (ch == 0) {
-        size_t i;
-        for (i = 0; i < 16; i++) if (cb_files[i]) { fclose(cb_files[i]); cb_files[i] = NULL; }
+    int64_t channel = cb_file_channel(ch_val);
+    struct cb_file_state *file;
+    int status;
+    if (!channel) {
+        int i;
+        for (i = CB_FILE_COUNT - 1; i >= 0; i--) if (cb_files[i].stream) {
+            file = &cb_files[i];
+            if (!cb_file_flush(file)) continue;
+            fclose(file->stream);
+            memset(file, 0, sizeof *file);
+        }
         return;
     }
-    if (ch < 1 || ch > 16) cb_fail("Invalid channel");
-    if (cb_files[ch - 1]) { fclose(cb_files[ch - 1]); cb_files[ch - 1] = NULL; }
+    file = cb_file_handle(channel);
+    if (!cb_file_flush(file)) cb_file_error(189, "Couldn't close file");
+    status = fclose(file->stream);
+    memset(file, 0, sizeof *file);
+    if (status) cb_file_error(189, "Couldn't close file");
+}
+static void cb_file_finish(void) {
+    cb_file_close(cb_integer_value(0));
+}
+static int cb_file_read_byte(struct cb_file_state *file, int *at_end) {
+    cb_file_window(file);
+    if (file->cursor == 0 && file->loaded == 0) {
+        *at_end = 1;
+        return 0;
+    }
+    *at_end = 0;
+    return file->bytes[file->cursor++];
 }
 static cb_value cb_file_bget(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    int c;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    c = fgetc(fp);
-    return cb_integer_value(c == EOF ? -1 : (int64_t)(unsigned char)c);
+    struct cb_file_state *file = cb_file_handle(cb_file_channel(ch_val));
+    int at_end;
+    return cb_integer_value(cb_file_read_byte(file, &at_end));
 }
 static cb_value cb_file_get_line(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    size_t cap = 64, len = 0;
-    unsigned char *buf;
-    int c;
-    cb_value out;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    buf = cb_allocate(cap);
-    while ((c = fgetc(fp)) != EOF) {
-        if (c == 10) break;
-        if (c == 13) {
-            int next = fgetc(fp);
-            if (next != 10 && next != EOF) ungetc(next, fp);
-            break;
+    struct cb_file_state *file = cb_file_handle(cb_file_channel(ch_val));
+    size_t capacity = 64, length = 0;
+    unsigned char *bytes = cb_allocate(capacity);
+    cb_value result;
+    int byte, at_end;
+    cb_file_line_bytes = bytes;
+    for (;;) {
+        byte = cb_file_read_byte(file, &at_end);
+        if (at_end || byte == 10 || byte == 13) break;
+        if (length == capacity) {
+            unsigned char *larger;
+            if (capacity > SIZE_MAX / 2) cb_file_unsupported("out of memory");
+            capacity *= 2;
+            larger = realloc(bytes, capacity);
+            if (!larger) cb_file_unsupported("out of memory");
+            bytes = larger;
+            cb_file_line_bytes = bytes;
         }
-        if (len == cap) {
-            unsigned char *nb;
-            if (cap > SIZE_MAX / 2) { free(buf); cb_fail("out of memory"); }
-            cap *= 2;
-            nb = realloc(buf, cap);
-            if (!nb) { free(buf); cb_fail("out of memory"); }
-            buf = nb;
-        }
-        buf[len++] = (unsigned char)c;
+        bytes[length++] = (unsigned char)byte;
     }
-    out = cb_string_value(buf, len);
-    free(buf);
-    return out;
+    result = cb_string_value(bytes, length);
+    cb_file_cleanup();
+    return result;
 }
-static void cb_file_bput(cb_value ch_val, cb_value val, int no_newline) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    if (val.string) {
-        if (val.text->length && fwrite(val.text->data, 1, val.text->length, fp) != val.text->length) {
-            cb_release(val); cb_fail("file write failed");
-        }
-        if (!no_newline && fputc(10, fp) == EOF) { cb_release(val); cb_fail("file write failed"); }
+static void cb_file_write_byte(struct cb_file_state *file, unsigned char byte) {
+    cb_file_window(file);
+    file->bytes[file->cursor++] = byte;
+    file->dirty = file->cursor;
+}
+static void cb_file_bput(int64_t channel, cb_value value, int no_newline) {
+    struct cb_file_state *file;
+    size_t i;
+    if (value.string && !value.text->length && no_newline) { cb_release(value); return; }
+    cb_file_argument = value;
+    cb_file_argument_active = 1;
+    file = cb_file_handle(channel);
+    if (value.string) {
+        for (i = 0; i < value.text->length; i++) cb_file_write_byte(file, value.text->data[i]);
+        if (!no_newline) cb_file_write_byte(file, 10);
     } else {
-        unsigned char b = (unsigned char)cb_as_int64(val);
-        if (fputc(b, fp) == EOF) { cb_release(val); cb_fail("file write failed"); }
+        /* BBCSDL's unchecked real-to-integer BPUT conversion has native
+         * architecture-dependent results outside int64. Keep that boundary
+         * explicit rather than substituting a catchable ERR 20. */
+        if (!value.integer && (!isfinite(value.number) ||
+            value.number < -9223372036854775808.0L || value.number >= 9223372036854775808.0L))
+            cb_file_unsupported("numeric BPUT values outside the signed 64-bit range are outside the compiled managed-file subset");
+        cb_file_write_byte(file, (unsigned char)cb_as_int64(value));
+        if (no_newline) cb_file_error(16, "Syntax error");
     }
-    cb_release(val);
+    cb_file_cleanup();
+}
+static long cb_file_extent(struct cb_file_state *file) {
+    long position = cb_file_position(file), end;
+    /* Querying the physical stream publishes earlier completed windows, but
+     * leaves the current BASIC write window pending. */
+    if (fseek(file->stream, 0, SEEK_END) != 0 || (end = ftell(file->stream)) < 0)
+        cb_file_error(189, "Couldn't set file pointer");
+    return position > end ? position : end;
 }
 static cb_value cb_file_ext(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    long cur, end;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    cur = ftell(fp);
-    if (cur < 0 || fseek(fp, 0, SEEK_END) != 0) cb_fail("file seek failed");
-    end = ftell(fp);
-    if (fseek(fp, cur, SEEK_SET) != 0 || end < 0) cb_fail("file seek failed");
-    return cb_integer_value((int64_t)end);
+    return cb_integer_value(cb_file_extent(cb_file_handle(cb_file_channel(ch_val))));
 }
 static cb_value cb_file_eof(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    long cur, end;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    cur = ftell(fp);
-    if (cur < 0 || fseek(fp, 0, SEEK_END) != 0) cb_fail("file seek failed");
-    end = ftell(fp);
-    if (fseek(fp, cur, SEEK_SET) != 0 || end < 0) cb_fail("file seek failed");
-    return cb_integer_value(cur >= end ? -1 : 0);
+    struct cb_file_state *file = cb_file_handle(cb_file_channel(ch_val));
+    cb_file_usable(file);
+    /* A complete cached read window can still supply bytes after another
+     * channel truncates the underlying file. Partial final windows retain
+     * the reference runtime's physical-extent check. */
+    if (file->active && file->loaded == CB_FILE_WINDOW &&
+        file->cursor > 0 && file->cursor < CB_FILE_WINDOW) return cb_integer_value(0);
+    return cb_integer_value(cb_file_position(file) >= cb_file_extent(file) ? -1 : 0);
 }
 static cb_value cb_file_ptr_get(cb_value ch_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    FILE *fp;
-    long cur;
-    cb_release(ch_val);
-    fp = cb_file_handle(ch);
-    cur = ftell(fp);
-    if (cur < 0) cb_fail("file tell failed");
-    return cb_integer_value((int64_t)cur);
+    struct cb_file_state *file = cb_file_handle(cb_file_channel(ch_val));
+    cb_file_usable(file);
+    if (fseek(file->stream, 0, SEEK_CUR) != 0) cb_file_error(189, "Couldn't read file pointer");
+    return cb_integer_value(cb_file_position(file));
 }
-static void cb_file_ptr_set(cb_value ch_val, cb_value pos_val) {
-    int32_t ch = cb_as_int32(ch_val);
-    int64_t pos = cb_as_int64(pos_val);
-    FILE *fp;
-    cb_release(ch_val); cb_release(pos_val);
-    fp = cb_file_handle(ch);
-    if (pos < 0 || fseek(fp, (long)pos, SEEK_SET) != 0) cb_fail("file seek failed");
-}
-static void cb_file_print_item(FILE *fp, cb_value val) {
-    if (val.string) {
-        uint32_t len = (uint32_t)val.text->length;
-        unsigned char hdr[5];
-        hdr[0] = 0x00;
-        hdr[1] = (unsigned char)(len & 255u); hdr[2] = (unsigned char)((len >> 8) & 255u);
-        hdr[3] = (unsigned char)((len >> 16) & 255u); hdr[4] = (unsigned char)((len >> 24) & 255u);
-        if (fwrite(hdr, 1, 5, fp) != 5 || (len && fwrite(val.text->data, 1, len, fp) != len)) {
-            cb_release(val); cb_fail("file write failed");
-        }
-    } else if (val.integer) {
-        uint64_t bits = (uint64_t)val.whole;
-        unsigned char buf[9];
-        size_t i;
-        buf[0] = 0x40;
-        for (i = 0; i < 8; i++) buf[1 + i] = (unsigned char)((bits >> (i * 8)) & 255u);
-        if (fwrite(buf, 1, 9, fp) != 9) { cb_release(val); cb_fail("file write failed"); }
-    } else {
-        double d = (double)val.number;
-        unsigned char buf[9];
-        buf[0] = 0x80;
-        memcpy(buf + 1, &d, 8);
-        if (fwrite(buf, 1, 9, fp) != 9) { cb_release(val); cb_fail("file write failed"); }
-    }
-    cb_release(val);
-}
-static void cb_file_input_item(FILE *fp, cb_var *target) {
-    int tag = fgetc(fp);
-    if (tag == EOF) cb_fail("end of file");
-    if (tag == 0x00) {
-        unsigned char hdr[4];
-        uint32_t len;
-        unsigned char *buf;
-        cb_value v;
-        if (fread(hdr, 1, 4, fp) != 4) cb_fail("end of file");
-        len = (uint32_t)hdr[0] | ((uint32_t)hdr[1] << 8) | ((uint32_t)hdr[2] << 16) | ((uint32_t)hdr[3] << 24);
-        buf = cb_allocate(len ? len : 1);
-        if (len && fread(buf, 1, len, fp) != len) { free(buf); cb_fail("end of file"); }
-        v = cb_string_value(buf, len);
-        free(buf);
-        cb_set(target, v);
-    } else if (tag == 0x40) {
-        unsigned char buf[8];
-        uint64_t bits = 0;
-        size_t i;
-        if (fread(buf, 1, 8, fp) != 8) cb_fail("end of file");
-        for (i = 0; i < 8; i++) bits |= ((uint64_t)buf[i]) << (i * 8);
-        cb_set(target, cb_integer_value((int64_t)bits));
-    } else if (tag == 0x80) {
-        double d = 0.0;
-        if (fread(&d, 1, 8, fp) != 8) cb_fail("end of file");
-        cb_set(target, cb_number_value((long double)d));
-    } else {
-        cb_fail("invalid file record tag");
-    }
+static void cb_file_ptr_set(int64_t channel, cb_value pos_val) {
+    int64_t position;
+    struct cb_file_state *file;
+    if (pos_val.string) { cb_release(pos_val); cb_file_error(6, "Type mismatch"); }
+    position = cb_as_int64(pos_val);
+    cb_release(pos_val);
+    file = cb_file_handle(channel);
+    cb_file_usable(file);
+    if (!cb_file_flush(file)) cb_file_error(189, "Couldn't write to file");
+    if (position > LONG_MAX)
+        cb_file_unsupported("file position exceeds the compiled host offset range");
+    if (position < 0 || fseek(file->stream, (long)position, SEEK_SET) != 0)
+        cb_file_error(189, "Couldn't set file pointer");
+    file->start = (long)position;
+    file->cursor = file->loaded = 0;
+    file->active = 0;
 }
 `;

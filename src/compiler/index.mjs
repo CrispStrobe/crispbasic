@@ -56,6 +56,7 @@ const functions = new Set([
 ]);
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
 const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
+const fileRecordDiagnostic = 'PRINT# and INPUT# record encoding and file-cache semantics are outside the qualified compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
     ['SYS', 'OS calls are not portable'],
@@ -1101,12 +1102,12 @@ class Parser {
         if (this.allowFileIO && this.take('CLOSE')) {
             this.hasFileIO = true;
             this.expect('#');
-            return {kind: 'file-close', ch: this.expression(), t};
+            return {kind: 'file-close', ch: this.primary(), t};
         }
         if (this.allowFileIO && this.take('BPUT')) {
             this.hasFileIO = true;
             this.expect('#');
-            const ch = this.expression();
+            const ch = this.primary();
             this.expect(',');
             const value = this.expression();
             const noNewline = !!this.take(';');
@@ -1132,12 +1133,7 @@ class Parser {
         }
         if (this.take('PRINT')) {
             if (this.take('#')) {
-                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
-                this.hasFileIO = true;
-                const ch = this.expression();
-                const items = [];
-                while (this.take(',')) items.push(this.expression());
-                return {kind: 'file-print', ch, items, t};
+                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
             }
             const items = [];
             while (!this.endStatement()) {
@@ -1441,12 +1437,7 @@ class Parser {
         }
         if (this.take('INPUT')) {
             if (this.take('#')) {
-                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
-                this.hasFileIO = true;
-                const ch = this.expression();
-                const variables = [];
-                while (this.take(',')) variables.push(this.variable());
-                return {kind: 'file-input', ch, variables, t};
+                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
             }
             const lineMode = !!this.take('LINE');
             let prompt = null,
@@ -2872,27 +2863,17 @@ class Generator {
                 this.emit(`cb_file_close(${this.expression(s.ch)});`);
                 break;
             case 'file-bput': {
-                const ch = this.expression(s.ch), val = this.expression(s.value);
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                const val = this.expression(s.value);
                 this.emit(`cb_file_bput(${ch}, ${val}, ${s.noNewline ? 1 : 0});`);
                 break;
             }
             case 'file-ptr-set': {
-                const ch = this.expression(s.ch), pos = this.expression(s.pos);
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                const pos = this.expression(s.pos);
                 this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
-                break;
-            }
-            case 'file-print': {
-                const ch = this.expression(s.ch), fp = this.fresh('fp');
-                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
-                for (const item of s.items)
-                    this.emit(`cb_file_print_item(${fp}, ${this.expression(item)});`);
-                break;
-            }
-            case 'file-input': {
-                const ch = this.expression(s.ch), fp = this.fresh('fp');
-                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
-                for (const v of s.variables)
-                    this.emit(`cb_file_input_item(${fp}, ${this.pointer(v)});`);
                 break;
             }
             case 'report':
@@ -3202,6 +3183,7 @@ class Generator {
                 break;
             }
             case 'end':
+                if (this.parser.hasFileIO) this.emit('cb_file_finish();');
                 this.emit('exit(0);');
                 break;
             case 'quit': {
@@ -3394,6 +3376,7 @@ class Generator {
 
 /** Parse once for CrispBASIC's independent target code generators. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
+    if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
     const discovery = new Parser(prepared, {allowFileIO});
     discovery.sequence();
@@ -3426,8 +3409,11 @@ export function compileSource(
         allowFileIO = false
     } = {}
 ) {
-    const hostedFileTarget = target === 'native' || target === 'wasm32-wasi' || /^(?:linux|macos|windows)-/.test(target);
-    const enableFileIO = Boolean(allowFileIO) && hostedFileTarget && numericProfile !== 'portable-integer';
+    // The standard WASI and Brickwright hosts intentionally have no filesystem
+    // ABI. Cross-target emission is not filesystem execution qualification.
+    const hostedFileTarget = target === 'native';
+    if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
+    const enableFileIO = allowFileIO && hostedFileTarget && numericProfile !== 'portable-integer';
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
         if (parsed.parser.graphicsToken)

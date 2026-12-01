@@ -623,12 +623,55 @@ File I/O is refused by default on every compiler target with the
 `unsupported-file-io` diagnostic at its original source line. This includes
 `OPENIN`, `OPENOUT`, `OPENUP`, `BGET#`, `BPUT#`, `GET$#`, `PRINT#`, `INPUT#`,
 `CLOSE#`, `PTR#` reads and assignments, `EXT#` and `EOF#`. Console `PRINT` and
-`INPUT` remain supported. Programs that need host filesystem access on hosted
-targets (`native`, `linux-*`, `macos-*`, `windows-*`, `wasm32-wasi`) can opt in
-explicitly via `{allowFileIO: true}`; embedded MCU targets, `wasm32-brickwright`,
-and compact C89 targets always refuse file I/O even when `allowFileIO` is set.
-For full BBCSDL file-format compatibility or sandboxing, use the interpreter or
-a full native bundle.
+`INPUT` remain supported. The `compileSource` API can explicitly enable managed
+regular-file byte streams with `{target: 'native', allowFileIO: true}` in either
+the `native-bbcsdl` or `binary64` numeric profile. `allowFileIO` must be a boolean;
+strings such as `"false"` are rejected. The compile CLI exposes the same opt-in
+as a bare `--allow-file-io` flag for native C99 builds and C emission:
+
+```sh
+crispbasic compile program.bas --allow-file-io
+crispbasic compile program.bas --allow-file-io --emit-c
+```
+
+The CLI and API refuse file I/O by default. Runtime execution, bundling and
+target discovery do not accept this compile-only flag. Both WASM targets,
+all cross targets and the compact integer profile remain refused:
+their standard hosts have no qualified filesystem contract. Generating C is not
+evidence that a WASM filesystem or a cross-target file runtime exists.
+
+The opt-in native byte-stream surface is `OPENIN`, `OPENOUT`, `OPENUP`, `CLOSE#`,
+`BGET#`, `BPUT#`, `GET$#`, `PTR#` reads/assignments, `EXT#`, and `EOF#`. It uses
+BBCSDL's eight managed regular-file channels (5 through 12). File operations
+consume one primary expression for the channel: write `BPUT#(f%+1),65` or
+`CLOSE#(f%+1)` when channel arithmetic is needed. Unparenthesized channel
+arithmetic in these statements is refused at its source location. EOF byte reads
+return zero without advancing the pointer; line reads consume one CR or LF, so
+a CRLF pair contains an empty second line. Buffered writes preserve the native
+256-byte boundaries and visibility to other open channels. `CLOSE#`, `CLOSE#0`,
+and explicit `END` flush pending output; `QUIT`, unhandled errors, and natural
+source fallthrough leave the pending window unpublished. File errors preserve
+the applicable BBC error numbers and argument-evaluation order.
+
+This is host filesystem access, not a filesystem sandbox. Plain regular-file
+paths and symlinks to regular files are supported; device streams, raw native
+`FILE*` handles, quoted/control-byte paths, offsets beyond the host's `long`
+range, real `BPUT#` values outside the signed 64-bit range, and further
+operations on a channel after a failed buffered write are
+explicit runtime boundaries. Such unsupported operations exit with a source-line
+diagnostic and cannot be caught by `ON ERROR`; `CLOSE` remains available to
+clean up a failed channel. The native file-type checks inspect both the path
+and the opened descriptor. Local qualification compares Linux native execution,
+both numeric profiles, file bytes, error recovery, and temporary-allocation
+counts; platform-native hosted checks remain a separate qualification gate.
+
+`PRINT#` and `INPUT#` remain refused with `unsupported-file-io` even after
+opting in: the compiled implementation must not publish a private record
+format as BBC BASIC. BBCSDL stores five-byte numeric records and CR-terminated
+strings; a successful read-back by the same compiled program does not prove
+compatibility. Record support requires exact file bytes, cross-reader and
+cross-writer execution, and file-cache/error-path qualification. Use the
+interpreter or a full native bundle for those record operations.
 
 This boundary follows an observed compatibility failure in the attempted
 native extension: BBCSDL's default records use five-byte numeric values and
