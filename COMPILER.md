@@ -281,7 +281,7 @@ DEF FNtotal(values%())=SUM values%()
 This prints `12:abc!`. An array argument shares element storage with its
 caller, including its dimensions and bounds; passing it does not copy its
 elements. Two formals receiving the same array see each other's writes.
-Element assignment, element `SWAP`, whole-array fills and initializer lists,
+Element assignment, element `SWAP`, whole-array fills, initializer lists and expressions,
 `DIM` queries, `SUM`, and `SUMLEN` work through those aliases. Multidimensional
 and LOCAL arrays may be forwarded through nested and recursive calls.
 
@@ -309,7 +309,7 @@ active. Returned scalar string values retain their own ownership and survive
 the array's release. Generated C uses checked references to shared storage
 for saved bindings and staged array arguments, so recursive aliases and
 argument-time allocation neither double-free storage nor lose its last owner.
-Programs without array or scalar RETURN parameters keep their existing array allocation layout.
+Whole-array expression staging uses the same checked storage references.
 
 Array actuals must be plain named whole arrays. Array-valued expressions,
 slices, an extra parenthesized wrapper, scalar/element actuals for array
