@@ -1,0 +1,3328 @@
+{
+  "schemaVersion": 1,
+  "pr": 29,
+  "supersededHead": "c6aea4991c499675336545371faf36fe63d27484",
+  "testedCheckout": "bbf2016a1d8a7aef6eb789cfe225c74422e085ef",
+  "supersededTree": "d0b6ce80b55ed08f27cb7a8356a6dc9c218a6f34",
+  "requiredJobCount": 41,
+  "counts": {
+    "success": 38,
+    "failure": 3
+  },
+  "jobs": [
+    {
+      "workflow": "ci.yml",
+      "run": 46546371806,
+      "jobs": [
+        {
+          "id": 142298073485,
+          "name": "wasm",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out the pinned SDK installer",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the validated Emscripten toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native parity and browser test dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build both real interpreter backends",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and verify portable compiled WASM applications for both targets and every logical board",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain the complete portable compiled application qualification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain the pinned WASM build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify WASM lifecycle and restricted host operations",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare both backends against fixed expected results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare binary64 compiled C against the independent WASM interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify external corpus execution with both real references",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Audit every repository BASIC program through interpreter and compiler routes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain the complete source census and execution receipt",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify real browser workers and offline single-file bundles",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain compiled application browser execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Check out the pinned SDK installer",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073732,
+          "name": "board-targets",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out bw-board at the pins.json commit",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "The committed catalog equals the pinned supplier source",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073778,
+          "name": "Native x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native build tools",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check source preparation and release workflow",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the pinned headless core",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run real native runtime and CLI tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify the independent C99 compiler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run the standalone example",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073783,
+          "name": "source",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm test",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test .github/tests/*.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node .github/scripts/check-vendor-export.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073866,
+          "name": "imported-history",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve the extracted package baseline",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073887,
+          "name": "Native arm64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native build tools",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check source preparation and release workflow",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the pinned headless core",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run real native runtime and CLI tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify the independent C99 compiler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run the standalone example",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940511,
+          "name": "Native compiled C on macOS x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify native CLI linking and retain complete Mach-O output",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify compiler core and Darwin decimal and clock paths",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare native compiled C against the independent WASM interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain native compiler qualification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940618,
+          "name": "Native compiled C on macOS arm64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify native CLI linking and retain complete Mach-O output",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify compiler core and Darwin decimal and clock paths",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare native compiled C against the independent WASM interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain native compiler qualification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940623,
+          "name": "Compiled BASIC on pico",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native toolchain dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the binary64-capable AVR toolchain",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Require AVR GCC14 libf7 and verify temporary stack storage",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install Pico cross toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out the Pico SDK",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the exact Brickwright CPU adapters",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require actual RP2040 SRAM compilation and CPU execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare all ten compiler fixtures on two cold boots",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain compiler, firmware and simulator evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Check out the Pico SDK",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940643,
+          "name": "Compiled BASIC on arduino-uno",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native toolchain dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the binary64-capable AVR toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require AVR GCC14 libf7 and verify temporary stack storage",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Pico cross toolchain",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Check out the Pico SDK",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install the exact Brickwright CPU adapters",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require actual RP2040 SRAM compilation and CPU execution",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Compare all ten compiler fixtures on two cold boots",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain compiler, firmware and simulator evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940679,
+          "name": "Native compiled C on Windows x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build real PE applications and compare raw bytes with the independent interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require binary stream, host clock, PE identity and source preservation checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Package verified web packs and raw VDU replay on the actual Windows filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain complete Windows executables and qualification evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940752,
+          "name": "Portable CLI windows-11-arm",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's qualified portable interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify capability discovery and real WASM CLI execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's compiled application artifacts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require compiled application host and worker contract tests on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve host-specific compiled application execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940780,
+          "name": "Portable CLI ubuntu-24.04-arm",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's qualified portable interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify capability discovery and real WASM CLI execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's compiled application artifacts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require compiled application host and worker contract tests on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve host-specific compiled application execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940800,
+          "name": "Native compiled C on Windows ARM64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the pinned native ARM64 C99 toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build real PE applications and compare raw bytes with the independent interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require binary stream, host clock, PE identity and source preservation checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Package verified web packs and raw VDU replay on the actual Windows filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain complete Windows executables and qualification evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940803,
+          "name": "Portable CLI macos-15-intel",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's qualified portable interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify capability discovery and real WASM CLI execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's compiled application artifacts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require compiled application host and worker contract tests on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve host-specific compiled application execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940819,
+          "name": "Portable CLI windows-2025",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's qualified portable interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify capability discovery and real WASM CLI execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's compiled application artifacts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require compiled application host and worker contract tests on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve host-specific compiled application execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142300940934,
+          "name": "Portable CLI macos-15",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's qualified portable interpreter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify capability discovery and real WASM CLI execution",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore this exact commit's compiled application artifacts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require compiled application host and worker contract tests on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve host-specific compiled application execution results",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142321073835,
+          "name": "release",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "workflow": "cpu-emulation.yml",
+      "run": 46546371906,
+      "jobs": [
+        {
+          "id": 142298073272,
+          "name": "linux-armv7 on cortex-a7",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the cross compiler and CPU emulator",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify source, target and launch contracts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cross-build the pinned interpreter for the guest CPU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute the actual guest instructions through QEMU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain compiler CPU comparisons and verified ELF identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run the documented emulator CLI route",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain the architecture-verified executable and provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073576,
+          "name": "linux-arm64 on cortex-a53",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the cross compiler and CPU emulator",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify source, target and launch contracts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cross-build the pinned interpreter for the guest CPU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute the actual guest instructions through QEMU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain compiler CPU comparisons and verified ELF identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run the documented emulator CLI route",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain the architecture-verified executable and provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "sdl-bundles.yml",
+      "run": 46546371820,
+      "jobs": [
+        {
+          "id": 142298073361,
+          "name": "Full SDL linux-arm64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the SDL host and software display dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the pinned full host and launcher",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare real SDL source and embedded application bytes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise the default CLI profile",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073707,
+          "name": "Full SDL linux-x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the SDL host and software display dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the pinned full host and launcher",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare real SDL source and embedded application bytes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise the default CLI profile",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073724,
+          "name": "Full SDL ARMv7 CPU execution",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the ARMv7 toolchain, target SDL libraries and CPU emulator",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cross-build the full ARMv7 host and launcher",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute both real ARM executables through QEMU",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Package the actual ARMv7 runtime",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073731,
+          "name": "Full native SDL windows-x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native macOS assembler",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install pinned native Windows assembler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build full native SDL and its complete pinned static dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute native source and relocated applications with exact graphics and audio checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify native packaging contracts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain native runtime packs and execution receipts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073788,
+          "name": "Full native SDL macos-arm64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native macOS assembler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned native Windows assembler",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build full native SDL and its complete pinned static dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute native source and relocated applications with exact graphics and audio checks",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Verify native packaging contracts",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Retain native runtime packs and execution receipts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073799,
+          "name": "Full native SDL macos-x64",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native macOS assembler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned native Windows assembler",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build full native SDL and its complete pinned static dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute native source and relocated applications with exact graphics and audio checks",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Verify native packaging contracts",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Retain native runtime packs and execution receipts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298074046,
+          "name": "Full SDL single offline HTML page",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the pinned SDK and all three real browser engines",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start an actual software audio sink for browser PCM qualification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the complete graphical WASM host",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify packaging boundaries and actual isolated browser execution",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "direct-targets.yml",
+      "run": 46546371833,
+      "jobs": [
+        {
+          "id": 142298073457,
+          "name": "riscv32",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the digest-pinned RV32 GCC and newlib package",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out the exact independent machine pin",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require RV32 build, machine execution and failure-contract tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Save complete images and two cold executions of each parameter fixture",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073670,
+          "name": "linux (lxppc, powerpc-linux-gnu, qemu-ppc)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run sudo apt-get update && sudo apt-get install -y gcc-powerpc-linux-gnu libc6-dev-powerpc-cross qemu-user",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and execute generated guest ELF",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073717,
+          "name": "linux (lx68k, m68k-linux-gnu, qemu-m68k)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run sudo apt-get update && sudo apt-get install -y gcc-m68k-linux-gnu libc6-dev-m68k-cross qemu-user",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and execute generated guest ELF",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073784,
+          "name": "wasm",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run sudo apt-get update && sudo apt-get install -y clang-18 lld-18 wasi-libc libclang-rt-18-dev-wasm32",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and execute independent binary64 WASM programs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require independent Clang WASI applications through production direct and worker hosts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073803,
+          "name": "sdk (esp8266)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073808,
+          "name": "linux (lx386, i686-linux-gnu, qemu-i386)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run sudo apt-get update && sudo apt-get install -y gcc-i686-linux-gnu libc6-dev-i386-cross qemu-user",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and execute generated guest ELF",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073847,
+          "name": "sdk (esp32-s3)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073913,
+          "name": "sdk (esp32-c3)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073952,
+          "name": "sdk (stm32)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298073973,
+          "name": "sdk (microbit-v2)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298074032,
+          "name": "sdk (esp32)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298074034,
+          "name": "linux (lxthumb2, arm-linux-gnueabihf, qemu-arm)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabihf libc6-dev-armhf-cross qemu-user",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and execute generated guest ELF",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 142298074147,
+          "name": "sdk (pybadge)",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install platformio==6.1.18",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile dynamic binary64 BASIC and package every flash image",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "compact-targets.yml",
+      "run": 46546371845,
+      "jobs": [
+        {
+          "id": 142298073531,
+          "name": "compact",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install C tools and CPU simulator dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the pinned direct C toolchains",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build independent CPU execution tools and the BBC language reference",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require actual compilation and CPU execution on all thirteen compact targets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "windows-wasm.yml",
+      "run": 46546371881,
+      "jobs": [
+        {
+          "id": 142298073307,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "head": "c6aea4991c499675336545371faf36fe63d27484",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out the pinned SDK installer in a path containing spaces",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the pinned Windows Emscripten SDK",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the restricted interpreter through the Windows batch entry point",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require all shell-free resolver contracts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require actual WASM toolchain tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute the freshly built restricted interpreter and CLI",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build both application routes and compare two executions with fixed bytes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require production compiled application host and worker contracts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Execute production compiled application hosts and every logical board profile",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve compiler commands, complete binaries and execution receipts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Check out the pinned SDK installer in a path containing spaces",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "requiredSteps": [
+    {
+      "job": "wasm",
+      "step": "Build and verify portable compiled WASM applications for both targets and every logical board",
+      "conclusion": "success"
+    },
+    {
+      "job": "wasm",
+      "step": "Verify real browser workers and offline single-file bundles",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI ubuntu-24.04-arm",
+      "step": "Require compiled application host and worker contract tests on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI ubuntu-24.04-arm",
+      "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI macos-15",
+      "step": "Require compiled application host and worker contract tests on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI macos-15",
+      "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI macos-15-intel",
+      "step": "Require compiled application host and worker contract tests on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI macos-15-intel",
+      "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI windows-2025",
+      "step": "Require compiled application host and worker contract tests on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI windows-2025",
+      "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI windows-11-arm",
+      "step": "Require compiled application host and worker contract tests on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Portable CLI windows-11-arm",
+      "step": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Compiled BASIC on pico",
+      "step": "Require actual RP2040 SRAM compilation and CPU execution",
+      "conclusion": "success"
+    },
+    {
+      "job": "wasm",
+      "step": "Require independent Clang WASI applications through production direct and worker hosts",
+      "conclusion": "success"
+    },
+    {
+      "job": "Windows x64 builds and executes WebAssembly",
+      "step": "Require production compiled application host and worker contracts",
+      "conclusion": "success"
+    },
+    {
+      "job": "Windows x64 builds and executes WebAssembly",
+      "step": "Execute production compiled application hosts and every logical board profile",
+      "conclusion": "success"
+    },
+    {
+      "job": "Windows x64 builds and executes WebAssembly",
+      "step": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+      "conclusion": "success"
+    },
+    {
+      "job": "Windows x64 builds and executes WebAssembly",
+      "step": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full SDL single offline HTML page",
+      "step": "Install the pinned SDK and all three real browser engines",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full SDL single offline HTML page",
+      "step": "Start an actual software audio sink for browser PCM qualification",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full SDL single offline HTML page",
+      "step": "Build the complete graphical WASM host",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full SDL single offline HTML page",
+      "step": "Verify packaging boundaries and actual isolated browser execution",
+      "conclusion": "failure"
+    },
+    {
+      "job": "Native compiled C on Windows ARM64",
+      "step": "Install the pinned native ARM64 C99 toolchain",
+      "conclusion": "success"
+    },
+    {
+      "job": "Native compiled C on Windows ARM64",
+      "step": "Build real PE applications and compare raw bytes with the independent interpreter",
+      "conclusion": "success"
+    },
+    {
+      "job": "Native compiled C on Windows ARM64",
+      "step": "Require binary stream, host clock, PE identity and source preservation checks",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full native SDL macos-arm64",
+      "step": "Build full native SDL and its complete pinned static dependencies",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full native SDL macos-arm64",
+      "step": "Execute native source and relocated applications with exact graphics and audio checks",
+      "conclusion": "failure"
+    },
+    {
+      "job": "Full native SDL macos-arm64",
+      "step": "Verify native packaging contracts",
+      "conclusion": "skipped"
+    },
+    {
+      "job": "Full native SDL macos-x64",
+      "step": "Build full native SDL and its complete pinned static dependencies",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full native SDL macos-x64",
+      "step": "Execute native source and relocated applications with exact graphics and audio checks",
+      "conclusion": "failure"
+    },
+    {
+      "job": "Full native SDL macos-x64",
+      "step": "Verify native packaging contracts",
+      "conclusion": "skipped"
+    },
+    {
+      "job": "Full native SDL windows-x64",
+      "step": "Build full native SDL and its complete pinned static dependencies",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full native SDL windows-x64",
+      "step": "Execute native source and relocated applications with exact graphics and audio checks",
+      "conclusion": "success"
+    },
+    {
+      "job": "Full native SDL windows-x64",
+      "step": "Verify native packaging contracts",
+      "conclusion": "success"
+    }
+  ],
+  "failures": [
+    {
+      "job": 142298073788,
+      "target": "macos-arm64",
+      "time": "2026-12-01T00:42:44Z",
+      "step": "Execute native source and relocated applications with exact graphics and audio checks",
+      "diagnostic": "code has no resources but signature indicates they must be present",
+      "artifact": {
+        "id": 15437699860,
+        "bytes": 1525940,
+        "sha256": "547f1273037030022f5969899e21f57e002d68ee602cf17101664ac5b476edc4",
+        "receiptSha256": "9358b64f4d6f77e7058a3d92da94c650b07aa67a33fcad358832e29885a35431",
+        "launcherSha256": "56ac89ce9c3e9ac17110dde41b0aba0d3d88670e89cb919cd51a999841904c9c",
+        "verifiedPayloads": 24
+      }
+    },
+    {
+      "job": 142298073799,
+      "target": "macos-x64",
+      "time": "2026-12-01T01:14:26Z",
+      "step": "Execute native source and relocated applications with exact graphics and audio checks",
+      "diagnostic": "code has no resources but signature indicates they must be present",
+      "artifact": {
+        "id": 15441367112,
+        "bytes": 1659240,
+        "sha256": "3d0e084a9d61059198925d45f31e91aca651bb28610331e2d8b32dc8c9fbd15e",
+        "receiptSha256": "07eb689d2a29e34fe9cc774044aa93d7c29902911138996bfb9c4af0d434497b",
+        "launcherSha256": "5253aeb7407d23c748a071d4a260dc4cc25f0ea2eff290a5cbac114dc1fa32de",
+        "verifiedPayloads": 24
+      }
+    },
+    {
+      "job": 142298074046,
+      "target": "webkit",
+      "time": "2026-12-01T01:20:26Z",
+      "step": "Verify packaging boundaries and actual isolated browser execution",
+      "diagnostic": "all SDL canvas pixels must match independent source execution",
+      "artifact": {
+        "id": 15442450033,
+        "bytes": 26006,
+        "sha256": "a3920c43341d2f65d77663f83431f33e496e57d121c7f16595d08df84859f0ca",
+        "referencePngSha256": "71d2e28adaed66ad47a6ba6d3aa5600c08c71b8b7ae56d3c35b15eeb178456e5",
+        "replayPngSha256": "82a1eecd19647b58b84ef7858409f204b84a1d69ee7d7b3d47c5e78a5ede573f",
+        "referenceRgbaSha256": "2ba285be19387ebf79b45d75c06819c36d546e026f81df9d3519413c51bc753e",
+        "replayRgbaSha256": "b1113a1b0a01df2931e0653138c9669c25b2955153fed85306faa58006ab6b86",
+        "canvas": [
+          640,
+          512
+        ],
+        "differingPixels": 54,
+        "coordinates": [
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            13,
+            4
+          ],
+          [
+            14,
+            4
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            9,
+            6
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            9,
+            7
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            14,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            14,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            13,
+            10
+          ],
+          [
+            14,
+            10
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            13,
+            11
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            13,
+            12
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            11,
+            15
+          ],
+          [
+            12,
+            15
+          ],
+          [
+            13,
+            15
+          ]
+        ],
+        "referencePixel": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "replayPixel": [
+          206,
+          206,
+          206,
+          255
+        ],
+        "anchorAt": [
+          10,
+          10
+        ],
+        "sameAnchorInBothChromiumAndFirefoxAndWebkitReplay": [
+          206,
+          206,
+          206,
+          255
+        ],
+        "browserOfflineResults": {
+          "chromium": true,
+          "firefox": true,
+          "webkit": false
+        }
+      }
+    }
+  ],
+  "artifactVerification": "Downloaded all three failed-job artifacts, matched SHA256 to the published upload log, verified ZIP CRC, both runtime receipts, each of 24 runtime files and original launcher per macOS pack. Both retained only the first BASIC fixture; no full native execution receipt. Decoded both actual WebKit RGBA images and matched log hashes; every difference was confined to the final VDU glyph at x9..14 y0..15. This demonstrates missing visible glyph, not a proven compositor root cause.",
+  "repair": {
+    "head": "d2af4d294496a5ed083b7bbf5690d61543eae0f7",
+    "tree": "76e09992de1ec4ea61a02bf3376b242495d356f7",
+    "parent": "c6aea4991c499675336545371faf36fe63d27484",
+    "base": "main",
+    "baseSha": "aee85ae1d2b81788258e6fb1769977af1a1366e0",
+    "prospectiveMerge": "3c1b4d692aa0946b4f7d5cce945c142a479b9a09",
+    "macOS": "The old app placed a standalone signed launcher in a new bundle without sealing its resources. Stage the complete bundle, sign the outer app with ad-hoc resource seal, preserve all non-main payload bytes, verify strict deep signature, archive signed launcher and CodeResources, independently verify both Mach-O images and complete app after extraction; add real Mach-O fixture and resource tamper rejection. Cross-host app ZIP packaging remains available, explicitly unsealed until signed on macOS.",
+    "browser": "Require a fixed final-glyph RGBA anchor in both independent source and replay snapshots before comparing the unchanged full-canvas hash, in addition to prior shape anchors. The bounded wait now includes the glyph omitted by the failed reference snapshot. This is a stricter observation gate; a persistent missing glyph still fails.",
+    "runs": {
+      "ci.yml": 46556604286,
+      "cpu-emulation.yml": 46556604294,
+      "sdl-bundles.yml": 46556604355,
+      "direct-targets.yml": 46556604307,
+      "compact-targets.yml": 46556604290,
+      "windows-wasm.yml": 46556604301
+    },
+    "accepted": false
+  },
+  "limitations": "No full local checkout due to GitHub DNS failure and no local macOS codesign tool. New hosted results required; no assertion removed, no runner or dependency pin changed. PR28 unchanged and preserved."
+}
