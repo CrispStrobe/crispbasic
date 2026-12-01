@@ -44,6 +44,37 @@ the logs, complete corpus report and reference build receipts. The reused
 WASM module and binary hashes and every locked local WASM input were verified
 against this branch before running parity; no interpreter rebuild is claimed.
 
+## Executed Windows ARM64 cross-build
+
+A real Linux x86-64 to Windows ARM64 build completed using the official
+LLVM-MinGW `20261117` UCRT toolchain (Clang 23.1.6), CMake 3.31.10 and Ninja
+1.13.1. All three tool archives matched the SHA-256 digests published on their
+official GitHub releases. The repository build script compiled the exact five
+locked dependency commits and produced both `bbcsdl.exe` and `launcher.exe`.
+
+This check found a COFF linker defect in the pinned ARM64 data assembly:
+`pfont`, `savesp` and `vduptr` were declared global without any definitions.
+The Windows ARM64 adaptation now removes only those orphan declarations;
+data labels, layout and storage remain unchanged. The full build then passed.
+
+Independent LLVM inspection confirms `IMAGE_FILE_MACHINE_ARM64` for both
+executables, system-DLL-only imports, and retained public SDL, SDL_ttf,
+SDL_net and mixed-argument `rotozoomSurface` exports. The normal CLI produced
+a 4,515,638-byte self-extracting ARM64 bundle. Independent archive inspection
+verified the complete launcher prefix and all 25 embedded files against the
+runtime receipt and original pack bytes. The source suite was rerun after
+the fix: **367 passed, zero failures or skips**. Compiler inputs remain
+unchanged from the earlier parity/corpus checkpoint above.
+
+[cross-build-result.json](cross-build-result.json) records the exact source
+hashes, artifact hashes, imports, package inspection and tool provenance.
+[cross-build-evidence.tar.gz](cross-build-evidence.tar.gz) retains the original
+link failure, successful build log, LLVM PE inspection, runtime receipt,
+official release metadata and the rerun source-suite log.
+
+**This is cross-build and static package evidence only. No Windows program
+was executed locally.** Native ARM64 execution remains the hosted gate below.
+
 ## Remaining qualification
 
 These are Linux-side source, packaging and differential results. They do not

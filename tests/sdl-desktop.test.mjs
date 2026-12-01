@@ -73,6 +73,11 @@ test('Windows ARM64 host patch refuses upstream drift and isolates the SYS regis
     assert.equal((patched.match(/!defined\(__aarch64__\)/g)||[]).length,3);
     assert.throws(()=>patchWindowsArm64SDLSource('src/bbexec.c',source+'#ifdef _WIN32\n'),/anchor changed/);
     assert.equal(patchWindowsArm64SDLSource('src/bbeval.c',source),source);
+    const data='.global stavar\n.global pfont\n.global savesp\n.global vduptr\n.data\nstavar: .quad 0\n';
+    const patchedData=patchWindowsArm64SDLSource('src/bbdata_arm_64.s',data);
+    assert.match(patchedData,/\.global stavar\n\.data\nstavar: \.quad 0\n$/);
+    assert.doesNotMatch(patchedData,/\.global (?:pfont|savesp|vduptr)\b/);
+    assert.throws(()=>patchWindowsArm64SDLSource('src/bbdata_arm_64.s',data+'.global savesp\n'),/anchor changed/);
 });
 test('macOS signing defaults to deterministic ad-hoc and requires an explicit Developer ID for notarization',()=>{
     const defaultConfig=macOSSigningConfiguration(undefined,{});

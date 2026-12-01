@@ -31,6 +31,12 @@ export function patchWindowsArm64SDLSource(path, original) {
     if (path === 'src/bbcsdl.c') replace('#if defined __x86_64__\n#define PLATFORM "Win64"',
         '#if defined __aarch64__\n#define PLATFORM "WinARM64"\n#elif defined __x86_64__\n#define PLATFORM "Win64"');
     if (path === 'src/bbexec.c') replace('#ifdef _WIN32\n', '#if defined(_WIN32) && !defined(__aarch64__)\n', 3);
+    // The pinned data file still declares these unused names without defining
+    // storage. ELF tolerates the declarations; COFF emits unresolved symbols.
+    // Remove only the orphan exports, preserving every data label and byte.
+    if (path === 'src/bbdata_arm_64.s') {
+        for (const name of ['pfont', 'savesp', 'vduptr']) replace('.global ' + name + '\n', '');
+    }
     return source === original ? original :
         '/* Modified by CrispBASIC: Windows ARM64 host ABI; original notice follows. */\n' + source;
 }

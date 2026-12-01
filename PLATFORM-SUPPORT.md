@@ -50,6 +50,9 @@ argument registers for native `SYS` calls. The execution gate runs the actual
 host, tests mixed integer/double SDL calls and inline ARM64 assembly, and
 executes each relocated application twice. These are execution requirements;
 the new gate must pass at the candidate revision before it establishes support.
+The [Windows ARM64 cross-build record](validation/desktop-arm64-signing-20261201/README.md#executed-windows-arm64-cross-build)
+documents a successful full LLVM-MinGW build, ARM64 PE/system-DLL inspection
+and exact package-resource checks; native execution is still required.
 
 SDL web qualification runs Chromium, Firefox and Linux WebKit. Android/iOS
 packaging, credentialed Developer ID/notarization qualification, and actual
