@@ -11,6 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
+import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pack = resolve(process.env.CRISP_BASIC_SDL_WEB_PACK || join(root, '.build/sdl-web'));
@@ -24,11 +25,12 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
     'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
+sources.set('text-queries', textQuerySource());
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs'];
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'tests/fixtures/sdl-text-queries.mjs'];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
     const bytes = await readFile(join(root, path)); return {path, bytes: bytes.length, sha256: digest(bytes)};
 }));
@@ -54,7 +56,8 @@ async function buildApplications() {
     await mkdir(artifacts, {recursive: true});
     const fixtures = [];
     for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-        for (const [name, source] of sources) {
+        for (const name of fixtureNames) {
+            const source = sources.get(name);
             const id = target + '-' + name;
             const generated = compileSource(source, {target, filename: `interactive-${name}.bas`}).c;
             const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
@@ -158,6 +161,8 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 2);
+    assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
     runtimeWasm = await readFile(join(pack, runtime.wasm));
@@ -395,6 +400,62 @@ async function pixelSnapshot(page, name) {
     }, png.toString('base64'));
 }
 
+async function textQueries(record, t) {
+    const reference = await open(t, 'text-queries', {reference: true});
+    const expected = await finished(reference);
+    const text = Buffer.from(expected.stdout).toString('latin1');
+    const observations = [...text.matchAll(/\|TEXTQ(\d+)\|([-\d,]+)\r\n/g)].map(match =>
+        ({index: Number(match[1]), values: match[2].split(',').map(Number)}));
+    assert.equal(observations.length, textQueryCases.length, 'every independent source query group completed');
+    const page = await open(t, 'text-queries');
+    const actual = await page.evaluate(async cases => {
+        if (stream.graphicsRevision !== 2 || ![13,14,15,16].every(operation => stream.supportsOperation(operation)))
+            throw Error('SDL text query revision 2 is unavailable');
+        const results = [];
+        for (const value of cases) {
+            const output = stream.write(Uint8Array.from(value.bytes));
+            const values = [], packed = [];
+            for (const query of value.queries) {
+                const args = query.operation === 16
+                    ? Uint8Array.from({length: query.args.length * query.repeat}, (_, i) => query.args[i % query.args.length])
+                    : query.args;
+                const [reply] = await stream.request(query.operation, args);
+                packed.push(reply);
+                if (query.select) {
+                    const bytes = [];
+                    if (reply >= 0) {
+                        for (let i = 0; i < 4; ++i) {
+                            const byte = (reply >>> (i * 8)) & 255;
+                            if (!byte) break;
+                            bytes.push(byte);
+                        }
+                    }
+                    values.push(query.select === 'length' ? bytes.length : bytes[query.select - 1]);
+                } else values.push(reply);
+            }
+            await output;
+            results.push({name: value.name, values, packed});
+        }
+        await stream.close();
+        return results;
+    }, textQueryCases);
+    actual.forEach((value, index) => {
+        assert.equal(observations[index].index, index);
+        assert.deepEqual(value.values, observations[index].values, value.name + ': every host query matches full SDL BASIC');
+        textQueryCases[index].queries.forEach((query, position) => {
+            if (query.expected !== undefined) assert.equal(value.values[position], query.expected,
+                value.name + ': independent ' + query.name + ' anchor');
+        });
+    });
+    record.hostTextQueries = {scope: 'revision-2 host operations; compiler source emitter not used',
+        sourceSha256: digest(sources.get('text-queries')), groups: actual,
+        queryCount: textQueryCases.reduce((sum, value) => sum + value.queries.length, 0),
+        referenceOutputSha256: digest(Buffer.from(expected.stdout)),
+        cleanup: await bounded(page.evaluate(() => disposeDisplay()), 'text query display disposal')};
+    released(record.hostTextQueries.cleanup, 'text queries');
+    await bounded(reference.evaluate(() => disposeDisplay()), 'text query reference disposal');
+}
+
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
     for (const fixture of ['readback', 'keyboard', 'mouse', 'timing', 'sound']) {
         verify(`${target} ${fixture} matches actual full SDL source`, async (record, t) => {
@@ -444,6 +505,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'completed display disposal');
             released(record.cleanup, 'completed ' + fixture);
             await bounded(reference.evaluate(() => disposeDisplay()), 'reference display disposal');
+            if (fixture === 'readback') await textQueries(record, t);
         });
     }
 

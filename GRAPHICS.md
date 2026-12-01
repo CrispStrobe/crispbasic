@@ -297,6 +297,11 @@ The interactive browser suite additionally compares keyboard/mouse replies,
 `POINT`/`TINT`, timing and nonzero synthesized PCM with direct full SDL BASIC.
 It covers physical Escape during blocked input/waits and cancellation during
 readback and a full sound queue, retaining source and artifact identities.
+Each target's readback case also records 44 revision-2 host text queries
+against separately executed full SDL source, including text windows,
+Latin-1/UTF-8 character packing and width/control-byte boundaries. These
+checks exercise the host contract independently of the coordinated compiler
+emitter; they are labeled as host-only evidence in the browser receipt.
 
 Missing runtimes fail these execution suites. The
 [current qualification record](validation/compiled-sdl-interaction-20261130/README.md)

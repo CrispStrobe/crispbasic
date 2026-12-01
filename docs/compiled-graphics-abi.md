@@ -132,3 +132,15 @@ MOUSE assignment order and the absence of unnecessary imports. It compares
 the public direct and asynchronous worker hosts with Node's independent WASI
 implementation, reading real stdout at request time to check C stdio flushes.
 Actual SDL display, input and audio execution is qualified separately.
+
+Revision-2 transport tests use independent hand-encoded guest modules to
+exercise exact raw text bytes, empty and maximum-size strings, invalid guest
+pointers/counts, worker payload validation, queue limits and cancellation.
+The SDL interaction browser suite includes 44 text queries in five groups
+inside each target's readback case: mode/TAB/cursor order, text windows,
+Latin-1 and packed UTF-8 characters, control-byte filtering, empty strings,
+the 65,536-byte width boundary, and changed font-cell metrics. It compares
+the actual host services with separately executed full SDL BASIC and fixed
+byte/value anchors. Its report labels these host-only checks separately from
+compiler-language execution. See the [qualification checkpoint](../validation/graphics-text-queries-20261201/README.md)
+for observed local results and pending hosted browser runs.
