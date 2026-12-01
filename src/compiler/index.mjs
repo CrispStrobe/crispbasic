@@ -501,6 +501,7 @@ class Parser {
         this.hasReturnParameters = false;
         this.hasReturnArrayParameters = false;
         this.hasPrivateBindings = false;
+        this.hasArrayExpressions = false;
         this.graphicsToken = null;
         this.context = null;
         this.statementLevel = 0;
@@ -600,6 +601,45 @@ class Parser {
     graphics(t) {
         this.graphicsToken ??= t;
     }
+    arrayAssignment(variable, op, t) {
+        // Array operands are staged in destination storage type from left to
+        // right. Scalar operands retain their normal precedence above the
+        // preceding array operator, so b()+2*3 and b()+c()*3 differ.
+        const operations = [], strings = variable.name.endsWith('$');
+        const arrayAt = index => {
+            const name = this.tokens[index], open = this.tokens[index + 1], close = this.tokens[index + 2];
+            return name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) &&
+                open?.value === '(' && close?.value === ')';
+        };
+        let operation = '=';
+        for (;;) {
+            const at = this.token, negate = operation === '=' && this.is('-') && arrayAt(this.i + 1);
+            if (arrayAt(this.i) || negate) {
+                if (negate) this.i++;
+                const array = this.wholeArrayOperand();
+                operations.push({op: negate ? '-' : operation, array, t: at, endLine: this.token.line});
+            } else {
+                let value = strings ? this.primary(true)
+                    : ['OR', 'EOR'].includes(operation) ? this.expr1(true)
+                    : operation === 'AND' ? this.expr3(true)
+                    : ['+', '-'].includes(operation) ? this.expr4(true) : this.expr5(true);
+                if (this.token.continuedBefore) value = {...value, afterLine: this.token.line};
+                operations.push({op: operation, value, firstOnly: this.is(','), t: at, endLine: this.token.line});
+            }
+            if (!['+', '-', '*', '/', '^', 'AND', 'DIV', 'EOR', 'MOD', 'OR'].some(value => this.is(value))) break;
+            operation = this.tokens[this.i++].value;
+        }
+        if (!this.endStatement() && !this.is(','))
+            this.error('array expressions support named arrays and scalar operands; matrix products and array comparisons are outside the compiled subset',
+                this.token, 'unsupported-array-expression');
+        const values = [], commas = [];
+        let comma;
+        while ((comma = this.take(','))) { commas.push(comma); values.push(this.expression()); }
+        if (op === '=' && operations.length === 1 && operations[0].op === '=' && operations[0].value)
+            return {kind: 'array-assign', variable, values: [operations[0].value, ...values], commas, t};
+        this.hasArrayExpressions = true;
+        return {kind: 'array-expression-assign', variable, op, operations, values, commas, t};
+    }
     primary(arrayInitializer = false) {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
@@ -662,6 +702,10 @@ class Parser {
             const variable = this.arrayReductionOperand();
             return {kind: 'array-reduce', name, variable, endLine: this.tokens[this.i - 1].line, t};
         }
+        if (this.take('MOD')) {
+            const variable = this.arrayReductionOperand();
+            return {kind: 'array-reduce', name: 'MOD', variable, endLine: this.tokens[this.i - 1].line, t};
+        }
         if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -690,8 +734,8 @@ class Parser {
             this.error('FN result may be a number or string here; use an explicitly typed variable or the interpreter',
                 this.token, 'ambiguous-function-boundary');
     }
-    expr5() {
-        let left = this.primary();
+    expr5(arrayInitializer = false) {
+        let left = this.primary(arrayInitializer);
         // BBC BASIC advances across a continuation when looking for ^, after
         // the primary has evaluated. A failing primary keeps its old line;
         // a later DIV or assignment conversion sees the advanced cursor.
@@ -705,8 +749,8 @@ class Parser {
         }
         return left;
     }
-    expr4() {
-        let left = this.expr5();
+    expr4(arrayInitializer = false) {
+        let left = this.expr5(arrayInitializer);
         if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('*') || this.is('/') || this.is('MOD') || this.is('DIV')) {
             this.checkExpressionBoundary(left);
@@ -715,8 +759,8 @@ class Parser {
         }
         return left;
     }
-    expr3() {
-        let left = this.expr4();
+    expr3(arrayInitializer = false) {
+        let left = this.expr4(arrayInitializer);
         while (this.is('+') || this.is('-')) {
             if (this.is('-')) {
                 if (isStringExpr(left, this.functionTypes)) break;
@@ -727,8 +771,8 @@ class Parser {
         }
         return left;
     }
-    expr2() {
-        const left = this.expr3();
+    expr2(arrayInitializer = false) {
+        const left = this.expr3(arrayInitializer);
         if (this.token.kind === 'operator' && Object.hasOwn(relops, this.token.value)) {
             const t = this.tokens[this.i++],
                 op = relops[t.value],
@@ -740,8 +784,8 @@ class Parser {
         }
         return left;
     }
-    expr1() {
-        let left = this.expr2();
+    expr1(arrayInitializer = false) {
+        let left = this.expr2(arrayInitializer);
         if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('AND')) {
             this.checkExpressionBoundary(left);
@@ -1347,24 +1391,7 @@ class Parser {
             if (variable.name?.endsWith('$') && op !== '=' && op !== '+=')
                 this.error('only = and += are valid for string assignment', t, 'type');
             if (variable.indices?.length === 0) {
-                if (op !== '=')
-                    this.error('whole-array compound assignment is outside the compiled subset', t, 'unsupported-array-initializer');
-                // BBC's first item has array-expression grammar: evaluating
-                // it as a normal scalar expression changes integer rounding
-                // and bare FN lookup. Accept one primary, with full scalar
-                // expressions available inside parentheses. Later comma
-                // items have ordinary scalar expression grammar.
-                let first = this.primary(true);
-                if (this.token.continuedBefore) first = {...first, afterLine: this.token.line};
-                if (!this.endStatement() && !this.is(','))
-                    this.error('parenthesize the first scalar array initializer expression; array arithmetic is outside the compiled subset', this.token, 'unsupported-array-initializer');
-                const values = [first], commas = [];
-                let comma;
-                while ((comma = this.take(','))) {
-                    commas.push(comma);
-                    values.push(this.expression());
-                }
-                return {kind: 'array-assign', variable, values, commas, t};
+                return this.arrayAssignment(variable, op, t);
             }
             return {kind: 'assign', variable, op, value: this.expression(), t};
         }
@@ -1519,7 +1546,7 @@ class Generator {
     mayWriteString(node, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
-        const writes = ['assign', 'array-assign'].includes(node.kind) ? [node.variable]
+        const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
@@ -1540,7 +1567,7 @@ class Generator {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteScalar(value, name, seen));
         const same = variable => variable?.name === name && variable.indices === null;
-        const writes = ['assign', 'array-assign'].includes(node.kind) ? [node.variable]
+        const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'read', 'input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
@@ -1681,7 +1708,8 @@ class Generator {
                     this.emit(`cb_line = ${e.endLine};`);
                 }
                 this.emit(`cb_array ${array} = cb_array_snapshot(&${name});`);
-                return this.temp(`cb_array_sum(&${array}, ${e.name === 'SUMLEN' ? 1 : 0})`);
+                return this.temp(e.name === 'MOD' ? `cb_array_norm(&${array})`
+                    : `cb_array_sum(&${array}, ${e.name === 'SUMLEN' ? 1 : 0})`);
             }
             case 'unary': {
                 const v = this.expression(e.value);
@@ -1906,6 +1934,41 @@ class Generator {
                     this.indent--;
                     this.emit('}');
                 }
+                break;
+            }
+            case 'array-expression-assign': {
+                const array = this.fresh('array'), values = this.fresh('array_values');
+                this.emit(`cb_array ${array} = cb_copy_array(&${this.name(s.variable)});`);
+                this.emit(`cb_var *${values} = cb_array_expression_start(&${array});`);
+                for (const operation of s.operations) {
+                    if (operation.array) {
+                        if (this.parser.hasContinuations) this.emit(`cb_line = ${operation.array.t.line};`);
+                        const rhs = this.fresh('array_rhs');
+                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${this.name(operation.array)});`);
+                        if (this.parser.hasContinuations) this.emit(`cb_line = ${operation.endLine};`);
+                        this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${cstring(operation.op)});`);
+                    } else {
+                        const value = this.expression(operation.value);
+                        this.emit(`cb_array_expression_scalar(&${array}, ${values}, ${value}, ${cstring(operation.op)}, ${operation.firstOnly ? 1 : 0});`);
+                    }
+                }
+                s.values.forEach((value, index) => {
+                    this.emit(`if (${index + 1}u < ${array}.count) {`);
+                    this.indent++;
+                    this.emit(`cb_set(&${values}[${index + 1}], ${this.expression(value)});`);
+                    this.indent--;
+                    this.emit('}');
+                });
+                this.emit(`cb_array_expression_finish(&${array}, ${values}, ${s.commas.length ? `${s.values.length + 1}u` : `${array}.count`}, ${cstring(s.op.slice(0, -1) || '=')});`);
+                if (s.commas.length) {
+                    this.emit(`if (${array}.count < ${s.values.length + 1}u) {`);
+                    this.indent++;
+                    s.commas.forEach((comma, index) => this.emit(`if (${array}.count == ${index + 1}u) cb_line = ${comma.line};`));
+                    this.emit('cb_fail("too many array initializers");');
+                    this.indent--;
+                    this.emit('}');
+                }
+                this.emit(`cb_free_array(&${array});`);
                 break;
             }
             case 'read': {
@@ -2580,7 +2643,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
