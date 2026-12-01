@@ -1449,22 +1449,46 @@ class Parser {
                 return {kind: 'file-input', ch, variables, t};
             }
             const lineMode = !!this.take('LINE');
-            let prompt = null,
-                question = true;
-            if (this.token.kind === 'string') {
-                prompt = this.primary();
-                question = false;
-                if (this.take(',') || this.take(';')) question = true;
-            }
+            const items = [];
             const variables = [];
-            do {
+            let question = true;
+            let needVar = true;
+            while (!this.endStatement()) {
                 if (this.is('SPC') || this.is('TAB'))
                     this.error('SPC and TAB are supported only as PRINT formatting items', this.token, 'unsupported-print-format');
-                variables.push(this.variable());
-            } while (this.take(','));
+                if (this.take("'")) {
+                    items.push({kind: 'newline'});
+                    question = false;
+                    if (this.take(',') || this.take(';')) question = true;
+                    continue;
+                }
+                if (this.token.kind === 'string') {
+                    items.push({kind: 'prompt', value: this.primary()});
+                    question = false;
+                    if (this.take(',') || this.take(';')) question = true;
+                    continue;
+                }
+                const v = this.variable();
+                variables.push(v);
+                items.push({kind: 'variable', variable: v, question});
+                needVar = false;
+                if (this.take(',')) {
+                    needVar = true;
+                    continue;
+                }
+                if (this.take(';')) {
+                    question = true;
+                    needVar = true;
+                    continue;
+                }
+                if (this.is("'") || this.token.kind === 'string') continue;
+                break;
+            }
+            if (needVar || !variables.length)
+                this.error('expected a variable in INPUT', this.token, 'syntax');
             if (lineMode && variables.some((v) => !v.name.endsWith('$')))
                 this.error('INPUT LINE requires string variables', t, 'type');
-            return {kind: 'input', variables, prompt, question, lineMode, t};
+            return {kind: 'input', variables, items, lineMode, t};
         }
         if (this.take('DIM')) {
             const variables = [];
@@ -3006,13 +3030,20 @@ class Generator {
                         s.t,
                         'reentrant-input'
                     );
-                const prompt = s.prompt
-                    ? this.expression(s.prompt)
-                    : 'cb_string_value((const unsigned char *)"",0)';
-                this.emit(`cb_input_begin(${prompt}, ${s.question ? 1 : 0}, ${s.lineMode ? 1 : 0});`);
-                for (const v of s.variables) {
-                    const p = this.pointer(v);
-                    this.emit(`cb_set(${p}, cb_input(${variableKind(v.name)}));`);
+                this.emit(`cb_input_begin(cb_string_value((const unsigned char *)"", 0), 1, ${s.lineMode ? 1 : 0});`);
+                for (const item of s.items) {
+                    if (item.kind === 'newline') {
+                        this.emit('cb_newline();');
+                    } else if (item.kind === 'prompt') {
+                        const pv = this.expression(item.value);
+                        const ps = this.fresh('prompt');
+                        this.emit(`cb_string *${ps} = cb_text(${pv}); cb_bytes(${ps}->data, ${ps}->length); cb_release(${pv});`);
+                    } else {
+                        const v = item.variable;
+                        const p = this.pointer(v);
+                        this.emit(`cb_input_question = ${item.question ? 1 : 0};`);
+                        this.emit(`cb_set(${p}, cb_input(${variableKind(v.name)}));`);
+                    }
                 }
                 this.emit('cb_input_end();');
                 break;
