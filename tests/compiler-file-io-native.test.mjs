@@ -8,6 +8,7 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {createNativeSession} from '../src/native-session.mjs';
 import {nativeOptions} from './native-test-target.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
+import {completedFileIOFixture} from './fixtures/compiler-file-io.mjs';
 
 const trap = 'ON ERROR PRINT ;ERR;":";REPORT$:END\n';
 const effect = 'END\nDEF FNeffect\nPRINT "effect"\n=65\n';
@@ -228,40 +229,35 @@ for (const fixture of byteCases) {
     });
 }
 
-test('completed byte-stream file I/O matches native BBCSDL under ASan/UBSan', async t => {
+test('completed byte-stream file I/O matches native BBCSDL on the selected CPU', async t => {
     const dir = await workspace(t);
-    const f1 = join(dir, 'a.bin'), missing = join(dir, 'missing.bin');
-    const source = [
-        `f% = OPENOUT("${f1}")`,
-        'BPUT#f%, 65 : BPUT#f%, "hi" : BPUT#f%, "no";',
-        'PRINT ;PTR#f%;"|";EXT#f%',
-        'CLOSE#f%',
-        `g% = OPENIN("${f1}")`,
-        'PRINT ;BGET#g%;"|";GET$#g%;"|";GET$#g%;"|";EOF#g%',
-        'PTR#g% = 0',
-        'PRINT ;BGET#g%;"|";EOF#g%',
-        'CLOSE#0',
-        `PRINT ;OPENIN("${missing}")`,
-        'END'
-    ].join('\n') + '\n';
+    const fixture = completedFileIOFixture(dir);
 
     const session = createNativeSession(nativeOptions());
     t.after(() => session.dispose());
-    const reference = await session.run(source, {filename: 'fio.bas'});
+    const reference = await session.run(fixture.source, {filename: 'fio.bas'});
     assert.equal(reference.status, 'completed', JSON.stringify(reference));
+    assert.equal(reference.text, fixture.output, 'independent output anchor');
+    assert.deepEqual(await readFile(fixture.path), fixture.bytes, 'independent file-byte anchor');
 
     for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        await rm(fixture.path);
         const cFile = join(dir, `${numericProfile}.c`), bin = join(dir, numericProfile);
-        await writeFile(cFile, compileSource(source, {numericProfile, allowFileIO: true}).c);
+        await writeFile(cFile, compileSource(fixture.source, {numericProfile, allowFileIO: true}).c);
+        // CPU parity also runs real ARM guest ELFs under QEMU user-mode.
+        // The same fixture's ASan/UBSan execution belongs to the host compiler
+        // suite; do not make guest behavioral qualification depend on ASan's
+        // host-specific virtual-address-space requirements.
         const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
-            ['-std=c99', '-pedantic-errors', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', cFile, '-lm', '-o', bin],
+            ['-std=c99', '-pedantic-errors', '-O2', cFile, '-lm', '-o', bin],
             {encoding: 'utf8', timeout: 30000});
         assert.ifError(built.error);
         assert.equal(built.status, 0, built.stderr);
-        const run = spawnSync(bin, [], {encoding: 'buffer', timeout: 5000, env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}});
+        const run = spawnSync(bin, [], {encoding: 'buffer', timeout: 5000});
         assert.ifError(run.error);
         assert.equal(run.status, 0, run.stderr.toString());
         assert.deepEqual(run.stdout, Buffer.from(reference.output));
         assert.equal(run.stderr.length, 0);
+        assert.deepEqual(await readFile(fixture.path), fixture.bytes, numericProfile + ' file bytes');
     }
 });
