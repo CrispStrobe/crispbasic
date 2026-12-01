@@ -4,7 +4,7 @@ import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
-import {createMacAppZip} from './sdl-app-zip.mjs';
+import {createMacAppZip, createSignedMacAppZip} from './sdl-app-zip.mjs';
 import {isFileWithinDirectory} from './bundle-paths.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
@@ -124,6 +124,7 @@ export async function bundleSDL(source, {
         implementation: 'Pinned full BBCSDL interpreter and SDL host; original BASIC source is embedded and tokenized by BBCSDL',
         lifetime: 'END/fallthrough exits the application; QUIT preserves the exit status; ON ERROR remains active',
         packageFormat: configuration.packageFormat,
+        ...(configuration.platform === 'darwin' ? {macAppSigning: process.platform === 'darwin' ? 'ad-hoc-resource-sealed' : 'unsealed-cross-host'} : {}),
         extraction: {privateDirectory: configuration.platform !== 'darwin', cleanupAfterExit: configuration.platform !== 'darwin',
             parent: configuration.platform === 'darwin' ? 'Unzip the persistent .app package' : configuration.platform === 'win32' ? 'TMPDIR or Windows user temporary directory' : 'TMPDIR or /tmp', callerWorkingDirectory: 'preserved',
             applicationResources: '@dir$', executableTemporaryFiles: true},
@@ -148,13 +149,14 @@ export async function bundleSDL(source, {
             '<plist version="1.0"><dict><key>CFBundleExecutable</key><string>launcher</string>' +
             '<key>CFBundleIdentifier</key><string>org.crispbasic.application</string><key>CFBundleName</key><string>' + xml(title) +
             '</string><key>CFBundlePackageType</key><string>APPL</string><key>NSHighResolutionCapable</key><true/></dict></plist>\n';
-        bytes = createMacAppZip([
+        const appEntries = [
             {path: prefix + 'Info.plist', bytes: Buffer.from(plist)},
             {path: prefix + 'MacOS/launcher', bytes: launcher, executable: true},
             {path: prefix + 'Resources/bundle.json', bytes: Buffer.from(JSON.stringify(metadata, null, 2) + '\n')},
             ...entries.map(entry => ({...entry, path: prefix + (entry.path === 'runtime/' + configuration.runtime || entry.path.startsWith('runtime/lib/') ?
                 'MacOS/' + entry.path.slice('runtime/'.length) : 'Resources/' + entry.path)}))
-        ]);
+        ];
+        bytes = process.platform === 'darwin' ? await createSignedMacAppZip(appEntries) : createMacAppZip(appEntries);
     }
     await mkdir(dirname(destination), {recursive: true});
     const temporary = destination + '.tmp-' + randomBytes(8).toString('hex');

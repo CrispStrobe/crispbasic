@@ -26,8 +26,10 @@ Use `--runtime-pack DIR` for a verified target pack and repeat
 `--asset FILE=PATH` to embed resources relative to the program directory.
 Linux and Windows executable packages extract into a private directory that
 permits execution and remove it after ordinary exit. macOS packages unpack
-into a persistent, relocatable `.app`; their signed executable bytes remain
-intact. macOS/Windows SDL, font and networking dependencies are statically
+into a persistent, relocatable `.app`; packaging on macOS seals the complete
+app and preserves the separately signed runtime bytes. Cross-host app ZIPs
+are unsealed until signed on macOS. macOS/Windows SDL, font and networking
+dependencies are statically
 built from pinned source. All native routes still require their operating
 system's libraries/frameworks and device drivers. See the target-specific
 instructions in [SDL-BUNDLING.md](SDL-BUNDLING.md).

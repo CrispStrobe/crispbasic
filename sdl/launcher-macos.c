@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause
- * Relocatable .app launcher. Runtime and resource files stay outside signed
- * executable bytes; packaging does not alter either signed Mach-O image. */
+ * Relocatable .app launcher. Runtime and resource files stay outside the
+ * launcher image; macOS packaging seals them in the complete app signature. */
 #define _DARWIN_C_SOURCE
 #include <mach-o/dyld.h>
 #include <sys/wait.h>

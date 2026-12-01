@@ -69,7 +69,11 @@ for(const fixture of cases){
             const unpacked=join(directory,'unpacked');await mkdir(unpacked);
             execFileSync('ditto',['-x','-k',built.path,unpacked]);
             executable=join(unpacked,'CrispBASIC.app/Contents/MacOS/launcher');
-            for(const name of ['launcher','bbcsdl'])execFileSync('codesign',['--verify','--strict',join(unpacked,'CrispBASIC.app/Contents/MacOS',name)]);
+            const app=join(unpacked,'CrispBASIC.app');
+            assert.equal(built.metadata.macAppSigning,'ad-hoc-resource-sealed');
+            assert.ok((await readFile(join(app,'Contents/_CodeSignature/CodeResources'))).length);
+            execFileSync('codesign',['--verify','--strict','--deep',app]);
+            for(const name of ['launcher','bbcsdl'])execFileSync('codesign',['--verify','--strict',join(app,'Contents/MacOS',name)]);
         }
         const runs=[];
         for(let boot=1;boot<=2;boot++){

@@ -45,7 +45,7 @@ uses the operating system's frameworks; Windows uses its system DLLs and the
 C runtime selected by the toolchain.
 
 ```sh
-# On Apple Silicon; packaging can use an existing verified pack on another host.
+# On Apple Silicon; packaging on macOS seals the complete application.
 crispbasic bundle demo.bas --target macos-arm64 -o demo.app.zip
 # Unzip, then launch the contained CrispBASIC.app, or run its launcher directly:
 CrispBASIC.app/Contents/MacOS/launcher
@@ -56,9 +56,15 @@ crispbasic bundle demo.bas --target windows-x64 -o demo.exe
 ```
 
 macOS receives a relocatable `.app` ZIP. Its Mach-O runtime and launcher are
-ad-hoc signed during the native build and remain byte-identical while
-packaging. Source, resources, metadata and notices are separate files inside
-the app. The `.app` remains on disk; resources under `@dir$` are persistent.
+ad-hoc signed during the native build. On macOS, packaging re-signs the
+assembled app's launcher and seals all resources; it verifies the complete
+app before writing the ZIP. The separately signed runtime and all resource
+bytes stay intact. Cross-host packaging from an existing verified pack remains
+available but is explicitly marked `unsealed-cross-host`: sign the assembled
+app on macOS (`codesign --force --sign - CrispBASIC.app` and
+`codesign --verify --strict --deep CrispBASIC.app`) before distributing it.
+Source, resources, metadata and notices are separate files inside the app.
+The `.app` remains on disk; modifying sealed resources invalidates its signature.
 Developer ID signing, notarization and App Store distribution are separate
 release tasks. The pinned interpreter still imposes its 260-byte path
 capacity; the launcher rejects overly long application paths explicitly.

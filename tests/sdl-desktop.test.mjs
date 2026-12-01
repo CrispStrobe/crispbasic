@@ -17,10 +17,18 @@ function macho(architecture){
     b.writeBigUInt64LE(0x100000000n,56);b.writeBigUInt64LE(4096n,64);b.writeBigUInt64LE(1024n,80);b.writeUInt32LE(7,88);b.writeUInt32LE(5,92);
     b.writeUInt32LE(0x80000028,104);b.writeUInt32LE(24,108);b.writeBigUInt64LE(512n,112);return b;
 }
-async function fixture(t,target){
+async function fixture(t,target,{realMac=false}={}){
     const directory=await mkdtemp(join(tmpdir(),'crisp-sdl-pack-'));t.after(()=>rm(directory,{recursive:true,force:true}));
     const pack=join(directory,'runtime');await mkdir(join(pack,'notices'),{recursive:true});
-    const config=sdlNativeTarget(target),binary=config.platform==='win32'?nativePeFixture():macho(config.architecture);
+    const config=sdlNativeTarget(target);let binary=config.platform==='win32'?nativePeFixture():macho(config.architecture);
+    if(realMac && process.platform==='darwin' && config.platform==='darwin'){
+        const source=join(directory,'fixture.c'), executable=join(directory,'fixture');
+        await writeFile(source,'int main(void) { return 0; }\n');
+        const cc=spawnSync('/usr/bin/clang',['-arch',config.architecture==='arm64'?'arm64':'x86_64',source,'-o',executable],{encoding:'utf8'});
+        assert.ifError(cc.error);assert.equal(cc.status,0,cc.stderr);
+        const sign=spawnSync('/usr/bin/codesign',['--force','--sign','-',executable],{encoding:'utf8'});
+        assert.ifError(sign.error);assert.equal(sign.status,0,sign.stderr);binary=await readFile(executable);
+    }
     const files=[{path:config.runtime,bytes:binary,executable:true},{path:'notices/BBCSDL-LICENSE.txt',bytes:Buffer.from('test notice')},
         {path:'notices/dependencies.json',bytes:Buffer.from('{"linkage":"static"}\n')}];
     for(const f of files)await writeFile(join(pack,f.path),f.bytes);
@@ -49,8 +57,8 @@ test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
     assert.equal(zip.readUInt32LE(central+38)>>>16,0o100755);
     assert.throws(()=>createMacAppZip([{path:'../bad',bytes:Buffer.alloc(0)}]),/Invalid app archive path/);
 });
-for(const target of ['macos-x64','macos-arm64'])test(target+' packages intact Mach-O files as a relocatable app archive',async t=>{
-    const {directory,pack,binary}=await fixture(t,target);
+for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocatable app and seals its resources on macOS',async t=>{
+    const {directory,pack,binary}=await fixture(t,target,{realMac:true});
     const asset=join(directory,'data.bin');await writeFile(asset,Buffer.from([0,13,10,255]));
     const result=await bundleSDL('PRINT "ok"\nEND',{filename:join(directory,'source.bas'),target,runtimePack:pack,
         assets:[{source:asset,path:'data.bin'}],title:'A<&>"'});
@@ -58,7 +66,25 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages intact Ma
     const parsed=spawnSync(process.platform==='win32'?'python':'python3',['-c',
         'import zipfile,json,hashlib,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint(json.dumps({i.filename:{"sha":hashlib.sha256(z.read(i)).hexdigest(),"mode":i.external_attr>>16} for i in z.infolist()}))',result.path],{encoding:'utf8'});
     assert.ifError(parsed.error);assert.equal(parsed.status,0,parsed.stderr);const files=JSON.parse(parsed.stdout);
-    for(const path of ['launcher','bbcsdl'])assert.deepEqual(files['CrispBASIC.app/Contents/MacOS/'+path],{sha:digest(binary),mode:0o100755});
+    assert.deepEqual(files['CrispBASIC.app/Contents/MacOS/bbcsdl'],{sha:digest(binary),mode:0o100755});
+    const launcher=files['CrispBASIC.app/Contents/MacOS/launcher'];assert.equal(launcher.mode,0o100755);
+    if(process.platform==='darwin'){
+        assert.equal(result.metadata.macAppSigning,'ad-hoc-resource-sealed');
+        assert.notEqual(launcher.sha,digest(binary));
+        assert.ok(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources']);
+        const unpacked=join(directory,'unpacked');await mkdir(unpacked);
+        const extract=spawnSync('/usr/bin/ditto',['-x','-k',result.path,unpacked],{encoding:'utf8'});
+        assert.ifError(extract.error);assert.equal(extract.status,0,extract.stderr);
+        const app=join(unpacked,'CrispBASIC.app');
+        const verify=()=>spawnSync('/usr/bin/codesign',['--verify','--strict','--deep',app],{encoding:'utf8'});
+        const valid=verify();assert.ifError(valid.error);assert.equal(valid.status,0,valid.stderr);
+        await writeFile(join(app,'Contents/Resources/program/data.bin'),Buffer.from([1,13,10,255]));
+        const tampered=verify();assert.ifError(tampered.error);assert.notEqual(tampered.status,0,'resource tampering must invalidate the app seal');
+    }else{
+        assert.equal(result.metadata.macAppSigning,'unsealed-cross-host');
+        assert.equal(launcher.sha,digest(binary));
+        assert.equal(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources'],undefined);
+    }
     assert.equal(files['CrispBASIC.app/Contents/Resources/program/data.bin'].sha,digest(Buffer.from([0,13,10,255])));
     assert.equal(result.sha256,digest(await readFile(result.path)));
 });
