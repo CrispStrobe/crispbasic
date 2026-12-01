@@ -220,6 +220,26 @@ runtime diagnostic; this avoids the reference implementation's unqualified
 signed-length overflow. String concatenation additionally checks the target's
 address-space and allocation limits before copying any bytes.
 
+### Definition placement
+
+A complete single-line function definition (`DEF FNname(...) = expression`)
+may precede executable code or appear between top-level statements. The `DEF`
+keyword must begin its physical source line (indentation is allowed), and the
+result expression must end that line. BBC BASIC skips the `DEF` record during
+ordinary execution; the function remains available to both earlier and later
+calls. A colon and further statements after a reachable single-line definition
+are explicitly refused rather than executed as main-program code.
+
+Multiline `DEF PROC` and `DEF FN` definitions must follow an unconditional
+top-level `END`, `QUIT`, or `ERROR code, message`. A conditional termination
+does not establish this boundary. Reachable multiline definitions retain the
+`definition-fallthrough` diagnostic: BBC BASIC would skip only the header and
+execute the following body outside its call frame. Definitions embedded after
+another statement on the same line receive `definition-placement`, because
+BBC BASIC's definition search cannot discover them. `STOP` retains its existing
+explicit refusal. Compact targets continue to refuse all user `PROC`/`FN`
+definitions.
+
 ### Array-reference procedure and function parameters
 
 C99 procedures and functions accept named array references using empty,
