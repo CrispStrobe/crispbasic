@@ -1477,7 +1477,9 @@ class Parser {
                     continue;
                 }
                 if (this.take(';')) {
-                    question = true;
+                    // A variable separator preserves the current question
+                    // mode. Only a delimiter immediately after a prompt or
+                    // newline item restores BBCSDL's question mark.
                     needVar = true;
                     continue;
                 }
