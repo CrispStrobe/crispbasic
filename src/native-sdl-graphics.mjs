@@ -16,6 +16,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const execFileAsync = promisify(execFile);
 const MAGIC = 0x31474243;
 const CHUNK_BYTES = 65536;
+const optionNames = new Set(['runtimePack', 'target', 'env', 'signal', 'startupTimeoutMs', 'requestTimeoutMs',
+    'maxOutputBytes', 'maxRequests', 'maxQueuedBytes']);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -76,7 +78,7 @@ ENDIF
 ENDIF
 ENDIF
 CLOSE#f%
-fence%=POS
+IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 THEN SYS "getcsr",0,0
 CASE op% OF
 WHEN -1,0
 WHEN 1:r%(0)=POINT(a%(0),a%(1)):rc%=1
@@ -167,9 +169,12 @@ function validSignal(signal) {
  * bytes and ABI requests. The existing bundler validates all runtime hashes and
  * native binary identities; its private snapshot is what actually executes.
  * Linux and macOS only. Native Windows descriptor transport is not qualified.
+ * startupTimeoutMs bounds renderer readiness and archive extraction. Runtime
+ * verification/packaging and local ad-hoc macOS signing precede that wait.
  */
 export async function createNativeSDLGraphics(options = {}) {
     if (!options || typeof options !== 'object' || Array.isArray(options)) throw new TypeError('options must be an object');
+    for (const name of Object.keys(options)) if (!optionNames.has(name)) throw new TypeError(`Unknown native SDL graphics option: ${name}`);
     const {runtimePack, target = hostSDLTarget(), env = {}, signal} = options;
     const configuration = sdlNativeTarget(target);
     if (!['linux', 'darwin'].includes(process.platform) || target !== hostSDLTarget())
@@ -192,7 +197,7 @@ export async function createNativeSDLGraphics(options = {}) {
     if (packReceipt.upstreamCommit !== lock.bbcSDL.commit)
         throw error('runtime-identity', 'Native SDL runtime does not identify the locked upstream commit');
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-graphics-'));
-    let child, exitResult, failure, closing = false, disposed = false, killTimer, closingPromise;
+    let child, exitResult, failure, closing = false, disposed = false, killTimer, closingPromise, cleanupPromise;
     let sequence = 0, queuedBytes = 0, requests = 0, outputBytes = 0, pending = 0;
     let tail = Promise.resolve(), diagnostics = Buffer.alloc(0);
     let exitPromise;
@@ -257,29 +262,42 @@ export async function createNativeSDLGraphics(options = {}) {
         if (queuedBytes + bytes > maxQueuedBytes) return Promise.reject(error('queue-limit', `Native SDL queue exceeds ${maxQueuedBytes} bytes`));
         admitted();
         queuedBytes += bytes; pending++;
+        // Cancellation must also release work queued behind a blocked GET.
+        const abort = () => fail(error('aborted', 'Native SDL request was cancelled'));
+        requestSignal?.addEventListener('abort', abort, {once: true});
         const promise = tail.then(async () => { assertLive(); return action(); }).catch(cause => { fail(cause); throw cause; })
-            .finally(() => { queuedBytes -= bytes; pending--; });
+            .finally(() => { queuedBytes -= bytes; pending--; requestSignal?.removeEventListener('abort', abort); });
         tail = promise.catch(() => {});
         return promise;
     }
-    async function cleanup() {
-        if (disposed) return;
-        disposed = true; signal?.removeEventListener('abort', cancelled);
-        if (child && !exitResult) {
-            kill('SIGTERM');
-            if (!killTimer) killTimer = setTimeout(() => kill('SIGKILL'), 250);
-            await exitPromise;
-        }
-        clearTimeout(killTimer);
-        await tail;
-        await rm(directory, {recursive: true, force: true});
+    function cleanup() {
+        if (cleanupPromise) return cleanupPromise;
+        cleanupPromise = (async () => {
+            disposed = true; signal?.removeEventListener('abort', cancelled);
+            if (child) {
+                if (!exitResult) {
+                    kill('SIGTERM');
+                    if (!killTimer) killTimer = setTimeout(() => kill('SIGKILL'), 250);
+                }
+                await exitPromise;
+            }
+            clearTimeout(killTimer);
+            await tail;
+            await rm(directory, {recursive: true, force: true});
+        })();
+        return cleanupPromise;
     }
     try {
         await mkdir(join(directory, 'extract'));
         const source = nativeSDLGraphicsSource();
         const bundled = await bundleSDL(source, {filename: join(directory, 'renderer.bas'),
             output: join(directory, configuration.platform === 'darwin' ? 'renderer.app.zip' : 'renderer'),
-            runtimePack: pack, target, title: 'CrispBASIC compiled graphics'});
+            runtimePack: pack, target, title: 'CrispBASIC compiled graphics',
+            // Running a private renderer must never inherit optional public
+            // distribution signing/notarization from the caller's environment.
+            ...(configuration.platform === 'darwin' ? {macosSigning: {identity: '-'}} : {})});
+        if (bundled.metadata.upstreamCommit !== lock.bbcSDL.commit)
+            throw error('runtime-identity', 'Bundled native SDL runtime does not identify the locked upstream commit');
         let executable = bundled.path;
         if (configuration.platform === 'darwin') {
             await execFileAsync('/usr/bin/ditto', ['-x', '-k', bundled.path, join(directory, 'app')], {timeout: startupTimeoutMs});
@@ -292,7 +310,7 @@ export async function createNativeSDLGraphics(options = {}) {
         for (const key of Object.keys(childEnv)) if (key.startsWith('CRISP_BASIC_SDL_RUNNER')) delete childEnv[key];
         child = spawn(executable, [], {cwd: directory, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
         exitPromise = new Promise(resolveExit => {
-            child.once('error', cause => { fail(cause); exitResult = {code: null, signal: null}; });
+            child.once('error', cause => { fail(cause); });
             child.once('close', (code, signalName) => { exitResult = {code, signal: signalName}; resolveExit(exitResult); });
         });
         const capture = bytes => {
@@ -304,8 +322,8 @@ export async function createNativeSDLGraphics(options = {}) {
         await waitResponse(0, 0, startupTimeoutMs);
         const receipt = Object.freeze({schemaVersion: 1, provider: 'native-sdl-mailbox', target,
             graphicsHostABI: 1, graphicsRevision: GRAPHICS_ABI_REVISION,
-            upstreamCommit: packReceipt.upstreamCommit, sourceSha256: digest(Buffer.from(source, 'ascii')),
-            runtimeReceiptSha256: digest(await readFile(join(pack, 'runtime.json'))),
+            upstreamCommit: bundled.metadata.upstreamCommit, sourceSha256: bundled.metadata.sourceSha256,
+            dispatcherSourceSha256: digest(Buffer.from(source, 'ascii')), bundleSha256: bundled.sha256,
             runtimeFiles: bundled.metadata.runtimeFiles});
         const provider = {
             receipt,
@@ -316,8 +334,10 @@ export async function createNativeSDLGraphics(options = {}) {
                 if (!(bytes instanceof Uint8Array) || (typeof SharedArrayBuffer !== 'undefined' && bytes.buffer instanceof SharedArrayBuffer))
                     return Promise.reject(new TypeError('Native SDL output must be owned Uint8Array bytes'));
                 if (outputBytes + bytes.byteLength > maxOutputBytes) return Promise.reject(error('output-limit', `Native SDL output exceeds ${maxOutputBytes} bytes`));
+                if (queuedBytes + bytes.byteLength + 16 > maxQueuedBytes)
+                    return Promise.reject(error('queue-limit', `Native SDL queue exceeds ${maxQueuedBytes} bytes`));
                 const snapshot = Buffer.from(bytes);
-                return enqueue(snapshot.length, async () => {
+                return enqueue(snapshot.length + 16, async () => {
                     for (let offset = 0; offset < snapshot.length; offset += CHUNK_BYTES)
                         await exchange(0, snapshot.subarray(offset, offset + CHUNK_BYTES), 0, requestSignal);
                 }, requestSignal, () => { outputBytes += snapshot.length; });
@@ -339,6 +359,7 @@ export async function createNativeSDLGraphics(options = {}) {
                 closingPromise = (async () => {
                     try {
                         await tail;
+                        if (!failure && exitResult) throw error('renderer-exit', `Native SDL renderer exited before graceful shutdown (${exitResult.code ?? exitResult.signal})`);
                         if (!failure && !exitResult) {
                             await exchange(-1, Buffer.alloc(0), 0);
                             const deadline = performance.now() + 2000;
