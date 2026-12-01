@@ -30,7 +30,7 @@ test('PRIVATE outside a definition has a mapped syntax diagnostic', () => {
 });
 
 test('PRIVATE declarations require scalar names or whole empty-parenthesis arrays', () => {
-    for (const item of ['', 'a%(2)', 'a$(0)', 'a%=', 'a%+1', 'a%,', 'TIME', '?100', 's{}']) {
+    for (const item of ['', 'a%(2)', 'a$(0)', 'a%=', 'a%+1', 'a%,', 'TIME', '?100', 's{(1)}']) {
         const source = `10 END\n40 DEF PROCtest\n60 PRIVATE ${item}\n80 ENDPROC\n`;
         assert.throws(() => compileSource(source, {filename: 'private-declaration.bas'}), error => {
             assert.ok(error instanceof CompileError);

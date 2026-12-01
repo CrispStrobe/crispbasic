@@ -59,7 +59,7 @@ test('unsupported syntax is not silently deleted or handed to GCC', () => {
         'PRINT MID$("a")\nEND\n',
         'EXIT FOR\n',
         'LOCAL x%\n',
-        'ON ERROR PRINT "handled"\n',
+        'ON TIMER 1\n',
         'GOTO 10\n'
     ])
         assert.throws(() => compileSource(source), CompileError, source);

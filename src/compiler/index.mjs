@@ -328,7 +328,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 i += name.length;
                 continue;
             }
-            const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#])/.exec(
+            const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/.exec(
                 text.slice(i)
             );
             if (!op && dataExpression) {
@@ -422,7 +422,7 @@ function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
-    if (['builtin', 'variable', 'graphics-value'].includes(node.kind))
+    if (['builtin', 'variable', 'struct-member', 'graphics-value'].includes(node.kind))
         return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'call') {
         if (functionTypes?.has(node.name)) return functionTypes.get(node.name);
@@ -505,6 +505,7 @@ class Parser {
         this.hasArrayExpressions = false;
         this.hasGosub = false;
         this.hasErrorTrapping = false;
+        this.hasStructs = false;
         this.seenLines = new Set();
         this.graphicsToken = null;
         this.context = null;
@@ -581,6 +582,8 @@ class Parser {
             query.endLine = this.expect(')').line;
             return query;
         }
+        if (this.token.kind === 'name' && this.tokens[this.i + 1]?.value === '{')
+            this.error('DIM(struct{}) raw byte-size layout is unsupported', t, 'forbidden-feature');
         const variable = this.wholeArrayOperand();
         let axis = null;
         // The reference checks the raw character immediately following ().
@@ -600,6 +603,77 @@ class Parser {
         }
         return this.wholeArrayOperand();
     }
+    parseStructFields() {
+        const fields = [];
+        if (!this.is('}')) {
+            do {
+                const ft = this.token;
+                if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
+                    this.error('expected a structure member name', ft, 'syntax');
+                this.i++;
+                if (this.take('{')) {
+                    if (this.take('}')) {
+                        this.expect('=');
+                        fields.push({kind: 'substruct', name: ft.value, fields: null, proto: this.parseStructRef(), t: ft});
+                    } else {
+                        fields.push({kind: 'substruct', name: ft.value, fields: this.parseStructFields(), proto: null, t: ft});
+                    }
+                } else if (this.take('(')) {
+                    const bounds = this.list(')', () => this.expression());
+                    if (!bounds.length) this.error('structure array members require dimension bounds', ft, 'syntax');
+                    fields.push({kind: 'array', name: ft.value, varKind: variableKind(ft.value), bounds, t: ft});
+                } else {
+                    fields.push({kind: 'scalar', name: ft.value, varKind: variableKind(ft.value), t: ft});
+                }
+            } while (this.take(','));
+        }
+        this.expect('}');
+        return fields;
+    }
+    parseStructRef() {
+        const t = this.token;
+        if (t.kind !== 'name' || /^(PROC|FN)/.test(t.value))
+            this.error('expected a structure reference', t, 'syntax');
+        this.i++;
+        const node = this.parseStructAccess(t);
+        if (node.kind !== 'struct-ref')
+            this.error('expected a structure reference ending with {}', t, 'syntax');
+        return node;
+    }
+    parseStructAccess(nameTok) {
+        this.hasStructs = true;
+        let baseIndices = null;
+        if (this.take('{')) {
+            if (this.take('(')) {
+                baseIndices = this.list(')', () => this.expression());
+                if (!baseIndices.length) this.error('structure array subscript cannot be empty', nameTok, 'syntax');
+            }
+            this.expect('}');
+            if (!this.is('.'))
+                return {kind: 'struct-ref', base: nameTok.value, baseIndices, path: [], t: nameTok};
+        }
+        const path = [];
+        while (this.take('.')) {
+            const ft = this.token;
+            if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
+                this.error('expected a structure member name after .', ft, 'syntax');
+            this.i++;
+            if (this.take('{')) {
+                this.expect('}');
+                path.push(ft.value);
+                if (!this.is('.'))
+                    return {kind: 'struct-ref', base: nameTok.value, baseIndices, path, t: nameTok};
+            } else if (this.is('.')) {
+                path.push(ft.value);
+            } else {
+                const indices = this.take('(') ? this.list(')', () => this.expression()) : null;
+                if (indices?.length === 0)
+                    this.error('whole-array structure member expressions are outside the compiled subset', ft, 'unsupported-array-expression');
+                return {kind: 'struct-member', base: nameTok.value, baseIndices, path, field: ft.value, indices, name: ft.value, t: ft};
+            }
+        }
+        this.error('incomplete structure member reference', nameTok, 'syntax');
+    }
     callArgument() {
         const t = this.token, open = this.tokens[this.i + 1], close = this.tokens[this.i + 2];
         if (t.kind === 'name' && !/^(PROC|FN)/.test(t.value) &&
@@ -609,10 +683,18 @@ class Parser {
             this.i += 3;
             return {kind: 'array-ref', name: t.value, indices: [], endLine: close.line, t};
         }
+        if (t.kind === 'name' && !/^(PROC|FN)/.test(t.value) &&
+            open?.kind === 'operator' && (open.value === '{' || open.value === '.')) {
+            const saved = this.i;
+            this.i++;
+            const node = this.parseStructAccess(t);
+            if (node.kind === 'struct-ref' && (this.is(',') || this.is(')'))) return node;
+            this.i = saved;
+        }
         const argument = this.expression();
         // RETURN actuals are writable names (possibly subscripted), not
         // arbitrary expressions that happen to reduce to a variable node.
-        return {...argument, callLvalue: argument.kind === 'variable' && argument.t === t,
+        return {...argument, callLvalue: (argument.kind === 'variable' || argument.kind === 'struct-member') && argument.t === t,
             callEndLine: this.tokens[this.i - 1].line};
     }
     graphics(t) {
@@ -740,6 +822,12 @@ class Parser {
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             if (arrayInitializer && t.value.startsWith('FN'))
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
+            if (!this.dataExpression && !t.value.startsWith('FN') && (this.is('{') || this.is('.'))) {
+                const node = this.parseStructAccess(t);
+                if (node.kind === 'struct-ref')
+                    this.error('structure raw memory addresses are unsupported', t, 'forbidden-feature');
+                return node;
+            }
             const hasArgs = !!this.take('('),
                 args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
                     ? this.callArgument() : this.expression()) : [];
@@ -824,11 +912,17 @@ class Parser {
         }
         return left;
     }
-    variable(allowTime = false, localArray = false) {
+    variable(allowTime = false, localArray = false, allowStruct = false) {
         const t = this.token;
         if (allowTime && this.take('TIME')) return {kind: 'time', t};
         if (t.kind !== 'name' || /^(PROC|FN)/.test(t.value)) this.error('expected a static variable name', t);
         this.i++;
+        if (this.is('{') || this.is('.')) {
+            const node = this.parseStructAccess(t);
+            if (node.kind === 'struct-ref' && !allowStruct)
+                this.error('structure reference is not valid here', t, 'syntax');
+            return node;
+        }
         let indices = null;
         if (this.take('(')) indices = this.list(')', () => this.expression());
         if (indices?.length === 0 && !localArray)
@@ -887,7 +981,14 @@ class Parser {
         const params = this.take('(') ? this.list(')', () => {
             const returnToken = this.take('RETURN');
             const start = this.i;
-            const parameter = this.variable(false, true);
+            const parameter = this.variable(false, true, true);
+            if (parameter.kind === 'struct-ref') {
+                if (returnToken || parameter.baseIndices || parameter.path.length)
+                    this.error('structure parameters must be plain name{}', parameter.t, 'syntax');
+                return {kind: 'variable', name: parameter.base, indices: null, struct: true, t: parameter.t};
+            }
+            if (parameter.kind === 'struct-member')
+                this.error('structure members cannot be formal parameters', parameter.t, 'syntax');
             if (returnToken) {
                 parameter.returnParameter = true;
                 this.hasReturnParameters = true;
@@ -905,7 +1006,7 @@ class Parser {
             }
             return parameter;
         }) : [];
-        if (new Set(params.map((p) => p.name + (p.array ? '()' : ''))).size !== params.length)
+        if (new Set(params.map((p) => p.name + (p.array ? '()' : p.struct ? '{}' : ''))).size !== params.length)
             this.error('duplicate parameter', name, 'syntax');
         // Executing DEF skips its physical record. Only a function whose
         // complete result is on that record is safe to pass through; a
@@ -1242,9 +1343,14 @@ class Parser {
             return {kind: 'vdu', items, t};
         }
         if (this.take('SWAP')) {
-            const left = this.variable(false, true);
+            const left = this.variable(false, true, true);
             this.expect(',');
-            const right = this.variable(false, true);
+            const right = this.variable(false, true, true);
+            if (left.kind === 'struct-ref' || right.kind === 'struct-ref') {
+                if (left.kind !== 'struct-ref' || right.kind !== 'struct-ref')
+                    this.error('SWAP requires matching structure references', t, 'type');
+                return {kind: 'swap-struct', left, right, t};
+            }
             return {kind: 'swap', left, right, t};
         }
         if (this.take('LEFT$') || this.take('MID$') || this.take('RIGHT$')) {
@@ -1285,6 +1391,25 @@ class Parser {
         if (this.take('DIM')) {
             const variables = [];
             do {
+                const nt = this.token;
+                if (nt.kind === 'name' && !/^(PROC|FN)/.test(nt.value) && this.tokens[this.i + 1]?.value === '{') {
+                    this.hasStructs = true;
+                    this.i += 2;
+                    let indices = null;
+                    if (this.take('(')) {
+                        indices = this.list(')', () => this.expression());
+                        if (!indices.length) this.error('structure array DIM requires dimension bounds', nt, 'syntax');
+                    }
+                    if (this.take('}')) {
+                        this.expect('=');
+                        const proto = this.parseStructRef();
+                        variables.push({kind: 'struct-dim', name: nt.value, indices, fields: null, proto, t: nt});
+                    } else {
+                        const fields = this.parseStructFields();
+                        variables.push({kind: 'struct-dim', name: nt.value, indices, fields, proto: null, t: nt});
+                    }
+                    continue;
+                }
                 const v = this.variable();
                 if (!v.indices)
                     this.error(
@@ -1309,7 +1434,16 @@ class Parser {
             }
             const variables = [];
             do {
-                variables.push(this.variable(false, true));
+                const v = this.variable(false, true, true);
+                if (v.kind === 'struct-ref') {
+                    if (v.baseIndices || v.path.length)
+                        this.error(`${t.value} structure declarations must use plain name{}`, v.t, 'syntax');
+                    variables.push({kind: 'struct-var', name: v.base, indices: null, t: v.t});
+                } else {
+                    if (v.kind === 'struct-member')
+                        this.error(`${t.value} cannot bind a structure member`, v.t, 'syntax');
+                    variables.push(v);
+                }
             } while (this.take(','));
             if (variables.some((v) => v.indices?.length))
                 this.error(`${t.value} array declarations must use empty (); array-element bindings are outside the compiled subset`, t, 'syntax');
@@ -1465,7 +1599,12 @@ class Parser {
         }
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
-            const variable = this.variable(true, true);
+            const variable = this.variable(true, true, true);
+            if (variable.kind === 'struct-ref') {
+                this.expect('=');
+                const source = this.parseStructRef();
+                return {kind: 'struct-assign', target: variable, source, t};
+            }
             let op = null;
             if (variable.kind === 'time') {
                 if (!this.take('=')) this.error('expected an assignment operator', this.token, 'syntax');
@@ -1580,6 +1719,8 @@ class Generator {
         this.numericProfile = numericProfile;
         this.variables = new Map();
         this.arrays = new Map();
+        this.structs = new Map();
+        this.structArrays = new Map();
         this.privateSites = [];
         this.serial = 0;
         this.lines = [];
@@ -1684,7 +1825,87 @@ class Generator {
         this.emit(`cb_release(${v});`);
         return n;
     }
+    structName(name) {
+        if (!this.structs.has(name)) this.structs.set(name, `cb_s_${this.structs.size}`);
+        return this.structs.get(name);
+    }
+    structArrayName(name) {
+        if (!this.structArrays.has(name)) this.structArrays.set(name, `cb_sa_${this.structArrays.size}`);
+        return this.structArrays.get(name);
+    }
+    structSlotPtr(ref) {
+        let slot;
+        if (ref.baseIndices) {
+            const sa = this.structArrayName(ref.base);
+            const idxNames = ref.baseIndices.map(expr => {
+                const v = this.expression(expr), n = this.fresh('sidx');
+                this.emit(`int32_t ${n} = cb_as_int32(${v}); cb_release(${v});`);
+                return n;
+            });
+            const arr = this.fresh('sidxs');
+            this.emit(`int32_t ${arr}[] = {${idxNames.join(', ')}};`);
+            slot = this.fresh('sslot');
+            this.emit(`cb_struct **${slot} = cb_struct_array_at(&${sa}, ${idxNames.length}u, ${arr});`);
+        } else {
+            const sn = this.structName(ref.base);
+            slot = this.fresh('sslot');
+            this.emit(`cb_struct **${slot} = &${sn}.ptr;`);
+        }
+        for (const step of ref.path) {
+            const next = this.fresh('sslot');
+            this.emit(`cb_struct **${next} = cb_struct_field_sub(*${slot}, ${cstring(step)});`);
+            slot = next;
+        }
+        return slot;
+    }
+    emitStructBuild(fields, proto) {
+        if (proto) {
+            const pslot = this.structSlotPtr(proto);
+            const out = this.fresh('struct');
+            this.emit(`cb_struct *${out} = cb_struct_clone_zero(*${pslot});`);
+            return out;
+        }
+        const out = this.fresh('struct');
+        this.emit(`cb_struct *${out} = cb_struct_new(${fields.length}u);`);
+        fields.forEach((f, idx) => {
+            if (f.kind === 'scalar') {
+                this.emit(`cb_struct_init_scalar(${out}, ${idx}u, ${cstring(f.name)}, ${f.varKind});`);
+            } else if (f.kind === 'array') {
+                const bnames = f.bounds.map(x => {
+                    const v = this.expression(x), b = this.fresh('bound');
+                    this.emit(`int32_t ${b} = cb_dimension_bound(${v});`);
+                    return b;
+                });
+                const bArr = this.fresh('bounds');
+                this.emit(`int32_t ${bArr}[] = {${bnames.join(', ')}};`);
+                this.emit(`cb_struct_init_array(${out}, ${idx}u, ${cstring(f.name)}, ${f.varKind}, ${bnames.length}u, ${bArr});`);
+            } else if (f.kind === 'substruct') {
+                const sub = this.emitStructBuild(f.fields, f.proto);
+                this.emit(`cb_struct_init_sub(${out}, ${idx}u, ${cstring(f.name)}, ${sub});`);
+            }
+        });
+        return out;
+    }
     pointer(variable, owners = null) {
+        if (variable.kind === 'struct-member') {
+            const slot = this.structSlotPtr(variable);
+            if (variable.indices === null) {
+                const p = this.fresh('sfield');
+                this.emit(`cb_var *${p} = cb_struct_field_var(*${slot}, ${cstring(variable.field)});`);
+                return p;
+            }
+            const arr = this.fresh('sarr'), index = this.fresh('index');
+            this.emit(`cb_array *${arr} = cb_struct_field_array(*${slot}, ${cstring(variable.field)});`);
+            this.emit(`size_t ${index} = 0;`);
+            variable.indices.forEach((expression, dimension) => {
+                this.emit(`cb_index_dimension(${arr}, ${dimension});`);
+                const value = this.expression(expression);
+                this.emit(`${index} = cb_index(${arr}, ${dimension}, ${index}, ${value});`);
+            });
+            const p = this.fresh('element');
+            this.emit(`cb_var *${p} = cb_element(${arr}, ${variable.indices.length}, ${index});`);
+            return p;
+        }
         const name = this.name(variable);
         if (variable.indices === null) return `&${name}`;
         if (!variable.indices.length) this.error('whole-array value is unsupported', variable.t);
@@ -1771,6 +1992,8 @@ class Generator {
                           ? 'cb_number_value(3.141592653589793238462643383279502884L)'
                           : `cb_integer_value(${e.value === 'TRUE' ? '-1' : '0'})`
                 );
+            case 'struct-member':
+                return this.temp(`cb_get(${this.pointer(e)})`);
             case 'variable':
                 return this.temp(`cb_get(${this.pointer(e)})`);
             case 'graphics-value': {
@@ -1885,6 +2108,10 @@ class Generator {
             scope = this.fresh('parameters');
             this.emit(`cb_scope_record *${scope} = NULL;`);
             for (const parameter of def.params) {
+                if (parameter.struct) {
+                    this.emit(`cb_capture_struct(&${scope}, &${this.structName(parameter.name)});`);
+                    continue;
+                }
                 const name = this.name(parameter);
                 // Formal discovery creates scalar bindings before any actual
                 // is resolved. This matters for previously undefined RETURN
@@ -1895,6 +2122,17 @@ class Generator {
         }
         const values = e.args.map((argument, index) => {
             const parameter = def?.params[index];
+            if (parameter?.struct) {
+                if (argument.kind !== 'struct-ref')
+                    this.error('structure parameters require a structure reference argument', argument.t, 'type');
+                const slot = this.structSlotPtr(argument);
+                const value = this.fresh('argument');
+                this.emit(`if (!*${slot}) cb_fail("Unknown structure");`);
+                this.emit(`cb_struct *${value} = cb_struct_retain(*${slot});`);
+                return value;
+            }
+            if (argument.kind === 'struct-ref')
+                this.error('structure arguments require a structure parameter', argument.t, 'type');
             if (parameter?.array) {
                 if (argument.kind !== 'array-ref')
                     this.error('array parameters require a named whole-array argument', argument.t, 'unsupported-array-argument');
@@ -2418,8 +2656,41 @@ class Generator {
                 this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
                 break;
             }
+            case 'struct-assign': {
+                const dst = this.structSlotPtr(s.target);
+                const src = this.structSlotPtr(s.source);
+                this.emit(`cb_struct_copy_values(*${dst}, *${src});`);
+                break;
+            }
+            case 'swap-struct': {
+                const left = this.structSlotPtr(s.left);
+                const right = this.structSlotPtr(s.right);
+                this.emit(`cb_struct_swap(${left}, ${right});`);
+                break;
+            }
             case 'dim':
                 for (const v of s.variables) {
+                    if (v.kind === 'struct-dim') {
+                        if (v.indices) {
+                            const dims = v.indices.map(x => {
+                                const value = this.expression(x), bound = this.fresh('bound');
+                                this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
+                                return bound;
+                            });
+                            const b = this.fresh('bounds');
+                            this.emit(`int32_t ${b}[] = {${dims.join(', ')}};`);
+                            const proto = this.emitStructBuild(v.fields, v.proto);
+                            const sa = this.structArrayName(v.name);
+                            this.emit(`cb_struct_array_dim(&${sa}, ${dims.length}u, ${b}, ${proto});`);
+                            this.emit(`cb_struct_release(${proto});`);
+                        } else {
+                            const built = this.emitStructBuild(v.fields, v.proto);
+                            const sn = this.structName(v.name);
+                            this.emit(`cb_struct_bind(&${sn}, ${built});`);
+                            this.emit(`cb_struct_release(${built});`);
+                        }
+                        continue;
+                    }
                     const name = this.name(v),
                         dims = v.indices.map(x => {
                             const value = this.expression(x), bound = this.fresh('bound');
@@ -2433,6 +2704,10 @@ class Generator {
                 break;
             case 'local':
                 for (const v of s.variables) {
+                    if (v.kind === 'struct-var') {
+                        this.emit(`cb_local_struct(&cb_scope, &${this.structName(v.name)});`);
+                        continue;
+                    }
                     const n = this.name(v);
                     this.emit(
                         v.indices === null
@@ -2451,10 +2726,11 @@ class Generator {
                     break;
                 }
                 const site = this.fresh('private');
-                const slots = s.variables.map(variable => ({
-                    name: this.name(variable), array: variable.indices !== null,
-                    kind: variableKind(variable.name)
-                }));
+                const slots = s.variables.map(variable =>
+                    variable.kind === 'struct-var'
+                        ? {name: this.structName(variable.name), array: 2, kind: 0}
+                        : {name: this.name(variable), array: variable.indices !== null ? 1 : 0, kind: variableKind(variable.name)}
+                );
                 this.privateSites.push({site, slots});
                 this.emit(`cb_private_enter(&cb_scope, &${site});`);
                 break;
@@ -2850,7 +3126,7 @@ class Generator {
             const isFn = def.name.startsWith('FN');
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
-                    `${p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
+                    `${p.struct ? 'cb_struct *' : p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
                     ...(p.returnParameter ? [`${p.array ? 'cb_array' : 'cb_var'} *cb_return_${j}`] : [])
                 ])].join(', ')}) {`
             );
@@ -2870,6 +3146,11 @@ class Generator {
             // reference's reverse order. Scalar and array names are distinct.
             for (let j = def.params.length - 1; j >= 0; j--) {
                 const p = def.params[j];
+                if (p.struct) {
+                    const n = this.structName(p.name);
+                    this.emit(`cb_struct_bind(&${n}, cb_arg_${j}); cb_struct_release(cb_arg_${j});`);
+                    continue;
+                }
                 const n = this.name(p);
                 this.emit(`${p.array ? 'cb_bind_array' : 'cb_set'}(&${n}, cb_arg_${j});`);
             }
@@ -2947,11 +3228,13 @@ class Generator {
                 ([name, c]) =>
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
-            .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`));
+            .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`))
+            .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL};`))
+            .concat([...this.structArrays].map(([, c]) => `static cb_struct_array ${c} = {0, 0, NULL, NULL};`));
         for (const {site, slots} of this.privateSites) {
             declarations.push(`static cb_private_slot ${site}_slots[] = {`,
-                ...slots.map(slot => `    {${slot.array ? 1 : 0}, &${slot.name}, ` +
-                    (slot.array ? '{.vector = {-2, 0, 0, NULL, NULL}}}' :
+                ...slots.map(slot => `    {${slot.array}, &${slot.name}, ` +
+                    (slot.array === 2 ? '{.structure = NULL}}' : slot.array ? '{.vector = {-2, 0, 0, NULL, NULL}}}' :
                         `{.scalar = {${slot.kind}, 0, {0, 0, NULL, 1, 0}}}}`) + ','),
                 '};', `static cb_private_site ${site} = {0, ${slots.length}, ${site}_slots};`);
         }
@@ -2961,7 +3244,7 @@ class Generator {
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.flatMap(p => [
-                    p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.array ? 'cb_array *' : 'cb_var *'] : [])
+                    p.struct ? 'cb_struct *' : p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.array ? 'cb_array *' : 'cb_var *'] : [])
                 ])].join(', ')});`
         );
         return [
@@ -3039,7 +3322,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024

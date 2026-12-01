@@ -91,7 +91,7 @@ test('external manifests select exact tracked paths and refuse ambiguous or miss
 test('a complete synthetic Git census records refusals, exclusions, source hashes and incremental receipts', async () => {
     const root = await createRepository({
         'ok.bas': 'PRINT 1\nEND\n', 'text.bbc': 'PRINT "text file"\nEND\n',
-        'unsupported.bas': 'GOTO 10\n', 'invalid.bas': Buffer.from([0xc3, 0x28]),
+        'unsupported.bas': 'TRACE ON\n', 'invalid.bas': Buffer.from([0xc3, 0x28]),
         'mixed.bas': '10 PRINT 1\nEND\n', 'binary.bbc': russell,
         'riscos/program,ffb': acorn, 'extra/example.txt': 'PRINT 2\nEND\n', 'notes.txt': 'Excluded prose\n'
     });

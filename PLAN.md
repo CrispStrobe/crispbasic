@@ -353,14 +353,14 @@ remaining pure-language gap across real-world BBC BASIC programs.
      clear `CompileError`.
 
 ### Definition of Done (DoD)
-- [ ] Scalar, string, array, and nested sub-structure members, structure arrays,
+- [x] Scalar, string, array, and nested sub-structure members, structure arrays,
       whole-structure copy/`SWAP`, and structure `PROC`/`FN` parameters match
       native and WASM BBCSDL in differential parity suites.
-- [ ] String members inside structures are reference-counted/freed cleanly
+- [x] String members inside structures are reference-counted/freed cleanly
       across `LOCAL`, copy, and scope exit with zero leaks or double-frees.
-- [ ] Raw memory layout / pointer indirection on structures fails closed with
+- [x] Raw memory layout / pointer indirection on structures fails closed with
       `forbidden-feature`.
-- [ ] `COMPILER.md` updated with full structure specification and boundaries.
+- [x] `COMPILER.md` updated with full structure specification and boundaries.
 
 ---
 

@@ -527,6 +527,7 @@ class CompactGenerator {
         }
     }
     build() {
+        if (this.parser.hasStructs) this.error('structures require the full C99 profile', this.main[0]);
         if (this.parser.definitions.length) this.error('user PROC/FN definitions require the full C99 profile', this.parser.definitions[0]);
         for (const node of this.main) this.discover(node);
         const staticBytes = this.variables.size * 4 + [...this.arrays.values()].reduce((sum, array) => sum + array.count * 4 + 1, 0);
