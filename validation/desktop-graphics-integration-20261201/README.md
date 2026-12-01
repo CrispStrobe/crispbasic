@@ -48,9 +48,9 @@ attached to their original source commit; they are not described as reruns.
 
 The two PRs merge without conflicts and have zero changed-path overlap.
 `src/compiler/`, `package.json`, `PLAN.md`, and `COMPILER.md` remain identical
-to the listed main revision. Draft compiler PR #30 is excluded. Its source
-language emitter remains the prerequisite for completing the new graphics
-queries as compiled BASIC expressions.
+to the listed main revision. Draft compiler PR #30 is excluded. The deferred
+graphics source-language emitter must follow that compiler work before the new
+queries can be used as compiled BASIC expressions.
 
 ## Executed baseline
 
