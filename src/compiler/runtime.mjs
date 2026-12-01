@@ -1910,6 +1910,12 @@ static void cb_file_bput(int64_t channel, cb_value value, int no_newline) {
         for (i = 0; i < value.text->length; i++) cb_file_write_byte(file, value.text->data[i]);
         if (!no_newline) cb_file_write_byte(file, 10);
     } else {
+        /* BBCSDL's unchecked real-to-integer BPUT conversion has native
+         * architecture-dependent results outside int64. Keep that boundary
+         * explicit rather than substituting a catchable ERR 20. */
+        if (!value.integer && (!isfinite(value.number) ||
+            value.number < -9223372036854775808.0L || value.number >= 9223372036854775808.0L))
+            cb_file_unsupported("numeric BPUT values outside the signed 64-bit range are outside the compiled managed-file subset");
         cb_file_write_byte(file, (unsigned char)cb_as_int64(value));
         if (no_newline) cb_file_error(16, "Syntax error");
     }

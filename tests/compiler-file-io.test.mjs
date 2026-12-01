@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {symlink, writeFile} from 'node:fs/promises';
+import {readFile, symlink, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {CompileError, compileSource, parseCompilerSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
@@ -27,6 +27,15 @@ test('file I/O is opt-in on every compiler target', () => {
     for (const target of listCompilerTargets()) {
         assert.throws(() => compileSource(sample, {target: target.id, filename: 'fio.bas'}), error =>
             error instanceof CompileError && error.code === 'unsupported-file-io');
+    }
+});
+
+test('BPUT# and CLOSE# require parentheses around channel arithmetic', () => {
+    for (const [statement, column] of [['BPUT#5+1,65', 9], ['CLOSE#5+1', 10]]) {
+        assert.throws(() => compileSource(`PRINT "before"\n  ${statement}\n`, {
+            allowFileIO: true, filename: 'channel.bas'
+        }), error => error instanceof CompileError && error.code === 'syntax' &&
+            error.line === 2 && error.column === column);
     }
 });
 
@@ -124,6 +133,21 @@ test('a failed write channel remains closable but subsequent queries fail outsid
         assert.equal(result.status, 1);
         assert.equal(result.stdout, 'caught\r\n');
         assert.match(result.stderr, /BASIC line \d+:.*failed.*write/i);
+    }
+});
+
+test('out-of-int64 numeric BPUT is an explicit host boundary outside BASIC error trapping', async t => {
+    const directory = await workspace(t), path = join(directory, 'numeric.bin');
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        for (const expression of ['2^63', '-2^64', '1E30', '-1E30']) {
+            const source = `ON ERROR PRINT "caught":END\nf%=OPENOUT("${path}")\n` +
+                `BPUT#f%,${expression}\nPRINT "after"\nCLOSE#f%\nEND\n`;
+            const result = await buildAndRunFileSource(directory, source, {numericProfile});
+            assert.equal(result.status, 1, numericProfile + ': ' + expression);
+            assert.equal(result.stdout, '');
+            assert.match(result.stderr, /BASIC line 3: numeric BPUT values outside the signed 64-bit range/);
+            assert.deepEqual(await readFile(path), Buffer.alloc(0));
+        }
     }
 });
 

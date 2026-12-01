@@ -1102,12 +1102,12 @@ class Parser {
         if (this.allowFileIO && this.take('CLOSE')) {
             this.hasFileIO = true;
             this.expect('#');
-            return {kind: 'file-close', ch: this.expression(), t};
+            return {kind: 'file-close', ch: this.primary(), t};
         }
         if (this.allowFileIO && this.take('BPUT')) {
             this.hasFileIO = true;
             this.expect('#');
-            const ch = this.expression();
+            const ch = this.primary();
             this.expect(',');
             const value = this.expression();
             const noNewline = !!this.take(';');

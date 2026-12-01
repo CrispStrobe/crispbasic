@@ -13,6 +13,12 @@ const trap = 'ON ERROR PRINT ;ERR;":";REPORT$:END\n';
 const effect = 'END\nDEF FNeffect\nPRINT "effect"\n=65\n';
 const byteCases = [
     {
+        name: 'parenthesized channel arithmetic works for BPUT and CLOSE',
+        source: 'f%=OPENOUT("@FILE@")\nBPUT#(f%+0),65\nCLOSE#(f%+0)\nf%=OPENIN("@FILE@")\nPRINT ;BGET#f%+1\nCLOSE#f%\nEND\n',
+        output: '66\r\n',
+        bytes: Buffer.from('A')
+    },
+    {
         name: 'repeated EOF reads return zero and empty strings without advancing PTR',
         seed: Buffer.alloc(0),
         source: 'f%=OPENIN("@FILE@")\nFOR i%=1 TO 3:PRINT ;BGET#f%;":";LEN(GET$#f%);":";PTR#f%;":";EOF#f%:NEXT\nCLOSE#f%\nEND\n',
@@ -34,6 +40,11 @@ const byteCases = [
         name: 'numeric BPUT and string newline controls produce exact file bytes',
         source: 'f%=OPENOUT("@FILE@")\nBPUT#f%,-1:BPUT#f%,321:BPUT#f%,"hi":BPUT#f%,CHR$0+CHR$128;\nCLOSE#f%\nEND\n',
         bytes: Buffer.from([255, 65, 104, 105, 10, 0, 128])
+    },
+    {
+        name: 'numeric BPUT truncates fractions and preserves signed64 integer boundaries',
+        source: 'f%=OPENOUT("@FILE@")\nBPUT#f%,65.9:BPUT#f%,-257.9\nBPUT#f%,&7FFFFFFFFFFFFFFF:BPUT#f%,&8000000000000000\nBPUT#f%,2^63-2048:BPUT#f%,-2^63\nCLOSE#f%\nEND\n',
+        bytes: Buffer.from([65, 255, 255, 0, 0, 0])
     },
     {
         name: 'OPENUP preserves surrounding bytes when alternating reads and writes',
