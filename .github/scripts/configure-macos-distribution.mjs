@@ -47,7 +47,7 @@ if (process.argv[2] === '--cleanup') {
     const previous = security(['list-keychains', '-d', 'user']).stdout.toString('utf8');
     const previousKeychains = [...previous.matchAll(/"([^"\r\n]+)"/g)].map(match => match[1]);
     await mkdir(dirname(statePath), {recursive: true});
-    let created = false, stateWritten = false;
+    let created = false, stateWritten = false, setupFailure;
     try {
         await writeFile(certificate, certificateBytes, {flag: 'wx', mode: 0o600});
         security(['create-keychain', '-p', password, keychain]);
@@ -70,6 +70,7 @@ if (process.argv[2] === '--cleanup') {
         }
         await appendFile(process.env.GITHUB_ENV, environment.join('\n') + '\n');
     } catch (error) {
+        setupFailure = error;
         // A state-file failure must still remove this newly created keychain,
         // without following an older run's state or obscuring the setup error.
         const failures = [];
@@ -86,5 +87,12 @@ if (process.argv[2] === '--cleanup') {
         }
         if (failures.length) error.message += `; cleanup also failed while ${failures.join(' and ')}`;
         throw error;
-    } finally { certificateBytes.fill(0); await rm(certificate, {force: true}); }
+    } finally {
+        certificateBytes.fill(0);
+        try { await rm(certificate, {force: true}); }
+        catch {
+            if (setupFailure) setupFailure.message += '; removing the temporary certificate also failed';
+            else throw new Error('Removing the temporary distribution certificate failed');
+        }
+    }
 }

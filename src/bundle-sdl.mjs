@@ -74,6 +74,11 @@ export async function bundleSDL(source, {
         receipt.macOSSigning.identity !== signing.identity || receipt.macOSSigning.hardenedRuntime !== true ||
         receipt.macOSSigning.secureTimestamp !== true))
         throw new Error('Developer ID app signing requires a runtime pack built with the same Developer ID identity and hardened runtime');
+    if (signing?.entitlements) {
+        const path = resolve(signing.entitlements); inputs.push(path);
+        if (receipt.macOSSigning.runtimeEntitlementsSha256 !== digest(await readFile(path)))
+            throw new Error('macOS runtime entitlements differ from the signed pack; rebuild it before bundling');
+    }
     const launcherPath = join(pack, validatePath(receipt.launcher?.path));
     const launcher = await readFile(launcherPath); inputs.push(launcherPath);
     if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
