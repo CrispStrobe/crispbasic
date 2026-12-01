@@ -419,6 +419,13 @@ class CompactGenerator {
                 if (s.items.at(-1)?.kind !== 'semicolon') this.emit('cb_newline();');
                 return;
             }
+            case 'on-error':
+            case 'on-error-off':
+            case 'local-error':
+            case 'restore-error':
+            case 'report':
+                this.error('ON ERROR handling requires the full C99 profile', s);
+                return;
             case 'on-proc':
                 this.error('computed PROC dispatch requires the full C99 profile', s);
                 return;

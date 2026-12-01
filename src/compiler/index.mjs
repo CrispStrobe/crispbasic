@@ -177,6 +177,7 @@ const keywords = [
         'OFF',
         'PLOT',
         'PTR',
+        'REPORT$',
         'WIDTH'
     ])
 ].sort((a, b) => b.length - a.length);
@@ -416,8 +417,8 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
-    if (node.kind === 'string') return STRING_RESULT;
-    if (['number', 'constant'].includes(node.kind)) return NUMBER_RESULT;
+    if (node.kind === 'string' || node.kind === 'report-string') return STRING_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -503,6 +504,7 @@ class Parser {
         this.hasPrivateBindings = false;
         this.hasArrayExpressions = false;
         this.hasGosub = false;
+        this.hasErrorTrapping = false;
         this.seenLines = new Set();
         this.graphicsToken = null;
         this.context = null;
@@ -684,6 +686,9 @@ class Parser {
             this.i++;
             return {kind: 'constant', value: t.value, t};
         }
+        if (this.take('ERR')) { this.hasErrorTrapping = true; return {kind: 'err-code', t}; }
+        if (this.take('ERL')) { this.hasErrorTrapping = true; return {kind: 'err-line', t}; }
+        if (this.take('REPORT$')) { this.hasErrorTrapping = true; return {kind: 'report-string', t}; }
         if (this.take('WIDTH')) {
             if (this.is('(')) this.error('WIDTH(string$) requires graphics and is outside the compiled subset', t);
             return {kind: 'constant', value: 'WIDTH', t};
@@ -1003,6 +1008,10 @@ class Parser {
             return {kind: 'read', variables, t};
         }
         if (this.take('RESTORE')) {
+            if (this.take('ERROR')) {
+                this.hasErrorTrapping = true;
+                return {kind: 'restore-error', t};
+            }
             if (this.is('+'))
                 this.error('relative RESTORE is outside the compiled subset; use an absolute line expression', this.token);
             const first = this.token;
@@ -1020,8 +1029,25 @@ class Parser {
             return {kind: 'restore', line, t};
         }
         if (this.take('ON')) {
-            if (this.is('ERROR'))
-                this.error('ON ERROR is outside the compiled subset', t);
+            if (this.take('ERROR')) {
+                this.hasErrorTrapping = true;
+                if (this.take('OFF')) return {kind: 'on-error-off', t};
+                const isLocal = !!this.take('LOCAL');
+                if (isLocal && !this.context)
+                    this.error('ON ERROR LOCAL is only valid inside PROC or FN', t, 'syntax');
+                const handler = [];
+                while (this.token.kind !== 'eol' && this.token.kind !== 'eof') {
+                    if (this.take(':')) continue;
+                    const stmt = this.statement();
+                    handler.push(stmt);
+                    if (!this.take(':')) {
+                        if (stmt.kind !== 'noop' && !this.endStatement())
+                            this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
+                        break;
+                    }
+                }
+                return {kind: 'on-error', isLocal, handler, t};
+            }
             if (this.endStatement())
                 return {kind: 'vdu-bytes', bytes: [23, 1, 1, 0, 0, 0, 0, 0, 0, 0], t};
             const selector = this.expression();
@@ -1270,9 +1296,17 @@ class Parser {
             } while (this.take(','));
             return {kind: 'dim', variables, t};
         }
+        if (this.take('REPORT')) {
+            this.hasErrorTrapping = true;
+            return {kind: 'report', t};
+        }
         if (this.take('LOCAL') || this.take('PRIVATE')) {
             const isPrivate = t.value === 'PRIVATE';
             if (!this.context) this.error(`${t.value} is only valid inside PROC or FN`, t, 'syntax');
+            if (!isPrivate && this.take('ERROR')) {
+                this.hasErrorTrapping = true;
+                return {kind: 'local-error', t};
+            }
             const variables = [];
             do {
                 variables.push(this.variable(false, true));
@@ -1719,6 +1753,12 @@ class Generator {
                 return this.temp(
                     `cb_string_value((const unsigned char *)${cstring(e.value)}, ${e.value.length})`
                 );
+            case 'err-code':
+                return this.temp('cb_integer_value(cb_err_code)');
+            case 'err-line':
+                return this.temp('cb_integer_value(cb_err_line)');
+            case 'report-string':
+                return this.temp('cb_report_string()');
             case 'constant':
                 return this.temp(
                     e.value === 'TIME'
@@ -1909,7 +1949,7 @@ class Generator {
     }
     analyzeFrame(body, def = null) {
         const frameId = ++this.serial;
-        const lines = new Map(), hoisted = [], jumps = [];
+        const lines = new Map(), hoisted = [], errFrames = [], jumps = [];
         let hasLineJumps = false, hasGosub = false, hasDynamicJump = false;
         const registerLine = (lineEntry, forStack, caseStack) => {
             if (lineEntry !== undefined && !lines.has(lineEntry))
@@ -1926,6 +1966,10 @@ class Generator {
                 } else if (s.kind === 'gosub-return') {
                     hasLineJumps = true;
                     hasGosub = true;
+                } else if (s.kind === 'on-error') {
+                    s._errFrame = this.fresh('ef');
+                    errFrames.push(s._errFrame);
+                    walk(s.handler, forStack, caseStack);
                 } else if (s.kind === 'on-jump') {
                     hasLineJumps = true;
                     if (s.mode === 'gosub') hasGosub = true;
@@ -1995,7 +2039,7 @@ class Generator {
                 }
             }
         }
-        return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, gosubReturns: []};
+        return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, errFrames, gosubReturns: []};
     }
     emitLineLabel(lineEntry) {
         if (lineEntry !== undefined && this.frameInfo?.targets.has(lineEntry))
@@ -2097,6 +2141,7 @@ class Generator {
         }
         this.emit('cb_restore(&cb_scope);');
         if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
+        if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
     }
     block(body) {
         for (const s of body) {
@@ -2113,6 +2158,8 @@ class Generator {
     statement(s) {
         this.emitLineLabel(s.lineEntry);
         this.emit(`cb_line = ${s.t.line};`);
+        if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
+            this.emit(`cb_basic_line = ${s.t.basicLine};`);
         switch (s.kind) {
             case 'noop':
                 break;
@@ -2414,6 +2461,31 @@ class Generator {
             }
             case 'procedure':
                 this.call(s);
+                break;
+            case 'on-error': {
+                const scopeSlot = this.definition ? '&cb_scope' : 'NULL';
+                const gosubArg = this.parser.hasGosub ? `, ${this.frameInfo?.hasGosub ? '&cb_gosubs' : 'NULL'}` : '';
+                this.emit(`if (setjmp(${s._errFrame}.env) == 0) {`);
+                this.indent++;
+                this.emit(`cb_err_arm(&${s._errFrame}, &cb_cf, ${scopeSlot}${gosubArg}, ${s.isLocal ? 1 : 0});`);
+                this.indent--;
+                this.emit('} else {');
+                this.indent++;
+                this.block(s.handler);
+                this.indent--;
+                this.emit('}');
+                break;
+            }
+            case 'on-error-off':
+                this.emit('cb_err_off();');
+                break;
+            case 'local-error':
+                break;
+            case 'restore-error':
+                this.emit('cb_err_restore();');
+                break;
+            case 'report':
+                this.emit('cb_report_print();');
                 break;
             case 'on-jump': {
                 const value = this.expression(s.selector), index = this.fresh('on_index');
@@ -2760,9 +2832,14 @@ class Generator {
             if (mainInfo.hasDynamicJump) this.emit(`int32_t cb_jump_target_${mainInfo.frameId} = 0;`);
             if (mainInfo.hasGosub) this.emit('cb_gosub_stack cb_gosubs = {NULL, 0, 0};');
         }
+        if (this.parser.hasErrorTrapping) {
+            for (const ef of mainInfo.errFrames) this.emit(`cb_err_frame ${ef}; memset(&${ef}, 0, sizeof ${ef});`);
+            this.emit(`cb_call_frame cb_cf = {cb_call_top, NULL${this.parser.hasGosub ? `, ${mainInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
+        }
         this.block(main);
         this.emitFrameDispatchers();
         if (mainInfo.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
+        if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
         this.indent--;
         this.emit('}');
         for (let i = 0; i < this.parser.definitions.length; i++) {
@@ -2784,6 +2861,10 @@ class Generator {
                 for (const decl of defInfo.hoisted) this.emit(decl);
                 if (defInfo.hasDynamicJump) this.emit(`int32_t cb_jump_target_${defInfo.frameId} = 0;`);
                 if (defInfo.hasGosub) this.emit('cb_gosub_stack cb_gosubs = {NULL, 0, 0};');
+            }
+            if (this.parser.hasErrorTrapping) {
+                for (const ef of defInfo.errFrames) this.emit(`cb_err_frame ${ef}; memset(&${ef}, 0, sizeof ${ef});`);
+                this.emit(`cb_call_frame cb_cf = {cb_call_top, &cb_scope${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
             }
             // Actual values are staged left-to-right, then transferred in the
             // reference's reverse order. Scalar and array names are distinct.
@@ -2957,8 +3038,8 @@ export function compileSource(
         '#error "CrispBASIC long double profiles require MinGW ANSI stdio; do not disable __USE_MINGW_ANSI_STDIO"',
         '#endif', '#endif', ''
     ].join('\n');
-    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024

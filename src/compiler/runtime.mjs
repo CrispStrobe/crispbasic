@@ -42,7 +42,14 @@ static unsigned char cb_width;
 /* @% is an ordinary localizable integer binding, with observable formatting
  * effects and the BBC initial value. It must not become an unrelated user var. */
 static cb_var cb_format_control = {1, 1, {0, 2314, NULL, 1, 2314}};
+#ifdef CB_HAS_ERROR_TRAPPING
+static int32_t cb_basic_line;
+static void cb_try_trap_fail(const char *message);
+#endif
 static void cb_fail(const char *message) {
+#ifdef CB_HAS_ERROR_TRAPPING
+    cb_try_trap_fail(message);
+#endif
     fprintf(stderr, "BASIC line %lu: %s\n", cb_line, message);
     exit(1);
 }
@@ -676,7 +683,7 @@ static int cb_private_restore(cb_scope_record *record) {
     return 0;
 }
 #endif
-#ifdef CB_RETURN_PARAMETERS
+#if defined(CB_RETURN_PARAMETERS) || defined(CB_HAS_ERROR_TRAPPING)
 static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
     while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;
         if(!r->address){free(r);continue;}
@@ -689,6 +696,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
     }
 }
 static void cb_restore(cb_scope_record **scope){cb_restore_to(scope,NULL);}
+#ifdef CB_RETURN_PARAMETERS
 static void cb_preserve_return_target(cb_scope_record *scope,cb_var *target) {
     /* A formal may also be a caller destination. Its old snapshot must not
      * overwrite copyback, but later body LOCAL records still restore normally. */
@@ -704,6 +712,7 @@ static void cb_preserve_return_array_target(cb_scope_record *scope,cb_array *tar
         scope->address=NULL;
     }
 }
+#endif
 #endif
 #else
 /* Keep the established restore path unchanged for programs without RETURN
@@ -1164,11 +1173,12 @@ static int cb_for_next(cb_var *variable,cb_value end,cb_value step){
 static cb_value cb_time_get(void){return cb_integer_value(cb_int32((long double)(uint32_t)(cb_platform_time_cs()+cb_time_offset)));}
 static void cb_time_set(cb_value value){cb_time_offset=(uint32_t)cb_as_int32(value)-cb_platform_time_cs();cb_release(value);}
 static int32_t cb_pin_argument(cb_value value){long double n=cb_number(value);int32_t i;if(n<0||n>INT32_MAX||n!=truncl(n))cb_fail("portable pin arguments must be nonnegative integers");i=(int32_t)n;cb_release(value);return i;}
+static int32_t cb_delay_argument(cb_value value){long double n=cb_number(value);int32_t i;if(n<0||n>INT32_MAX||n!=truncl(n))cb_fail("portable delay arguments must be nonnegative integers");i=(int32_t)n;cb_release(value);return i;}
 static void cb_pin_mode(cb_value pin,cb_value mode){int32_t p=cb_pin_argument(pin),m;cb_string*s=cb_text(mode);if(s->length==5&&!memcmp(s->data,"input",5))m=0;else if(s->length==6&&!memcmp(s->data,"output",6))m=1;else if(s->length==12&&!memcmp(s->data,"input-pullup",12))m=2;else{cb_fail("invalid pin mode");m=0;}cb_release(mode);cb_platform_pin_mode(p,m);}
 static void cb_pin_write(cb_value pin,cb_value value){int32_t p=cb_pin_argument(pin),v=cb_pin_argument(value);cb_platform_write(p,v);}
 static void cb_pin_toggle(cb_value pin){cb_platform_toggle(cb_pin_argument(pin));}
 static cb_value cb_pin_read(cb_value pin){return cb_integer_value(cb_platform_read(cb_pin_argument(pin)));}
-static void cb_delay(cb_value duration){cb_platform_delay(cb_pin_argument(duration));}
+static void cb_delay(cb_value duration){cb_platform_delay(cb_delay_argument(duration));}
 static cb_value cb_millis(void){return cb_integer_value(cb_platform_millis());}
 static unsigned char *cb_input_buffer;
 static size_t cb_input_length,cb_input_position;
@@ -1203,11 +1213,176 @@ static cb_value cb_input(int kind) {
     return value;
 }
 static void cb_input_end(void){free(cb_input_buffer);cb_input_buffer=NULL;cb_input_length=cb_input_position=0;}
+#ifdef CB_HAS_ERROR_TRAPPING
+typedef struct cb_call_frame {
+    struct cb_call_frame *prev;
+    cb_scope_record **scope_slot;
+#ifdef CB_HAS_GOSUB
+    cb_gosub_stack *gosub_slot;
+#endif
+} cb_call_frame;
+typedef struct cb_err_frame {
+    jmp_buf env;
+    struct cb_err_frame *prev;
+    cb_call_frame *owner_call;
+    cb_scope_record **scope_slot;
+    cb_scope_record *saved_scope;
+#ifdef CB_HAS_GOSUB
+    cb_gosub_stack *gosub_slot;
+    size_t saved_gosub_depth;
+#endif
+    int is_local;
+    int active;
+} cb_err_frame;
+static cb_call_frame *cb_call_top = NULL;
+static cb_err_frame *cb_err_top = NULL;
+static int32_t cb_err_code = 0;
+static int32_t cb_err_line = 0;
+static cb_string *cb_err_report = NULL;
+static void cb_err_unlink(cb_err_frame *frame) {
+    cb_err_frame **pp = &cb_err_top;
+    while (*pp) {
+        if (*pp == frame) { *pp = frame->prev; frame->prev = NULL; frame->active = 0; return; }
+        pp = &(*pp)->prev;
+    }
+    frame->active = 0;
+}
+static void cb_err_arm(cb_err_frame *frame, cb_call_frame *owner, cb_scope_record **scope_slot,
+#ifdef CB_HAS_GOSUB
+    cb_gosub_stack *gosub_slot,
+#endif
+    int is_local) {
+    if (frame->active) cb_err_unlink(frame);
+    frame->owner_call = owner;
+    frame->scope_slot = scope_slot;
+    frame->saved_scope = scope_slot ? *scope_slot : NULL;
+#ifdef CB_HAS_GOSUB
+    frame->gosub_slot = gosub_slot;
+    frame->saved_gosub_depth = gosub_slot ? gosub_slot->depth : 0;
+#endif
+    frame->is_local = is_local;
+    frame->active = 1;
+    if (!is_local) {
+        /* Global ON ERROR replaces any active global handler chain. */
+        while (cb_err_top && !cb_err_top->is_local) {
+            cb_err_frame *old = cb_err_top;
+            cb_err_top = old->prev;
+            old->prev = NULL;
+            old->active = 0;
+        }
+    }
+    frame->prev = cb_err_top;
+    cb_err_top = frame;
+}
+static void cb_err_off(void) {
+    while (cb_err_top) {
+        cb_err_frame *old = cb_err_top;
+        cb_err_top = old->prev;
+        old->prev = NULL;
+        old->active = 0;
+    }
+}
+static void cb_err_restore(void) {
+    if (cb_err_top) {
+        cb_err_frame *old = cb_err_top;
+        cb_err_top = old->prev;
+        old->prev = NULL;
+        old->active = 0;
+    }
+}
+static void cb_err_exit_call(cb_call_frame *frame) {
+    while (cb_err_top && cb_err_top->owner_call == frame) {
+        cb_err_frame *old = cb_err_top;
+        cb_err_top = old->prev;
+        old->prev = NULL;
+        old->active = 0;
+    }
+    if (cb_call_top == frame) cb_call_top = frame->prev;
+}
+static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
+    cb_err_frame *target = cb_err_top;
+    if (!target || code <= 0) return;
+    cb_err_code = code;
+    cb_err_line = cb_basic_line;
+    if (msg) {
+        if (cb_err_report) {
+            if (--cb_err_report->references == 0) free(cb_err_report);
+            cb_err_report = NULL;
+        }
+        cb_err_report = malloc(sizeof(cb_string) + len + 1);
+        if (!cb_err_report) { fprintf(stderr, "BASIC line %lu: out of memory\n", cb_line); exit(1); }
+        cb_err_report->references = 1;
+        cb_err_report->length = len;
+        if (len) memcpy(cb_err_report->data, msg, len);
+        cb_err_report->data[len] = 0;
+    }
+    while (cb_call_top && cb_call_top != target->owner_call) {
+        cb_call_frame *cf = cb_call_top;
+        cb_call_top = cf->prev;
+        if (cf->scope_slot) cb_restore(cf->scope_slot);
+#ifdef CB_HAS_GOSUB
+        if (cf->gosub_slot) cb_gosub_free(cf->gosub_slot);
+#endif
+    }
+    if (target->scope_slot) cb_restore_to(target->scope_slot, target->saved_scope);
+#ifdef CB_HAS_GOSUB
+    if (target->gosub_slot && target->gosub_slot->depth > target->saved_gosub_depth)
+        target->gosub_slot->depth = target->saved_gosub_depth;
+#endif
+    longjmp(target->env, 1);
+}
+static void cb_try_trap_fail(const char *message) {
+    int32_t code = 0;
+    const char *text = message;
+    if (!cb_err_top) return;
+    if (!strcmp(message, "out of memory")) return;
+    if (!strcmp(message, "division by zero")) { code = 18; text = "Division by zero"; }
+    else if (!strncmp(message, "type mismatch", 13)) { code = 6; text = "Type mismatch"; }
+    else if (!strncmp(message, "number too big", 14) || !strncmp(message, "integer overflow", 16)) { code = 20; text = "Number too big"; }
+    else if (!strcmp(message, "array subscript out of range") || !strcmp(message, "subscript out of range")) { code = 15; text = "Bad subscript"; }
+    else if (!strcmp(message, "array not dimensioned") || !strncmp(message, "wrong number of array", 21) ||
+             !strncmp(message, "negative array", 14) || !strncmp(message, "array already dimensioned", 25)) { code = 14; text = "Bad use of array"; }
+    else if (!strcmp(message, "out of DATA")) { code = 42; text = "Out of data"; }
+    else if (!strcmp(message, "STEP cannot be zero")) { code = 35; text = "STEP cannot be zero"; }
+    else if (!strcmp(message, "Not in a subroutine")) { code = 38; text = "Not in a subroutine"; }
+    else if (!strcmp(message, "ON range")) { code = 40; text = "ON range"; }
+    else if (!strcmp(message, "No such line") || !strcmp(message, "no such line")) { code = 41; text = "No such line"; }
+    else if (!strcmp(message, "string too long")) { code = 19; text = "String too long"; }
+    else if (!strcmp(message, "unknown logical pin (expected 0..255)") || !strcmp(message, "portable pin arguments must be nonnegative integers")) { code = 201; text = "Simulation invalid-pin: unknown or invalid logical pin"; }
+    else if (!strcmp(message, "invalid pin mode")) { code = 202; text = "Simulation invalid-mode: expected input, output or input-pullup"; }
+    else if (!strcmp(message, "digital level must be 0 or 1")) { code = 203; text = "Simulation invalid-level: expected numeric 0 or 1"; }
+    else if (!strcmp(message, "portable delay arguments must be nonnegative integers")) { code = 204; text = "Simulation invalid-time: expected nonnegative integer milliseconds"; }
+    else if (!strcmp(message, "pin is not configured as an output")) { code = 205; text = "Simulation pin-not-output: pin is not configured as output"; }
+    else if (!strcmp(message, "floating input has no stimulus or pull-up")) { code = 206; text = "Simulation floating-input: pin has no stimulus or pull-up"; }
+    else { code = 255; }
+    cb_raise_error(code, (const unsigned char *)text, strlen(text));
+}
+static cb_value cb_report_string(void) {
+    if (!cb_err_report) return cb_string_value((const unsigned char *)"", 0);
+    return cb_string_value(cb_err_report->data, cb_err_report->length);
+}
+static void cb_report_print(void) {
+    if (cb_err_report) cb_bytes(cb_err_report->data, cb_err_report->length);
+}
+#endif
 static void cb_basic_error(int32_t code,cb_value message){
     cb_string *s=cb_text(message);
     /* BBCSDL uses negative codes and 256 for normal process termination.
      * The message expression is still evaluated and type-checked first. */
     if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);exit((int)status);}
+#ifdef CB_HAS_ERROR_TRAPPING
+    if(code>0&&cb_err_top){
+        cb_string *rep=malloc(sizeof(cb_string)+s->length+1);
+        if(!rep){fprintf(stderr,"BASIC line %lu: out of memory\n",cb_line);exit(1);}
+        rep->references=1;rep->length=s->length;
+        if(s->length)memcpy(rep->data,s->data,s->length);
+        rep->data[s->length]=0;
+        cb_release(message);
+        if(cb_err_report){if(--cb_err_report->references==0)free(cb_err_report);}
+        cb_err_report=rep;
+        cb_raise_error(code,NULL,0);
+    }
+#endif
     fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);
 }
 static void cb_quit(cb_value value){

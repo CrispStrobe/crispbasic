@@ -65,9 +65,8 @@ for (const numericProfile of ['native-bbcsdl', 'binary64']) {
     }
 }
 
-test('ON ERROR and event handlers remain explicit source-mapped refusals', () => {
-    for (const statement of ['ON ERROR PRINT "handler"', 'ON ERROR LOCAL PRINT "handler"',
-        'ON ERROR OFF', 'ON TIMER 1', 'ON CLOSE PRINT "x"']) {
+test('ON event handlers remain explicit source-mapped refusals', () => {
+    for (const statement of ['ON TIMER 1', 'ON CLOSE PRINT "x"', 'ON MOUSE PRINT "m"']) {
         assert.throws(() => compileSource(`10 REM header\n120 ${statement}\n130 END\n`,
             {filename: 'on-boundary.bas'}), error => {
             assert.ok(error instanceof CompileError);
