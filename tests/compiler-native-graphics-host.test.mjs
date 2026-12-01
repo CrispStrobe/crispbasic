@@ -183,6 +183,27 @@ test('stdout and stderr share a hard output budget and requests have a separate 
     for(const fd of [1,2]) await assert.rejects(fixture(`fs.writeSync(${fd},Buffer.alloc(5));`,{maxOutputBytes:4}), /output exceeded/);
     await assert.rejects(fixture('fs.writeSync(3,packet());reply();fs.writeSync(3,packet());reply();', {maxGraphicsRequests:1}), /exceeded 1 requests/);
 });
+test('multiple requests cannot be pipelined before the first response', posix, async () => {
+    await assert.rejects(fixture('fs.writeSync(3,Buffer.concat([packet(),packet()]));reply();'), /Overlapping/);
+    await assert.rejects(fixture('fs.writeSync(3,packet());setTimeout(()=>{fs.writeSync(3,packet());reply();},30);', {
+        provider:{request:()=>new Promise(()=>{})}
+    }), /Overlapping/);
+});
+test('stdout cannot advance while an earlier graphics query awaits its reply', posix, async () => {
+    let outputCalls=0;
+    await assert.rejects(fixture("fs.writeSync(3,packet());setTimeout(()=>{process.stdout.write('future');reply();},30);", {
+        provider:{request:()=>new Promise(()=>{}),onOutput(){outputCalls++;}}
+    }), /pending request watermark/);
+    assert.equal(outputCalls,0);
+});
+test('normal fast exit after a zero-result reply is not an unfinished query', posix, async () => {
+    const result = await fixture('fs.writeSync(3,packet({op:9,results:0}));reply();process.exit(0);', {
+        provider:{request:()=>[]}
+    });
+    assert.equal(result.exitCode,0);
+    assert.equal(result.requests.length,1);
+    assert.equal(result.requests[0].operation,9);
+});
 test('spawn failures settle cleanly', posix, async () => {
     await assert.rejects(runCompiledNativeGraphics('/nonexistent-crispbasic-native-graphics-executable',{provider:{request:()=>[1]}}), /ENOENT/);
 });

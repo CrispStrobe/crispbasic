@@ -111,10 +111,14 @@ export async function runCompiledNativeGraphics(executable, {
                 reject(failure);
                 return;
             }
-            if (active || reqBuffer.length) {
+            if (reqBuffer.length || (active && !active.replyStarted)) {
                 fail(new Error('Compiled native graphics process exited with an unfinished graphics request'));
                 return;
             }
+            // A fast program may consume its final reply and exit before the
+            // host's asynchronous write callback runs. Let that callback settle
+            // the request; an already sent reply is not an unfinished query.
+            if (active) return;
             outputQueue.then(() => {
                 if (settled) return;
                 if (failure) { finish(); return; }
@@ -200,6 +204,7 @@ export async function runCompiledNativeGraphics(executable, {
                     throw new Error(`Compiled native graphics exceeded ${maxGraphicsRequests} requests`);
                 const payload = Buffer.from(reqBuffer.subarray(HEADER_BYTES, HEADER_BYTES + payloadBytes));
                 reqBuffer = reqBuffer.subarray(HEADER_BYTES + payloadBytes);
+                if (reqBuffer.length) throw new Error('Overlapping native graphics requests are not allowed');
                 lastWatermark = Number(rawWatermark);
                 active = {operation, resultCount, payload, watermark: lastWatermark, shape, replyStarted: false};
                 handlePacket(active).then(() => {
@@ -218,6 +223,9 @@ export async function runCompiledNativeGraphics(executable, {
             if (failure || settled) return;
             if (chunk.length > maxOutputBytes - stdoutBytes - stderrBytes) {
                 fail(new Error(`Compiled native graphics output exceeded ${maxOutputBytes} bytes`)); return;
+            }
+            if (active && !active.replyStarted && stdoutBytes + chunk.length > active.watermark) {
+                fail(new Error('Native graphics stdout advanced beyond a pending request watermark')); return;
             }
             stdoutBytes += chunk.length;
             const snapshot = Buffer.from(chunk); stdoutChunks.push(snapshot);
@@ -238,6 +246,9 @@ export async function runCompiledNativeGraphics(executable, {
         });
         child.stdio[3].on('data', chunk => {
             if (failure || settled) return;
+            if (active && !active.replyStarted) {
+                fail(new Error('Overlapping native graphics requests are not allowed')); return;
+            }
             // One outstanding request plus one bounded delivery chunk. Never
             // buffer an unbounded producer while an asynchronous provider waits.
             if (reqBuffer.length + chunk.length > MAX_PACKET_BYTES * 2) {
