@@ -4,6 +4,38 @@ This is a retained **validation branch**, not an integration into `main`.
 It combines the independent desktop and graphics PR histories so their shared
 package can be checked without modifying the active compiler work.
 
+## Final continuation snapshot
+
+| Input | Exact revision |
+| --- | --- |
+| Desktop PR #31, including exported ZIP verification | `2ea45bc04341f16b95e492abb4f18950e5e2671f` |
+| Graphics PR #32, including executed browser-worker qualification | `fe78434129cb91c5030cd8eea34dad6c889e982f` |
+| Saved final combined candidate | `c2db7592e6f29af3a1970a050855846301886ca5` |
+| Combined Git tree | `fba95ffbaf7f43703d7dd812a2312f1bb9437000` |
+
+Both source histories remain present. Their changed paths are still disjoint,
+and the frozen compiler paths remain unchanged. The final candidate reran
+`npm test` (**374 passed**) and the workflow contracts (**26 passed**), both
+with zero failures and zero skips. See [final-results.json](final-results.json),
+[source/package log](final-npm-test.log), and
+[workflow log](final-workflow-tests.log).
+
+The final snapshot independently verifies all **11 source fingerprints** in
+the retained successful Firefox 153 receipt. Its **six actual browser test
+groups** cover pages/workers, exact binary requests, invalid memory ranges,
+request limits, ordering, cancellation, provider failures and worker reuse.
+That run belongs to the graphics PR; the integrator did not count it as a new
+execution. Its [full scope and failed SDL startup evidence](../graphics-text-queries-20261201/README.md)
+remain explicit. A deliberately rejected browser cleanup also produced process
+exit 1 and a failed receipt, so cleanup errors cannot produce false green
+qualification.
+
+The compiler, compiler tests, interpreter inputs, compiled-WASM production
+hosts, graphics protocol/stream, corpus auditor and BASIC examples are unchanged
+from the baseline below. `final-results.json` records the checked path sets and
+the empty difference. The baseline's full compiler/parity/corpus results remain
+attached to their original source commit; they are not described as reruns.
+
 ## First combined snapshot
 
 | Input | Exact revision |

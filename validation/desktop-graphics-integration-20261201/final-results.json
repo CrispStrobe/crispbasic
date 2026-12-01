@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "kind": "final-combined-continuation",
+  "sourceCommit": "c2db7592e6f29af3a1970a050855846301886ca5",
+  "sourceTree": "fba95ffbaf7f43703d7dd812a2312f1bb9437000",
+  "desktopHead": "2ea45bc04341f16b95e492abb4f18950e5e2671f",
+  "graphicsHead": "fe78434129cb91c5030cd8eea34dad6c889e982f",
+  "changedPathOverlap": [],
+  "protectedCompilerPathsUnchanged": true,
+  "finalLogs": {
+    "final-npm-test.log": {
+      "sha256": "6afda6537ea7c2164bcda0137f9070126df3e6fcaa523e54c90b0fa67602964b",
+      "bytes": 35836,
+      "counts": {
+        "tests": 374,
+        "pass": 374,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "final-workflow-tests.log": {
+      "sha256": "90407fef55eb62355f7d354835c5ccb16597667f1377c37e6517f5cada9bf7be",
+      "bytes": 2311,
+      "counts": {
+        "tests": 26,
+        "pass": 26,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "retainedBaselineInputs": {
+    "sourceCommit": "9c533569fa69dfb9800dc096eb9639bd7ac5b3b7",
+    "pathspecs": [
+      "src/compiler",
+      "tests/compiler*",
+      "src/compiler*.mjs",
+      "src/compiled-wasm*.mjs",
+      "src/graphics-protocol.mjs",
+      "src/sdl-stream.mjs",
+      "scripts/audit-corpus.mjs",
+      "package.json",
+      "package-lock.json",
+      "upstream.lock.json",
+      "wasm",
+      "native",
+      "examples",
+      "pico/examples"
+    ],
+    "changedPaths": [],
+    "newExecutionsClaimed": false
+  },
+  "firefoxTransport": {
+    "receiptPath": "validation/graphics-text-queries-20261201/firefox-transport.json",
+    "receiptSha256": "f75d4694899a5e59a4eed28a150b0f507ac88bbf2df6d4fc14ec93b48b05c28e",
+    "passed": true,
+    "engineVersion": "153.0",
+    "groups": 6,
+    "sourceInputs": [
+      {
+        "path": "scripts/test-graphics-protocol-browser.mjs",
+        "bytes": 19768,
+        "sha256": "6ec2e9e76323978f4659fb2e034f233810273ac006c63716fa5ada31ef3431bb",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/board-target-catalog.mjs",
+        "bytes": 34187,
+        "sha256": "6f5c35a02f0108789df9ecf9bbf6f716efea4b9e0f6fd42f948040407fe77f0c",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/board-targets.mjs",
+        "bytes": 7053,
+        "sha256": "c4c1fb7fd5b1bd81296cbd5aa1fed74c0d29966a902d65817d2d3a43394dca7d",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/cli-simulation.mjs",
+        "bytes": 2810,
+        "sha256": "46c063c79c3cc9fb69cd4b1f9f9b27d198e3e91ae5fb3144e5f4490288ec0ba1",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/compiled-wasm-session.mjs",
+        "bytes": 21442,
+        "sha256": "f85338a2efcb5cb170eafbf42a391f4d5b33eeda7fa0a4a227d257cd0de90808",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/compiled-wasm-worker.mjs",
+        "bytes": 4366,
+        "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/compiled-wasm.mjs",
+        "bytes": 33336,
+        "sha256": "3187452b9a689d0a050579e0eb0c7032cfb82c9f968e91ee917154e4130ed10d",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/graphics-protocol.mjs",
+        "bytes": 3080,
+        "sha256": "a732c5f81e6bccfb0e3f25056f086f711d0eb514985a23d96717b017980895e4",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/simulation-host.mjs",
+        "bytes": 7912,
+        "sha256": "fd797c59a0339ac2c9ed413f9c88845127d7dc0dc3617886c0c299214f374090",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "src/simulation-protocol.mjs",
+        "bytes": 3106,
+        "sha256": "e6e2c83925be7fa05b0b612af403776bd31b38fa8ec53a58058c463fad7c3929",
+        "matchesCombinedCandidate": true
+      },
+      {
+        "path": "tests/fixtures/compiled-graphics-wasm.mjs",
+        "bytes": 2971,
+        "sha256": "70b83bbbd4ca297b738f6b57ed84a9c432a0784ce7159ae20d4d3b507eecbb2d",
+        "matchesCombinedCandidate": true
+      }
+    ],
+    "rerunByIntegrator": false
+  }
+}
