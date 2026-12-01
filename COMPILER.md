@@ -75,7 +75,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
-| Output | `PRINT`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
+| Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
 | Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
 | Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
@@ -116,10 +116,31 @@ Other targets explicitly diagnose this syntax as `unsupported-graphics-target`.
 Graphics host availability does not change ordinary `INPUT` or file contracts.
 
 Within `PRINT`, a comma restores the numeric field width and retains the final
-newline, while a final semicolon suppresses it. Hexadecimal mode introduced by
-`~` lasts across adjacent expressions and apostrophe newlines, permits string
-items, and is reset by a semicolon or comma. `STR$~` retains its separate numeric
-conversion rules. These forms are covered by native and WASM differential tests.
+newline, while a final semicolon suppresses it. `SPC primary` prints a positive
+signed-32 count of spaces; zero and negative counts print nothing. Parentheses
+allow a complete expression, while `SPC n+1` prints `n` spaces and then the
+separate numeric item `+1`. `SPC` retains BBC's non-delimited keyword rule, so
+`SPCn%` has the same meaning as `SPC n%`.
+
+`TAB(x)` pads from the current `COUNT`, starting a new line if the unsigned-32
+target column is lower. The padding difference is then interpreted as signed-32
+and emitted once; `WIDTH` wrapping does not restart the padding calculation.
+`TAB(x,y)` converts both arguments in source order before emitting raw
+`VDU 31,x,y` bytes. Those bytes bypass `COUNT` and `WIDTH`, including coordinate
+bytes that happen to be carriage return or another printable character.
+`COUNT` uses 32-bit storage on every C99 target, including AVR. Both tabulation
+forms and spacing also work in the compact C89 profile within its existing
+checked signed-integer expression subset.
+
+Trailing `SPC` and `TAB` items **retain** the final CRLF unless followed by a
+semicolon. Hexadecimal mode introduced by `~` lasts across adjacent expressions,
+spacing, tabulation and apostrophe newlines, permits string items, and is reset
+by a semicolon or comma. Spacing and tabulation retain the active numeric field
+width. Bare `TAB` without an adjacent `(` remains a scalar variable. `SPC` and
+`TAB(...)` are formatting items, not general expression functions; their use
+outside `PRINT`, including the interpreter's richer `INPUT` prompt grammar,
+receives a mapped refusal. `STR$~` retains its separate numeric conversion
+rules. These forms are covered by native and WASM differential tests.
 
 Byte variables and array elements ending in `&` first use the target's checked
 signed-32 assignment conversion, then retain the low eight bits. Values outside
@@ -467,7 +488,7 @@ interpreter formatting-system variables, whole-array
 expressions and whole-array `RETURN` parameters. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
-segments are outside the supported input grammar.
+segments or `SPC` / `TAB(...)` formatting are outside the supported input grammar.
 
 Conventional paired backslash continuations are supported in assignments,
 `PRINT` and `PROC` calls. The outgoing backslash must be the final character of

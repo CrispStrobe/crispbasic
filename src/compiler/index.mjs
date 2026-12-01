@@ -600,6 +600,8 @@ class Parser {
     }
     primary(arrayInitializer = false) {
         const t = this.token;
+        if (this.is('SPC') || this.is('TAB'))
+            this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (t.kind === 'keyword' && forbidden.has(t.value))
@@ -860,6 +862,8 @@ class Parser {
     }
     parseStatement() {
         const t = this.token;
+        if (this.is('SPC') || this.is('TAB'))
+            this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT and PROC calls', t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
@@ -888,6 +892,19 @@ class Parser {
                 else if (this.take(',')) items.push({kind: 'comma'});
                 else if (this.take("'")) items.push({kind: 'newline'});
                 else if (this.take('~')) items.push({kind: 'hex'});
+                else if (this.is('SPC')) {
+                    const format = this.tokens[this.i++];
+                    // SPC consumes a primary, not a complete expression. For
+                    // example SPC n+1 prints n spaces followed by the value +1.
+                    items.push({kind: 'spaces', args: [this.primary()], t: format});
+                } else if (this.is('TAB')) {
+                    const format = this.tokens[this.i++];
+                    this.expect('(');
+                    const args = [this.expression()];
+                    if (this.take(',')) args.push(this.expression());
+                    this.expect(')');
+                    items.push({kind: 'tab', args, t: format});
+                }
                 else items.push({kind: 'value', value: this.expression()});
             }
             return {kind: 'print', items, t};
@@ -1105,6 +1122,8 @@ class Parser {
             }
             const variables = [];
             do {
+                if (this.is('SPC') || this.is('TAB'))
+                    this.error('SPC and TAB are supported only as PRINT formatting items', this.token, 'unsupported-print-format');
                 variables.push(this.variable());
             } while (this.take(','));
             if (lineMode && variables.some((v) => !v.name.endsWith('$')))
@@ -2042,6 +2061,18 @@ class Generator {
                     else if (item.kind === 'value') {
                         const v = this.expression(item.value);
                         this.emit(`cb_print(${v}, ${hex ? 1 : 0});`);
+                    } else if (item.kind === 'spaces' || item.kind === 'tab') {
+                        // Convert each argument before evaluating the next.
+                        // TAB(x,y) emits nothing until both conversions pass.
+                        const args = item.args.map(argument => {
+                            const value = this.expression(argument), converted = this.fresh('print_arg');
+                            this.emit(`int32_t ${converted} = cb_as_int32(${value});`);
+                            this.emit(`cb_release(${value});`);
+                            return converted;
+                        });
+                        if (item.kind === 'spaces') this.emit(`cb_print_spaces(${args[0]});`);
+                        else if (args.length === 1) this.emit(`cb_print_tab(${args[0]});`);
+                        else this.emit(`cb_raw(31); cb_raw((unsigned char)${args[0]}); cb_raw((unsigned char)${args[1]});`);
                     } else {
                         if (['semicolon', 'comma'].includes(item.kind)) hex = false;
                         this.emit(`cb_print_${item.kind}();`);

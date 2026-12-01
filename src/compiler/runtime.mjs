@@ -31,7 +31,8 @@ typedef struct cb_scope_record {
 } cb_scope_record;
 static const long double cb_pi = 3.141592653589793238462643383279502884L;
 static uint32_t cb_time_offset;
-static unsigned int cb_column, cb_print_width;
+static uint32_t cb_column;
+static unsigned int cb_print_width;
 static unsigned char cb_width;
 /* @% is an ordinary localizable integer binding, with observable formatting
  * effects and the BBC initial value. It must not become an unrelated user var. */
@@ -833,6 +834,15 @@ static void cb_newline(void){cb_put(13);cb_put(10);}
 static void cb_vdu_16(int64_t v){uint16_t word=(uint16_t)v;cb_raw((unsigned char)word);cb_raw((unsigned char)(word>>8));}
 static void cb_plot(unsigned char n,int64_t x,int64_t y){cb_raw(25);cb_raw(n);cb_vdu_16(x);cb_vdu_16(y);}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
+static void cb_print_spaces(int32_t count){while(count>0){cb_put(' ');--count;}}
+static void cb_print_tab(int32_t column){
+    uint32_t target=(uint32_t)column,padding;
+    if(cb_column>target)cb_newline();
+    /* BBC's column comparison and subtraction are unsigned32; the padding
+       then narrows to signed32. WIDTH may wrap while emitting that count. */
+    padding=target-cb_column;
+    if(padding<=INT32_MAX)cb_print_spaces((int32_t)padding);
+}
 static size_t cb_integer_decimal(char *buffer,int64_t value) {
     char reversed[20];size_t count=0,length=0;
     uint64_t magnitude=value<0?UINT64_C(0)-(uint64_t)value:(uint64_t)value;

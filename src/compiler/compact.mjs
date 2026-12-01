@@ -109,6 +109,15 @@ static void cb_text(const char *text, unsigned int length) {
     while (length--) cb_put((unsigned char)*text++);
 }
 static void cb_newline(void) { cb_put(13); cb_put(10); }
+static void cb_print_spaces(cb_int count) {
+    while (count > 0) { cb_put(' '); --count; }
+}
+static void cb_print_tab(cb_int column) {
+    cb_uint target = (cb_uint)column, padding;
+    if (cb_column > target) cb_newline();
+    padding = target - cb_column;
+    if (padding <= (cb_uint)CB_MAX) cb_print_spaces((cb_int)padding);
+}
 static void cb_print_number(cb_int value, unsigned int width, int hex) {
     char reversed[10], rendered[16];
     unsigned int count, length, index, last;
@@ -359,6 +368,12 @@ class CompactGenerator {
                     else if (item.kind === 'comma') { width = 10; hex = false; this.emit("while (cb_column % 10u) cb_put(' ');"); }
                     else if (item.kind === 'hex') hex = true;
                     else if (item.kind === 'newline') this.emit('cb_newline();');
+                    else if (item.kind === 'spaces') this.emit(`cb_print_spaces(${this.expression(item.args[0])});`);
+                    else if (item.kind === 'tab') {
+                        const args = item.args.map(argument => this.expression(argument));
+                        if (args.length === 1) this.emit(`cb_print_tab(${args[0]});`);
+                        else this.emit(`cb_putchar(31); cb_putchar((unsigned char)${args[0]}); cb_putchar((unsigned char)${args[1]});`);
+                    }
                     else if (item.kind === 'value' && item.value.kind === 'string') this.emit(`cb_text(${cstring(item.value.value)}, ${item.value.value.length}u);`);
                     else if (item.kind === 'value') this.emit(`cb_print_number(${this.expression(item.value)}, ${width}u, ${hex ? 1 : 0});`);
                     else this.error('unsupported PRINT item', s);
