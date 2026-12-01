@@ -71,7 +71,7 @@ for(const fixture of cases){
             execFileSync('ditto',['-x','-k',built.path,unpacked]);
             executable=join(unpacked,'CrispBASIC.app/Contents/MacOS/launcher');
             const app=join(unpacked,'CrispBASIC.app');
-            assert.equal(built.metadata.macAppSigning,'ad-hoc-resource-sealed');
+            assert.equal(built.metadata.macAppSigning,`${receipt.macOSSigning?.mode || 'ad-hoc'}-resource-sealed`);
             assert.ok((await readFile(join(app,'Contents/_CodeSignature/CodeResources'))).length);
             execFileSync('codesign',['--verify','--strict','--deep',app]);
             for(const name of ['launcher','bbcsdl'])execFileSync('codesign',['--verify','--strict',join(app,'Contents/MacOS',name)]);
@@ -100,5 +100,7 @@ const result={schemaVersion:1,passed:true,target:target.name,host:{platform:proc
     worktreeStatus:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}),sourceInputs,expectedCases:10,cases:records,
     runtime:{receiptSha256:digest(await readFile(join(pack,'runtime.json'))),runtimeSha256:digest(runtimeBytes)},
     limits:['Software rendering and dummy audio verify native graphics/readback and sound queues, not physical speakers or human device input.',
-        'macOS images are ad-hoc signed; notarization and Developer ID distribution are not established.']};
+        ...(target.platform==='darwin'?[receipt.macOSSigning?.mode==='developer-id'?
+            'This gate executes Developer ID signed applications; notarization is a separate final distribution step.':
+            'macOS images are ad-hoc signed; notarization and Developer ID distribution are not established.']:[])]};
 await writeFile(join(output,'results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

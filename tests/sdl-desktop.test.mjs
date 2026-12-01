@@ -10,6 +10,7 @@ import {bundleSDL, validateSDLAssetPath} from '../src/bundle-sdl.mjs';
 import {createMacAppZip} from '../src/sdl-app-zip.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
 import {desktopWindowsTools, patchWindowsArm64SDLSource} from '../scripts/sdl-desktop-tools.mjs';
+import {macOSSigningConfiguration, macOSSigningArguments, macOSNotaryArguments} from '../src/sdl-macos-signing.mjs';
 import {nativePeFixture} from './fixtures/native-pe.mjs';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function macho(architecture){
@@ -73,6 +74,38 @@ test('Windows ARM64 host patch refuses upstream drift and isolates the SYS regis
     assert.throws(()=>patchWindowsArm64SDLSource('src/bbexec.c',source+'#ifdef _WIN32\n'),/anchor changed/);
     assert.equal(patchWindowsArm64SDLSource('src/bbeval.c',source),source);
 });
+test('macOS signing defaults to deterministic ad-hoc and requires an explicit Developer ID for notarization',()=>{
+    const defaultConfig=macOSSigningConfiguration(undefined,{});
+    assert.equal(defaultConfig.mode,'ad-hoc');assert.equal(defaultConfig.notarizationProfile,undefined);
+    assert.deepEqual(macOSSigningArguments('/app',defaultConfig),['--force','--sign','-','--timestamp=none','/app']);
+    for(const options of [{notarizationProfile:'profile'},{keychain:'/keychain'},
+        {identity:'Apple Development: Test'},{identity:'Developer ID Application: Test',password:'secret'},
+        {identity:'Developer ID Application: Test',notarizationKeychain:'/keychain'},
+        {identity:'Developer ID Application: Test',notarizationProfile:'bad\nprofile'}])
+        assert.throws(()=>macOSSigningConfiguration(options));
+    assert.throws(()=>macOSNotaryArguments('submit','app.zip',defaultConfig),/requires Developer ID/);
+    const configured=macOSSigningConfiguration(undefined,{
+        CRISP_BASIC_MACOS_SIGN_IDENTITY:'Developer ID Application: Test (1234567890)',
+        CRISP_BASIC_MACOS_SIGN_KEYCHAIN:'/tmp/signing keychain',
+        CRISP_BASIC_MACOS_NOTARIZE_PROFILE:'release',CRISP_BASIC_MACOS_NOTARIZE_KEYCHAIN:'/tmp/notary keychain'});
+    assert.equal(configured.mode,'developer-id');assert.ok(Object.isFrozen(configured));
+    assert.deepEqual(macOSSigningArguments('/my app',configured,{entitlements:'/runtime entitlements'}),[
+        '--force','--sign','Developer ID Application: Test (1234567890)','--timestamp','--options','runtime',
+        '--keychain','/tmp/signing keychain','--entitlements','/runtime entitlements','/my app']);
+    assert.deepEqual(macOSNotaryArguments('submit','app.zip',configured),[
+        'notarytool','submit','app.zip','--keychain-profile','release','--keychain','/tmp/notary keychain',
+        '--wait','--timeout','20m','--output-format','json']);
+    assert.throws(()=>macOSNotaryArguments('delete','app.zip',configured),/Unsupported/);
+});
+test('macOS signing requests fail before writing on unsupported hosts or incompatible packs',async t=>{
+    const {directory,pack}=await fixture(t,'macos-x64');
+    const output=join(directory,'existing.zip');await writeFile(output,'keep');
+    await assert.rejects(bundleSDL('END',{filename:join(directory,'program.bas'),output,overwrite:true,
+        target:'macos-x64',runtimePack:pack,macosSigning:{identity:'Developer ID Application: Test'}}),
+    process.platform==='darwin'?/requires a runtime pack built with the same Developer ID/:/require macOS/);
+    assert.equal(await readFile(output,'utf8'),'keep');
+    await assert.rejects(bundleSDL('END',{target:'windows-arm64',macosSigning:{}}),/requires a macOS SDL target/);
+});
 test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
     const zip=createMacAppZip([{path:'App.app/Contents/MacOS/run',bytes:Buffer.from('123456789'),executable:true}]);
     assert.equal(zip.readUInt32LE(14),0xcbf43926);
@@ -93,6 +126,7 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
     const launcher=files['CrispBASIC.app/Contents/MacOS/launcher'];assert.equal(launcher.mode,0o100755);
     if(process.platform==='darwin'){
         assert.equal(result.metadata.macAppSigning,'ad-hoc-resource-sealed');
+        assert.deepEqual(result.distribution,{signing:{mode:'ad-hoc',hardenedRuntime:false,secureTimestamp:false},notarization:null});
         assert.notEqual(launcher.sha,digest(binary));
         assert.ok(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources']);
         const unpacked=join(directory,'unpacked');await mkdir(unpacked);

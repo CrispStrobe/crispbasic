@@ -5,13 +5,15 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {basename, dirname, join, resolve} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchSDLSource} from '../sdl/patch-upstream.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from './sdl-native-targets.mjs';
 import {desktopWindowsTools, patchWindowsArm64SDLSource} from './sdl-desktop-tools.mjs';
+import {macOSSigningConfiguration, macOSSigningArguments, verifyMacOSDeveloperID} from '../src/sdl-macos-signing.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const target=sdlNativeTarget(process.env.CRISP_BASIC_TARGET || hostSDLTarget());
+const macSigning=target.platform==='darwin'?macOSSigningConfiguration():null;
 const cross = target.name !== hostSDLTarget();
 if (cross && !(target.platform === 'win32' && process.platform === 'linux' && process.env.CC))
     throw new Error('Desktop SDL builds need the matching host, or Linux with an explicit Windows cross compiler');
@@ -84,7 +86,19 @@ run(cmake,['-S',join(root,'sdl/desktop'),'-B',join(work,'cmake'),'-G','Ninja','-
     ...(windowsTools.ar?['-DCMAKE_AR='+windowsTools.ar]:[]),
     ...(windowsTools.ranlib?['-DCMAKE_RANLIB='+windowsTools.ranlib]:[])]);
 run(cmake,['--build',join(work,'cmake'),'--target','bbcsdl','launcher','--parallel','4']);
-if(target.platform==='darwin')for(const name of [target.runtime,target.launcher])run('codesign',['--force','--sign','-',join(output,name)]);
+let macOSSigning;
+if(target.platform==='darwin'){
+    const entitlements=resolve(macSigning.entitlements || join(root,'sdl/macos-runtime-entitlements.plist'));
+    const entitlementsBytes=macSigning.mode==='developer-id'?readFileSync(entitlements):null;
+    for(const name of [target.runtime,target.launcher]){
+        const path=join(output,name);
+        run('/usr/bin/codesign',macOSSigningArguments(path,macSigning,{entitlements:name===target.runtime?entitlements:undefined}));
+        run('/usr/bin/codesign',['--verify','--strict',path]);
+        if(macSigning.mode==='developer-id')verifyMacOSDeveloperID(path);
+    }
+    macOSSigning={mode:macSigning.mode,identity:macSigning.identity,hardenedRuntime:macSigning.mode==='developer-id',
+        secureTimestamp:macSigning.mode==='developer-id',runtimeEntitlementsSha256:entitlementsBytes?digest(entitlementsBytes):null};
+}
 for(const name of [target.runtime,target.launcher])verifySDLNativeBinary(readFileSync(join(output,name)),target);
 const nativeDependencies={};
 for(const name of [target.runtime,target.launcher]){
@@ -128,9 +142,11 @@ const receipt={schemaVersion:1,format:'crispbasic-sdl-runtime',target:target.nam
         target.platform==='darwin'?['macOS system libraries and frameworks; no Homebrew or SDL installation required']:
             ['Linux loader and C library, display/audio drivers selected by SDL'],
     excludedOptionalLibraries:['HarfBuzz text shaping','Optional Box2D and application-selected native libraries'],
-    abi:verifySDLNativeBinary(runtime,target) || null,nativeDependencies,commands,
+    abi:verifySDLNativeBinary(runtime,target) || null,nativeDependencies,macOSSigning,
+    commands:commands.map(({command,args})=>({command,args:args.map((value,index)=>args[index-1]==='--keychain'?'<signing-keychain>':value)})),
     localInputs:Object.fromEntries(['scripts/build-sdl-desktop.mjs','scripts/sdl-native-targets.mjs','scripts/sdl-desktop-tools.mjs','sdl/desktop/CMakeLists.txt',
         'sdl/desktop-dependencies.lock.json','sdl/upstream.lock.json','sdl/patch-upstream.mjs','sdl/source-loader.h',
-        'sdl/launcher.c','sdl/launcher-macos.c','sdl/launcher-windows.c'].map(path=>[path,digest(readFileSync(join(root,path)))]))};
+        'sdl/launcher.c','sdl/launcher-macos.c','sdl/launcher-windows.c','src/sdl-macos-signing.mjs',
+        'sdl/macos-runtime-entitlements.plist'].map(path=>[path,digest(readFileSync(join(root,path)))]))};
 writeFileSync(join(output,'runtime.json'),JSON.stringify(receipt,null,2)+'\n');
 console.log('Built statically linked full SDL runtime pack '+output);

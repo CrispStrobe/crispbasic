@@ -1,0 +1,79 @@
+name: Optional signed macOS SDL distribution
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Native macOS architecture
+        type: choice
+        options: [macos-arm64, macos-x64]
+        default: macos-arm64
+      notarize:
+        description: Submit the final app to Apple and staple its accepted ticket
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: macos-sdl-distribution-${{ github.ref }}-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  distribution:
+    environment: macos-distribution
+    runs-on: ${{ inputs.target == 'macos-arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 60
+    env:
+      CRISP_BASIC_TARGET: ${{ inputs.target }}
+      CRISP_BASIC_MACOS_SIGN_IDENTITY: ${{ vars.MACOS_SIGN_IDENTITY }}
+      CRISP_BASIC_NOTARIZE: ${{ inputs.notarize && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22}
+      - name: Install native assembler
+        run: command -v nasm || brew install nasm
+      - name: Prepare temporary signing and notarization keychain
+        env:
+          MACOS_CERTIFICATE_BASE64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_NOTARY_APPLE_ID: ${{ vars.MACOS_NOTARY_APPLE_ID }}
+          MACOS_NOTARY_TEAM_ID: ${{ vars.MACOS_NOTARY_TEAM_ID }}
+          MACOS_NOTARY_APP_PASSWORD: ${{ secrets.MACOS_NOTARY_APP_PASSWORD }}
+        run: node .github/scripts/configure-macos-distribution.mjs
+      - name: Build and verify the Developer ID runtime and launcher
+        run: npm run build:sdl:native
+      - name: Execute signed native applications before creating a distribution
+        env:
+          CRISP_BASIC_MACOS_NOTARIZE_PROFILE: ''
+          CRISP_BASIC_MACOS_NOTARIZE_KEYCHAIN: ''
+        run: node .github/scripts/verify-desktop-sdl.mjs
+      - name: Seal the final application and optionally notarize and staple it
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {mkdir, readFile, writeFile} from 'node:fs/promises';
+          import {bundle} from './src/bundle.mjs';
+          await mkdir('.build/macos-distribution', {recursive:true});
+          const result = await bundle(await readFile('examples/hello.bas'), {
+            filename:'examples/hello.bas',target:process.env.CRISP_BASIC_TARGET,
+            output:`.build/macos-distribution/hello-${process.env.CRISP_BASIC_TARGET}.app.zip`});
+          assert.equal(result.distribution.signing.mode, 'developer-id');
+          if (process.env.CRISP_BASIC_NOTARIZE === '1') {
+            assert.equal(result.distribution.notarization.status, 'Accepted');
+            assert.equal(result.distribution.notarization.stapled, true);
+          }
+          await writeFile('.build/macos-distribution/distribution.json', JSON.stringify(result,null,2)+'\n');
+          JS
+      - name: Retain verified distribution and separate native execution evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-signed-sdl-${{ inputs.target }}-${{ github.sha }}
+          path: |
+            .build/macos-distribution/
+            .build/sdl-desktop-qualification/
+            .build/sdl/native/${{ inputs.target }}/runtime/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove temporary credentials and restore the keychain search list
+        if: always()
+        run: node .github/scripts/configure-macos-distribution.mjs --cleanup
