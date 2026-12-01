@@ -941,6 +941,26 @@ static void cb_array_expression_finish(cb_array *array,cb_var *values,uint64_t s
     for(i=0;i<array->count;i++)cb_release(values[i].value);
     free(values);
 }
+#ifdef CB_HAS_GOSUB
+typedef struct { size_t *items; size_t depth, capacity; } cb_gosub_stack;
+static void cb_gosub_push(cb_gosub_stack *stack,size_t id) {
+    if(stack->depth==stack->capacity) {
+        size_t next=stack->capacity?stack->capacity*2:16,*p;
+        if(next>SIZE_MAX/sizeof(size_t))cb_fail("out of memory");
+        p=realloc(stack->items,next*sizeof(size_t));
+        if(!p)cb_fail("out of memory");
+        stack->items=p;stack->capacity=next;
+    }
+    stack->items[stack->depth++]=id;
+}
+static size_t cb_gosub_pop(cb_gosub_stack *stack) {
+    if(!stack->depth)cb_fail("Not in a subroutine");
+    return stack->items[--stack->depth];
+}
+static void cb_gosub_free(cb_gosub_stack *stack) {
+    free(stack->items);stack->items=NULL;stack->depth=stack->capacity=0;
+}
+#endif
 /* Raw VDU/graphics output bypasses PRINT's count and logical line width. */
 static void cb_raw(unsigned char ch){cb_platform_putchar(ch);}
 static void cb_put(unsigned char ch) {

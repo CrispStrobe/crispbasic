@@ -502,6 +502,8 @@ class Parser {
         this.hasReturnArrayParameters = false;
         this.hasPrivateBindings = false;
         this.hasArrayExpressions = false;
+        this.hasGosub = false;
+        this.seenLines = new Set();
         this.graphicsToken = null;
         this.context = null;
         this.statementLevel = 0;
@@ -530,8 +532,21 @@ class Parser {
     endStatement() {
         return this.token.kind === 'eof' || this.token.kind === 'eol' || this.is(':') || this.is('ELSE');
     }
-    separators() {
-        while (this.take(':') || this.take('\n')) {}
+    claimLineEntry(tok) {
+        if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
+            this.seenLines.add(tok.basicLine);
+            return tok.basicLine;
+        }
+        return undefined;
+    }
+    separators(out = null) {
+        while (this.is(':') || this.is('\n')) {
+            const tok = this.tokens[this.i++];
+            if (tok.value === '\n' && out) {
+                const entry = this.claimLineEntry(tok);
+                if (entry !== undefined) out.push({kind: 'noop', lineEntry: entry, t: tok});
+            }
+        }
     }
     list(end, parse) {
         const out = [];
@@ -817,14 +832,16 @@ class Parser {
     }
     sequence(stops = []) {
         const out = [];
-        this.separators();
+        this.separators(out);
         while (this.token.kind !== 'eof' && !stops.includes(this.token.value) && !this.pendingNext?.length) {
+            const entryLine = this.claimLineEntry(this.token);
             const statement = this.statement();
+            if (entryLine !== undefined) statement.lineEntry = entryLine;
             out.push(statement);
             if (statement.kind !== 'noop' && !this.endStatement() && !stops.includes(this.token.value))
                 this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
             if (this.pendingNext?.length) break;
-            this.separators();
+            this.separators(out);
         }
         return out;
     }
@@ -894,23 +911,28 @@ class Parser {
                 t, 'definition-fallthrough');
         const def = {kind: 'definition', name: name.value, params, body: [], t};
         this.context = def;
+        let isSingleLineDef = false;
         if (this.take('=')) {
             if (name.value.startsWith('PROC')) this.error('a PROC cannot return a value', name, 'type');
             def.body = [{kind: 'return', value: this.expression(), t}];
-            if (reachable && (this.tokens[this.i - 1].line !== t.line ||
-                !['eol', 'eof'].includes(this.token.kind)))
+            isSingleLineDef = this.tokens[this.i - 1].line === t.line && ['eol', 'eof'].includes(this.token.kind);
+            if (reachable && !isSingleLineDef)
                 this.error('a reachable single-line DEF FN result must end its physical line', t,
                     'definition-fallthrough');
         } else {
             this.separators();
             def.body = this.sequence(name.value.startsWith('PROC') ? ['ENDPROC'] : ['DEF']);
-            if (name.value.startsWith('PROC')) def.endLine = this.expect('ENDPROC').line;
+            if (name.value.startsWith('PROC')) {
+                const endTok = this.expect('ENDPROC');
+                def.endLine = endTok.line;
+                def.endLineEntry = this.claimLineEntry(endTok);
+            }
         }
         this.context = null;
         if (this.definitions.some((d) => d.name === def.name))
             this.error(`duplicate definition ${def.name}`, t, 'syntax');
         this.definitions.push(def);
-        return {kind: 'noop', t};
+        return {kind: 'noop', multilineDef: !isSingleLineDef, t};
     }
     statement() {
         this.statementLevel++;
@@ -998,13 +1020,29 @@ class Parser {
             return {kind: 'restore', line, t};
         }
         if (this.take('ON')) {
-            if (this.is('ERROR') || this.endStatement())
-                this.error('ON ERROR and bare ON are outside the compiled subset', t);
-            const selector = this.expression(), calls = [];
+            if (this.is('ERROR'))
+                this.error('ON ERROR is outside the compiled subset', t);
+            if (this.endStatement())
+                return {kind: 'vdu-bytes', bytes: [23, 1, 1, 0, 0, 0, 0, 0, 0, 0], t};
+            const selector = this.expression();
+            if (this.take('GOTO') || this.take('GOSUB')) {
+                const mode = this.tokens[this.i - 1].value === 'GOTO' ? 'goto' : 'gosub';
+                if (mode === 'gosub') this.hasGosub = true;
+                const targets = [];
+                do {
+                    targets.push(this.expression());
+                } while (this.take(','));
+                const statement = {kind: 'on-jump', mode, selector, targets, hasElse: this.is('ELSE'), t};
+                if (!statement.hasElse || this.inInlineIf) return statement;
+                const clauses = [[statement]];
+                while (this.take('ELSE')) clauses.push(this.inlineClause(true));
+                return {kind: 'inline-if', clauses, t};
+            }
+            const calls = [];
             do {
                 const name = this.token;
                 if (name.kind !== 'name' || !name.value.startsWith('PROC'))
-                    this.error('computed ON supports a list of statically named PROC calls; GOTO, GOSUB and events remain outside the compiled subset', t);
+                    this.error('computed ON supports GOTO, GOSUB or a list of statically named PROC calls; events remain outside the compiled subset', t);
                 this.i++;
                 const open = this.take('(');
                 if (open && (open.column !== name.column + name.value.length || this.is(')')))
@@ -1021,6 +1059,15 @@ class Parser {
             const clauses = [[statement]];
             while (this.take('ELSE')) clauses.push(this.inlineClause(true));
             return {kind: 'inline-if', clauses, t};
+        }
+        if (this.take('GOTO') || this.take('GOSUB')) {
+            const kind = t.value === 'GOTO' ? 'goto' : 'gosub';
+            if (kind === 'gosub') this.hasGosub = true;
+            return {kind, target: this.expression(), t};
+        }
+        if (this.take('RETURN')) {
+            this.hasGosub = true;
+            return {kind: 'gosub-return', target: this.endStatement() ? null : this.expression(), t};
         }
         if (this.take('WAIT')) {
             this.graphics(t);
@@ -1252,14 +1299,17 @@ class Parser {
                 this.blockIfDepth++;
                 try {
                     const yes = this.sequence(['ELSE', 'ENDIF']);
-                    const no = this.take('ELSE') ? this.sequence(['ENDIF']) : [];
-                    this.expect('ENDIF');
+                    const elseTok = this.take('ELSE');
+                    const elseLineEntry = this.claimLineEntry(elseTok);
+                    const no = elseTok ? this.sequence(['ENDIF']) : [];
+                    const endifTok = this.expect('ENDIF');
+                    const endifLineEntry = this.claimLineEntry(endifTok);
                     // A literal space or tab after THEN means an empty
                     // single-line clause in BBCSDL. The next record executes
                     // regardless of the condition; an eventual ELSE skips to
                     // the paired ENDIF. Retain our structural pairing while
                     // preserving this physical-record distinction.
-                    return {kind: 'if', condition, yes, no, physicalEmptyThen, t};
+                    return {kind: 'if', condition, yes, no, physicalEmptyThen, elseLineEntry, endifLineEntry, t};
                 } finally {
                     this.inInlineIf = prevInline;
                     this.blockIfDepth--;
@@ -1282,13 +1332,15 @@ class Parser {
             const step = this.take('STEP') ? this.expression() : {kind: 'number', value: '1', t};
             const body = this.sequence(['NEXT']);
             let next,
-                nextLine;
+                nextLine,
+                nextLineEntry;
             if (this.pendingNext?.length) {
                 next = this.pendingNext.shift();
                 nextLine = next.t.line;
             } else {
                 const nextToken = this.expect('NEXT');
                 nextLine = nextToken.line;
+                nextLineEntry = this.claimLineEntry(nextToken);
                 if (this.token.kind === 'name') {
                     const names = [];
                     do {
@@ -1300,18 +1352,18 @@ class Parser {
             }
             if (next && (next.name !== variable.name || next.indices))
                 this.error(`NEXT must match ${variable.name}`, next.t, 'syntax');
-            return {kind: 'for', variable, start, end, step, nextLine, body, t};
+            return {kind: 'for', variable, start, end, step, nextLine, nextLineEntry, body, t};
         }
         if (this.take('WHILE')) {
             const condition = this.expression(),
                 body = this.sequence(['ENDWHILE']);
-            this.expect('ENDWHILE');
-            return {kind: 'while', condition, body, t};
+            const endwhileTok = this.expect('ENDWHILE');
+            return {kind: 'while', condition, body, endwhileLineEntry: this.claimLineEntry(endwhileTok), t};
         }
         if (this.take('REPEAT')) {
             const body = this.sequence(['UNTIL']);
             const until = this.expect('UNTIL');
-            return {kind: 'repeat', condition: this.expression(), untilLine: until.line, body, t};
+            return {kind: 'repeat', condition: this.expression(), untilLine: until.line, untilLineEntry: this.claimLineEntry(until), body, t};
         }
         if (this.take('CASE')) {
             const value = this.expression();
@@ -1328,8 +1380,8 @@ class Parser {
                 branches.push({values, body});
             }
             if (this.take('OTHERWISE')) otherwise = this.sequence(['ENDCASE']);
-            this.expect('ENDCASE');
-            return {kind: 'case', value, branches, otherwise, t};
+            const endcaseTok = this.expect('ENDCASE');
+            return {kind: 'case', value, branches, otherwise, endcaseLineEntry: this.claimLineEntry(endcaseTok), t};
         }
         if (this.take('EXIT')) {
             const loop = this.token.value;
@@ -1372,6 +1424,10 @@ class Parser {
             this.i++;
             const args = this.take('(') ? this.list(')', () => this.callArgument()) : [];
             return {kind: 'procedure', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (this.inInlineIf && t.kind === 'number' && /^\d+$/.test(t.value)) {
+            this.i++;
+            return {kind: 'goto', target: {kind: 'number', value: t.value, t}, t};
         }
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
@@ -1497,6 +1553,7 @@ class Generator {
         this.loops = [];
         this.caseValues = [];
         this.definition = null;
+        this.frameInfo = null;
     }
     error(message, t, code = 'unsupported-syntax') {
         throw new CompileError(message, t, this.prepared.filename, code);
@@ -1850,6 +1907,173 @@ class Generator {
         this.emit(`cb_line = ${this.parser.hasContinuations ? e.endLine : e.t.line};`);
         return result;
     }
+    analyzeFrame(body, def = null) {
+        const frameId = ++this.serial;
+        const lines = new Map(), hoisted = [], jumps = [];
+        let hasLineJumps = false, hasGosub = false, hasDynamicJump = false;
+        const registerLine = (lineEntry, forStack, caseStack) => {
+            if (lineEntry !== undefined && !lines.has(lineEntry))
+                lines.set(lineEntry, {forStack: [...forStack], caseStack: [...caseStack]});
+        };
+        const walk = (nodes, forStack, caseStack) => {
+            for (const s of nodes) {
+                if (!s) continue;
+                if (!s.multilineDef) registerLine(s.lineEntry, forStack, caseStack);
+                if (s.kind === 'goto' || s.kind === 'gosub' || (s.kind === 'gosub-return' && s.target)) {
+                    hasLineJumps = true;
+                    if (s.kind !== 'goto') hasGosub = true;
+                    jumps.push({target: s.target, forStack: [...forStack], caseStack: [...caseStack]});
+                } else if (s.kind === 'gosub-return') {
+                    hasLineJumps = true;
+                    hasGosub = true;
+                } else if (s.kind === 'on-jump') {
+                    hasLineJumps = true;
+                    if (s.mode === 'gosub') hasGosub = true;
+                    for (const target of s.targets)
+                        jumps.push({target, forStack: [...forStack], caseStack: [...caseStack]});
+                } else if (s.kind === 'if') {
+                    walk(s.yes, forStack, caseStack);
+                    walk(s.no, forStack, caseStack);
+                    registerLine(s.elseLineEntry, forStack, caseStack);
+                    registerLine(s.endifLineEntry, forStack, caseStack);
+                } else if (s.kind === 'inline-if') {
+                    for (const clause of s.clauses) walk(clause, forStack, caseStack);
+                } else if (s.kind === 'for') {
+                    s._forId = ++this.serial;
+                    s._forEnd = this.fresh('for_end');
+                    s._forStep = this.fresh('for_step');
+                    const innerFor = [...forStack, s._forId];
+                    walk(s.body, innerFor, caseStack);
+                    registerLine(s.nextLineEntry, innerFor, caseStack);
+                    hoisted.push(`cb_value ${s._forEnd} = {0}, ${s._forStep} = {0};`);
+                } else if (s.kind === 'while') {
+                    walk(s.body, forStack, caseStack);
+                    registerLine(s.endwhileLineEntry, forStack, caseStack);
+                } else if (s.kind === 'repeat') {
+                    walk(s.body, forStack, caseStack);
+                    registerLine(s.untilLineEntry, forStack, caseStack);
+                } else if (s.kind === 'case') {
+                    s._caseId = ++this.serial;
+                    s._caseSlot = this.fresh('case_val');
+                    s._caseMatched = this.fresh('case_matched');
+                    const innerCase = [...caseStack, {id: s._caseId, slot: s._caseSlot}];
+                    for (const branch of s.branches) walk(branch.body, forStack, innerCase);
+                    walk(s.otherwise, forStack, innerCase);
+                    registerLine(s.endcaseLineEntry, forStack, innerCase);
+                    hoisted.push(`cb_value ${s._caseSlot} = {0}; int ${s._caseMatched} = 0;`);
+                }
+            }
+        };
+        walk(body, [], []);
+        if (def?.endLineEntry !== undefined) registerLine(def.endLineEntry, [], []);
+        const targets = new Set(), dynamicTargets = [];
+        if (hasLineJumps) {
+            for (const jump of jumps) {
+                const lit = literalInteger(jump.target);
+                if (lit !== null) {
+                    const num = Number(BigInt.asIntN(32, lit));
+                    const dst = lines.get(num);
+                    if (!dst) {
+                        if (this.prepared.sourceMap[num] !== undefined)
+                            this.error('cannot jump across PROC/FN boundaries or into the middle of a continued line', jump.target.t, 'unsupported-jump');
+                        this.error(`target BASIC line ${num} does not exist`, jump.target.t, 'no-such-line');
+                    }
+                    if (dst.forStack.some(id => !jump.forStack.includes(id)) ||
+                        dst.caseStack.some(item => !jump.caseStack.some(c => c.id === item.id)))
+                        this.error('jumping into the interior of a FOR or CASE block is outside the compiled subset', jump.target.t, 'unsupported-jump');
+                    targets.add(num);
+                } else {
+                    hasDynamicJump = true;
+                }
+            }
+            if (hasDynamicJump) {
+                for (const [lineNum, info] of lines.entries()) {
+                    if (!info.forStack.length && !info.caseStack.length) {
+                        targets.add(lineNum);
+                        dynamicTargets.push(lineNum);
+                    }
+                }
+            }
+        }
+        return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, gosubReturns: []};
+    }
+    emitLineLabel(lineEntry) {
+        if (lineEntry !== undefined && this.frameInfo?.targets.has(lineEntry))
+            this.emit(`cb_line_${this.frameInfo.frameId}_${lineEntry}:;`);
+    }
+    releaseExitedCases(keepIds = new Set()) {
+        for (const item of this.caseValues) {
+            if (item.id !== undefined && keepIds.has(item.id)) continue;
+            this.emit(`cb_release(${item.name});`);
+            if (item.hoisted) this.emit(`memset(&${item.name}, 0, sizeof ${item.name});`);
+        }
+    }
+    emitJumpTo(targetExpr, preEvaluatedVar = null) {
+        const lit = literalInteger(targetExpr);
+        if (lit !== null) {
+            const num = Number(BigInt.asIntN(32, lit));
+            const dst = this.frameInfo.lines.get(num);
+            const keep = new Set(dst.caseStack.map(c => c.id));
+            this.releaseExitedCases(keep);
+            this.emit(`goto cb_line_${this.frameInfo.frameId}_${num};`);
+            return;
+        }
+        let lineVar = preEvaluatedVar;
+        if (!lineVar) {
+            const v = this.expression(targetExpr);
+            lineVar = this.fresh('jump_line');
+            this.emit(`int32_t ${lineVar} = cb_as_int32(${v}); cb_release(${v});`);
+        }
+        this.releaseExitedCases();
+        this.emit(`cb_jump_target_${this.frameInfo.frameId} = ${lineVar};`);
+        this.emit(`goto cb_jump_dispatch_${this.frameInfo.frameId};`);
+    }
+    emitGosubTo(targetExpr) {
+        const lit = literalInteger(targetExpr);
+        let lineVar = null;
+        if (lit === null) {
+            const v = this.expression(targetExpr);
+            lineVar = this.fresh('jump_line');
+            this.emit(`int32_t ${lineVar} = cb_as_int32(${v}); cb_release(${v});`);
+        }
+        const retId = this.frameInfo.gosubReturns.length + 1;
+        const retLabel = `cb_gosub_ret_${this.frameInfo.frameId}_${retId}`;
+        this.frameInfo.gosubReturns.push(retLabel);
+        this.emit(`cb_gosub_push(&cb_gosubs, ${retId}u);`);
+        this.emitJumpTo(targetExpr, lineVar);
+        this.emit(`${retLabel}:;`);
+    }
+    emitFrameDispatchers() {
+        const info = this.frameInfo;
+        if (!info?.hasLineJumps) return;
+        if (info.hasGosub) {
+            this.emit('if (0) {');
+            this.indent++;
+            this.emit(`cb_gosub_dispatch_${info.frameId}:;`);
+            this.emit('switch (cb_gosub_pop(&cb_gosubs)) {');
+            this.indent++;
+            info.gosubReturns.forEach((label, index) => this.emit(`case ${index + 1}u: goto ${label};`));
+            this.emit('default: cb_fail("Not in a subroutine");');
+            this.indent--;
+            this.emit('}');
+            this.indent--;
+            this.emit('}');
+        }
+        if (info.hasDynamicJump) {
+            this.emit('if (0) {');
+            this.indent++;
+            this.emit(`cb_jump_dispatch_${info.frameId}:;`);
+            this.emit(`switch (cb_jump_target_${info.frameId}) {`);
+            this.indent++;
+            for (const num of info.dynamicTargets)
+                this.emit(`case ${num}: goto cb_line_${info.frameId}_${num};`);
+            this.emit('default: cb_fail("No such line");');
+            this.indent--;
+            this.emit('}');
+            this.indent--;
+            this.emit('}');
+        }
+    }
     restoreCall() {
         const parameters = this.definition?.params ?? [];
         const returned = parameters.map((parameter, index) => ({parameter, index}))
@@ -1872,9 +2096,12 @@ class Generator {
                 this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
         }
         this.emit('cb_restore(&cb_scope);');
+        if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
     }
     block(body) {
         for (const s of body) {
+            if (s.kind === 'noop' && !(s.lineEntry !== undefined && this.frameInfo?.targets.has(s.lineEntry)))
+                continue;
             // Reuse temporary storage between BASIC statements, especially on AVR.
             this.emit('{');
             this.indent++;
@@ -1884,6 +2111,7 @@ class Generator {
         }
     }
     statement(s) {
+        this.emitLineLabel(s.lineEntry);
         this.emit(`cb_line = ${s.t.line};`);
         switch (s.kind) {
             case 'noop':
@@ -2187,6 +2415,49 @@ class Generator {
             case 'procedure':
                 this.call(s);
                 break;
+            case 'on-jump': {
+                const value = this.expression(s.selector), index = this.fresh('on_index');
+                this.emit(`int32_t ${index} = cb_as_int32(${value});`);
+                this.emit(`cb_release(${value});`);
+                this.emit(`switch (${index}) {`);
+                this.indent++;
+                s.targets.forEach((target, branch) => {
+                    this.emit(`case ${branch + 1}: {`);
+                    this.indent++;
+                    if (s.mode === 'goto') this.emitJumpTo(target);
+                    else {
+                        this.emitGosubTo(target);
+                        this.emit('break;');
+                    }
+                    this.indent--;
+                    this.emit('}');
+                });
+                this.emit('default:');
+                if (s.hasElse) {
+                    this.inlineUsedLabels.add(this.inlineFalseTarget);
+                    this.emit(`goto ${this.inlineFalseTarget};`);
+                } else {
+                    this.emit('cb_basic_error(40, cb_string_value((const unsigned char *)"ON range", 8));');
+                }
+                this.indent--;
+                this.emit('}');
+                break;
+            }
+            case 'goto':
+                this.emitJumpTo(s.target);
+                break;
+            case 'gosub':
+                this.emitGosubTo(s.target);
+                break;
+            case 'gosub-return':
+                if (s.target) {
+                    this.emit('(void)cb_gosub_pop(&cb_gosubs);');
+                    this.emitJumpTo(s.target);
+                } else {
+                    this.releaseExitedCases();
+                    this.emit(`goto cb_gosub_dispatch_${this.frameInfo.frameId};`);
+                }
+                break;
             case 'on-proc': {
                 const value = this.expression(s.selector), index = this.fresh('on_index');
                 this.emit(`int32_t ${index} = cb_as_int32(${value});`);
@@ -2273,10 +2544,12 @@ class Generator {
                 if (s.no.length) {
                     this.emit('} else {');
                     this.indent++;
+                    this.emitLineLabel(s.elseLineEntry);
                     this.block(s.no);
                     this.indent--;
                 }
                 this.emit('}');
+                this.emitLineLabel(s.endifLineEntry);
                 break;
             }
             case 'inline-if': {
@@ -2322,13 +2595,20 @@ class Generator {
                 const p = this.pointer(s.variable),
                     start = this.expression(s.start);
                 this.emit(`cb_set(${p}, ${start});`);
-                const end = this.expression(s.end);
+                const endRaw = this.expression(s.end);
                 // BBCSDL checks TO before it parses/evaluates STEP. A STEP
                 // function must not run after a TO type failure.
-                this.emit(`(void)cb_number(${end});`);
-                const step = this.expression(s.step),
+                this.emit(`(void)cb_number(${endRaw});`);
+                const stepRaw = this.expression(s.step),
                     label = this.fresh('exit_for');
-                this.emit(`cb_for_validate(${end}, ${step});`);
+                this.emit(`cb_for_validate(${endRaw}, ${stepRaw});`);
+                const hoisted = this.frameInfo?.hasLineJumps && s._forEnd;
+                const end = hoisted ? s._forEnd : endRaw;
+                const step = hoisted ? s._forStep : stepRaw;
+                if (hoisted) {
+                    this.emit(`${end} = ${endRaw};`);
+                    this.emit(`${step} = ${stepRaw};`);
+                }
                 this.emit('{');
                 this.indent++;
                 this.emit('for (;;) {');
@@ -2336,6 +2616,7 @@ class Generator {
                 this.loops.push({kind: 'for', variable: s.variable.name, label, depth: this.loops.length + 1});
                 this.block(s.body);
                 this.loops.pop();
+                this.emitLineLabel(s.nextLineEntry);
                 this.emit(`cb_line = ${s.nextLine};`);
                 this.emit(`if (!cb_for_next(${p}, ${end}, ${step})) break;`);
                 this.indent--;
@@ -2359,9 +2640,12 @@ class Generator {
                 this.block(s.body);
                 this.loops.pop();
                 if (s.kind === 'repeat') {
+                    this.emitLineLabel(s.untilLineEntry);
                     this.emit(`cb_line = ${s.untilLine};`);
                     const c = this.expression(s.condition);
                     this.emit(`if (cb_truth(${c})) break;`);
+                } else {
+                    this.emitLineLabel(s.endwhileLineEntry);
                 }
                 this.indent--;
                 this.emit('}');
@@ -2372,15 +2656,25 @@ class Generator {
                 const loop = this.loops.findLast((l) => l.kind === s.loop && (!s.variable || l.variable === s.variable.name));
                 if (!loop) this.error(`EXIT ${s.loop.toUpperCase()} outside that loop`, s.t, 'syntax');
                 for (const value of this.caseValues)
-                    if (value.depth >= loop.depth) this.emit(`cb_release(${value.name});`);
+                    if (value.depth >= loop.depth) {
+                        this.emit(`cb_release(${value.name});`);
+                        if (value.hoisted) this.emit(`memset(&${value.name}, 0, sizeof ${value.name});`);
+                    }
                 this.emit(`goto ${loop.label};`);
                 break;
             }
             case 'case': {
-                const value = this.expression(s.value),
-                    matched = this.fresh('matched');
-                this.emit(`int ${matched} = 0;`);
-                this.caseValues.push({name: value, depth: this.loops.length});
+                const valueRaw = this.expression(s.value),
+                    hoisted = this.frameInfo?.hasLineJumps && s._caseSlot,
+                    value = hoisted ? s._caseSlot : valueRaw,
+                    matched = hoisted ? s._caseMatched : this.fresh('matched');
+                if (hoisted) {
+                    this.emit(`${value} = ${valueRaw};`);
+                    this.emit(`${matched} = 0;`);
+                } else {
+                    this.emit(`int ${matched} = 0;`);
+                }
+                this.caseValues.push({name: value, depth: this.loops.length, id: s._caseId, hoisted: !!hoisted});
                 for (const branch of s.branches) {
                     this.emit(`if (!${matched}) {`);
                     this.indent++;
@@ -2411,8 +2705,10 @@ class Generator {
                     this.indent--;
                     this.emit('}');
                 }
+                this.emitLineLabel(s.endcaseLineEntry);
                 this.caseValues.pop();
                 this.emit(`cb_release(${value});`);
+                if (hoisted) this.emit(`memset(&${value}, 0, sizeof ${value});`);
                 break;
             }
             case 'return': {
@@ -2455,14 +2751,25 @@ class Generator {
         }
     }
     build(main) {
+        const mainInfo = this.analyzeFrame(main);
+        this.frameInfo = mainInfo;
         this.emit('static void cb_program(void) {');
         this.indent++;
+        if (mainInfo.hasLineJumps) {
+            for (const decl of mainInfo.hoisted) this.emit(decl);
+            if (mainInfo.hasDynamicJump) this.emit(`int32_t cb_jump_target_${mainInfo.frameId} = 0;`);
+            if (mainInfo.hasGosub) this.emit('cb_gosub_stack cb_gosubs = {NULL, 0, 0};');
+        }
         this.block(main);
+        this.emitFrameDispatchers();
+        if (mainInfo.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
         this.indent--;
         this.emit('}');
         for (let i = 0; i < this.parser.definitions.length; i++) {
             const def = this.parser.definitions[i];
+            const defInfo = this.analyzeFrame(def.body, def);
             this.definition = def;
+            this.frameInfo = defInfo;
             const isFn = def.name.startsWith('FN');
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
@@ -2473,6 +2780,11 @@ class Generator {
             this.indent++;
             if (def.params.some(parameter => parameter.returnParameter))
                 this.emit('cb_scope_record *cb_parameter_scope = cb_scope;');
+            if (defInfo.hasLineJumps) {
+                for (const decl of defInfo.hoisted) this.emit(decl);
+                if (defInfo.hasDynamicJump) this.emit(`int32_t cb_jump_target_${defInfo.frameId} = 0;`);
+                if (defInfo.hasGosub) this.emit('cb_gosub_stack cb_gosubs = {NULL, 0, 0};');
+            }
             // Actual values are staged left-to-right, then transferred in the
             // reference's reverse order. Scalar and array names are distinct.
             for (let j = def.params.length - 1; j >= 0; j--) {
@@ -2485,9 +2797,11 @@ class Generator {
                     this.emit(`${parameter.array ? 'cb_preserve_return_array_target' : 'cb_preserve_return_target'}(cb_scope, cb_return_${index});`);
             });
             this.block(def.body);
+            this.emitLineLabel(def.endLineEntry);
             if (def.endLine !== undefined && def.params.some(parameter => parameter.returnParameter))
                 this.emit(`cb_line = ${def.endLine};`);
             this.restoreCall();
+            this.emitFrameDispatchers();
             if (isFn) {
                 this.emit('cb_fail("function reached its end without a result");');
                 this.emit('return cb_number_value(0);');
@@ -2495,6 +2809,7 @@ class Generator {
             this.indent--;
             this.emit('}');
         }
+        this.frameInfo = null;
         const data = dataStates(this.parser);
         this.emit('static void cb_read_item(cb_var *target) {');
         this.indent++;
@@ -2643,7 +2958,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
