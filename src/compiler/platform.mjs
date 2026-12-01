@@ -27,6 +27,9 @@ const native = String.raw`
 #else
 #include <sys/time.h>
 #endif
+#ifdef CB_GRAPHICS_HOST
+static uint64_t cb_gfx_output_count;
+#endif
 static unsigned char cb_pin_modes[256], cb_pin_latches[256];
 static uint32_t cb_virtual_ms;
 #ifdef _WIN32
@@ -60,7 +63,13 @@ static void cb_platform_init(void) {
     }
 }
 static void cb_platform_putchar(unsigned char byte) {
+#ifdef CB_GRAPHICS_HOST
+    if (cb_gfx_output_count == UINT64_MAX) cb_fail("native graphics output counter overflow");
+#endif
     if (fputc(byte, stdout) == EOF) cb_fail("cannot write standard output");
+#ifdef CB_GRAPHICS_HOST
+    ++cb_gfx_output_count;
+#endif
 }
 static int cb_platform_getchar(void) {
     fflush(stdout);
@@ -126,9 +135,15 @@ static void cb_platform_delay(int32_t milliseconds) {
     }
 }
 #ifdef CB_GRAPHICS_HOST
-#ifndef _WIN32
+#ifdef _WIN32
+static void cb_platform_graphics_request(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
+    (void)operation; (void)args; (void)arg_count; (void)results; (void)result_count;
+    cb_fail("native graphics pipe transport requires a POSIX host");
+}
+#else
 #include <unistd.h>
-#endif
+#include <errno.h>
+#include <signal.h>
 static int cb_gfx_req_fd = -1, cb_gfx_res_fd = -1, cb_gfx_fd_init = 0;
 static int cb_gfx_parse_fd(const char *name) {
     const char *raw = getenv(name);
@@ -136,17 +151,14 @@ static int cb_gfx_parse_fd(const char *name) {
     long fd;
     if (!raw || !*raw) return -1;
     fd = strtol(raw, &end, 10);
-    if (!end || *end || fd < 0 || fd > 1024) return -1;
+    if (!end || *end || fd < 3 || fd > 1024) return -1;
     return (int)fd;
 }
 static int cb_gfx_write_all(int fd, const unsigned char *buf, size_t len) {
     size_t off = 0;
     while (off < len) {
-#ifdef _WIN32
-        int n = _write(fd, buf + off, (unsigned int)(len - off));
-#else
         ssize_t n = write(fd, buf + off, len - off);
-#endif
+        if (n < 0 && errno == EINTR) continue;
         if (n <= 0) return 0;
         off += (size_t)n;
     }
@@ -155,11 +167,8 @@ static int cb_gfx_write_all(int fd, const unsigned char *buf, size_t len) {
 static int cb_gfx_read_all(int fd, unsigned char *buf, size_t len) {
     size_t off = 0;
     while (off < len) {
-#ifdef _WIN32
-        int n = _read(fd, buf + off, (unsigned int)(len - off));
-#else
         ssize_t n = read(fd, buf + off, len - off);
-#endif
+        if (n < 0 && errno == EINTR) continue;
         if (n <= 0) return 0;
         off += (size_t)n;
     }
@@ -177,15 +186,16 @@ static int32_t cb_gfx_get_i32(const unsigned char *src) {
     return (int32_t)u;
 }
 static void cb_platform_graphics_request(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
-    unsigned char hdr[20], rhdr[12];
+    unsigned char hdr[28], rhdr[12];
     int32_t payload_bytes, status, rcount, i;
     if (fflush(stdout) == EOF) cb_fail("cannot flush standard output before graphics request");
     if (!cb_gfx_fd_init) {
         cb_gfx_req_fd = cb_gfx_parse_fd("CRISPBASIC_GFX_REQ_FD");
         cb_gfx_res_fd = cb_gfx_parse_fd("CRISPBASIC_GFX_RES_FD");
         cb_gfx_fd_init = 1;
+        if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) cb_fail("cannot configure native graphics pipe errors");
     }
-    if (cb_gfx_req_fd < 0 || cb_gfx_res_fd < 0)
+    if (cb_gfx_req_fd < 0 || cb_gfx_res_fd < 0 || cb_gfx_req_fd == cb_gfx_res_fd)
         cb_fail("native graphics host pipe is not connected");
     if (arg_count < 0 || result_count < 0 || result_count > 3)
         cb_fail("invalid graphics request arity");
@@ -196,12 +206,14 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
         if (arg_count > 14) cb_fail("invalid graphics request argument count");
         payload_bytes = arg_count * 4;
     }
-    cb_gfx_put_i32(hdr + 0, 0x43424758);
+    cb_gfx_put_i32(hdr + 0, 0x32474243); /* CBG2: includes stdout watermark */
     cb_gfx_put_i32(hdr + 4, operation);
     cb_gfx_put_i32(hdr + 8, arg_count);
     cb_gfx_put_i32(hdr + 12, result_count);
     cb_gfx_put_i32(hdr + 16, payload_bytes);
-    if (!cb_gfx_write_all(cb_gfx_req_fd, hdr, 20))
+    cb_gfx_put_i32(hdr + 20, (int32_t)(uint32_t)cb_gfx_output_count);
+    cb_gfx_put_i32(hdr + 24, (int32_t)(uint32_t)(cb_gfx_output_count >> 32));
+    if (!cb_gfx_write_all(cb_gfx_req_fd, hdr, sizeof hdr))
         cb_fail("graphics host pipe write failed");
     if (payload_bytes > 0) {
         if (operation == 16) {
@@ -216,7 +228,7 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
     }
     if (!cb_gfx_read_all(cb_gfx_res_fd, rhdr, 12))
         cb_fail("graphics host pipe response failed");
-    if (cb_gfx_get_i32(rhdr + 0) != 0x43424752)
+    if (cb_gfx_get_i32(rhdr + 0) != 0x32524243)
         cb_fail("graphics host pipe protocol mismatch");
     status = cb_gfx_get_i32(rhdr + 4);
     rcount = cb_gfx_get_i32(rhdr + 8);
@@ -229,7 +241,8 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
         for (i = 0; i < result_count; i++) results[i] = cb_gfx_get_i32(rbuf + i * 4);
     }
 }
-#endif
+#endif /* POSIX native graphics */
+#endif /* CB_GRAPHICS_HOST */
 `;
 
 const pico = String.raw`
