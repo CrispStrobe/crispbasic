@@ -5,6 +5,11 @@ and graphics PR #32 after compiler PRs #30, #34 and #35 merged. It is not an
 implementation PR and must not be merged as a replacement for their reviewed
 branches.
 
+**Final hosted update:** all eight desktop SDL jobs have succeeded, including
+macOS ARM64. The final [four-platform native proof](https://github.com/CrispStrobe/crispbasic/blob/ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf/validation/desktop-native-20261201/README.md)
+and `final-status.json` preserve that completion and the separate hosted jobs
+still pending. No source or test result was changed by this status update.
+
 ## Exact source identities
 
 | Component | Commit |
@@ -83,14 +88,15 @@ abort; each exits 1 and replaces stale green JSON with `passed: false`.
 
 ## Hosted evidence and remaining gates
 
-The separately archived [native desktop proof](https://github.com/CrispStrobe/crispbasic/blob/9228e2fc5e4ab8561752edee9926438d2963a9ce/validation/desktop-native-20261201/README.md)
-verifies actual Windows ARM64, Windows x64 and macOS x64 execution. Each host
+The separately archived [native desktop proof](https://github.com/CrispStrobe/crispbasic/blob/ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf/validation/desktop-native-20261201/README.md)
+verifies actual Windows ARM64/x64 and macOS ARM64/x64 execution. Each host
 passed ten direct scenarios and twenty relocated executions. Archive digests,
 all 94 source fingerprints, runtime payloads, launchers and exact execution
 outputs were independently checked against tested merge `6a7bfce2`.
 That snapshot includes #30/#35, but not the subsequent #34/#32 composition.
-macOS ARM64 remains queued in desktop workflow `46704214084`; later
-native-compiler/portable jobs in runtime workflow `46704214387` remain pending.
+macOS ARM64 was queued in the initial snapshot and subsequently passed,
+completing all eight jobs of desktop workflow `46704214084`. The nine dependent
+native-compiler/portable jobs in runtime workflow `46704214387` remain queued.
 
 The earlier graphics head `fe784341` passed 14 complete SDL interaction groups
 in each of Chromium 151, Firefox 153 and WebKit 26.5, including 44 host text
@@ -102,7 +108,8 @@ source through direct/worker hosts.
 
 Fresh hosted qualification on `b8458b77` is still required. This local record
 does not establish final-head SDL screen/font parity on all three engines,
-macOS ARM64 execution, Developer ID signing or Apple notarization. No signing
+macOS ARM64 execution of this combined final tree, Developer ID signing or
+Apple notarization. No signing
 credentials or Apple submission were used. GitHub auto-merge is disabled in
 the repository; no pending implementation was merged by this continuation.
 
