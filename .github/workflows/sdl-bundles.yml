@@ -117,6 +117,8 @@ jobs:
             target: macos-x64
           - runner: windows-2025
             target: windows-x64
+          - runner: windows-11-arm
+            target: windows-arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -127,9 +129,13 @@ jobs:
         if: runner.os == 'macOS'
         run: command -v nasm || brew install nasm
       - name: Install pinned native Windows assembler
-        if: runner.os == 'Windows'
+        if: matrix.target == 'windows-x64'
         shell: pwsh
         run: .github/scripts/install-windows-nasm.ps1
+      - name: Install the pinned native Windows ARM64 LLVM-MinGW toolchain
+        if: matrix.target == 'windows-arm64'
+        shell: pwsh
+        run: .github/scripts/install-windows-arm64-compiler.ps1
       - name: Build full native SDL and its complete pinned static dependencies
         env:
           CRISP_BASIC_TARGET: ${{ matrix.target }}

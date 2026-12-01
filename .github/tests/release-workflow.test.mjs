@@ -361,11 +361,14 @@ test('Windows ARM64 compiler gate executes actual native images using the pinned
 
 test('native desktop SDL requires both macOS CPUs and actual Windows runtime execution', () => {
     const desktop = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'desktop');
-    for (const target of ['macos-arm64', 'macos-x64', 'windows-x64'])
+    for (const target of ['macos-arm64', 'macos-x64', 'windows-x64', 'windows-arm64'])
         assert.match(desktop, new RegExp('target: ' + target));
     assert.match(desktop, /node \.github\/scripts\/verify-desktop-sdl\.mjs/);
     assert.match(desktop, /tests\/sdl-desktop\.test\.mjs/);
     assert.match(desktop, /if-no-files-found: error/);
+    assert.match(desktop, /runner: windows-11-arm\s+target: windows-arm64/);
+    assert.match(desktop, /if: matrix\.target == 'windows-x64'\s+shell: pwsh\s+run: \.github\/scripts\/install-windows-nasm\.ps1/);
+    assert.match(desktop, /if: matrix\.target == 'windows-arm64'\s+shell: pwsh\s+run: \.github\/scripts\/install-windows-arm64-compiler\.ps1/);
 });
 
 test('compiled SDL interaction requires every engine and physical Escape regression results', () => {
