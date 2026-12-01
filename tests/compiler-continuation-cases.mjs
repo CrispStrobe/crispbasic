@@ -59,7 +59,18 @@ export const continuationFixtures = [
         'PRINT s$', 'REM literal ' + slash + ' does not join a record',
         'READ t$:PRINT t$', 'END', 'DATA C:' + slash + 'data')},
     {name: 'numbered continuation records retain their source identities', source: source(
-        '10 s$="first"+' + slash, '90 ' + slash + '"second"', '150 PRINT s$', '300 END')}
+        '10 s$="first"+' + slash, '90 ' + slash + '"second"', '150 PRINT s$', '300 END')},
+    {name: 'continued DIM declarations support multi-line arrays and structures', source: source(
+        'DIM a%(2), ' + slash,
+        slash + ' b%(3)',
+        'DIM s{x%, ' + slash,
+        slash + ' name$, ' + slash,
+        slash + ' sub{k%, v$}}',
+        'DIM items{(2) id%, ' + slash,
+        slash + ' label$}',
+        'a%(2)=11:b%(3)=22:s.x%=5:s.name$="ok":s.sub.k%=9:items{(2)}.label$="two"',
+        'PRINT ;a%(2);"|";b%(3);"|";s.x%;"|";s.name$;"|";s.sub.k%;"|";items{(2)}.label$',
+        'END')}
 ];
 
 export const continuationErrors = [
