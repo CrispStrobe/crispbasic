@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "kind": "combined-desktop-graphics-validation",
+  "sourceCommit": "9c533569fa69dfb9800dc096eb9639bd7ac5b3b7",
+  "sourceTree": "181295e0618ae91400a3927a9e83955ecb0ad12b",
+  "baseMain": "f4307b7a44b7e0ec54f5dd2de6c245ded030c56c",
+  "desktopCandidate": "2729aa223b93573189dcfa38771cd47a29907553",
+  "graphicsCandidate": "e4b287844b87578baa01738a19f2034b0e8650f9",
+  "compilerDraftExcluded": "739f937274c9c57b627a1b666f70119e108858a9",
+  "compilerUnchanged": true,
+  "node": "v24.22.3",
+  "platform": "Linux x86_64",
+  "logs": {
+    "compiled-wasm.log": {
+      "bytes": 7207,
+      "sha256": "09ef600fc07ea700825efd25f767621fd1d990ae99ef37f0826e8417f78d8877",
+      "counts": {
+        "tests": 64,
+        "pass": 64,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "compiler-graphics-emcc.log": {
+      "bytes": 1943,
+      "sha256": "25f9d84851bf175d5f91f225eeabcff06b394a8a6f8b8847d886e292406fb242",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "compiler-graphics.log": {
+      "bytes": 2145,
+      "sha256": "0957fa730ac2bc3ea51f630c7a4e6af00a4aff291f5874956daaa0fb6b356346",
+      "counts": {
+        "tests": 14,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 8,
+        "todo": 0
+      }
+    },
+    "compiler.log": {
+      "bytes": 29754,
+      "sha256": "069654ee5da0fab185ac1c3f8818da62e6b834df66257009e03c23a85c4e2e44",
+      "counts": {
+        "tests": 299,
+        "pass": 265,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 34,
+        "todo": 0
+      }
+    },
+    "corpus.log": {
+      "bytes": 1503,
+      "sha256": "65918612f263db1ddbe779e477cc7863a7955531fd365d0900e9a09b58b174b0",
+      "counts": {}
+    },
+    "native-parity.log": {
+      "bytes": 62911,
+      "sha256": "a22a188785a89e883b016ee5529fb3c217a38029150c2a05e7252fc798bdabe9",
+      "counts": {
+        "tests": 562,
+        "pass": 562,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "npm-test.log": {
+      "bytes": 35861,
+      "sha256": "ac15630f3b17b3b1671f3450d6dab6919e596ac5fe4a3516fba4f3082874c540",
+      "counts": {
+        "tests": 374,
+        "pass": 374,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "sdl-stream.log": {
+      "bytes": 2794,
+      "sha256": "df9c235117404aab2b658bc5d9209c5c1e7f61f1b33ae0d5bf5dd392d82de0cd",
+      "counts": {
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "wasm-parity.log": {
+      "bytes": 60001,
+      "sha256": "4a1e9c0d773ab01d0f5aa83e78a8f15ad09ac316f38ef5fb8bb16e174cd4e8c8",
+      "counts": {
+        "tests": 516,
+        "pass": 516,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "workflow-tests.log": {
+      "bytes": 2326,
+      "sha256": "a74f9819264af7e76f0491233df725812268cd37e44c44aad823a15b20e782fb",
+      "counts": {
+        "tests": 26,
+        "pass": 26,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "corpusSummary": {
+    "prepared": 97,
+    "emitted": 332,
+    "expectedRefusals": 56,
+    "interpreterExecutions": 156,
+    "unavailableNativePinReferences": 38,
+    "compiledExecutions": 166,
+    "exactComparisons": 151,
+    "failures": 0
+  },
+  "runtimeArtifacts": {
+    ".build/crispbasic-native": "11f95e1e52b8067ba3596ddfa2b576aff89d9879d7b4aea7d7dffca27f3ca38e",
+    ".build/wasm/crispbasic.mjs": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+    ".build/wasm/crispbasic.wasm": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+  },
+  "emcc": "3.1.64 (a1fe3902bf73a3802eae0357d273d0e37ea79898)",
+  "boundaries": [
+    "No main branch advancement. This branch is a combined qualification snapshot only.",
+    "Compiler source and its frozen documentation remain byte-identical to main; draft PR #30 is excluded.",
+    "The first graphics invocation skipped 8 tests because no compiler was on PATH; compiler-graphics-emcc.log is the subsequent required-toolchain execution with all 14 tests passed.",
+    "Compiler baseline has 34 explicit platform/cross-toolchain skips; it is not all-target execution evidence.",
+    "No Windows ARM64 execution, macOS code signing/notarization or full SDL browser rendering was performed by this combined run."
+  ]
+}
