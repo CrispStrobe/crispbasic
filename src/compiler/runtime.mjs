@@ -29,9 +29,15 @@ typedef struct cb_scope_record {
     union { cb_var scalar; cb_array vector; } saved;
     struct cb_scope_record *next;
 } cb_scope_record;
+#ifdef CB_PRIVATE_BINDINGS
+typedef union { cb_var scalar; cb_array vector; } cb_private_value;
+typedef struct { int array; void *address; cb_private_value value; } cb_private_slot;
+typedef struct { int active; size_t count; cb_private_slot *slots; } cb_private_site;
+#endif
 static const long double cb_pi = 3.141592653589793238462643383279502884L;
 static uint32_t cb_time_offset;
-static unsigned int cb_column, cb_print_width;
+static uint32_t cb_column;
+static unsigned int cb_print_width;
 static unsigned char cb_width;
 /* @% is an ordinary localizable integer binding, with observable formatting
  * effects and the BBC initial value. It must not become an unrelated user var. */
@@ -607,10 +613,67 @@ static void cb_dimension_scoped(cb_scope_record **scope,cb_array *array,int kind
     if(!array->dimensions && array->kind==-1)cb_local_array(scope,array);
     cb_dimension(array,kind,dimensions,bounds);
 }
+#ifdef CB_PRIVATE_BINDINGS
+static void cb_private_record(cb_scope_record **scope,cb_private_site *site,int kind) {
+    cb_scope_record *record=cb_allocate(sizeof *record);
+    record->array=kind;record->address=site;record->next=*scope;*scope=record;
+}
+static void cb_private_enter(cb_scope_record **scope,cb_private_site *site) {
+    size_t i;
+    /* A declaration owns one persistent state and one reentry guard. Nested
+     * calls that reach the same declaration keep the currently visible names. */
+    if(site->active)return;
+    site->active=1;
+    cb_private_record(scope,site,3);
+    /* Capture every caller binding before assigning any private value, so
+     * duplicate names retain the same entry state as a staged argument list. */
+    for(i=0;i<site->count;i++) {
+        cb_private_slot *slot=&site->slots[i];
+        if(slot->array)cb_capture_array(scope,slot->address);
+        else {
+            cb_ensure(slot->address);cb_ensure(&slot->value.scalar);
+            cb_capture(scope,slot->address);
+        }
+    }
+    for(i=site->count;i>0;i--) {
+        cb_private_slot *slot=&site->slots[i-1];
+        if(slot->array)cb_bind_array(slot->address,cb_copy_array(&slot->value.vector));
+        else cb_set(slot->address,cb_get(&slot->value.scalar));
+    }
+    /* This record sits above the saved caller bindings. Later LOCAL records
+     * restore first, then all PRIVATE results are staged before copyback. */
+    cb_private_record(scope,site,2);
+}
+static void cb_private_save(cb_private_site *site) {
+    size_t i;
+    cb_private_value *values;
+    if(site->count>SIZE_MAX/sizeof *values)cb_fail("too many PRIVATE bindings");
+    values=cb_allocate(site->count*sizeof *values);
+    for(i=0;i<site->count;i++) {
+        cb_private_slot *slot=&site->slots[i];
+        if(slot->array)values[i].vector=cb_copy_array(slot->address);
+        else values[i].scalar.value=cb_get(slot->address);
+    }
+    for(i=site->count;i>0;i--) {
+        cb_private_slot *slot=&site->slots[i-1];
+        if(slot->array)cb_bind_array(&slot->value.vector,values[i-1].vector);
+        else cb_set(&slot->value.scalar,values[i-1].scalar.value);
+    }
+    free(values);
+}
+static int cb_private_restore(cb_scope_record *record) {
+    if(record->array==2){cb_private_save(record->address);return 1;}
+    if(record->array==3){((cb_private_site *)record->address)->active=0;return 1;}
+    return 0;
+}
+#endif
 #ifdef CB_RETURN_PARAMETERS
 static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
     while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;
         if(!r->address){free(r);continue;}
+#ifdef CB_PRIVATE_BINDINGS
+        if(cb_private_restore(r)){free(r);continue;}
+#endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
         else{cb_var *v=r->address;if(v->defined)cb_release(v->value);*v=r->saved.scalar;}
         free(r);
@@ -630,6 +693,9 @@ static void cb_preserve_return_target(cb_scope_record *scope,cb_var *target) {
  * parameters, including firmware with a small remaining flash budget. */
 static void cb_restore(cb_scope_record **scope) {
     while(*scope){cb_scope_record *r=*scope;*scope=r->next;
+#ifdef CB_PRIVATE_BINDINGS
+        if(cb_private_restore(r)){free(r);continue;}
+#endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
         else{cb_var *v=r->address;if(v->defined)cb_release(v->value);*v=r->saved.scalar;}
         free(r);
@@ -833,6 +899,15 @@ static void cb_newline(void){cb_put(13);cb_put(10);}
 static void cb_vdu_16(int64_t v){uint16_t word=(uint16_t)v;cb_raw((unsigned char)word);cb_raw((unsigned char)(word>>8));}
 static void cb_plot(unsigned char n,int64_t x,int64_t y){cb_raw(25);cb_raw(n);cb_vdu_16(x);cb_vdu_16(y);}
 static void cb_spaces(unsigned int count){while(count--)cb_put(' ');}
+static void cb_print_spaces(int32_t count){while(count>0){cb_put(' ');--count;}}
+static void cb_print_tab(int32_t column){
+    uint32_t target=(uint32_t)column,padding;
+    if(cb_column>target)cb_newline();
+    /* BBC's column comparison and subtraction are unsigned32; the padding
+       then narrows to signed32. WIDTH may wrap while emitting that count. */
+    padding=target-cb_column;
+    if(padding<=INT32_MAX)cb_print_spaces((int32_t)padding);
+}
 static size_t cb_integer_decimal(char *buffer,int64_t value) {
     char reversed[20];size_t count=0,length=0;
     uint64_t magnitude=value<0?UINT64_C(0)-(uint64_t)value:(uint64_t)value;

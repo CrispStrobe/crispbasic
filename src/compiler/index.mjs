@@ -499,6 +499,7 @@ class Parser {
         this.localizedArrays = new Set();
         this.parameterArrays = new Set();
         this.hasReturnParameters = false;
+        this.hasPrivateBindings = false;
         this.graphicsToken = null;
         this.context = null;
         this.statementLevel = 0;
@@ -600,6 +601,8 @@ class Parser {
     }
     primary(arrayInitializer = false) {
         const t = this.token;
+        if (this.is('SPC') || this.is('TAB'))
+            this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (t.kind === 'keyword' && forbidden.has(t.value))
@@ -875,6 +878,8 @@ class Parser {
     }
     parseStatement() {
         const t = this.token;
+        if (this.is('SPC') || this.is('TAB'))
+            this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT and PROC calls', t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
@@ -897,6 +902,19 @@ class Parser {
                 else if (this.take(',')) items.push({kind: 'comma'});
                 else if (this.take("'")) items.push({kind: 'newline'});
                 else if (this.take('~')) items.push({kind: 'hex'});
+                else if (this.is('SPC')) {
+                    const format = this.tokens[this.i++];
+                    // SPC consumes a primary, not a complete expression. For
+                    // example SPC n+1 prints n spaces followed by the value +1.
+                    items.push({kind: 'spaces', args: [this.primary()], t: format});
+                } else if (this.is('TAB')) {
+                    const format = this.tokens[this.i++];
+                    this.expect('(');
+                    const args = [this.expression()];
+                    if (this.take(',')) args.push(this.expression());
+                    this.expect(')');
+                    items.push({kind: 'tab', args, t: format});
+                }
                 else items.push({kind: 'value', value: this.expression()});
             }
             return {kind: 'print', items, t};
@@ -1114,6 +1132,8 @@ class Parser {
             }
             const variables = [];
             do {
+                if (this.is('SPC') || this.is('TAB'))
+                    this.error('SPC and TAB are supported only as PRINT formatting items', this.token, 'unsupported-print-format');
                 variables.push(this.variable());
             } while (this.take(','));
             if (lineMode && variables.some((v) => !v.name.endsWith('$')))
@@ -1134,17 +1154,19 @@ class Parser {
             } while (this.take(','));
             return {kind: 'dim', variables, t};
         }
-        if (this.take('LOCAL')) {
-            if (!this.context) this.error('LOCAL is only valid inside PROC or FN', t, 'syntax');
+        if (this.take('LOCAL') || this.take('PRIVATE')) {
+            const isPrivate = t.value === 'PRIVATE';
+            if (!this.context) this.error(`${t.value} is only valid inside PROC or FN`, t, 'syntax');
             const variables = [];
             do {
                 variables.push(this.variable(false, true));
             } while (this.take(','));
             if (variables.some((v) => v.indices?.length))
-                this.error('LOCAL array declarations must use empty ()', t, 'syntax');
+                this.error(`${t.value} array declarations must use empty (); array-element bindings are outside the compiled subset`, t, 'syntax');
             for (const variable of variables)
                 if (variable.indices !== null) this.localizedArrays.add(variable.name);
-            return {kind: 'local', variables, t};
+            if (isPrivate) this.hasPrivateBindings = true;
+            return {kind: isPrivate ? 'private' : 'local', variables, t};
         }
         if (this.take('IF')) {
             const condition = this.expression();
@@ -1416,6 +1438,7 @@ class Generator {
         this.numericProfile = numericProfile;
         this.variables = new Map();
         this.arrays = new Map();
+        this.privateSites = [];
         this.serial = 0;
         this.lines = [];
         this.indent = 0;
@@ -1474,7 +1497,7 @@ class Generator {
         const writes = ['assign', 'array-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
             const definition = this.parser.definitions.find(def => def.name === node.name);
@@ -1495,7 +1518,7 @@ class Generator {
         const writes = ['assign', 'array-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'read', 'input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'read', 'input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
         if (writes.some(same)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
             const definition = this.parser.definitions.find(def => def.name === node.name);
@@ -1981,7 +2004,7 @@ class Generator {
                     if (leftWhole !== rightWhole)
                         this.error('SWAP cannot mix whole arrays with scalar or element operands', s.t, 'type');
                     if ([s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
-                        this.error('whole-array SWAP of a LOCAL array is outside the compiled subset', s.t, 'unsupported-array-swap');
+                        this.error('whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset', s.t, 'unsupported-array-swap');
                     if ([s.left, s.right].some(variable => this.parser.parameterArrays.has(variable.name)))
                         this.error('whole-array SWAP of an array parameter is outside the compiled subset', s.t, 'unsupported-array-swap');
                     this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)});`);
@@ -2039,6 +2062,24 @@ class Generator {
                     );
                 }
                 break;
+            case 'private': {
+                // BBC BASIC checks the active control-stack record before
+                // testing the declaration's reentry guard. An active loop
+                // hides the FN/PROC frame; a call made inside it does not.
+                // CASE has already removed its selector before a branch runs.
+                if (this.loops.length) {
+                    this.emit('cb_fail("Not in a FN or PROC");');
+                    break;
+                }
+                const site = this.fresh('private');
+                const slots = s.variables.map(variable => ({
+                    name: this.name(variable), array: variable.indices !== null,
+                    kind: variableKind(variable.name)
+                }));
+                this.privateSites.push({site, slots});
+                this.emit(`cb_private_enter(&cb_scope, &${site});`);
+                break;
+            }
             case 'procedure':
                 this.call(s);
                 break;
@@ -2052,6 +2093,18 @@ class Generator {
                     else if (item.kind === 'value') {
                         const v = this.expression(item.value);
                         this.emit(`cb_print(${v}, ${hex ? 1 : 0});`);
+                    } else if (item.kind === 'spaces' || item.kind === 'tab') {
+                        // Convert each argument before evaluating the next.
+                        // TAB(x,y) emits nothing until both conversions pass.
+                        const args = item.args.map(argument => {
+                            const value = this.expression(argument), converted = this.fresh('print_arg');
+                            this.emit(`int32_t ${converted} = cb_as_int32(${value});`);
+                            this.emit(`cb_release(${value});`);
+                            return converted;
+                        });
+                        if (item.kind === 'spaces') this.emit(`cb_print_spaces(${args[0]});`);
+                        else if (args.length === 1) this.emit(`cb_print_tab(${args[0]});`);
+                        else this.emit(`cb_raw(31); cb_raw((unsigned char)${args[0]}); cb_raw((unsigned char)${args[1]});`);
                     } else {
                         if (['semicolon', 'comma'].includes(item.kind)) hex = false;
                         this.emit(`cb_print_${item.kind}();`);
@@ -2368,6 +2421,13 @@ class Generator {
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`));
+        for (const {site, slots} of this.privateSites) {
+            declarations.push(`static cb_private_slot ${site}_slots[] = {`,
+                ...slots.map(slot => `    {${slot.array ? 1 : 0}, &${slot.name}, ` +
+                    (slot.array ? '{.vector = {-2, 0, 0, NULL, NULL}}}' :
+                        `{.scalar = {${slot.kind}, 0, {0, 0, NULL, 1, 0}}}}`) + ','),
+                '};', `static cb_private_site ${site} = {0, ${slots.length}, ${site}_slots};`);
+        }
         declarations.push('static size_t cb_data_pos = 0;',
             'static void cb_read_item(cb_var *target);',
             'static void cb_restore_line(uint16_t target);');
@@ -2452,7 +2512,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\nstatic unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
