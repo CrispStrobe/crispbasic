@@ -1,0 +1,343 @@
+// Only fake API responses are used. These tests never dispatch or merge a PR.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {collectPages, evaluateEvidence, expectedJobs, ineligibleReason, runAutoMerge, workflows}
+    from '../scripts/auto-merge.mjs';
+
+const repo = 'CrispStrobe/crispbasic';
+const head = 'a'.repeat(40), base = 'b'.repeat(40), merge = 'c'.repeat(40), other = 'd'.repeat(40);
+const clone = value => structuredClone(value);
+
+function proof(labels = [], names = ['PLAN.md']) {
+    const pr = {number: 42, state: 'open', merged: false, draft: false,
+        head: {sha: head, repo: {full_name: repo}}, base: {sha: base, ref: 'main', repo: {full_name: repo}},
+        labels: labels.map(name => ({name})), changed_files: names.length,
+        mergeable: true, mergeable_state: 'clean', merge_commit_sha: merge};
+    const paths = new Map();
+    for (const entry of expectedJobs(labels)) {
+        const [path, name] = entry.split(': ');
+        if (!paths.has(path)) paths.set(path, []);
+        paths.get(path).push(name);
+    }
+    const runs = [...paths].map(([path, names], index) => {
+        const id = index + 10;
+        return {id, path, status: 'completed', conclusion: 'success', run_attempt: 1,
+            head_sha: head, event: 'pull_request', repository: {full_name: repo}, head_repository: {full_name: repo},
+            check_suite_id: id + 100,
+            pull_requests: [{number: pr.number, head: {sha: head}, base: {sha: base, ref: 'main'}}],
+            jobs: names.map((name, j) => ({id: id * 100 + j, name, run_id: id, head_sha: head,
+                status: 'completed', conclusion: 'success'}))};
+    });
+    return {pr, repo, baseSha: base, files: names.map(filename => ({filename})), runs, checks: [], statuses: []};
+}
+
+function fakeApi(evidence, options = {}) {
+    const writes = [], reads = new Map(), messages = [];
+    const api = async (endpoint, request = {}) => {
+        const url = new URL(endpoint, 'https://api.github.com/');
+        const path = url.pathname.replace(`/repos/${repo}/`, '');
+        const count = (reads.get(path) || 0) + 1;
+        reads.set(path, count);
+        options.beforeRead?.(path, count, evidence);
+        if (request.method && request.method !== 'GET') {
+            writes.push({path, ...request});
+            return options.mergeResult ?? {merged: true, sha: merge};
+        }
+        const page = Number(url.searchParams.get('page') || 1);
+        const slice = items => clone(items.slice((page - 1) * 100, page * 100));
+        const collection = (field, items) => ({total_count: items.length, [field]: slice(items)});
+        if (path === 'git/ref/heads/main') return {object: {sha: evidence.baseSha}};
+        if (path === `git/commits/${merge}`) return {sha: merge,
+            parents: options.parents || [{sha: evidence.baseSha}, {sha: evidence.pr.head.sha}]};
+        if (path === 'pulls') return slice(options.prs || [evidence.pr]);
+        if (path === `pulls/${evidence.pr.number}`) return clone(evidence.pr);
+        if (path === `pulls/${evidence.pr.number}/files`) return slice(evidence.files);
+        if (path === 'actions/runs') return collection('workflow_runs', evidence.runs.map(({jobs, ...run}) => run));
+        const jobPath = path.match(/^actions\/runs\/(\d+)\/attempts\/(\d+)\/jobs$/);
+        if (jobPath) {
+            const run = evidence.runs.find(run => run.id === Number(jobPath[1]));
+            assert.equal(run.run_attempt, Number(jobPath[2]));
+            return collection('jobs', run.jobs);
+        }
+        if (path === `commits/${evidence.pr.head.sha}/check-runs`) return collection('check_runs', evidence.checks);
+        if (path === `commits/${evidence.pr.head.sha}/statuses`) return slice(evidence.statuses);
+        throw new Error(`Unexpected API request: ${endpoint}`);
+    };
+    return {api, writes, reads, messages, run: () => runAutoMerge({api, repo, policySha: base,
+        log: message => messages.push(message), ...options.invocation})};
+}
+
+test('Markdown-only PR requires all three successful baseline executions', () => {
+    const evidence = proof();
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.runs[0].jobs.pop();
+    assert.match(evaluateEvidence(evidence).join('\n'), /Missing executed qualification.*board-targets/);
+});
+
+for (const conclusion of ['skipped', 'neutral', 'failure', 'cancelled', 'timed_out', 'action_required']) {
+    test(`a selected ${conclusion} job cannot satisfy compiler qualification`, () => {
+        const evidence = proof(['ci:compiler'], ['src/compiler/index.mjs']);
+        const job = evidence.runs.find(run => run.path === workflows.sdl).jobs[0];
+        job.conclusion = conclusion;
+        assert.ok(evaluateEvidence(evidence).length);
+    });
+}
+
+test('one passing job and skipped placeholders never qualify a compiler change', () => {
+    const evidence = proof(['ci:compiler'], ['src/compiler/index.mjs']);
+    for (const run of evidence.runs) for (const job of run.jobs) job.conclusion = 'skipped';
+    evidence.runs[0].jobs[0].conclusion = 'success';
+    assert.ok(evaluateEvidence(evidence).filter(reason => reason.startsWith('Missing executed')).length > 20);
+});
+
+test('compiler and full scopes require new Windows ARM64 and all portable hosts', () => {
+    for (const label of ['ci:compiler', 'ci:full']) {
+        const required = expectedJobs([label]);
+        assert.ok(required.has(`${workflows.ci}: Native compiled C on Windows ARM64`));
+        assert.ok(required.has(`${workflows.sdl}: Full native SDL windows-arm64`));
+        assert.equal([...required].filter(name => name.includes(': Portable CLI ')).length, 5);
+        assert.ok([...required].every(name => !/release|distribution/i.test(name)));
+    }
+});
+
+test('target families accumulate instead of weakening compiler qualification', () => {
+    const compiler = expectedJobs(['ci:compiler']);
+    const selected = expectedJobs(['ci:compiler', 'ci:targets', 'ci:hardware']);
+    assert.ok([...compiler].every(name => selected.has(name)));
+    assert.equal([...selected].filter(name => name.includes(': sdk (')).length, 7);
+    assert.equal([...selected].filter(name => name.includes(': linux (')).length, 4);
+    assert.ok(selected.has(`${workflows.direct}: wasm`));
+    assert.ok(selected.has(`${workflows.ci}: wasm`));
+    assert.ok(selected.has(`${workflows.compact}: compact`));
+    assert.deepEqual([...selected].sort(), [...expectedJobs(['ci:full'])].sort());
+});
+
+test('source changes and source-to-Markdown renames cannot use the documentation exception', () => {
+    for (const files of [[{filename: 'src/compiler/index.mjs'}],
+        [{filename: 'notes.md', previous_filename: 'src/compiler/index.mjs'}], []]) {
+        const evidence = proof();
+        evidence.files = files;
+        assert.match(evaluateEvidence(evidence).join('\n'), /require ci:compiler/);
+    }
+    assert.throws(() => expectedJobs(['ci:unknown']), /Unknown qualification/);
+});
+
+for (const kind of ['old head', 'old base', 'different PR', 'fork', 'push', 'manual dispatch']) {
+    test(`${kind} results cannot qualify the current integration`, () => {
+        const evidence = proof();
+        const run = evidence.runs[0];
+        if (kind === 'old head') run.head_sha = other;
+        if (kind === 'old base') run.pull_requests[0].base.sha = other;
+        if (kind === 'different PR') run.pull_requests[0].number++;
+        if (kind === 'fork') run.head_repository.full_name = 'another/repo';
+        if (kind === 'push') run.event = 'push';
+        if (kind === 'manual dispatch') run.event = 'workflow_dispatch';
+        assert.match(evaluateEvidence(evidence).join('\n'), /Missing executed qualification/);
+    });
+}
+
+test('a later unrelated-label skip does not erase real execution or an unresolved failure', () => {
+    const evidence = proof();
+    const later = clone(evidence.runs[0]);
+    later.id++;
+    later.conclusion = 'skipped';
+    for (const job of later.jobs) { job.run_id = later.id; job.id += 100; job.conclusion = 'skipped'; }
+    evidence.runs.push(later);
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.runs[0].jobs[0].conclusion = 'failure';
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification failure/);
+});
+
+test('newer executions replace old failures but a later retry can block again', () => {
+    const evidence = proof();
+    const older = clone(evidence.runs[0]);
+    older.id--;
+    older.conclusion = 'failure';
+    for (const job of older.jobs) { job.run_id = older.id; job.id -= 100; job.conclusion = 'failure'; }
+    evidence.runs.unshift(older);
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    const latest = evidence.runs[1];
+    latest.jobs[0].status = 'in_progress'; latest.jobs[0].conclusion = null;
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification in_progress/);
+});
+
+test('rerunning an older workflow cannot hide a new failure behind a higher run ID', () => {
+    const evidence = proof();
+    const rerun = clone(evidence.runs[0]);
+    rerun.id--;
+    rerun.run_attempt = 2;
+    for (const job of rerun.jobs) { job.run_id = rerun.id; job.id += 100; job.conclusion = 'failure'; }
+    evidence.runs.push(rerun);
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification failure/);
+});
+
+test('not-yet-created jobs, job identity mismatches and invalid workflows fail closed', () => {
+    for (const state of ['queued', 'job mismatch', 'workflow failure']) {
+        const evidence = proof();
+        if (state === 'queued') evidence.runs[0].status = 'queued';
+        if (state === 'job mismatch') evidence.runs[0].jobs[0].head_sha = other;
+        if (state === 'workflow failure') { evidence.runs[0].conclusion = 'failure'; evidence.runs[0].jobs = []; }
+        assert.ok(evaluateEvidence(evidence).length, state);
+    }
+});
+
+test('external checks and statuses veto merging, even with a misleading auto-merge name', () => {
+    const evidence = proof();
+    evidence.checks = [{id: 5, name: 'auto-merge', head_sha: head, app: {id: 900, slug: 'review-bot'},
+        status: 'completed', conclusion: 'failure'}];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Additional check/);
+    evidence.checks.push({...evidence.checks[0], id: 6, conclusion: 'success'});
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.statuses = [{id: 2, context: 'external/build', state: 'pending'}, {id: 1, context: 'external/build', state: 'success'}];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Commit status/);
+});
+
+test('pagination includes a blocker beyond the first one hundred checks', async () => {
+    const evidence = proof();
+    evidence.checks = Array.from({length: 101}, (_, i) => ({id: i + 1, name: `check-${i}`, head_sha: head,
+        app: {id: 900}, status: 'completed', conclusion: i === 100 ? 'failure' : 'success'}));
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.reads.get(`commits/${head}/check-runs`), 2);
+    assert.equal(mock.writes.length, 0);
+});
+
+test('pagination rejects an incomplete or changing advertised inventory', async () => {
+    await assert.rejects(collectPages(async () => ({total_count: 2, jobs: [{}]}), 'jobs', 'jobs'), /Incomplete/);
+    let page = 0;
+    await assert.rejects(collectPages(async () => ({total_count: ++page === 1 ? 101 : 102,
+        jobs: page === 1 ? Array(100).fill({}) : [{}]}), 'jobs', 'jobs'), /changed during pagination/);
+});
+
+test('the only mutation is a head-leased merge after two complete qualifications', async () => {
+    const evidence = proof();
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: true, number: 42, sha: merge});
+    assert.equal(mock.reads.get('actions/runs'), 2);
+    assert.deepEqual(mock.writes, [{path: 'pulls/42/merge', method: 'PUT', body: {sha: head, merge_method: 'merge'}}]);
+});
+
+for (const change of ['draft', 'hold', 'closed', 'head', 'base', 'labels', 'merge', 'unknown mergeability']) {
+    for (const detailRead of [2, 3]) {
+        test(`${change} before preflight ${detailRead} prevents mutation`, async () => {
+            const evidence = proof();
+            const mock = fakeApi(evidence, {beforeRead(path, count, state) {
+                if (path !== 'pulls/42' || count !== detailRead) return;
+                if (change === 'draft') state.pr.draft = true;
+                if (change === 'hold') state.pr.labels.push({name: 'hold'});
+                if (change === 'closed') state.pr.state = 'closed';
+                if (change === 'head') state.pr.head.sha = other;
+                if (change === 'base') state.baseSha = other;
+                if (change === 'labels') state.pr.labels.push({name: 'ci:compiler'});
+                if (change === 'merge') state.pr.merge_commit_sha = other;
+                if (change === 'unknown mergeability') state.pr.mergeable = null;
+            }});
+            assert.deepEqual(await mock.run(), {merged: false});
+            assert.equal(mock.writes.length, 0);
+        });
+    }
+}
+
+test('a new pending check in the second preflight prevents a merge', async () => {
+    const evidence = proof();
+    const mock = fakeApi(evidence, {beforeRead(path, count, state) {
+        if (path === `commits/${head}/check-runs` && count === 2) state.checks.push({id: 10, name: 'new-check',
+            head_sha: head, app: {id: 900}, status: 'queued', conclusion: null});
+    }});
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+});
+
+test('unverified integration parents and stale trusted policy cannot merge', async () => {
+    for (const options of [{parents: [{sha: other}, {sha: head}]}, {invocation: {policySha: other}}]) {
+        const mock = fakeApi(proof(), options);
+        assert.deepEqual(await mock.run(), {merged: false});
+        assert.equal(mock.writes.length, 0);
+    }
+});
+
+test('no merge is reported for an API refusal or an incomplete file list', async () => {
+    const mock = fakeApi(proof(), {mergeResult: {merged: false, message: 'head changed'}});
+    await assert.rejects(mock.run(), /did not merge.*head changed/);
+    const evidence = proof(); evidence.pr.changed_files++;
+    const incomplete = fakeApi(evidence);
+    await assert.rejects(incomplete.run(), /Incomplete changed-file inventory/);
+    assert.equal(incomplete.writes.length, 0);
+});
+
+test('workflow completions require a SHA and process only that candidate', async () => {
+    await assert.rejects(fakeApi(proof(), {invocation: {eventName: 'workflow_run'}}).run(), /lacks a head SHA/);
+    const mock = fakeApi(proof(), {invocation: {eventName: 'workflow_run', targetSha: other}});
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+    assert.ok(ineligibleReason({...proof().pr, draft: true}, repo));
+});
+
+// Small, deliberately restrictive parser for the checked-in workflow matrix
+// syntax. Unknown matrix syntax fails this contract instead of being ignored.
+function matrixRows(block) {
+    const match = block.match(/^      matrix:\n([\s\S]*?)(?=^    \S|$(?![\s\S]))/m);
+    if (!match) return [{}];
+    const text = match[1];
+    const array = text.match(/^        (\w+): \[([^\]]+)\]\s*$/m);
+    if (array) return array[2].split(',').map(value => ({[array[1]]: value.trim()}));
+    assert.match(text, /^        include:/m);
+    const rows = text.split(/^          - /m).slice(1).map(row => Object.fromEntries(
+        [...row.matchAll(/(\w+): ([^,}\n]+)/g)].map(([, name, value]) => [name, value.trim()])));
+    assert.ok(rows.length);
+    return rows;
+}
+
+function selectedWorkflowJobs(path, labels) {
+    const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    const chunks = text.slice(text.indexOf('\njobs:') + 6).split(/^  ([\w-]+):\s*$/m);
+    const names = [];
+    for (let i = 1; i < chunks.length; i += 2) {
+        const id = chunks[i], block = chunks[i + 1];
+        const condition = block.match(/^    if: (.+)$/m);
+        if (condition) {
+            const expression = condition[1].replace(/^\$\{\{\s*|\s*\}\}$/g, '')
+                .replaceAll('github.event.pull_request.labels.*.name', 'labels');
+            const remainder = expression.replace(/github\.(?:event_name|ref_type|event\.(?:action|label\.name|pull_request\.draft))\b|inputs\.(?:suite|release_dry_run)\b|labels|contains|\b(?:true|false)\b|'[^']*'|[\s(),&|=!]/g, '');
+            assert.equal(remainder, '', `${path}/${id}: supported selector grammar`);
+            const selected = runInNewContext(expression, {labels, contains: (a, v) => a.includes(v), inputs: {},
+                github: {event_name: 'pull_request', ref_type: 'branch',
+                    event: {action: 'synchronize', label: {}, pull_request: {draft: false}}}}, {timeout: 100});
+            if (!selected) continue;
+        }
+        const explicit = block.match(/^    name: (.+)$/m)?.[1];
+        for (const row of matrixRows(block)) {
+            const name = explicit ? explicit.replace(/\$\{\{ matrix\.(\w+) \}\}/g, (_, field) => {
+                assert.ok(row[field], `${path}/${id}: matrix field ${field}`); return row[field];
+            }) : Object.keys(row).length ? `${id} (${Object.values(row).join(', ')})` : id;
+            names.push(`${path}: ${name}`);
+        }
+    }
+    return names;
+}
+
+test('qualification policy exactly matches real workflow selectors and expanded matrices', () => {
+    const selections = [[], ...['compiler', 'hardware', 'targets', 'sdk', 'linux', 'wasm', 'riscv32', 'compact', 'full']
+        .map(scope => [`ci:${scope}`]), ['ci:compiler', 'ci:hardware', 'ci:targets']];
+    for (const labels of selections) {
+        const actual = Object.values(workflows).flatMap(path => selectedWorkflowJobs(path, labels));
+        assert.deepEqual([...expectedJobs(labels)].sort(), actual.sort(), labels.join(', ') || 'baseline');
+    }
+});
+
+test('privileged workflow uses Actions-compatible triggers and only trusted checkout code', () => {
+    const text = readFileSync(new URL('../workflows/auto-merge.yml', import.meta.url), 'utf8');
+    assert.match(text, /^  workflow_run:/m);
+    assert.doesNotMatch(text, /^  check_suite:|^  pull_request_target:/m);
+    assert.match(text, /ref: \$\{\{ github.sha \}\}/);
+    assert.match(text, /persist-credentials: false/);
+    assert.match(text, /POLICY_SHA: \$\{\{ github.sha \}\}/);
+    assert.match(text, /actions: read/);
+    assert.doesNotMatch(text, /ref:.*(?:head_sha|head\.sha)|download-artifact|npm (?:install|ci)/);
+    const trigger = text.split('    workflows:')[1].split('    types:')[0];
+    const expectedNames = Object.values(workflows).map(path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+        .match(/^name: (.+)$/m)[1]);
+    assert.deepEqual(trigger.trim().split('\n').map(line => line.trim().slice(2)).sort(), expectedNames.sort());
+});

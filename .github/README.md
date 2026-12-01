@@ -134,6 +134,41 @@ The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production
 editor build.
 
+### Automatic integration
+
+[`auto-merge.yml`](workflows/auto-merge.yml) reacts to completion of the six
+automatic qualification workflows. It runs the
+[merge policy](scripts/auto-merge.mjs) from the trusted default-branch revision,
+with no candidate checkout or artifact execution. GitHub does not trigger a
+workflow from an Actions-created `check_suite` completion, so this uses
+[`workflow_run`](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
+
+A same-repository, non-draft PR to `main` can merge only when its current head
+and current base have complete, successful PR qualification. The policy requires
+the three baseline jobs and every expanded matrix job selected by its existing
+`ci:*` labels. Changes outside Markdown require `ci:compiler` or `ci:full`;
+Markdown-only changes may use baseline qualification. Labels select work but
+never stand in for executed checks. Missing, skipped, neutral, failed and pending
+required jobs cannot satisfy a gate. Manual release and macOS distribution
+signing workflows are not automatic integration requirements.
+
+The policy reads every page of PRs, changed files, runs, jobs, additional checks
+and commit statuses. It keeps workflow identities separate when job names
+overlap, accepts newer successful retries, and preserves earlier execution when
+an unrelated label merely skips a job. It validates the test-merge parents,
+repeats qualification, and checks head, base, labels, draft and hold state again
+immediately before submitting a head-SHA-leased merge. `hold` and `do-not-merge`
+prevent integration. A missing gate produces a waiting reason and no mutation.
+
+Only one PR merges per invocation; a base advance requires fresh qualification
+against that base. GitHub's REST merge endpoint offers a head-SHA lease, not an
+atomic base-SHA lease. The final base check reduces the race with a concurrent
+external merge but cannot eliminate it. Repository merge queues or enforced
+branch protections would be needed for that additional guarantee. This workflow
+does not change repository protections, dispatch qualification, or publish a
+release. Its behavior and workflow-matrix inventory are covered by
+[mock API tests](tests/auto-merge.test.mjs).
+
 ## Cutting a release
 
 1. Set `package.json` `version` to the release version (for example `0.1.0`)
