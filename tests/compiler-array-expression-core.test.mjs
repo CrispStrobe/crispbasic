@@ -68,25 +68,33 @@ for (const numericProfile of ['native-bbcsdl', 'binary64']) {
         assert.equal(result.stdout.toString('latin1'), 'ok\r\n'); assert.equal(result.stderr.length, 0);
     });
     test(`${numericProfile}: repeated array expressions release all per-call allocations`, async t => {
-        const directory = await workspace(t), allocator = join(directory, 'allocations.c');
-        // Link instrumentation separates allocation growth from intentionally
-        // retained program globals, including on hosts without LeakSanitizer.
+        const directory = await workspace(t), allocator = join(directory, 'allocations.h');
+        // Instrument the generated translation unit without linker-specific
+        // symbol wrapping. The wrappers above the macros call libc directly.
         await writeFile(allocator, `#include <stdio.h>
 #include <stdlib.h>
 static long live;
-void *__real_malloc(size_t); void *__real_calloc(size_t,size_t);
-void __real_free(void *); void *__real_realloc(void *,size_t);
-void *__wrap_malloc(size_t n){void *p=__real_malloc(n);if(p)live++;return p;}
-void *__wrap_calloc(size_t n,size_t s){void *p=__real_calloc(n,s);if(p)live++;return p;}
-void __wrap_free(void *p){if(p)live--;__real_free(p);}
-void *__wrap_realloc(void *p,size_t n){void *q=__real_realloc(p,n);if(!p&&q)live++;else if(p&&!n&&!q)live--;return q;}
+static void *tracked_malloc(size_t n){void *p=malloc(n);if(p)live++;return p;}
+static void *tracked_calloc(size_t n,size_t s){void *p=calloc(n,s);if(p)live++;return p;}
+static void tracked_free(void *p){if(p)live--;free(p);}
+static void *tracked_realloc(void *p,size_t n){
+  int had_allocation=p!=NULL;
+  void *q=realloc(p,n);
+  if(!had_allocation&&q)live++;
+  else if(had_allocation&&!n&&!q)live--;
+  return q;
+}
 static void report(void){fprintf(stderr,"LIVE_ALLOCATIONS=%ld\\n",live);}
 __attribute__((constructor)) static void initialize(void){atexit(report);}
+#define malloc tracked_malloc
+#define calloc tracked_calloc
+#define free tracked_free
+#define realloc tracked_realloc
 `);
         const counts = [];
         for (const iterations of [1, 200]) {
             const result = await execute(await build(directory, churn.replace('TO 100', `TO ${iterations}`),
-                [allocator, '-Wl,--wrap=malloc', '-Wl,--wrap=calloc', '-Wl,--wrap=free', '-Wl,--wrap=realloc'], numericProfile));
+                ['-include', allocator], numericProfile));
             assert.equal(result.status, 0, result.stderr.toString());
             assert.equal(result.stdout.toString('latin1'), 'ok\r\n');
             const match = /^LIVE_ALLOCATIONS=(\d+)\n$/.exec(result.stderr.toString());
