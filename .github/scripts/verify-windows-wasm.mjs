@@ -46,7 +46,7 @@ const fixtures = [
     {name: 'portable', source: await readFile('examples/compiler/targets/portable.bas', 'utf8'),
         expected: Buffer.from('CrispBASIC target qualification\r\n        55\r\n      3.75\r\n')},
     {name: 'return-parameters', source: await readFile('examples/compiler/return-parameters.bas', 'utf8'),
-        expected: Buffer.from('8:go!:10\r\n')},
+        expected: Buffer.from('8:go!:10\r\n8:2\r\n')},
     {name: 'binary-vdu', source: 'VDU 0,10,13,26,128,255\nEND\n',
         expected: Buffer.from([0, 10, 13, 26, 128, 255])}
 ];
