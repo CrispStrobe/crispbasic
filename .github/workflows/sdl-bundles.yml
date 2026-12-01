@@ -234,6 +234,14 @@ jobs:
             assert.equal(interaction.expectedTests, 14);
             assert.equal(interaction.tests.length, 14);
             assert.ok(interaction.tests.every(test => test.status === 'passed'));
+            for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+              const readback = interaction.tests.find(test => test.name === `${target} readback matches actual full SDL source`);
+              assert.equal(readback.hostTextQueries.queryCount, 44);
+              assert.equal(readback.compiledTextQueries.queryCount, 44);
+              assert.equal(readback.compiledTextQueries.application.target, target);
+              assert.equal(readback.compiledTextQueries.application.sourceSha256, readback.hostTextQueries.sourceSha256);
+              assert.equal(readback.compiledTextQueries.outputSha256, readback.hostTextQueries.referenceOutputSha256);
+            }
             for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
               assert.equal(interaction.runtime[key], result.runtime[key], 'offline, live and interactive suites must execute the same graphical runtime');
           }

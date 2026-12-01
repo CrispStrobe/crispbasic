@@ -156,12 +156,18 @@ jobs:
           npm run test:compiled-wasm:browser
           CRISPBASIC_BROWSER=firefox npm run test:compiled-wasm:browser
           CRISPBASIC_BROWSER=webkit npm run test:compiled-wasm:browser
+          node scripts/test-graphics-protocol-browser.mjs
+          CRISPBASIC_BROWSER=firefox node scripts/test-graphics-protocol-browser.mjs
+          CRISPBASIC_BROWSER=webkit node scripts/test-graphics-protocol-browser.mjs
       - name: Retain compiled application browser execution results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: crispbasic-compiled-browser-${{ github.sha }}
-          path: .build/compiled-wasm-applications/browser-results*.json
+          path: |
+            .build/compiled-wasm-applications/browser-results*.json
+            .build/graphics-protocol-browser-*.json
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 
@@ -207,6 +213,7 @@ jobs:
         with:
           name: crispbasic-compiled-portable-${{ matrix.runner }}-${{ github.sha }}
           path: .build/compiled-wasm-applications/node-results-*.json
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 

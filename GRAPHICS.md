@@ -151,9 +151,10 @@ call `await display.write(bytes)` directly.
 | --- | --- |
 | `write(ArrayBuffer or typed-array view)` | Copies the exact supplied byte range before yielding; ordered writes never reinterpret NUL, high bytes, CR/LF or partial VDU commands |
 | `request(operation, args, {signal})` | Executes a typed operation after preceding writes and queries; resolves to an array of signed 32-bit results. The browser remains asynchronous while the compiled worker waits |
-| Request queue | Defaults to 64 outstanding requests; configurable with `maxQueuedRequests` from 1 through 1,024. Argument arrays are copied and limited to the exact operation arity |
+| `graphicsRevision` / `supportsOperation(op)` | Identify the SDL pack's operation revision and supported requests; unavailable operations fail before mailbox access |
+| Request queue | Defaults to 64 outstanding requests; configurable with `maxQueuedRequests` from 1 through 1,024. Fixed argument arrays have exact arity; WIDTH takes at most 65,536 raw bytes, copied on admission |
 | Backpressure | The SDL ring holds 64 KiB. Each worker output message is at most 64 KiB and waits for the asynchronous consumer; the browser main thread does not block |
-| JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. A full queue rejects the new write; await accepted writes before submitting more |
+| JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. Pending VDU output and WIDTH payloads share this bound. A full queue rejects new work; await accepted writes and queries before submitting more |
 | `close()` / `closed` | Sends EOF after accepted writes and waits for the renderer's final normal presentation; returns byte count, exit status, and optional capture. Explicitly disabled refresh retains SDL semantics |
 | `dispose()` | Cancels unfinished work, stops the rendering loop, and releases runtime resources. `close()` retains the loop and SDL display so the completed canvas remains visible; dispose when removing the canvas, including after successful completion |
 | `signal` | An AbortSignal can cancel startup or an active display; the application worker has its own signal, deadline and cancellation API |
@@ -199,6 +200,32 @@ conversions, evaluation order, result shapes and target restrictions.
 entry and `@crispstrobe/crispbasic/graphics/protocol` for custom producers.
 Ordinary VDU-only modules acquire no graphics imports. The new interactive
 syntax is explicitly refused on targets without this host ABI.
+
+### Extended text queries in host operation revision 2
+
+The host and worker protocol also support cursor column `POS` (13), cursor
+row `VPOS` (14), screen-character `GET(x,y)` / `GET$(x,y)` (15), and string
+`WIDTH` (16). These use the pinned SDL cursor, character and font services
+after preceding display bytes have drained. The compiler emits these BBC
+expressions on `wasm32-wasi` and `wasm32-brickwright`. A custom producer can
+call the same operations through `display.request`.
+
+```js
+if (!display.supportsOperation(16)) throw new Error('SDL text queries need revision 2');
+const [column] = await display.request(13);
+const [row] = await display.request(14);
+const [packedCharacter] = await display.request(15, [column, row]);
+const [graphicsWidth] = await display.request(16, Uint8Array.of(65, 0, 128, 255));
+```
+
+WIDTH takes raw bytes, preserves NUL/high bytes and returns BBC graphics
+units using the current font and BBCSDL's VDU filtering. Its explicit
+65,536-byte bound rejects longer strings. Screen-character readback returns
+the original packed bytes; the string form treats a negative result as empty
+and otherwise stops at the first NUL. This differs from keyboard `GET$`,
+which always returns exactly one byte. See the [ABI contract](docs/compiled-graphics-abi.md)
+for the byte payload layout and compatibility rules. Older SDL packs remain
+usable for their existing operations; unsupported revisions fail explicitly.
 
 The supplied canvas is the display target even if it has a custom ID or another
 element uses `id="canvas"`. The runtime maps SDL's legacy canvas selector within
@@ -257,6 +284,7 @@ npm run test:sdl-stream
 npm run test:sdl-stream:browser
 npm run test:compiler:graphics
 npm run test:sdl-interaction:browser
+node scripts/test-graphics-protocol-browser.mjs
 ```
 
 The live browser gate builds actual applications for both WASM targets,
@@ -270,6 +298,27 @@ The interactive browser suite additionally compares keyboard/mouse replies,
 `POINT`/`TINT`, timing and nonzero synthesized PCM with direct full SDL BASIC.
 It covers physical Escape during blocked input/waits and cancellation during
 readback and a full sound queue, retaining source and artifact identities.
+Each target's readback case also records 44 revision-2 host text queries
+against separately executed full SDL source, including text windows,
+Latin-1/UTF-8 character packing and width/control-byte boundaries. These
+checks exercise the host contract independently of the compiler emitter and
+are labeled as `hostTextQueries`. The suite also compiles that same query
+source for each WASM target and runs it through the production worker and SDL
+renderer. Its complete output must match the independent interpreter byte
+for byte; the distinct `compiledTextQueries` record preserves source/C/WASM
+identities and all 44 operation results.
+
+The separate graphics transport browser suite runs independent WASM guests
+through direct page hosts and actual workers. It covers all operation shapes,
+signed values, binary and maximum-size WIDTH payloads, byte ownership, ordered
+output, guest range validation, budgets, cancellation, late provider replies,
+deadlines and session reuse. It also checks the explicit worker-isolation error
+on ordinary pages. This suite needs no SDL runtime or graphics driver and does
+not establish display semantics or BASIC-language parity. The runtime workflow
+runs it in Chromium, Firefox and WebKit and retains source-hashed receipts;
+cleanup failures make those receipts fail too. See the
+[text-query qualification record](validation/graphics-text-queries-20261201/README.md)
+for the completed Firefox transport run and the outstanding SDL gate.
 
 Missing runtimes fail these execution suites. The
 [current qualification record](validation/compiled-sdl-interaction-20261130/README.md)

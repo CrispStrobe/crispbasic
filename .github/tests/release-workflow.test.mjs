@@ -244,6 +244,37 @@ test('every selected tier receives new commits and ready-for-review events', () 
         'ordinary commits and draft PRs retain the lightweight source gate');
 });
 
+test('browser qualification retains both receipt families below the hidden build directory', () => {
+    const wasm = jobBlock(workflow, 'wasm');
+    const upload = wasm.split(/^      - name: Retain compiled application browser execution results\s*$/m)[1]
+        ?.split(/^      - /m)[0];
+    assert.ok(upload, 'the browser evidence upload is present');
+    assert.match(upload, /^        if: always\(\)$/m, 'failed browser receipts remain available');
+    assert.match(upload, /^            \.build\/compiled-wasm-applications\/browser-results\*\.json$/m);
+    assert.match(upload, /^            \.build\/graphics-protocol-browser-\*\.json$/m);
+    // upload-artifact excludes hidden directories by default. With multiple
+    // receipt roots its common search path changes, so successful execution
+    // otherwise ends in a missing-artifacts failure before dependent jobs run.
+    assert.match(upload, /^          include-hidden-files: true$/m);
+    assert.match(upload, /^          if-no-files-found: error$/m,
+        'missing evidence still fails qualification');
+});
+
+test('portable and direct target qualification retain hidden build evidence', () => {
+    const portable = jobBlock(workflow, 'portable-cli');
+    const upload = portable.split(/^      - name: Preserve host-specific compiled application execution results\s*$/m)[1]
+        ?.split(/^      - /m)[0];
+    assert.ok(upload);
+    assert.match(upload, /^          include-hidden-files: true$/m);
+    for (const name of ['riscv32', 'sdk', 'wasm', 'linux']) {
+        const job = jobBlock(qualificationWorkflows['direct-targets.yml'], name);
+        const artifact = job.split(/^      - uses: actions\/upload-artifact@/m)[1];
+        assert.ok(artifact, name + ' retains qualification evidence');
+        assert.match(artifact, /^          include-hidden-files: true$/m, name);
+        assert.match(artifact, /^          if-no-files-found: error$/m, name);
+    }
+});
+
 function concurrencyGroup(contents, item) {
     const template = contents.match(/^  group: (.+)$/m)?.[1];
     assert.ok(template, 'one concurrency group is present');
@@ -349,6 +380,10 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /assert\.equal\(interaction\.expectedTests, 14\)/);
     assert.match(web, /assert\.equal\(interaction\.tests\.length, 14\)/);
     assert.match(web, /interaction\.tests\.every\(test => test\.status === 'passed'\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.queryCount, 44\)/);
+    assert.match(web, /assert\.equal\(readback\.hostTextQueries\.queryCount, 44\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.application\.target, target\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.outputSha256, readback\.hostTextQueries\.referenceOutputSha256\)/);
     assert.match(web, /assert\.equal\(interaction\.runtime\[key\], result\.runtime\[key\]/);
     assert.match(web, /\.build\/sdl-interaction-\*\.json/);
     assert.match(web, /\.build\/sdl-interactive-applications\//);
