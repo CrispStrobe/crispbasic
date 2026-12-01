@@ -106,6 +106,34 @@ export const structCases = [
             'r.n% += 8',
             'PRINT ;r.n%;"|";r.txt$'
         ].join('\n') + '\n'
+    },
+    {
+        name: 'whole structure-array parameters, DIM(s{()}) queries, and LOCAL structure arrays',
+        source: [
+            'DIM pts{(3) x, y, tag$}',
+            'FOR i% = 0 TO 3',
+            '  pts{(i%)}.x = i% * 2 : pts{(i%)}.y = i% + 1 : pts{(i%)}.tag$ = "p" + STR$(i%)',
+            'NEXT',
+            'PRINT ;DIM(pts{()});"|";DIM(pts{()}, 1)',
+            'PROCscale(pts{()}, 10)',
+            'PROClocArr',
+            'PRINT ;pts{(0)}.x;"|";pts{(3)}.x;"|";pts{(3)}.tag$',
+            'END',
+            'DEF PROCscale(a{()}, factor)',
+            'LOCAL i%',
+            'PRINT ;DIM(a{()});"|";DIM(a{()}, 1)',
+            'FOR i% = 0 TO DIM(a{()}, 1)',
+            '  a{(i%)}.x *= factor',
+            '  a{(i%)}.tag$ += "!"',
+            'NEXT',
+            'ENDPROC',
+            'DEF PROClocArr',
+            'LOCAL pts{()}',
+            'DIM pts{(1) x, y, tag$}',
+            'pts{(1)}.x = 999 : pts{(1)}.tag$ = "inner"',
+            'PRINT ;DIM(pts{()}, 1);"|";pts{(1)}.x;"|";pts{(1)}.tag$',
+            'ENDPROC'
+        ].join('\n') + '\n'
     }
 ];
 

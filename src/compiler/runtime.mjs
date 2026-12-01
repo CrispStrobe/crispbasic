@@ -27,21 +27,28 @@ typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *ite
 #ifdef CB_HAS_STRUCTS
 typedef struct cb_struct cb_struct;
 typedef struct { cb_struct *ptr; } cb_struct_var;
+typedef struct cb_struct_array cb_struct_array;
+typedef struct { cb_struct_array *ptr; } cb_struct_array_var;
 static void cb_struct_release(cb_struct *s);
 static cb_struct *cb_struct_retain(cb_struct *s);
 static void cb_struct_bind(cb_struct_var *slot, cb_struct *s);
+static void cb_struct_array_release(cb_struct_array *sa);
+static cb_struct_array *cb_struct_array_retain(cb_struct_array *sa);
+static void cb_struct_array_bind(cb_struct_array_var *slot, cb_struct_array *sa);
 #endif
 typedef struct cb_scope_record {
     int array; void *address;
     union { cb_var scalar; cb_array vector;
 #ifdef CB_HAS_STRUCTS
         cb_struct *structure;
+        cb_struct_array *struct_array;
 #endif
     } saved;
     struct cb_scope_record *next;
 } cb_scope_record;
 #ifdef CB_HAS_STRUCTS
 static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot);
+static void cb_capture_struct_array(cb_scope_record **scope, cb_struct_array_var *slot);
 #endif
 #ifdef CB_PRIVATE_BINDINGS
 typedef union { cb_var scalar; cb_array vector;
@@ -722,6 +729,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
 #endif
 #ifdef CB_HAS_STRUCTS
         if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);sv->ptr=r->saved.structure;free(r);continue;}
+        if(r->array==5){cb_struct_array_var *sav=r->address;cb_struct_array_release(sav->ptr);sav->ptr=r->saved.struct_array;free(r);continue;}
 #endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
         else{cb_var *v=r->address;if(v->defined)cb_release(v->value);*v=r->saved.scalar;}
@@ -757,6 +765,7 @@ static void cb_restore(cb_scope_record **scope) {
 #endif
 #ifdef CB_HAS_STRUCTS
         if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);sv->ptr=r->saved.structure;free(r);continue;}
+        if(r->array==5){cb_struct_array_var *sav=r->address;cb_struct_array_release(sav->ptr);sav->ptr=r->saved.struct_array;free(r);continue;}
 #endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
         else{cb_var *v=r->address;if(v->defined)cb_release(v->value);*v=r->saved.scalar;}
@@ -1041,11 +1050,12 @@ struct cb_struct {
     size_t count;
     cb_struct_field *fields;
 };
-typedef struct {
+struct cb_struct_array {
+    size_t references;
     size_t dimensions, count;
     size_t *bounds;
     cb_struct **items;
-} cb_struct_array;
+};
 static cb_struct *cb_struct_retain(cb_struct *s) {
     if (s) ++s->references;
     return s;
@@ -1190,17 +1200,39 @@ static cb_struct **cb_struct_field_sub(cb_struct *s, const char *name) {
     if (f->kind != 2) cb_fail("type mismatch: expected sub-structure member");
     return &f->sub;
 }
-static void cb_struct_array_free(cb_struct_array *sa) {
+static cb_struct_array *cb_struct_array_retain(cb_struct_array *sa) {
+    if (sa) ++sa->references;
+    return sa;
+}
+static void cb_struct_array_release(cb_struct_array *sa) {
     size_t i;
+    if (!sa || --sa->references) return;
     if (sa->items) {
         for (i = 0; i < sa->count; i++) cb_struct_release(sa->items[i]);
         free(sa->items);
     }
     free(sa->bounds);
-    sa->dimensions = 0; sa->count = 0; sa->bounds = NULL; sa->items = NULL;
+    free(sa);
 }
-static void cb_struct_array_dim(cb_struct_array *sa, size_t dims, const int32_t *bounds, const cb_struct *proto) {
+static void cb_struct_array_bind(cb_struct_array_var *slot, cb_struct_array *sa) {
+    cb_struct_array *retained = cb_struct_array_retain(sa);
+    cb_struct_array_release(slot->ptr);
+    slot->ptr = retained;
+}
+static void cb_capture_struct_array(cb_scope_record **scope, cb_struct_array_var *slot) {
+    cb_scope_record *record = cb_allocate(sizeof *record);
+    record->array = 5; record->address = slot; record->saved.struct_array = cb_struct_array_retain(slot->ptr);
+    record->next = *scope; *scope = record;
+}
+static void cb_local_struct_array(cb_scope_record **scope, cb_struct_array_var *slot) {
+    cb_scope_record *record = cb_allocate(sizeof *record);
+    record->array = 5; record->address = slot; record->saved.struct_array = slot->ptr;
+    record->next = *scope; *scope = record;
+    slot->ptr = NULL;
+}
+static void cb_struct_array_dim(cb_struct_array_var *slot, size_t dims, const int32_t *bounds, const cb_struct *proto) {
     size_t i, count = 1, *sizes;
+    cb_struct_array *sa;
     if (!proto) cb_fail("Unknown structure");
     if (!dims) cb_fail("wrong number of array dimensions");
     sizes = cb_allocate(dims * sizeof(size_t));
@@ -1210,20 +1242,33 @@ static void cb_struct_array_dim(cb_struct_array *sa, size_t dims, const int32_t 
         if (count > SIZE_MAX / sizes[i]) { free(sizes); cb_fail("out of memory"); }
         count *= sizes[i];
     }
-    if (sa->dimensions) cb_struct_array_free(sa);
-    sa->dimensions = dims; sa->count = count; sa->bounds = sizes;
+    sa = cb_allocate(sizeof *sa);
+    sa->references = 1; sa->dimensions = dims; sa->count = count; sa->bounds = sizes;
     sa->items = cb_allocate(count * sizeof(cb_struct *));
     for (i = 0; i < count; i++) sa->items[i] = cb_struct_clone_zero(proto);
+    cb_struct_array_release(slot->ptr);
+    slot->ptr = sa;
 }
 static cb_struct **cb_struct_array_at(const cb_struct_array *sa, size_t dims, const int32_t *indices) {
     size_t i, index = 0;
-    if (!sa->dimensions) cb_fail("array not dimensioned");
+    if (!sa || !sa->dimensions) cb_fail("array not dimensioned");
     if (dims != sa->dimensions) cb_fail("wrong number of array subscripts");
     for (i = 0; i < dims; i++) {
         if (indices[i] < 0 || (uint64_t)indices[i] >= sa->bounds[i]) cb_fail("array subscript out of range");
         index = index * sa->bounds[i] + (size_t)indices[i];
     }
     return &sa->items[index];
+}
+static cb_value cb_struct_array_query_dims(const cb_struct_array *sa) {
+    if (!sa || !sa->dimensions) cb_fail("array not dimensioned");
+    return cb_integer_value((int64_t)sa->dimensions);
+}
+static cb_value cb_struct_array_query_bound(const cb_struct_array *sa, cb_value axis_val) {
+    int32_t axis = cb_as_int32(axis_val);
+    cb_release(axis_val);
+    if (!sa || !sa->dimensions) cb_fail("array not dimensioned");
+    if (axis < 1 || (size_t)axis > sa->dimensions) cb_fail("array dimension out of range");
+    return cb_integer_value((int64_t)(sa->bounds[(size_t)axis - 1] - 1));
 }
 #endif
 /* Raw VDU/graphics output bypasses PRINT's count and logical line width. */
