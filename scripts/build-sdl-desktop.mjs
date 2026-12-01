@@ -9,6 +9,7 @@ import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchSDLSource} from '../sdl/patch-upstream.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from './sdl-native-targets.mjs';
+import {desktopWindowsTools, patchWindowsArm64SDLSource} from './sdl-desktop-tools.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const target=sdlNativeTarget(process.env.CRISP_BASIC_TARGET || hostSDLTarget());
 const cross = target.name !== hostSDLTarget();
@@ -39,6 +40,7 @@ for(const file of lock.files){
     if(digest(bytes)!==file.sha256)throw new Error('SDL source hash mismatch: '+file.path);
     const filePath=join(sources,file.path);mkdirSync(dirname(filePath),{recursive:true});
     let source=patchSDLSource(file.path,bytes.toString('utf8'),{platform:target.platform});
+    if(target.name==='windows-arm64')source=patchWindowsArm64SDLSource(file.path,source);
     if(file.path==='src/bbcsdl.c'){
         const anchor='int main(int argc, char* argv[])\n{';
         if(source.split(anchor).length!==2)throw new Error('SDL main entry changed');
@@ -67,6 +69,7 @@ for(const dep of dependencyLock.dependencies){
     noticeRecords.push({...dep,notices});
 }
 const cc=process.env.CC || (target.platform==='darwin'?'clang':'gcc');
+const windowsTools=target.platform==='win32'?desktopWindowsTools(cc):{};
 const data=join(work,'bbdata.o');
 if(target.nasm)run(process.env.NASM || 'nasm',[
     ...(target.platform==='darwin'?['--prefix','_']:[]),'-f',target.platform==='darwin'?'macho64':target.platform==='win32'?'win64':'elf64',
@@ -76,7 +79,10 @@ const cmake=process.env.CMAKE || 'cmake';
 run(cmake,['-S',join(root,'sdl/desktop'),'-B',join(work,'cmake'),'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',
     '-DCMAKE_C_COMPILER='+cc,'-DCRISP_ROOT='+root,'-DCRISP_OUTPUT='+output,'-DCRISP_UPSTREAM='+sources,
     '-DCRISP_DEPENDENCIES='+dependencies,'-DCRISP_DATA_OBJECT='+data,'-DCRISP_ARCH='+target.architecture,
-    ...(cross ? ['-DCMAKE_SYSTEM_NAME=Windows'] : []), ...(process.env.WINDRES ? ['-DCMAKE_RC_COMPILER='+process.env.WINDRES] : [])]);
+    ...(cross ? ['-DCMAKE_SYSTEM_NAME=Windows'] : []),
+    ...(windowsTools.resourceCompiler?['-DCMAKE_RC_COMPILER='+windowsTools.resourceCompiler]:[]),
+    ...(windowsTools.ar?['-DCMAKE_AR='+windowsTools.ar]:[]),
+    ...(windowsTools.ranlib?['-DCMAKE_RANLIB='+windowsTools.ranlib]:[])]);
 run(cmake,['--build',join(work,'cmake'),'--target','bbcsdl','launcher','--parallel','4']);
 if(target.platform==='darwin')for(const name of [target.runtime,target.launcher])run('codesign',['--force','--sign','-',join(output,name)]);
 for(const name of [target.runtime,target.launcher])verifySDLNativeBinary(readFileSync(join(output,name)),target);
@@ -89,7 +95,7 @@ for(const name of [target.runtime,target.launcher]){
             throw new Error('macOS SDL artifact retains a non-system dynamic dependency: '+name);
         nativeDependencies[name]=libraries;
     }else if(target.platform==='win32'){
-        const objdump=process.env.OBJDUMP || (cc.includes('/') || cc.includes('\\') ? join(dirname(cc),basename(cc).replace(/gcc(?:-[^.]+)?(?:\.exe)?$/, 'objdump')) : 'objdump');
+        const objdump=windowsTools.objdump;
         const listing=run(objdump,['-p',join(output,name)],{stdio:'pipe'}).toString();
         const libraries=[...listing.matchAll(/DLL Name:\s*(\S+)/g)].map(match=>match[1]);
         const system=/^(?:KERNEL32|msvcrt|USER32|GDI32|ADVAPI32|SHELL32|WINMM|IMM32|VERSION|OLE32|OLEAUT32|SETUPAPI|HID|WS2_32|IPHLPAPI|DINPUT8|DWMAPI|SHCORE|ucrtbase|bcrypt|ntdll|cfgmgr32|psapi|d3d9|d3d11|dxgi|d3dcompiler_47)\.dll$/i;
@@ -118,12 +124,12 @@ const receipt={schemaVersion:1,format:'crispbasic-sdl-runtime',target:target.nam
     profile:'bbcsdl-full-native',upstreamCommit:lock.commit,cpuRequirement:target.architecture,
     compiler:run(cc,['--version'],{stdio:'pipe'}).toString().split('\n')[0],crossCompiled:cross,
     launcher:{path:target.launcher,sha256:digest(launcher)},files:entries,
-    systemDependencies:target.platform==='win32'?['Windows x64 system DLLs and its selected MinGW C runtime; no SDL or FreeType installation required']:
+    systemDependencies:target.platform==='win32'?[`Windows ${target.architecture} system DLLs and its selected MinGW C runtime; no SDL or FreeType installation required`]:
         target.platform==='darwin'?['macOS system libraries and frameworks; no Homebrew or SDL installation required']:
             ['Linux loader and C library, display/audio drivers selected by SDL'],
     excludedOptionalLibraries:['HarfBuzz text shaping','Optional Box2D and application-selected native libraries'],
     abi:verifySDLNativeBinary(runtime,target) || null,nativeDependencies,commands,
-    localInputs:Object.fromEntries(['scripts/build-sdl-desktop.mjs','scripts/sdl-native-targets.mjs','sdl/desktop/CMakeLists.txt',
+    localInputs:Object.fromEntries(['scripts/build-sdl-desktop.mjs','scripts/sdl-native-targets.mjs','scripts/sdl-desktop-tools.mjs','sdl/desktop/CMakeLists.txt',
         'sdl/desktop-dependencies.lock.json','sdl/upstream.lock.json','sdl/patch-upstream.mjs','sdl/source-loader.h',
         'sdl/launcher.c','sdl/launcher-macos.c','sdl/launcher-windows.c'].map(path=>[path,digest(readFileSync(join(root,path)))]))};
 writeFileSync(join(output,'runtime.json'),JSON.stringify(receipt,null,2)+'\n');
