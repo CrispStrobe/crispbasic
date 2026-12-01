@@ -151,9 +151,10 @@ call `await display.write(bytes)` directly.
 | --- | --- |
 | `write(ArrayBuffer or typed-array view)` | Copies the exact supplied byte range before yielding; ordered writes never reinterpret NUL, high bytes, CR/LF or partial VDU commands |
 | `request(operation, args, {signal})` | Executes a typed operation after preceding writes and queries; resolves to an array of signed 32-bit results. The browser remains asynchronous while the compiled worker waits |
-| Request queue | Defaults to 64 outstanding requests; configurable with `maxQueuedRequests` from 1 through 1,024. Argument arrays are copied and limited to the exact operation arity |
+| `graphicsRevision` / `supportsOperation(op)` | Identify the SDL pack's operation revision and supported requests; unavailable operations fail before mailbox access |
+| Request queue | Defaults to 64 outstanding requests; configurable with `maxQueuedRequests` from 1 through 1,024. Fixed argument arrays have exact arity; WIDTH takes at most 65,536 raw bytes, copied on admission |
 | Backpressure | The SDL ring holds 64 KiB. Each worker output message is at most 64 KiB and waits for the asynchronous consumer; the browser main thread does not block |
-| JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. A full queue rejects the new write; await accepted writes before submitting more |
+| JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. Pending VDU output and WIDTH payloads share this bound. A full queue rejects new work; await accepted writes and queries before submitting more |
 | `close()` / `closed` | Sends EOF after accepted writes and waits for the renderer's final normal presentation; returns byte count, exit status, and optional capture. Explicitly disabled refresh retains SDL semantics |
 | `dispose()` | Cancels unfinished work, stops the rendering loop, and releases runtime resources. `close()` retains the loop and SDL display so the completed canvas remains visible; dispose when removing the canvas, including after successful completion |
 | `signal` | An AbortSignal can cancel startup or an active display; the application worker has its own signal, deadline and cancellation API |
@@ -199,6 +200,32 @@ conversions, evaluation order, result shapes and target restrictions.
 entry and `@crispstrobe/crispbasic/graphics/protocol` for custom producers.
 Ordinary VDU-only modules acquire no graphics imports. The new interactive
 syntax is explicitly refused on targets without this host ABI.
+
+### Extended text queries in host operation revision 2
+
+The host and worker protocol also support cursor column `POS` (13), cursor
+row `VPOS` (14), screen-character `GET(x,y)` / `GET$(x,y)` (15), and string
+`WIDTH` (16). These use the pinned SDL cursor, character and font services
+after preceding display bytes have drained. A custom producer can call them
+through `display.request`; their BBC source emitter remains a separate
+compiler integration until the coordinated compiler changes land.
+
+```js
+if (!display.supportsOperation(16)) throw new Error('SDL text queries need revision 2');
+const [column] = await display.request(13);
+const [row] = await display.request(14);
+const [packedCharacter] = await display.request(15, [column, row]);
+const [graphicsWidth] = await display.request(16, Uint8Array.of(65, 0, 128, 255));
+```
+
+WIDTH takes raw bytes, preserves NUL/high bytes and returns BBC graphics
+units using the current font and BBCSDL's VDU filtering. Its explicit
+65,536-byte bound rejects longer strings. Screen-character readback returns
+the original packed bytes; the string form treats a negative result as empty
+and otherwise stops at the first NUL. This differs from keyboard `GET$`,
+which always returns exactly one byte. See the [ABI contract](docs/compiled-graphics-abi.md)
+for the byte payload layout and compatibility rules. Older SDL packs remain
+usable for their existing operations; unsupported revisions fail explicitly.
 
 The supplied canvas is the display target even if it has a custom ID or another
 element uses `id="canvas"`. The runtime maps SDL's legacy canvas selector within
