@@ -13,6 +13,12 @@ WASM can also request keyboard/mouse state, timing, sound and synchronous
 `POINT`/`TINT` readback through that same host. The request queue waits for all
 preceding display commands before returning results to the producer.
 
+Native C99 applications can opt into the same sixteen graphics operations on
+Linux and macOS. A separate, verified native SDL process renders their VDU
+output and answers queries. The application executable contains only generated
+C and CrispBASIC's independent support code. See the native route below for
+the explicit opt-in, lifetime, resource limits and qualification boundary.
+
 For captured replay, the BASIC program runs as generated machine code when its output is captured.
 The viewer then runs a small fixed BASIC reader inside the SDL host. It does
 not rerun the original program or use a second drawing implementation.
@@ -86,6 +92,7 @@ packaging. The normal bundle receipt and license notices remain embedded.
 | Independent C99 compiler | Emits VDU for its documented graphics subset; both WASM targets additionally support the typed interactive graphics ABI |
 | `render` / `bundleVDU` | Replays captured bytes through a full SDL host; Linux x64/ARM64/ARMv7, macOS ARM64/x64, Windows x64 or offline web |
 | `createSDLStream` | Live, byte-preserving output into the full SDL web renderer, plus ordered requests for readback, input, timing and sound; asynchronous browser backpressure |
+| `runCompiledNativeSDL` | Opted-in native C99 application connected to a separate pinned SDL process on Linux/macOS, with ordered requests and explicit process cleanup |
 | Restricted interpreter sessions | Emit raw bytes; consumers can capture them for replay or supply their own display |
 | Brickwright canvas preview | A separate partial renderer, with the limits in [PORTABILITY.md](PORTABILITY.md); this change does not replace that consumer |
 | Compact C89 and small-device targets | Their documented console/device contracts; the availability of a desktop viewer does not install SDL or graphics hardware on a target |
@@ -103,6 +110,85 @@ These select text foreground/background, map a logical palette entry, and
 define an RGB entry respectively. `COLOR` is an equivalent spelling.
 Arguments are evaluated once in source order before a complete command is
 emitted, including when expressions have side effects or fail.
+
+## Live native compiled applications
+
+Build the full native SDL pack once, compile the application with an explicit
+graphics opt-in, and use the runner to connect them:
+
+```sh
+npm run build:sdl:native
+node bin/crispbasic.mjs compile examples/compiler/interactive-readback.bas \
+  --allow-native-graphics -o .build/readback
+node scripts/run-compiled-sdl-native.mjs .build/readback
+```
+
+The runner accepts `--runtime-pack PATH` (or `CRISP_BASIC_SDL_RUNTIME_PACK`)
+and `--timeout MS`. Its window belongs to the separate renderer; it closes when
+the application finishes. A program that needs to remain interactive should
+use its normal `GET`/`INKEY`/`WAIT` control flow. This is a local Node runner,
+not a self-contained graphics distribution bundle.
+
+```js
+import {runCompiledNativeSDL} from '@crispstrobe/crispbasic/compiled-native/sdl';
+
+const controller = new AbortController();
+const result = await runCompiledNativeSDL('/absolute/path/to/readback', {
+    timeoutMs: 30000,
+    signal: controller.signal,
+    sdl: {runtimePack: '/absolute/path/to/runtime'}
+});
+console.log(result.exitCode, result.graphics.upstreamCommit);
+```
+
+`runCompiledNativeSDL` owns both lifetimes. It closes the renderer after the
+application and always disposes it on failure or cancellation. The result
+includes raw `stdout`/`stderr`, the operation trace and a renderer receipt.
+Ordinary `INPUT` still reads the finite `input` supplied to the compiled runner;
+`GET` and `INKEY` use SDL keyboard state. There is no implicit file-I/O opt-in.
+
+For a custom provider, import `runCompiledNativeGraphics` from
+`@crispstrobe/crispbasic/compiled-native/graphics`. Its provider has asynchronous
+`onOutput(bytes, {signal})` and `request(operation, args, {signal})` callbacks.
+The caller owns that provider's cleanup. `createNativeSDLGraphics` from
+`@crispstrobe/crispbasic/graphics/native` supplies the real SDL provider when
+separate lifetime control is needed. It validates the locked upstream identity,
+runtime file hashes and native binary format through the existing bundler,
+then executes a private snapshot with a fixed, original BASIC dispatcher.
+Application source is never interpolated into that dispatcher.
+
+The two application pipes do not provide cross-pipe ordering. Each query
+therefore includes a cumulative stdout byte count. The host waits until those
+bytes have arrived and their output callbacks have finished before asking the
+renderer. It validates every operation, payload length and signed result;
+missing responses, truncated packets, stale transport versions and provider
+errors fail explicitly. All bytes, including NUL and high bytes, remain binary.
+
+The compiled runner defaults to 15 seconds, 1 MiB combined output and 100,000
+graphics requests; its options can raise these within documented validation
+bounds. The SDL provider defaults to a 10-second per-request timeout, 16 MiB
+output, 100,000 queries and a 1 MiB pending-byte budget. Startup, query,
+cancellation and cleanup errors propagate to the caller. A blocking graphical
+`GET` is still bounded by the selected deadlines. Local native programs are
+trusted executables; these process controls are not a security sandbox.
+`startupTimeoutMs` bounds extraction/readiness waits; runtime hashing,
+packaging and local macOS ad-hoc signing occur before the readiness deadline.
+
+The native pipe transport is explicitly unavailable on Windows. The existing
+Windows full SDL interpreter/bundler and both WASM graphics targets retain
+their own contracts. This provider uses a file mailbox between the host and
+SDL, with one acknowledged operation at a time; it prioritizes exact behavior
+over high-frame-rate performance. Its source does not change interpreter
+locks or embed interpreter code in generated executables.
+
+`npm run test:compiler:graphics-native` exercises actual generated programs
+and adversarial pipe peers. `npm run test:compiler:sdl-native` uses an actual
+pinned full SDL runtime and compares rendered queries with direct BASIC
+execution. Linux x64/ARM64 and macOS x64/ARM64 SDL jobs run the latter with
+missing-runtime refusal enabled. Adding these jobs does not establish a pass;
+consult the retained qualification record for executed hosts. Software
+rendering and dummy audio do not establish physical display, keyboard, mouse
+or speaker behavior.
 
 ## Live compiled output in a browser
 

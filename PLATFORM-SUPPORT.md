@@ -226,8 +226,17 @@ request ABI for keyboard/mouse replies, `POINT`/`TINT`, `WAIT`, `SOUND` and
 `ENVELOPE`. Requests execute after preceding VDU commands, with cancellation
 and independent queue/request budgets.
 
+Native C99 now has an explicit `allowNativeGraphics` / `--allow-native-graphics`
+route to a separate pinned full SDL renderer on Linux/macOS. Its pipe protocol
+orders output with a byte watermark and validates the same sixteen operations,
+including `POS`, `VPOS`, screen character readback and string width. Native
+Windows pipe execution is refused; Windows SDL interpreter packages and WASM
+graphics retain their existing support. Local Linux execution and the added
+Linux/macOS hosted gates are recorded separately in the qualification evidence.
+
 The full SDL interpreter/bundler retains the wider BBC BASIC language surface.
-Compiled programs have VDU emission, replay, and interactive WASM display. Compact
+Compiled programs have VDU emission, replay, interactive WASM display and the
+opt-in native host described above. Compact
 targets continue to reject the broader graphics syntax rather than claiming
 that desktop SDL runs on small machines. Brickwright's partial canvas preview
 also remains a separate consumer.
@@ -238,10 +247,10 @@ also remains a separate consumer.
   and credentialed qualification of optional Developer ID/notarized macOS
   distributions. All four desktop packages have native execution gates;
   use the qualification records to distinguish implemented gates from passes.
-- Extend the typed compiled graphics interface beyond the two WASM targets,
-  and add the remaining compiler forms such as `WIDTH(string$)` and
-  screen-character `GET(x,y)`. Ordinary compiled `INPUT` still uses finite
-  supplied input; graphical key requests are a separate route.
+- Qualify the composed native graphics route on every selected Linux/macOS
+  host, and implement/qualify a Windows transport before enabling it there.
+  Ordinary compiled `INPUT` still uses finite supplied input; graphical key
+  requests remain a separate route.
 - Execution on further browser/device environments. Windows ARM64 now has a
   separate native C compiler gate in addition to its portable CLI gate; neither
   establishes SDL behavior; the new ARM64 SDL gate supplies its own evidence,

@@ -371,6 +371,22 @@ test('native desktop SDL requires both macOS CPUs and actual Windows runtime exe
     assert.match(desktop, /if: matrix\.target == 'windows-arm64'\s+shell: pwsh\s+run: \.github\/scripts\/install-windows-arm64-compiler\.ps1/);
 });
 
+test('native compiled SDL requires real Linux and macOS execution and retains its receipts', () => {
+    const linux = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'native');
+    const desktop = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'desktop');
+    assert.match(linux, /target: linux-x64/);
+    assert.match(linux, /target: linux-arm64/);
+    assert.match(linux, /CRISPBASIC_REQUIRE_NATIVE_SDL: '1'/);
+    assert.match(linux, /xvfb-run -a npm run test:compiler:sdl-native/);
+    assert.match(linux, /\.build\/native-sdl-qualification\//);
+    const mac = desktop.split('      - name: Compare compiled native graphics on macOS')[1]?.split('      - name:')[0];
+    assert.ok(mac, 'the macOS graphics execution gate exists');
+    assert.match(mac, /if: runner.os == 'macOS'/);
+    assert.match(mac, /CRISPBASIC_REQUIRE_NATIVE_SDL: '1'/);
+    assert.match(mac, /npm run test:compiler:sdl-native/);
+    assert.match(desktop, /\.build\/native-sdl-qualification\//);
+});
+
 test('compiled SDL interaction requires every engine and physical Escape regression results', () => {
     const web = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'web');
     assert.match(web, /CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics/);

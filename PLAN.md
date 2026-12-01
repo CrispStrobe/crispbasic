@@ -33,13 +33,21 @@ the boundary for subsequent compiler-pin refreshes are recorded below.
 | Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
 | Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `dfa27f02`; channel-argument fixes and `compile --allow-file-io` have passing local qualification; final hosted gates remain queued |
 | Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45), stacked on #41; current-base checks, complete matrix coverage, partial retries and reviewer/status vetoes pass 87 workflow tests; integrate #41 first, then retarget to main and qualify that base |
-| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42) at `f0754af2`; concurrent compiler work already owns this extension |
-| Native compiled graphics pipe host | [#43](https://github.com/CrispStrobe/crispbasic/pull/43) at `bbeac1f3`; generic provider transport exists, while a pinned SDL provider and actual SDL differential execution remain unqualified |
+| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42), repaired at `7f917a0b`; adjacent-comma grammar, error identity/order, binding lifetime, shape ownership and numbered control flow have focused native/WASM qualification; hosted integration remains required |
+| Native compiled SDL host and integration | [#48](https://github.com/CrispStrobe/crispbasic/pull/48) preserves #41/#32/#40/#43/#47 as ancestors, adds ordered native pipe transport and the actual pinned SDL provider; local Linux execution passes, Linux ARM64/macOS hosted checks remain required |
 | Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `c5a95661`; preserve both its new test registration and #41's core/native file-test separation when reconciling package.json |
+| Continued DIM declarations | [#46](https://github.com/CrispStrobe/crispbasic/pull/46), repaired at `3250459d`; split name/brace continuations now fail closed with native/WASM oracle evidence; preserve legal continuations after the opening brace |
 | External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
 
-Native compiled SDL hosting is being implemented separately in PR #43;
-the completed WASM query tests do not qualify that native pipe/mailbox host.
+PR #48 supersedes the initial native transport/CLI integration in #43/#47
+while preserving their history. It qualifies a real Linux x64 SDL renderer:
+44 text/readback anchors, independent BASIC-versus-compiled output, binary
+payloads, request/output ordering, cancellation, limits and process cleanup.
+Windows native pipe execution remains explicitly refused; successful injected
+keyboard input and physical display/input/audio devices are not qualified.
+The compiled native SDL route is a local Node runner, not a standalone bundle.
+See `validation/native-sdl-compiled-20261201` for the tested source identities,
+receipts, baseline suites and remaining hosted gates.
 Developer ID signing/notarization hooks are present, but ad-hoc CI signatures
 do not establish a signed and notarized public distribution.
 
@@ -47,15 +55,19 @@ Recheck remote heads and CI before continuing these lanes. Historical
 evidence/qualification/validation branches preserve receipts and are not
 additional implementation branches to merge.
 
-PRs #42–#44 appeared during the latest continuation and are still concurrent
-work. At the recorded heads, #42 combines with #41 without a Git conflict;
-#44 needs a `package.json` test-list reconciliation. PR #43 combines cleanly
-with #32 but conflicts with #41 in `src/compiler/index.mjs` and `package.json`.
-Preserve #41's strict boolean `allowFileIO` check and native-only admission
-when adding #43's graphics option: taking the older entire hunk would restore
-the unqualified WASI/cross-target file policy. Preserve the new graphics and
-INPUT tests alongside #41's separate native file-parity suite. A conflict-free
-merge is not combined semantic qualification.
+PR #48 resolves the earlier #43/#41 compiler-option and test-list conflicts,
+and the duplicate #47/#41 file-I/O CLI flag. Both native opt-ins require actual
+booleans and preserve the separate native file-parity suite. #42/#44/#46 remain
+separate compiler lanes; #44 still has an INPUT test-list overlap to reconcile.
+Its accepted prompt cases passed review probes, while prompt-only/trailing
+prompt or separator forms remain explicit unsupported cases. Rebase or merge
+against current remote heads before combining those lanes.
+
+The current default-branch auto-merge policy is repaired by pending #45.
+#42, #46 and #48 remain held from automatic integration until their complete
+current-head hosted checks and integration base are reviewed. Missing, skipped
+or historical checks do not qualify a combined tree. No default branch is
+advanced by the local qualification records.
 
 ---
 
@@ -559,6 +571,10 @@ host runner for compiled desktop applications.
       in the existing emitter/host changes.
 - [ ] Integrate PR #32 after its remaining general WASM and dependent platform
       checks pass, and preserve qualification of the resulting main tree.
+- [x] Implement the native C99 pipe transport and pinned SDL provider; verify
+      real Linux x64 rendering, readback and controlled cleanup locally in #48.
+- [ ] Qualify the combined #48 revision through all selected hosted gates,
+      including Linux ARM64 and both macOS native compiled-SDL executions.
 
 ### Qualified Browser Revision
 

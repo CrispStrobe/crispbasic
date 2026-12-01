@@ -1,13 +1,16 @@
 # Compiled graphics request ABI
 
-The independent C99 compiler supports interactive graphics on `wasm32-wasi`
-and `wasm32-brickwright`. The application remains generated machine code; its
+The independent C99 compiler supports interactive graphics on `wasm32-wasi`,
+`wasm32-brickwright` and explicitly opted-in native C99 applications. The
+application remains generated machine code; its
 host handles graphics, keyboard/mouse state, waits and sound. The shared SDL
 host uses the existing pinned BBCSDL implementation for those services.
 
 Programs that use an interactive feature declare metadata `graphicsHostABI: 1`
 and may import `crispbasic_graphics.request`. Ordinary console and VDU-only
-programs do not acquire a graphics import. Other compiler targets report a
+programs do not acquire a graphics import. Native graphics adds
+`graphicsTransport: 'native-pipe'` and uses the pipe protocol below instead of
+a WASM import. Other compiler targets report a
 mapped `unsupported-graphics-target` diagnostic for this syntax. Their console,
 VDU, replay and device contracts remain as described in the target catalog.
 
@@ -79,6 +82,51 @@ validates bytes before awaiting a provider. SDL stages WIDTH in a dedicated
 charges pending text bytes to `maxQueuedBytes`. No guest pointer reaches a
 custom provider, and byte payloads are never UTF-8 encoded or decoded by the
 transport.
+
+## Native pipe transport version 2
+
+`runCompiledNativeGraphics` uses two POSIX pipes: fd 3 for requests and fd 4 for
+replies, identified by `CRISPBASIC_GFX_REQ_FD` and `CRISPBASIC_GFX_RES_FD`.
+The request header is exactly 28 bytes. Every field is little-endian:
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| 0 | uint32 | `0x32474243`, ASCII `CBG2` |
+| 4 | int32 | Operation 1–16 |
+| 8 | int32 | Argument count; WIDTH counts bytes |
+| 12 | int32 | Exact result count |
+| 16 | int32 | Payload bytes: argument count × 4, or WIDTH's byte count |
+| 20 | uint64 | Cumulative bytes written to stdout before this request |
+| 28 | byte array | Complete argument payload |
+
+Replies contain `0x32524243` (`CBR2`) at offset 0, signed status at 4 and
+result count at 8, followed by signed i32 results at 12. A nonzero status
+returns no results and causes a source-mapped compiled runtime diagnostic.
+The signature version and operation revision remain 1 and 2 respectively;
+this transport version prevents an older unwatermarked pipe executable from
+being mistaken for an ordered one.
+
+Requests are synchronous, one at a time. The host checks both counts against
+the shared operation catalog before consuming payload bytes. It rejects
+unknown operations, invalid lengths, overlapping traffic, regressing or
+unreachable stdout watermarks, and truncated packets. The watermark must
+identify exactly the output preceding a query. `fflush(stdout)` alone cannot
+establish delivery order across two separate pipes.
+
+Every preceding asynchronous `provider.onOutput` must finish before
+`provider.request`. Provider results must be an exact signed-i32 array or
+`Int32Array`, or an explicit `{status, results}` object. Undefined results,
+out-of-range values and non-integers are errors; nothing is coerced or filled
+with zero. WIDTH remains an owned `Uint8Array`; provider mutation cannot
+change captured evidence. Provider exceptions, stream errors and external
+cancellation abort pending callbacks, terminate the compiled child and wait
+for it to be reaped. Timeout/output/request budgets remain finite even if a
+provider ignores its cancellation signal.
+
+The host runs on Linux/macOS. Windows CRT inheritance for additional Node
+pipes is not qualified and is refused before spawning. The generated Windows
+graphics entry also fails explicitly. This transport changes no WASM ABI,
+and does not make desktop graphics available on compact/device targets.
 
 ## Language details
 

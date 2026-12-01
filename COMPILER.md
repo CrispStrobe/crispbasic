@@ -111,9 +111,19 @@ On `wasm32-wasi` and `wasm32-brickwright`, `POINT(x,y)`, `TINT(x,y)`, `GET`,
 `GET$`, `INKEY n`, `INKEY$(n)`, `MOUSE x,y,b`, `MOUSE ON [n]`, `MOUSE OFF`,
 `MOUSE TO x,y`, `WAIT [n]`, `SOUND c,a,p,d`, `SOUND OFF`, and fourteen-argument
 `ENVELOPE` use the [compiled graphics ABI](docs/compiled-graphics-abi.md).
+`POS`, `VPOS`, screen `GET(x,y)` / `GET$(x,y)` and `WIDTH(string$)` use its
+revision-2 query operations. Native C99 accepts the same forms only with the
+boolean option `{allowNativeGraphics: true}` or CLI `--allow-native-graphics`.
+That option is refused for WASM, cross targets and the compact integer profile;
+it does not alter the graphics capabilities already available on WASM.
 Each request flushes previous output and receives its result before execution
 continues. `MOUSE` samples before assigning its destinations sequentially.
-Other targets explicitly diagnose this syntax as `unsupported-graphics-target`.
+Without a compatible target and explicit host, this syntax is diagnosed as
+`unsupported-graphics-target`. Native applications require a separate
+Linux/macOS pipe host; directly launching an opted-in graphics executable
+without one fails at its first graphics request. The
+[native SDL runner](GRAPHICS.md#live-native-compiled-applications) connects
+that executable to the pinned renderer, with ordered binary output and queries.
 Graphics host availability does not change ordinary `INPUT` or file contracts.
 
 Within `PRINT`, a comma restores the numeric field width and retains the final
