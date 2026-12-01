@@ -821,6 +821,43 @@ static cb_value cb_array_sum(const cb_array *array,int lengths) {
     for(i=0;i<array->count;i++)result=cb_binary("+",result,cb_get(&array->items[i]));
     return result;
 }
+static cb_value cb_array_norm(const cb_array *array) {
+    cb_value total=cb_integer_value(0);size_t i;long double number;
+    if(array->kind==2)cb_fail("type mismatch: MOD requires a numeric array");
+    for(i=0;i<array->count;i++) {
+        cb_value value=cb_get(&array->items[i]);
+        total=cb_binary("+",total,cb_binary("*",value,cb_copy(value)));
+    }
+    number=sqrtl(cb_number(total));cb_release(total);
+    return cb_number_value(number);
+}
+static cb_var *cb_array_expression_start(const cb_array *array) {
+    size_t i;cb_var *values;
+    if(!array->dimensions)cb_fail("array not dimensioned");
+    values=cb_array_initializers(array,array->count);
+    for(i=0;i<array->count;i++)cb_ensure(&values[i]);
+    return values;
+}
+static void cb_array_expression_modify(cb_var *destination,cb_value value,const char *operation) {
+    if(strcmp(operation,"="))value=cb_binary(operation,cb_get(destination),value);
+    cb_set(destination,value);
+}
+static void cb_array_expression_scalar(const cb_array *array,cb_var *values,cb_value value,const char *operation,int first_only) {
+    size_t i,count=first_only?1:array->count;
+    for(i=0;i<count;i++)cb_array_expression_modify(&values[i],cb_copy(value),operation);
+    cb_release(value);
+}
+static void cb_array_expression_array(const cb_array *array,cb_var *values,const cb_array *rhs,const char *operation) {
+    size_t i;
+    if(array->count!=rhs->count||(array->kind==2)!=(rhs->kind==2))cb_fail("type mismatch in array expression");
+    for(i=0;i<array->count;i++)cb_array_expression_modify(&values[i],cb_get(&rhs->items[i]),operation);
+}
+static void cb_array_expression_finish(cb_array *array,cb_var *values,uint64_t supplied,const char *operation) {
+    size_t i,count=supplied<array->count?supplied:array->count;
+    for(i=0;i<count;i++)cb_array_expression_modify(&array->items[i],cb_get(&values[i]),operation);
+    for(i=0;i<array->count;i++)cb_release(values[i].value);
+    free(values);
+}
 /* Raw VDU/graphics output bypasses PRINT's count and logical line width. */
 static void cb_raw(unsigned char ch){cb_platform_putchar(ch);}
 static void cb_put(unsigned char ch) {

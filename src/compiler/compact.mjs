@@ -264,6 +264,7 @@ class CompactGenerator {
         else if (node.kind === 'number') this.error('fractional or exponent literals require a real-number profile', node, 'target-precision');
         else if (node.kind === 'constant' && node.value === 'COUNT') value = '(cb_int)cb_column';
         else if (node.kind === 'array-query' || node.kind === 'array-reduce') {
+            if (node.name === 'MOD') this.error('MOD array norm requires a numeric profile with real-number support', node, 'target-precision');
             const array = this.arrays.get(node.variable.name);
             if (!array) this.error(`array ${node.variable.name} needs a static DIM declaration`, node.variable);
             if (node.name === 'SUMLEN') this.error('SUMLEN requires string arrays outside the compact integer subset', node);
@@ -343,6 +344,9 @@ class CompactGenerator {
                 }
                 return;
             }
+            case 'array-expression-assign':
+                this.error('whole-array copies, arithmetic and compound assignment require the C99 runtime', s, 'unsupported-array-expression');
+                return;
             case 'dim':
                 for (const variable of s.variables) {
                     const array = this.arrays.get(variable.name), index = this.fresh('clear', 'unsigned int');
