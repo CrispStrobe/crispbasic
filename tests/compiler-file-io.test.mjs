@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CompileError, compileSource} from '../src/compiler/index.mjs';
+import {spawnSync} from 'node:child_process';
+import {symlink, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {CompileError, compileSource, parseCompilerSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
+import {workspace} from './compiler-regression-helpers.mjs';
 
 const sample = 'f% = OPENOUT("test.bin")\nBPUT#f%, 65\nCLOSE#f%\nEND\n';
 
-test('opt-in allowFileIO emits only on hosted filesystem targets and refuses MCUs, Brickwright, and compact C89', () => {
+test('opt-in allowFileIO emits only for native and refuses both WASM hosts and all cross targets', () => {
     for (const target of listCompilerTargets()) {
-        const hosted = target.id === 'native' || target.id === 'wasm32-wasi' || /^(?:linux|macos|windows)-/.test(target.id);
+        const hosted = target.id === 'native';
         if (hosted && target.numericProfile !== 'portable-integer') {
             const result = compileSource(sample, {target: target.id, allowFileIO: true});
             assert.match(result.c, /#define CB_HAS_FILE_IO 1/);
@@ -42,4 +46,98 @@ test('unqualified PRINT# and INPUT# records fail at their source location even w
 test('enabling hosted file I/O preserves console-only generated C', () => {
     const source = 'PRINT "console":END\n';
     assert.equal(compileSource(source).c, compileSource(source, {allowFileIO: true}).c);
+});
+
+test('filesystem access requires an explicit boolean option', () => {
+    for (const allowFileIO of ['false', 'true', 0, 1, null, {}, [], () => true]) {
+        assert.throws(() => compileSource(sample, {allowFileIO}), {name: 'TypeError', message: 'allowFileIO must be a boolean'});
+        assert.throws(() => parseCompilerSource(sample, {allowFileIO}), {name: 'TypeError', message: 'allowFileIO must be a boolean'});
+    }
+});
+
+async function buildAndRunFileSource(directory, source, {numericProfile = 'native-bbcsdl', instrument = ''} = {}) {
+    const cFile = join(directory, 'file-io.c'), binary = join(directory, 'file-io');
+    let c = compileSource(source, {allowFileIO: true, numericProfile}).c;
+    if (instrument) c = instrument + c.replace('int main(void) {', 'int main(void) { atexit(allocation_report);');
+    await writeFile(cFile, c);
+    const build = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+        ['-std=c99', '-pedantic-errors', '-Werror=implicit-function-declaration', '-O1', cFile, '-lm', '-o', binary],
+        {encoding: 'utf8', timeout: 30000});
+    assert.ifError(build.error);
+    assert.equal(build.status, 0, build.stderr);
+    const result = spawnSync(binary, [], {encoding: 'utf8', timeout: 5000});
+    assert.ifError(result.error);
+    return result;
+}
+
+const allocationCounters = `#include <stdlib.h>
+#include <stdio.h>
+static size_t live_allocations;
+static void *tracked_malloc(size_t n) { void *p=malloc(n); if(p)++live_allocations; return p; }
+static void *tracked_realloc(void *p,size_t n) {
+    int existed=p!=NULL;
+    void *q=realloc(p,n);
+    if(q&&!existed)++live_allocations;
+    else if(existed&&!n&&!q)--live_allocations;
+    return q;
+}
+static void tracked_free(void *p) { if(p)--live_allocations; free(p); }
+static void allocation_report(void) { fprintf(stderr,"LIVE_ALLOCATIONS=%zu\\n",live_allocations); }
+#define malloc tracked_malloc
+#define realloc tracked_realloc
+#define free tracked_free
+`;
+
+for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+    test(`${numericProfile}: repeated caught file errors release their owned temporaries`, async t => {
+        const directory = await workspace(t), path = join(directory, 'readonly.bin');
+        await writeFile(path, Buffer.alloc(1024, 120));
+        const scenarios = [
+            'BPUT#5,STRING$(1000,"x")',
+            `f%=OPENIN("${path}")\nBPUT#f%,STRING$(1024,"x");`,
+            `f%=OPENIN("${path}")\nBPUT#f%,65\ns$=GET$#f%`,
+            'PTR#5=STRING$(1000,"x")'
+        ];
+        for (const body of scenarios) {
+            const counts = [];
+            for (const iterations of [1, 200]) {
+                const source = `FOR i%=1 TO ${iterations}:PROCbad:NEXT\nEND\nDEF PROCbad\n` +
+                    'LOCAL f%,s$\nf%=0\nON ERROR LOCAL CLOSE#f%:ENDPROC\n' + body + '\nCLOSE#f%\nENDPROC\n';
+                const result = await buildAndRunFileSource(directory, source, {numericProfile, instrument: allocationCounters});
+                assert.equal(result.status, 0, result.stderr);
+                assert.equal(result.stdout, '');
+                const match = /^LIVE_ALLOCATIONS=(\d+)\r?\n$/.exec(result.stderr);
+                assert.ok(match, result.stderr);
+                counts.push(Number(match[1]));
+            }
+            assert.deepEqual(counts, [1, 1], 'only the current error report remains reachable; calls must not accumulate temporaries');
+        }
+    });
+}
+
+test('a failed write channel remains closable but subsequent queries fail outside BASIC error trapping', async t => {
+    const directory = await workspace(t), path = join(directory, 'readonly.bin');
+    await writeFile(path, Buffer.from('ABC'));
+    for (const query of ['PTR#f%', 'EXT#f%', 'EOF#f%', 'BGET#f%', 'GET$#f%']) {
+        const source = `ON ERROR PRINT "caught":PRINT ${query}:END\nf%=OPENIN("${path}")\nBPUT#f%,65\nCLOSE#f%\nEND\n`;
+        const result = await buildAndRunFileSource(directory, source);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout, 'caught\r\n');
+        assert.match(result.stderr, /BASIC line \d+:.*failed.*write/i);
+    }
+});
+
+test('regular-file checks follow symlinks and reject device aliases', {skip: process.platform === 'win32'}, async t => {
+    const directory = await workspace(t), regular = join(directory, 'regular.bin'), alias = join(directory, 'alias.bin');
+    await writeFile(regular, Buffer.from('ABC'));
+    await symlink(regular, alias);
+    const normal = await buildAndRunFileSource(directory, `f%=OPENIN("${alias}")\nPRINT ;f%;":";GET$#f%\nCLOSE#f%\nEND\n`);
+    assert.equal(normal.status, 0, normal.stderr);
+    assert.equal(normal.stdout, '5:ABC\r\n');
+    const device = join(directory, 'device.bin');
+    await symlink('/dev/zero', device);
+    const rejected = await buildAndRunFileSource(directory, `ON ERROR PRINT "unexpected":END\nf%=OPENIN("${device}")\nPRINT "unexpected"\nEND\n`);
+    assert.equal(rejected.status, 1);
+    assert.equal(rejected.stdout, '');
+    assert.match(rejected.stderr, /BASIC line 2:.*regular.file/i);
 });

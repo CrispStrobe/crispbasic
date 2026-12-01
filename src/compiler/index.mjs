@@ -2863,12 +2863,16 @@ class Generator {
                 this.emit(`cb_file_close(${this.expression(s.ch)});`);
                 break;
             case 'file-bput': {
-                const ch = this.expression(s.ch), val = this.expression(s.value);
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                const val = this.expression(s.value);
                 this.emit(`cb_file_bput(${ch}, ${val}, ${s.noNewline ? 1 : 0});`);
                 break;
             }
             case 'file-ptr-set': {
-                const ch = this.expression(s.ch), pos = this.expression(s.pos);
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                const pos = this.expression(s.pos);
                 this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
                 break;
             }
@@ -3179,6 +3183,7 @@ class Generator {
                 break;
             }
             case 'end':
+                if (this.parser.hasFileIO) this.emit('cb_file_finish();');
                 this.emit('exit(0);');
                 break;
             case 'quit': {
@@ -3371,6 +3376,7 @@ class Generator {
 
 /** Parse once for CrispBASIC's independent target code generators. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
+    if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
     const discovery = new Parser(prepared, {allowFileIO});
     discovery.sequence();
@@ -3403,8 +3409,11 @@ export function compileSource(
         allowFileIO = false
     } = {}
 ) {
-    const hostedFileTarget = target === 'native' || target === 'wasm32-wasi' || /^(?:linux|macos|windows)-/.test(target);
-    const enableFileIO = Boolean(allowFileIO) && hostedFileTarget && numericProfile !== 'portable-integer';
+    // The standard WASI and Brickwright hosts intentionally have no filesystem
+    // ABI. Cross-target emission is not filesystem execution qualification.
+    const hostedFileTarget = target === 'native';
+    if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
+    const enableFileIO = allowFileIO && hostedFileTarget && numericProfile !== 'portable-integer';
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
         if (parsed.parser.graphicsToken)

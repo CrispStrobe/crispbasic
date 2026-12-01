@@ -623,10 +623,35 @@ File I/O is refused by default on every compiler target with the
 `unsupported-file-io` diagnostic at its original source line. This includes
 `OPENIN`, `OPENOUT`, `OPENUP`, `BGET#`, `BPUT#`, `GET$#`, `PRINT#`, `INPUT#`,
 `CLOSE#`, `PTR#` reads and assignments, `EXT#` and `EOF#`. Console `PRINT` and
-`INPUT` remain supported. Programs that need host filesystem access on hosted
-targets (`native`, `linux-*`, `macos-*`, `windows-*`, `wasm32-wasi`) can opt in
-explicitly via `{allowFileIO: true}`; embedded MCU targets, `wasm32-brickwright`,
-and compact C89 targets always refuse file I/O even when `allowFileIO` is set.
+`INPUT` remain supported. The `compileSource` API can explicitly enable managed
+regular-file byte streams with `{target: 'native', allowFileIO: true}` in either
+the `native-bbcsdl` or `binary64` numeric profile. `allowFileIO` must be a boolean;
+strings such as `"false"` are rejected. The normal CLI and compiler callers keep
+their default refusal. Both WASM targets and all cross targets remain refused:
+their standard hosts have no qualified filesystem contract. Generating C is not
+evidence that a WASM filesystem or a cross-target file runtime exists.
+
+The opt-in native byte-stream surface is `OPENIN`, `OPENOUT`, `OPENUP`, `CLOSE#`,
+`BGET#`, `BPUT#`, `GET$#`, `PTR#` reads/assignments, `EXT#`, and `EOF#`. It uses
+BBCSDL's eight managed regular-file channels (5 through 12). EOF byte reads
+return zero without advancing the pointer; line reads consume one CR or LF, so
+a CRLF pair contains an empty second line. Buffered writes preserve the native
+256-byte boundaries and visibility to other open channels. `CLOSE#`, `CLOSE#0`,
+and explicit `END` flush pending output; `QUIT`, unhandled errors, and natural
+source fallthrough leave the pending window unpublished. File errors preserve
+the applicable BBC error numbers and argument-evaluation order.
+
+This is host filesystem access, not a filesystem sandbox. Plain regular-file
+paths and symlinks to regular files are supported; device streams, raw native
+`FILE*` handles, quoted/control-byte paths, offsets beyond the host's `long`
+range, and further operations on a channel after a failed buffered write are
+explicit runtime boundaries. Such unsupported operations exit with a source-line
+diagnostic and cannot be caught by `ON ERROR`; `CLOSE` remains available to
+clean up a failed channel. The native file-type checks inspect both the path
+and the opened descriptor. Local qualification compares Linux native execution,
+both numeric profiles, file bytes, error recovery, and temporary-allocation
+counts; platform-native hosted checks remain a separate qualification gate.
+
 `PRINT#` and `INPUT#` remain refused with `unsupported-file-io` even after
 opting in: the compiled implementation must not publish a private record
 format as BBC BASIC. BBCSDL stores five-byte numeric records and CR-terminated
