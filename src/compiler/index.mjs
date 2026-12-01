@@ -507,6 +507,7 @@ class Parser {
         this.hasGosub = false;
         this.hasErrorTrapping = false;
         this.hasStructs = false;
+        this.maxStructArrayDimensions = 0;
         this.hasFileIO = false;
         this.seenLines = new Set();
         this.graphicsToken = null;
@@ -581,7 +582,9 @@ class Parser {
         // its optional axis. They are not ordinary expression parentheses.
         if (this.take('(')) {
             const query = this.arrayDimension(t);
-            query.endLine = this.expect(')').line;
+            const end = this.expect(')');
+            query.endLine = end.line;
+            query.endBasicLine = end.basicLine;
             return query;
         }
         if (this.token.kind === 'name' && this.tokens[this.i + 1]?.value === '{') {
@@ -592,8 +595,15 @@ class Parser {
                 this.i += 5;
                 this.hasStructs = true;
                 let axis = null;
-                if (this.take(',')) axis = this.expression();
-                return {kind: 'struct-array-query', name: nameTok.value, axis, endLine: this.tokens[this.i - 1].line, close, t};
+                // As with ordinary arrays, only an immediately adjacent comma
+                // belongs to DIM; a separated comma remains a PRINT/list item.
+                if (this.is(',') && this.token.line === close.line && this.token.column === close.column + 1) {
+                    this.i++;
+                    axis = this.expression();
+                }
+                const end = this.tokens[this.i - 1];
+                return {kind: 'struct-array-query', name: nameTok.value, operand: nameTok, axis,
+                    endLine: end.line, endBasicLine: end.basicLine, close, t};
             }
             this.error('DIM(struct{}) raw byte-size layout is unsupported', t, 'forbidden-feature');
         }
@@ -1499,6 +1509,7 @@ class Parser {
                     if (this.take('(')) {
                         indices = this.list(')', () => this.expression());
                         if (!indices.length) this.error('structure array DIM requires dimension bounds', nt, 'syntax');
+                        this.maxStructArrayDimensions = Math.max(this.maxStructArrayDimensions, indices.length);
                     }
                     if (this.take('}')) {
                         this.expect('=');
@@ -2132,14 +2143,29 @@ class Generator {
                 return this.temp(`cb_integer_value(${results}[0])`);
             }
             case 'struct-array-query': {
-                const sa = this.structArrayName(e.name);
-                const snap = this.fresh('sa_snap');
-                this.emit(`cb_struct_array *${snap} = cb_struct_array_retain(${sa}.ptr);`);
-                const axis = e.axis && this.expression(e.axis);
-                const result = this.temp(axis ? `cb_struct_array_query_bound(${snap}, ${axis})`
-                    : `cb_struct_array_query_dims(${snap})`);
-                this.emit(`cb_struct_array_release(${snap});`);
-                return result;
+                const sa = this.structArrayName(e.name), snap = this.fresh('sa_shape');
+                // Resolve the binding before evaluating the axis. Copy only its
+                // shape into automatic storage: axis functions can localize the
+                // array or throw, without leaving a retained array/string tree.
+                this.emit(`cb_line = ${e.operand.line};`);
+                if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.operand.basicLine};`);
+                this.emit(`const cb_struct_array *${snap} = cb_struct_array_query_array(&${sa});`);
+                const dimensions = this.fresh('sa_dimensions');
+                this.emit(`size_t ${dimensions} = ${snap}->dimensions;`);
+                if (!e.axis) return this.temp(`cb_integer_value((int64_t)${dimensions})`);
+                const bounds = this.fresh('sa_bounds');
+                // Every structure-array rank is syntactically fixed by a DIM
+                // declaration in this translation unit. A constant-size shape
+                // keeps GOTO into IF/WHILE bodies valid C99; no VLA scope is
+                // crossed, and the frame uses only the source's maximum rank.
+                const capacity = Math.max(1, this.parser.maxStructArrayDimensions);
+                this.emit(`size_t ${bounds}[${capacity}];`);
+                this.emit(`if (${dimensions} > ${capacity}u) cb_fail("invalid structure array query rank");`);
+                this.emit(`memcpy(${bounds}, ${snap}->bounds, ${dimensions} * sizeof(size_t));`);
+                const axis = this.expression(e.axis);
+                this.emit(`cb_line = ${e.endLine};`);
+                if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.endBasicLine};`);
+                return this.temp(`cb_struct_array_query_bound(${dimensions}, ${bounds}, ${axis})`);
             }
             case 'array-query': {
                 const array = this.fresh('array'), name = this.name(e.variable);
@@ -2831,6 +2857,8 @@ class Generator {
                 for (const v of s.variables) {
                     if (v.kind === 'struct-dim') {
                         if (v.indices) {
+                            const sa = this.structArrayName(v.name);
+                            this.emit(`${sa}.declared = 1;`);
                             const dims = v.indices.map(x => {
                                 const value = this.expression(x), bound = this.fresh('bound');
                                 this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
@@ -2839,7 +2867,6 @@ class Generator {
                             const b = this.fresh('bounds');
                             this.emit(`int32_t ${b}[] = {${dims.join(', ')}};`);
                             const proto = this.emitStructBuild(v.fields, v.proto);
-                            const sa = this.structArrayName(v.name);
                             this.emit(`cb_struct_array_dim(&${sa}, ${dims.length}u, ${b}, ${proto});`);
                             this.emit(`cb_struct_release(${proto});`);
                         } else {
@@ -3425,7 +3452,7 @@ class Generator {
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`))
             .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL};`))
-            .concat([...this.structArrays].map(([, c]) => `static cb_struct_array_var ${c} = {NULL};`));
+            .concat([...this.structArrays].map(([, c]) => `static cb_struct_array_var ${c} = {NULL, 0};`));
         for (const {site, slots} of this.privateSites) {
             declarations.push(`static cb_private_slot ${site}_slots[] = {`,
                 ...slots.map(slot => `    {${slot.array}, &${slot.name}, ` +

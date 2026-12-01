@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {build, execute, workspace} from './compiler-regression-helpers.mjs';
 
 export const structCases = [
@@ -137,17 +138,113 @@ export const structCases = [
     }
 ];
 
+
+const querySource = (...lines) => lines.join('\n') + '\n';
+const queryError = 'ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END';
+export const structArrayQueryCases = [
+    {name: 'structure-array DIM preserves adjacent axes versus separated PRINT commas', source: querySource(
+        'DIM a{(3) x%}', 'PRINT DIM a{()},1', 'PRINT DIM a{()} ,1', 'END'),
+        output: '         3\r\n         1         1\r\n'},
+    {name: 'structure-array DIM preserves ranks, fractional axes and wrapped integer axes', source: querySource(
+        'DIM a{(3,5) x%}',
+        'PRINT ;DIM(a{()});":";DIM(a{()},1.9);":";DIM(a{()},2.9)',
+        'PRINT ;DIM(a{()},4294967297);":";DIM(a{()},-4294967294)', 'END'),
+        output: '2:3:5\r\n3:5\r\n'},
+    {name: 'missing structure-array queries fail before axis function side effects', source: querySource(
+        queryError, 'PRINT DIM(a{()},FNside)', 'END', 'DEF FNside', 'PRINT "unexpected"', '=1'),
+        output: '26:2:No such variable\r\n'},
+    {name: 'missing structure-array rank queries report No such variable', source: querySource(
+        queryError, 'PRINT DIM(a{()})', 'END'), output: '26:2:No such variable\r\n'},
+    {name: 'LOCAL null structure-array queries preserve Bad use of array before axis effects', source: querySource(
+        queryError, 'PROCp', 'END', 'DEF PROCp', 'LOCAL a{()}', 'PRINT DIM(a{()},FNside)', 'ENDPROC',
+        'DEF FNside', 'PRINT "unexpected"', '=1'), output: '14:6:Bad use of array\r\n'},
+    ...['0', '-1', '2', '0.9', '4294967296', '"bad"'].map(axis => ({
+        name: `structure-array DIM catches invalid axis ${axis} with its BBC error identity`,
+        source: querySource(queryError, 'DIM a{(3) x%}', `PRINT DIM(a{()},${axis})`, 'END'),
+        output: axis === '"bad"' ? '6:3:Type mismatch\r\n' : '15:3:Bad subscript\r\n'
+    })),
+    {name: 'structure-array DIM restores the caller BASIC line after an axis function', source: querySource(
+        '10 ' + queryError, '20 DIM a{(3) x%}', '80 PRINT DIM(a{()},FNside)', '90 END',
+        '100 DEF FNside', '110 PRINT "side"', '120 =0'), output: 'side\r\n15:80:Bad subscript\r\n'},
+    {name: 'structure-array DIM retains its original shape across axis LOCAL bindings', source: querySource(
+        'DIM a{(3) x%}', 'PRINT ;DIM(a{()},FNside)', 'PRINT ;DIM(a{()},1)', 'END', 'DEF FNside',
+        'LOCAL a{()}', 'DIM a{(8,9) x%}', 'PRINT ;DIM(a{()});":";DIM(a{()},2)', '=1'),
+        output: '2:9\r\n3\r\n3\r\n'},
+    {name: 'structure-array DIM automatic shape storage permits numbered line jumps', source: querySource(
+        '10 DIM a{(3) x%}', '20 GOTO 40', '30 PRINT DIM(a{()},1)', '40 PRINT ;DIM(a{()},1)', '50 END'),
+        output: '3\r\n'},
+    {name: 'GOTO may enter an IF body whose skipped condition contains a structure-array query', source: querySource(
+        '10 DIM a{(3) x%}', '20 GOTO 40', '30 IF DIM(a{()},1)>0 THEN',
+        '40 PRINT "inside"', '50 ENDIF', '60 END'), output: 'inside\r\n'},
+    {name: 'GOTO may enter a WHILE body whose skipped condition contains a structure-array query', source: querySource(
+        '10 DIM a{(3) x%}', '20 GOTO 40', '30 WHILE DIM(a{()},1)>0',
+        '40 PRINT "inside"', '45 END', '50 ENDWHILE', '60 END'), output: 'inside\r\n'},
+    {name: 'ON ERROR may jump past a failing structure-array query into its IF body', source: querySource(
+        '10 ON ERROR GOTO 50', '20 DIM a{(3) x%}', '30 IF DIM(a{()},0)>0 THEN',
+        '40 PRINT "bad"', '50 PRINT "handler"', '55 END', '60 ENDIF', '70 END'), output: 'handler\r\n'},
+    {name: 'computed GOTO and backwards line control preserve structure-array query shapes', source: querySource(
+        '10 DIM a{(3) x%}', '20 i%=0:where%=50', '30 GOTO (where%)', '40 IF DIM(a{()},1)>0 THEN',
+        '50 i%+=1:PRINT ;i%', '60 ENDIF', '70 IF i%<2 THEN GOTO 40', '80 END'), output: '1\r\n2\r\n'},
+    {name: 'GOSUB may enter a body after a skipped structure-array query condition', source: querySource(
+        '10 DIM a{(3) x%}', '20 GOSUB 40', '25 END', '30 IF DIM(a{()},1)>0 THEN',
+        '40 PRINT "inside":RETURN', '50 ENDIF', '60 END'), output: 'inside\r\n'},
+    {name: 'LOCAL structure-array exit preserves its declared null query identity', source: querySource(
+        'PROClocal', queryError, 'PRINT DIM(a{()})', 'END', 'DEF PROClocal',
+        'LOCAL a{()}', 'DIM a{(1) x%}', 'ENDPROC'), output: '14:3:Bad use of array\r\n'},
+    {name: 'structure-array formal parameter exit preserves its declared null query identity', source: querySource(
+        'DIM a{(1) x%}', 'PROCp(a{()})', queryError, 'PRINT DIM(p{()})', 'END',
+        'DEF PROCp(p{()})', 'ENDPROC'), output: '14:4:Bad use of array\r\n'},
+    {name: 'repeated absent structure-array queries do not create a binding', source: querySource(
+        'PROCreport', 'PROCreport', 'END', 'DEF PROCreport',
+        'ON ERROR LOCAL PRINT ;ERR;":";REPORT$:ENDPROC', 'PRINT DIM(a{()})', 'ENDPROC'),
+        output: '26:No such variable\r\n26:No such variable\r\n'},
+    {name: 'unexecuted DIM text does not create a structure-array query binding', source: querySource(
+        queryError, 'PRINT DIM(a{()})', 'END', 'DIM a{(1) x%}'), output: '26:2:No such variable\r\n'},
+    ...['-1', '1 DIV 0'].map(bound => ({
+        name: `failed structure-array DIM ${bound} leaves a declared null query binding`, source: querySource(
+            '10 ON ERROR GOTO 50', `20 DIM a{(${bound}) x%}`, '30 END',
+            '50 ON ERROR PRINT ;ERR;":";REPORT$:END', '60 PRINT DIM(a{()})', '70 END'),
+        output: '14:Bad use of array\r\n'
+    })),
+    {name: 'structure-array DIM releases local arrays when a query error returns from PROC', source: querySource(
+        'FOR i%=1 TO 10', 'PROCquery', 'NEXT', 'PRINT "clean"', 'END', 'DEF PROCquery',
+        'LOCAL a{()}', 'DIM a{(2) text$}', 'a{(0)}.text$=STRING$(200,"x")',
+        'ON ERROR LOCAL ENDPROC', 'PRINT DIM(a{()},0)', 'ENDPROC'), output: 'clean\r\n'}
+];
+
+export const structArrayQueryRefusals = [
+    {name: 'a separated DIM comma is not an axis inside parentheses', source: querySource(
+        '10 DIM a{(3) x%}', '90 PRINT DIM(a{()} ,1)', '100 END'), line: 2, basicLine: 90, code: 27},
+];
+
 export function registerCompilerStructs({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of structCases) {
+    for (const fixture of [...structCases, ...structArrayQueryCases]) {
         test(`compiler structs / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());
             const reference = await session.run(fixture.source, {filename: 'struct.bas'});
             assert.equal(reference.status, 'completed', JSON.stringify(reference));
+            if (fixture.output !== undefined)
+                assert.deepEqual(Buffer.from(reference.output), Buffer.from(fixture.output, 'latin1'));
             const compiled = await execute(await build(await workspace(t), fixture.source, [], numericProfile));
             assert.equal(compiled.status, 0, compiled.stderr.toString());
             assert.deepEqual(compiled.stdout, Buffer.from(reference.output));
             assert.equal(compiled.stderr.length, 0);
         });
     }
+    for (const fixture of structArrayQueryRefusals) {
+        test(`compiler struct query refusal / BBCSDL ${name}: ${fixture.name}`, async t => {
+            const session = createSession();
+            t.after(() => session.dispose());
+            const reference = await session.run(fixture.source, {filename: 'struct-query.bas'});
+            assert.equal(reference.status, 'error', JSON.stringify(reference));
+            assert.equal(reference.error.code, fixture.code);
+            assert.equal(reference.error.line, fixture.line);
+            assert.equal(reference.error.basicLine, fixture.basicLine);
+            assert.throws(() => compileSource(fixture.source, {numericProfile, filename: 'struct-query.bas'}),
+                error => error instanceof CompileError && error.code === 'syntax' && error.line === fixture.line &&
+                    error.basicLine === fixture.basicLine && error.filename === 'struct-query.bas');
+        });
+    }
+
 }
