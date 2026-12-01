@@ -1655,3 +1655,191 @@ static void cb_quit(cb_value value){
     exit(1);
 }
 `;
+
+export const fileIORuntime = String.raw`
+static FILE *cb_files[16];
+static FILE *cb_file_handle(int32_t ch) {
+    if (ch < 1 || ch > 16 || !cb_files[ch - 1]) cb_fail("Invalid channel");
+    return cb_files[ch - 1];
+}
+static cb_value cb_file_open(cb_value path_val, int mode) {
+    cb_string *s = cb_text(path_val);
+    size_t i;
+    int slot = -1;
+    FILE *fp;
+    const char *fmode = mode == 0 ? "rb" : mode == 1 ? "w+b" : "r+b";
+    for (i = 0; i < s->length; i++) if (s->data[i] == 0) { cb_release(path_val); cb_fail("invalid file path"); }
+    for (i = 0; i < 16; i++) if (!cb_files[i]) { slot = (int)i; break; }
+    if (slot < 0) { cb_release(path_val); cb_fail("too many open files"); }
+    fp = fopen((const char *)s->data, fmode);
+    cb_release(path_val);
+    if (!fp) return cb_integer_value(0);
+    cb_files[slot] = fp;
+    return cb_integer_value((int64_t)(slot + 1));
+}
+static void cb_file_close(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    cb_release(ch_val);
+    if (ch == 0) {
+        size_t i;
+        for (i = 0; i < 16; i++) if (cb_files[i]) { fclose(cb_files[i]); cb_files[i] = NULL; }
+        return;
+    }
+    if (ch < 1 || ch > 16) cb_fail("Invalid channel");
+    if (cb_files[ch - 1]) { fclose(cb_files[ch - 1]); cb_files[ch - 1] = NULL; }
+}
+static cb_value cb_file_bget(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    int c;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    c = fgetc(fp);
+    return cb_integer_value(c == EOF ? -1 : (int64_t)(unsigned char)c);
+}
+static cb_value cb_file_get_line(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    size_t cap = 64, len = 0;
+    unsigned char *buf;
+    int c;
+    cb_value out;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    buf = cb_allocate(cap);
+    while ((c = fgetc(fp)) != EOF) {
+        if (c == 10) break;
+        if (c == 13) {
+            int next = fgetc(fp);
+            if (next != 10 && next != EOF) ungetc(next, fp);
+            break;
+        }
+        if (len == cap) {
+            unsigned char *nb;
+            if (cap > SIZE_MAX / 2) { free(buf); cb_fail("out of memory"); }
+            cap *= 2;
+            nb = realloc(buf, cap);
+            if (!nb) { free(buf); cb_fail("out of memory"); }
+            buf = nb;
+        }
+        buf[len++] = (unsigned char)c;
+    }
+    out = cb_string_value(buf, len);
+    free(buf);
+    return out;
+}
+static void cb_file_bput(cb_value ch_val, cb_value val, int no_newline) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    if (val.string) {
+        if (val.text->length && fwrite(val.text->data, 1, val.text->length, fp) != val.text->length) {
+            cb_release(val); cb_fail("file write failed");
+        }
+        if (!no_newline && fputc(10, fp) == EOF) { cb_release(val); cb_fail("file write failed"); }
+    } else {
+        unsigned char b = (unsigned char)cb_as_int64(val);
+        if (fputc(b, fp) == EOF) { cb_release(val); cb_fail("file write failed"); }
+    }
+    cb_release(val);
+}
+static cb_value cb_file_ext(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    long cur, end;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    cur = ftell(fp);
+    if (cur < 0 || fseek(fp, 0, SEEK_END) != 0) cb_fail("file seek failed");
+    end = ftell(fp);
+    if (fseek(fp, cur, SEEK_SET) != 0 || end < 0) cb_fail("file seek failed");
+    return cb_integer_value((int64_t)end);
+}
+static cb_value cb_file_eof(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    long cur, end;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    cur = ftell(fp);
+    if (cur < 0 || fseek(fp, 0, SEEK_END) != 0) cb_fail("file seek failed");
+    end = ftell(fp);
+    if (fseek(fp, cur, SEEK_SET) != 0 || end < 0) cb_fail("file seek failed");
+    return cb_integer_value(cur >= end ? -1 : 0);
+}
+static cb_value cb_file_ptr_get(cb_value ch_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    FILE *fp;
+    long cur;
+    cb_release(ch_val);
+    fp = cb_file_handle(ch);
+    cur = ftell(fp);
+    if (cur < 0) cb_fail("file tell failed");
+    return cb_integer_value((int64_t)cur);
+}
+static void cb_file_ptr_set(cb_value ch_val, cb_value pos_val) {
+    int32_t ch = cb_as_int32(ch_val);
+    int64_t pos = cb_as_int64(pos_val);
+    FILE *fp;
+    cb_release(ch_val); cb_release(pos_val);
+    fp = cb_file_handle(ch);
+    if (pos < 0 || fseek(fp, (long)pos, SEEK_SET) != 0) cb_fail("file seek failed");
+}
+static void cb_file_print_item(FILE *fp, cb_value val) {
+    if (val.string) {
+        uint32_t len = (uint32_t)val.text->length;
+        unsigned char hdr[5];
+        hdr[0] = 0x00;
+        hdr[1] = (unsigned char)(len & 255u); hdr[2] = (unsigned char)((len >> 8) & 255u);
+        hdr[3] = (unsigned char)((len >> 16) & 255u); hdr[4] = (unsigned char)((len >> 24) & 255u);
+        if (fwrite(hdr, 1, 5, fp) != 5 || (len && fwrite(val.text->data, 1, len, fp) != len)) {
+            cb_release(val); cb_fail("file write failed");
+        }
+    } else if (val.integer) {
+        uint64_t bits = (uint64_t)val.whole;
+        unsigned char buf[9];
+        size_t i;
+        buf[0] = 0x40;
+        for (i = 0; i < 8; i++) buf[1 + i] = (unsigned char)((bits >> (i * 8)) & 255u);
+        if (fwrite(buf, 1, 9, fp) != 9) { cb_release(val); cb_fail("file write failed"); }
+    } else {
+        double d = (double)val.number;
+        unsigned char buf[9];
+        buf[0] = 0x80;
+        memcpy(buf + 1, &d, 8);
+        if (fwrite(buf, 1, 9, fp) != 9) { cb_release(val); cb_fail("file write failed"); }
+    }
+    cb_release(val);
+}
+static void cb_file_input_item(FILE *fp, cb_var *target) {
+    int tag = fgetc(fp);
+    if (tag == EOF) cb_fail("end of file");
+    if (tag == 0x00) {
+        unsigned char hdr[4];
+        uint32_t len;
+        unsigned char *buf;
+        cb_value v;
+        if (fread(hdr, 1, 4, fp) != 4) cb_fail("end of file");
+        len = (uint32_t)hdr[0] | ((uint32_t)hdr[1] << 8) | ((uint32_t)hdr[2] << 16) | ((uint32_t)hdr[3] << 24);
+        buf = cb_allocate(len ? len : 1);
+        if (len && fread(buf, 1, len, fp) != len) { free(buf); cb_fail("end of file"); }
+        v = cb_string_value(buf, len);
+        free(buf);
+        cb_set(target, v);
+    } else if (tag == 0x40) {
+        unsigned char buf[8];
+        uint64_t bits = 0;
+        size_t i;
+        if (fread(buf, 1, 8, fp) != 8) cb_fail("end of file");
+        for (i = 0; i < 8; i++) bits |= ((uint64_t)buf[i]) << (i * 8);
+        cb_set(target, cb_integer_value((int64_t)bits));
+    } else if (tag == 0x80) {
+        double d = 0.0;
+        if (fread(&d, 1, 8, fp) != 8) cb_fail("end of file");
+        cb_set(target, cb_number_value((long double)d));
+    } else {
+        cb_fail("invalid file record tag");
+    }
+}
+`;

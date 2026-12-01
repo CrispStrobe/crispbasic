@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
-import runtime from './runtime.mjs';
+import runtime, {fileIORuntime} from './runtime.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 
@@ -417,8 +417,8 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
-    if (node.kind === 'string' || node.kind === 'report-string') return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width'].includes(node.kind)) return NUMBER_RESULT;
+    if (node.kind === 'string' || node.kind === 'report-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -486,11 +486,12 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
         this.functionTypes = functionTypes;
+        this.allowFileIO = allowFileIO;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -506,6 +507,7 @@ class Parser {
         this.hasGosub = false;
         this.hasErrorTrapping = false;
         this.hasStructs = false;
+        this.hasFileIO = false;
         this.seenLines = new Set();
         this.graphicsToken = null;
         this.context = null;
@@ -750,8 +752,19 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
+        if (this.allowFileIO && (this.take('OPENIN') || this.take('OPENOUT') || this.take('OPENUP'))) {
+            this.hasFileIO = true;
+            const mode = t.value === 'OPENIN' ? 0 : t.value === 'OPENOUT' ? 1 : 2;
+            const path = this.primary();
+            return {kind: 'file-open', mode, path, t};
+        }
+        if (this.allowFileIO && (this.take('BGET') || this.take('EOF') || this.take('EXT') || this.take('PTR'))) {
+            this.hasFileIO = true;
+            this.expect('#');
+            return {kind: 'file-query', op: t.value, ch: this.primary(), t};
+        }
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && ['!', '?', '$', '|', '[', ']', '@'].includes(t.value))
@@ -803,6 +816,10 @@ class Parser {
                 args: [x, y], endLine: end.line, t};
         }
         if (this.take('GET') || this.take('GET$')) {
+            if (this.allowFileIO && t.value === 'GET$' && this.take('#')) {
+                this.hasFileIO = true;
+                return {kind: 'file-query', op: 'GET$', ch: this.primary(), t};
+            }
             this.graphics(t);
             if (this.is('#'))
                 this.error('compiled GET and GET$ support keyboard and screen queries only; file forms are outside this interface', t,
@@ -1079,8 +1096,30 @@ class Parser {
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT and PROC calls', t, 'unsupported-continuation');
-        if (t.kind === 'keyword' && fileIOKeywords.has(t.value))
+        if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
+        if (this.allowFileIO && this.take('CLOSE')) {
+            this.hasFileIO = true;
+            this.expect('#');
+            return {kind: 'file-close', ch: this.expression(), t};
+        }
+        if (this.allowFileIO && this.take('BPUT')) {
+            this.hasFileIO = true;
+            this.expect('#');
+            const ch = this.expression();
+            this.expect(',');
+            const value = this.expression();
+            const noNewline = !!this.take(';');
+            return {kind: 'file-bput', ch, value, noNewline, t};
+        }
+        if (this.allowFileIO && this.take('PTR')) {
+            this.hasFileIO = true;
+            this.expect('#');
+            const ch = this.primary();
+            this.expect('=');
+            const pos = this.expression();
+            return {kind: 'file-ptr-set', ch, pos, t};
+        }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -1092,7 +1131,14 @@ class Parser {
             return this.definition(t);
         }
         if (this.take('PRINT')) {
-            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+            if (this.take('#')) {
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.expression();
+                const items = [];
+                while (this.take(',')) items.push(this.expression());
+                return {kind: 'file-print', ch, items, t};
+            }
             const items = [];
             while (!this.endStatement()) {
                 if (this.take(';')) items.push({kind: 'semicolon'});
@@ -1394,7 +1440,14 @@ class Parser {
             return {kind: 'slice-assign', mode, target, a, b, value, t};
         }
         if (this.take('INPUT')) {
-            if (this.take('#')) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+            if (this.take('#')) {
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.expression();
+                const variables = [];
+                while (this.take(',')) variables.push(this.variable());
+                return {kind: 'file-input', ch, variables, t};
+            }
             const lineMode = !!this.take('LINE');
             let prompt = null,
                 question = true;
@@ -1999,6 +2052,12 @@ class Generator {
                 return this.temp(
                     `cb_string_value((const unsigned char *)${cstring(e.value)}, ${e.value.length})`
                 );
+            case 'file-open':
+                return this.temp(`cb_file_open(${this.expression(e.path)}, ${e.mode})`);
+            case 'file-query': {
+                const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get', 'GET$': 'cb_file_get_line'}[e.op];
+                return this.temp(`${fn}(${this.expression(e.ch)})`);
+            }
             case 'err-code':
                 return this.temp('cb_integer_value(cb_err_code)');
             case 'err-line':
@@ -2809,6 +2868,33 @@ class Generator {
             case 'restore-error':
                 this.emit('cb_err_restore();');
                 break;
+            case 'file-close':
+                this.emit(`cb_file_close(${this.expression(s.ch)});`);
+                break;
+            case 'file-bput': {
+                const ch = this.expression(s.ch), val = this.expression(s.value);
+                this.emit(`cb_file_bput(${ch}, ${val}, ${s.noNewline ? 1 : 0});`);
+                break;
+            }
+            case 'file-ptr-set': {
+                const ch = this.expression(s.ch), pos = this.expression(s.pos);
+                this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
+                break;
+            }
+            case 'file-print': {
+                const ch = this.expression(s.ch), fp = this.fresh('fp');
+                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
+                for (const item of s.items)
+                    this.emit(`cb_file_print_item(${fp}, ${this.expression(item)});`);
+                break;
+            }
+            case 'file-input': {
+                const ch = this.expression(s.ch), fp = this.fresh('fp');
+                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
+                for (const v of s.variables)
+                    this.emit(`cb_file_input_item(${fp}, ${this.pointer(v)});`);
+                break;
+            }
             case 'report':
                 this.emit('cb_report_print();');
                 break;
@@ -3307,12 +3393,12 @@ class Generator {
 }
 
 /** Parse once for CrispBASIC's independent target code generators. */
-export function parseCompilerSource(source, {filename = 'main.bas'} = {}) {
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared);
+    const discovery = new Parser(prepared, {allowFileIO});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes}),
+    const parser = new Parser(prepared, {functionTypes, allowFileIO}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -3336,11 +3422,14 @@ export function compileSource(
     {
         filename = 'main.bas',
         target = 'native',
-        numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64'
+        numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
+        allowFileIO = false
     } = {}
 ) {
+    const hostedFileTarget = target === 'native' || target === 'wasm32-wasi' || /^(?:linux|macos|windows)-/.test(target);
+    const enableFileIO = Boolean(allowFileIO) && hostedFileTarget && numericProfile !== 'portable-integer';
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename});
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a wasm32-wasi or wasm32-brickwright application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -3352,7 +3441,7 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename});
+    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target))
         parser.error('interactive graphics require a wasm32-wasi or wasm32-brickwright application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
@@ -3371,7 +3460,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -3390,6 +3479,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
+            (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
         sourceMap: prepared.sourceMap,

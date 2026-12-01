@@ -619,11 +619,16 @@ or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, or star OS commands. It
 does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 
-File I/O is refused on every compiler target with the `unsupported-file-io`
-diagnostic at its original source line. This includes `OPENIN`, `OPENOUT`,
-`OPENUP`, `BGET#`, `BPUT#`, `PRINT#`, `INPUT#`, `CLOSE#`, `PTR#` reads and
-assignments, `EXT#` and `EOF#`. Console `PRINT` and `INPUT` remain supported;
-use the interpreter or a full native bundle for programs that need files.
+File I/O is refused by default on every compiler target with the
+`unsupported-file-io` diagnostic at its original source line. This includes
+`OPENIN`, `OPENOUT`, `OPENUP`, `BGET#`, `BPUT#`, `GET$#`, `PRINT#`, `INPUT#`,
+`CLOSE#`, `PTR#` reads and assignments, `EXT#` and `EOF#`. Console `PRINT` and
+`INPUT` remain supported. Programs that need host filesystem access on hosted
+targets (`native`, `linux-*`, `macos-*`, `windows-*`, `wasm32-wasi`) can opt in
+explicitly via `{allowFileIO: true}`; embedded MCU targets, `wasm32-brickwright`,
+and compact C89 targets always refuse file I/O even when `allowFileIO` is set.
+For full BBCSDL file-format compatibility or sandboxing, use the interpreter or
+a full native bundle.
 
 This boundary follows an observed compatibility failure in the attempted
 native extension: BBCSDL's default records use five-byte numeric values and
