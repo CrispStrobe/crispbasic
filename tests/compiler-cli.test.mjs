@@ -109,3 +109,26 @@ test('no-space numbered E-prefixed variables compile with BBCSDL line semantics'
     assert.equal(output.status, 0, output.stderr.toString());
     assert.deepEqual(output.stdout, Buffer.from('7\r\n'));
 });
+
+test('compile CLI refuses file I/O by default and enables hosted file I/O with --allow-file-io', async t => {
+    const source = [
+        'f% = OPENOUT("sample.txt")',
+        'BPUT#f%, "ok"',
+        'CLOSE#f%',
+        'g% = OPENIN("sample.txt")',
+        'PRINT GET$#g%',
+        'CLOSE#g%',
+        'END'
+    ].join('\n') + '\n';
+    const dir = await workspace(t, source);
+    const refused = run(['program.bas', '--emit-c', '--json'], dir);
+    assert.equal(refused.status, 1);
+    assert.equal(JSON.parse(refused.stdout).error.code, 'unsupported-file-io');
+
+    const built = run(['program.bas', '--allow-file-io', '--json'], dir);
+    assert.equal(built.status, 0, built.stderr || built.stdout);
+    const output = spawnSync(join(dir, 'program'), [], {cwd: dir, encoding: 'buffer', timeout: 5000});
+    assert.ifError(output.error);
+    assert.equal(output.status, 0, output.stderr.toString());
+    assert.deepEqual(output.stdout, Buffer.from('ok\r\n'));
+});
