@@ -220,6 +220,36 @@ runtime diagnostic; this avoids the reference implementation's unqualified
 signed-length overflow. String concatenation additionally checks the target's
 address-space and allocation limits before copying any bytes.
 
+### Persistent private bindings
+
+`PRIVATE` accepts comma-separated scalar names and whole arrays (`PRIVATE
+count%, text$, values%()`) inside a C99 `DEF PROC` or `DEF FN` body. Each
+individual declaration site keeps its own zero/empty initial state across
+calls while preserving the caller's same-named variables. A private array
+uses `PRIVATE values%()` followed by `DIM values%(...)`; its allocation and
+contents persist across calls, including when a nested procedure performs the
+`DIM`. The named scalar and array with the same spelling remain distinct.
+
+PRIVATE state has dynamic scope. Nested helpers see the active binding, and
+recursive execution of the same PRIVATE statement skips that declaration
+entirely, so it shares the active value instead of reinitializing or replacing
+it. A different PRIVATE statement has separate persistent state. On return,
+body LOCALs restore first, all private results are staged and copied back in
+reverse order, and then the original caller bindings are restored. This also
+applies to early `ENDPROC` and function results, duplicate private names, and
+PRIVATE declarations that shadow scalar RETURN formals. String and array
+references remain owned throughout these operations.
+
+As in the pinned interpreter, declaring PRIVATE directly in an active FOR,
+WHILE or REPEAT frame produces a source-line runtime error. A nested procedure
+called from a loop has its own call frame and may declare PRIVATE. Selected
+CASE branches permit PRIVATE. The declaration is forbidden outside a function
+or procedure. Array-element declarations and inline array dimensions are
+explicit compiler refusals; PRIVATE does not perform DIM itself. Whole-array
+SWAP and reentrant string-slice expressions retain the same conservative
+lifetime boundaries as LOCAL bindings. Compact targets retain their existing
+user PROC/FN refusal, and binary64 retains its wide-integer-storage boundary.
+
 ### Definition placement
 
 A complete single-line function definition (`DEF FNname(...) = expression`)
