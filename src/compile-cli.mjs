@@ -18,6 +18,7 @@ By default write program.c and build a native executable with GCC.
   --emit-project      Export an Arduino SDK project ZIP without building firmware
   --allow-file-io     Enable managed file byte streams for the native C99 target
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
+  --allow-native-graphics Opt in to the native pipe graphics host ABI on native C99
   --cc PATH           Target C compiler executable (passed without a shell)
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT
@@ -65,6 +66,7 @@ export async function runCompileCli(
                 'allow-file-io': {type: 'boolean'},
                 cc: {type: 'string'},
                 'numeric-profile': {type: 'string'},
+                'allow-native-graphics': {type: 'boolean'},
                 'pico-sdk': {type: 'string'},
                 'wasi-sysroot': {type: 'string'},
                 'wasm-ld': {type: 'string'},
@@ -128,6 +130,7 @@ export async function runCompileCli(
             filename,
             target,
             allowFileIO: values['allow-file-io'] ?? false,
+            allowNativeGraphics: values['allow-native-graphics'] ?? false,
             ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {})
         });
         await atomicWrite(cPath, compiled.c);
