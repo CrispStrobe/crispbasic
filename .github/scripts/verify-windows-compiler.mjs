@@ -13,7 +13,8 @@ import {verifyWindowsCompiledExecutable} from '../../src/compiler-targets.mjs';
 import {compilerWindowsCases as fixtures} from '../../tests/fixtures/compiler-windows-cases.mjs';
 
 assert.equal(process.platform, 'win32', 'this qualification requires an actual Windows host');
-assert.equal(process.arch, 'x64', 'this job qualifies Windows x64; other architectures need their own execution');
+assert.ok(['x64', 'arm64'].includes(process.arch), 'this qualification requires native x64 or ARM64 Node');
+const architecture = process.arch;
 const directory = resolve('.build/windows-compiler');
 await mkdir(directory, {recursive: true});
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -27,7 +28,8 @@ function command(executable, args, {input, expectedStatus = 0} = {}) {
 }
 const cc = process.env.CC || 'gcc';
 const triplet = command(cc, ['-dumpmachine']).stdout.toString().trim();
-assert.match(triplet, /^x86_64-.*mingw32$/, 'a native x64 MinGW C99 compiler is required');
+assert.match(triplet, architecture === 'arm64' ? /^aarch64-.*(?:mingw32|windows-gnu)$/ : /^x86_64-.*(?:mingw32|windows-gnu)$/,
+    'the C99 compiler must target the actual native Windows host architecture');
 await json('provenance.json', {
     schemaVersion: 1,
     commit: command('git', ['rev-parse', 'HEAD']).stdout.toString().trim(),
@@ -55,7 +57,7 @@ try {
         assert.equal(receipt.artifacts[0].path, binary, 'default and explicit names retain the correct .exe output');
         assert.ok(receipt.commands.some(item => item.args.at(-1) === 'program.exe'));
         const executableBytes = await readFile(binary);
-        const abi = verifyWindowsCompiledExecutable(executableBytes);
+        const abi = verifyWindowsCompiledExecutable(executableBytes, architecture);
         assert.deepEqual(receipt.artifacts[0].abi, abi);
         for (const artifact of receipt.artifacts) {
             const bytes = await readFile(artifact.path);
@@ -82,7 +84,7 @@ try {
             binaryBytes: executableBytes.length, binarySha256: digest(executableBytes), abi, executions});
     }
 } finally { await session.dispose(); }
-const qualification = {schemaVersion: 1, status: 'passed', platform: 'win32', architecture: 'x64',
+const qualification = {schemaVersion: 1, status: 'passed', platform: 'win32', architecture,
     reference: 'pinned BBCSDL WASM interpreter', programs: records.length,
     executions: records.reduce((count, fixture) => count + fixture.executions.length, 0), fixtures: records};
 await json('qualification.json', qualification);

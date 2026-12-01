@@ -104,6 +104,52 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  desktop:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    name: Full native SDL ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macos-arm64
+          - runner: macos-15-intel
+            target: macos-x64
+          - runner: windows-2025
+            target: windows-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22 }
+      - name: Install native macOS assembler
+        if: runner.os == 'macOS'
+        run: command -v nasm || brew install nasm
+      - name: Install pinned native Windows assembler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .github/scripts/install-windows-nasm.ps1
+      - name: Build full native SDL and its complete pinned static dependencies
+        env:
+          CRISP_BASIC_TARGET: ${{ matrix.target }}
+        run: npm run build:sdl:native
+      - name: Execute native source and relocated applications with exact graphics and audio checks
+        run: node .github/scripts/verify-desktop-sdl.mjs
+      - name: Verify native packaging contracts
+        run: node --test tests/sdl-desktop.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
+      - name: Retain native runtime packs and execution receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-native-sdl-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            .build/sdl/native/${{ matrix.target }}/runtime/
+            .build/sdl-desktop-qualification/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
   web:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: Full SDL single offline HTML page
@@ -150,6 +196,11 @@ jobs:
           node scripts/test-sdl-stream-browser.mjs
           CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-stream-browser.mjs
           CRISPBASIC_BROWSER=webkit node scripts/test-sdl-stream-browser.mjs
+          CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics
+          node --test tests/sdl-graphics-cancellation.test.mjs
+          node scripts/test-sdl-interaction-browser.mjs
+          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-interaction-browser.mjs
+          CRISPBASIC_BROWSER=webkit node scripts/test-sdl-interaction-browser.mjs
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {readFile} from 'node:fs/promises';
@@ -171,6 +222,14 @@ jobs:
             assert.ok(live.tests.every(test => test.status === 'passed'));
             for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
               assert.equal(live.runtime[key], result.runtime[key], 'offline and live suites must execute the same graphical runtime');
+            const interaction = JSON.parse(await readFile(`.build/sdl-interaction-${engine}.json`, 'utf8'));
+            assert.equal(interaction.engine, engine);
+            assert.equal(interaction.passed, true);
+            assert.equal(interaction.expectedTests, 14);
+            assert.equal(interaction.tests.length, 14);
+            assert.ok(interaction.tests.every(test => test.status === 'passed'));
+            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
+              assert.equal(interaction.runtime[key], result.runtime[key], 'offline, live and interactive suites must execute the same graphical runtime');
           }
           JS
           node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json
@@ -185,6 +244,8 @@ jobs:
             .build/sdl-web-browser-results/
             .build/sdl-stream-*.json
             .build/sdl-live-applications/
+            .build/sdl-interaction-*.json
+            .build/sdl-interactive-applications/
             .build/sdl-cli.json
           include-hidden-files: true
           if-no-files-found: error
