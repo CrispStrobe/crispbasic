@@ -1,0 +1,63 @@
+{
+  "head": "d2af4d294496a5ed083b7bbf5690d61543eae0f7",
+  "base": "aee85ae1d2b81788258e6fb1769977af1a1366e0",
+  "prospectiveMerge": "3c1b4d692aa0946b4f7d5cce945c142a479b9a09",
+  "runAttempt": 1,
+  "runResults": [
+    [
+      "ci.yml",
+      46556604286,
+      17,
+      17
+    ],
+    [
+      "cpu-emulation.yml",
+      46556604294,
+      2,
+      2
+    ],
+    [
+      "sdl-bundles.yml",
+      46556604355,
+      6,
+      7
+    ],
+    [
+      "direct-targets.yml",
+      46556604307,
+      13,
+      13
+    ],
+    [
+      "compact-targets.yml",
+      46556604290,
+      1,
+      1
+    ],
+    [
+      "windows-wasm.yml",
+      46556604301,
+      0,
+      1
+    ]
+  ],
+  "failedJobs": [
+    {
+      "id": 142333149346,
+      "step": "Execute the freshly built restricted interpreter and CLI",
+      "finding": "Three substantive timeout assertions in separate test files; 125/129 test entries passed including failure aggregate. Later required steps not executed."
+    },
+    {
+      "id": 142333149662,
+      "step": "Compare real SDL source and embedded application bytes",
+      "finding": "Native default hold exited before cancellation, no stderr and no reported exit code; 17/18 passed."
+    }
+  ],
+  "reviewRules": {
+    "mainProtected": false,
+    "rulesets": [],
+    "reviews": [],
+    "threads": []
+  },
+  "decision": "Preserve failure logs and request one diagnostic retry of both failed jobs at unchanged head. Both actual native macOS packages and browser job passed. No source defect established yet; do not merge."
+}

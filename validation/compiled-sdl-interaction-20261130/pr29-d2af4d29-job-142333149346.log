@@ -1,0 +1,1462 @@
+﻿2026-12-01T01:51:22.5918684Z Current runner version: '2.338.2'
+2026-12-01T01:51:22.5954409Z ##[group]Runner Image Provisioner
+2026-12-01T01:51:22.5955495Z Hosted Compute Agent
+2026-12-01T01:51:22.5956182Z Version: 20261111.635
+2026-12-01T01:51:22.5956868Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T01:51:22.5957736Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T01:51:22.5958500Z Worker ID: {37133e67-d15b-4272-a1a6-290f54836111}
+2026-12-01T01:51:22.5959745Z Region: centralus
+2026-12-01T01:51:22.5960402Z Cloud: Azure
+2026-12-01T01:51:22.5960975Z ##[endgroup]
+2026-12-01T01:51:22.5962737Z ##[group]Operating System
+2026-12-01T01:51:22.5963520Z Microsoft Windows Server 2025
+2026-12-01T01:51:22.5964182Z 10.0.26100
+2026-12-01T01:51:22.5964748Z Datacenter
+2026-12-01T01:51:22.5965323Z ##[endgroup]
+2026-12-01T01:51:22.5965932Z ##[group]Runner Image
+2026-12-01T01:51:22.5966631Z Image: windows-2025-vs2026
+2026-12-01T01:51:22.5967268Z Version: 20261123.321.1
+2026-12-01T01:51:22.5969716Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-12-01T01:51:22.5971892Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-12-01T01:51:22.5973135Z ##[endgroup]
+2026-12-01T01:51:22.5974413Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T01:51:22.5978036Z Contents: read
+2026-12-01T01:51:22.5978685Z Metadata: read
+2026-12-01T01:51:22.5979304Z ##[endgroup]
+2026-12-01T01:51:22.5981837Z Secret source: Actions
+2026-12-01T01:51:22.5982925Z Cache mode: write
+2026-12-01T01:51:22.5984306Z Prepare workflow directory
+2026-12-01T01:51:22.6347822Z Prepare all required actions
+2026-12-01T01:51:22.6409536Z Getting action download info
+2026-12-01T01:51:22.9746701Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-01T01:51:23.0851961Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-01T01:51:23.2373940Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-01T01:51:23.3635147Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-01T01:51:23.7109969Z Complete job name: Windows x64 builds and executes WebAssembly
+2026-12-01T01:51:23.8728409Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-01T01:51:23.8729622Z with:
+2026-12-01T01:51:23.8729977Z   persist-credentials: false
+2026-12-01T01:51:23.8730413Z   repository: CrispStrobe/crispbasic
+2026-12-01T01:51:23.8734186Z   token: ***
+2026-12-01T01:51:23.8734518Z   ssh-strict: true
+2026-12-01T01:51:23.8734847Z   ssh-user: git
+2026-12-01T01:51:23.8735166Z   clean: true
+2026-12-01T01:51:23.8735521Z   sparse-checkout-cone-mode: true
+2026-12-01T01:51:23.8735918Z   fetch-depth: 1
+2026-12-01T01:51:23.8736272Z   fetch-tags: false
+2026-12-01T01:51:23.8736599Z   show-progress: true
+2026-12-01T01:51:23.8736937Z   lfs: false
+2026-12-01T01:51:23.8737256Z   submodules: false
+2026-12-01T01:51:23.8737608Z   set-safe-directory: true
+2026-12-01T01:51:23.8737991Z   allow-unsafe-pr-checkout: false
+2026-12-01T01:51:23.8738587Z ##[endgroup]
+2026-12-01T01:51:24.0061510Z Syncing repository: CrispStrobe/crispbasic
+2026-12-01T01:51:24.0064511Z ##[group]Getting Git version info
+2026-12-01T01:51:24.0065452Z Working directory is 'D:\a\crispbasic\crispbasic'
+2026-12-01T01:51:24.0755127Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T01:51:24.3835037Z git version 2.56.1.windows.1
+2026-12-01T01:51:24.3877109Z ##[endgroup]
+2026-12-01T01:51:24.3893654Z Temporarily overriding HOME='D:\a\_temp\4b732e3a-5b2a-4935-b788-e1d9c306143a' before making global git config changes
+2026-12-01T01:51:24.3894643Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:51:24.3902513Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\crispbasic\crispbasic
+2026-12-01T01:51:24.4579278Z Deleting the contents of 'D:\a\crispbasic\crispbasic'
+2026-12-01T01:51:24.4585419Z ##[group]Initializing the repository
+2026-12-01T01:51:24.4593496Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\crispbasic\crispbasic
+2026-12-01T01:51:24.5320674Z Initialized empty Git repository in D:/a/crispbasic/crispbasic/.git/
+2026-12-01T01:51:24.5377316Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-01T01:51:30.4924296Z ##[endgroup]
+2026-12-01T01:51:30.4925312Z ##[group]Disabling automatic garbage collection
+2026-12-01T01:51:30.4930607Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-01T01:51:30.5278154Z ##[endgroup]
+2026-12-01T01:51:30.5278954Z ##[group]Setting up auth
+2026-12-01T01:51:30.5288536Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:51:30.5642649Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:51:32.4307285Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:51:32.4668896Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:51:33.0090318Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:51:33.0448787Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:51:33.6287367Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-01T01:51:33.6669150Z ##[endgroup]
+2026-12-01T01:51:33.6669860Z ##[group]Fetching the repository
+2026-12-01T01:51:33.6682899Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3c1b4d692aa0946b4f7d5cce945c142a479b9a09:refs/remotes/pull/29/merge
+2026-12-01T01:51:34.9835076Z From https://github.com/CrispStrobe/crispbasic
+2026-12-01T01:51:34.9835886Z  * [new ref]         3c1b4d692aa0946b4f7d5cce945c142a479b9a09 -> pull/29/merge
+2026-12-01T01:51:34.9874531Z ##[endgroup]
+2026-12-01T01:51:34.9874891Z ##[group]Determining the checkout info
+2026-12-01T01:51:34.9876892Z ##[endgroup]
+2026-12-01T01:51:34.9885948Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-01T01:51:35.0384953Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-01T01:51:35.0730053Z ##[group]Checking out the ref
+2026-12-01T01:51:35.0740019Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/29/merge
+2026-12-01T01:51:35.2987310Z Note: switching to 'refs/remotes/pull/29/merge'.
+2026-12-01T01:51:35.2987646Z 
+2026-12-01T01:51:35.2987874Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-01T01:51:35.2988502Z changes and commit them, and you can discard any commits you make in this
+2026-12-01T01:51:35.2989026Z state without impacting any branches by switching back to a branch.
+2026-12-01T01:51:35.2989336Z 
+2026-12-01T01:51:35.2989556Z If you want to create a new branch to retain commits you create, you may
+2026-12-01T01:51:35.2990924Z do so (now or later) by using -c with the switch command. Example:
+2026-12-01T01:51:35.2991228Z 
+2026-12-01T01:51:35.2991350Z   git switch -c <new-branch-name>
+2026-12-01T01:51:35.2992345Z 
+2026-12-01T01:51:35.2992429Z Or undo this operation with:
+2026-12-01T01:51:35.2992557Z 
+2026-12-01T01:51:35.2992626Z   git switch -
+2026-12-01T01:51:35.2992716Z 
+2026-12-01T01:51:35.2992877Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-01T01:51:35.2993099Z 
+2026-12-01T01:51:35.2993409Z HEAD is now at 3c1b4d6 Merge d2af4d294496a5ed083b7bbf5690d61543eae0f7 into aee85ae1d2b81788258e6fb1769977af1a1366e0
+2026-12-01T01:51:35.3113619Z ##[endgroup]
+2026-12-01T01:51:35.3556489Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-01T01:51:35.3863090Z 3c1b4d692aa0946b4f7d5cce945c142a479b9a09
+2026-12-01T01:51:35.3906979Z ##[group]Removing auth
+2026-12-01T01:51:35.3916396Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:51:35.4270952Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:51:35.9697919Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:51:35.9998822Z http.https://github.com/.extraheader
+2026-12-01T01:51:36.0041908Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T01:51:36.0478454Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:51:36.6040703Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:51:36.6442137Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:51:37.2110296Z ##[endgroup]
+2026-12-01T01:51:37.2507156Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-01T01:51:37.2507524Z with:
+2026-12-01T01:51:37.2507699Z   node-version: 22
+2026-12-01T01:51:37.2507868Z   always-auth: false
+2026-12-01T01:51:37.2508025Z   check-latest: false
+2026-12-01T01:51:37.2510207Z   token: ***
+2026-12-01T01:51:37.2510362Z ##[endgroup]
+2026-12-01T01:51:37.4133795Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+2026-12-01T01:51:37.4140908Z (node:10008) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T01:51:37.4141651Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T01:51:37.4144189Z ##[group]Environment details
+2026-12-01T01:51:41.8073933Z node: v22.23.5
+2026-12-01T01:51:41.8074191Z npm: 10.9.9
+2026-12-01T01:51:41.8074352Z yarn: 1.22.22
+2026-12-01T01:51:41.8075231Z ##[endgroup]
+2026-12-01T01:51:41.8380031Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-01T01:51:41.8380404Z with:
+2026-12-01T01:51:41.8380562Z   python-version: 3.12
+2026-12-01T01:51:41.8380733Z   check-latest: false
+2026-12-01T01:51:41.8383418Z   token: ***
+2026-12-01T01:51:41.8383580Z   update-environment: true
+2026-12-01T01:51:41.8383769Z   allow-prereleases: false
+2026-12-01T01:51:41.8383946Z   freethreaded: false
+2026-12-01T01:51:41.8384111Z ##[endgroup]
+2026-12-01T01:51:41.9781416Z ##[group]Installed versions
+2026-12-01T01:51:41.9976315Z (node:7604) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T01:51:41.9976958Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T01:51:41.9977388Z Successfully set up CPython (3.12.10)
+2026-12-01T01:51:41.9977800Z ##[endgroup]
+2026-12-01T01:51:42.0296910Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-01T01:51:42.0297464Z with:
+2026-12-01T01:51:42.0297638Z   repository: emscripten-core/emsdk
+2026-12-01T01:51:42.0297875Z   ref: a7c808831a666cc903fedb906c171a718cd97341
+2026-12-01T01:51:42.0298114Z   path: .build/emsdk tools
+2026-12-01T01:51:42.0298303Z   persist-credentials: false
+2026-12-01T01:51:42.0300516Z   token: ***
+2026-12-01T01:51:42.0300675Z   ssh-strict: true
+2026-12-01T01:51:42.0300837Z   ssh-user: git
+2026-12-01T01:51:42.0300976Z   clean: true
+2026-12-01T01:51:42.0301136Z   sparse-checkout-cone-mode: true
+2026-12-01T01:51:42.0301342Z   fetch-depth: 1
+2026-12-01T01:51:42.0301490Z   fetch-tags: false
+2026-12-01T01:51:42.0301648Z   show-progress: true
+2026-12-01T01:51:42.0301818Z   lfs: false
+2026-12-01T01:51:42.0301961Z   submodules: false
+2026-12-01T01:51:42.0302121Z   set-safe-directory: true
+2026-12-01T01:51:42.0302312Z   allow-unsafe-pr-checkout: false
+2026-12-01T01:51:42.0302821Z env:
+2026-12-01T01:51:42.0303073Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:42.0303480Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:51:42.0303847Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:42.0304165Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:42.0304478Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:42.0304731Z ##[endgroup]
+2026-12-01T01:51:42.1313195Z Syncing repository: emscripten-core/emsdk
+2026-12-01T01:51:42.1322413Z ##[group]Getting Git version info
+2026-12-01T01:51:42.1323101Z Working directory is 'D:\a\crispbasic\crispbasic\.build\emsdk tools'
+2026-12-01T01:51:42.1829156Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T01:51:42.2146013Z git version 2.56.1.windows.1
+2026-12-01T01:51:42.2187851Z ##[endgroup]
+2026-12-01T01:51:42.2204212Z Temporarily overriding HOME='D:\a\_temp\55451f93-2372-4263-bb2e-dba03dc82376' before making global git config changes
+2026-12-01T01:51:42.2204964Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:51:42.2213360Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory "D:\a\crispbasic\crispbasic\.build\emsdk tools"
+2026-12-01T01:51:42.2573500Z ##[group]Initializing the repository
+2026-12-01T01:51:42.2583319Z [command]"C:\Program Files\Git\bin\git.exe" init "D:\a\crispbasic\crispbasic\.build\emsdk tools"
+2026-12-01T01:51:42.2961133Z Initialized empty Git repository in D:/a/crispbasic/crispbasic/.build/emsdk tools/.git/
+2026-12-01T01:51:42.3006078Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/emscripten-core/emsdk
+2026-12-01T01:51:42.3363300Z ##[endgroup]
+2026-12-01T01:51:42.3363651Z ##[group]Disabling automatic garbage collection
+2026-12-01T01:51:42.3373469Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-01T01:51:42.3715899Z ##[endgroup]
+2026-12-01T01:51:42.3716226Z ##[group]Setting up auth
+2026-12-01T01:51:42.3728328Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:51:42.4084484Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:51:42.9803925Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:51:43.0154044Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:51:43.5540074Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:51:43.5896006Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:51:44.1692639Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-01T01:51:44.2044327Z ##[endgroup]
+2026-12-01T01:51:44.2044675Z ##[group]Fetching the repository
+2026-12-01T01:51:44.2055755Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin a7c808831a666cc903fedb906c171a718cd97341
+2026-12-01T01:51:44.6379837Z From https://github.com/emscripten-core/emsdk
+2026-12-01T01:51:44.6380295Z  * branch            a7c808831a666cc903fedb906c171a718cd97341 -> FETCH_HEAD
+2026-12-01T01:51:44.6417850Z ##[endgroup]
+2026-12-01T01:51:44.6418351Z ##[group]Determining the checkout info
+2026-12-01T01:51:44.6420694Z ##[endgroup]
+2026-12-01T01:51:44.6429005Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-01T01:51:44.6798081Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-01T01:51:44.7131030Z ##[group]Checking out the ref
+2026-12-01T01:51:44.7141709Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force a7c808831a666cc903fedb906c171a718cd97341
+2026-12-01T01:51:44.7804566Z Note: switching to 'a7c808831a666cc903fedb906c171a718cd97341'.
+2026-12-01T01:51:44.7804985Z 
+2026-12-01T01:51:44.7805618Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-01T01:51:44.7806340Z changes and commit them, and you can discard any commits you make in this
+2026-12-01T01:51:44.7807037Z state without impacting any branches by switching back to a branch.
+2026-12-01T01:51:44.7807404Z 
+2026-12-01T01:51:44.7807719Z If you want to create a new branch to retain commits you create, you may
+2026-12-01T01:51:44.7808442Z do so (now or later) by using -c with the switch command. Example:
+2026-12-01T01:51:44.7808784Z 
+2026-12-01T01:51:44.7808944Z   git switch -c <new-branch-name>
+2026-12-01T01:51:44.7809170Z 
+2026-12-01T01:51:44.7809320Z Or undo this operation with:
+2026-12-01T01:51:44.7809500Z 
+2026-12-01T01:51:44.7809596Z   git switch -
+2026-12-01T01:51:44.7809738Z 
+2026-12-01T01:51:44.7810101Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-01T01:51:44.7810521Z 
+2026-12-01T01:51:44.7810749Z HEAD is now at a7c8088 Release 7.0.1 (#1823)
+2026-12-01T01:51:44.7858251Z ##[endgroup]
+2026-12-01T01:51:44.8223515Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-01T01:51:44.8540691Z a7c808831a666cc903fedb906c171a718cd97341
+2026-12-01T01:51:44.8585455Z ##[group]Removing auth
+2026-12-01T01:51:44.8594418Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:51:44.8946652Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:51:45.4275054Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:51:45.4577699Z http.https://github.com/.extraheader
+2026-12-01T01:51:45.4617644Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T01:51:45.4971445Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:51:46.0388195Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:51:46.0729542Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:51:46.6117025Z ##[endgroup]
+2026-12-01T01:51:46.6407041Z ##[group]Run $python = (Get-Command python.exe).Source
+2026-12-01T01:51:46.6407562Z [36;1m$python = (Get-Command python.exe).Source[0m
+2026-12-01T01:51:46.6407834Z [36;1m$env:EMSDK_PYTHON = $python[0m
+2026-12-01T01:51:46.6408195Z [36;1m"EMSDK_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-01T01:51:46.6408613Z [36;1m& $python ".build/emsdk tools/emsdk.py" install 3.1.64[0m
+2026-12-01T01:51:46.6408918Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-01T01:51:46.6409218Z [36;1m& $python ".build/emsdk tools/emsdk.py" activate 3.1.64[0m
+2026-12-01T01:51:46.6409526Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-01T01:51:46.6409940Z [36;1m$compiler = Join-Path $env:GITHUB_WORKSPACE ".build/emsdk tools/upstream/emscripten/emcc.bat"[0m
+2026-12-01T01:51:46.6410408Z [36;1m"EMCC=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-01T01:51:46.6944406Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T01:51:46.6944748Z env:
+2026-12-01T01:51:46.6944983Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:46.6945390Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:51:46.6945785Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:46.6946115Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:46.6946430Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:51:46.6946692Z ##[endgroup]
+2026-12-01T01:51:50.2387936Z Resolving SDK version '3.1.64' to 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'
+2026-12-01T01:51:50.2388580Z Installing SDK 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'..
+2026-12-01T01:51:50.2388983Z Installing tool 'node-24.19.0-64bit'..
+2026-12-01T01:51:50.2389914Z Downloading: D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/node-v24.19.0-win-x64.zip from https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/node-v24.19.0-win-x64.zip, 37304352 Bytes
+2026-12-01T01:51:50.5816824Z  [----------------------------------------------------------------------------]
+2026-12-01T01:51:52.8901465Z Unpacking 'D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/node-v24.19.0-win-x64.zip' to 'D:/a/crispbasic/crispbasic/.build/emsdk tools/node/24.19.0_64bit'
+2026-12-01T01:51:52.8902126Z Done installing tool 'node-24.19.0-64bit'.
+2026-12-01T01:51:52.8902405Z Installing tool 'python-3.13.3-64bit'..
+2026-12-01T01:51:52.8903341Z Downloading: D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/python-3.13.3-0-win-amd64.zip from https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/python-3.13.3-0-win-amd64.zip, 29736374 Bytes
+2026-12-01T01:51:53.3574013Z  [----------------------------------------------------------------------------]
+2026-12-01T01:51:55.0254933Z Unpacking 'D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/python-3.13.3-0-win-amd64.zip' to 'D:/a/crispbasic/crispbasic/.build/emsdk tools/python/3.13.3_64bit'
+2026-12-01T01:51:55.0255651Z Done installing tool 'python-3.13.3-64bit'.
+2026-12-01T01:51:55.0256057Z Installing tool 'releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'..
+2026-12-01T01:51:55.0257299Z Downloading: D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/fd61bacaf40131f74987e649a135f1dd559aff60-wasm-binaries.zip from https://storage.googleapis.com/webassembly/emscripten-releases-builds/win/fd61bacaf40131f74987e649a135f1dd559aff60/wasm-binaries.zip, 516460054 Bytes
+2026-12-01T01:51:57.7281289Z  [----------------------------------------------------------------------------]
+2026-12-01T01:52:10.3408454Z Unpacking 'D:/a/crispbasic/crispbasic/.build/emsdk tools/downloads/fd61bacaf40131f74987e649a135f1dd559aff60-wasm-binaries.zip' to 'D:/a/crispbasic/crispbasic/.build/emsdk tools/upstream'
+2026-12-01T01:52:10.3411431Z Done installing tool 'releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'.
+2026-12-01T01:52:10.3412472Z Done installing SDK 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'.
+2026-12-01T01:52:10.5960653Z Adding directories to PATH:
+2026-12-01T01:52:10.5961253Z PATH += D:\a\crispbasic\crispbasic\.build\emsdk tools
+2026-12-01T01:52:10.5962214Z PATH += D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten
+2026-12-01T01:52:10.5962502Z 
+2026-12-01T01:52:10.5962636Z Setting environment variables:
+2026-12-01T01:52:10.5976575Z PATH = D:\a\crispbasic\crispbasic\.build\emsdk tools;D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten;C:\Program Files\PowerShell\7;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\node\22.23.5\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+2026-12-01T01:52:10.5987420Z EMSDK = D:/a/crispbasic/crispbasic/.build/emsdk tools
+2026-12-01T01:52:10.5987896Z EMSDK_NODE = D:\a\crispbasic\crispbasic\.build\emsdk tools\node\24.19.0_64bit\node.exe
+2026-12-01T01:52:10.5988875Z EMSDK_PYTHON = D:\a\crispbasic\crispbasic\.build\emsdk tools\python\3.13.3_64bit\python.exe
+2026-12-01T01:52:10.5990047Z The changes made to environment variables only apply to the currently running shell instance. Use the 'emsdk_env.bat' to re-enter this environment later, or if you'd like to register this environment permanently, rerun this command with the option --permanent.
+2026-12-01T01:52:10.5993142Z Resolving SDK version '3.1.64' to 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'
+2026-12-01T01:52:10.5994144Z Setting the following tools as active:
+2026-12-01T01:52:10.5994493Z    node-24.19.0-64bit
+2026-12-01T01:52:10.5994769Z    python-3.13.3-64bit
+2026-12-01T01:52:10.5995171Z    releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit
+2026-12-01T01:52:10.5995506Z 
+2026-12-01T01:52:10.5995606Z Next steps:
+2026-12-01T01:52:10.5996052Z - Consider running `emsdk activate` with --permanent or --system
+2026-12-01T01:52:10.5996615Z   to have emsdk settings available on startup.
+2026-12-01T01:52:10.6892827Z ##[group]Run node scripts/build-wasm.mjs
+2026-12-01T01:52:10.6893193Z [36;1mnode scripts/build-wasm.mjs[0m
+2026-12-01T01:52:10.6956716Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T01:52:10.6957033Z env:
+2026-12-01T01:52:10.6957270Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:10.6957678Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:52:10.6958375Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:10.6958704Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:10.6959191Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:10.6959560Z   EMSDK_PYTHON: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+2026-12-01T01:52:10.6959962Z   EMCC: D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\emcc.bat
+2026-12-01T01:52:10.6960280Z ##[endgroup]
+2026-12-01T01:52:11.5428760Z Cloning into 'D:\a\crispbasic\crispbasic\.build\BBCSDL'...
+2026-12-01T01:52:16.1820914Z D:\a\crispbasic\crispbasic\wasm\crispbasic.c:81:57: warning: performing pointer subtraction with a null pointer has undefined behavior [-Wnull-pointer-subtraction]
+2026-12-01T01:52:16.1821814Z    81 |     if (setlin(address, NULL)) return (heapptr)(address - (signed char *)zero);
+2026-12-01T01:52:16.1822377Z       |                                                         ^ ~~~~~~~~~~~~~~~~~~~
+2026-12-01T01:52:16.1839269Z D:\a\crispbasic\crispbasic\wasm\crispbasic.c:181:47: warning: arithmetic on a null pointer treated as a cast from integer to pointer is a GNU extension [-Wgnu-null-pointer-arithmetic]
+2026-12-01T01:52:16.1839984Z   181 |         const char *mode = (const char *)zero + second.s.p;
+2026-12-01T01:52:16.1840294Z       |                            ~~~~~~~~~~~~~~~~~~ ^
+2026-12-01T01:52:16.1847001Z D:\a\crispbasic\crispbasic\wasm\crispbasic.c:204:60: warning: arithmetic on a null pointer treated as a cast from integer to pointer is a GNU extension [-Wgnu-null-pointer-arithmetic]
+2026-12-01T01:52:16.1847954Z   204 |     if (simulation_enabled && in_simulation_library(errlin + (signed char *)zero)) line = 0;
+2026-12-01T01:52:16.1848383Z       |                                                            ^ ~~~~~~~~~~~~~~~~~~~
+2026-12-01T01:52:16.1896662Z D:\a\crispbasic\crispbasic\wasm\crispbasic.c:449:71: warning: performing pointer subtraction with a null pointer has undefined behavior [-Wnull-pointer-subtraction]
+2026-12-01T01:52:16.1897862Z   449 |         if (simulation_enabled) libase = (heapptr)(simulation_library - (unsigned char *)zero);
+2026-12-01T01:52:16.1898576Z       |                                                                       ^ ~~~~~~~~~~~~~~~~~~~~~
+2026-12-01T01:52:16.2514657Z 4 warnings generated.
+2026-12-01T01:52:16.7093041Z cache:INFO: generating system asset: symbol_lists/9982deed05a4019680bda5fd855bf185da7dbbea.json... (this will be cached in "D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\cache\symbol_lists\9982deed05a4019680bda5fd855bf185da7dbbea.json" for subsequent builds)
+2026-12-01T01:52:16.8970325Z cache:INFO:  - ok
+2026-12-01T01:52:20.6597380Z Built D:\a\crispbasic\crispbasic\.build\wasm\crispbasic.mjs and crispbasic.wasm
+2026-12-01T01:52:20.8634387Z ##[group]Run node --test tests/toolchain-command.test.mjs
+2026-12-01T01:52:20.8634911Z [36;1mnode --test tests/toolchain-command.test.mjs[0m
+2026-12-01T01:52:20.8697503Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T01:52:20.8697805Z env:
+2026-12-01T01:52:20.8698039Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:20.8698402Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:52:20.8698760Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:20.8699070Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:20.8699381Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:20.8699699Z   EMSDK_PYTHON: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+2026-12-01T01:52:20.8700067Z   EMCC: D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\emcc.bat
+2026-12-01T01:52:20.8700459Z ##[endgroup]
+2026-12-01T01:52:22.5946231Z TAP version 13
+2026-12-01T01:52:22.7501059Z # Subtest: Windows native tool lookup resolves explicit SDK clang and linker .exe suffixes
+2026-12-01T01:52:22.7502332Z ok 1 - Windows native tool lookup resolves explicit SDK clang and linker .exe suffixes
+2026-12-01T01:52:22.7503006Z   ---
+2026-12-01T01:52:22.7503374Z   duration_ms: 76.8753
+2026-12-01T01:52:22.7503798Z   type: 'test'
+2026-12-01T01:52:22.7504140Z   ...
+2026-12-01T01:52:22.7506720Z # Subtest: Windows executable discovery respects native PATHEXT order and case-insensitive environment keys
+2026-12-01T01:52:22.7508752Z ok 2 - Windows executable discovery respects native PATHEXT order and case-insensitive environment keys
+2026-12-01T01:52:22.7509460Z   ---
+2026-12-01T01:52:22.7509802Z   duration_ms: 0.4426
+2026-12-01T01:52:22.7510064Z   type: 'test'
+2026-12-01T01:52:22.7510286Z   ...
+2026-12-01T01:52:22.7511228Z # Subtest: Windows native lookup keeps .exe available when PATHEXT contains only script handlers
+2026-12-01T01:52:22.7513822Z ok 3 - Windows native lookup keeps .exe available when PATHEXT contains only script handlers
+2026-12-01T01:52:22.7514381Z   ---
+2026-12-01T01:52:22.7514610Z   duration_ms: 0.209
+2026-12-01T01:52:22.7514863Z   type: 'test'
+2026-12-01T01:52:22.7515086Z   ...
+2026-12-01T01:52:22.7516189Z # Subtest: quoted Windows PATH directories are paths and do not become shell command text
+2026-12-01T01:52:22.7518059Z ok 4 - quoted Windows PATH directories are paths and do not become shell command text
+2026-12-01T01:52:22.7518591Z   ---
+2026-12-01T01:52:22.7518817Z   duration_ms: 0.2126
+2026-12-01T01:52:22.7519075Z   type: 'test'
+2026-12-01T01:52:22.7519298Z   ...
+2026-12-01T01:52:22.7531265Z # Subtest: relative Windows tool paths resolve before the child changes into its staging directory
+2026-12-01T01:52:22.7532391Z ok 5 - relative Windows tool paths resolve before the child changes into its staging directory
+2026-12-01T01:52:22.7533123Z   ---
+2026-12-01T01:52:22.7533524Z   duration_ms: 0.2589
+2026-12-01T01:52:22.7533986Z   type: 'test'
+2026-12-01T01:52:22.7534351Z   ...
+2026-12-01T01:52:22.7535446Z # Subtest: Windows emcc.bat runs its sibling Python entry point without interpreting arguments
+2026-12-01T01:52:22.7536498Z ok 6 - Windows emcc.bat runs its sibling Python entry point without interpreting arguments
+2026-12-01T01:52:22.7537245Z   ---
+2026-12-01T01:52:22.7537605Z   duration_ms: 0.5403
+2026-12-01T01:52:22.7537991Z   type: 'test'
+2026-12-01T01:52:22.7538945Z   ...
+2026-12-01T01:52:22.7539782Z # Subtest: Windows embuilder SDK wrappers preserve paths and argv through native Python
+2026-12-01T01:52:22.7540838Z ok 7 - Windows embuilder SDK wrappers preserve paths and argv through native Python
+2026-12-01T01:52:22.7541278Z   ---
+2026-12-01T01:52:22.7541434Z   duration_ms: 0.9186
+2026-12-01T01:52:22.7541610Z   type: 'test'
+2026-12-01T01:52:22.7541760Z   ...
+2026-12-01T01:52:22.7628187Z # Subtest: Windows embuilder refuses a missing requested wrapper or Python entry point
+2026-12-01T01:52:22.7629704Z ok 8 - Windows embuilder refuses a missing requested wrapper or Python entry point
+2026-12-01T01:52:22.7631400Z   ---
+2026-12-01T01:52:22.7631649Z   duration_ms: 1.1012
+2026-12-01T01:52:22.7631911Z   type: 'test'
+2026-12-01T01:52:22.7632146Z   ...
+2026-12-01T01:52:22.7632664Z # Subtest: Windows em-config SDK wrappers preserve paths and argv through native Python
+2026-12-01T01:52:22.7633595Z ok 9 - Windows em-config SDK wrappers preserve paths and argv through native Python
+2026-12-01T01:52:22.7634311Z   ---
+2026-12-01T01:52:22.7634678Z   duration_ms: 0.6819
+2026-12-01T01:52:22.7635093Z   type: 'test'
+2026-12-01T01:52:22.7643742Z   ...
+2026-12-01T01:52:22.7644446Z # Subtest: Windows em-config refuses a missing requested wrapper or Python entry point
+2026-12-01T01:52:22.7645501Z ok 10 - Windows em-config refuses a missing requested wrapper or Python entry point
+2026-12-01T01:52:22.7654754Z   ---
+2026-12-01T01:52:22.7655238Z   duration_ms: 1.3182
+2026-12-01T01:52:22.7655649Z   type: 'test'
+2026-12-01T01:52:22.7655999Z   ...
+2026-12-01T01:52:22.7656570Z # Subtest: bare emcc searches PATH for the Python entry point on Windows
+2026-12-01T01:52:22.7657402Z ok 11 - bare emcc searches PATH for the Python entry point on Windows
+2026-12-01T01:52:22.7657969Z   ---
+2026-12-01T01:52:22.7658313Z   duration_ms: 0.3046
+2026-12-01T01:52:22.7658684Z   type: 'test'
+2026-12-01T01:52:22.7658914Z   ...
+2026-12-01T01:52:22.7659448Z # Subtest: explicit Windows emcc.py and configured PYTHON retain the complete paths
+2026-12-01T01:52:22.7660235Z ok 12 - explicit Windows emcc.py and configured PYTHON retain the complete paths
+2026-12-01T01:52:22.7660698Z   ---
+2026-12-01T01:52:22.7660918Z   duration_ms: 0.166
+2026-12-01T01:52:22.7661172Z   type: 'test'
+2026-12-01T01:52:22.7661375Z   ...
+2026-12-01T01:52:22.7661814Z # Subtest: Windows emcc.cmd is only a locator for the sibling Python source
+2026-12-01T01:52:22.7662787Z ok 13 - Windows emcc.cmd is only a locator for the sibling Python source
+2026-12-01T01:52:22.7663244Z   ---
+2026-12-01T01:52:22.7663465Z   duration_ms: 0.1981
+2026-12-01T01:52:22.7663906Z   type: 'test'
+2026-12-01T01:52:22.7664137Z   ...
+2026-12-01T01:52:22.7664568Z # Subtest: Windows Python launcher fallback selects Python 3 explicitly
+2026-12-01T01:52:22.7665211Z ok 14 - Windows Python launcher fallback selects Python 3 explicitly
+2026-12-01T01:52:22.7665617Z   ---
+2026-12-01T01:52:22.7665842Z   duration_ms: 0.2092
+2026-12-01T01:52:22.7666097Z   type: 'test'
+2026-12-01T01:52:22.7666316Z   ...
+2026-12-01T01:52:22.7666957Z # Subtest: an explicit unavailable EMSDK_PYTHON is diagnosed instead of silently choosing another interpreter
+2026-12-01T01:52:22.7667969Z ok 15 - an explicit unavailable EMSDK_PYTHON is diagnosed instead of silently choosing another interpreter
+2026-12-01T01:52:22.7668542Z   ---
+2026-12-01T01:52:22.7668757Z   duration_ms: 0.1668
+2026-12-01T01:52:22.7669000Z   type: 'test'
+2026-12-01T01:52:22.7669209Z   ...
+2026-12-01T01:52:22.7669792Z # Subtest: missing Emscripten entry point or explicitly named wrapper is diagnosed before spawn
+2026-12-01T01:52:22.7670655Z ok 16 - missing Emscripten entry point or explicitly named wrapper is diagnosed before spawn
+2026-12-01T01:52:22.7671181Z   ---
+2026-12-01T01:52:22.7671393Z   duration_ms: 0.3787
+2026-12-01T01:52:22.7671642Z   type: 'test'
+2026-12-01T01:52:22.7671853Z   ...
+2026-12-01T01:52:22.7672334Z # Subtest: arbitrary Windows batch and Python tools never enable shell execution
+2026-12-01T01:52:22.7673069Z ok 17 - arbitrary Windows batch and Python tools never enable shell execution
+2026-12-01T01:52:22.7673529Z   ---
+2026-12-01T01:52:22.7673745Z   duration_ms: 0.3503
+2026-12-01T01:52:22.7673990Z   type: 'test'
+2026-12-01T01:52:22.7674219Z   ...
+2026-12-01T01:52:22.7674771Z # Subtest: explicit emcc.exe remains a native launcher while retaining Emscripten flag recognition
+2026-12-01T01:52:22.7676851Z ok 18 - explicit emcc.exe remains a native launcher while retaining Emscripten flag recognition
+2026-12-01T01:52:22.7677425Z   ---
+2026-12-01T01:52:22.7677625Z   duration_ms: 0.1586
+2026-12-01T01:52:22.7677867Z   type: 'test'
+2026-12-01T01:52:22.7678266Z   ...
+2026-12-01T01:52:22.7678711Z # Subtest: POSIX compiler commands preserve argv and normalize explicit relative paths
+2026-12-01T01:52:22.7679469Z ok 19 - POSIX compiler commands preserve argv and normalize explicit relative paths
+2026-12-01T01:52:22.7679981Z   ---
+2026-12-01T01:52:22.7680220Z   duration_ms: 0.3313
+2026-12-01T01:52:22.7680498Z   type: 'test'
+2026-12-01T01:52:22.7680728Z   ...
+2026-12-01T01:52:22.7681246Z # Subtest: POSIX linker lookup requires an executable file and returns its absolute path
+2026-12-01T01:52:22.7682084Z ok 20 - POSIX linker lookup requires an executable file and returns its absolute path
+2026-12-01T01:52:22.7682603Z   ---
+2026-12-01T01:52:22.7683072Z   duration_ms: 0.2199
+2026-12-01T01:52:22.7683319Z   type: 'test'
+2026-12-01T01:52:22.7683542Z   ...
+2026-12-01T01:52:22.7683870Z # Subtest: tool command contracts reject malformed executable and argument values
+2026-12-01T01:52:22.7684321Z ok 21 - tool command contracts reject malformed executable and argument values
+2026-12-01T01:52:22.7684631Z   ---
+2026-12-01T01:52:22.7684787Z   duration_ms: 0.2459
+2026-12-01T01:52:22.7684976Z   type: 'test'
+2026-12-01T01:52:22.7685125Z   ...
+2026-12-01T01:52:22.8275087Z 1..21
+2026-12-01T01:52:22.8275316Z # tests 21
+2026-12-01T01:52:22.8275468Z # suites 0
+2026-12-01T01:52:22.8275650Z # pass 21
+2026-12-01T01:52:22.8276379Z # fail 0
+2026-12-01T01:52:22.8276710Z # cancelled 0
+2026-12-01T01:52:22.8276978Z # skipped 0
+2026-12-01T01:52:22.8277205Z # todo 0
+2026-12-01T01:52:22.8277443Z # duration_ms 725.3384
+2026-12-01T01:52:23.2031950Z ##[group]Run node --test --test-name-pattern="WASM|WASI|WebAssembly|wasm" tests/compiler-extended-targets.test.mjs
+2026-12-01T01:52:23.2032671Z [36;1mnode --test --test-name-pattern="WASM|WASI|WebAssembly|wasm" tests/compiler-extended-targets.test.mjs[0m
+2026-12-01T01:52:23.2100594Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T01:52:23.2100898Z env:
+2026-12-01T01:52:23.2101148Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:23.2101506Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:52:23.2101848Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:23.2102148Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:23.2102440Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:23.2102760Z   EMSDK_PYTHON: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+2026-12-01T01:52:23.2103216Z   EMCC: D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\emcc.bat
+2026-12-01T01:52:23.2103532Z   CRISPBASIC_REQUIRE_WASM_TOOLCHAIN: 1
+2026-12-01T01:52:23.2103725Z ##[endgroup]
+2026-12-01T01:52:23.5452380Z TAP version 13
+2026-12-01T01:52:24.9688486Z # Subtest: real wasm32-wasi command executes independent BASIC string, number and control flow
+2026-12-01T01:52:24.9694713Z ok 1 - real wasm32-wasi command executes independent BASIC string, number and control flow
+2026-12-01T01:52:24.9696424Z   ---
+2026-12-01T01:52:24.9696598Z   duration_ms: 1091.5028
+2026-12-01T01:52:24.9696788Z   type: 'test'
+2026-12-01T01:52:24.9696939Z   ...
+2026-12-01T01:52:25.7012249Z # Subtest: real wasm32-brickwright command executes independent BASIC string, number and control flow
+2026-12-01T01:52:25.7015897Z ok 2 - real wasm32-brickwright command executes independent BASIC string, number and control flow
+2026-12-01T01:52:25.7016799Z   ---
+2026-12-01T01:52:25.7017088Z   duration_ms: 732.3614
+2026-12-01T01:52:25.7017362Z   type: 'test'
+2026-12-01T01:52:25.7017592Z   ...
+2026-12-01T01:52:26.4532147Z # Subtest: Brickwright WASM uses independent typed host callbacks and refuses missing hosts
+2026-12-01T01:52:26.4535382Z ok 3 - Brickwright WASM uses independent typed host callbacks and refuses missing hosts
+2026-12-01T01:52:26.4537108Z   ---
+2026-12-01T01:52:26.4537740Z   duration_ms: 752.2219
+2026-12-01T01:52:26.4538244Z   type: 'test'
+2026-12-01T01:52:26.4538819Z   ...
+2026-12-01T01:52:27.1553482Z # Subtest: WASI console GPIO reports an execution failure instead of simulated hardware
+2026-12-01T01:52:27.1554162Z ok 4 - WASI console GPIO reports an execution failure instead of simulated hardware
+2026-12-01T01:52:27.1554483Z   ---
+2026-12-01T01:52:27.1554646Z   duration_ms: 701.5725
+2026-12-01T01:52:27.1554816Z   type: 'test'
+2026-12-01T01:52:27.1554962Z   ...
+2026-12-01T01:52:27.5301632Z # Subtest: unexpected WASM imports and invalid memory bounds cannot replace an existing artifact
+2026-12-01T01:52:27.5302626Z ok 5 - unexpected WASM imports and invalid memory bounds cannot replace an existing artifact
+2026-12-01T01:52:27.5303166Z   ---
+2026-12-01T01:52:27.5303396Z   duration_ms: 375.3777
+2026-12-01T01:52:27.5303643Z   type: 'test'
+2026-12-01T01:52:27.5303861Z   ...
+2026-12-01T01:52:27.5443922Z 1..5
+2026-12-01T01:52:27.5444193Z # tests 5
+2026-12-01T01:52:27.5444413Z # suites 0
+2026-12-01T01:52:27.5444615Z # pass 5
+2026-12-01T01:52:27.5444839Z # fail 0
+2026-12-01T01:52:27.5445061Z # cancelled 0
+2026-12-01T01:52:27.5445722Z # skipped 0
+2026-12-01T01:52:27.5446112Z # todo 0
+2026-12-01T01:52:27.5446818Z # duration_ms 4016.7135
+2026-12-01T01:52:27.6803593Z ##[group]Run node --test tests/wasm-runtime.test.mjs tests/wasm-cli.test.mjs tests/wasm-policy.test.mjs
+2026-12-01T01:52:27.6805209Z [36;1mnode --test tests/wasm-runtime.test.mjs tests/wasm-cli.test.mjs tests/wasm-policy.test.mjs[0m
+2026-12-01T01:52:27.6949521Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T01:52:27.6950574Z env:
+2026-12-01T01:52:27.6950828Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:27.6951253Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:52:27.6951657Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:27.6952022Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:27.6952839Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:27.6953191Z   EMSDK_PYTHON: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+2026-12-01T01:52:27.6953686Z   EMCC: D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\emcc.bat
+2026-12-01T01:52:27.6954370Z ##[endgroup]
+2026-12-01T01:52:28.0269591Z TAP version 13
+2026-12-01T01:52:28.0808556Z # Subtest: portable CLI qualification requires the real WASM artifact
+2026-12-01T01:52:28.0813901Z ok 1 - portable CLI qualification requires the real WASM artifact
+2026-12-01T01:52:28.0814609Z   ---
+2026-12-01T01:52:28.0815003Z   duration_ms: 8.3478
+2026-12-01T01:52:28.0815371Z   type: 'test'
+2026-12-01T01:52:28.0815671Z   ...
+2026-12-01T01:52:34.6907004Z # Subtest: WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-12-01T01:52:34.6909910Z not ok 2 - WASM CLI executes structured source, Latin-1 bytes and intentional exit status
+2026-12-01T01:52:34.6911186Z   ---
+2026-12-01T01:52:34.6941527Z   duration_ms: 6607.128
+2026-12-01T01:52:34.6965647Z   type: 'test'
+2026-12-01T01:52:34.7071612Z   location: 'D:\\a\\crispbasic\\crispbasic\\tests\\wasm-cli.test.mjs:42:1'
+2026-12-01T01:52:34.7076999Z   failureType: 'testCodeFailure'
+2026-12-01T01:52:34.7107055Z   error: |-
+2026-12-01T01:52:34.7137004Z     Expected values to be strictly equal:
+2026-12-01T01:52:34.7138837Z     
+2026-12-01T01:52:34.7171892Z     124 !== 7
+2026-12-01T01:52:34.7174869Z     
+2026-12-01T01:52:34.7176152Z   code: 'ERR_ASSERTION'
+2026-12-01T01:52:34.7202592Z   name: 'AssertionError'
+2026-12-01T01:52:34.7205487Z   expected: 7
+2026-12-01T01:52:34.7206832Z   actual: 124
+2026-12-01T01:52:34.7208358Z   operator: 'strictEqual'
+2026-12-01T01:52:34.7215329Z   stack: |-
+2026-12-01T01:52:34.7223650Z     TestContext.<anonymous> (file:///D:/a/crispbasic/crispbasic/tests/wasm-cli.test.mjs:45:12)
+2026-12-01T01:52:34.7224906Z     process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-01T01:52:34.7226954Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-01T01:52:34.7228576Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-12-01T01:52:34.7230339Z   ...
+2026-12-01T01:52:35.4556897Z # Subtest: WASM CLI supplies both piped and file input and terminates after EOF
+2026-12-01T01:52:35.4580203Z ok 3 - WASM CLI supplies both piped and file input and terminates after EOF
+2026-12-01T01:52:35.4613439Z   ---
+2026-12-01T01:52:35.4637736Z   duration_ms: 767.5623
+2026-12-01T01:52:35.4641609Z   type: 'test'
+2026-12-01T01:52:35.4646565Z   ...
+2026-12-01T01:52:36.0473277Z # Subtest: WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-12-01T01:52:36.0475901Z ok 4 - WASM CLI preserves physical source diagnostics and restricted-host errors
+2026-12-01T01:52:36.0477689Z   ---
+2026-12-01T01:52:36.0479453Z   duration_ms: 588.1258
+2026-12-01T01:52:36.0492207Z   type: 'test'
+2026-12-01T01:52:36.0493116Z   ...
+2026-12-01T01:52:36.8623350Z # Subtest: WASM CLI timeout and output bounds have stable terminal exit codes
+2026-12-01T01:52:36.8624438Z ok 5 - WASM CLI timeout and output bounds have stable terminal exit codes
+2026-12-01T01:52:36.8626766Z   ---
+2026-12-01T01:52:36.8627363Z   duration_ms: 814.5192
+2026-12-01T01:52:36.8627714Z   type: 'test'
+2026-12-01T01:52:36.8628015Z   ...
+2026-12-01T01:52:37.4295882Z # Subtest: portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-12-01T01:52:37.4297172Z ok 6 - portable simulation fixtures execute BASIC and expose deterministic final traces
+2026-12-01T01:52:37.4298318Z   ---
+2026-12-01T01:52:37.4299363Z   duration_ms: 571.0193
+2026-12-01T01:52:37.4299675Z   type: 'test'
+2026-12-01T01:52:37.4299994Z   ...
+2026-12-01T01:52:37.7616233Z # Subtest: simulation budget is terminal and retains the completed trace
+2026-12-01T01:52:37.7621677Z ok 7 - simulation budget is terminal and retains the completed trace
+2026-12-01T01:52:37.7622791Z   ---
+2026-12-01T01:52:37.7623138Z   duration_ms: 332.1772
+2026-12-01T01:52:37.7623477Z   type: 'test'
+2026-12-01T01:52:37.7624246Z   ...
+2026-12-01T01:52:37.9577049Z # Subtest: invalid simulation fixtures never run or emit partial program output
+2026-12-01T01:52:37.9594030Z ok 8 - invalid simulation fixtures never run or emit partial program output
+2026-12-01T01:52:37.9621977Z   ---
+2026-12-01T01:52:37.9629860Z   duration_ms: 188.6909
+2026-12-01T01:52:37.9666866Z   type: 'test'
+2026-12-01T01:52:37.9683782Z   ...
+2026-12-01T01:52:38.0132947Z # Subtest: restricted WASM refuses every native call and OS command entry point
+2026-12-01T01:52:38.0161770Z     # Subtest: named SYS
+2026-12-01T01:52:38.0186397Z     not ok 1 - named SYS
+2026-12-01T01:52:38.0186875Z       ---
+2026-12-01T01:52:38.0187173Z       duration_ms: 6589.6062
+2026-12-01T01:52:38.0187491Z       type: 'test'
+2026-12-01T01:52:38.0188002Z       location: 'D:\\a\\crispbasic\\crispbasic\\tests\\wasm-policy.test.mjs:37:58'
+2026-12-01T01:52:38.0188626Z       failureType: 'testCodeFailure'
+2026-12-01T01:52:38.0189118Z       error: |-
+2026-12-01T01:52:38.0189942Z         {"status":"timeout","backend":"bbcsdl-wasm","output":{},"text":"","diagnostics":"","exitCode":null,"signal":null,"durationMs":6194}
+2026-12-01T01:52:38.0190793Z         
+2026-12-01T01:52:38.0191118Z         'timeout' !== 'error'
+2026-12-01T01:52:38.0191534Z         
+2026-12-01T01:52:38.0192212Z       code: 'ERR_ASSERTION'
+2026-12-01T01:52:38.0203618Z       name: 'AssertionError'
+2026-12-01T01:52:38.0204185Z       expected: 'error'
+2026-12-01T01:52:38.0208989Z       actual: 'timeout'
+2026-12-01T01:52:38.0229960Z       operator: 'strictEqual'
+2026-12-01T01:52:38.0234211Z       stack: |-
+2026-12-01T01:52:38.0240735Z         denied (file:///D:/a/crispbasic/crispbasic/tests/wasm-policy.test.mjs:14:12)
+2026-12-01T01:52:38.0241492Z         process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-01T01:52:38.0242115Z         async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-01T01:52:38.0243372Z         async TestContext.<anonymous> (file:///D:/a/crispbasic/crispbasic/tests/wasm-policy.test.mjs:37:50)
+2026-12-01T01:52:38.0244077Z         async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-01T01:52:38.0244762Z         async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+2026-12-01T01:52:38.0245336Z       ...
+2026-12-01T01:52:38.0245553Z     # Subtest: numeric SYS
+2026-12-01T01:52:38.0245837Z     ok 2 - numeric SYS
+2026-12-01T01:52:38.0246068Z       ---
+2026-12-01T01:52:38.0246283Z       duration_ms: 130.349
+2026-12-01T01:52:38.0246705Z       type: 'test'
+2026-12-01T01:52:38.0246924Z       ...
+2026-12-01T01:52:38.0247164Z     # Subtest: SYS address expression
+2026-12-01T01:52:38.0247433Z     ok 3 - SYS address expression
+2026-12-01T01:52:38.0247620Z       ---
+2026-12-01T01:52:38.0247769Z       duration_ms: 120.7635
+2026-12-01T01:52:38.0247947Z       type: 'test'
+2026-12-01T01:52:38.0248118Z       ...
+2026-12-01T01:52:38.0248262Z     # Subtest: ON SYS event
+2026-12-01T01:52:38.0248433Z     ok 4 - ON SYS event
+2026-12-01T01:52:38.0248594Z       ---
+2026-12-01T01:52:38.0248817Z       duration_ms: 107.6071
+2026-12-01T01:52:38.0250296Z       type: 'test'
+2026-12-01T01:52:38.0250571Z       ...
+2026-12-01T01:52:38.0250823Z     # Subtest: CALL numeric address
+2026-12-01T01:52:38.0251136Z     ok 5 - CALL numeric address
+2026-12-01T01:52:38.0251313Z       ---
+2026-12-01T01:52:38.0251454Z       duration_ms: 101.1803
+2026-12-01T01:52:38.0251620Z       type: 'test'
+2026-12-01T01:52:38.0251768Z       ...
+2026-12-01T01:52:38.0251924Z     # Subtest: CALL string module
+2026-12-01T01:52:38.0252112Z     ok 6 - CALL string module
+2026-12-01T01:52:38.0252413Z       ---
+2026-12-01T01:52:38.0252565Z       duration_ms: 113.5285
+2026-12-01T01:52:38.0252729Z       type: 'test'
+2026-12-01T01:52:38.0252883Z       ...
+2026-12-01T01:52:38.0253036Z     # Subtest: USR numeric address
+2026-12-01T01:52:38.0253248Z     ok 7 - USR numeric address
+2026-12-01T01:52:38.0253413Z       ---
+2026-12-01T01:52:38.0253633Z       duration_ms: 105.7039
+2026-12-01T01:52:38.0253884Z       type: 'test'
+2026-12-01T01:52:38.0254111Z       ...
+2026-12-01T01:52:38.0254431Z     # Subtest: USR emulated OS address
+2026-12-01T01:52:38.0254728Z     ok 8 - USR emulated OS address
+2026-12-01T01:52:38.0254906Z       ---
+2026-12-01T01:52:38.0255045Z       duration_ms: 107.5982
+2026-12-01T01:52:38.0255206Z       type: 'test'
+2026-12-01T01:52:38.0255345Z       ...
+2026-12-01T01:52:38.0255480Z     # Subtest: OSCLI string
+2026-12-01T01:52:38.0255648Z     ok 9 - OSCLI string
+2026-12-01T01:52:38.0255806Z       ---
+2026-12-01T01:52:38.0255953Z       duration_ms: 137.283
+2026-12-01T01:52:38.0256114Z       type: 'test'
+2026-12-01T01:52:38.0256253Z       ...
+2026-12-01T01:52:38.0256391Z     # Subtest: star command
+2026-12-01T01:52:38.0256564Z     ok 10 - star command
+2026-12-01T01:52:38.0256727Z       ---
+2026-12-01T01:52:38.0256883Z       duration_ms: 80.2212
+2026-12-01T01:52:38.0257082Z       type: 'test'
+2026-12-01T01:52:38.0257486Z       ...
+2026-12-01T01:52:38.0257732Z     # Subtest: inline assembler
+2026-12-01T01:52:38.0258037Z     ok 11 - inline assembler
+2026-12-01T01:52:38.0258294Z       ---
+2026-12-01T01:52:38.0258455Z       duration_ms: 85.7692
+2026-12-01T01:52:38.0258616Z       type: 'test'
+2026-12-01T01:52:38.0258750Z       ...
+2026-12-01T01:52:38.0258875Z     1..11
+2026-12-01T01:52:38.0259165Z not ok 9 - restricted WASM refuses every native call and OS command entry point
+2026-12-01T01:52:38.0259454Z   ---
+2026-12-01T01:52:38.0259607Z   duration_ms: 7684.7358
+2026-12-01T01:52:38.0259774Z   type: 'test'
+2026-12-01T01:52:38.0260047Z   location: 'D:\\a\\crispbasic\\crispbasic\\tests\\wasm-policy.test.mjs:23:1'
+2026-12-01T01:52:38.0260360Z   failureType: 'subtestsFailed'
+2026-12-01T01:52:38.0260674Z   error: '1 subtest failed'
+2026-12-01T01:52:38.0260948Z   code: 'ERR_TEST_FAILURE'
+2026-12-01T01:52:38.0261456Z   ...
+2026-12-01T01:52:38.0261850Z # Subtest: restricted WASM has no ambient or virtual file access
+2026-12-01T01:52:38.0262263Z     # Subtest: OPENIN
+2026-12-01T01:52:38.0262496Z     ok 1 - OPENIN
+2026-12-01T01:52:38.0262729Z       ---
+2026-12-01T01:52:38.0262952Z       duration_ms: 87.49
+2026-12-01T01:52:38.0263212Z       type: 'test'
+2026-12-01T01:52:38.0263435Z       ...
+2026-12-01T01:52:38.0263648Z     # Subtest: OPENOUT
+2026-12-01T01:52:38.0263901Z     ok 2 - OPENOUT
+2026-12-01T01:52:38.0264121Z       ---
+2026-12-01T01:52:38.0264329Z       duration_ms: 108.1623
+2026-12-01T01:52:38.0264586Z       type: 'test'
+2026-12-01T01:52:38.0264788Z       ...
+2026-12-01T01:52:38.0264986Z     # Subtest: OPENUP
+2026-12-01T01:52:38.0265215Z     ok 3 - OPENUP
+2026-12-01T01:52:38.0265427Z       ---
+2026-12-01T01:52:38.0265640Z       duration_ms: 113.7002
+2026-12-01T01:52:38.0265894Z       type: 'test'
+2026-12-01T01:52:38.0266110Z       ...
+2026-12-01T01:52:38.0266304Z     # Subtest: BGET
+2026-12-01T01:52:38.0266531Z     ok 4 - BGET
+2026-12-01T01:52:38.0266758Z       ---
+2026-12-01T01:52:38.0266965Z       duration_ms: 78.6213
+2026-12-01T01:52:38.0267211Z       type: 'test'
+2026-12-01T01:52:38.0267421Z       ...
+2026-12-01T01:52:38.0267799Z     # Subtest: BPUT
+2026-12-01T01:52:38.0268022Z     ok 5 - BPUT
+2026-12-01T01:52:38.0268221Z       ---
+2026-12-01T01:52:38.0268429Z       duration_ms: 114.883
+2026-12-01T01:52:38.0268661Z       type: 'test'
+2026-12-01T01:52:38.0268865Z       ...
+2026-12-01T01:52:38.0269072Z     # Subtest: PRINT\#
+2026-12-01T01:52:38.0269298Z     ok 6 - PRINT\#
+2026-12-01T01:52:38.0269510Z       ---
+2026-12-01T01:52:38.0269719Z       duration_ms: 97.0582
+2026-12-01T01:52:38.0269959Z       type: 'test'
+2026-12-01T01:52:38.0270168Z       ...
+2026-12-01T01:52:38.0270374Z     # Subtest: INPUT\#
+2026-12-01T01:52:38.0270592Z     ok 7 - INPUT\#
+2026-12-01T01:52:38.0270795Z       ---
+2026-12-01T01:52:38.0271014Z       duration_ms: 171.5838
+2026-12-01T01:52:38.0271259Z       type: 'test'
+2026-12-01T01:52:38.0271475Z       ...
+2026-12-01T01:52:38.0271678Z     # Subtest: CLOSE\#
+2026-12-01T01:52:38.0271899Z     ok 8 - CLOSE\#
+2026-12-01T01:52:38.0272104Z       ---
+2026-12-01T01:52:38.0272317Z       duration_ms: 123.3195
+2026-12-01T01:52:38.0272591Z       type: 'test'
+2026-12-01T01:52:38.0272800Z       ...
+2026-12-01T01:52:38.0273007Z     # Subtest: CLOSE\#0
+2026-12-01T01:52:38.0273245Z     ok 9 - CLOSE\#0
+2026-12-01T01:52:38.0273459Z       ---
+2026-12-01T01:52:38.0273662Z       duration_ms: 135.5372
+2026-12-01T01:52:38.0273920Z       type: 'test'
+2026-12-01T01:52:38.0274128Z       ...
+2026-12-01T01:52:38.0274335Z     # Subtest: PTR\# read
+2026-12-01T01:52:38.0274586Z     ok 10 - PTR\# read
+2026-12-01T01:52:38.0274807Z       ---
+2026-12-01T01:52:38.0275009Z       duration_ms: 108.6714
+2026-12-01T01:52:38.0275259Z       type: 'test'
+2026-12-01T01:52:38.0275473Z       ...
+2026-12-01T01:52:38.0275683Z     # Subtest: PTR\# write
+2026-12-01T01:52:38.0275935Z     ok 11 - PTR\# write
+2026-12-01T01:52:38.0276169Z       ---
+2026-12-01T01:52:38.0276366Z       duration_ms: 125.9675
+2026-12-01T01:52:38.0276606Z       type: 'test'
+2026-12-01T01:52:38.0276806Z       ...
+2026-12-01T01:52:38.0277028Z     # Subtest: EXT\# read
+2026-12-01T01:52:38.0277261Z     ok 12 - EXT\# read
+2026-12-01T01:52:38.0277656Z       ---
+2026-12-01T01:52:38.0277847Z       duration_ms: 120.735
+2026-12-01T01:52:38.0278061Z       type: 'test'
+2026-12-01T01:52:38.0278244Z       ...
+2026-12-01T01:52:38.0278421Z     # Subtest: EXT\# write
+2026-12-01T01:52:38.0278638Z     ok 13 - EXT\# write
+2026-12-01T01:52:38.0278857Z       ---
+2026-12-01T01:52:38.0279057Z       duration_ms: 96.9495
+2026-12-01T01:52:38.0279271Z       type: 'test'
+2026-12-01T01:52:38.0279472Z       ...
+2026-12-01T01:52:38.0279664Z     # Subtest: EOF\#
+2026-12-01T01:52:38.0279903Z     ok 14 - EOF\#
+2026-12-01T01:52:38.0280120Z       ---
+2026-12-01T01:52:38.0280325Z       duration_ms: 96.0649
+2026-12-01T01:52:38.0280773Z       type: 'test'
+2026-12-01T01:52:38.0280995Z       ...
+2026-12-01T01:52:38.0281198Z     # Subtest: CHAIN
+2026-12-01T01:52:38.0281424Z     ok 15 - CHAIN
+2026-12-01T01:52:38.0281641Z       ---
+2026-12-01T01:52:38.0281864Z       duration_ms: 116.1244
+2026-12-01T01:52:38.0282119Z       type: 'test'
+2026-12-01T01:52:38.0282341Z       ...
+2026-12-01T01:52:38.0282550Z     # Subtest: RUN file
+2026-12-01T01:52:38.0282784Z     ok 16 - RUN file
+2026-12-01T01:52:38.0283005Z       ---
+2026-12-01T01:52:38.0283217Z       duration_ms: 129.3979
+2026-12-01T01:52:38.0283474Z       type: 'test'
+2026-12-01T01:52:38.0283687Z       ...
+2026-12-01T01:52:38.0283901Z     # Subtest: INSTALL
+2026-12-01T01:52:38.0284146Z     ok 17 - INSTALL
+2026-12-01T01:52:38.0284372Z       ---
+2026-12-01T01:52:38.0284587Z       duration_ms: 123.4983
+2026-12-01T01:52:38.0284843Z       type: 'test'
+2026-12-01T01:52:38.0285064Z       ...
+2026-12-01T01:52:38.0285268Z     1..17
+2026-12-01T01:52:38.0285657Z ok 10 - restricted WASM has no ambient or virtual file access
+2026-12-01T01:52:38.0286055Z   ---
+2026-12-01T01:52:38.0286272Z   duration_ms: 1952.3751
+2026-12-01T01:52:38.0286532Z   type: 'test'
+2026-12-01T01:52:38.0286738Z   ...
+2026-12-01T01:52:38.0287412Z # Subtest: restricted WASM refuses memory and pointer operations at execution time
+2026-12-01T01:52:38.0288181Z     # Subtest: prefix byte read
+2026-12-01T01:52:38.0288491Z     ok 1 - prefix byte read
+2026-12-01T01:52:38.0288755Z       ---
+2026-12-01T01:52:38.0288972Z       duration_ms: 155.869
+2026-12-01T01:52:38.0289235Z       type: 'test'
+2026-12-01T01:52:38.0289467Z       ...
+2026-12-01T01:52:38.0289777Z     # Subtest: prefix byte write into internal low memory
+2026-12-01T01:52:38.0290249Z     ok 2 - prefix byte write into internal low memory
+2026-12-01T01:52:38.0290914Z       ---
+2026-12-01T01:52:38.0291139Z       duration_ms: 110.5561
+2026-12-01T01:52:38.0291405Z       type: 'test'
+2026-12-01T01:52:38.0291641Z       ...
+2026-12-01T01:52:38.0737302Z     # Subtest: prefix integer read
+2026-12-01T01:52:38.0738221Z     ok 3 - prefix integer read
+2026-12-01T01:52:38.0738894Z       ---
+2026-12-01T01:52:38.0739119Z       duration_ms: 69.4371
+2026-12-01T01:52:38.0739319Z       type: 'test'
+2026-12-01T01:52:38.0739478Z       ...
+2026-12-01T01:52:38.1368245Z     # Subtest: prefix integer write
+2026-12-01T01:52:38.1370263Z     ok 4 - prefix integer write
+2026-12-01T01:52:38.1370818Z       ---
+2026-12-01T01:52:38.1371357Z       duration_ms: 62.4815
+2026-12-01T01:52:38.1372181Z       type: 'test'
+2026-12-01T01:52:38.1372456Z       ...
+2026-12-01T01:52:38.2397250Z     # Subtest: prefix floating read
+2026-12-01T01:52:38.2397868Z     ok 5 - prefix floating read
+2026-12-01T01:52:38.2398832Z       ---
+2026-12-01T01:52:38.2399169Z       duration_ms: 101.2139
+2026-12-01T01:52:38.2399473Z       type: 'test'
+2026-12-01T01:52:38.2399704Z       ...
+2026-12-01T01:52:38.3213791Z     # Subtest: prefix 64-bit read
+2026-12-01T01:52:38.3214086Z     ok 6 - prefix 64-bit read
+2026-12-01T01:52:38.3214315Z       ---
+2026-12-01T01:52:38.3214471Z       duration_ms: 83.2685
+2026-12-01T01:52:38.3214647Z       type: 'test'
+2026-12-01T01:52:38.3214798Z       ...
+2026-12-01T01:52:38.4091206Z     # Subtest: CR-terminated indirect string
+2026-12-01T01:52:38.4092199Z     ok 7 - CR-terminated indirect string
+2026-12-01T01:52:38.4094007Z       ---
+2026-12-01T01:52:38.4094376Z       duration_ms: 87.7906
+2026-12-01T01:52:38.4094632Z       type: 'test'
+2026-12-01T01:52:38.4094843Z       ...
+2026-12-01T01:52:38.4917327Z     # Subtest: NUL-terminated indirect string
+2026-12-01T01:52:38.4918251Z     ok 8 - NUL-terminated indirect string
+2026-12-01T01:52:38.4918590Z       ---
+2026-12-01T01:52:38.4918831Z       duration_ms: 82.4799
+2026-12-01T01:52:38.4919106Z       type: 'test'
+2026-12-01T01:52:38.4919342Z       ...
+2026-12-01T01:52:38.5773535Z     # Subtest: infix byte read
+2026-12-01T01:52:38.5774213Z     ok 9 - infix byte read
+2026-12-01T01:52:38.5774652Z       ---
+2026-12-01T01:52:38.5775933Z       duration_ms: 84.4403
+2026-12-01T01:52:38.5776377Z       type: 'test'
+2026-12-01T01:52:38.5776734Z       ...
+2026-12-01T01:52:38.6873754Z     # Subtest: infix byte write
+2026-12-01T01:52:38.6874598Z     ok 10 - infix byte write
+2026-12-01T01:52:38.6875087Z       ---
+2026-12-01T01:52:38.6875461Z       duration_ms: 107.4371
+2026-12-01T01:52:38.6875851Z       type: 'test'
+2026-12-01T01:52:38.6876186Z       ...
+2026-12-01T01:52:38.7714987Z     # Subtest: infix integer read
+2026-12-01T01:52:38.7715460Z     ok 11 - infix integer read
+2026-12-01T01:52:38.7715779Z       ---
+2026-12-01T01:52:38.7716013Z       duration_ms: 84.7011
+2026-12-01T01:52:38.7716287Z       type: 'test'
+2026-12-01T01:52:38.7716515Z       ...
+2026-12-01T01:52:38.8673841Z     # Subtest: infix integer write
+2026-12-01T01:52:38.8674589Z     ok 12 - infix integer write
+2026-12-01T01:52:38.8675367Z       ---
+2026-12-01T01:52:38.8675603Z       duration_ms: 97.2385
+2026-12-01T01:52:38.8675871Z       type: 'test'
+2026-12-01T01:52:38.8676121Z       ...
+2026-12-01T01:52:38.9589283Z     # Subtest: address-of
+2026-12-01T01:52:38.9589659Z     ok 13 - address-of
+2026-12-01T01:52:38.9589977Z       ---
+2026-12-01T01:52:38.9591229Z       duration_ms: 92.0222
+2026-12-01T01:52:38.9591577Z       type: 'test'
+2026-12-01T01:52:38.9591829Z       ...
+2026-12-01T01:52:39.0416301Z     # Subtest: PTR string read
+2026-12-01T01:52:39.0422922Z     ok 14 - PTR string read
+2026-12-01T01:52:39.0423420Z       ---
+2026-12-01T01:52:39.0424249Z       duration_ms: 82.1249
+2026-12-01T01:52:39.0425184Z       type: 'test'
+2026-12-01T01:52:39.0430386Z       ...
+2026-12-01T01:52:39.1544512Z     # Subtest: PTR string assignment
+2026-12-01T01:52:39.1563620Z     ok 15 - PTR string assignment
+2026-12-01T01:52:39.1565469Z       ---
+2026-12-01T01:52:39.1571616Z       duration_ms: 110.948
+2026-12-01T01:52:39.1590461Z       type: 'test'
+2026-12-01T01:52:39.1605682Z       ...
+2026-12-01T01:52:39.2429742Z     # Subtest: PTR array assignment
+2026-12-01T01:52:39.2430678Z     ok 16 - PTR array assignment
+2026-12-01T01:52:39.2430998Z       ---
+2026-12-01T01:52:39.2431230Z       duration_ms: 90.3229
+2026-12-01T01:52:39.2431493Z       type: 'test'
+2026-12-01T01:52:39.2431742Z       ...
+2026-12-01T01:52:39.3202009Z     # Subtest: PTR structure assignment
+2026-12-01T01:52:39.3204416Z     ok 17 - PTR structure assignment
+2026-12-01T01:52:39.3205476Z       ---
+2026-12-01T01:52:39.3205931Z       duration_ms: 76.3407
+2026-12-01T01:52:39.3206357Z       type: 'test'
+2026-12-01T01:52:39.3206713Z       ...
+2026-12-01T01:52:39.4106268Z     # Subtest: PAGE assignment
+2026-12-01T01:52:39.4107236Z     ok 18 - PAGE assignment
+2026-12-01T01:52:39.4107538Z       ---
+2026-12-01T01:52:39.4107766Z       duration_ms: 90.7542
+2026-12-01T01:52:39.4108047Z       type: 'test'
+2026-12-01T01:52:39.4108279Z       ...
+2026-12-01T01:52:39.4807105Z     # Subtest: LOMEM assignment
+2026-12-01T01:52:39.4807866Z     ok 19 - LOMEM assignment
+2026-12-01T01:52:39.4808375Z       ---
+2026-12-01T01:52:39.4808721Z       duration_ms: 69.6696
+2026-12-01T01:52:39.4816207Z       type: 'test'
+2026-12-01T01:52:39.4816690Z       ...
+2026-12-01T01:52:39.5553227Z     # Subtest: HIMEM assignment
+2026-12-01T01:52:39.5555202Z     ok 20 - HIMEM assignment
+2026-12-01T01:52:39.5555723Z       ---
+2026-12-01T01:52:39.5556094Z       duration_ms: 73.9484
+2026-12-01T01:52:39.5556588Z       type: 'test'
+2026-12-01T01:52:39.5556930Z       ...
+2026-12-01T01:52:39.6221151Z     # Subtest: indirect PROC
+2026-12-01T01:52:39.6221822Z     ok 21 - indirect PROC
+2026-12-01T01:52:39.6222246Z       ---
+2026-12-01T01:52:39.6224430Z       duration_ms: 67.1893
+2026-12-01T01:52:39.6228128Z       type: 'test'
+2026-12-01T01:52:39.6228538Z       ...
+2026-12-01T01:52:39.7017599Z     # Subtest: indirect FN
+2026-12-01T01:52:39.7018009Z     ok 22 - indirect FN
+2026-12-01T01:52:39.7018266Z       ---
+2026-12-01T01:52:39.7018513Z       duration_ms: 79.9493
+2026-12-01T01:52:39.7018700Z       type: 'test'
+2026-12-01T01:52:39.7020226Z       ...
+2026-12-01T01:52:39.7692482Z     # Subtest: function pointer assignment
+2026-12-01T01:52:39.7693277Z     ok 23 - function pointer assignment
+2026-12-01T01:52:39.7693808Z       ---
+2026-12-01T01:52:39.7694174Z       duration_ms: 67.0172
+2026-12-01T01:52:39.7694574Z       type: 'test'
+2026-12-01T01:52:39.7695178Z       ...
+2026-12-01T01:52:39.8392873Z     # Subtest: host system variable read
+2026-12-01T01:52:39.8398163Z     ok 24 - host system variable read
+2026-12-01T01:52:39.8398765Z       ---
+2026-12-01T01:52:39.8399138Z       duration_ms: 67.4308
+2026-12-01T01:52:39.8399518Z       type: 'test'
+2026-12-01T01:52:39.8399852Z       ...
+2026-12-01T01:52:39.9062014Z     # Subtest: host system variable write
+2026-12-01T01:52:39.9062498Z     ok 25 - host system variable write
+2026-12-01T01:52:39.9062716Z       ---
+2026-12-01T01:52:39.9062878Z       duration_ms: 69.193
+2026-12-01T01:52:39.9063056Z       type: 'test'
+2026-12-01T01:52:39.9063211Z       ...
+2026-12-01T01:52:39.9764254Z     # Subtest: exposed function table
+2026-12-01T01:52:39.9765130Z     ok 26 - exposed function table
+2026-12-01T01:52:39.9765641Z       ---
+2026-12-01T01:52:39.9766408Z       duration_ms: 69.4802
+2026-12-01T01:52:39.9766857Z       type: 'test'
+2026-12-01T01:52:39.9767216Z       ...
+2026-12-01T01:52:39.9767578Z     1..26
+2026-12-01T01:52:39.9768199Z ok 11 - restricted WASM refuses memory and pointer operations at execution time
+2026-12-01T01:52:39.9769229Z   ---
+2026-12-01T01:52:39.9769576Z   duration_ms: 2246.6429
+2026-12-01T01:52:39.9769826Z   type: 'test'
+2026-12-01T01:52:39.9770028Z   ...
+2026-12-01T01:52:40.0446527Z # Subtest: EVAL cannot bypass restricted operation guards
+2026-12-01T01:52:40.0447407Z     # Subtest: USR 1
+2026-12-01T01:52:40.0447861Z     ok 1 - USR 1
+2026-12-01T01:52:40.0448228Z       ---
+2026-12-01T01:52:40.0448557Z       duration_ms: 68.4211
+2026-12-01T01:52:40.0448813Z       type: 'test'
+2026-12-01T01:52:40.0449028Z       ...
+2026-12-01T01:52:40.1116603Z     # Subtest: ?65536
+2026-12-01T01:52:40.1117030Z     ok 2 - ?65536
+2026-12-01T01:52:40.1117436Z       ---
+2026-12-01T01:52:40.1117664Z       duration_ms: 66.7796
+2026-12-01T01:52:40.1118209Z       type: 'test'
+2026-12-01T01:52:40.1118489Z       ...
+2026-12-01T01:52:40.1750157Z     # Subtest: !65536
+2026-12-01T01:52:40.1750523Z     ok 3 - !65536
+2026-12-01T01:52:40.1750717Z       ---
+2026-12-01T01:52:40.1750878Z       duration_ms: 63.1932
+2026-12-01T01:52:40.1751057Z       type: 'test'
+2026-12-01T01:52:40.1751225Z       ...
+2026-12-01T01:52:40.2359714Z     # Subtest: $65536
+2026-12-01T01:52:40.2360440Z     ok 4 - $65536
+2026-12-01T01:52:40.2362273Z       ---
+2026-12-01T01:52:40.2362707Z       duration_ms: 60.7313
+2026-12-01T01:52:40.2363095Z       type: 'test'
+2026-12-01T01:52:40.2363420Z       ...
+2026-12-01T01:52:40.2977671Z     # Subtest: @platform%
+2026-12-01T01:52:40.2978084Z     ok 5 - @platform%
+2026-12-01T01:52:40.2978347Z       ---
+2026-12-01T01:52:40.2978577Z       duration_ms: 61.8011
+2026-12-01T01:52:40.2978933Z       type: 'test'
+2026-12-01T01:52:40.2979157Z       ...
+2026-12-01T01:52:40.3710300Z     # Subtest: SYS "system"
+2026-12-01T01:52:40.3711133Z     ok 6 - SYS "system"
+2026-12-01T01:52:40.3711613Z       ---
+2026-12-01T01:52:40.3712369Z       duration_ms: 72.7448
+2026-12-01T01:52:40.3712840Z       type: 'test'
+2026-12-01T01:52:40.3713200Z       ...
+2026-12-01T01:52:40.3713688Z     1..6
+2026-12-01T01:52:40.3714106Z ok 12 - EVAL cannot bypass restricted operation guards
+2026-12-01T01:52:40.3714485Z   ---
+2026-12-01T01:52:40.3714723Z   duration_ms: 394.8509
+2026-12-01T01:52:40.3714989Z   type: 'test'
+2026-12-01T01:52:40.3715224Z   ...
+2026-12-01T01:52:40.9983445Z # Subtest: EVAL rejects constructed internal tokens while preserving Latin-1 literal data
+2026-12-01T01:52:40.9984479Z ok 13 - EVAL rejects constructed internal tokens while preserving Latin-1 literal data
+2026-12-01T01:52:40.9985209Z   ---
+2026-12-01T01:52:40.9985438Z   duration_ms: 627.2043
+2026-12-01T01:52:40.9986122Z   type: 'test'
+2026-12-01T01:52:40.9986355Z   ...
+2026-12-01T01:52:41.0639908Z # Subtest: unsupported host event traps fail explicitly without changing computed ON branches
+2026-12-01T01:52:41.0640623Z     # Subtest: ON TIME
+2026-12-01T01:52:41.0640816Z     ok 1 - ON TIME
+2026-12-01T01:52:41.0640979Z       ---
+2026-12-01T01:52:41.0641135Z       duration_ms: 65.3412
+2026-12-01T01:52:41.0641310Z       type: 'test'
+2026-12-01T01:52:41.0641457Z       ...
+2026-12-01T01:52:41.1260596Z     # Subtest: ON TIME OFF
+2026-12-01T01:52:41.1260967Z     ok 2 - ON TIME OFF
+2026-12-01T01:52:41.1261158Z       ---
+2026-12-01T01:52:41.1261324Z       duration_ms: 62.1189
+2026-12-01T01:52:41.1261505Z       type: 'test'
+2026-12-01T01:52:41.1261661Z       ...
+2026-12-01T01:52:41.1979202Z     # Subtest: ON CLOSE
+2026-12-01T01:52:41.1979847Z     ok 3 - ON CLOSE
+2026-12-01T01:52:41.1980504Z       ---
+2026-12-01T01:52:41.1980685Z       duration_ms: 71.7575
+2026-12-01T01:52:41.1980929Z       type: 'test'
+2026-12-01T01:52:41.1981083Z       ...
+2026-12-01T01:52:41.2623870Z     # Subtest: ON CLOSE OFF
+2026-12-01T01:52:41.2624492Z     ok 4 - ON CLOSE OFF
+2026-12-01T01:52:41.2624913Z       ---
+2026-12-01T01:52:41.2625714Z       duration_ms: 63.2964
+2026-12-01T01:52:41.2626088Z       type: 'test'
+2026-12-01T01:52:41.2626376Z       ...
+2026-12-01T01:52:41.3253361Z     # Subtest: ON MOVE
+2026-12-01T01:52:41.3253885Z     ok 5 - ON MOVE
+2026-12-01T01:52:41.3254287Z       ---
+2026-12-01T01:52:41.3254532Z       duration_ms: 63.758
+2026-12-01T01:52:41.3254823Z       type: 'test'
+2026-12-01T01:52:41.3255064Z       ...
+2026-12-01T01:52:41.3853087Z     # Subtest: ON MOVE OFF
+2026-12-01T01:52:41.3854604Z     ok 6 - ON MOVE OFF
+2026-12-01T01:52:41.3855159Z       ---
+2026-12-01T01:52:41.3855378Z       duration_ms: 59.9054
+2026-12-01T01:52:41.3855738Z       type: 'test'
+2026-12-01T01:52:41.3855979Z       ...
+2026-12-01T01:52:41.4480977Z     # Subtest: ON MOUSE
+2026-12-01T01:52:41.4482586Z     ok 7 - ON MOUSE
+2026-12-01T01:52:41.4482874Z       ---
+2026-12-01T01:52:41.4483083Z       duration_ms: 62.6279
+2026-12-01T01:52:41.4483280Z       type: 'test'
+2026-12-01T01:52:41.4483440Z       ...
+2026-12-01T01:52:41.5102550Z     # Subtest: ON MOUSE OFF
+2026-12-01T01:52:41.5103009Z     ok 8 - ON MOUSE OFF
+2026-12-01T01:52:41.5103470Z       ---
+2026-12-01T01:52:41.5103803Z       duration_ms: 62.002
+2026-12-01T01:52:41.5104411Z       type: 'test'
+2026-12-01T01:52:41.5104627Z       ...
+2026-12-01T01:52:41.5783685Z     1..8
+2026-12-01T01:52:41.5784699Z ok 14 - unsupported host event traps fail explicitly without changing computed ON branches
+2026-12-01T01:52:41.5785512Z   ---
+2026-12-01T01:52:41.5785710Z   duration_ms: 580.0212
+2026-12-01T01:52:41.5785883Z   type: 'test'
+2026-12-01T01:52:41.5786222Z   ...
+2026-12-01T01:52:41.6380939Z # Subtest: unsupported screen, audio and wall-clock queries are explicit BASIC errors
+2026-12-01T01:52:41.6381963Z     # Subtest: TIME$
+2026-12-01T01:52:41.6382298Z     ok 1 - TIME$
+2026-12-01T01:52:41.6382547Z       ---
+2026-12-01T01:52:41.6382786Z       duration_ms: 59.5981
+2026-12-01T01:52:41.6383069Z       type: 'test'
+2026-12-01T01:52:41.6383306Z       ...
+2026-12-01T01:52:41.6967857Z     # Subtest: SOUND
+2026-12-01T01:52:41.6968361Z     ok 2 - SOUND
+2026-12-01T01:52:41.6968524Z       ---
+2026-12-01T01:52:41.6968689Z       duration_ms: 58.3258
+2026-12-01T01:52:41.6968887Z       type: 'test'
+2026-12-01T01:52:41.6969037Z       ...
+2026-12-01T01:52:41.7585225Z     # Subtest: SOUND OFF
+2026-12-01T01:52:41.7585630Z     ok 3 - SOUND OFF
+2026-12-01T01:52:41.7585895Z       ---
+2026-12-01T01:52:41.7586107Z       duration_ms: 61.5309
+2026-12-01T01:52:41.7586299Z       type: 'test'
+2026-12-01T01:52:41.7586528Z       ...
+2026-12-01T01:52:41.8237791Z     # Subtest: ENVELOPE
+2026-12-01T01:52:41.8238412Z     ok 4 - ENVELOPE
+2026-12-01T01:52:41.8238731Z       ---
+2026-12-01T01:52:41.8239029Z       duration_ms: 64.8819
+2026-12-01T01:52:41.8239740Z       type: 'test'
+2026-12-01T01:52:41.8240033Z       ...
+2026-12-01T01:52:41.8888555Z     # Subtest: MOUSE
+2026-12-01T01:52:41.8889124Z     ok 5 - MOUSE
+2026-12-01T01:52:41.8889445Z       ---
+2026-12-01T01:52:41.8889784Z       duration_ms: 64.9244
+2026-12-01T01:52:41.8890403Z       type: 'test'
+2026-12-01T01:52:41.8890641Z       ...
+2026-12-01T01:52:41.9464956Z     # Subtest: MOUSE ON
+2026-12-01T01:52:41.9465319Z     ok 6 - MOUSE ON
+2026-12-01T01:52:41.9465573Z       ---
+2026-12-01T01:52:41.9465804Z       duration_ms: 57.8954
+2026-12-01T01:52:41.9466097Z       type: 'test'
+2026-12-01T01:52:41.9466315Z       ...
+2026-12-01T01:52:42.0100300Z     # Subtest: ADVAL
+2026-12-01T01:52:42.0100983Z     ok 7 - ADVAL
+2026-12-01T01:52:42.0101167Z       ---
+2026-12-01T01:52:42.0101327Z       duration_ms: 63.4994
+2026-12-01T01:52:42.0101519Z       type: 'test'
+2026-12-01T01:52:42.0101673Z       ...
+2026-12-01T01:52:42.0732508Z     # Subtest: POINT
+2026-12-01T01:52:42.0732847Z     ok 8 - POINT
+2026-12-01T01:52:42.0733175Z       ---
+2026-12-01T01:52:42.0733396Z       duration_ms: 62.4979
+2026-12-01T01:52:42.0733595Z       type: 'test'
+2026-12-01T01:52:42.0733752Z       ...
+2026-12-01T01:52:42.1438511Z     # Subtest: TINT
+2026-12-01T01:52:42.1439178Z     ok 9 - TINT
+2026-12-01T01:52:42.1439398Z       ---
+2026-12-01T01:52:42.1439731Z       duration_ms: 70.9822
+2026-12-01T01:52:42.1440046Z       type: 'test'
+2026-12-01T01:52:42.1440802Z       ...
+2026-12-01T01:52:42.2122023Z     # Subtest: WIDTH of string
+2026-12-01T01:52:42.2122961Z     ok 10 - WIDTH of string
+2026-12-01T01:52:42.2123248Z       ---
+2026-12-01T01:52:42.2123483Z       duration_ms: 68.2694
+2026-12-01T01:52:42.2123789Z       type: 'test'
+2026-12-01T01:52:42.2123984Z       ...
+2026-12-01T01:52:42.2738331Z     # Subtest: screen character
+2026-12-01T01:52:42.2738786Z     ok 11 - screen character
+2026-12-01T01:52:42.2739077Z       ---
+2026-12-01T01:52:42.2739316Z       duration_ms: 61.2461
+2026-12-01T01:52:42.2739601Z       type: 'test'
+2026-12-01T01:52:42.2739877Z       ...
+2026-12-01T01:52:42.2740247Z     1..11
+2026-12-01T01:52:42.2740774Z ok 15 - unsupported screen, audio and wall-clock queries are explicit BASIC errors
+2026-12-01T01:52:42.2741277Z   ---
+2026-12-01T01:52:42.2741437Z   duration_ms: 695.5082
+2026-12-01T01:52:42.2741606Z   type: 'test'
+2026-12-01T01:52:42.2741747Z   ...
+2026-12-01T01:52:42.3953286Z # Subtest: restricted errors retain ON ERROR semantics and original source locations
+2026-12-01T01:52:42.3955282Z ok 16 - restricted errors retain ON ERROR semantics and original source locations
+2026-12-01T01:52:42.3955796Z   ---
+2026-12-01T01:52:42.3956035Z   duration_ms: 120.51
+2026-12-01T01:52:42.3956291Z   type: 'test'
+2026-12-01T01:52:42.3956514Z   ...
+2026-12-01T01:52:42.4642281Z # Subtest: ordinary arrays, structures, function calls, exponentiation and formatting remain usable
+2026-12-01T01:52:42.4643719Z ok 17 - ordinary arrays, structures, function calls, exponentiation and formatting remain usable
+2026-12-01T01:52:42.4644339Z   ---
+2026-12-01T01:52:42.4644582Z   duration_ms: 70.7028
+2026-12-01T01:52:42.4644856Z   type: 'test'
+2026-12-01T01:52:42.4645092Z   ...
+2026-12-01T01:52:42.4758159Z # Subtest: WASM integration requires a real built module; an absent artifact fails
+2026-12-01T01:52:42.4759375Z ok 18 - WASM integration requires a real built module; an absent artifact fails
+2026-12-01T01:52:42.4760027Z   ---
+2026-12-01T01:52:42.4760249Z   duration_ms: 10.5002
+2026-12-01T01:52:42.4760508Z   type: 'test'
+2026-12-01T01:52:42.4760736Z   ...
+2026-12-01T01:52:42.4761196Z # Subtest: the restricted profile advertises only implemented capabilities
+2026-12-01T01:52:42.4761882Z ok 19 - the restricted profile advertises only implemented capabilities
+2026-12-01T01:52:42.4762336Z   ---
+2026-12-01T01:52:42.4762800Z   duration_ms: 341.3902
+2026-12-01T01:52:42.4763383Z   type: 'test'
+2026-12-01T01:52:42.4763631Z   ...
+2026-12-01T01:52:42.4764086Z # Subtest: WASM anchored corpus: overlapping string accumulator moves
+2026-12-01T01:52:42.4765111Z not ok 20 - WASM anchored corpus: overlapping string accumulator moves
+2026-12-01T01:52:42.4765550Z   ---
+2026-12-01T01:52:42.4765777Z   duration_ms: 6212.6902
+2026-12-01T01:52:42.4766076Z   type: 'test'
+2026-12-01T01:52:42.4766523Z   location: 'D:\\a\\crispbasic\\crispbasic\\tests\\wasm-runtime.test.mjs:44:5'
+2026-12-01T01:52:42.4767049Z   failureType: 'testCodeFailure'
+2026-12-01T01:52:42.4767353Z   error: |-
+2026-12-01T01:52:42.4767636Z     Expected values to be strictly equal:
+2026-12-01T01:52:42.4767995Z     + actual - expected
+2026-12-01T01:52:42.4768263Z     
+2026-12-01T01:52:42.4768476Z     + 'timeout'
+2026-12-01T01:52:42.4768912Z     - 'completed'
+2026-12-01T01:52:42.4769143Z     
+2026-12-01T01:52:42.4769355Z   code: 'ERR_ASSERTION'
+2026-12-01T01:52:42.4769624Z   name: 'AssertionError'
+2026-12-01T01:52:42.4769897Z   expected: 'completed'
+2026-12-01T01:52:42.4770170Z   actual: 'timeout'
+2026-12-01T01:52:42.4770419Z   operator: 'strictEqual'
+2026-12-01T01:52:42.4770677Z   stack: |-
+2026-12-01T01:52:42.4771159Z     TestContext.<anonymous> (file:///D:/a/crispbasic/crispbasic/tests/wasm-runtime.test.mjs:50:16)
+2026-12-01T01:52:42.4774366Z     process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-01T01:52:42.4775385Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-01T01:52:42.4776265Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-12-01T01:52:42.4776947Z   ...
+2026-12-01T01:52:42.4777517Z # Subtest: WASM anchored corpus: structured loops, procedures, functions, arrays and strings
+2026-12-01T01:52:42.4778415Z ok 21 - WASM anchored corpus: structured loops, procedures, functions, arrays and strings
+2026-12-01T01:52:42.4779608Z   ---
+2026-12-01T01:52:42.4779842Z   duration_ms: 165.424
+2026-12-01T01:52:42.4780320Z   type: 'test'
+2026-12-01T01:52:42.4780548Z   ...
+2026-12-01T01:52:42.4781049Z # Subtest: WASM anchored corpus: numbered source and real tokenization
+2026-12-01T01:52:42.4781919Z ok 22 - WASM anchored corpus: numbered source and real tokenization
+2026-12-01T01:52:42.4782437Z   ---
+2026-12-01T01:52:42.4783049Z   duration_ms: 125.3581
+2026-12-01T01:52:42.4783321Z   type: 'test'
+2026-12-01T01:52:42.4783756Z   ...
+2026-12-01T01:52:42.4784128Z # Subtest: WASM anchored corpus: Latin-1 string bytes
+2026-12-01T01:52:42.4784630Z ok 23 - WASM anchored corpus: Latin-1 string bytes
+2026-12-01T01:52:42.4784981Z   ---
+2026-12-01T01:52:42.4807745Z   duration_ms: 107.4362
+2026-12-01T01:52:42.4814190Z   type: 'test'
+2026-12-01T01:52:42.4814835Z   ...
+2026-12-01T01:52:42.4815305Z # Subtest: WASM anchored corpus: nested function stack and local scope
+2026-12-01T01:52:42.4815947Z ok 24 - WASM anchored corpus: nested function stack and local scope
+2026-12-01T01:52:42.4816319Z   ---
+2026-12-01T01:52:42.4816545Z   duration_ms: 118.278
+2026-12-01T01:52:42.4816779Z   type: 'test'
+2026-12-01T01:52:42.4816985Z   ...
+2026-12-01T01:52:42.4817330Z # Subtest: WASM anchored corpus: DATA, READ and RESTORE
+2026-12-01T01:52:42.4818337Z ok 25 - WASM anchored corpus: DATA, READ and RESTORE
+2026-12-01T01:52:42.4818693Z   ---
+2026-12-01T01:52:42.4819119Z   duration_ms: 98.9966
+2026-12-01T01:52:42.4819522Z   type: 'test'
+2026-12-01T01:52:42.4819754Z   ...
+2026-12-01T01:52:42.4820413Z # Subtest: WASM anchored corpus: fixed line input and byte input
+2026-12-01T01:52:42.4821277Z ok 26 - WASM anchored corpus: fixed line input and byte input
+2026-12-01T01:52:42.4821627Z   ---
+2026-12-01T01:52:42.4821821Z   duration_ms: 106.8837
+2026-12-01T01:52:42.4822039Z   type: 'test'
+2026-12-01T01:52:42.4822226Z   ...
+2026-12-01T01:52:42.4822504Z # Subtest: WASM anchored corpus: raw VDU bytes
+2026-12-01T01:52:42.4822901Z ok 27 - WASM anchored corpus: raw VDU bytes
+2026-12-01T01:52:42.4823185Z   ---
+2026-12-01T01:52:42.4823390Z   duration_ms: 118.8361
+2026-12-01T01:52:42.4823705Z   type: 'test'
+2026-12-01T01:52:42.4824084Z   ...
+2026-12-01T01:52:42.4824509Z # Subtest: WASM anchored corpus: handled BASIC errors
+2026-12-01T01:52:42.4825348Z ok 28 - WASM anchored corpus: handled BASIC errors
+2026-12-01T01:52:42.4825813Z   ---
+2026-12-01T01:52:42.4826184Z   duration_ms: 117.0535
+2026-12-01T01:52:42.4826563Z   type: 'test'
+2026-12-01T01:52:42.4826880Z   ...
+2026-12-01T01:52:42.4840432Z # Subtest: WASM anchored corpus: explicit program exit
+2026-12-01T01:52:42.4840835Z ok 29 - WASM anchored corpus: explicit program exit
+2026-12-01T01:52:42.4841076Z   ---
+2026-12-01T01:52:42.4841232Z   duration_ms: 74.0462
+2026-12-01T01:52:42.4841397Z   type: 'test'
+2026-12-01T01:52:42.4841546Z   ...
+2026-12-01T01:52:42.4841748Z # Subtest: WASM anchored corpus: empty source
+2026-12-01T01:52:42.4842013Z ok 30 - WASM anchored corpus: empty source
+2026-12-01T01:52:42.4842219Z   ---
+2026-12-01T01:52:42.4842360Z   duration_ms: 79.2639
+2026-12-01T01:52:42.4842521Z   type: 'test'
+2026-12-01T01:52:42.4842659Z   ...
+2026-12-01T01:52:42.4842965Z # Subtest: streamed output cannot be mutated by observers and matches the final bytes
+2026-12-01T01:52:42.4843465Z ok 31 - streamed output cannot be mutated by observers and matches the final bytes
+2026-12-01T01:52:42.4843757Z   ---
+2026-12-01T01:52:42.4844129Z   duration_ms: 89.0885
+2026-12-01T01:52:42.4844294Z   type: 'test'
+2026-12-01T01:52:42.4844437Z   ...
+2026-12-01T01:52:42.4844781Z # Subtest: unhandled errors preserve original editor positions and BASIC line numbers
+2026-12-01T01:52:42.4845276Z ok 32 - unhandled errors preserve original editor positions and BASIC line numbers
+2026-12-01T01:52:42.4845575Z   ---
+2026-12-01T01:52:42.4845806Z   duration_ms: 203.7551
+2026-12-01T01:52:42.4846048Z   type: 'test'
+2026-12-01T01:52:42.4846248Z   ...
+2026-12-01T01:52:42.4846686Z # Subtest: token record limits are reported before executing truncated source
+2026-12-01T01:52:42.4847133Z ok 33 - token record limits are reported before executing truncated source
+2026-12-01T01:52:42.4847503Z   ---
+2026-12-01T01:52:42.4847715Z   duration_ms: 88.2835
+2026-12-01T01:52:42.4847965Z   type: 'test'
+2026-12-01T01:52:42.4848150Z   ...
+2026-12-01T01:52:42.4848423Z # Subtest: interactive INPUT suspends and resumes nested function frames
+2026-12-01T01:52:42.4848821Z ok 34 - interactive INPUT suspends and resumes nested function frames
+2026-12-01T01:52:42.4849076Z   ---
+2026-12-01T01:52:42.4849213Z   duration_ms: 162.3107
+2026-12-01T01:52:42.4849369Z   type: 'test'
+2026-12-01T01:52:42.4849504Z   ...
+2026-12-01T01:52:42.4849781Z # Subtest: interactive input can be supplied before a worker finishes starting
+2026-12-01T01:52:42.4850185Z ok 35 - interactive input can be supplied before a worker finishes starting
+2026-12-01T01:52:42.4850442Z   ---
+2026-12-01T01:52:42.4850576Z   duration_ms: 202.1476
+2026-12-01T01:52:42.4850743Z   type: 'test'
+2026-12-01T01:52:42.4850881Z   ...
+2026-12-01T01:52:42.4851223Z # Subtest: ON ERROR LOCAL survives an asynchronous INPUT and returns through its procedure frame
+2026-12-01T01:52:42.4851731Z ok 36 - ON ERROR LOCAL survives an asynchronous INPUT and returns through its procedure frame
+2026-12-01T01:52:42.4852114Z   ---
+2026-12-01T01:52:42.4852330Z   duration_ms: 151.6889
+2026-12-01T01:52:42.4852494Z   type: 'test'
+2026-12-01T01:52:42.4852637Z   ...
+2026-12-01T01:52:42.4852935Z # Subtest: closed input produces a BASIC error and remains catchable by ON ERROR
+2026-12-01T01:52:42.4853359Z ok 37 - closed input produces a BASIC error and remains catchable by ON ERROR
+2026-12-01T01:52:42.4853628Z   ---
+2026-12-01T01:52:42.4853762Z   duration_ms: 259.7336
+2026-12-01T01:52:42.4853917Z   type: 'test'
+2026-12-01T01:52:42.4854050Z   ...
+2026-12-01T01:52:42.4854586Z # Subtest: nonblocking and timed INKEY respect available bytes and an open input stream
+2026-12-01T01:52:42.4855065Z ok 38 - nonblocking and timed INKEY respect available bytes and an open input stream
+2026-12-01T01:52:42.4855373Z   ---
+2026-12-01T01:52:42.4855510Z   duration_ms: 426.6344
+2026-12-01T01:52:42.4855668Z   type: 'test'
+2026-12-01T01:52:42.4855806Z   ...
+2026-12-01T01:52:42.4856265Z # Subtest: INKEY skips CRLF residue without waiting for another byte
+2026-12-01T01:52:42.4856622Z ok 39 - INKEY skips CRLF residue without waiting for another byte
+2026-12-01T01:52:42.4856871Z   ---
+2026-12-01T01:52:42.4857009Z   duration_ms: 130.9897
+2026-12-01T01:52:42.4857164Z   type: 'test'
+2026-12-01T01:52:42.4857299Z   ...
+2026-12-01T01:52:42.4857635Z # Subtest: WAIT yields while preserving the BASIC stack and TIME advances monotonically
+2026-12-01T01:52:42.4858184Z ok 40 - WAIT yields while preserving the BASIC stack and TIME advances monotonically
+2026-12-01T01:52:42.4858531Z   ---
+2026-12-01T01:52:42.4858730Z   duration_ms: 214.3802
+2026-12-01T01:52:42.4858963Z   type: 'test'
+2026-12-01T01:52:42.4859171Z   ...
+2026-12-01T01:52:42.4859622Z # Subtest: tight loops are stopped by a deadline outside the interpreter worker
+2026-12-01T01:52:42.4860238Z ok 41 - tight loops are stopped by a deadline outside the interpreter worker
+2026-12-01T01:52:42.4860631Z   ---
+2026-12-01T01:52:42.4860834Z   duration_ms: 851.4017
+2026-12-01T01:52:42.4861068Z   type: 'test'
+2026-12-01T01:52:42.4861275Z   ...
+2026-12-01T01:52:42.4861826Z # Subtest: the deadline includes time suspended in INPUT
+2026-12-01T01:52:42.4862257Z ok 42 - the deadline includes time suspended in INPUT
+2026-12-01T01:52:42.4862576Z   ---
+2026-12-01T01:52:42.4862765Z   duration_ms: 206.3659
+2026-12-01T01:52:42.4862992Z   type: 'test'
+2026-12-01T01:52:42.4863188Z   ...
+2026-12-01T01:52:42.4863564Z # Subtest: output limits preserve exactly the accepted byte budget
+2026-12-01T01:52:42.4864098Z ok 43 - output limits preserve exactly the accepted byte budget
+2026-12-01T01:52:42.4864458Z   ---
+2026-12-01T01:52:42.4864653Z   duration_ms: 94.0446
+2026-12-01T01:52:42.4864885Z   type: 'test'
+2026-12-01T01:52:42.4865083Z   ...
+2026-12-01T01:52:42.4865559Z # Subtest: AbortSignal and cancellation while awaiting input leave the session reusable
+2026-12-01T01:52:42.4866303Z ok 44 - AbortSignal and cancellation while awaiting input leave the session reusable
+2026-12-01T01:52:42.4866766Z   ---
+2026-12-01T01:52:42.4866965Z   duration_ms: 260.2784
+2026-12-01T01:52:42.4867193Z   type: 'test'
+2026-12-01T01:52:42.4867386Z   ...
+2026-12-01T01:52:42.4867785Z # Subtest: reset and concurrent dispose wait for the old run to finish
+2026-12-01T01:52:42.4868351Z ok 45 - reset and concurrent dispose wait for the old run to finish
+2026-12-01T01:52:42.4868726Z   ---
+2026-12-01T01:52:42.4868927Z   duration_ms: 1.4835
+2026-12-01T01:52:42.4869146Z   type: 'test'
+2026-12-01T01:52:42.4869337Z   ...
+2026-12-01T01:52:42.4869819Z # Subtest: repeated and concurrent instances do not share interpreter variables or input
+2026-12-01T01:52:42.4870562Z ok 46 - repeated and concurrent instances do not share interpreter variables or input
+2026-12-01T01:52:42.4871005Z   ---
+2026-12-01T01:52:42.4871196Z   duration_ms: 261.0732
+2026-12-01T01:52:42.4871414Z   type: 'test'
+2026-12-01T01:52:42.4871604Z   ...
+2026-12-01T01:52:42.4872113Z # Subtest: busy sessions reject concurrent runs and invalid inputs are rejected before starting
+2026-12-01T01:52:42.4872906Z ok 47 - busy sessions reject concurrent runs and invalid inputs are rejected before starting
+2026-12-01T01:52:42.4873382Z   ---
+2026-12-01T01:52:42.4873574Z   duration_ms: 10.991
+2026-12-01T01:52:42.4873798Z   type: 'test'
+2026-12-01T01:52:42.4873985Z   ...
+2026-12-01T01:52:42.4874405Z # Subtest: missing WASM assets are host failures with a reusable idle session
+2026-12-01T01:52:42.4875349Z ok 48 - missing WASM assets are host failures with a reusable idle session
+2026-12-01T01:52:42.4875736Z   ---
+2026-12-01T01:52:42.4875940Z   duration_ms: 41.7904
+2026-12-01T01:52:42.4876182Z   type: 'test'
+2026-12-01T01:52:42.4876381Z   ...
+2026-12-01T01:52:42.4876883Z # Subtest: a worker exit or malformed result cannot impersonate successful BASIC completion
+2026-12-01T01:52:42.4877968Z ok 49 - a worker exit or malformed result cannot impersonate successful BASIC completion
+2026-12-01T01:52:42.4878684Z   ---
+2026-12-01T01:52:42.4880545Z   duration_ms: 148.2121
+2026-12-01T01:52:42.4881170Z   type: 'test'
+2026-12-01T01:52:42.4881390Z   ...
+2026-12-01T01:52:42.4881846Z # Subtest: an event observer failure terminates the worker and releases the session
+2026-12-01T01:52:42.4882485Z ok 50 - an event observer failure terminates the worker and releases the session
+2026-12-01T01:52:42.4882888Z   ---
+2026-12-01T01:52:42.4883089Z   duration_ms: 83.4799
+2026-12-01T01:52:42.4883316Z   type: 'test'
+2026-12-01T01:52:42.4883524Z   ...
+2026-12-01T01:52:42.4883713Z 1..50
+2026-12-01T01:52:42.4883890Z # tests 129
+2026-12-01T01:52:42.4884091Z # suites 0
+2026-12-01T01:52:42.4884300Z # pass 125
+2026-12-01T01:52:42.4884547Z # fail 4
+2026-12-01T01:52:42.4884755Z # cancelled 0
+2026-12-01T01:52:42.4884978Z # skipped 0
+2026-12-01T01:52:42.4885191Z # todo 0
+2026-12-01T01:52:42.4885427Z # duration_ms 14475.4961
+2026-12-01T01:52:42.5834550Z ##[error]Process completed with exit code 1.
+2026-12-01T01:52:42.6035499Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-01T01:52:42.6035892Z with:
+2026-12-01T01:52:42.6036166Z   name: crispbasic-windows-wasm-3c1b4d692aa0946b4f7d5cce945c142a479b9a09
+2026-12-01T01:52:42.6037726Z   path: .build/windows-wasm evidence & bytes
+.build/wasm/crispbasic.mjs
+.build/wasm/crispbasic.wasm
+.build/wasm/build.json
+.build/wasm/BBCSDL-LICENSE.txt
+.build/wasm/licenses
+.build/compiled-wasm-applications
+.build/windows-sdl evidence & bytes/crispbasic-sdl.js
+.build/windows-sdl evidence & bytes/crispbasic-sdl.wasm
+.build/windows-sdl evidence & bytes/build.json
+.build/windows-sdl evidence & bytes/licenses
+.build/windows-sdl-web-qualification.json
+
+2026-12-01T01:52:42.6039138Z   include-hidden-files: true
+2026-12-01T01:52:42.6039326Z   if-no-files-found: error
+2026-12-01T01:52:42.6039502Z   retention-days: 30
+2026-12-01T01:52:42.6039669Z   compression-level: 6
+2026-12-01T01:52:42.6039835Z   overwrite: false
+2026-12-01T01:52:42.6040017Z env:
+2026-12-01T01:52:42.6040244Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:42.6040616Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-01T01:52:42.6040973Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:42.6041297Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:42.6041618Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-01T01:52:42.6041956Z   EMSDK_PYTHON: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+2026-12-01T01:52:42.6042351Z   EMCC: D:\a\crispbasic\crispbasic\.build\emsdk tools\upstream\emscripten\emcc.bat
+2026-12-01T01:52:42.6042666Z ##[endgroup]
+2026-12-01T01:52:42.7869169Z (node:6276) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T01:52:42.7870202Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T01:52:42.7982260Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-01T01:52:42.7987620Z The least common ancestor is D:\a\crispbasic\crispbasic\.build. This will be the root directory of the artifact
+2026-12-01T01:52:42.7988448Z With the provided path, there will be 9 files uploaded
+2026-12-01T01:52:42.7992319Z Artifact name is valid!
+2026-12-01T01:52:42.7993614Z Root directory input is valid!
+2026-12-01T01:52:43.0940345Z Beginning upload of artifact content to blob storage
+2026-12-01T01:52:43.1395198Z (node:6276) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-01T01:52:43.3465300Z Uploaded bytes 123335
+2026-12-01T01:52:43.3854527Z Finished uploading artifact content to blob storage!
+2026-12-01T01:52:43.3855532Z SHA256 digest of uploaded artifact zip is ac9edfa01593bae01c278f3d398a251fea117cdb325855b84d94cf191956e4a6
+2026-12-01T01:52:43.3857191Z Finalizing artifact upload
+2026-12-01T01:52:43.7247872Z Artifact crispbasic-windows-wasm-3c1b4d692aa0946b4f7d5cce945c142a479b9a09.zip successfully finalized. Artifact ID 15443019077
+2026-12-01T01:52:43.7249147Z Artifact crispbasic-windows-wasm-3c1b4d692aa0946b4f7d5cce945c142a479b9a09 has been successfully uploaded! Final size is 123335 bytes. Artifact ID is 15443019077
+2026-12-01T01:52:43.7258145Z Artifact download URL: https://github.com/CrispStrobe/crispbasic/actions/runs/46556604301/artifacts/15443019077
+2026-12-01T01:52:43.7587017Z Post job cleanup.
+2026-12-01T01:52:43.9237584Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T01:52:43.9563963Z git version 2.56.1.windows.1
+2026-12-01T01:52:43.9639240Z Temporarily overriding HOME='D:\a\_temp\32081999-0034-4d87-bbef-6a7f5853bdf4' before making global git config changes
+2026-12-01T01:52:43.9640331Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:52:43.9650955Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory "D:\a\crispbasic\crispbasic\.build\emsdk tools"
+2026-12-01T01:52:44.0039510Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:52:44.0401004Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:52:44.6190829Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:52:44.6591579Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:52:45.2308285Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:52:45.2669883Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:52:45.9032836Z Post job cleanup.
+2026-12-01T01:52:46.0927808Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T01:52:46.1364993Z git version 2.56.1.windows.1
+2026-12-01T01:52:46.1440855Z Temporarily overriding HOME='D:\a\_temp\3cc6e63f-e7c3-4a87-aaac-e3e6df5da1ba' before making global git config changes
+2026-12-01T01:52:46.1441950Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T01:52:46.1450637Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\crispbasic\crispbasic
+2026-12-01T01:52:46.1887089Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T01:52:46.2279485Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T01:52:46.8065864Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T01:52:46.8414602Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T01:52:47.4004731Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T01:52:47.4359473Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T01:52:47.9790609Z Cleaning up orphan processes
+2026-12-01T01:52:48.0302071Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
