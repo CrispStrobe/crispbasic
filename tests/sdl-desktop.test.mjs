@@ -131,7 +131,8 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
     const launcher=files['CrispBASIC.app/Contents/MacOS/launcher'];assert.equal(launcher.mode,0o100755);
     if(process.platform==='darwin'){
         assert.equal(result.metadata.macAppSigning,'ad-hoc-resource-sealed');
-        assert.deepEqual(result.distribution,{signing:{mode:'ad-hoc',hardenedRuntime:false,secureTimestamp:false},notarization:null});
+        assert.deepEqual(result.distribution,{signing:{mode:'ad-hoc',hardenedRuntime:false,secureTimestamp:false},notarization:null,
+            archiveVerification:{signatureVerified:true,payloadBytesVerified:true,stapledTicketVerified:false}});
         assert.notEqual(launcher.sha,digest(binary));
         assert.ok(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources']);
         const unpacked=join(directory,'unpacked');await mkdir(unpacked);

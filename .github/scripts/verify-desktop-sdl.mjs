@@ -72,6 +72,8 @@ for(const fixture of cases){
             executable=join(unpacked,'CrispBASIC.app/Contents/MacOS/launcher');
             const app=join(unpacked,'CrispBASIC.app');
             assert.equal(built.metadata.macAppSigning,`${receipt.macOSSigning?.mode || 'ad-hoc'}-resource-sealed`);
+            assert.deepEqual(built.distribution.archiveVerification,
+                {signatureVerified:true,payloadBytesVerified:true,stapledTicketVerified:false});
             assert.ok((await readFile(join(app,'Contents/_CodeSignature/CodeResources'))).length);
             execFileSync('codesign',['--verify','--strict','--deep',app]);
             for(const name of ['launcher','bbcsdl'])execFileSync('codesign',['--verify','--strict',join(app,'Contents/MacOS',name)]);

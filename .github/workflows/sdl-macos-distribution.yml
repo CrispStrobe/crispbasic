@@ -57,6 +57,9 @@ jobs:
             filename:'examples/hello.bas',target:process.env.CRISP_BASIC_TARGET,
             output:`.build/macos-distribution/hello-${process.env.CRISP_BASIC_TARGET}.app.zip`});
           assert.equal(result.distribution.signing.mode, 'developer-id');
+          assert.equal(result.distribution.archiveVerification.signatureVerified, true);
+          assert.equal(result.distribution.archiveVerification.payloadBytesVerified, true);
+          assert.equal(result.distribution.archiveVerification.stapledTicketVerified, process.env.CRISP_BASIC_NOTARIZE === '1');
           if (process.env.CRISP_BASIC_NOTARIZE === '1') {
             assert.equal(result.distribution.notarization.status, 'Accepted');
             assert.equal(result.distribution.notarization.stapled, true);

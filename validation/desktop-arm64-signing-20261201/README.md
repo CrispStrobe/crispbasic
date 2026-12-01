@@ -75,6 +75,26 @@ official release metadata and the rerun source-suite log.
 **This is cross-build and static package evidence only. No Windows program
 was executed locally.** Native ARM64 execution remains the hosted gate below.
 
+## Exported macOS archive verification continuation
+
+The bundler now verifies the delivered ZIP as well as the staging app. It
+extracts the final ZIP into a fresh directory, checks the restored app's
+signature, compares every signed payload byte, and (when requested)
+validates the restored stapled ticket before the output destination is
+written. The distribution receipt records these checks separately under
+`archiveVerification`. Ad-hoc signing retains its deterministic ZIP writer
+and reports no notarization claim.
+
+The continuation's Linux source/package suite passed **367/367**, and its
+focused desktop/bundle/replay/workflow tests passed **49/49**, with no
+failures or skips. [archive-roundtrip-result.json](archive-roundtrip-result.json)
+records exact changed source hashes and command results;
+[archive-roundtrip-evidence.tar.gz](archive-roundtrip-evidence.tar.gz) retains
+both logs. Native macOS `codesign`, `ditto`, and `stapler` were not executed
+locally. The existing macOS packaging tests independently extract and verify
+the exported app in native CI; the manual distribution workflow additionally
+requires the final archive receipt and, when selected, the restored ticket.
+
 ## Remaining qualification
 
 These are Linux-side source, packaging and differential results. They do not
