@@ -37,6 +37,7 @@ const cases=[
     {name:'graphics-and-readback',source:'MODE 8\nGCOL 0,1\nRECTANGLE FILL 0,0,80,80\nGCOL 0,2\nRECTANGLE FILL 120,0,80,80\nPRINT "POINT=";POINT(20,20);":";POINT(140,20);":";POINT(220,20)\nPRINT "RGB=";TINT(20,20)<>TINT(140,20)\nEND',expected:/POINT=1:2:0\r\nRGB=-1\r\n/},
     {name:'sound-envelope',source:'ENVELOPE 1,1,0,0,0,0,0,0,126,0,0,-126,126,126\nSOUND 1,1,100,1\nWAIT 10\nPRINT "AUDIO=";ADVAL(-6)\nEND',expected:/AUDIO=16\r\n/},
     {name:'native-system-api',source:'SYS "SDL_GetTicks" TO ticks%\nPRINT "API=";ticks%>=0\nPRINT "EVAL=";EVAL("6*7")\nEND',expected:/API=-1\r\nEVAL=42\r\n/},
+    {name:'native-mixed-sys-arguments',source:'angle#=1E-100:scale#=2.5\nSYS "SDL_CreateRGBSurface",0,10,20,32,&FF0000,&FF00,&FF,&FF000000 TO surface%%\nIF surface%%=0 ERROR 255,"surface allocation failed"\nSYS "rotozoomSurface",surface%%,angle#,scale#,0 TO scaled%%\nIF scaled%%=0 ERROR 255,"surface scaling failed"\nPRINT "SIZE=";!(scaled%%+16);":";!(scaled%%+20)\nSYS "SDL_FreeSurface",scaled%%\nSYS "SDL_FreeSurface",surface%%\nEND',expected:/SIZE=25:50\r\n/},
     {name:'binary-vdu',source:'VDU 65,0,255,13,10\nEND',bytes:Buffer.from([65,0,255,13,10])},
     {name:'mouse',source:'MOUSE x%,y%,b%\nPRINT "MOUSE=";b%\nEND',expected:/MOUSE=0\r\n/},
     {name:'on-error',source:'ON ERROR PRINT "CAUGHT=";ERR:END\nERROR 123,"expected"',expected:/CAUGHT=123\r\n/},
@@ -70,7 +71,9 @@ for(const fixture of cases){
             execFileSync('ditto',['-x','-k',built.path,unpacked]);
             executable=join(unpacked,'CrispBASIC.app/Contents/MacOS/launcher');
             const app=join(unpacked,'CrispBASIC.app');
-            assert.equal(built.metadata.macAppSigning,'ad-hoc-resource-sealed');
+            assert.equal(built.metadata.macAppSigning,`${receipt.macOSSigning?.mode || 'ad-hoc'}-resource-sealed`);
+            assert.deepEqual(built.distribution.archiveVerification,
+                {signatureVerified:true,payloadBytesVerified:true,stapledTicketVerified:false});
             assert.ok((await readFile(join(app,'Contents/_CodeSignature/CodeResources'))).length);
             execFileSync('codesign',['--verify','--strict','--deep',app]);
             for(const name of ['launcher','bbcsdl'])execFileSync('codesign',['--verify','--strict',join(app,'Contents/MacOS',name)]);
@@ -91,13 +94,15 @@ for(const fixture of cases){
             direct:{exitCode:direct.status,stdoutSha256:digest(direct.stdout)},runs});
     }finally{await rm(directory,{recursive:true,force:true});}
 }
-assert.equal(records.length,9);assert.ok(records.every(record=>record.runs.length===2));
+assert.equal(records.length,10);assert.ok(records.every(record=>record.runs.length===2));
 const sourcePaths=execFileSync('git',['ls-files','src/','scripts/','sdl/','.github/scripts/verify-desktop-sdl.mjs'],{encoding:'utf8'}).trim().split('\n');
 const sourceInputs=Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,digest(await readFile(path))])));
 const result={schemaVersion:1,passed:true,target:target.name,host:{platform:process.platform,architecture:process.arch,node:process.version},
     revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
-    worktreeStatus:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}),sourceInputs,expectedCases:9,cases:records,
+    worktreeStatus:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}),sourceInputs,expectedCases:10,cases:records,
     runtime:{receiptSha256:digest(await readFile(join(pack,'runtime.json'))),runtimeSha256:digest(runtimeBytes)},
     limits:['Software rendering and dummy audio verify native graphics/readback and sound queues, not physical speakers or human device input.',
-        'macOS images are ad-hoc signed; notarization and Developer ID distribution are not established.']};
+        ...(target.platform==='darwin'?[receipt.macOSSigning?.mode==='developer-id'?
+            'This gate executes Developer ID signed applications; notarization is a separate final distribution step.':
+            'macOS images are ad-hoc signed; notarization and Developer ID distribution are not established.']:[])]};
 await writeFile(join(output,'results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
