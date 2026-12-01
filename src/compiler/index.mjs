@@ -806,6 +806,10 @@ class Parser {
     }
     definition(t) {
         if (this.context) this.error('nested definitions are unsupported', t);
+        const record = this.prepared.lines.find(line => line.line === t.line);
+        if (record.text.slice(0, t.column - 1).trim())
+            this.error('DEF must start its physical line so BBC BASIC can discover the definition', t,
+                'definition-placement');
         const name = this.token;
         if (name.kind !== 'name' || !/^(PROC|FN)/.test(name.value))
             this.error('DEF requires a PROC or FN name', name, 'syntax');
@@ -834,11 +838,22 @@ class Parser {
         }) : [];
         if (new Set(params.map((p) => p.name + (p.array ? '()' : ''))).size !== params.length)
             this.error('duplicate parameter', name, 'syntax');
+        // Executing DEF skips its physical record. Only a function whose
+        // complete result is on that record is safe to pass through; a
+        // multiline definition would execute its body outside a call frame.
+        const reachable = !this.mainTerminated;
+        if (reachable && (this.statementLevel !== 1 || !name.value.startsWith('FN') || !this.is('=')))
+            this.error('reachable DEF requires a single-line FN result; multiline definitions must follow an unconditional top-level END, QUIT or ERROR',
+                t, 'definition-fallthrough');
         const def = {kind: 'definition', name: name.value, params, body: [], t};
         this.context = def;
         if (this.take('=')) {
             if (name.value.startsWith('PROC')) this.error('a PROC cannot return a value', name, 'type');
             def.body = [{kind: 'return', value: this.expression(), t}];
+            if (reachable && (this.tokens[this.i - 1].line !== t.line ||
+                !['eol', 'eof'].includes(this.token.kind)))
+                this.error('a reachable single-line DEF FN result must end its physical line', t,
+                    'definition-fallthrough');
         } else {
             this.separators();
             def.body = this.sequence(name.value.startsWith('PROC') ? ['ENDPROC'] : ['DEF']);
@@ -872,12 +887,6 @@ class Parser {
                 'forbidden-feature'
             );
         if (this.take('DEF')) {
-            if (!this.context && !this.mainTerminated)
-                this.error(
-                    'DEF may only follow an unconditional top-level END or QUIT; execution into a definition is unsupported',
-                    t,
-                    'definition-fallthrough'
-                );
             return this.definition(t);
         }
         if (this.take('PRINT')) {
@@ -1265,6 +1274,7 @@ class Parser {
         if (this.take('ERROR')) {
             const code = this.expression();
             this.expect(',');
+            if (!this.context && this.statementLevel === 1) this.mainTerminated = true;
             return {kind: 'error', code, value: this.expression(), t};
         }
         if (t.kind === 'name' && t.value.startsWith('PROC')) {
