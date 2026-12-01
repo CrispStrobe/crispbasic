@@ -18,13 +18,14 @@ emitter #34 and graphics-host PR #32 are outside this exact execution snapshot.
 | Windows ARM64 | 15518303716 | 10 | 20 | Passed |
 | Windows x64 | 15523281686 | 10 | 20 | Passed |
 | macOS x64 | 15522690370 | 10 | 20 | Passed |
+| macOS ARM64 | 15526518283 | 10 | 20 | Passed |
 
 Each platform uses the same ten scenarios: graphics/readback, sound queues,
 native APIs, mixed integer/floating SYS arguments, binary VDU output, mouse,
 ON ERROR, resources/caller working directory, explicit exit status, and inline
 assembly. Every scenario runs directly once and from a relocated bundle twice.
 The exit-code fixture intentionally returns 7; all other fixtures return 0.
-All sixty retained relocated stderr streams are empty. Counts overlap the
+All eighty retained relocated stderr streams are empty. Counts overlap the
 hosted workflow and must not be added as another test suite.
 
 `verification.json` binds each original archive to the GitHub-advertised SHA-256,
@@ -50,15 +51,25 @@ and run:
 python3 validation/desktop-native-20261201/verify-artifacts.py --archives /path/to/archives
 ```
 
-## Remaining gate and qualification boundary
+## Completed hosted gate and qualification boundary
 
-At the recorded workflow snapshot, the macOS ARM64 SDL job is still queued.
-The other seven SDL jobs succeeded: these three desktop hosts, Linux x64 and
-ARM64, ARMv7 through QEMU, and the three-engine offline/browser SDL job.
-A pending job is not a successful execution. The implementation PR has not
-been advanced by this archival evidence commit.
+The original `workflow-snapshot.json`, preserved at evidence commit `9228e2fc`,
+records three completed native desktop artifacts while macOS ARM64 was queued.
+The later `workflow-completion.json` records all eight SDL jobs succeeding,
+including macOS ARM64 job `142845745127`. Its newly available artifact
+`15526518283` was independently checked to the same standard as the first three:
+archive digest and CRCs, all 94 source fingerprints, 24 runtime files, launcher,
+sample bundle, ten native scenarios and twenty relocated executions. Its host
+receipt confirms `darwin`/`arm64`, `crossCompiled: false`, and empty stderr.
 
-macOS x64 establishes the default ad-hoc resource seal and exported archive
+This completion establishes all four desktop hosts, Linux x64 and ARM64,
+ARMv7 through QEMU, and the three-engine offline/browser SDL job for the exact
+tested merge `6a7bfce2`. The separate native/WASM runtime workflow and later
+combined-source qualification have their own results and are not implied by
+this SDL success. The implementation PR has not been advanced by these
+archival evidence commits.
+
+Both macOS CPUs establish the default ad-hoc resource seal and exported archive
 verification exercised by the hosted verifier. No Developer ID credentials,
 Apple notarization submission, physical audio output or human input device were
 used or claimed by this qualification. Software rendering and dummy audio

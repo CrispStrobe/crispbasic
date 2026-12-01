@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REVISION = '6a7bfce21d9554b93d31516a55452018251fc5ea'
 RUN = 46704214084
 ARTIFACTS = {
+    'macos-arm64': (15526518283, '6b627886b138dbf3cf7d78b06d0abfe5950340e8e0c4436c78b093f78d54e25f', 'macos-arm64'),
     'windows-arm64': (15518303716, '4507e17bd5a5e8147b2a2770237cbf6acb6a572719cf02cfff097af6870b42be', 'arm64'),
     'windows-x64': (15523281686, 'd2ef8cbf7e4a3e0d558d0d4581304ebe6e2f1f0aa6be18886c259206e57a654e', 'windows-x64'),
     'macos-x64': (15522690370, '2189d9926a00c8e1b6e6584433cc347ac3b178ec77a08be397b358a0d470f2af', 'macos-x64'),

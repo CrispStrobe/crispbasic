@@ -5,6 +5,201 @@
   "head": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489",
   "base": "f835e719ca5ee2c7172282a8a498fa6426acf119",
   "platforms": {
+    "macos-arm64": {
+      "artifactId": 15526518283,
+      "artifactBytes": 3101086,
+      "artifactSha256": "6b627886b138dbf3cf7d78b06d0abfe5950340e8e0c4436c78b093f78d54e25f",
+      "host": {
+        "platform": "darwin",
+        "architecture": "arm64",
+        "node": "v22.23.5"
+      },
+      "sourceInputsVerified": 94,
+      "sourceLineEndings": {
+        "LF": 94,
+        "CRLF": 0
+      },
+      "runtimeFilesVerified": 24,
+      "sourceCases": 10,
+      "relocatedRuns": 20,
+      "stderrEmpty": true,
+      "nativeExecution": true,
+      "crossCompiled": false,
+      "retainedFiles": {
+        "sdl-desktop-qualification/graphics-and-readback.1.stdout": {
+          "bytes": 53,
+          "sha256": "eb7a3735ad4785b6a21df79e565b1be6c992db24f06d3b204c5851a4e6327c50"
+        },
+        "sdl-desktop-qualification/graphics-and-readback.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/graphics-and-readback.2.stdout": {
+          "bytes": 53,
+          "sha256": "eb7a3735ad4785b6a21df79e565b1be6c992db24f06d3b204c5851a4e6327c50"
+        },
+        "sdl-desktop-qualification/graphics-and-readback.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/sound-envelope.1.stdout": {
+          "bytes": 10,
+          "sha256": "4c129050066349729e2736d19c7fef9285d14c5efbfa8f819ae548441f437ddf"
+        },
+        "sdl-desktop-qualification/sound-envelope.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/sound-envelope.2.stdout": {
+          "bytes": 10,
+          "sha256": "4c129050066349729e2736d19c7fef9285d14c5efbfa8f819ae548441f437ddf"
+        },
+        "sdl-desktop-qualification/sound-envelope.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-system-api.1.stdout": {
+          "bytes": 17,
+          "sha256": "cdcce0ac728607219c5f9540151b7f2ff66695cc224fc473313eacc84c861cc3"
+        },
+        "sdl-desktop-qualification/native-system-api.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-system-api.2.stdout": {
+          "bytes": 17,
+          "sha256": "cdcce0ac728607219c5f9540151b7f2ff66695cc224fc473313eacc84c861cc3"
+        },
+        "sdl-desktop-qualification/native-system-api.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-mixed-sys-arguments.1.stdout": {
+          "bytes": 12,
+          "sha256": "8a2860e59c6010aebd0bc04f9627367ef5f6a30ee5216106f4e5d2b9ee237924"
+        },
+        "sdl-desktop-qualification/native-mixed-sys-arguments.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-mixed-sys-arguments.2.stdout": {
+          "bytes": 12,
+          "sha256": "8a2860e59c6010aebd0bc04f9627367ef5f6a30ee5216106f4e5d2b9ee237924"
+        },
+        "sdl-desktop-qualification/native-mixed-sys-arguments.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/binary-vdu.1.stdout": {
+          "bytes": 5,
+          "sha256": "76d04b349840e2065f489c0dfa011445ae0ddb640254e93b7d4c6f7968decdfb"
+        },
+        "sdl-desktop-qualification/binary-vdu.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/binary-vdu.2.stdout": {
+          "bytes": 5,
+          "sha256": "76d04b349840e2065f489c0dfa011445ae0ddb640254e93b7d4c6f7968decdfb"
+        },
+        "sdl-desktop-qualification/binary-vdu.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/mouse.1.stdout": {
+          "bytes": 9,
+          "sha256": "dbd7f8640675a31e52a0490db6383dc9c5b0348b211e68947dd5f2e730c9c79b"
+        },
+        "sdl-desktop-qualification/mouse.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/mouse.2.stdout": {
+          "bytes": 9,
+          "sha256": "dbd7f8640675a31e52a0490db6383dc9c5b0348b211e68947dd5f2e730c9c79b"
+        },
+        "sdl-desktop-qualification/mouse.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/on-error.1.stdout": {
+          "bytes": 12,
+          "sha256": "b98f713a4cd6b019257cdb5ad7b33515e1e4d5a25dc5dd279320e98baae81583"
+        },
+        "sdl-desktop-qualification/on-error.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/on-error.2.stdout": {
+          "bytes": 12,
+          "sha256": "b98f713a4cd6b019257cdb5ad7b33515e1e4d5a25dc5dd279320e98baae81583"
+        },
+        "sdl-desktop-qualification/on-error.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/resources-and-cwd.1.stdout": {
+          "bytes": 27,
+          "sha256": "75050680d6676f26306f72c16d3e8222b45f6199d6b9ebc36eeea19612c522d7"
+        },
+        "sdl-desktop-qualification/resources-and-cwd.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/resources-and-cwd.2.stdout": {
+          "bytes": 27,
+          "sha256": "75050680d6676f26306f72c16d3e8222b45f6199d6b9ebc36eeea19612c522d7"
+        },
+        "sdl-desktop-qualification/resources-and-cwd.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/quit.1.stdout": {
+          "bytes": 6,
+          "sha256": "2e422c9294b300fc3f35040108008ea408d8480b6369a83419752f2c2170fc63"
+        },
+        "sdl-desktop-qualification/quit.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/quit.2.stdout": {
+          "bytes": 6,
+          "sha256": "2e422c9294b300fc3f35040108008ea408d8480b6369a83419752f2c2170fc63"
+        },
+        "sdl-desktop-qualification/quit.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-inline-assembly.1.stdout": {
+          "bytes": 12,
+          "sha256": "ce4c57a598066bc4aeaf45d9b6f235b3fbf8fedd308c3aeea6beee45da31781c"
+        },
+        "sdl-desktop-qualification/native-inline-assembly.1.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/native-inline-assembly.2.stdout": {
+          "bytes": 12,
+          "sha256": "ce4c57a598066bc4aeaf45d9b6f235b3fbf8fedd308c3aeea6beee45da31781c"
+        },
+        "sdl-desktop-qualification/native-inline-assembly.2.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sdl-desktop-qualification/results.json": {
+          "bytes": 19615,
+          "sha256": "2a8fc0be97e64225bf619dd5fad0af338cbd24bed07365a16aa6911721627b1c"
+        },
+        "sdl/native/macos-arm64/runtime/runtime.json": {
+          "bytes": 30699,
+          "sha256": "41d0709d06619f59cd331d3d8237396713f4dbf3e11505d190dd2076180d8fce"
+        }
+      },
+      "limits": [
+        "Software rendering and dummy audio verify native graphics/readback and sound queues, not physical speakers or human device input.",
+        "macOS images are ad-hoc signed; notarization and Developer ID distribution are not established."
+      ]
+    },
     "windows-arm64": {
       "artifactId": 15518303716,
       "artifactBytes": 3605317,
