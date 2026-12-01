@@ -418,7 +418,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string') return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -779,8 +779,18 @@ class Parser {
         if (this.take('ERL')) { this.hasErrorTrapping = true; return {kind: 'err-line', t}; }
         if (this.take('REPORT$')) { this.hasErrorTrapping = true; return {kind: 'report-string', t}; }
         if (this.take('WIDTH')) {
-            if (this.is('(')) this.error('WIDTH(string$) requires graphics and is outside the compiled subset', t);
+            if (this.take('(')) {
+                this.graphics(t);
+                const text = this.expression();
+                const end = this.expect(')');
+                return {kind: 'graphics-width', text, endLine: end.line, t};
+            }
             return {kind: 'constant', value: 'WIDTH', t};
+        }
+        if (this.take('POS') || this.take('VPOS')) {
+            this.graphics(t);
+            return {kind: 'graphics-value', name: t.value, operation: t.value === 'POS' ? 13 : 14,
+                args: [], endLine: t.line, t};
         }
         if (this.take('POINT') || this.take('TINT')) {
             this.graphics(t);
@@ -794,9 +804,17 @@ class Parser {
         }
         if (this.take('GET') || this.take('GET$')) {
             this.graphics(t);
-            if (this.is('(') || this.is('#'))
-                this.error('compiled GET and GET$ support keyboard input only; screen and file forms are outside this interface', t,
+            if (this.is('#'))
+                this.error('compiled GET and GET$ support keyboard and screen queries only; file forms are outside this interface', t,
                     'unsupported-graphics-form');
+            if (this.take('(')) {
+                const x = this.expression();
+                this.expect(',');
+                const y = this.expression();
+                const end = this.expect(')');
+                return {kind: 'graphics-value', name: t.value, operation: 15,
+                    args: [x, y], endLine: end.line, t};
+            }
             return {kind: 'graphics-value', name: t.value, operation: 4, args: [], endLine: t.line, t};
         }
         if (this.take('INKEY') || this.take('INKEY$')) {
@@ -2007,9 +2025,26 @@ class Generator {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${e.endLine};`);
                 if (!e.name.endsWith('$')) return this.temp(`cb_integer_value(${result}[0])`);
+                if (e.operation === 15) {
+                    const buf = this.fresh('screen_bytes'), len = this.fresh('screen_len'), packed = this.fresh('screen_packed');
+                    this.emit(`unsigned char ${buf}[4]; size_t ${len} = 0;`);
+                    this.emit(`if (${result}[0] >= 0) { uint32_t ${packed} = (uint32_t)${result}[0]; while (${len} < 4u && (${packed} & 255u)) { ${buf}[${len}++] = (unsigned char)(${packed} & 255u); ${packed} >>= 8; } }`);
+                    return this.temp(`cb_string_value(${buf}, ${len})`);
+                }
                 const byte = this.fresh('graphics_key');
                 this.emit(`unsigned char ${byte} = (unsigned char)${result}[0];`);
                 return this.temp(`cb_string_value(&${byte}, ${e.operation === 3 ? `${result}[0] == -1 ? 0u : 1u` : '1u'})`);
+            }
+            case 'graphics-width': {
+                const value = this.expression(e.text);
+                const text = this.fresh('width_text'), results = this.fresh('graphics_results');
+                this.emit(`cb_string *${text} = cb_text(${value});`);
+                this.emit(`if (${text}->length > 65536u) cb_fail("WIDTH string exceeds 65536-byte graphics host limit");`);
+                this.emit(`int32_t ${results}[1] = {0};`);
+                this.emit(`cb_line = ${this.parser.hasContinuations ? e.endLine : e.t.line};`);
+                this.emit(`cb_platform_graphics_request(16, (const int32_t *)(const void *)(${text}->length ? ${text}->data : (const unsigned char *)""), (int32_t)${text}->length, ${results}, 1);`);
+                this.emit(`cb_release(${value});`);
+                return this.temp(`cb_integer_value(${results}[0])`);
             }
             case 'array-query': {
                 const array = this.fresh('array'), name = this.name(e.variable);

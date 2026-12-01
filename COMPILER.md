@@ -637,8 +637,7 @@ They are not passing qualification for this compiler. The interpreter and
 bundler file routes retain their existing behavior.
 
 Other syntax outside the table also receives a source diagnostic. Current
-examples include file operations,
-`WIDTH(string$)`, screen-character `GET(x,y)`, unsupported graphics forms,
+examples include file operations, unsupported graphics forms,
 and interpreter formatting-system variables. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `INPUT` forms with multiple embedded prompt
