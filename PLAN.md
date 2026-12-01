@@ -13,8 +13,11 @@ Priorities 2–8 are implemented. The later compiler graphics emitter
 ([#34](https://github.com/CrispStrobe/crispbasic/pull/34)), matrix dot product
 ([#36](https://github.com/CrispStrobe/crispbasic/pull/36)), and opt-in hosted
 file I/O ([#37](https://github.com/CrispStrobe/crispbasic/pull/37)) are also
-merged. The hosted-file-I/O CLI/runtime contract is under a separate audit;
-its merge does not establish qualification of every opt-in filesystem route.
+merged. [#41](https://github.com/CrispStrobe/crispbasic/pull/41) repairs the
+opt-in native byte-stream contract with local differential and repository
+baseline qualification; its hosted gates remain pending. `PRINT#` and `INPUT#`
+remain refused, and the standard compiled WASI/Brickwright hosts expose no
+filesystem ABI. This file-I/O opt-in is therefore limited to `native`.
 
 The external corpus already has **34 required artifact-build routes and 68
 unchanged-original builds**, including Pico flash and all seven SDK boards.
@@ -26,6 +29,8 @@ the boundary for subsequent compiler-pin refreshes are recorded below.
 | Windows ARM64 SDL and macOS distribution signing | [#31](https://github.com/CrispStrobe/crispbasic/pull/31); final hosted gates remain required before integration |
 | Compiled graphics query host/browser qualification | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); qualify the merged emitter with the host at the current PR head |
 | Consumer-adoption record | [#38](https://github.com/CrispStrobe/crispbasic/pull/38); reconciles `ACK-INTEGRATION.md` with downstream work |
+| Native byte-stream file-I/O correction | [#41](https://github.com/CrispStrobe/crispbasic/pull/41); implementation and Windows CI wiring are saved, with hosted qualification still required |
+| Proposed automatic main integration | [#39](https://github.com/CrispStrobe/crispbasic/pull/39); the workflow still requires review and is not an adopted merge gate |
 | External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
 
 Recheck remote heads and CI before continuing these lanes. Historical
