@@ -175,7 +175,8 @@ export async function bundleSDL(source, {
         if (process.platform === 'darwin') {
             const signed = await createSignedMacAppDistribution(appEntries, {configuration: signing});
             bytes = signed.bytes;
-            distribution = {signing: signed.signing, notarization: signed.notarization};
+            distribution = {signing: signed.signing, notarization: signed.notarization,
+                archiveVerification: signed.archiveVerification};
         } else bytes = createMacAppZip(appEntries);
     }
     await mkdir(dirname(destination), {recursive: true});

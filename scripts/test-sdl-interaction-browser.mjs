@@ -91,13 +91,18 @@ import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 const query=new URLSearchParams(location.search), fixture=query.get('fixture'), reference=query.has('reference');
 const canvas=document.getElementById('canvas');
-window.requests=[];window.timerTicks=0;setInterval(()=>window.timerTicks++,5);
+window.requests=[];window.runtimeMessages=[];window.timerTicks=0;setInterval(()=>window.timerTicks++,5);
 window.byteOutput=()=>{
  if(reference&&window.module){const p=module._crisp_sdl_output(),n=module._crisp_sdl_output_length();return [...module.HEAPU8.slice(p,p+n)];}
  return window.stream?[...stream.output]:[];
 };
 const createModule=async options=>{
- const attempt=sdlResources.begin(options.canvas), module=await createCrispBasicSDL(options);
+ const capture=callback=>value=>{
+  if(runtimeMessages.length<64)runtimeMessages.push(String(value).slice(0,2048));
+  if(callback)callback(value);
+ };
+ const attempt=sdlResources.begin(options.canvas), module=await createCrispBasicSDL({...options,
+  print:capture(options.print),printErr:capture(options.printErr)});
  attempt.module=module;window.module=module;
  const submit=module._crisp_sdl_request_submit;
  module._crisp_sdl_request_submit=(operation,...args)=>{
@@ -123,7 +128,8 @@ document.getElementById('start').onclick=async()=>{
     locateFile:()=>location.origin+'/runtime.wasm',print:()=>{},printErr:()=>{},
     preRun:[m=>{m.FS.mkdirTree('/lib');m.FS.writeFile('/program.bas',program);
      m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';}]});
-   if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed');
+   if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed (exit '+
+    module._crisp_sdl_exit_code()+'): '+runtimeMessages.join(' | '));
    window.ready=true;
    const timer=setInterval(()=>{
     if(!module._crisp_sdl_finished())return;clearInterval(timer);

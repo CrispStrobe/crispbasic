@@ -284,6 +284,7 @@ npm run test:sdl-stream
 npm run test:sdl-stream:browser
 npm run test:compiler:graphics
 npm run test:sdl-interaction:browser
+node scripts/test-graphics-protocol-browser.mjs
 ```
 
 The live browser gate builds actual applications for both WASM targets,
@@ -302,6 +303,18 @@ against separately executed full SDL source, including text windows,
 Latin-1/UTF-8 character packing and width/control-byte boundaries. These
 checks exercise the host contract independently of the coordinated compiler
 emitter; they are labeled as host-only evidence in the browser receipt.
+
+The separate graphics transport browser suite runs independent WASM guests
+through direct page hosts and actual workers. It covers all operation shapes,
+signed values, binary and maximum-size WIDTH payloads, byte ownership, ordered
+output, guest range validation, budgets, cancellation, late provider replies,
+deadlines and session reuse. It also checks the explicit worker-isolation error
+on ordinary pages. This suite needs no SDL runtime or graphics driver and does
+not establish display semantics or BASIC-language parity. The runtime workflow
+runs it in Chromium, Firefox and WebKit and retains source-hashed receipts;
+cleanup failures make those receipts fail too. See the
+[text-query qualification record](validation/graphics-text-queries-20261201/README.md)
+for the completed Firefox transport run and the outstanding SDL gate.
 
 Missing runtimes fail these execution suites. The
 [current qualification record](validation/compiled-sdl-interaction-20261130/README.md)

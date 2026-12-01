@@ -80,6 +80,7 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         if (!sealBytes.length) throw new Error('macOS resource signature is missing');
         signed.push({path: seal, bytes: sealBytes});
         let bytes = createMacAppZip(signed), notarization = null;
+        const distribution = join(staging, 'distribution.zip');
         if (configuration.notarizationProfile) {
             const submission = join(staging, 'submission.zip');
             await writeFile(submission, bytes, {flag: 'wx'});
@@ -93,14 +94,29 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
             sign(['--verify', '--strict', '--deep', app]);
             // Apple tickets may use extended filesystem metadata. ditto keeps
             // that metadata; the deterministic ZIP writer deliberately does not.
-            const distribution = join(staging, 'distribution.zip');
             runMacOSSigningTool('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, distribution]);
             bytes = await readFile(distribution);
             if (bytes.length > 512 * 1024 * 1024) throw new Error('Notarized SDL application exceeds ZIP size limit');
             notarization = {id: accepted.id, status: accepted.status, stapled: true, log};
+        } else await writeFile(distribution, bytes, {flag: 'wx'});
+        // Verify the exact archive bytes that will be delivered. A valid
+        // staging app alone does not establish that its resource seal or
+        // extended-metadata ticket survived ZIP creation and extraction.
+        const extracted = join(staging, 'archive-verification');
+        await mkdir(extracted);
+        runMacOSSigningTool('/usr/bin/ditto', ['-x', '-k', distribution, extracted]);
+        const restoredApp = join(extracted, 'CrispBASIC.app');
+        sign(['--verify', '--strict', '--deep', restoredApp]);
+        if (configuration.mode === 'developer-id') verifyMacOSDeveloperID(restoredApp);
+        for (const entry of signed) {
+            if (!(await readFile(join(extracted, entry.path))).equals(Buffer.from(entry.bytes)))
+                throw new Error('macOS distribution archive altered a signed payload: ' + entry.path);
         }
+        if (notarization) runMacOSSigningTool('/usr/bin/xcrun', ['stapler', 'validate', restoredApp]);
         return {bytes, signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
-            secureTimestamp: configuration.mode === 'developer-id'}, notarization};
+            secureTimestamp: configuration.mode === 'developer-id'}, notarization,
+            archiveVerification: {signatureVerified: true, payloadBytesVerified: true,
+                stapledTicketVerified: Boolean(notarization)}};
     } finally { await rm(staging, {recursive: true, force: true}); }
 }
 

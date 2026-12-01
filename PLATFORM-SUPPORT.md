@@ -90,9 +90,14 @@ Set the notarization profile when creating the final bundle to request
 submission. The operation must return `Accepted`, then staple and validate
 the ticket and re-verify the app signature before replacing an output file.
 The final ZIP is made with Apple's `ditto` to preserve ticket metadata.
+Before writing the destination, the bundler extracts that final ZIP into a
+fresh directory, verifies its app signature and every signed payload byte,
+and validates the restored stapled ticket. Ad-hoc archives receive the same
+signature and payload round-trip checks, without a notarization claim.
 Rejected or incomplete submissions leave an existing destination intact.
 The returned distribution receipt retains the submission ID, status and
-notary log separately from the already sealed application metadata.
+notary log separately from the already sealed application metadata, and
+records these final archive checks under `archiveVerification`.
 Developer ID timestamps and notarization are external distribution steps;
 their output is not claimed to be byte-reproducible.
 
