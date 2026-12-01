@@ -2001,7 +2001,7 @@ class Generator {
         });
         return out;
     }
-    pointer(variable, owners = null) {
+    pointer(variable, owners = null, onOwner = null) {
         if (variable.kind === 'struct-member') {
             const slot = this.structSlotPtr(variable);
             if (variable.indices === null) {
@@ -2031,6 +2031,7 @@ class Generator {
         if (owners) {
             this.emit(`${arr} = cb_copy_array(&${arr});`);
             owners.push(arr);
+            onOwner?.(arr);
         }
         this.emit(`size_t ${index} = 0;`);
         variable.indices.forEach((expression, dimension) => {
@@ -2266,10 +2267,21 @@ class Generator {
                     argument.t, 'unsupported-return-string-side-effect');
         }
         const returned = new Map(), owners = [];
-        let scope;
+        const stagedStructCall = this.parser.hasErrorTrapping && def?.params.some(parameter => parameter.structArray);
+        let scope, pending, argumentsOwner;
         if (def) {
             scope = this.fresh('parameters');
             this.emit(`cb_scope_record *${scope} = NULL;`);
+            if (stagedStructCall) {
+                this.hasStagedStructCalls = true;
+                pending = this.fresh('pending_call');
+                argumentsOwner = this.fresh('arguments');
+                // Each actual owns at most one value and one RETURN-element
+                // array snapshot. Stack storage is fixed by the source arity.
+                this.emit(`cb_pending_argument ${argumentsOwner}[${count * 2}] = {{0}};`);
+                this.emit(`cb_pending_call ${pending} = {cb_pending_top, &${scope}, ${argumentsOwner}, ${count * 2}u};`);
+                this.emit(`cb_pending_top = &${pending};`);
+            }
             for (const parameter of def.params) {
                 if (parameter.struct) {
                     this.emit(`cb_capture_struct(&${scope}, &${this.structName(parameter.name)});`);
@@ -2287,6 +2299,11 @@ class Generator {
                 this.emit(`${parameter.array ? 'cb_capture_array' : 'cb_capture'}(&${scope}, &${name});`);
             }
         }
+        const stage = (index, kind, member, value) => {
+            if (!stagedStructCall) return;
+            this.emit(`${argumentsOwner}[${index}].value.${member} = ${value};`);
+            this.emit(`${argumentsOwner}[${index}].kind = ${kind};`);
+        };
         const values = e.args.map((argument, index) => {
             const parameter = def?.params[index];
             if (parameter?.struct) {
@@ -2296,6 +2313,7 @@ class Generator {
                 const value = this.fresh('argument');
                 this.emit(`if (!*${slot}) cb_fail("Unknown structure");`);
                 this.emit(`cb_struct *${value} = cb_struct_retain(*${slot});`);
+                stage(index, 3, 'structure', value);
                 return value;
             }
             if (argument.kind === 'struct-ref')
@@ -2307,6 +2325,7 @@ class Generator {
                 const value = this.fresh('argument');
                 this.emit(`if (!${sa}.ptr) cb_fail("array not dimensioned");`);
                 this.emit(`cb_struct_array *${value} = cb_struct_array_retain(${sa}.ptr);`);
+                stage(index, 4, 'structures', value);
                 return value;
             }
             if (argument.kind === 'struct-array-ref')
@@ -2325,6 +2344,7 @@ class Generator {
                     this.emit(`cb_array ${value} = cb_return_array_argument(${target});`);
                     returned.set(index, target);
                 } else this.emit(`cb_array ${value} = cb_array_argument(&${this.name(argument)});`);
+                stage(index, 2, 'array', value);
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${argument.endLine};`);
                 if (variableKind(parameter.name) !== variableKind(argument.name))
                     this.emit('cb_fail("type mismatch in array argument");');
@@ -2338,13 +2358,15 @@ class Generator {
                     this.error('RETURN parameters require an unparenthesized scalar variable or array element',
                         argument.t, 'unsupported-return-argument');
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${argument.t.line};`);
-                const pointer = this.pointer(argument, owners), target = this.fresh('return_target');
+                const pointer = this.pointer(argument, owners, owner => stage(count + index, 2, 'array', owner)),
+                    target = this.fresh('return_target');
                 this.emit(`cb_var *${target} = ${pointer};`);
                 if (this.parser.hasContinuations) this.emit(`cb_line = ${argument.callEndLine};`);
                 this.emit(`cb_ensure(${target});`);
                 value = this.temp(`cb_get(${target})`);
                 returned.set(index, target);
             } else value = this.expression(argument);
+            stage(index, 1, 'scalar', value);
             // The reference checks scalar argument types during evaluation,
             // before later array or scalar arguments can have side effects.
             if (parameter) this.emit(`(void)${parameter.name.endsWith('$') ? 'cb_text' : 'cb_number'}(${value});`);
@@ -2355,10 +2377,12 @@ class Generator {
         const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
         if (e.kind === 'procedure') {
             this.emit(`${call};`);
+            if (stagedStructCall) this.emit(`cb_pending_top = ${pending}.prev;`);
             for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
             return null;
         }
         const result = this.temp(call);
+        if (stagedStructCall) this.emit(`cb_pending_top = ${pending}.prev;`);
         for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
         this.emit(`cb_line = ${this.parser.hasContinuations ? e.endLine : e.t.line};`);
         return result;
@@ -3359,6 +3383,14 @@ class Generator {
                 for (const ef of defInfo.errFrames) this.emit(`cb_err_frame ${ef}; memset(&${ef}, 0, sizeof ${ef});`);
                 this.emit(`cb_call_frame cb_cf = {cb_call_top, &cb_scope${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
             }
+            const stagedStructCall = this.parser.hasErrorTrapping && def.params.some(parameter => parameter.structArray);
+            if (stagedStructCall) {
+                this.hasStagedStructCalls = true;
+                // The callee frame now owns the saved bindings. Actuals stay
+                // tracked until their reverse-order binding succeeds, while
+                // RETURN-element snapshots stay owned by the caller.
+                this.emit('cb_pending_call *cb_parameters = cb_pending_top; cb_parameters->scope_slot = NULL;');
+            }
             // Actual values are staged left-to-right, then transferred in the
             // reference's reverse order. Scalar and array names are distinct.
             for (let j = def.params.length - 1; j >= 0; j--) {
@@ -3366,15 +3398,18 @@ class Generator {
                 if (p.struct) {
                     const n = this.structName(p.name);
                     this.emit(`cb_struct_bind(&${n}, cb_arg_${j}); cb_struct_release(cb_arg_${j});`);
+                    if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
                     continue;
                 }
                 if (p.structArray) {
                     const n = this.structArrayName(p.name);
                     this.emit(`cb_struct_array_bind(&${n}, cb_arg_${j}); cb_struct_array_release(cb_arg_${j});`);
+                    if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
                     continue;
                 }
                 const n = this.name(p);
                 this.emit(`${p.array ? 'cb_bind_array' : 'cb_set'}(&${n}, cb_arg_${j});`);
+                if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
             }
             def.params.forEach((parameter, index) => {
                 if (parameter.returnParameter)
@@ -3547,7 +3582,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n');
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024

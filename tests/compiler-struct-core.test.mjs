@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
-import {structArrayQueryCases, structArrayQueryRefusals} from './compiler-struct-cases.mjs';
+import {structArrayQueryCases, structArrayQueryRefusals, structArrayArgumentCases} from './compiler-struct-cases.mjs';
 
 const smoke = 'DIM p{x%, s$}\np.x% = 7 : p.s$ = "ok"\nPRINT ;p.x%;p.s$\n';
 
@@ -78,8 +78,9 @@ test('structure-array query syntax preserves source-mapped refusal on every targ
     }
 });
 
-test('structure-array query error unwinding preserves its allocation plateau under ASan/UBSan', async t => {
-    const source = structArrayQueryCases.find(fixture => fixture.name.includes('releases local arrays')).source;
+test('structure-array queries and staged arguments preserve allocations under ASan/UBSan', async t => {
+    const fixtures = [structArrayQueryCases.find(fixture => fixture.name.includes('releases local arrays')),
+        ...structArrayArgumentCases.filter(fixture => fixture.allocationProbe)];
     // Count actual generated-runtime ownership independently of LSan, whose
     // ptrace support is unavailable in some executor environments. First and
     // repeated failures may retain the final REPORT$ but no per-query array.
@@ -103,7 +104,7 @@ static void tracked_free(void *p) { if(p)--live_allocations; free(p); }
 static void report_allocations(void) { fprintf(stderr,"%zu\\n",live_allocations); }
 int main(void) { atexit(report_allocations); return cb_example_main(); }
 `;
-    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+    for (const {name, source} of fixtures) for (const numericProfile of ['native-bbcsdl', 'binary64']) {
         const counts = [];
         for (const iterations of [1, 25]) {
             const dir = await workspace(t), file = join(dir, 'query.c'), bin = join(dir, 'query');
@@ -121,6 +122,6 @@ int main(void) { atexit(report_allocations); return cb_example_main(); }
             assert.match(run.stderr.toString(), /^\d+\n$/);
             counts.push(Number(run.stderr.toString()));
         }
-        assert.equal(counts[1], counts[0], `${numericProfile} retains resources for each failed DIM query`);
+        assert.equal(counts[1], counts[0], `${numericProfile} retains resources: ${name}`);
     }
 });

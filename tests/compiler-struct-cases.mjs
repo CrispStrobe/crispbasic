@@ -217,8 +217,43 @@ export const structArrayQueryRefusals = [
         '10 DIM a{(3) x%}', '90 PRINT DIM(a{()} ,1)', '100 END'), line: 2, basicLine: 90, code: 27},
 ];
 
+const stagedArgumentSource = (actuals, formals, body = ['ENDPROC'], helpers = []) => querySource(
+    'FOR i%=1 TO 10', 'PROCouter', 'NEXT', 'PRINT "clean"', 'END',
+    'DEF PROCouter', 'LOCAL a{()},s{},v$()', 'DIM a{(1) text$},s{text$},v$(1)',
+    'a{(0)}.text$=STRING$(200,"a")', 's.text$=STRING$(200,"s")', 'v$(0)=STRING$(200,"v")',
+    'ON ERROR LOCAL ENDPROC', `PROCtarget(${actuals})`, 'ENDPROC',
+    `DEF PROCtarget(${formals})`, ...body, ...helpers);
+
+export const structArrayArgumentCases = [
+    {name: 'later argument failure releases mixed staged values and parameter snapshots', allocationProbe: true,
+        source: stagedArgumentSource('a{()},s{},v$(),STRING$(200,"t"),1 DIV 0', 'b{()},p{},v$(),text$,n'),
+        output: 'clean\r\n'},
+    {name: 'parameter conversion failure releases actuals not yet bound', allocationProbe: true,
+        source: stagedArgumentSource('a{()},s{},v$(),STRING$(200,"t"),4294967296', 'b{()},p{},v$(),text$,n%'),
+        output: 'clean\r\n'},
+    {name: 'failed RETURN subscript releases its retained destination array', allocationProbe: true,
+        source: stagedArgumentSource('a{()},v$(FNfail)', 'b{()},RETURN text$', ['ENDPROC'],
+            ['DEF FNfail', 'ERROR 99,"index"', '=0']), output: 'clean\r\n'},
+    {name: 'callee errors release caller RETURN destination ownership after binding', allocationProbe: true,
+        source: stagedArgumentSource('a{()},v$(0)', 'b{()},RETURN text$', ['ERROR 99,"body"', 'ENDPROC']),
+        output: 'clean\r\n'},
+    {name: 'failed argument evaluation preserves earlier side effects on formal globals', source: querySource(
+        'DIM a{(1) text$}', 'x=100:y=0', 'ON ERROR PRINT ;x;":";y;":";ERR:END',
+        'PROCtarget(a{()},FNside,1 DIV 0)', 'END', 'DEF FNside', 'x=200:y=300', '=1',
+        'DEF PROCtarget(b{()},x,y)', 'ENDPROC'), output: '200:300:18\r\n'},
+    {name: 'nested LOCAL handlers retain the outer call staged structure-array ownership', source: querySource(
+        'DIM a{(1) text$}', 'a{(0)}.text$="live"', 'PROCuse(a{()},FNsafe(a{()}))', 'PRINT a{(0)}.text$', 'END',
+        'DEF FNsafe(b{()})', 'ON ERROR LOCAL =7', 'ERROR 99,"caught"', '=0',
+        'DEF PROCuse(c{()},n%)', 'PRINT ;n%;":";c{(0)}.text$', 'ENDPROC'), output: '7:live\r\nlive\r\n'},
+    {name: 'successful structure-array calls retain RETURN-element destinations until copyback', source: querySource(
+        'DIM a{(1) text$},v$(1)', 'a{(0)}.text$="array"', 'v$(0)="value"',
+        'ON ERROR PRINT REPORT$:END', 'PROCuse(a{()},v$(0))', 'PRINT a{(0)}.text$;":";v$(0)', 'END',
+        'DEF PROCuse(b{()},RETURN text$)', 'b{(0)}.text$+="!"', 'text$+="!"', 'ENDPROC'),
+        output: 'array!:value!\r\n'}
+];
+
 export function registerCompilerStructs({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of [...structCases, ...structArrayQueryCases]) {
+    for (const fixture of [...structCases, ...structArrayQueryCases, ...structArrayArgumentCases]) {
         test(`compiler structs / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());

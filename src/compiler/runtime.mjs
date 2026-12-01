@@ -1519,6 +1519,41 @@ static cb_value cb_input(int kind) {
 }
 static void cb_input_end(void){free(cb_input_buffer);cb_input_buffer=NULL;cb_input_length=cb_input_position=0;}
 #ifdef CB_HAS_ERROR_TRAPPING
+#ifdef CB_STAGED_STRUCT_CALLS
+typedef struct {
+    int kind;
+    union { cb_value scalar; cb_array array; cb_struct *structure; cb_struct_array *structures; } value;
+} cb_pending_argument;
+typedef struct cb_pending_call {
+    struct cb_pending_call *prev;
+    cb_scope_record **scope_slot;
+    cb_pending_argument *arguments;
+    size_t count;
+} cb_pending_call;
+static cb_pending_call *cb_pending_top = NULL;
+static void cb_pending_discard(cb_pending_call *call) {
+    size_t i;
+    for (i = 0; i < call->count; i++) {
+        cb_pending_argument *arg = &call->arguments[i];
+        if (arg->kind == 1) cb_release(arg->value.scalar);
+        else if (arg->kind == 2) cb_free_array(&arg->value.array);
+        else if (arg->kind == 3) cb_struct_release(arg->value.structure);
+        else if (arg->kind == 4) cb_struct_array_release(arg->value.structures);
+    }
+    /* No formal has been bound before entry into the callee. Discard its
+     * snapshots without restoring them: earlier argument side effects remain
+     * visible when a later argument raises an error. */
+    if (call->scope_slot) while (*call->scope_slot) {
+        cb_scope_record *record = *call->scope_slot;
+        *call->scope_slot = record->next;
+        if (record->array == 4) cb_struct_release(record->saved.structure);
+        else if (record->array == 5) cb_struct_array_release(record->saved.struct_array.ptr);
+        else if (record->array) cb_free_array(&record->saved.vector);
+        else if (record->saved.scalar.defined) cb_release(record->saved.scalar.value);
+        free(record);
+    }
+}
+#endif
 typedef struct cb_call_frame {
     struct cb_call_frame *prev;
     cb_scope_record **scope_slot;
@@ -1532,6 +1567,9 @@ typedef struct cb_err_frame {
     cb_call_frame *owner_call;
     cb_scope_record **scope_slot;
     cb_scope_record *saved_scope;
+#ifdef CB_STAGED_STRUCT_CALLS
+    cb_pending_call *saved_pending;
+#endif
 #ifdef CB_HAS_GOSUB
     cb_gosub_stack *gosub_slot;
     size_t saved_gosub_depth;
@@ -1561,6 +1599,9 @@ static void cb_err_arm(cb_err_frame *frame, cb_call_frame *owner, cb_scope_recor
     frame->owner_call = owner;
     frame->scope_slot = scope_slot;
     frame->saved_scope = scope_slot ? *scope_slot : NULL;
+#ifdef CB_STAGED_STRUCT_CALLS
+    frame->saved_pending = cb_pending_top;
+#endif
 #ifdef CB_HAS_GOSUB
     frame->gosub_slot = gosub_slot;
     frame->saved_gosub_depth = gosub_slot ? gosub_slot->depth : 0;
@@ -1621,6 +1662,13 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
         if (len) memcpy(cb_err_report->data, msg, len);
         cb_err_report->data[len] = 0;
     }
+#ifdef CB_STAGED_STRUCT_CALLS
+    while (cb_pending_top != target->saved_pending) {
+        cb_pending_call *pending = cb_pending_top;
+        cb_pending_top = pending->prev;
+        cb_pending_discard(pending);
+    }
+#endif
     while (cb_call_top && cb_call_top != target->owner_call) {
         cb_call_frame *cf = cb_call_top;
         cb_call_top = cf->prev;
