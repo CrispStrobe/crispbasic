@@ -29,14 +29,14 @@ the boundary for subsequent compiler-pin refreshes are recorded below.
 
 | Work still open | Existing owner / integration point |
 | --- | --- |
-| Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general WASM/descendant jobs remain required |
+| Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general CI was cancelled, so WASM/descendant jobs and the current integration base remain unqualified |
 | Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
-| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `dfa27f02`; channel-argument fixes and `compile --allow-file-io` have passing local qualification; final hosted gates remain queued |
+| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `dfa27f02`; channel-argument fixes and `compile --allow-file-io` have passing local qualification; six hosted jobs have passed, with the remaining selected gates queued or awaiting dependencies |
 | Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45), stacked on #41; current-base checks, complete matrix coverage, partial retries and reviewer/status vetoes pass 87 workflow tests; integrate #41 first, then retarget to main and qualify that base |
-| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42), repaired at `7f917a0b`; adjacent-comma grammar, error identity/order, binding lifetime, shape ownership and numbered control flow have focused native/WASM qualification; hosted integration remains required |
+| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42), repaired at `7f917a0b`, evidence at `8c82c767`; adjacent-comma grammar, error identity/order, binding lifetime, shape ownership and numbered control flow pass 75 focused and 124 adjacent tests; hosted integration remains required |
 | Native compiled SDL host and integration | [#48](https://github.com/CrispStrobe/crispbasic/pull/48) preserves #41/#32/#40/#43/#47 as ancestors, adds ordered native pipe transport and the actual pinned SDL provider; local Linux execution passes, Linux ARM64/macOS hosted checks remain required |
 | Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `c5a95661`; preserve both its new test registration and #41's core/native file-test separation when reconciling package.json |
-| Continued DIM declarations | [#46](https://github.com/CrispStrobe/crispbasic/pull/46), repaired at `3250459d`; split name/brace continuations now fail closed with native/WASM oracle evidence; preserve legal continuations after the opening brace |
+| Continued DIM declarations | [#46](https://github.com/CrispStrobe/crispbasic/pull/46), repaired at `3250459d`, evidence at `0ec1c868`; split name/brace continuations now fail closed with 95 passing native/WASM/core tests; preserve legal continuations after the opening brace |
 | External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
 
 PR #48 supersedes the initial native transport/CLI integration in #43/#47
@@ -592,8 +592,9 @@ valid, SHA-256
 Every receipt's source fingerprint matches that head. The existing ARM CPU
 and Windows WASM runs also succeeded. A temporary combination with main
 `ae996ea` passed 380 source/package tests and 28 workflow tests, with no
-skips. These checks do not replace the queued general WASM job or claim
-that the host changes have already merged.
+skips. The general CI run was subsequently cancelled, including its WASM
+job, and its dependent compiler jobs did not execute. These historical checks
+do not establish complete current-base qualification or a merged host change.
 
 [Preserved audit, browser receipts and integration-test logs](https://github.com/CrispStrobe/crispbasic/tree/4501aaa1d15a5dd997003df7fd77dee69f2573c8/validation/graphics-query-audit-20261201)
 record the original artifact hashes and historical tested base. The successful
