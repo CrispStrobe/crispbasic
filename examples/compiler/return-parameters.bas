@@ -3,7 +3,7 @@ n%=3
 s$="go"
 DIM values%(0)
 values%(0)=4
-PROCupdate(n%,s$,values%(0))
+ON (n%>0)+3 PROCupdate(values%(0),s$,n%),PROCupdate(n%,s$,values%(0))
 PRINT ;n%;":";s$;":";values%(0)
 END
 DEF PROCupdate(RETURN number%,RETURN text$,RETURN element%)
