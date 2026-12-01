@@ -206,8 +206,9 @@ have merged. The earlier compiler-file freeze and deferred-emitter statement
 are historical. At this reconciliation, desktop
 [#31](https://github.com/CrispStrobe/crispbasic/pull/31) remains at
 `5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489` with
-[three native platform qualifications](https://github.com/CrispStrobe/crispbasic/blob/9228e2fc5e4ab8561752edee9926438d2963a9ce/validation/desktop-native-20261201/README.md) complete and macOS ARM64 still queued;
-graphics [#32](https://github.com/CrispStrobe/crispbasic/pull/32) remains under
+[four native SDL platform qualifications](https://github.com/CrispStrobe/crispbasic/blob/ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf/validation/desktop-native-20261201/README.md)
+complete: all eight SDL workflow jobs passed. Its separate native-compiler and
+portable-host jobs remain queued. Graphics [#32](https://github.com/CrispStrobe/crispbasic/pull/32) remains under
 review at `b8458b77f98d3f033d7e4c0129416323c2a45b36` with fresh hosted
 qualification pending. These workstreams require
 their own current qualification and integration before the consumer advances
