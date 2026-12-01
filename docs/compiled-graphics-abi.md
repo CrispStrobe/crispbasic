@@ -136,6 +136,14 @@ Actual SDL display, input and audio execution is qualified separately.
 Revision-2 transport tests use independent hand-encoded guest modules to
 exercise exact raw text bytes, empty and maximum-size strings, invalid guest
 pointers/counts, worker payload validation, queue limits and cancellation.
+`scripts/test-graphics-protocol-browser.mjs` executes those ABI contracts in
+actual page and worker hosts, including repeated WIDTH calls after a provider
+mutates its byte snapshot, late replies after cancellation, deadline errors,
+worker disposal and the cross-origin-isolation boundary. Every run writes a
+source-hashed `graphics-protocol-browser-<engine>.json` receipt. A cleanup
+failure fails both the test and its receipt. This custom-provider gate is
+independent of the SDL renderer and the BBC source emitter.
+
 The SDL interaction browser suite includes 44 text queries in five groups
 inside each target's readback case: mode/TAB/cursor order, text windows,
 Latin-1 and packed UTF-8 characters, control-byte filtering, empty strings,

@@ -71,17 +71,21 @@ before(async () => {
 }, {timeout: 30000});
 
 after(async () => {
+    receipt.cleanupErrors = [];
     try { await browser?.close(); }
+    catch (failure) { receipt.cleanupErrors.push({stage: 'browser', error: String(failure)}); }
     finally {
         if (server?.listening) {
-            server.closeAllConnections();
-            await new Promise((yes, no) => server.close(error => error ? no(error) : yes()));
+            try {
+                server.closeAllConnections();
+                await new Promise((yes, no) => server.close(error => error ? no(error) : yes()));
+            } catch (failure) { receipt.cleanupErrors.push({stage: 'server', error: String(failure)}); }
         }
         receipt.sourceInputsUnchanged = (await Promise.all(sourceInputs.map(async value =>
             digest(await readFile(join(root, value.path))) === value.sha256))).every(Boolean);
         receipt.expectedTests = registered.length;
         receipt.completedAt = new Date().toISOString();
-        receipt.passed = receipt.sourceInputsUnchanged && receipt.tests.length === registered.length &&
+        receipt.passed = receipt.cleanupErrors.length === 0 && receipt.sourceInputsUnchanged && receipt.tests.length === registered.length &&
             receipt.tests.every(value => value.status === 'passed');
         await writeFile(join(directory, `graphics-protocol-browser-${engine}.json`), JSON.stringify(receipt, null, 2) + '\n');
         assert.equal(receipt.passed, true, 'every graphics transport case must run with unchanged inputs');
@@ -108,7 +112,11 @@ function verify(name, run, {isolated = true} = {}) {
             assert.deepEqual(errors, [], 'no unhandled browser errors');
             record.status = 'passed';
         } catch (failure) { record.status = 'failed'; record.error = String(failure); throw failure; }
-        finally { record.durationMs = Math.round(performance.now() - started); await context.close(); }
+        finally {
+            try { await context.close(); }
+            catch (failure) { record.status = 'failed'; record.cleanupError = String(failure); throw failure; }
+            finally { record.durationMs = Math.round(performance.now() - started); }
+        }
     });
 }
 
@@ -270,7 +278,7 @@ verify('provider failures and deadlines release real browser workers', async (pa
                 let called = false, signal;
                 try {
                     await session.run(graphicsWasm({operation: 14, args: []}), {
-                        timeoutMs: mode === 'timeout' ? 1000 : 10000,
+                        timeoutMs: mode === 'timeout' ? 3000 : 10000,
                         onGraphics(operation, args, context) {
                             called = true; signal = context.signal;
                             if (mode === 'reject') return Promise.reject(Error('renderer unavailable'));
