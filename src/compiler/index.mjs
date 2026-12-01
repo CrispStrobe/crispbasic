@@ -3406,7 +3406,8 @@ export function compileSource(
         filename = 'main.bas',
         target = 'native',
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
-        allowFileIO = false
+        allowFileIO = false,
+        allowNativeGraphics = false
     } = {}
 ) {
     // The standard WASI and Brickwright hosts intentionally have no filesystem
@@ -3414,6 +3415,8 @@ export function compileSource(
     const hostedFileTarget = target === 'native';
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const enableFileIO = allowFileIO && hostedFileTarget && numericProfile !== 'portable-integer';
+    if (typeof allowNativeGraphics !== 'boolean') throw new TypeError('allowNativeGraphics must be a boolean');
+    const enableNativeGraphics = allowNativeGraphics && target === 'native' && numericProfile !== 'portable-integer';
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
         if (parsed.parser.graphicsToken)
@@ -3428,7 +3431,7 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
-    if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target))
+    if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
         parser.error('interactive graphics require a wasm32-wasi or wasm32-brickwright application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
     const generator = new Generator(prepared, parser, target, numericProfile),
@@ -3477,7 +3480,7 @@ typedef long double cb_real;
             independentImplementation: true,
             interpreterEmbedded: false,
             numericProfile,
-            ...(parser.graphicsToken ? {graphicsHostABI: 1} : {}),
+            ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length
