@@ -383,8 +383,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 if (before?.kind === 'keyword' && before.value === 'LET')
                     throw new CompileError('LET and its assignment target must begin on the same physical line',
                         t, prepared.filename, 'unsupported-continuation');
-                if (before?.kind === 'name' && after?.kind === 'operator' && after.value === '(')
-                    throw new CompileError('a name and its opening parenthesis must be on the same physical line',
+                if (before?.kind === 'name' && after?.kind === 'operator' && ['(', '{'].includes(after.value))
+                    throw new CompileError(`a name and its opening ${after.value === '(' ? 'parenthesis' : 'brace'} must be on the same physical line`,
                         t, prepared.filename, 'unsupported-continuation');
                 if ((before?.kind === 'operator' || (before?.kind === 'keyword' && ['AND', 'DIV', 'EOR', 'MOD', 'OR'].includes(before.value))) &&
                     after?.kind === 'operator' &&
