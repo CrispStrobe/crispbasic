@@ -31,11 +31,11 @@ the boundary for subsequent compiler-pin refreshes are recorded below.
 | --- | --- |
 | Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general CI was cancelled, so WASM/descendant jobs and the current integration base remain unqualified |
 | Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
-| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `dfa27f02`; channel-argument fixes and `compile --allow-file-io` have passing local qualification; six hosted jobs have passed, with the remaining selected gates queued or awaiting dependencies |
-| Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45), stacked on #41; current-base checks, complete matrix coverage, partial retries and reviewer/status vetoes pass 87 workflow tests; integrate #41 first, then retarget to main and qualify that base |
-| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42), repaired at `7f917a0b`, evidence at `8c82c767`; adjacent-comma grammar, error identity/order, binding lifetime, shape ownership and numbered control flow pass 75 focused and 124 adjacent tests; hosted integration remains required |
-| Native compiled SDL host and integration | [#48](https://github.com/CrispStrobe/crispbasic/pull/48) preserves #41/#32/#40/#43/#47 as ancestors, adds ordered native pipe transport and the actual pinned SDL provider; local Linux execution passes, Linux ARM64/macOS hosted checks remain required |
-| Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `c5a95661`; preserve both its new test registration and #41's core/native file-test separation when reconciling package.json |
+| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `d2c2e233` separates QEMU CPU parity from native-host ASan/UBSan; all 47 file-I/O comparisons pass in actual AArch64 guest code with the exact compiler, emulator and interpreter from the failed hosted run; fresh hosted gates remain required |
+| Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45) at `e2f21d0b` includes the #41 CPU qualification repair; 87 workflow tests pass; integrate the file-I/O prerequisite first, then retarget to main and qualify that base |
+| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42) at `2cdea068` releases retained actuals and formal snapshots when argument evaluation or binding fails; 99 focused, 239 adjacent and 12 independent sanitized executions pass, including allocation plateaus and preserved partial bindings; hosted integration remains required |
+| Native compiled SDL host and integration | [#48](https://github.com/CrispStrobe/crispbasic/pull/48) at `c1a60396` preserves #41/#32/#40/#43/#47, includes the file-I/O qualification repair, and terminates inherited-pipe helpers on timeout/cancellation; local real SDL tests pass, Linux ARM64/macOS hosted checks remain required |
+| Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `462fb387` preserves question mode after variable semicolons; 12 shared cases now compare against native and WASM BBCSDL (25 focused tests); `ci:compiler` is selected and integration is held |
 | Continued DIM declarations | [#46](https://github.com/CrispStrobe/crispbasic/pull/46), repaired at `3250459d`, evidence at `0ec1c868`; split name/brace continuations now fail closed with 95 passing native/WASM/core tests; preserve legal continuations after the opening brace |
 | External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
 
@@ -48,6 +48,13 @@ keyboard input and physical display/input/audio devices are not qualified.
 The compiled native SDL route is a local Node runner, not a standalone bundle.
 See `validation/native-sdl-compiled-20261201` for the tested source identities,
 receipts, baseline suites and remaining hosted gates.
+Its `continuation/` record qualifies process-group cleanup and the composed
+file-I/O test repair at `c1a60396`. The separate #41 ARM64 investigation
+reproduces the former sanitizer startup failure with a two-line C program;
+ordinary and UBSan-only guest builds pass, whereas ASan variants fail before
+the first output marker. No sanitizer failure is suppressed: the full
+ASan/UBSan fixture executes in native host compiler tests, and all guest
+behavioral comparisons continue to execute without skips.
 Developer ID signing/notarization hooks are present, but ad-hoc CI signatures
 do not establish a signed and notarized public distribution.
 
@@ -59,12 +66,13 @@ PR #48 resolves the earlier #43/#41 compiler-option and test-list conflicts,
 and the duplicate #47/#41 file-I/O CLI flag. Both native opt-ins require actual
 booleans and preserve the separate native file-parity suite. #42/#44/#46 remain
 separate compiler lanes; #44 still has an INPUT test-list overlap to reconcile.
-Its accepted prompt cases passed review probes, while prompt-only/trailing
-prompt or separator forms remain explicit unsupported cases. Rebase or merge
+Its semicolon question-state mismatch is repaired with shared native/WASM
+regressions; prompt-only/trailing prompt or separator forms remain explicit
+unsupported cases. Rebase or merge
 against current remote heads before combining those lanes.
 
 The current default-branch auto-merge policy is repaired by pending #45.
-#42, #46 and #48 remain held from automatic integration until their complete
+#41, #42, #44, #46 and #48 remain held from automatic integration until their complete
 current-head hosted checks and integration base are reviewed. Missing, skipped
 or historical checks do not qualify a combined tree. No default branch is
 advanced by the local qualification records.
