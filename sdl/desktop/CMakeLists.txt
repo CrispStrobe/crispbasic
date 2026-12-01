@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: BSD-3-Clause
 cmake_minimum_required(VERSION 3.24)
 project(CrispBasicDesktopSDL LANGUAGES C)
+# SDL's Apple sources are Objective-C. Enable the language in the common
+# parent before dependency directories inherit the compiler rules.
+if(APPLE)
+    enable_language(OBJC)
+endif()
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CRISP_OUTPUT}")
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Only statically linked third-party libraries" FORCE)
@@ -47,7 +52,6 @@ endforeach()
 set_property(SOURCE "${CRISP_UPSTREAM}/src/bbeval.c" APPEND PROPERTY COMPILE_OPTIONS -fmath-errno)
 target_link_libraries(bbcsdl PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,SDL2-static,SDL2_ttf,SDL2_net>" zlibstatic)
 if(APPLE)
-    enable_language(OBJC)
     target_sources(bbcsdl PRIVATE "${CRISP_UPSTREAM}/src/bbctmp.m")
     target_link_libraries(bbcsdl PRIVATE "-framework Foundation" m)
     target_link_options(bbcsdl PRIVATE -Wl,-export_dynamic)

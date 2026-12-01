@@ -82,3 +82,13 @@ test('desktop pack rejects case-folding resource aliases before writing a packag
     await assert.rejects(bundleSDL('END',{filename:join(directory,'program.bas'),target:'windows-x64',runtimePack:pack,
         assets:[{source:asset,path:'Data/a.bin'},{source:asset,path:'data/A.BIN'}]}),/Duplicate SDL archive path/);
 });
+
+test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{
+    const cmake=await readFile(new URL('../sdl/desktop/CMakeLists.txt',import.meta.url),'utf8');
+    const enable=/if\(APPLE\)\s+enable_language\(OBJC\)\s+endif\(\)/.exec(cmake);
+    assert.ok(enable,'Objective-C must be enabled in the Apple-only parent scope');
+    const firstDependency=cmake.indexOf('add_subdirectory(');
+    assert.ok(firstDependency>0 && enable.index<firstDependency,
+        'Dependency directories must inherit the Objective-C compiler rules');
+    assert.equal([...cmake.matchAll(/enable_language\(OBJC\)/g)].length,1);
+});
