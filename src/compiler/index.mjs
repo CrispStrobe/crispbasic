@@ -3365,6 +3365,7 @@ class Generator {
             this.definition = def;
             this.frameInfo = defInfo;
             const isFn = def.name.startsWith('FN');
+            const stagedStructCall = this.parser.hasErrorTrapping && def.params.some(parameter => parameter.structArray);
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
                     `${p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
@@ -3381,15 +3382,14 @@ class Generator {
             }
             if (this.parser.hasErrorTrapping) {
                 for (const ef of defInfo.errFrames) this.emit(`cb_err_frame ${ef}; memset(&${ef}, 0, sizeof ${ef});`);
-                this.emit(`cb_call_frame cb_cf = {cb_call_top, &cb_scope${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
+                this.emit(`cb_call_frame cb_cf = {cb_call_top, ${stagedStructCall ? 'NULL' : '&cb_scope'}${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
             }
-            const stagedStructCall = this.parser.hasErrorTrapping && def.params.some(parameter => parameter.structArray);
             if (stagedStructCall) {
                 this.hasStagedStructCalls = true;
-                // The callee frame now owns the saved bindings. Actuals stay
-                // tracked until their reverse-order binding succeeds, while
-                // RETURN-element snapshots stay owned by the caller.
-                this.emit('cb_pending_call *cb_parameters = cb_pending_top; cb_parameters->scope_slot = NULL;');
+                // Failed reverse binding preserves the formals already set.
+                // Pending ownership therefore keeps the original snapshots
+                // until every binding succeeds; it discards without restoring.
+                this.emit('cb_pending_call *cb_parameters = cb_pending_top;');
             }
             // Actual values are staged left-to-right, then transferred in the
             // reference's reverse order. Scalar and array names are distinct.
@@ -3411,6 +3411,8 @@ class Generator {
                 this.emit(`${p.array ? 'cb_bind_array' : 'cb_set'}(&${n}, cb_arg_${j});`);
                 if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
             }
+            if (stagedStructCall)
+                this.emit('cb_parameters->scope_slot = NULL; cb_cf.scope_slot = &cb_scope;');
             def.params.forEach((parameter, index) => {
                 if (parameter.returnParameter)
                     this.emit(`${parameter.array ? 'cb_preserve_return_array_target' : 'cb_preserve_return_target'}(cb_scope, cb_return_${index});`);

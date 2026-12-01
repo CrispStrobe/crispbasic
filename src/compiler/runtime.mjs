@@ -1540,9 +1540,9 @@ static void cb_pending_discard(cb_pending_call *call) {
         else if (arg->kind == 3) cb_struct_release(arg->value.structure);
         else if (arg->kind == 4) cb_struct_array_release(arg->value.structures);
     }
-    /* No formal has been bound before entry into the callee. Discard its
-     * snapshots without restoring them: earlier argument side effects remain
-     * visible when a later argument raises an error. */
+    /* Discard saved bindings without restoring them until every parameter has
+     * bound. Earlier argument side effects and completed reverse bindings stay
+     * visible when a later evaluation or conversion raises an error. */
     if (call->scope_slot) while (*call->scope_slot) {
         cb_scope_record *record = *call->scope_slot;
         *call->scope_slot = record->next;
