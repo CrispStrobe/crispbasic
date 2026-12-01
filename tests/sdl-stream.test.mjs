@@ -203,7 +203,7 @@ test('live SDL invalid capture does not replace the original renderer failure', 
     assert.deepEqual([...stream.output], []);
 });
 
-function requestFixture({complete = true} = {}) {
+function requestFixture({complete = true, revision = 1} = {}) {
     const f = fixture(), calls = [];
     let status = 0;
     Object.assign(f.runtime, {
@@ -211,12 +211,18 @@ function requestFixture({complete = true} = {}) {
         _crisp_sdl_request_state: () => status,
         _crisp_sdl_request_submit(operation, argsCount, resultCount) {
             const view = new DataView(f.runtime.HEAPU8.buffer);
-            calls.push({operation, args: Array.from({length: argsCount}, (_, i) => view.getInt32(1024 + i * 4, true)),
+            calls.push({operation, args: operation === 16 ? [...f.runtime.HEAPU8.slice(65536, 65536 + argsCount)] :
+                Array.from({length: argsCount}, (_, i) => view.getInt32(1024 + i * 4, true)),
                 priorBytes: f.bytes.slice()});
             for (let i = 0; i < resultCount; ++i) view.setInt32(1088 + i * 4, [7, -8, 3][i], true);
             status = complete ? 2 : 1;
             return 1;
         }
+    });
+    if (revision !== 1) Object.assign(f.runtime, {
+        _crisp_sdl_request_revision: () => revision,
+        _crisp_sdl_request_bytes_buffer: () => 65536,
+        _crisp_sdl_request_bytes_capacity: () => 65536
     });
     return {...f, calls, finishRequest(value = 2) { status = value; }};
 }
@@ -275,6 +281,67 @@ test('old SDL packs remain one-way compatible and reject interactive requests ex
     await stream.write(Uint8Array.of(0, 255));
     assert.deepEqual([...(await stream.close()).output], [0, 255]);
     await stream.dispose();
+});
+
+test('extended SDL queries share the output queue and own exact WIDTH byte snapshots', async () => {
+    const f = requestFixture({revision: 2}), stream = await createSDLStream(f.options);
+    assert.equal(stream.graphicsRevision, 2);
+    assert.ok([13, 14, 15, 16].every(operation => stream.supportsOperation(operation)));
+    const write = stream.write(Uint8Array.of(22, 8, 31, 4, 2));
+    const bytes = Uint8Array.of(9, 65, 0, 128, 255, 9);
+    const width = stream.request(16, bytes.subarray(1, 5)); bytes.fill(7);
+    const later = stream.write(Uint8Array.of(66));
+    assert.deepEqual(await width, [7]); await Promise.all([write, later]);
+    assert.deepEqual(f.calls, [{operation: 16, args: [65, 0, 128, 255], priorBytes: [22, 8, 31, 4, 2]}]);
+    for (const [operation, args] of [[13, []], [14, []], [15, [-4, 2147483647]], [16, []]])
+        assert.deepEqual(await stream.request(operation, args), [7]);
+    assert.equal(stream.queuedBytes, 0);
+    await stream.close(); await stream.dispose();
+});
+
+test('WIDTH consumes the bounded queue and releases capacity after completion or cancellation', async () => {
+    for (const cancel of [false, true]) {
+        const f = requestFixture({revision: 2, complete: false});
+        const stream = await createSDLStream({...f.options, maxQueuedBytes: 4});
+        const controller = new AbortController();
+        const pending = stream.request(16, Uint8Array.of(65, 0, 128, 255), {signal: controller.signal});
+        assert.equal(stream.queuedBytes, 4);
+        await assert.rejects(stream.request(16, Uint8Array.of(1)), {code: 'queue-limit'});
+        await assert.rejects(stream.write(Uint8Array.of(1)), {code: 'queue-limit'});
+        if (cancel) {
+            controller.abort(); await assert.rejects(pending, {code: 'cancelled'});
+        } else {
+            await new Promise(resolve => setTimeout(resolve, 3));
+            f.finishRequest(); assert.deepEqual(await pending, [7]); await stream.close();
+        }
+        assert.equal(stream.queuedBytes, 0); assert.equal(stream.queuedRequests, 0);
+        await stream.dispose();
+    }
+});
+
+test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
+    for (const revision of [1, 0, 3, 1.5]) {
+        const f = requestFixture({revision}), stream = await createSDLStream(f.options);
+        f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
+        assert.equal(stream.supportsOperation(16), false);
+        for (const [operation, args] of [[13, []], [14, []], [15, [0, 0]], [16, Uint8Array.of(65)]])
+            await assert.rejects(stream.request(operation, args), {code: 'unsupported-runtime'});
+        assert.deepEqual(f.calls, []); assert.equal(stream.state, 'open');
+        await stream.write(Uint8Array.of(65)); await stream.close(); await stream.dispose();
+    }
+});
+
+test('invalid SDL byte mailboxes fail without writing fixed request or unrelated runtime memory', async () => {
+    for (const [name, value] of [['_crisp_sdl_request_bytes_buffer', -1],
+        ['_crisp_sdl_request_bytes_buffer', 1024], ['_crisp_sdl_request_bytes_buffer', 2 << 20],
+        ['_crisp_sdl_request_bytes_capacity', 65535], ['_crisp_sdl_request_bytes_capacity', 1 << 29]]) {
+        const f = requestFixture({revision: 2}); f.runtime[name] = () => value;
+        const stream = await createSDLStream(f.options);
+        await assert.rejects(stream.request(16, Uint8Array.of(65, 0, 255)), {code: 'invalid-runtime'});
+        assert.deepEqual(f.calls, []); assert.equal(stream.queuedBytes, 0);
+        assert.deepEqual(f.lifetime.slice(0, 2), ['dispose', 'terminate']);
+        await stream.dispose();
+    }
 });
 
 test('invalid SDL request memory, submission and completion fail without leaking an active stream', async () => {

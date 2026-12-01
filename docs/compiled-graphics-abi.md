@@ -11,7 +11,7 @@ programs do not acquire a graphics import. Other compiler targets report a
 mapped `unsupported-graphics-target` diagnostic for this syntax. Their console,
 VDU, replay and device contracts remain as described in the target catalog.
 
-## ABI version 1
+## ABI version 1, operation revisions 1 and 2
 
 The import has this exact WebAssembly signature:
 
@@ -20,9 +20,13 @@ int32_t request(int32_t operation, const int32_t *args, int32_t arg_count,
                 int32_t *results, int32_t result_count);
 ```
 
-All five parameters and the returned status are `i32`. Argument and result
-arrays contain signed little-endian 32-bit integers in the application's
-exported memory. A zero status indicates success. A nonzero status produces
+All five parameters and the returned status are `i32`. The signature is
+unchanged in operation revision 2. Arguments for operations 1–15 and all
+results contain signed little-endian 32-bit integers in the application's
+exported memory. Operation 16 instead reads `arg_count` raw bytes from the
+argument pointer; the pointer's WebAssembly type is still `i32`. It does not
+read an array of 32-bit character values or a NUL-terminated C string.
+A zero status indicates success. A nonzero status produces
 a compiled runtime error at the current source location; a host exception
 remains a host execution error. An absent provider is an explicit host error.
 
@@ -46,10 +50,35 @@ its own documented device behavior.
 | 10 | `MOUSE ON n`, `MOUSE ON` | cursor type; default 0 | none |
 | 11 | `MOUSE OFF` | none | none |
 | 12 | `MOUSE TO x,y` | x, y | none |
+| 13 | `POS` | none | text cursor column |
+| 14 | `VPOS` | none | text cursor row |
+| 15 | `GET(x,y)`, `GET$(x,y)` | text column x, text row y | pinned BBCSDL packed character bytes; -1 when unavailable |
+| 16 | `WIDTH(string$)` | 0–65,536 raw string bytes; argument count is byte length | width in BBC graphics units |
 
-Request arities are exact. A host should validate the operation, both array
-ranges and both counts before reading or writing application memory. Arrays
-are bounded by fourteen arguments and three result values in this ABI version.
+Request arities are exact except for WIDTH's bounded byte payload. A host
+validates the operation, both ranges and both counts before reading or writing
+application memory or calling a provider. Fixed arrays remain bounded by
+fourteen arguments and three result values. The 65,536-byte text limit is an
+explicit graphics-host resource bound: longer strings fail, never truncate.
+
+Operations 1–12 are revision 1; revision 2 appends 13–16. The current SDL pack
+advertises `compiledGraphics: {version: 1, revision: 2, operations: 16,
+maxArguments: 14, maxTextBytes: 65536, maxResults: 3, ordered: true}` in its
+verified build receipt. `_crisp_sdl_request_revision()` returns 2. An older
+pack with request exports but no revision export is revision 1; it can still
+serve operations 1–12. `createSDLStream().supportsOperation(op)` identifies
+supported operations and refuses unknown revisions or unavailable operations
+before accessing mailbox memory. A byte-only stream remains usable after such
+an admission refusal. `graphicsRevision` reports the runtime's revision.
+
+For WIDTH, `onGraphics(16, bytes, context)` receives an owned `Uint8Array`.
+Every other operation retains its signed-number-array callback arguments;
+all callbacks still return signed-number arrays. The worker snapshots and
+validates bytes before awaiting a provider. SDL stages WIDTH in a dedicated
+65,536-byte mailbox, orders it against the same published VDU boundary, and
+charges pending text bytes to `maxQueuedBytes`. No guest pointer reaches a
+custom provider, and byte payloads are never UTF-8 encoded or decoded by the
+transport.
 
 ## Language details
 
@@ -66,15 +95,32 @@ before resolving its first destination, then assigns numeric variables or
 array elements in order. An earlier assignment can therefore affect the
 index of a later destination.
 
+Screen `GET` differs from keyboard `GET`: its result preserves the pinned
+renderer’s packed character bytes, including multi-byte UTF-8 when that mode
+is enabled. Screen `GET$` converts a negative result to an empty string and
+otherwise reads the little-endian packed bytes through the first NUL. A zero
+screen result is therefore empty, whereas keyboard `GET$` with byte zero is
+a one-byte NUL string. Text-window origins, cursor direction, screen bounds
+and pending cursor wrapping remain BBCSDL behavior.
+
+WIDTH calls the original SDL string-width service. It filters VDU control
+sequences as that service does, uses the current bitmap or selected font,
+and returns **graphics units**, not pixels or JavaScript string length. Empty
+strings, NUL, high bytes and partial VDU sequences are passed with their exact
+byte length. Every new operation observes all earlier display commands;
+WIDTH also performs an explicit display fence before the font-width request.
+
 `TIME` and `TIME=` retain the existing compiled host monotonic-clock behavior.
 `WAIT` uses the graphics host so the browser main thread can continue processing
 events and presenting frames. User source should not infer precise scheduling
 latency from centisecond arguments.
 
-This increment does not add `GET(x,y)`, `GET$(x,y)`, file `GET$#`,
-`WIDTH(string$)`, or a fourth `MOUSE` destination. Those forms remain explicit
-compiler refusals. Ordinary `INPUT` keeps its existing finite-input contract;
-keyboard requests use the graphics provider's input path.
+Revision 2 adds the host/transport contract for custom producers. Its BBC
+source emitter is a separate compiler integration; until that integration
+lands, `POS`, `VPOS`, `GET(x,y)`, `GET$(x,y)` and `WIDTH(string$)` retain their
+existing compiler refusals. File `GET$#` and a fourth `MOUSE` destination remain
+outside this protocol. Ordinary `INPUT` keeps its existing finite-input
+contract; keyboard requests use the graphics provider's input path.
 
 ## Qualification
 
@@ -86,3 +132,15 @@ MOUSE assignment order and the absence of unnecessary imports. It compares
 the public direct and asynchronous worker hosts with Node's independent WASI
 implementation, reading real stdout at request time to check C stdio flushes.
 Actual SDL display, input and audio execution is qualified separately.
+
+Revision-2 transport tests use independent hand-encoded guest modules to
+exercise exact raw text bytes, empty and maximum-size strings, invalid guest
+pointers/counts, worker payload validation, queue limits and cancellation.
+The SDL interaction browser suite includes 44 text queries in five groups
+inside each target's readback case: mode/TAB/cursor order, text windows,
+Latin-1 and packed UTF-8 characters, control-byte filtering, empty strings,
+the 65,536-byte width boundary, and changed font-cell metrics. It compares
+the actual host services with separately executed full SDL BASIC and fixed
+byte/value anchors. Its report labels these host-only checks separately from
+compiler-language execution. See the [qualification checkpoint](../validation/graphics-text-queries-20261201/README.md)
+for observed local results and pending hosted browser runs.
