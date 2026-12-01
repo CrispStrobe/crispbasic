@@ -30,7 +30,7 @@ function proof(labels = [], names = ['PLAN.md']) {
             jobs: names.map((name, j) => ({id: id * 100 + j, name, run_id: id, head_sha: head,
                 status: 'completed', conclusion: 'success'}))};
     });
-    return {pr, repo, baseSha: base, files: names.map(filename => ({filename})), runs, checks: [], statuses: []};
+    return {pr, repo, baseSha: base, files: names.map(filename => ({filename})), runs, checks: [], statuses: [], reviews: []};
 }
 
 function fakeApi(evidence, options = {}) {
@@ -54,12 +54,14 @@ function fakeApi(evidence, options = {}) {
         if (path === 'pulls') return slice(options.prs || [evidence.pr]);
         if (path === `pulls/${evidence.pr.number}`) return clone(evidence.pr);
         if (path === `pulls/${evidence.pr.number}/files`) return slice(evidence.files);
-        if (path === 'actions/runs') return collection('workflow_runs', evidence.runs.map(({jobs, ...run}) => run));
+        if (path === `pulls/${evidence.pr.number}/reviews`) return slice(evidence.reviews);
+        if (path === 'actions/runs') return collection('workflow_runs', evidence.runs.map(({jobs, attemptJobs, ...run}) => run));
         const jobPath = path.match(/^actions\/runs\/(\d+)\/attempts\/(\d+)\/jobs$/);
         if (jobPath) {
             const run = evidence.runs.find(run => run.id === Number(jobPath[1]));
-            assert.equal(run.run_attempt, Number(jobPath[2]));
-            return collection('jobs', run.jobs);
+            const attempt = Number(jobPath[2]);
+            assert.ok(attempt >= 1 && attempt <= run.run_attempt);
+            return collection('jobs', run.attemptJobs?.[attempt] || run.jobs);
         }
         if (path === `commits/${evidence.pr.head.sha}/check-runs`) return collection('check_runs', evidence.checks);
         if (path === `commits/${evidence.pr.head.sha}/statuses`) return slice(evidence.statuses);
@@ -190,8 +192,141 @@ test('external checks and statuses veto merging, even with a misleading auto-mer
     assert.match(evaluateEvidence(evidence).join('\n'), /Additional check/);
     evidence.checks.push({...evidence.checks[0], id: 6, conclusion: 'success'});
     assert.deepEqual(evaluateEvidence(evidence), []);
-    evidence.statuses = [{id: 2, context: 'external/build', state: 'pending'}, {id: 1, context: 'external/build', state: 'success'}];
+    evidence.statuses = [{id: 2, context: 'external/build', state: 'pending', creator: {id: 1}},
+        {id: 1, context: 'external/build', state: 'success', creator: {id: 1}}];
     assert.match(evaluateEvidence(evidence).join('\n'), /Commit status/);
+});
+
+test('one status publisher cannot clear another publisher\'s failed context', () => {
+    const evidence = proof();
+    evidence.statuses = [
+        {id: 1, context: 'security/scan', state: 'failure', creator: {id: 123}},
+        {id: 2, context: 'security/scan', state: 'success', creator: {id: 456}}
+    ];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Commit status is not successful: security\/scan/);
+    evidence.statuses.push({id: 3, context: 'security/scan', state: 'success', creator: {id: 123}});
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.statuses.push({id: 4, context: 'security/scan', state: 'success'});
+    assert.match(evaluateEvidence(evidence).join('\n'), /no publisher identity/);
+});
+
+function review(id, state, user = 7, submitted = id) {
+    return {id, state, user: {id: user, login: `reviewer-${user}`},
+        submitted_at: state === 'PENDING' ? null : new Date(Date.UTC(2026, 11, 1) + submitted * 1000).toISOString()};
+}
+
+test('active change requests veto a clean merge regardless of head or later commentary', async () => {
+    const evidence = proof();
+    evidence.reviews = [{...review(1, 'CHANGES_REQUESTED'), commit_id: other},
+        review(2, 'COMMENTED'), review(3, 'PENDING')];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Changes requested by reviewer-7/);
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+});
+
+test('reviewer approval or dismissal supersedes the earlier decision, without cross-user clearing', () => {
+    const evidence = proof();
+    evidence.reviews = [review(1, 'CHANGES_REQUESTED'), review(2, 'APPROVED', 8)];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Changes requested by reviewer-7/);
+    evidence.reviews.push(review(3, 'APPROVED'));
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.reviews[2].state = 'DISMISSED';
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.reviews.push(review(4, 'CHANGES_REQUESTED'));
+    assert.match(evaluateEvidence(evidence).join('\n'), /Changes requested by reviewer-7/);
+    evidence.reviews[3].state = 'DISMISSED';
+    evidence.reviews.push(review(5, 'COMMENTED'), review(6, 'PENDING'));
+    assert.deepEqual(evaluateEvidence(evidence), []);
+});
+
+test('review decisions use submission order, not creation IDs of pending reviews', () => {
+    const evidence = proof();
+    evidence.reviews = [review(100, 'CHANGES_REQUESTED', 7, 1), review(2, 'APPROVED', 7, 2)];
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    evidence.reviews.push(review(3, 'CHANGES_REQUESTED', 7, 3));
+    assert.match(evaluateEvidence(evidence).join('\n'), /Changes requested/);
+});
+
+test('unidentified reviewers cannot clear one another and malformed opinions fail closed', () => {
+    const evidence = proof();
+    evidence.reviews = [{...review(1, 'CHANGES_REQUESTED'), user: null}, {...review(2, 'APPROVED'), user: null}];
+    assert.match(evaluateEvidence(evidence).join('\n'), /Changes requested/);
+    evidence.reviews = [{...review(1, 'APPROVED'), submitted_at: null}];
+    assert.match(evaluateEvidence(evidence).join('\n'), /no submission identity/);
+});
+
+test('late change requests are re-read in the second complete preflight', async () => {
+    const evidence = proof();
+    const mock = fakeApi(evidence, {beforeRead(path, count, state) {
+        if (path === 'pulls/42/reviews' && count === 2) state.reviews.push(review(1, 'CHANGES_REQUESTED'));
+    }});
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.reads.get('pulls/42/reviews'), 2);
+    assert.equal(mock.writes.length, 0);
+});
+
+test('a change request beyond the first one hundred reviews still vetoes merging', async () => {
+    const evidence = proof();
+    evidence.reviews = Array.from({length: 100}, (_, i) => review(i + 1, 'COMMENTED', i + 1));
+    evidence.reviews.push(review(101, 'CHANGES_REQUESTED', 999));
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.reads.get('pulls/42/reviews'), 2);
+    assert.equal(mock.writes.length, 0);
+});
+
+test('failed-job-only retries preserve unchanged successful siblings', async () => {
+    const evidence = proof();
+    const run = evidence.runs[0];
+    const first = clone(run.jobs).map(job => ({...job, run_attempt: 1}));
+    first[0].conclusion = 'failure';
+    const retried = {...first[0], id: first[0].id + 100, run_attempt: 2, conclusion: 'success'};
+    run.run_attempt = 2;
+    run.attemptJobs = {1: first, 2: [retried]};
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: true, number: 42, sha: merge});
+    assert.equal(mock.reads.get(`actions/runs/${run.id}/attempts/1/jobs`), 2);
+    assert.equal(mock.reads.get(`actions/runs/${run.id}/attempts/2/jobs`), 2);
+});
+
+for (const state of ['queued', 'in_progress', 'failure', 'skipped']) {
+    test(`a ${state} retry cannot reuse the previous failed job as successful evidence`, async () => {
+        const evidence = proof();
+        const run = evidence.runs[0];
+        const first = clone(run.jobs).map(job => ({...job, run_attempt: 1}));
+        first[0].conclusion = 'failure';
+        run.run_attempt = 2;
+        run.status = ['queued', 'in_progress'].includes(state) ? state : 'completed';
+        run.conclusion = run.status === 'completed' ? state : null;
+        run.attemptJobs = {1: first, 2: run.status === 'completed'
+            ? [{...first[0], id: first[0].id + 100, run_attempt: 2, conclusion: state}] : []};
+        const mock = fakeApi(evidence);
+        assert.deepEqual(await mock.run(), {merged: false});
+        assert.equal(mock.writes.length, 0);
+    });
+}
+
+test('a new retry appearing in the second preflight blocks the earlier success', async () => {
+    const evidence = proof();
+    const mock = fakeApi(evidence, {beforeRead(path, count, state) {
+        if (path !== 'actions/runs' || count !== 2) return;
+        const run = state.runs[0];
+        run.attemptJobs = {1: clone(run.jobs), 2: []};
+        run.run_attempt = 2;
+        run.status = 'queued'; run.conclusion = null;
+    }});
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+});
+
+test('uncaptured or contradictory workflow attempt identities fail closed', async () => {
+    const excessive = proof(); excessive.runs[0].run_attempt = 101;
+    await assert.rejects(fakeApi(excessive).run(), /attempt count/);
+    const mismatch = proof(); mismatch.runs[0].jobs[0].run_attempt = 2;
+    const mock = fakeApi(mismatch);
+    await assert.rejects(mock.run(), /attempt identity changed/);
+    assert.equal(mock.writes.length, 0);
 });
 
 test('pagination includes a blocker beyond the first one hundred checks', async () => {

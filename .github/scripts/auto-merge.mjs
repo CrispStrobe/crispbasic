@@ -103,10 +103,40 @@ function currentIntegration(run, pr, repo, baseSha) {
 
 function newest(a, b) {
     // Rerunning an older workflow creates newer jobs without changing run.id.
+    if (b && a.run.id === b.run.id && a.job.collectedAttempt !== b.job.collectedAttempt) {
+        return a.job.collectedAttempt > b.job.collectedAttempt;
+    }
     return !b || a.job.id > b.job.id;
 }
 
-export function evaluateEvidence({pr, repo, baseSha, files, runs, checks, statuses}) {
+function reviewBlocks(reviews) {
+    const reasons = [], decisions = new Map();
+    for (const review of reviews) {
+        if (review.state === 'COMMENTED' || review.state === 'PENDING') continue;
+        if (!['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) {
+            reasons.push(`Unknown review state: ${review.state}`); continue;
+        }
+        const submitted = Date.parse(review.submitted_at || '');
+        if (!Number.isFinite(submitted)) { reasons.push(`Review has no submission identity: ${review.id}`); continue; }
+        // Deleted or otherwise unidentified reviewers cannot cancel one
+        // another's requests. A dismissal updates the original review record.
+        const user = Number.isSafeInteger(review.user?.id) ? `id:${review.user.id}` : `unknown:${review.id}`;
+        const previous = decisions.get(user);
+        if (!previous || submitted > previous.submitted ||
+            (submitted === previous.submitted && review.id > previous.review.id)) {
+            decisions.set(user, {submitted, review});
+        }
+    }
+    // A latest dismissal clears that reviewer's preceding decision, rather
+    // than resurrecting an older request. Comments and pending reviews above
+    // are not new decisions and cannot clear an active request for changes.
+    for (const {review} of decisions.values()) if (review.state === 'CHANGES_REQUESTED') {
+        reasons.push(`Changes requested by ${review.user?.login || `reviewer ${review.user?.id ?? review.id}`}`);
+    }
+    return reasons;
+}
+
+export function evaluateEvidence({pr, repo, baseSha, files, runs, checks, statuses, reviews = []}) {
     const reasons = [];
     if (pr.base.sha !== baseSha) reasons.push('PR metadata does not identify current main');
     const labels = labelsOf(pr);
@@ -171,11 +201,16 @@ export function evaluateEvidence({pr, repo, baseSha, files, runs, checks, status
     for (const check of external.values()) if (!successful(check)) reasons.push(`Additional check is not successful: ${check.name}`);
     const latestStatuses = new Map();
     for (const status of statuses) {
-        if (!latestStatuses.has(status.context) || status.id > latestStatuses.get(status.context).id) {
-            latestStatuses.set(status.context, status);
+        if (!Number.isSafeInteger(status.creator?.id)) {
+            reasons.push(`Commit status has no publisher identity: ${status.context}`); continue;
+        }
+        const name = `${status.creator.id}:${status.context}`;
+        if (!latestStatuses.has(name) || status.id > latestStatuses.get(name).id) {
+            latestStatuses.set(name, status);
         }
     }
     for (const status of latestStatuses.values()) if (status.state !== 'success') reasons.push(`Commit status is not successful: ${status.context}`);
+    reasons.push(...reviewBlocks(reviews));
     return [...new Set(reasons)];
 }
 
@@ -201,12 +236,26 @@ async function snapshot(api, repo, pr, baseSha, gateRunId) {
     // Run attempts and job pages must belong to the same snapshot. A retry or
     // concurrent qualification will be noticed by the second preflight below.
     for (const run of runs) {
-        run.jobs = currentIntegration(run, pr, repo, baseSha)
-            ? await collectPages(api, `${root}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`, 'jobs') : [];
+        run.jobs = [];
+        if (!currentIntegration(run, pr, repo, baseSha)) continue;
+        if (!Number.isInteger(run.run_attempt) || run.run_attempt < 1 || run.run_attempt > 100) {
+            throw new Error(`Invalid or excessive workflow attempt count: ${run.id}`);
+        }
+        // A failed-job-only retry omits the already successful siblings. Read
+        // each captured attempt so those successes remain available, while a
+        // newer executed failure/pending job still overrides its own history.
+        for (let attempt = 1; attempt <= run.run_attempt; attempt++) {
+            const jobs = await collectPages(api, `${root}/actions/runs/${run.id}/attempts/${attempt}/jobs`, 'jobs');
+            for (const job of jobs) {
+                if (job.run_attempt !== undefined && job.run_attempt !== attempt) throw new Error('Job attempt identity changed');
+                run.jobs.push({...job, collectedAttempt: attempt});
+            }
+        }
     }
     const checks = await collectPages(api, `${root}/commits/${pr.head.sha}/check-runs?filter=all`, 'check_runs');
     const statuses = await collectPages(api, `${root}/commits/${pr.head.sha}/statuses`);
-    return {pr, repo, baseSha, files, runs, checks, statuses};
+    const reviews = await collectPages(api, `${root}/pulls/${pr.number}/reviews`);
+    return {pr, repo, baseSha, files, runs, checks, statuses, reviews};
 }
 
 export async function runAutoMerge({api, repo, policySha, targetSha = '', eventName = 'workflow_dispatch', gateRunId = '', log = console.log}) {

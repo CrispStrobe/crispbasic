@@ -152,13 +152,20 @@ never stand in for executed checks. Missing, skipped, neutral, failed and pendin
 required jobs cannot satisfy a gate. Manual release and macOS distribution
 signing workflows are not automatic integration requirements.
 
-The policy reads every page of PRs, changed files, runs, jobs, additional checks
-and commit statuses. It keeps workflow identities separate when job names
-overlap, accepts newer successful retries, and preserves earlier execution when
-an unrelated label merely skips a job. It validates the test-merge parents,
+The policy reads every page of PRs, changed files, runs, jobs, additional checks,
+commit statuses and reviews. It keeps workflow identities separate when job
+names overlap and status publishers separate when context names overlap. It
+reads all captured attempts so a failed-job-only retry retains successful
+siblings, and preserves earlier execution when an unrelated label merely skips
+a job. An active reviewer request for changes vetoes integration until that
+reviewer's later approval or dismissal; comments and pending reviews do not
+clear it. The policy validates the test-merge parents,
 repeats qualification, and checks head, base, labels, draft and hold state again
 immediately before submitting a head-SHA-leased merge. `hold` and `do-not-merge`
 prevent integration. A missing gate produces a waiting reason and no mutation.
+Completion of an external check or status, review resolution, or removal of a
+hold after the last watched Actions run does not trigger this workflow. Use its
+manual dispatch to evaluate those changes against the same qualification policy.
 
 Only one PR merges per invocation; a base advance requires fresh qualification
 against that base. GitHub's REST merge endpoint offers a head-SHA lease, not an
