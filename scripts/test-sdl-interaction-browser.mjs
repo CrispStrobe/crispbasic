@@ -56,7 +56,7 @@ async function buildApplications() {
     await mkdir(artifacts, {recursive: true});
     const fixtures = [];
     for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-        for (const name of fixtureNames) {
+        for (const name of sources.keys()) {
             const source = sources.get(name);
             const id = target + '-' + name;
             const generated = compileSource(source, {target, filename: `interactive-${name}.bas`}).c;
@@ -406,13 +406,34 @@ async function pixelSnapshot(page, name) {
     }, png.toString('base64'));
 }
 
-async function textQueries(record, t) {
+async function textQueries(record, t, target) {
     const reference = await open(t, 'text-queries', {reference: true});
     const expected = await finished(reference);
     const text = Buffer.from(expected.stdout).toString('latin1');
     const observations = [...text.matchAll(/\|TEXTQ(\d+)\|([-\d,]+)\r\n/g)].map(match =>
         ({index: Number(match[1]), values: match[2].split(',').map(Number)}));
     assert.equal(observations.length, textQueryCases.length, 'every independent source query group completed');
+    // Compile and execute the same source through the public worker host and
+    // actual SDL renderer. The separate host-only checks below still isolate
+    // transport correctness from the source-language emitter.
+    const compiled = await open(t, 'text-queries');
+    await compiled.evaluate(target => run(target), target);
+    const compiledResult = await finished(compiled);
+    assert.deepEqual(compiledResult.stdout, expected.stdout,
+        'compiled cursor, character, string and width queries match every full SDL source output byte');
+    assert.deepEqual(compiledResult.requests.map(request => request.operation),
+        textQueryCases.flatMap(value => value.queries.map(query => query.operation)),
+        'the source-language expressions use the expected revision-2 host operations');
+    record.compiledTextQueries = {
+        scope: 'BBC source compiled to WASM; production worker, graphics ABI and full SDL renderer',
+        application: report.applications.find(value => value.id === target + '-text-queries'),
+        queryCount: compiledResult.requests.length, outputSha256: digest(Buffer.from(compiledResult.stdout)),
+        requests: compiledResult.requests.map(request => ({operation: request.operation,
+            ...(request.operation === 16 ? {textBytes: request.args.length,
+                textSha256: digest(Buffer.from(request.args))} : {args: request.args}), results: request.results})),
+        cleanup: await bounded(compiled.evaluate(() => disposeDisplay()), 'compiled text query display disposal')
+    };
+    released(record.compiledTextQueries.cleanup, 'compiled text queries');
     const page = await open(t, 'text-queries');
     const actual = await page.evaluate(async cases => {
         if (stream.graphicsRevision !== 2 || ![13,14,15,16].every(operation => stream.supportsOperation(operation)))
@@ -511,7 +532,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'completed display disposal');
             released(record.cleanup, 'completed ' + fixture);
             await bounded(reference.evaluate(() => disposeDisplay()), 'reference display disposal');
-            if (fixture === 'readback') await textQueries(record, t);
+            if (fixture === 'readback') await textQueries(record, t, target);
         });
     }
 

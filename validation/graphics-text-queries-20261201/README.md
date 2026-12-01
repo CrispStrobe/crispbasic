@@ -111,3 +111,75 @@ node --test tests/compiled-graphics.test.mjs tests/compiled-wasm-session.test.mj
 The CI job runs the same transport script for Chromium, Firefox and WebKit.
 This evidence establishes browser transport behavior only. The coordinated
 BBC compiler emitter and the full SDL browser comparisons remain separate gates.
+
+## Hosted completion and compiler reconciliation — 1 December 2026
+
+The earlier pending hosted runs have completed. The
+[full SDL run 46691556137](https://github.com/CrispStrobe/crispbasic/actions/runs/46691556137)
+passed all seven jobs, including native Linux x64/ARM64, ARMv7 CPU execution,
+macOS x64/ARM64, Windows x64, and the complete three-engine browser gate.
+The tested PR head was `fe78434129cb91c5030cd8eea34dad6c889e982f`; GitHub
+executed merge commit `768838a5b49b628030af6d4729006c17131b79da`.
+
+| Hosted browser | Full SDL interaction groups | Host text queries |
+| --- | --- | --- |
+| Chromium 151.0.7922.34 | 14 passed; 0 skipped | 44 for each of the two targets |
+| Firefox 153.0 | 14 passed; 0 skipped | 44 for each of the two targets |
+| WebKit 26.5 | 14 passed; 0 skipped | 44 for each of the two targets |
+
+These are actual renderer, input, audio, cancellation and pixel checks, not
+only the custom-provider transport gate. The text-query cases at that head
+still exercised direct host calls; they did not compile the new BBC syntax.
+The separate runtime run also passed all six transport groups in each engine,
+but failed while uploading its browser receipts. The multiline artifact
+search omitted `include-hidden-files: true`, so Actions excluded `.build`
+and stopped before dependent portable/native compiler jobs could run.
+
+[Hosted receipt summary](hosted-sdl-fe784341.json) preserves the complete
+source fingerprints, runtime identities, all test statuses and host text-query
+results extracted from
+[artifact 15516464340](https://github.com/CrispStrobe/crispbasic/actions/runs/46691556137/artifacts/15516464340).
+The downloaded ZIP matches the job's SHA-256
+`ada388461e3276f0914a70610b23a3371062b6797d0c0ed1b0eb7626ce33b8b6`.
+Every source input in all three interaction receipts was checked against the
+Git blobs at `fe784341`; each matched its recorded size and SHA-256.
+
+Compiler PRs #30, #34 and portability repair #35 have since merged. This
+branch now incorporates `main` at
+`3eafeb8e20dd346d809bd4577cd35b5f0558a540`, preserving its compiler sources
+unchanged. Checkpoint
+[`dc736003418eca7812ab4a62cbbd8a6776e646c4`](https://github.com/CrispStrobe/crispbasic/commit/dc736003418eca7812ab4a62cbbd8a6776e646c4)
+also repairs hidden browser, portable-host and direct-target receipt uploads.
+No missing-artifact error was relaxed.
+
+The reconciled browser harness now compiles the existing 44-query fixture
+for both WASM targets and executes it through the production worker and SDL
+host. It requires exact interpreter output bytes, all 44 operation numbers,
+source/C/WASM identities and successful display disposal, alongside the
+independent host-only comparison. CI requires both `compiledTextQueries`
+and `hostTextQueries` records for each target, with matching source and output
+hashes. The overall 14 interaction groups are unchanged; these additional
+checks are inside each target's existing readback group.
+
+| Reconciled local check | Result |
+| --- | --- |
+| Production host/worker/SDL stream and C cancellation suite | 50 passed; 0 skipped; [log](host-reconciliation.log) |
+| Generated-WASM integration plus compiler graphics core | 23 passed; 0 skipped (7 core and 16 actual generated-WASM tests); [log](compiled-integration.log) |
+| Full query source against replayed, verified hosted SDL replies | Both WASM targets on direct and worker routes: 4 executions, 44 queries each, exact interpreter output SHA-256, exit 0 and empty stderr; [receipt](sdl-answer-replay.json) |
+| Workflow guards, including required browser receipt fields and hidden-file retention | 27 passed; 0 skipped; [log](workflow-reconciliation.log) |
+
+The generated-WASM tests cover operations 13–16, signed integer replies,
+ASCII/packed UTF-8/empty screen strings, keyboard NUL distinct from screen
+readback, empty/binary WIDTH payloads, repeated calls after provider mutation,
+the 65,536-byte accepted boundary and 65,537-byte refusal, and conversion
+failures without later argument or graphics effects. They compare independent
+Node WASI execution with both public direct and worker hosts.
+
+The four replay executions are a compiler-to-host qualification using recorded
+SDL answers, not a new local renderer execution. Fresh three-engine execution
+of the combined compiler/host browser fixture remains required on the updated
+PR head. The older hosted result above is not relabeled as evidence for that
+new source-language composition. A local broad-source/browser attempt was
+interrupted by resource pressure; no passing result is claimed for that
+attempt. The successful replay used the already-built pinned Emscripten 3.1.64
+cache with bounded compiler parallelism.

@@ -206,9 +206,9 @@ syntax is explicitly refused on targets without this host ABI.
 The host and worker protocol also support cursor column `POS` (13), cursor
 row `VPOS` (14), screen-character `GET(x,y)` / `GET$(x,y)` (15), and string
 `WIDTH` (16). These use the pinned SDL cursor, character and font services
-after preceding display bytes have drained. A custom producer can call them
-through `display.request`; their BBC source emitter remains a separate
-compiler integration until the coordinated compiler changes land.
+after preceding display bytes have drained. The compiler emits these BBC
+expressions on `wasm32-wasi` and `wasm32-brickwright`. A custom producer can
+call the same operations through `display.request`.
 
 ```js
 if (!display.supportsOperation(16)) throw new Error('SDL text queries need revision 2');
@@ -301,8 +301,12 @@ readback and a full sound queue, retaining source and artifact identities.
 Each target's readback case also records 44 revision-2 host text queries
 against separately executed full SDL source, including text windows,
 Latin-1/UTF-8 character packing and width/control-byte boundaries. These
-checks exercise the host contract independently of the coordinated compiler
-emitter; they are labeled as host-only evidence in the browser receipt.
+checks exercise the host contract independently of the compiler emitter and
+are labeled as `hostTextQueries`. The suite also compiles that same query
+source for each WASM target and runs it through the production worker and SDL
+renderer. Its complete output must match the independent interpreter byte
+for byte; the distinct `compiledTextQueries` record preserves source/C/WASM
+identities and all 44 operation results.
 
 The separate graphics transport browser suite runs independent WASM guests
 through direct page hosts and actual workers. It covers all operation shapes,

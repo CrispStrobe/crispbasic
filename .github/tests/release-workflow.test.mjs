@@ -377,6 +377,10 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /assert\.equal\(interaction\.expectedTests, 14\)/);
     assert.match(web, /assert\.equal\(interaction\.tests\.length, 14\)/);
     assert.match(web, /interaction\.tests\.every\(test => test\.status === 'passed'\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.queryCount, 44\)/);
+    assert.match(web, /assert\.equal\(readback\.hostTextQueries\.queryCount, 44\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.application\.target, target\)/);
+    assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.outputSha256, readback\.hostTextQueries\.referenceOutputSha256\)/);
     assert.match(web, /assert\.equal\(interaction\.runtime\[key\], result\.runtime\[key\]/);
     assert.match(web, /\.build\/sdl-interaction-\*\.json/);
     assert.match(web, /\.build\/sdl-interactive-applications\//);

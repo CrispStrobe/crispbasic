@@ -115,10 +115,11 @@ WIDTH also performs an explicit display fence before the font-width request.
 events and presenting frames. User source should not infer precise scheduling
 latency from centisecond arguments.
 
-Revision 2 adds the host/transport contract for custom producers. Its BBC
-source emitter is a separate compiler integration; until that integration
-lands, `POS`, `VPOS`, `GET(x,y)`, `GET$(x,y)` and `WIDTH(string$)` retain their
-existing compiler refusals. File `GET$#` and a fourth `MOUSE` destination remain
+Revision 2 is available to custom producers and to compiled BBC source on both
+WASM graphics targets. The compiler emits `POS`, `VPOS`, `GET(x,y)`,
+`GET$(x,y)` and `WIDTH(string$)` through the same ordered host requests.
+Targets without the graphics ABI continue to refuse these forms. File `GET$#`
+and a fourth `MOUSE` destination remain
 outside this protocol. Ordinary `INPUT` keeps its existing finite-input
 contract; keyboard requests use the graphics provider's input path.
 
@@ -149,6 +150,10 @@ inside each target's readback case: mode/TAB/cursor order, text windows,
 Latin-1 and packed UTF-8 characters, control-byte filtering, empty strings,
 the 65,536-byte width boundary, and changed font-cell metrics. It compares
 the actual host services with separately executed full SDL BASIC and fixed
-byte/value anchors. Its report labels these host-only checks separately from
-compiler-language execution. See the [qualification checkpoint](../validation/graphics-text-queries-20261201/README.md)
-for observed local results and pending hosted browser runs.
+byte/value anchors. The same source is also compiled for each WASM target,
+executed through the production worker and SDL host, and compared byte for
+byte with the interpreter. Receipts retain separate `hostTextQueries` and
+`compiledTextQueries` records, source/C/WASM identities, operation traces,
+and display cleanup results. See the
+[qualification checkpoint](../validation/graphics-text-queries-20261201/README.md)
+for the exact source revisions and executed versus pending gates.
