@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "target": "macos-x64",
+  "host": {
+    "platform": "darwin",
+    "architecture": "x64",
+    "node": "v22.23.2"
+  },
+  "revision": "6a7bfce21d9554b93d31516a55452018251fc5ea",
+  "worktreeStatus": "",
+  "sourceInputs": {
+    ".github/scripts/verify-desktop-sdl.mjs": "66cc6dc3056eee23f303f23f65a2edde0c59f1f6c0a46070c201a9ae80abefb5",
+    "scripts/audit-corpus.mjs": "5d385a0c09c505fe046fdd7bfee9b6015f2d22994a91232ec0b9ce235d15dbfe",
+    "scripts/audit-external-corpus.mjs": "7131bcf88a1fab77ca60c0e9aadd173f546ddd4afafb0f67dd5b0eba90264a90",
+    "scripts/build-compact-emulators.sh": "43980535111b5285eb49b26b7be0b2fa739e84c0053c61239bfe790dd9f4a185",
+    "scripts/build-dos-emulator.sh": "bc2bae1664c0414bacd0217a4723401feed96737bcb4fae5612d85cddc130de8",
+    "scripts/build-legacy-emulators.sh": "368962b4b904dd37bb2c059d1239dfbb97a4a2718fcca840bb8a2a3b86e47212",
+    "scripts/build-native.mjs": "f2959dd1d53043b49cf6fb85099caebe2a55f4f42ba7ea325f85662f6ee41e56",
+    "scripts/build-sdk-target.py": "25f706205c7bbc18ed2d5ec13505fdc6ade01e74ca2a17ffb0c491fece2ad035",
+    "scripts/build-sdl-desktop.mjs": "f418a79dfc78087cd71bf7de191eacdecc286c6d0f09522984689334a8878a8e",
+    "scripts/build-sdl-native.mjs": "7164f35af54b9367cf405b3282aebadf63cb7dcee51e12eb37aeac62fb18d813",
+    "scripts/build-sdl-web.mjs": "6c4c15cf6c5666a8c702a84bcad538c163d481cab27aa7fb2c4bbe012a91f811",
+    "scripts/build-wasm.mjs": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851",
+    "scripts/install-ack-c.sh": "1da77e17704dc8c1c4c9b4b3746afd2e9dad9bfb9035e9a560735667b2df5666",
+    "scripts/install-fcc6303.sh": "e1d2293baf2451b289b252b590c6236f9166080309ac1342c236a0f1f61feb7f",
+    "scripts/install-riscv32-toolchain.sh": "d9e9a440caa92d739fb68f7ce7192fe506582acd57534768fec5a8aba3d21ad2",
+    "scripts/native-targets.mjs": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832",
+    "scripts/run-compiler-cpu-tests.py": "3e164c9f82ef584abae59939769d21f45ce82f2c01846a35106230809eac67c1",
+    "scripts/run-sdl-native.mjs": "489661b5080fcab7b42e2cd9a79d49d2793ad6b6023190c11a15f3ee5be040c6",
+    "scripts/sdl-desktop-tools.mjs": "1c6fb0229f10db049ec35d7ced38459c4f1d81729c0e4054936c06a1176454f3",
+    "scripts/sdl-native-targets.mjs": "dd48aee009195a10c64d7503e192700fb2057cdb006c94ed94ba298b866225f6",
+    "scripts/stage-release.mjs": "81bf170c5f6966e053b0afc840eac47148aa5f72105cc217ac663eee477d6e21",
+    "scripts/sync-board-targets.mjs": "06c94a939ed6ed0d95136ebb04b57ff5835aab22139a690af3af9fc167a42000",
+    "scripts/test-browser.mjs": "e1760a20cd7d5a9a7fcd9a3599562cf633d7c462a42defcfef882b35d327372a",
+    "scripts/test-bundle-browser.mjs": "171649fc755c33346fdbc5bab595f15d6da98625e3922d83a807e318b4c4da02",
+    "scripts/test-compiled-wasm-browser.mjs": "d34cc209dca3f2bbaad8b6c4f5cae34a0182fcd45483b61fc4a2ec3c7df584b4",
+    "scripts/test-sdl-interaction-browser.mjs": "570b3867e66d852b1ac6258dc581ca9743e3aee743c5b24bad099c406ce31a8a",
+    "scripts/test-sdl-stream-browser.mjs": "95b6b3e2ca66845db883b898aeea8f99682ad5ebc7f6a9c445530027c8713b65",
+    "scripts/test-sdl-web-browser.mjs": "9a1f63b59d308bdd0dc6e360b3831909deea54ad651831ab4af668a67b96718c",
+    "scripts/verify-compiled-wasm.mjs": "0d558414e9164a8500836ad4d5300993125ea0b2494177ef03783e49c8557193",
+    "scripts/verify-compiler-boards.mjs": "d9f8bf05fa5b3c9c80640e690ff912fa42c696c748267df60ed998408aee3980",
+    "scripts/verify-riscv32.mjs": "3db103deb69371d4b5fa08b477d74ce01243bd602adf649ab57296afb5669cc5",
+    "sdl/desktop-dependencies.lock.json": "c58742d1e1fcf93ce89eaef1ea51373f3e8fbb7ebf52f5fa0861b2ceb84661b3",
+    "sdl/desktop/CMakeLists.txt": "182f026f6b3444f69f2076a23f171006a8fbe0798a8815dfbf6186420d873594",
+    "sdl/launcher-macos.c": "8e79b451a8e5d5be93d96ddb681af56a78faad0ca747baae64c91566258c5af3",
+    "sdl/launcher-windows.c": "25d2858ddb006cd841b3d78c005413170b2d5da84a4442356d244c64c5554b53",
+    "sdl/launcher.c": "ab54cee8c620286e480b48a994b197ee4ac12b7c6af6757a46328a01fe149c71",
+    "sdl/macos-runtime-entitlements.plist": "6caa4704790c8f439cb539c3d95623aeb1f0f8e1b2443cb3de6f2aa3cddd8356",
+    "sdl/patch-upstream.mjs": "4a4882a18bcf5a0c8b774ece38afa0236ce7e2dccfbcfd2e670fa8fa5ddf3673",
+    "sdl/patch-web.mjs": "8c42c9b4f5120a0780d645d377df78031ae8af67cfe03b58a55448f00ca74ac4",
+    "sdl/source-loader.h": "ac0daf2cfb03c4c73fef05f89f0e73c64be45dfd0fb0773675b2e9775363c773",
+    "sdl/upstream.lock.json": "4da430ee083d3c22de53e92efc50beed1983ad5421f479e69903630034261d69",
+    "sdl/vdu-stream.h": "5a0e2caa3ca1fd14a8333045833a0ebafc7ce6870f8fc1bcf74009cf265f38f9",
+    "sdl/web-host.c": "165657ba4f728187851d0a057372cc4f56044e55b56802fa45c9372652318e60",
+    "src/board-target-catalog.mjs": "6f5c35a02f0108789df9ecf9bbf6f716efea4b9e0f6fd42f948040407fe77f0c",
+    "src/board-targets.mjs": "c4c1fb7fd5b1bd81296cbd5aa1fed74c0d29966a902d65817d2d3a43394dca7d",
+    "src/bundle-cli.mjs": "b5aeddd6775ff3936b328a6fdc5ff6d8b14198e006bd9a148e58b67d5b8b1a9f",
+    "src/bundle-page.mjs": "fd0a68eec8874ec8e1b018cefcb070f1c7e8d0053c0e470d41fc346757c3dd53",
+    "src/bundle-paths.mjs": "0cfc55b1765200d0b9d92e244ef0733ec38fab37f4999c85032a24900cb4b463",
+    "src/bundle-sdl-web-page.mjs": "b4a6eef479139934b0a900bce724a031e484f521c8776fda0dffa4add4416fc4",
+    "src/bundle-sdl-web.mjs": "1c789a4234707313bbae3d004aa9698bf21218cd26a0c630de7a214f23b8c8c5",
+    "src/bundle-sdl.mjs": "9c546edce04cd17a45cdbdb211675c6671d619c557440f76a7e284f456951cfb",
+    "src/bundle.mjs": "5003bd38b14e8015f8d548ec98a90c885868755de689c0a8188e59fd83f21a65",
+    "src/capabilities.mjs": "a652449a10b489cd6d020b6ac9c7cbd93053c7b709032947723c6b455c9183cc",
+    "src/cli-simulation.mjs": "46c063c79c3cc9fb69cd4b1f9f9b27d198e3e91ae5fb3144e5f4490288ec0ba1",
+    "src/compile-cli.mjs": "ae932110b6d104bb70c268e47e809c3a6d6a2f84ea41d845c9e1dd715120292c",
+    "src/compiled-wasm-session.mjs": "cc231c268ac83e019bb6a613f033ad218ea456ebb09c6a326e70a4cd1fe54076",
+    "src/compiled-wasm-worker.mjs": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2",
+    "src/compiled-wasm.mjs": "d04fa7b62753ffb40d45d8e03c92675017f5a6834f0380bef9ea60942f3d1f37",
+    "src/compiler-compact-targets.mjs": "ec99f5d194386d469199a733a50b0dc803cff800e2f75575cfd1edbf508e1fb0",
+    "src/compiler-extended-targets.mjs": "11a911a57cbc029cccf4207baaf67a173e6822a29c1b98306af7d3849198f19e",
+    "src/compiler-freestanding-targets.mjs": "8f699d81afb5360ffd6064fa2b46a9da645deb4ada41c32cfcc3970440ec19cd",
+    "src/compiler-legacy-targets.mjs": "f07372ac4be32f99427777a005361446cd716ba7817672211862e96adb2e7ca5",
+    "src/compiler-mz.mjs": "db0a24e5484a9ebdc7a3ecffdc5d752de0986fc31c72ff80c46974daf8175ecd",
+    "src/compiler-native-artifacts.mjs": "df4624361dae9b84b17f803d19deadcbd7654b4d1ff2e8b53786c70ab12e33da",
+    "src/compiler-sdk-targets.mjs": "b5dfdc3d6354603c309908d3f325306f17fc0badfb1d953977c21b0f84683b56",
+    "src/compiler-target-catalog.mjs": "0fcb2554da38a1e803d1be886544e8639fc5ba22743d72670b79caebcecd554c",
+    "src/compiler-targets.mjs": "bee45b12fe86f770af567f0d17cc3f3c9c77bd722549474d1dd62f3fc6b99a8f",
+    "src/compiler/compact-platforms.mjs": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9",
+    "src/compiler/compact.mjs": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+    "src/compiler/extended-platforms.mjs": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba",
+    "src/compiler/freestanding-platforms.mjs": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484",
+    "src/compiler/index.mjs": "0c3e372cdc2e02f76a4ae38c210ee6f8918bb8287fbc1d12edc62e100c799c7d",
+    "src/compiler/platform.mjs": "f5e13cd2e344826b4820316754492b6b50c60285bf1be9ab97a9598adbc5bf14",
+    "src/compiler/runtime.mjs": "eeed4f1ef4d66c2e0ef0a3b1ceb9ffc6cb9517cba85c22c3e86eae2e98e5550a",
+    "src/compiler/sdk-boards.json": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d",
+    "src/compiler/sdk-platform.mjs": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe",
+    "src/detokenize.mjs": "e6ddb4c096df9039f361c4893da36b9784496851c792cfa1e2b56aa4c9d808de",
+    "src/file-source.mjs": "57afeb292687aafb655a5b1ab520e00c5db075daffb0132d509b3ed80771d4b7",
+    "src/graphics-protocol.mjs": "5c78418c1c945b3a7797e1b53422a082117fb7f1ecc3a7577830ed1818858882",
+    "src/index.mjs": "1034f29bd0b9d02519c4dc825501eb0f52f9724e0e99bf08c6068ae37f586c01",
+    "src/native-session.mjs": "dcf62af67eb3b26a8fa5c4589efb610ab64c8899d76a01bec171df53e56d439a",
+    "src/sdl-app-zip.mjs": "a233ed953d2088fc011e5accc6645eebe863ca927f79ff777a91170eb09ccf43",
+    "src/sdl-macos-signing.mjs": "5747a1c7ea54f0ae54d2d8388c57d5fab070b34cca36f2e9e597145c5fe28c28",
+    "src/sdl-stream.mjs": "081ca012203a022fe7863a384c0fb22339e37f7f29dc064d8a8b772bfb942f8e",
+    "src/serve-bundle.mjs": "31e4aeb1e9067d5c4466aad432bbcac098b467c4386e64b83d7930e9f4005041",
+    "src/simulation-host.mjs": "fd797c59a0339ac2c9ed413f9c88845127d7dc0dc3617886c0c299214f374090",
+    "src/simulation-protocol.mjs": "e6e2c83925be7fa05b0b612af403776bd31b38fa8ec53a58058c463fad7c3929",
+    "src/source.mjs": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+    "src/toolchain-command.mjs": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+    "src/vdu-replay-cli.mjs": "ddbcaec8f048284d49a67c139843573e727d04b7d67f3558bd97b2ff5f899f25",
+    "src/vdu-replay.mjs": "4a37dcff8d59d0b18e730fcd582a183a775c239a0c6a750bdb6dec46b1816e8c",
+    "src/wasm-capabilities.mjs": "8fba7f9f6f9fc7411d9fe0d73c792b270274e10166ab68dae39157db96c57da6",
+    "src/wasm-session.mjs": "891a5f1775827ddb75aca80840c1686034ff58ee52c180553eafe3d491662c3b",
+    "src/wasm-worker.mjs": "46ad82ccacec126ad17ab196f2a5aa2688031d33e29afb346ebb3dc1cd6f675c"
+  },
+  "expectedCases": 10,
+  "cases": [
+    {
+      "name": "graphics-and-readback",
+      "sourceSha256": "a398047232c9c371715e3ec7fa21722fc46559e028ae04d5e8e4e53abae2b852",
+      "packageSha256": "0a93719e126ef054de3d4a42a8fd5042c3c050eb390c24211439d228a7cfabc2",
+      "packageBytes": 4244599,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "eb7a3735ad4785b6a21df79e565b1be6c992db24f06d3b204c5851a4e6327c50"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "eb7a3735ad4785b6a21df79e565b1be6c992db24f06d3b204c5851a4e6327c50",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "eb7a3735ad4785b6a21df79e565b1be6c992db24f06d3b204c5851a4e6327c50",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "sound-envelope",
+      "sourceSha256": "6a7a2ea7f3242b429672e0dfa8417faff5c733cef9a1ac54042753478ff81274",
+      "packageSha256": "a2b511cce68e0215083dbde6eb3bfcfa8623a0d5ab1440d2bba229f044dbc5e4",
+      "packageBytes": 4244472,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "4c129050066349729e2736d19c7fef9285d14c5efbfa8f819ae548441f437ddf"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "4c129050066349729e2736d19c7fef9285d14c5efbfa8f819ae548441f437ddf",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "4c129050066349729e2736d19c7fef9285d14c5efbfa8f819ae548441f437ddf",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "native-system-api",
+      "sourceSha256": "dbda394411ad51e888d5fd442cacd51c3effe19779196d02c89faceed26451f0",
+      "packageSha256": "68972f0072224a840dfa5e6c8447f23b5f4bc9b398c91b33bb1203651d333804",
+      "packageBytes": 4244441,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "cdcce0ac728607219c5f9540151b7f2ff66695cc224fc473313eacc84c861cc3"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "cdcce0ac728607219c5f9540151b7f2ff66695cc224fc473313eacc84c861cc3",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "cdcce0ac728607219c5f9540151b7f2ff66695cc224fc473313eacc84c861cc3",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "native-mixed-sys-arguments",
+      "sourceSha256": "22ab0b651006f2e7c47136d367da44aa339cd6e6a23b3a520b6d1eae6c252b01",
+      "packageSha256": "2835073f64d46250c67c50f28baf59cc2e1925c8f0efe458728e8905899a0533",
+      "packageBytes": 4244810,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "8a2860e59c6010aebd0bc04f9627367ef5f6a30ee5216106f4e5d2b9ee237924"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "8a2860e59c6010aebd0bc04f9627367ef5f6a30ee5216106f4e5d2b9ee237924",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "8a2860e59c6010aebd0bc04f9627367ef5f6a30ee5216106f4e5d2b9ee237924",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "binary-vdu",
+      "sourceSha256": "29e566c320b05ba161beacc372539c7832f733765748d49763a39ac3c6f439e0",
+      "packageSha256": "60968d3eb69026bcfaf72956b4222bf497a0b0389039c01800503fab42f3c5a6",
+      "packageBytes": 4244354,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "76d04b349840e2065f489c0dfa011445ae0ddb640254e93b7d4c6f7968decdfb"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "76d04b349840e2065f489c0dfa011445ae0ddb640254e93b7d4c6f7968decdfb",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "76d04b349840e2065f489c0dfa011445ae0ddb640254e93b7d4c6f7968decdfb",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "mouse",
+      "sourceSha256": "f11c02c0d8f767fc6128d9c5a8a0446c72c92137f7ecb3802d06e426476210ef",
+      "packageSha256": "fa39a148ced7a235a8dd281b87c900f82382523ea893d63d0cea17af85f16373",
+      "packageBytes": 4244382,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "dbd7f8640675a31e52a0490db6383dc9c5b0348b211e68947dd5f2e730c9c79b"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "dbd7f8640675a31e52a0490db6383dc9c5b0348b211e68947dd5f2e730c9c79b",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "dbd7f8640675a31e52a0490db6383dc9c5b0348b211e68947dd5f2e730c9c79b",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "on-error",
+      "sourceSha256": "5335986f03dd2aadea60d29b0968983647aa0feab7f8ff8dff46c17c08e9ebc9",
+      "packageSha256": "3f62d4cec1d01a690021848a1ae8065a73aca185804694fff26a4fcc249f3674",
+      "packageBytes": 4244385,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "b98f713a4cd6b019257cdb5ad7b33515e1e4d5a25dc5dd279320e98baae81583"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "b98f713a4cd6b019257cdb5ad7b33515e1e4d5a25dc5dd279320e98baae81583",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "b98f713a4cd6b019257cdb5ad7b33515e1e4d5a25dc5dd279320e98baae81583",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "resources-and-cwd",
+      "sourceSha256": "195b1d7848ec49787a1cc4b80536d22aedb4f6ffcf0f5aa5d5d2dc90cc112aa1",
+      "packageSha256": "f6be256e780f5bfecfe168d97e34fbd66e0ab12204582049071043a419bcdee9",
+      "packageBytes": 4245765,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "75050680d6676f26306f72c16d3e8222b45f6199d6b9ebc36eeea19612c522d7"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "75050680d6676f26306f72c16d3e8222b45f6199d6b9ebc36eeea19612c522d7",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "75050680d6676f26306f72c16d3e8222b45f6199d6b9ebc36eeea19612c522d7",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "quit",
+      "sourceSha256": "e8d55ca5d2950fd95ab8aef3fcf6b00cd762c9cb48f14d9cc8d0212fefa08ecc",
+      "packageSha256": "5fa15a54d671fbd409f6f170aaac4fa108b08619edc24823cfa320ad84816735",
+      "packageBytes": 4244351,
+      "direct": {
+        "exitCode": 7,
+        "stdoutSha256": "2e422c9294b300fc3f35040108008ea408d8480b6369a83419752f2c2170fc63"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 7,
+          "stdoutSha256": "2e422c9294b300fc3f35040108008ea408d8480b6369a83419752f2c2170fc63",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 7,
+          "stdoutSha256": "2e422c9294b300fc3f35040108008ea408d8480b6369a83419752f2c2170fc63",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "native-inline-assembly",
+      "sourceSha256": "40e65724dfb8fbb24ab73e98c5659ad00f6bb98f0e7f84c50a9a25efef7778d1",
+      "packageSha256": "e9b00c950b0d1d7a398042536fd94861fea12ac4f6b16e5aa6859fefc72b4b03",
+      "packageBytes": 4244583,
+      "direct": {
+        "exitCode": 0,
+        "stdoutSha256": "ce4c57a598066bc4aeaf45d9b6f235b3fbf8fedd308c3aeea6beee45da31781c"
+      },
+      "runs": [
+        {
+          "boot": 1,
+          "exitCode": 0,
+          "stdoutSha256": "ce4c57a598066bc4aeaf45d9b6f235b3fbf8fedd308c3aeea6beee45da31781c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "boot": 2,
+          "exitCode": 0,
+          "stdoutSha256": "ce4c57a598066bc4aeaf45d9b6f235b3fbf8fedd308c3aeea6beee45da31781c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "receiptSha256": "311b7ee69d3a009d56dc2bea5d03139d30988fc69cb7fe741df6c51ca2f3a8dd",
+    "runtimeSha256": "df438f279506d8d891fd111cbe3e9bc12487e54c7394a42a19364bfefe66df3f"
+  },
+  "limits": [
+    "Software rendering and dummy audio verify native graphics/readback and sound queues, not physical speakers or human device input.",
+    "macOS images are ad-hoc signed; notarization and Developer ID distribution are not established."
+  ]
+}

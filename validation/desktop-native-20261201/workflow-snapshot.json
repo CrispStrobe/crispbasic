@@ -1,0 +1,189 @@
+{
+  "observedAt": "2026-12-01 18:35:08 UTC",
+  "run": 46704214084,
+  "jobs": [
+    {
+      "id": 142845744410,
+      "name": "Full SDL single offline HTML page",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845744850,
+      "name": "Full SDL linux-arm64",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845744875,
+      "name": "Full native SDL macos-x64",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845744931,
+      "name": "Full native SDL windows-x64",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845744967,
+      "name": "Full native SDL windows-arm64",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845745127,
+      "name": "Full native SDL macos-arm64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 142845745141,
+      "name": "Full SDL ARMv7 CPU execution",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142845745380,
+      "name": "Full SDL linux-x64",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15523436876,
+      "name": "crispbasic-full-sdl-web-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 2489977,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15523436876",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15523436876/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:13:36Z",
+      "expires_at": "2026-12-15T18:13:35Z",
+      "updated_at": "2026-12-01T18:13:36Z",
+      "digest": "sha256:0b60ef9d94d84d6942b0f8dd39b66dce99e8c28206919582f89603719e8fce50",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15523281686,
+      "name": "crispbasic-native-sdl-windows-x64-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 4412955,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15523281686",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15523281686/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:11:55Z",
+      "expires_at": "2026-12-31T18:11:54Z",
+      "updated_at": "2026-12-01T18:11:55Z",
+      "digest": "sha256:d2ef8cbf7e4a3e0d558d0d4581304ebe6e2f1f0aa6be18886c259206e57a654e",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15522690370,
+      "name": "crispbasic-native-sdl-macos-x64-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 3367834,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522690370",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522690370/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:01:47Z",
+      "expires_at": "2026-12-31T18:00:40Z",
+      "updated_at": "2026-12-01T18:01:47Z",
+      "digest": "sha256:2189d9926a00c8e1b6e6584433cc347ac3b178ec77a08be397b358a0d470f2af",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15522445932,
+      "name": "crispbasic-full-sdl-linux-arm64-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 2481577,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522445932",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522445932/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:05:54Z",
+      "expires_at": "2026-12-15T18:05:52Z",
+      "updated_at": "2026-12-01T18:05:54Z",
+      "digest": "sha256:936825f1f7597e1ae3ded728655ee684cbfa5e8209bb60202fac444b1674ac37",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15522271349,
+      "name": "crispbasic-full-sdl-linux-armv7-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 2142985,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522271349",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522271349/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:08:22Z",
+      "expires_at": "2026-12-15T18:08:21Z",
+      "updated_at": "2026-12-01T18:08:22Z",
+      "digest": "sha256:9fed561bc386d6c0574443b62d6a6bf8be90fd9f3c29e025f6ee8fa9b5cb6c51",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15522169130,
+      "name": "crispbasic-full-sdl-linux-x64-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 2475345,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522169130",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15522169130/zip",
+      "expired": false,
+      "created_at": "2026-12-01T18:16:42Z",
+      "expires_at": "2026-12-15T18:16:41Z",
+      "updated_at": "2026-12-01T18:16:42Z",
+      "digest": "sha256:814ce91af84b15bd9bf3e81ae56fc5ac3840c00b33c24beb4ef4585b1e0e0815",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    },
+    {
+      "id": 15518303716,
+      "name": "crispbasic-native-sdl-windows-arm64-6a7bfce21d9554b93d31516a55452018251fc5ea",
+      "size_in_bytes": 3605317,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15518303716",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15518303716/zip",
+      "expired": false,
+      "created_at": "2026-12-01T17:59:20Z",
+      "expires_at": "2026-12-31T17:59:19Z",
+      "updated_at": "2026-12-01T17:59:20Z",
+      "digest": "sha256:4507e17bd5a5e8147b2a2770237cbf6acb6a572719cf02cfff097af6870b42be",
+      "workflow_run": {
+        "id": 46704214084,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/desktop-arm64-signing-20261201",
+        "head_sha": "5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489"
+      }
+    }
+  ]
+}
