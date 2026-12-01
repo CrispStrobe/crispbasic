@@ -56,6 +56,7 @@ const functions = new Set([
 ]);
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
 const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
+const fileRecordDiagnostic = 'PRINT# and INPUT# record encoding and file-cache semantics are outside the qualified compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
     ['SYS', 'OS calls are not portable'],
@@ -1132,12 +1133,7 @@ class Parser {
         }
         if (this.take('PRINT')) {
             if (this.take('#')) {
-                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
-                this.hasFileIO = true;
-                const ch = this.expression();
-                const items = [];
-                while (this.take(',')) items.push(this.expression());
-                return {kind: 'file-print', ch, items, t};
+                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
             }
             const items = [];
             while (!this.endStatement()) {
@@ -1441,12 +1437,7 @@ class Parser {
         }
         if (this.take('INPUT')) {
             if (this.take('#')) {
-                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
-                this.hasFileIO = true;
-                const ch = this.expression();
-                const variables = [];
-                while (this.take(',')) variables.push(this.variable());
-                return {kind: 'file-input', ch, variables, t};
+                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
             }
             const lineMode = !!this.take('LINE');
             let prompt = null,
@@ -2879,20 +2870,6 @@ class Generator {
             case 'file-ptr-set': {
                 const ch = this.expression(s.ch), pos = this.expression(s.pos);
                 this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
-                break;
-            }
-            case 'file-print': {
-                const ch = this.expression(s.ch), fp = this.fresh('fp');
-                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
-                for (const item of s.items)
-                    this.emit(`cb_file_print_item(${fp}, ${this.expression(item)});`);
-                break;
-            }
-            case 'file-input': {
-                const ch = this.expression(s.ch), fp = this.fresh('fp');
-                this.emit(`FILE *${fp} = cb_file_handle(cb_as_int32(${ch})); cb_release(${ch});`);
-                for (const v of s.variables)
-                    this.emit(`cb_file_input_item(${fp}, ${this.pointer(v)});`);
                 break;
             }
             case 'report':

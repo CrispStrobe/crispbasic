@@ -627,8 +627,13 @@ File I/O is refused by default on every compiler target with the
 targets (`native`, `linux-*`, `macos-*`, `windows-*`, `wasm32-wasi`) can opt in
 explicitly via `{allowFileIO: true}`; embedded MCU targets, `wasm32-brickwright`,
 and compact C89 targets always refuse file I/O even when `allowFileIO` is set.
-For full BBCSDL file-format compatibility or sandboxing, use the interpreter or
-a full native bundle.
+`PRINT#` and `INPUT#` remain refused with `unsupported-file-io` even after
+opting in: the compiled implementation must not publish a private record
+format as BBC BASIC. BBCSDL stores five-byte numeric records and CR-terminated
+strings; a successful read-back by the same compiled program does not prove
+compatibility. Record support requires exact file bytes, cross-reader and
+cross-writer execution, and file-cache/error-path qualification. Use the
+interpreter or a full native bundle for those record operations.
 
 This boundary follows an observed compatibility failure in the attempted
 native extension: BBCSDL's default records use five-byte numeric values and
