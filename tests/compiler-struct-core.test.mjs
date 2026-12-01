@@ -35,7 +35,7 @@ test('raw memory layout and pointer indirection on structures fail closed with f
     }
 });
 
-test('ASan/UBSan verifies zero leaks across LOCAL, PRIVATE, copy, SWAP, and structure arrays with strings', async t => {
+test('ASan/UBSan checks memory access across LOCAL, PRIVATE, copy, SWAP, and structure arrays with strings', async t => {
     const source = [
         'DIM Proto{x%, s$, arr$(2), sub{k%, tag$}}',
         'FOR i% = 1 TO 15',
