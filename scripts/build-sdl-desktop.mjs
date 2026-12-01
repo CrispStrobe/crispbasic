@@ -78,13 +78,14 @@ if(target.nasm)run(process.env.NASM || 'nasm',[
     join(sources,'src',target.dataSource),'-o',data]);
 else run(cc,['-c',join(sources,'src',target.dataSource),'-o',data]);
 const cmake=process.env.CMAKE || 'cmake';
+const cmakePath=value=>value.replace(/\\/g,'/');
 run(cmake,['-S',join(root,'sdl/desktop'),'-B',join(work,'cmake'),'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',
-    '-DCMAKE_C_COMPILER='+cc,'-DCRISP_ROOT='+root,'-DCRISP_OUTPUT='+output,'-DCRISP_UPSTREAM='+sources,
-    '-DCRISP_DEPENDENCIES='+dependencies,'-DCRISP_DATA_OBJECT='+data,'-DCRISP_ARCH='+target.architecture,
+    '-DCMAKE_C_COMPILER='+cmakePath(cc),'-DCRISP_ROOT='+cmakePath(root),'-DCRISP_OUTPUT='+cmakePath(output),'-DCRISP_UPSTREAM='+cmakePath(sources),
+    '-DCRISP_DEPENDENCIES='+cmakePath(dependencies),'-DCRISP_DATA_OBJECT='+cmakePath(data),'-DCRISP_ARCH='+target.architecture,
     ...(cross ? ['-DCMAKE_SYSTEM_NAME=Windows'] : []),
-    ...(windowsTools.resourceCompiler?['-DCMAKE_RC_COMPILER='+windowsTools.resourceCompiler]:[]),
-    ...(windowsTools.ar?['-DCMAKE_AR='+windowsTools.ar]:[]),
-    ...(windowsTools.ranlib?['-DCMAKE_RANLIB='+windowsTools.ranlib]:[])]);
+    ...(windowsTools.resourceCompiler?['-DCMAKE_RC_COMPILER='+cmakePath(windowsTools.resourceCompiler)]:[]),
+    ...(windowsTools.ar?['-DCMAKE_AR='+cmakePath(windowsTools.ar)]:[]),
+    ...(windowsTools.ranlib?['-DCMAKE_RANLIB='+cmakePath(windowsTools.ranlib)]:[])]);
 run(cmake,['--build',join(work,'cmake'),'--target','bbcsdl','launcher','--parallel','4']);
 let macOSSigning;
 if(target.platform==='darwin'){

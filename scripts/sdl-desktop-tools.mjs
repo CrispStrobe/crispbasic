@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {basename, dirname, join, win32} from 'node:path';
+import {posix, win32} from 'node:path';
 
 /** Resolve the compiler's own tool siblings, including LLVM-MinGW on a host
  * where GNU objdump cannot inspect ARM64 PE images. Explicit overrides win. */
 export function desktopWindowsTools(cc, environment = process.env) {
-    const paths = cc.includes('\\') ? win32 : {basename, dirname, join};
+    const paths = cc.includes('\\') ? win32 : posix;
     const name = paths.basename(cc), extension = name.endsWith('.exe') ? '.exe' : '';
     const sibling = name => cc.includes('/') || cc.includes('\\') ? paths.join(paths.dirname(cc), name) : name;
     if (/clang(?:-\d+)?(?:\.exe)?$/.test(name)) {
