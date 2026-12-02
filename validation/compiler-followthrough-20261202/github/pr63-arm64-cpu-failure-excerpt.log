@@ -1,0 +1,41 @@
+# Selected original GitHub Actions log excerpt
+# Source: https://github.com/CrispStrobe/crispbasic/actions/runs/46923150558/job/143610245043
+# Candidate: 47c25d2afe2d8401ad031bc82deef652323aff51
+# Prefix numbers are one-based original log lines; absolute runner home path normalized to <runner-home>.
+# Full log contained 2855 lines. This is intentionally an excerpt.
+# ... omitted ...
+  135 | 2026-12-02T16:40:26.2703215Z node: v22.23.5
+  136 | 2026-12-02T16:40:26.2703567Z npm: 10.9.9
+# ... omitted ...
+ 1535 | 2026-12-02T16:41:10.6857567Z not ok 190 - verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+ 1536 | 2026-12-02T16:41:10.6858270Z   ---
+ 1537 | 2026-12-02T16:41:10.6858558Z   duration_ms: 226.997669
+ 1538 | 2026-12-02T16:41:10.6858888Z   type: 'test'
+ 1539 | 2026-12-02T16:41:10.6859420Z   location: '<runner-home>/work/crispbasic/crispbasic/tests/release-verify.test.mjs:170:1'
+ 1540 | 2026-12-02T16:41:10.6860228Z   failureType: 'testCodeFailure'
+ 1541 | 2026-12-02T16:41:10.6860594Z   error: |-
+ 1542 | 2026-12-02T16:41:10.6860940Z     The expression evaluated to a falsy value:
+ 1543 | 2026-12-02T16:41:10.6861241Z     
+ 1544 | 2026-12-02T16:41:10.6861562Z       assert.ok(!(await readdir(root)).includes('HOOK_RAN'))
+ 1545 | 2026-12-02T16:41:10.6861948Z     
+ 1546 | 2026-12-02T16:41:10.6862228Z   code: 'ERR_ASSERTION'
+ 1547 | 2026-12-02T16:41:10.6862524Z   name: 'AssertionError'
+ 1548 | 2026-12-02T16:41:10.6862843Z   expected: true
+ 1549 | 2026-12-02T16:41:10.6863139Z   actual: false
+ 1550 | 2026-12-02T16:41:10.6863416Z   operator: '=='
+ 1551 | 2026-12-02T16:41:10.6863726Z   stack: |-
+ 1552 | 2026-12-02T16:41:10.6864351Z     TestContext.<anonymous> (file://<runner-home>/work/crispbasic/crispbasic/tests/release-verify.test.mjs:179:12)
+ 1553 | 2026-12-02T16:41:10.6865017Z     async Test.run (node:internal/test_runner/test:1054:7)
+ 1554 | 2026-12-02T16:41:10.6865599Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+ 1555 | 2026-12-02T16:41:10.6866038Z   ...
+# ... omitted ...
+ 2817 | 2026-12-02T16:41:13.3331225Z # tests 400
+ 2818 | 2026-12-02T16:41:13.3331286Z # suites 0
+ 2819 | 2026-12-02T16:41:13.3331350Z # pass 399
+ 2820 | 2026-12-02T16:41:13.3331415Z # fail 1
+ 2821 | 2026-12-02T16:41:13.3331477Z # cancelled 0
+ 2822 | 2026-12-02T16:41:13.3331546Z # skipped 0
+ 2823 | 2026-12-02T16:41:13.3331610Z # todo 0
+ 2824 | 2026-12-02T16:41:13.3331688Z # duration_ms 12375.627801
+# ... omitted ...
+ 2838 | 2026-12-02T16:41:13.4698164Z ##[error]No files were found with the provided path: .build/compiler-cpu-linux-arm64/. No artifacts will be uploaded.

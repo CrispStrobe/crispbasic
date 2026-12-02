@@ -1,0 +1,142 @@
+[
+  {
+    "id": "local-prototype-repeat",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nPROCp:PROCp\nPRINT ;a.x%\nEND\nDEF PROCp\nLOCAL p{}\nDIM p{x%}\nDIM a{}=p{}\na.x%+=1\nENDPROC\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "10:8:Bad DIM statement\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "10:8:Bad DIM statement\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "10:8:Bad DIM statement\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "10:8:Bad DIM statement\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "private-prototype-repeat",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nPROCp:PROCp\nPRINT ;a.x%\nEND\nDEF PROCp\nPRIVATE p{}\nDIM p{x%}\nDIM a{}=p{}\na.x%+=1\nENDPROC\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "2\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "2\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "2\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "2\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "local-inline-repeat",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nPROCp:PROCp\nPRINT ;a.x%\nEND\nDEF PROCp\nLOCAL p{}\nDIM p{x%}\nDIM a{x%}\na.x%+=1\nENDPROC\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "2\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "2\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "2\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "2\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-from-array-after-swap",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM p{x%},q{x%}\nDIM a{(1)}=p{}:DIM b{}=q{}\nSWAP a{(0)},b{}\nDIM a{(1)}=a{(0)}\nPRINT \"ok\"\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "ok\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "ok\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "ok\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "ok\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-prototype-caught-build",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM p{x%}\nDIM a{s$,sub{}=p{},v%(FNbound)}\na.s$=\"x\"\nDIM a{s$,sub{}=p{},v%(FNbound)}\nPRINT a.s$\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "26:4:No such variable\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "26:4:No such variable\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "x\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "x\r\n",
+        "error": ""
+      }
+    ]
+  }
+]

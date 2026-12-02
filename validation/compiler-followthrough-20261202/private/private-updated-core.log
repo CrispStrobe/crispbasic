@@ -1,0 +1,38 @@
+✔ all 21 C99 targets emit PRIVATE while all compact targets retain the procedure boundary (30.66914ms)
+✔ PRIVATE outside a definition has a mapped syntax diagnostic (0.685765ms)
+✔ PRIVATE declarations require scalar names or whole empty-parenthesis arrays (2.301876ms)
+✔ PRIVATE variables remain reserved and cannot become scalar assignments (0.403432ms)
+✔ PRIVATE strings participate in the conservative slice lifetime guard (1.110212ms)
+✔ PRIVATE whole arrays keep the scoped SWAP boundary (0.75928ms)
+✔ PRIVATE scalar string writes participate in RETURN argument-side lifetime refusal (1.074152ms)
+✔ PRIVATE retains the binary64 wide-integer storage refusal (0.438003ms)
+✔ native-bbcsdl: PRIVATE recursive-string with address and undefined-behavior checks (708.882042ms)
+✔ native-bbcsdl: PRIVATE recursive-array with address and undefined-behavior checks (630.900267ms)
+✔ native-bbcsdl: PRIVATE local-array-shadow with address and undefined-behavior checks (554.302063ms)
+✔ native-bbcsdl: PRIVATE duplicate-array with address and undefined-behavior checks (627.18469ms)
+✔ native-bbcsdl: PRIVATE private-return-string with address and undefined-behavior checks (531.191223ms)
+✔ native-bbcsdl: PRIVATE churn with address and undefined-behavior checks (788.994636ms)
+✔ native-bbcsdl: PRIVATE duplicate-string-cached-interleaved with address and undefined-behavior checks (652.282043ms)
+✔ native-bbcsdl: PRIVATE duplicate-string-caller-catch with address and undefined-behavior checks (611.060865ms)
+✔ native-bbcsdl: PRIVATE duplicate-string-churn with address and undefined-behavior checks (725.721709ms)
+✔ binary64: PRIVATE recursive-string with address and undefined-behavior checks (570.925886ms)
+✔ binary64: PRIVATE recursive-array with address and undefined-behavior checks (715.975977ms)
+✔ binary64: PRIVATE local-array-shadow with address and undefined-behavior checks (551.561111ms)
+✔ binary64: PRIVATE duplicate-array with address and undefined-behavior checks (510.058024ms)
+✔ binary64: PRIVATE private-return-string with address and undefined-behavior checks (624.100379ms)
+✔ binary64: PRIVATE churn with address and undefined-behavior checks (755.685024ms)
+✔ binary64: PRIVATE duplicate-string-cached-interleaved with address and undefined-behavior checks (616.15923ms)
+✔ binary64: PRIVATE duplicate-string-caller-catch with address and undefined-behavior checks (725.306613ms)
+✔ binary64: PRIVATE duplicate-string-churn with address and undefined-behavior checks (748.772395ms)
+✔ native-bbcsdl: repeated PRIVATE churn has a stable live-allocation count (1070.878623ms)
+✔ native-bbcsdl: repeated PRIVATE duplicate-string-churn has a stable live-allocation count (1127.857746ms)
+✔ binary64: repeated PRIVATE churn has a stable live-allocation count (1259.489159ms)
+✔ binary64: repeated PRIVATE duplicate-string-churn has a stable live-allocation count (1022.811316ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16310.120093

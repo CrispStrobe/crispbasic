@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "candidate": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "failures": [
+    {
+      "jobId": 143612214265,
+      "runId": 46923687065,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46923687065/job/143612214265",
+      "excerpt": "github/pr63-native-x64-failure-excerpt.log",
+      "sourceLogLineCount": 2677,
+      "failure": "release-verify HOOK_RAN at tests/release-verify.test.mjs:179",
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "classification": "reproducible npm10 lifecycle behavior; source gate failure, not runner infrastructure"
+    },
+    {
+      "jobId": 143612214539,
+      "runId": 46923687065,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46923687065/job/143612214539",
+      "excerpt": "github/pr63-native-arm64-failure-excerpt.log",
+      "sourceLogLineCount": 2674,
+      "failure": "release-verify HOOK_RAN at tests/release-verify.test.mjs:179",
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "classification": "reproducible npm10 lifecycle behavior; source gate failure, not runner infrastructure"
+    },
+    {
+      "jobId": 143610245043,
+      "runId": 46923150558,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46923150558/job/143610245043",
+      "excerpt": "github/pr63-arm64-cpu-failure-excerpt.log",
+      "sourceLogLineCount": 2855,
+      "failure": "release-verify HOOK_RAN at tests/release-verify.test.mjs:179",
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "classification": "reproducible npm10 lifecycle behavior; source gate failure, not runner infrastructure"
+    },
+    {
+      "jobId": 143610254324,
+      "runId": 46923150875,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46923150875/job/143610254324",
+      "excerpt": "github/pr63-source-failure-excerpt.log",
+      "sourceLogLineCount": 2591,
+      "failure": "release-verify HOOK_RAN at tests/release-verify.test.mjs:179",
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "classification": "reproducible npm10 lifecycle behavior; source gate failure, not runner infrastructure"
+    }
+  ],
+  "arm64ArtifactNote": "The ARM64 CPU lane did not reach qualification after source tests failed; its no-files artifact warning is consequential, not a second diagnosed defect."
+}

@@ -1,0 +1,28 @@
+✔ compiler structs / BBCSDL native: repeated structure DIM preserves the original PRIVATE counterexample (383.518488ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM retains scalar, nested and array-member values (279.503083ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM retains scalar formal aliases (278.371568ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM retains array formal aliases (332.45731ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM from the same prototype retains data and permits self-reference (240.327015ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates array bounds and preserves all elements (269.055044ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM retains prototype-based array contents (274.173584ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed scalar layout y% (363.282388ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed scalar layout x%,y% (255.114258ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed scalar layout x (255.886806ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed scalar layout x%(1) (268.895599ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed array declaration (2) x% (292.623709ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed array declaration (0,1) x% (392.471526ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed array declaration (1) y% (311.590668ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed array declaration (1) x%,y% (364.887889ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM rejects changed member-array dimensions (280.511105ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM checks prototype identity independently of equal member layouts (291.36493ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates every array bound before shape comparison (315.615686ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates member bounds before comparing earlier fields (244.018119ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates member bounds before comparing array shapes (343.019027ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6166.293774

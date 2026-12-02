@@ -1,0 +1,138 @@
+{
+  "baselineRuntimeBlob": "f82621835e879e9e9c06de6e1dfd5c9fa234d57f",
+  "candidateRuntimeBlob": "cad37d3484dfde5bf74b2a3a8b1ba6307063bae1",
+  "cases": [
+    {
+      "id": "duplicate-string-baseline",
+      "source": "s$=\"old\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nPRIVATE s$,s$\ns$+=\"x\"\nPRINT \"body:\";s$\nENDPROC\n",
+      "sourceSha256": "0373597df19cd2ceb23f7f0dde881eb883b44b4bff6b9ea03798be2567fcae13",
+      "results": [
+        {
+          "kind": "native",
+          "status": "error",
+          "output": "",
+          "error": {
+            "kind": "basic",
+            "code": 31,
+            "message": "Incorrect arguments",
+            "basicLine": 6,
+            "line": 6,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "kind": "wasm",
+          "status": "error",
+          "output": "",
+          "error": {
+            "code": 31,
+            "message": "Incorrect arguments",
+            "basicLine": 6,
+            "kind": "basic",
+            "line": 6,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "kind": "compiled",
+          "revision": "47c25d2",
+          "numericProfile": "native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "output": "body:x\r\nafter:old\r\n",
+          "stderr": "",
+          "generatedSha256": "45a90163ec67ab9d4b2350c65abeaecd51d2a826b59bb48ae0071125f5797a43"
+        },
+        {
+          "kind": "compiled",
+          "revision": "47c25d2",
+          "numericProfile": "binary64",
+          "status": 0,
+          "signal": null,
+          "output": "body:x\r\nafter:old\r\n",
+          "stderr": "",
+          "generatedSha256": "d886d1c46a643323dc5ccc4c3771833176e38ad7a609916b65bbd29d793a7320"
+        },
+        {
+          "kind": "compiled",
+          "revision": "d158663",
+          "numericProfile": "native-bbcsdl",
+          "status": 1,
+          "signal": null,
+          "output": "",
+          "stderr": "BASIC line 6: Incorrect arguments\n",
+          "generatedSha256": "fbdad7c7b791de0026c3b915ac0f64e9a9cb0309b80425c350a8cb5069a99831"
+        },
+        {
+          "kind": "compiled",
+          "revision": "d158663",
+          "numericProfile": "binary64",
+          "status": 1,
+          "signal": null,
+          "output": "",
+          "stderr": "BASIC line 6: Incorrect arguments\n",
+          "generatedSha256": "173c583c094d518d6cf0f218a12004546e4857097da39e24831a9dd633d5af58"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-string-original-caught",
+      "source": "s$=\"old\"\nPROCp:PROCp\nPRINT s$\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nPRIVATE s$,s$\ns$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "01e6ce94edfa3e469ef3649c9348a59247dbd4768b7910f4d9f2896a1df71a8f",
+      "results": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "output": "x\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "output": "x\r\n",
+          "error": null
+        },
+        {
+          "kind": "compiled",
+          "revision": "47c25d2",
+          "numericProfile": "native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "output": "xx\r\n",
+          "stderr": "",
+          "generatedSha256": "b7d7c4e25cb00bbcdc5b8304872b55a120b1c02eba0621d7f8fd8ed676ccfae7"
+        },
+        {
+          "kind": "compiled",
+          "revision": "47c25d2",
+          "numericProfile": "binary64",
+          "status": 0,
+          "signal": null,
+          "output": "xx\r\n",
+          "stderr": "",
+          "generatedSha256": "e13e5959158a441fb726fb3689b7a7faf33d902ec8ad2ba96a660e48d6fff02f"
+        },
+        {
+          "kind": "compiled",
+          "revision": "d158663",
+          "numericProfile": "native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "output": "x\r\n",
+          "stderr": "",
+          "generatedSha256": "03e51ad3c582ccb7fc6551189f6110d23dad6f65f60d4ec683e976700ac42b9b"
+        },
+        {
+          "kind": "compiled",
+          "revision": "d158663",
+          "numericProfile": "binary64",
+          "status": 0,
+          "signal": null,
+          "output": "x\r\n",
+          "stderr": "",
+          "generatedSha256": "ff12c01b8bbfb883ad56cf801d68042ea1a4cd30850354239e620ab8184a1505"
+        }
+      ]
+    }
+  ]
+}

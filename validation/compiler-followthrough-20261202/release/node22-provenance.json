@@ -1,0 +1,27 @@
+{
+  "version": "22.23.5",
+  "dist": {
+    "shasum": "35b7c965746ab9a90c93fd58361f39dce1ded86a",
+    "tarball": "https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-22.23.5.tgz",
+    "fileCount": 2733,
+    "integrity": "sha512-3jhC+wcoWxKZxcRqF2sUSl0c9HEXFnur/nuIPx6O6CWKV0jOUWQm7Htw5SuXqqlMCEhi0cJqybFPEb5hhcBiMw==",
+    "signatures": [
+      {
+        "sig": "MEUCIDWi/DidEO/6hDsqVN3nvhqOHmO3kvuz4fddAlkcR7DoAiEAx8Dk4rkywzHiXpE16WD1dk4DVEDHR4Erosgmx9mo+Gg=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIQCL0cXoN2pqhzfwWzcxbmUFhlLwtYf06oEs86BWV/ynZQIgcFjDyAvX4rwMUDf2gZH5lZSBkcppr/L54Xid+gJcOSM=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/node-linux-x64@22.23.5",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 184946866
+  },
+  "sha256": "2e77fcc6b99a29e82643e27ae8970b168c99e5d74718705c085f8136e605c858"
+}

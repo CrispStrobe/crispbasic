@@ -1,0 +1,42 @@
+{
+  "node": "v22.23.5",
+  "npm": "10.9.9",
+  "quotedPreloadPath": "/tmp/crisp-guard-review-B6hG0E/space \"quote\" \\ backslash/guard.cjs",
+  "results": [
+    {
+      "prepare": "node marker.cjs",
+      "status": 0,
+      "hookRan": false,
+      "inventoryParsed": true,
+      "stderr": "(node:13) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "prepare": "node -e \"require('node:fs').writeFileSync('HOOK_RAN','bad')\"",
+      "status": 0,
+      "hookRan": false,
+      "inventoryParsed": true,
+      "stderr": "(node:32) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "prepare": "echo harmless && node marker.cjs",
+      "status": 0,
+      "hookRan": false,
+      "inventoryParsed": true,
+      "stderr": "(node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "prepare": "--require=./marker.cjs",
+      "status": 0,
+      "hookRan": false,
+      "inventoryParsed": true,
+      "stderr": "(node:70) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "prepare": "--eval=process.exit(99)",
+      "status": 9,
+      "hookRan": false,
+      "inventoryParsed": false,
+      "stderr": "(node:89) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nnpm error code 9\nnpm error path /tmp/crisp-guard-review-B6hG0E/pkg rtoaEz\nnpm error command failed\nnpm error command <workspace>/tooling/node22-review/node -c --eval=process.exit(99)\nnpm error <workspace>/tooling/node22-review/node: either --check or --eval can be used, not both\nnpm error A complete log of this run can be found in: /tmp/crisp-guard-review-B6hG0E/pkg rtoaEz/cache/_logs/2026-12-02T17_10_55_092Z-debug-0.log\n"
+    }
+  ]
+}

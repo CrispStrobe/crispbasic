@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local source receipts copied into this evidence directory; GitHub API snapshots and selected log excerpts are documented in their own files. Binary artifacts and fetched upstream source files are excluded.",
+  "copies": [
+    {
+      "path": "oracles/wasm-artifact.json",
+      "source": "crispbasic/.build/oracle-download/artifact.json",
+      "sourceSha256": "7073d2fb0aef4e05c95bf68ad4cb2cf3281787a9b8b9b32317a7eff6e747334b",
+      "evidenceSha256": "7073d2fb0aef4e05c95bf68ad4cb2cf3281787a9b8b9b32317a7eff6e747334b",
+      "transformations": []
+    },
+    {
+      "path": "oracles/wasm-verification.json",
+      "source": "crispbasic/.build/oracle-download/verification.json",
+      "sourceSha256": "f5f63bbf0a34a18ed91f0cd569a073a0590c46ac8fc729daac9b0111c850709f",
+      "evidenceSha256": "618146d87bdacad021212571c4fba43e4be74797da868ab6746857e0368cc05a",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "oracles/wasm-job.json",
+      "source": "crispbasic/.build/oracle-download/wasm-job.json",
+      "sourceSha256": "1387b7434eb5c7987b56f0c8394641a7e9f154f12dcc80431d2abead782661ce",
+      "evidenceSha256": "1387b7434eb5c7987b56f0c8394641a7e9f154f12dcc80431d2abead782661ce",
+      "transformations": []
+    },
+    {
+      "path": "oracles/wasm-job-excerpts.log",
+      "source": "crispbasic/.build/oracle-download/wasm-job-excerpts.log",
+      "sourceSha256": "1359591a40126958069b9377b32e728c6c45862fd6953124144920b7bd6eb1ff",
+      "evidenceSha256": "781b9a706cefc4fde74fbc733d45c7173c17700f24bc2398c52e6d39ea62ef02",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "oracles/wasm-smoke.json",
+      "source": "crispbasic/.build/oracle-download/smoke.json",
+      "sourceSha256": "0f9cd7ef1980eb98534cfe59679e26129c89966bcc7ffdb4ba27faf21e6dccb6",
+      "evidenceSha256": "0f9cd7ef1980eb98534cfe59679e26129c89966bcc7ffdb4ba27faf21e6dccb6",
+      "transformations": []
+    },
+    {
+      "path": "oracles/wasm-build.json",
+      "source": "crispbasic/.build/wasm/build.json",
+      "sourceSha256": "f8c2b7a7b5858ef700fa855dc13ee5872476c198a212743ccc7bdbfa7fb2b601",
+      "evidenceSha256": "1a3b970936277b58d6acb6f5bc6b43e9a01e3dd0ab21893698947ead695adac7",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "oracles/native-build.json",
+      "source": "crispbasic/.build/native-build.json",
+      "sourceSha256": "ad394c5de3a8286310f169adf8d4636a0600b2e180e7db3087fa2994915dcbe4",
+      "evidenceSha256": "ad394c5de3a8286310f169adf8d4636a0600b2e180e7db3087fa2994915dcbe4",
+      "transformations": []
+    },
+    {
+      "path": "oracles/native-build.log",
+      "source": "native-build.log",
+      "sourceSha256": "99309522a6a87d862ecfad4c35bdf00ee7f86fbcbc5842c0d0ab2fa0dafbfa4a",
+      "evidenceSha256": "b4524317e15e78ed51cec5c9720da29012823159b3bf5bd6e04925be27e34dd2",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "release/node22-provenance.json",
+      "source": "crispbasic/.build/oracle-download/node22-provenance.json",
+      "sourceSha256": "349d5d37e11c5be316f985d31a9eae5a7d180717cacce6fe8e1f7c6521f71de1",
+      "evidenceSha256": "349d5d37e11c5be316f985d31a9eae5a7d180717cacce6fe8e1f7c6521f71de1",
+      "transformations": []
+    },
+    {
+      "path": "release/guard-node22-adversarial.json",
+      "source": "crispbasic/.build/oracle-download/guard-node22-adversarial.json",
+      "sourceSha256": "f23326a932134211629d18ab1bd6bfad8aa9049bf7a50f5af0c89f2abec809d9",
+      "evidenceSha256": "32321b799ad4c0c69a54a04f674b5008432e057813885614797bed9d555c0347",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "release/release-node22-npm10-final.log",
+      "source": "crispbasic/.build/oracle-download/release-node22-npm10-final.log",
+      "sourceSha256": "ec93c984ec7ff169c1cb18bd07eedb1ce4830147ccbea1effedeab44e101b1e5",
+      "evidenceSha256": "ec93c984ec7ff169c1cb18bd07eedb1ce4830147ccbea1effedeab44e101b1e5",
+      "transformations": []
+    },
+    {
+      "path": "release/npm10-diagnosis.json",
+      "source": "crispbasic/.build/oracle-download/npm10-diagnosis.json",
+      "sourceSha256": "4ef1f24629b0acf60374e64278025ceb709e13ab1f9249b67e8e9e49d3a41435",
+      "evidenceSha256": "0a2813a9a9732eeb107baa2bffbba95f6d6b62bfe3db41b1d2a17b4f1354cec6",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained.",
+        "Upstream npm source copies omitted; savedAs fields replaced with distribution-location notice."
+      ]
+    },
+    {
+      "path": "release/historical-temp-directory-assertion-failure.log",
+      "source": "crispbasic/.build/oracle-download/release-node22-npm10.log",
+      "sourceSha256": "1eeabc4b250c2e711e1a95ebc7947ba9f4a9f437cf9053bef94ffe0a2b9b4bd7",
+      "evidenceSha256": "0c749a798bf1e5a54d3dac266ddfde25ed85028d11f53833b2c5f062609ee3f4",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "private/private-before-after.json",
+      "source": "crispbasic-private/.build/private-before-after.json",
+      "sourceSha256": "7a4a72b6ffb4adbd769445d4baf3303988d3f92e6f39e9c6c70957a67c4e5c3a",
+      "evidenceSha256": "7a4a72b6ffb4adbd769445d4baf3303988d3f92e6f39e9c6c70957a67c4e5c3a",
+      "transformations": []
+    },
+    {
+      "path": "private/private-independent-review.json",
+      "source": "crispbasic-private/.build/private-independent-review.json",
+      "sourceSha256": "51ac1fafaac5cdc25c1067077dc398d912a9fd8141486ded607d809de7383db2",
+      "evidenceSha256": "51ac1fafaac5cdc25c1067077dc398d912a9fd8141486ded607d809de7383db2",
+      "transformations": []
+    },
+    {
+      "path": "private/private-updated-native.log",
+      "source": "crispbasic-private/.build/private-updated-native.log",
+      "sourceSha256": "31824aa242143fc2bf370f50b2e084f863bcf07ea7f65a910458edd4eb8eaf90",
+      "evidenceSha256": "31824aa242143fc2bf370f50b2e084f863bcf07ea7f65a910458edd4eb8eaf90",
+      "transformations": []
+    },
+    {
+      "path": "private/private-updated-wasm.log",
+      "source": "crispbasic-private/.build/private-updated-wasm.log",
+      "sourceSha256": "b07eebbdbcd3fdd0764e346a49dd2ffe67fbecbd02b0de8fc4f51d2f9f26dbc6",
+      "evidenceSha256": "b07eebbdbcd3fdd0764e346a49dd2ffe67fbecbd02b0de8fc4f51d2f9f26dbc6",
+      "transformations": []
+    },
+    {
+      "path": "private/private-updated-core.log",
+      "source": "crispbasic-private/.build/private-updated-core.log",
+      "sourceSha256": "c9160e05f0c120ffa4152829097a9cee046fbfa4214480f126270fc4f1f7eb5e",
+      "evidenceSha256": "c9160e05f0c120ffa4152829097a9cee046fbfa4214480f126270fc4f1f7eb5e",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-before-fix.log",
+      "source": "structure-before-fix.log",
+      "sourceSha256": "30c1ebb6ef11ba8262f7b2b11a79527b59cdc27b4d190530b6a0a182e0cb03e1",
+      "evidenceSha256": "20e8af977c97dc36727febc7692d3188775ceda05a150662c74fbb200f41c0e5",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "structure/structure-native-first-fix.log",
+      "source": "structure-native-first-fix.log",
+      "sourceSha256": "e076885ccc42a019e2f7c0ed4fedc9268ffbf3128e226d1d669c782418aba69d",
+      "evidenceSha256": "e076885ccc42a019e2f7c0ed4fedc9268ffbf3128e226d1d669c782418aba69d",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-after-first-fix.log",
+      "source": "structure-after-first-fix.log",
+      "sourceSha256": "7ea28cdd920efd33e735f230c42a63ecdc116800b757516e76642479046f5a62",
+      "evidenceSha256": "7ea28cdd920efd33e735f230c42a63ecdc116800b757516e76642479046f5a62",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-full-oracles.log",
+      "source": "structure-full-oracles.log",
+      "sourceSha256": "550c4be4d16df366711f4c1fc0ecc39666516efe144964c282a9df2dfbcb24c4",
+      "evidenceSha256": "550c4be4d16df366711f4c1fc0ecc39666516efe144964c282a9df2dfbcb24c4",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-core.log",
+      "source": "structure-core.log",
+      "sourceSha256": "a9064173e6d879e77e1ba2c0004dd3d4979acf47e65ecf4e2f37b1626b2bfa30",
+      "evidenceSha256": "a9064173e6d879e77e1ba2c0004dd3d4979acf47e65ecf4e2f37b1626b2bfa30",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-bound-review.json",
+      "source": "structure-bound-review.json",
+      "sourceSha256": "776a19fab936af6f36bfec5adb7af0787238762d4f00444574af8200cb8a2758",
+      "evidenceSha256": "776a19fab936af6f36bfec5adb7af0787238762d4f00444574af8200cb8a2758",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-bound-review.jsonl",
+      "source": "structure-bound-review.jsonl",
+      "sourceSha256": "12b475934a8a51c6d7450add1800d9e0a05ca87d4743667c5eca600ae4e45c61",
+      "evidenceSha256": "12b475934a8a51c6d7450add1800d9e0a05ca87d4743667c5eca600ae4e45c61",
+      "transformations": []
+    },
+    {
+      "path": "structure/structure-boundary-focused.log",
+      "source": "structure-boundary-focused.log",
+      "sourceSha256": "29bb3004b8254cf1f9b115d4f7ddfa8261cd2334471e8b1c9bbe66801ff7de41",
+      "evidenceSha256": "948b39f81680312bfd320f6f6b7ff730915b8c89857770f94961364b8de8975a",
+      "transformations": [
+        "Absolute workspace or home prefixes replaced by placeholders; BASIC source text and observed result bytes retained."
+      ]
+    },
+    {
+      "path": "structure/structure-boundary-final.log",
+      "source": "structure-boundary-final.log",
+      "sourceSha256": "84ec3d75110ec7ddb75b3c88fdd03e4a8bb50a1c3b3a9463e4b9552ab71ee832",
+      "evidenceSha256": "84ec3d75110ec7ddb75b3c88fdd03e4a8bb50a1c3b3a9463e4b9552ab71ee832",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt.json",
+      "source": "crispbasic-private/.build/struct-review/receipt.json",
+      "sourceSha256": "45130d9966bd2f075f6ba75ac53d2029ffe135d8b41ebfd859d89c7c0feab307",
+      "evidenceSha256": "45130d9966bd2f075f6ba75ac53d2029ffe135d8b41ebfd859d89c7c0feab307",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt-more.json",
+      "source": "crispbasic-private/.build/struct-review/receipt-more.json",
+      "sourceSha256": "a2eef3495ceac9eddc70b2877e3dea21f62ce4b16eba194cc58e8b5a929d2388",
+      "evidenceSha256": "a2eef3495ceac9eddc70b2877e3dea21f62ce4b16eba194cc58e8b5a929d2388",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt-baseline.json",
+      "source": "crispbasic-private/.build/struct-review/receipt-baseline.json",
+      "sourceSha256": "c9112d66801bf360868bca84a3a77aeba4f79e3082f78b2d2130db65aa273311",
+      "evidenceSha256": "c9112d66801bf360868bca84a3a77aeba4f79e3082f78b2d2130db65aa273311",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt-baseline-both.json",
+      "source": "crispbasic-private/.build/struct-review/receipt-baseline-both.json",
+      "sourceSha256": "e05dd095486057b85fdd48713a9a4c11558d7af378a4970cfb0e7c3826921293",
+      "evidenceSha256": "e05dd095486057b85fdd48713a9a4c11558d7af378a4970cfb0e7c3826921293",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt-contexts.json",
+      "source": "crispbasic-private/.build/struct-review/receipt-contexts.json",
+      "sourceSha256": "376349697484658e0cd095be43883f122bb61fe7cd37ae2497940738c2e27d4f",
+      "evidenceSha256": "376349697484658e0cd095be43883f122bb61fe7cd37ae2497940738c2e27d4f",
+      "transformations": []
+    },
+    {
+      "path": "structure/independent-review/receipt-refusal-final.json",
+      "source": "crispbasic-private/.build/struct-review/receipt-refusal-final.json",
+      "sourceSha256": "1476ec695d88f573792f464aff03d5decf5c0f30b056f70b436d2d8620498c7e",
+      "evidenceSha256": "1476ec695d88f573792f464aff03d5decf5c0f30b056f70b436d2d8620498c7e",
+      "transformations": []
+    },
+    {
+      "path": "structure/original-private-struct-repeat-dim.json",
+      "source": "git:67836831557eaa374d3ed0ed92c0177bc0f7e726:validation/debug-release-followthrough-20261202/private-struct-repeat-dim.json",
+      "sourceSha256": "6a4acd878c3b32d61516bb287af3c3247c451f5a757b2fe0f1adc942d4695750",
+      "evidenceSha256": "6a4acd878c3b32d61516bb287af3c3247c451f5a757b2fe0f1adc942d4695750",
+      "transformations": [
+        "Absolute workspace or home prefixes normalized if present."
+      ]
+    }
+  ]
+}

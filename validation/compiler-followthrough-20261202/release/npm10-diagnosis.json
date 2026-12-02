@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "npmVersion": "10.9.9",
+  "npmRegistryDist": {
+    "shasum": "a4f33aa2338c120fbf3769561b7ecc34dc3a4666",
+    "tarball": "https://registry.npmjs.org/npm/-/npm-10.9.9.tgz",
+    "fileCount": 2009,
+    "integrity": "sha512-1g+6jLQvaIuB4zwvHL7yrXuXcWZwDsCtBX8bbWDqbvJSSr9nPiDDWTHNgwXR27iIcTTW7v3A57hDW9RYv2W4Yg==",
+    "signatures": [
+      {
+        "sig": "MEQCIAkNGPKXdJSQnwBpZLRldiWMXoXdADpLkfYWbjWYYmEfAiBY4cDwHC90Oxmy4HHsQTaolUascSkQMv1e1ACLCJ0mBA==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIA7r6grBioPdvNLiwtUjrucC08H4akdw6mWcyHO0tx1RAiEA2FUkYGvlwlysPZY6cq92MDVgB2ckgxKA3ZGnshl5ebs=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 11694636
+  },
+  "npmArchiveBytes": 2976566,
+  "npmArchiveSha256": "c80bd097147cce32e31010b791bab8c71a26a5e10668210ec9d2e7f4c7cea2a1",
+  "npmIntegrityVerified": true,
+  "nodeVersion": "22.23.5",
+  "sourceFiles": [
+    {
+      "path": "node_modules/pacote/lib/dir.js",
+      "sha256": "8089bcad46b8272055ba90dd471c4e0c0112c5e2a6f50c5b3b4e90d86ece44af",
+      "retainedAs": "SHA-256 and source path in integrity-verified npm distribution; upstream source file not copied."
+    },
+    {
+      "path": "node_modules/@npmcli/promise-spawn/lib/index.js",
+      "sha256": "9e220f7040270955627603056ae02f0348b671962892001c3cf5f574b08cfc84",
+      "retainedAs": "SHA-256 and source path in integrity-verified npm distribution; upstream source file not copied."
+    },
+    {
+      "path": "node_modules/@npmcli/run-script/lib/make-spawn-args.js",
+      "sha256": "d1647624f0ce227e5cff1c4570f3e754e0eaaf08041db354102ec2bdbbd721df",
+      "retainedAs": "SHA-256 and source path in integrity-verified npm distribution; upstream source file not copied."
+    },
+    {
+      "path": "node_modules/@npmcli/config/lib/set-envs.js",
+      "sha256": "da9af50cf698b394c8166a9caa4715010710c101b59e3659e68ffc5360705ab8",
+      "retainedAs": "SHA-256 and source path in integrity-verified npm distribution; upstream source file not copied."
+    }
+  ],
+  "diagnosis": [
+    "pacote/lib/dir.js #prepareDir checks for scripts.prepare but does not check opts.ignoreScripts before runScript.",
+    "@npmcli/config/lib/set-envs.js sets env.NODE_OPTIONS from final CLI node-options after npm startup.",
+    "@npmcli/promise-spawn/lib/index.js chooses direct executable + [-c, script] for a non-cmd scriptShell, including Node.",
+    "A CommonJS --require preload exits before -c file validation; Node import hooks run too late for this purpose.",
+    "CLI flags override project npmrc and npm_config_* values; tested with bogus configured shell and marker preload."
+  ],
+  "sourceUnderTest": {
+    "scripts/verify-release.mjs": "ce4b0950d60d7207a3c0c107b4e8b995b7692d3f41efd3e690b396fa84d14989",
+    "tests/release-verify.test.mjs": "10518a65bcb54b647261a577ae08ef421b78242134ec91a7fb158e95baff9729"
+  },
+  "finalValidation": {
+    "command": "PATH=<workspace>/tooling/node22-review:$PATH <workspace>/tooling/node22-review/node --test tests/release-verify.test.mjs",
+    "node": "22.23.5",
+    "npm": "10.9.9",
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "log": "release-node22-npm10-final.log",
+    "logSha256": "ec93c984ec7ff169c1cb18bd07eedb1ce4830147ccbea1effedeab44e101b1e5",
+    "sourceUnchanged": true
+  }
+}

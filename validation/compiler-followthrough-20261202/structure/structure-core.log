@@ -1,0 +1,14 @@
+✔ structures emit on all 21 C99 targets and explicitly refuse all 13 compact targets (30.976334ms)
+✔ raw memory layout and pointer indirection on structures fail closed with forbidden-feature (0.878082ms)
+✔ whole structure-array references fail with mapped diagnostics outside their supported contexts (37.953186ms)
+✔ ASan/UBSan checks memory access across LOCAL, PRIVATE, copy, SWAP, and structure arrays with strings (2639.070643ms)
+✔ structure-array query syntax preserves source-mapped refusal on every target (9.961907ms)
+✔ structure-array queries and staged arguments preserve allocations under ASan/UBSan (58282.130773ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61225.149454

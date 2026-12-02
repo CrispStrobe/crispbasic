@@ -1,0 +1,39 @@
+# Selected original GitHub Actions log excerpt
+# Source: https://github.com/CrispStrobe/crispbasic/actions/runs/46923687065/job/143612214539
+# Candidate: 47c25d2afe2d8401ad031bc82deef652323aff51
+# Prefix numbers are one-based original log lines; absolute runner home path normalized to <runner-home>.
+# Full log contained 2674 lines. This is intentionally an excerpt.
+# ... omitted ...
+  134 | 2026-12-02T16:56:24.4060128Z node: v22.23.5
+  135 | 2026-12-02T16:56:24.4061159Z npm: 10.9.9
+# ... omitted ...
+ 1367 | 2026-12-02T16:56:48.3918196Z not ok 190 - verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+ 1368 | 2026-12-02T16:56:48.3918702Z   ---
+ 1369 | 2026-12-02T16:56:48.3918891Z   duration_ms: 307.780988
+ 1370 | 2026-12-02T16:56:48.3919104Z   type: 'test'
+ 1371 | 2026-12-02T16:56:48.3919513Z   location: '<runner-home>/work/crispbasic/crispbasic/tests/release-verify.test.mjs:170:1'
+ 1372 | 2026-12-02T16:56:48.3919969Z   failureType: 'testCodeFailure'
+ 1373 | 2026-12-02T16:56:48.3920201Z   error: |-
+ 1374 | 2026-12-02T16:56:48.3920472Z     The expression evaluated to a falsy value:
+ 1375 | 2026-12-02T16:56:48.3920735Z     
+ 1376 | 2026-12-02T16:56:48.3920996Z       assert.ok(!(await readdir(root)).includes('HOOK_RAN'))
+ 1377 | 2026-12-02T16:56:48.3921300Z     
+ 1378 | 2026-12-02T16:56:48.3921479Z   code: 'ERR_ASSERTION'
+ 1379 | 2026-12-02T16:56:48.3921692Z   name: 'AssertionError'
+ 1380 | 2026-12-02T16:56:48.3921902Z   expected: true
+ 1381 | 2026-12-02T16:56:48.3922096Z   actual: false
+ 1382 | 2026-12-02T16:56:48.3922285Z   operator: '=='
+ 1383 | 2026-12-02T16:56:48.3922469Z   stack: |-
+ 1384 | 2026-12-02T16:56:48.3923668Z     TestContext.<anonymous> (file://<runner-home>/work/crispbasic/crispbasic/tests/release-verify.test.mjs:179:12)
+ 1385 | 2026-12-02T16:56:48.3924261Z     async Test.run (node:internal/test_runner/test:1054:7)
+ 1386 | 2026-12-02T16:56:48.3924722Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+ 1387 | 2026-12-02T16:56:48.3925084Z   ...
+# ... omitted ...
+ 2649 | 2026-12-02T16:56:52.1221737Z # tests 400
+ 2650 | 2026-12-02T16:56:52.1221812Z # suites 0
+ 2651 | 2026-12-02T16:56:52.1221889Z # pass 399
+ 2652 | 2026-12-02T16:56:52.1221965Z # fail 1
+ 2653 | 2026-12-02T16:56:52.1222040Z # cancelled 0
+ 2654 | 2026-12-02T16:56:52.1222118Z # skipped 0
+ 2655 | 2026-12-02T16:56:52.1222191Z # todo 0
+ 2656 | 2026-12-02T16:56:52.1222292Z # duration_ms 13686.175526

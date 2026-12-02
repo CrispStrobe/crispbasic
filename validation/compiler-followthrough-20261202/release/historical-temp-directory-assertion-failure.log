@@ -1,0 +1,155 @@
+(node:18) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:25) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: verifyRelease validates package metadata, legal docs, and npm pack tarball cleanliness
+ok 1 - verifyRelease validates package metadata, legal docs, and npm pack tarball cleanliness
+  ---
+  duration_ms: 2153.154552
+  type: 'test'
+  ...
+# Subtest: verifyRelease catches mismatched expectedVersion cleanly
+ok 2 - verifyRelease catches mismatched expectedVersion cleanly
+  ---
+  duration_ms: 308.496164
+  type: 'test'
+  ...
+# Subtest: npm exclusions cannot hide advertised exports or required release documents
+ok 3 - npm exclusions cannot hide advertised exports or required release documents
+  ---
+  duration_ms: 314.800361
+  type: 'test'
+  ...
+# Subtest: conditional export arrays and blocked null exports preserve their package file requirements
+ok 4 - conditional export arrays and blocked null exports preserve their package file requirements
+  ---
+  duration_ms: 522.679237
+  type: 'test'
+  ...
+# Subtest: malformed export maps fail verification and actual Node package resolution
+ok 5 - malformed export maps fail verification and actual Node package resolution
+  ---
+  duration_ms: 1800.531612
+  type: 'test'
+  ...
+# Subtest: literal export filenames cannot use URL decoding or fragment syntax to pass inventory checks
+ok 6 - literal export filenames cannot use URL decoding or fragment syntax to pass inventory checks
+  ---
+  duration_ms: 1309.792148
+  type: 'test'
+  ...
+# Subtest: legal root conditions, nested conditions and fallback arrays still resolve in Node
+ok 7 - legal root conditions, nested conditions and fallback arrays still resolve in Node
+  ---
+  duration_ms: 2349.551981
+  type: 'test'
+  ...
+# Subtest: invalid package references fail as diagnostics instead of escaping the root or throwing
+ok 8 - invalid package references fail as diagnostics instead of escaping the root or throwing
+  ---
+  duration_ms: 573.904204
+  type: 'test'
+  ...
+# Subtest: main and bin files must exist and contain bytes before packaging
+ok 9 - main and bin files must exist and contain bytes before packaging
+  ---
+  duration_ms: 578.952159
+  type: 'test'
+  ...
+# Subtest: nested environment files cannot enter an otherwise valid npm package
+ok 10 - nested environment files cannot enter an otherwise valid npm package
+  ---
+  duration_ms: 644.42388
+  type: 'test'
+  ...
+# Subtest: verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+ok 11 - verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+  ---
+  duration_ms: 684.180536
+  type: 'test'
+  ...
+# Subtest: project npm configuration cannot re-enable package hooks or select their execution shell
+ok 12 - project npm configuration cannot re-enable package hooks or select their execution shell
+  ---
+  duration_ms: 474.826101
+  type: 'test'
+  ...
+# Subtest: hook suppression works with spaces in the temporary-directory path
+not ok 13 - hook suppression works with spaces in the temporary-directory path
+  ---
+  duration_ms: 744.26561
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/release-verify.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'node-compile-cache'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'node-compile-cache'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/release-verify.test.mjs:218:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: requested git cleanliness accepts a clean checkout and rejects untracked source changes
+ok 14 - requested git cleanliness accepts a clean checkout and rejects untracked source changes
+  ---
+  duration_ms: 835.522348
+  type: 'test'
+  ...
+# Subtest: requested git cleanliness fails closed outside a repository
+ok 15 - requested git cleanliness fails closed outside a repository
+  ---
+  duration_ms: 338.140099
+  type: 'test'
+  ...
+# Subtest: version validation rejects empty identifiers and prerelease numeric leading zeros
+ok 16 - version validation rejects empty identifiers and prerelease numeric leading zeros
+  ---
+  duration_ms: 1669.720006
+  type: 'test'
+  ...
+# Subtest: release mode requires the exact requested changelog heading instead of an Unreleased placeholder
+ok 17 - release mode requires the exact requested changelog heading instead of an Unreleased placeholder
+  ---
+  duration_ms: 1678.479885
+  type: 'test'
+  ...
+# Subtest: requireChangelog without an expected version still requires the package version heading
+ok 18 - requireChangelog without an expected version still requires the package version heading
+  ---
+  duration_ms: 346.335866
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing version values, unknown options, invalid versions and positional arguments
+ok 19 - CLI refuses missing version values, unknown options, invalid versions and positional arguments
+  ---
+  duration_ms: 252.839954
+  type: 'test'
+  ...
+# Subtest: Windows npm invocation runs the JavaScript CLI without interpreting spaces or shell characters
+ok 20 - Windows npm invocation runs the JavaScript CLI without interpreting spaces or shell characters
+  ---
+  duration_ms: 1.417708
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 19
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17675.398395

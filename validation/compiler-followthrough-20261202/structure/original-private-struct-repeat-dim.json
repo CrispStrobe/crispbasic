@@ -1,0 +1,27 @@
+{
+  "source": "DIM a{text$}:a.text$=\"global\"\nPROCp:PROCp\nPRINT \"after:\";a.text$\nEND\nDEF PROCp\nPRIVATE a{}\nDIM a{text$}\na.text$+=\"x\"\nPRINT a.text$\nENDPROC\n",
+  "results": [
+    {
+      "kind": "native",
+      "status": "completed",
+      "output": "x\r\nxx\r\nafter:global\r\n"
+    },
+    {
+      "kind": "wasm",
+      "status": "completed",
+      "output": "x\r\nxx\r\nafter:global\r\n"
+    },
+    {
+      "kind": "compiled",
+      "status": 0,
+      "output": "x\r\nx\r\nafter:global\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "compiled-binary64",
+      "status": 0,
+      "output": "x\r\nx\r\nafter:global\r\n",
+      "stderr": ""
+    }
+  ]
+}

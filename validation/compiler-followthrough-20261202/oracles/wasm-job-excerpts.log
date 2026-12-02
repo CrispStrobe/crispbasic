@@ -1,0 +1,59 @@
+2026-12-02T16:55:26.5479530Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3a3b682a2fadffc5e9fba2a7227b472598a5af59:refs/remotes/pull/63/merge
+2026-12-02T16:55:27.4171594Z  * [new ref]         3a3b682a2fadffc5e9fba2a7227b472598a5af59 -> pull/63/merge
+2026-12-02T16:55:27.5137499Z HEAD is now at 3a3b682 Merge 47c25d2afe2d8401ad031bc82deef652323aff51 into 7039cfc71244b340274905fa7d93f06b7da0b8d7
+2026-12-02T16:55:27.5227104Z 3a3b682a2fadffc5e9fba2a7227b472598a5af59
+2026-12-02T16:57:10.7301916Z Built <home>/work/crispbasic/crispbasic/.build/crispbasic-native
+2026-12-02T16:57:15.7073845Z Built <home>/work/crispbasic/crispbasic/.build/wasm/crispbasic.mjs and crispbasic.wasm
+2026-12-02T16:57:32.6272877Z   name: crispbasic-compiled-applications-3a3b682a2fadffc5e9fba2a7227b472598a5af59
+2026-12-02T16:57:34.3928583Z SHA256 digest of uploaded artifact zip is c9221123760e209d605b2835b64656fa2a0e16b23320cfc3491f460d71cab5c6
+2026-12-02T16:57:34.9936056Z Artifact crispbasic-compiled-applications-3a3b682a2fadffc5e9fba2a7227b472598a5af59.zip successfully finalized. Artifact ID 15634645572
+2026-12-02T16:57:34.9938760Z Artifact crispbasic-compiled-applications-3a3b682a2fadffc5e9fba2a7227b472598a5af59 has been successfully uploaded! Final size is 1138821 bytes. Artifact ID is 15634645572
+2026-12-02T16:57:35.0208848Z   name: crispbasic-wasm-3a3b682a2fadffc5e9fba2a7227b472598a5af59
+2026-12-02T16:57:36.2422098Z SHA256 digest of uploaded artifact zip is 013eeae52daa33e40b9ef38da3643e72fd12288d60787f43d8e555b3468e4d90
+2026-12-02T16:57:36.8507435Z Artifact crispbasic-wasm-3a3b682a2fadffc5e9fba2a7227b472598a5af59.zip successfully finalized. Artifact ID 15634485814
+2026-12-02T16:57:36.8511196Z Artifact crispbasic-wasm-3a3b682a2fadffc5e9fba2a7227b472598a5af59 has been successfully uploaded! Final size is 123171 bytes. Artifact ID is 15634485814
+2026-12-02T16:57:36.8514725Z Artifact download URL: https://github.com/CrispStrobe/crispbasic/actions/runs/46923687065/artifacts/15634485814
+2026-12-02T16:57:53.3652856Z # pass 225
+2026-12-02T16:57:53.3653318Z # fail 0
+2026-12-02T16:57:53.3654071Z # skipped 0
+2026-12-02T16:57:54.4448269Z # pass 11
+2026-12-02T16:57:54.4448717Z # fail 0
+2026-12-02T16:57:54.4449597Z # skipped 0
+2026-12-02T16:59:46.9580923Z # pass 849
+2026-12-02T16:59:46.9581116Z # fail 0
+2026-12-02T16:59:46.9581646Z # skipped 0
+2026-12-02T16:59:49.3121727Z # pass 15
+2026-12-02T16:59:49.3122777Z # fail 0
+2026-12-02T16:59:49.3123849Z # skipped 0
+2026-12-02T17:00:39.9770589Z   name: crispbasic-repository-corpus-3a3b682a2fadffc5e9fba2a7227b472598a5af59
+2026-12-02T17:00:41.1197982Z SHA256 digest of uploaded artifact zip is ca996fd61e0704681bfac365b3e6c30cf100131eb85d755534afc95a230dd24e
+2026-12-02T17:00:41.5185528Z Artifact crispbasic-repository-corpus-3a3b682a2fadffc5e9fba2a7227b472598a5af59.zip successfully finalized. Artifact ID 15634621244
+2026-12-02T17:00:41.5189308Z Artifact crispbasic-repository-corpus-3a3b682a2fadffc5e9fba2a7227b472598a5af59 has been successfully uploaded! Final size is 68846 bytes. Artifact ID is 15634621244
+2026-12-02T17:00:53.9635765Z # pass 18
+2026-12-02T17:00:53.9636218Z # fail 0
+2026-12-02T17:00:53.9638673Z # skipped 0
+2026-12-02T17:00:57.7212561Z # pass 12
+2026-12-02T17:00:57.7213176Z # fail 0
+2026-12-02T17:00:57.7214477Z # skipped 0
+2026-12-02T17:01:06.1490398Z # pass 30
+2026-12-02T17:01:06.1490906Z # fail 0
+2026-12-02T17:01:06.1491992Z # skipped 0
+2026-12-02T17:01:25.9348025Z # pass 30
+2026-12-02T17:01:25.9348471Z # fail 0
+2026-12-02T17:01:25.9349198Z # skipped 0
+2026-12-02T17:01:44.6723361Z # pass 30
+2026-12-02T17:01:44.6723888Z # fail 0
+2026-12-02T17:01:44.6724674Z # skipped 0
+2026-12-02T17:01:49.8262646Z # pass 6
+2026-12-02T17:01:49.8263092Z # fail 0
+2026-12-02T17:01:49.8263930Z # skipped 0
+2026-12-02T17:01:58.5689635Z # pass 6
+2026-12-02T17:01:58.5690028Z # fail 0
+2026-12-02T17:01:58.5690880Z # skipped 0
+2026-12-02T17:02:05.8154995Z # pass 6
+2026-12-02T17:02:05.8155341Z # fail 0
+2026-12-02T17:02:05.8156063Z # skipped 0
+2026-12-02T17:02:05.8569816Z   name: crispbasic-compiled-browser-3a3b682a2fadffc5e9fba2a7227b472598a5af59
+2026-12-02T17:02:06.9638495Z SHA256 digest of uploaded artifact zip is 682bb65aa81e17d0d52dbc9f8d4a0ee0fca78bc1246f5a863bbdda97187e8cae
+2026-12-02T17:02:07.3687352Z Artifact crispbasic-compiled-browser-3a3b682a2fadffc5e9fba2a7227b472598a5af59.zip successfully finalized. Artifact ID 15633727597
+2026-12-02T17:02:07.3691070Z Artifact crispbasic-compiled-browser-3a3b682a2fadffc5e9fba2a7227b472598a5af59 has been successfully uploaded! Final size is 54591 bytes. Artifact ID is 15633727597

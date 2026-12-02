@@ -1,0 +1,466 @@
+[
+  {
+    "id": "outer:simple",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{(FNbound) x%}\na{(1)}.x%=7\nPRINT ;a{(1)}.x%\nEND\nDEF FNbound\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "outer:print",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{(FNbound) x%}\na{(1)}.x%=7\nPRINT ;a{(1)}.x%\nEND\nDEF FNbound\nPRINT \"bound\"\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "bound\r\n7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "bound\r\n7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "outer:structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{(FNbound) x%}\na{(1)}.x%=7\nPRINT ;a{(1)}.x%\nEND\nDEF FNbound\nDIM temp{x%}\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "outer:caught-structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{(FNbound) x%}\na{(1)}.x%=7\nPRINT ;a{(1)}.x%\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "prototype-index:simple",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{}=arr{(FNbound)}\na.x%=7\nPRINT ;a.x%\nEND\nDEF FNbound\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "prototype-index:print",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{}=arr{(FNbound)}\na.x%=7\nPRINT ;a.x%\nEND\nDEF FNbound\nPRINT \"bound\"\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "bound\r\n7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "bound\r\n7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "prototype-index:structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{}=arr{(FNbound)}\na.x%=7\nPRINT ;a.x%\nEND\nDEF FNbound\nDIM temp{x%}\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "prototype-index:caught-structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{}=arr{(FNbound)}\na.x%=7\nPRINT ;a.x%\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "7\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-prototype-index:simple",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{sub{}=arr{(FNbound)}}\na.sub.x%=7\nPRINT ;a.sub.x%\nEND\nDEF FNbound\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-prototype-index:print",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{sub{}=arr{(FNbound)}}\na.sub.x%=7\nPRINT ;a.sub.x%\nEND\nDEF FNbound\nPRINT \"bound\"\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "bound\r\n4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "bound\r\n4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-prototype-index:structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{sub{}=arr{(FNbound)}}\na.sub.x%=7\nPRINT ;a.sub.x%\nEND\nDEF FNbound\nDIM temp{x%}\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "host-error",
+        "text": "",
+        "error": {
+          "kind": "host",
+          "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+        }
+      },
+      {
+        "kind": "wasm",
+        "status": "host-error",
+        "text": "",
+        "error": {
+          "kind": "host",
+          "message": "WASM execution failed: memory access out of bounds"
+        }
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "nested-prototype-index:caught-structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{sub{}=arr{(FNbound)}}\na.sub.x%=7\nPRINT ;a.sub.x%\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "member:simple",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{x%(FNbound)}\na.x%(1)=7\nPRINT ;a.x%(1)\nEND\nDEF FNbound\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "member:print",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{x%(FNbound)}\na.x%(1)=7\nPRINT ;a.x%(1)\nEND\nDEF FNbound\nPRINT \"bound\"\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "bound\r\n4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "bound\r\n4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "bound\r\n7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "member:structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{x%(FNbound)}\na.x%(1)=7\nPRINT ;a.x%(1)\nEND\nDEF FNbound\nDIM temp{x%}\n=1\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "host-error",
+        "text": "",
+        "error": {
+          "kind": "host",
+          "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+        }
+      },
+      {
+        "kind": "wasm",
+        "status": "host-error",
+        "text": "",
+        "error": {
+          "kind": "host",
+          "message": "WASM execution failed: memory access out of bounds"
+        }
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "id": "member:caught-structure",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM arr{(1) x%}\nDIM a{x%(FNbound)}\na.x%(1)=7\nPRINT ;a.x%(1)\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "4:4:Mistake\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "7\r\n",
+        "error": ""
+      }
+    ]
+  }
+]

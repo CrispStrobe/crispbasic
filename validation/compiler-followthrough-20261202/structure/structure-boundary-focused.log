@@ -1,0 +1,56 @@
+✖ FN calls in structure member declarations fail with exact source locations on every target (80.720456ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates member bounds before comparing earlier fields (644.034906ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates member bounds before comparing array shapes (553.421345ms)
+✔ compiler structs / BBCSDL WASM: structure member bounds retain builtin and ordinary expression support (517.155256ms)
+✔ compiler structs / BBCSDL WASM: root prototype indices and ordinary array bounds retain user FN calls (448.251543ms)
+✔ compiler struct layout refusal / BBCSDL WASM: constant user FN inside a scalar member bound (95.96108ms)
+✔ compiler struct layout refusal / BBCSDL WASM: user FN nested under a builtin inside a member bound (97.659486ms)
+✔ compiler struct layout refusal / BBCSDL WASM: handled constructor reentry inside nested member bounds (97.524189ms)
+✔ compiler struct layout refusal / BBCSDL WASM: original throwing member FN before an earlier-field mismatch (145.124286ms)
+✔ compiler struct layout refusal / BBCSDL WASM: original throwing member FN before an array-shape mismatch (135.357975ms)
+✔ compiler struct layout refusal / BBCSDL WASM: constant user FN inside a nested prototype index (120.47823ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates member bounds before comparing earlier fields (401.239861ms)
+✔ compiler structs / BBCSDL native: repeated structure DIM evaluates member bounds before comparing array shapes (376.884802ms)
+✔ compiler structs / BBCSDL native: structure member bounds retain builtin and ordinary expression support (455.526539ms)
+✔ compiler structs / BBCSDL native: root prototype indices and ordinary array bounds retain user FN calls (344.004632ms)
+✔ compiler struct layout refusal / BBCSDL native: constant user FN inside a scalar member bound (10.859442ms)
+✔ compiler struct layout refusal / BBCSDL native: user FN nested under a builtin inside a member bound (7.396289ms)
+✔ compiler struct layout refusal / BBCSDL native: handled constructor reentry inside nested member bounds (12.39569ms)
+✔ compiler struct layout refusal / BBCSDL native: original throwing member FN before an earlier-field mismatch (6.980232ms)
+✔ compiler struct layout refusal / BBCSDL native: original throwing member FN before an array-shape mismatch (9.648248ms)
+✔ compiler struct layout refusal / BBCSDL native: constant user FN inside a nested prototype index (9.263226ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3145.782057
+
+✖ failing tests:
+
+test at tests/compiler-struct-core.test.mjs:39:1
+✖ FN calls in structure member declarations fail with exact source locations on every target (80.720456ms)
+  AssertionError [ERR_ASSERTION]: native: numbered deeply nested member FN source locations
+      at TestContext.<anonymous> (file://<workspace>/crispbasic-struct/tests/compiler-struct-core.test.mjs:41:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: CompileError: struct-layout-call.bas:1:19: FN calls inside structure member declarations are outside the compiled subset; compute the bound or prototype index before DIM
+        at Parser.error (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:526:15)
+        at visit (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:660:22)
+        at Parser.checkStructLayoutCalls (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:664:9)
+        at file://<workspace>/crispbasic-struct/src/compiler/index.mjs:641:62
+        at Parser.list (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:556:26)
+        at Parser.parseStructFields (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:641:41)
+        at Parser.parseStructFields (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:638:86)
+        at Parser.parseStatement (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:1563:45)
+        at Parser.statement (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:1140:25)
+        at Parser.sequence (file://<workspace>/crispbasic-struct/src/compiler/index.mjs:1026:36),
+    operator: 'throws',
+    diff: 'simple'
+  }

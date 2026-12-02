@@ -1,0 +1,28 @@
+✔ compiler structs / BBCSDL WASM: repeated structure DIM preserves the original PRIVATE counterexample (537.874606ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM retains scalar, nested and array-member values (334.352097ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM retains scalar formal aliases (392.637409ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM retains array formal aliases (405.373247ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM from the same prototype retains data and permits self-reference (348.152863ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates array bounds and preserves all elements (389.222994ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM retains prototype-based array contents (381.560891ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed scalar layout y% (409.605449ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed scalar layout x%,y% (345.308673ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed scalar layout x (331.083347ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed scalar layout x%(1) (333.520308ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed array declaration (2) x% (456.291446ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed array declaration (0,1) x% (375.785292ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed array declaration (1) y% (382.442528ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed array declaration (1) x%,y% (413.653549ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM rejects changed member-array dimensions (364.924817ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM checks prototype identity independently of equal member layouts (550.758009ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates every array bound before shape comparison (390.09578ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates member bounds before comparing earlier fields (325.033366ms)
+✔ compiler structs / BBCSDL WASM: repeated structure DIM evaluates member bounds before comparing array shapes (358.103926ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8009.257943

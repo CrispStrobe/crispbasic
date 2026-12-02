@@ -1,0 +1,242 @@
+[
+  {
+    "id": "outer:simple",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "93469d1fa9baa410b58a75643294cc6d2717dd0347aa6d403158a8b586da9f9f"
+  },
+  {
+    "id": "outer:simple",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "3b0c2d15e196c0453f2f8012782ee02dc57cc3c60b6b6eae501efcf91ca7e9fa"
+  },
+  {
+    "id": "outer:print",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "78ed3ca5bd04a9d39b1dd95641d615770ed9ca38eed18d75942a1a9fd9ea8bce"
+  },
+  {
+    "id": "outer:print",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "9de819e696b1286746285a87cd736cd96c4be97265a08e8aec1a8ca4082abfa7"
+  },
+  {
+    "id": "outer:structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "b0efbbf2b12e7e73aadc91b08c0b4d812ed09a916d39a34e25dd1b065ceffe45"
+  },
+  {
+    "id": "outer:structure",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "301c375f049c2e921cc4f527fdc17b8e2d2729af10ee1621a7bc385742aed52e"
+  },
+  {
+    "id": "outer:caught-structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "0e923487230d2f1f1e2fe3a4ac9df48d0d1089117e00c8a6bbf9bf8d0980f69c"
+  },
+  {
+    "id": "outer:caught-structure",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "974adb678606004e3fb2af7ab7b23924f4deb555ea1d9ec4a0970050e542b9ed"
+  },
+  {
+    "id": "prototype-index:simple",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "8399ce0bf79bce8e7ac9d21bd8e7032b3d8e6cf003022d957eee6edcd31b8f8c"
+  },
+  {
+    "id": "prototype-index:simple",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "2d6f75e1c3c85016ef113972662a9465399bb5491f1b7614f0f67daba256ef13"
+  },
+  {
+    "id": "prototype-index:print",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "febb74cb0eda895135a085324a6ef2197c37fe29629e761b55ec14b8b0c7f6bd"
+  },
+  {
+    "id": "prototype-index:print",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "63c1b7f780db8d94718c9dbf4343601d65a8f284a8222cc2039f678130921362"
+  },
+  {
+    "id": "prototype-index:structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "9f7d786e9f6b8dc59bd27cc7fcdeacba1caaa2c3e2df65f697f06f1826c9502e"
+  },
+  {
+    "id": "prototype-index:structure",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "bce4968f16a44eb778738577b99809128d7c09f4c2fa47cbccefaa56dab52f96"
+  },
+  {
+    "id": "prototype-index:caught-structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "accepted-byte-identical",
+    "sha256": "c7ac165f8e687f341e4b3711b4819d61f69c33bbf4e3c41e476df8ec0d0faeb8"
+  },
+  {
+    "id": "prototype-index:caught-structure",
+    "numericProfile": "binary64",
+    "status": "accepted-byte-identical",
+    "sha256": "4e971749070c0c863af34c82cdbcfa6e9aeee985463968bddde1dade09c457fa"
+  },
+  {
+    "id": "nested-prototype-index:simple",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:simple",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:print",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:print",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:structure",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:caught-structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "nested-prototype-index:caught-structure",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 18,
+    "basicLine": 3
+  },
+  {
+    "id": "member:simple",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:simple",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:print",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:print",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:structure",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:caught-structure",
+    "numericProfile": "native-bbcsdl",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  },
+  {
+    "id": "member:caught-structure",
+    "numericProfile": "binary64",
+    "status": "refused",
+    "code": "unsupported-structure-layout-call",
+    "line": 3,
+    "column": 10,
+    "basicLine": 3
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "recursive-bound",
+    "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nDIM a{s$,sub{v%(FNbound)}}\na.s$=\"x\"\nDIM a{s$,sub{v%(FNbound)}}\nPRINT a.s$\nEND\nDEF FNbound\nON ERROR LOCAL =1\nDIM temp{x%(1 DIV 0)}\n=0\n\n",
+    "routes": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "text": "26:3:No such variable\r\n"
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "text": "26:3:No such variable\r\n"
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "text": "\r\n",
+        "error": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "text": "\r\n",
+        "error": ""
+      }
+    ]
+  }
+]

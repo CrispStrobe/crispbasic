@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "commit": "d158663",
+  "runtimeSha256": "b64e6aca6bc2b94666fbabb9604d5b7c5352e18ccb172b459d9f85558ac7ba01",
+  "cases": [
+    {
+      "id": "mixed-partial-structure-array",
+      "source": "s$=\"old\":DIM st{text$}:st.text$=\"struct\":DIM a$(0):a$(0)=\"array\"\nPROCp:PROCp\nPRINT \"after:\";s$;\":\";st.text$;\":\";a$(0)\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"caught:\";ERR;\":\";ERL;\":\";REPORT$;\":\";s$;\":\";st.text$;\":\";a$(0):ENDPROC\nPRIVATE s$,st{},a$(),s$\nPRINT \"body:\";s$;\":\";st.text$;\":\";a$(0)\nENDPROC\n",
+      "routes": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": null
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments::struct:array\r\nbody::struct:array\r\nafter::struct:array\r\n",
+          "error": ""
+        }
+      ],
+      "outputsMatch": true,
+      "executionsClean": true
+    },
+    {
+      "id": "mixed-normal-structure-array",
+      "source": "s$=\"old\":t$=s$:DIM st{text$}:st.text$=\"struct\":DIM a$(0):a$(0)=\"array\"\nPROCp(1):PROCp(0)\nPRINT \"after:\";s$;\":\";t$;\":\";st.text$;\":\";a$(0)\nEND\nDEF PROCp(first%)\nPRIVATE s$,st{},a$(),t$\nIF first% THEN DIM st{text$}\nDIM a$(0)\ns$+=\"s\":t$+=\"t\":st.text$+=\"u\":a$(0)+=\"v\"\nPRINT \"body:\";s$;\":\";t$;\":\";st.text$;\":\";a$(0)\nENDPROC\n",
+      "routes": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": null
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "body:s:t:u:v\r\nbody:ss:tt:uu:vv\r\nafter:old:old:struct:array\r\n",
+          "error": ""
+        }
+      ],
+      "outputsMatch": true,
+      "executionsClean": true
+    },
+    {
+      "id": "return-formal-entry-failure",
+      "source": "a$=\"a\":s$=\"global\"\nPROCp:PROCp\nPRINT \"after:\";a$;\":\";s$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"caught:\";ERR;\":\";ERL;\":\";REPORT$;\":\";a$;\":\";s$:ENDPROC\nPROCq(a$)\nENDPROC\nDEF PROCq(RETURN s$)\nPRIVATE s$,s$\ns$+=\"x\"\nENDPROC\n",
+      "routes": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": null
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": ""
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:10:Incorrect arguments:a:\r\nafter:ax:\r\n",
+          "error": ""
+        }
+      ],
+      "outputsMatch": true,
+      "executionsClean": true
+    },
+    {
+      "id": "empty-duplicates-before-nonempty-error",
+      "source": "s$=\"\":t$=\"tail\":u$=\"last\"\nPROCp:PROCp\nPRINT \"after:\";s$;\":\";t$;\":\";u$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"caught:\";ERR;\":\";ERL;\":\";REPORT$;\":\";s$;\":\";t$;\":\";u$:ENDPROC\nPRIVATE t$,s$,s$,u$,t$\nPRINT \"body:\";s$;\":\";t$;\":\";u$\nENDPROC\n",
+      "routes": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": null
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": ""
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:7:Incorrect arguments:::\r\nbody:::\r\nafter:::\r\n",
+          "error": ""
+        }
+      ],
+      "outputsMatch": true,
+      "executionsClean": true
+    },
+    {
+      "id": "global-catch-retains-partial",
+      "source": "s$=\"old\":t$=\"tail\"\nON ERROR PRINT \"caught:\";ERR;\":\";ERL;\":\";REPORT$;\":\";s$;\":\";t$:PROCp:PRINT \"done:\";s$;\":\";t$:END\nPROCp\nEND\nDEF PROCp\nPRIVATE s$,t$,s$\ns$+=\"s\":t$+=\"t\"\nPRINT \"body:\";s$;\":\";t$\nENDPROC\n",
+      "routes": [
+        {
+          "kind": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": null
+        },
+        {
+          "kind": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": null
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": ""
+        },
+        {
+          "kind": "native-bbcsdl",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": false,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": ""
+        },
+        {
+          "kind": "binary64",
+          "sanitizer": true,
+          "status": 0,
+          "signal": null,
+          "output": "caught:31:6:Incorrect arguments::\r\nbody:s:t\r\ndone:s:t\r\n",
+          "error": ""
+        }
+      ],
+      "outputsMatch": true,
+      "executionsClean": true
+    }
+  ],
+  "passed": true,
+  "codeReview": {
+    "verdict": "no blocker found",
+    "localCommit": "d158663",
+    "remoteCommit": "583a8bf9",
+    "tree": "0927349ff6bc64a0e3375c54a49b98718fad3505",
+    "remoteTreeIdentical": true,
+    "runtimeUnchangedAfterProbes": true,
+    "observations": [
+      "Capture traversal is linear and aligned with exactly one prepended capture record per slot.",
+      "Nonzero array/structure slot tags prevent interpreting those union members as scalar strings.",
+      "Saved scalar snapshots retain references before entry strings are cleared; pointer identity detects repeated nonempty bindings while empty strings remain accepted.",
+      "Partial-entry failure happens before cached PRIVATE assignment; scope discard releases saved references without restoring partial current state or clearing the active-site flag.",
+      "Incorrect arguments maps to error 31 with existing source-line trapping semantics.",
+      "Existing address/UB and allocation-balance tests are retained, with new failure and duplicate churn cases added."
+    ],
+    "validation": "5 independently authored programs; native and WASM interpreter output matches native-bbcsdl/binary64 compiled output, both ordinary and ASan/UBSan builds: 30 successful executions.",
+    "sanitizerBoundary": "ASan/UBSan runs use detect_leaks=0, matching existing local ptrace limitations; not a new LeakSanitizer qualification."
+  }
+}

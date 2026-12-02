@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-02",
+  "repository": "CrispStrobe/crispbasic",
+  "source": "GitHub branches API, two pages of 100 at each observation",
+  "scope": "Before this work and after publishing integration a9ef366; later owned checkpoints are not represented in this snapshot.",
+  "initialCount": 117,
+  "checkpointCount": 121,
+  "preserved": 117,
+  "changed": [],
+  "missing": [],
+  "added": [
+    {
+      "name": "fix/private-string-bindings-20261202",
+      "sha": "583a8bf9d545ba3ad47086e393ffe290ab3f2c4a"
+    },
+    {
+      "name": "fix/release-lifecycle-npm10-20261202",
+      "sha": "38b29ef2d5979eda75f607c4b33548fcaa11aef3"
+    },
+    {
+      "name": "fix/structure-redim-20261202",
+      "sha": "9311512f5f8f153d0e7b0c1113f743a33d24610e"
+    },
+    {
+      "name": "work/compiler-followthrough-20261202",
+      "sha": "a9ef36610b85749e411370448260c808eae7d339"
+    }
+  ]
+}
