@@ -7,7 +7,21 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-02
 
-Reconciled against the qualified public supplier commit
+The latest qualified public supplier is
+[`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
+[PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
+dot-product destination storage: destination rank, shape and numeric type may
+differ when its element count matches, and conversion follows each completed
+sum. All **26 required hosted jobs passed** on candidate
+`6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc` against base `8353c95b`.
+The trusted repository bot merged exactly those parents with the tested tree
+`ce9400d9578710b80895956d70e28199deff3509`. Two Ubuntu mirror-index failures
+stopped setup before compilation; targeted retries passed without source,
+workflow, assertion or limit changes. The
+[complete proof and independent final replay](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+preserve the failed attempts, successful jobs and actual merge identity.
+
+The previous combined supplier was
 [`8353c95b4faad6765332f9aaf2a93e8ca8860235`](https://github.com/CrispStrobe/crispbasic/commit/8353c95b4faad6765332f9aaf2a93e8ca8860235).
 [PR #49](https://github.com/CrispStrobe/crispbasic/pull/49) merged after **all
 26 required current-head jobs passed** on candidate
@@ -46,9 +60,8 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| Matrix dot-product destination parity | [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53), candidate `6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, corrects destination element-count validation and final numeric conversion. Local native/WASM differential suites and the original failing program pass; all 26 hosted jobs and the guarded merge remain required before downstream pins advance. |
-| External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) preserves seven independently observed new math anchors. The eighth, vector-products, now passes both generated profiles on #53 and is prepared separately. After the corrected supplier qualifies and merges, advance the exact pin, append that anchor and require the complete 14-job audit and strict old/new comparison. Keep the five-second WASM deadline case and interactive/graphics originals build-only. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. Actual production checks exposed independent-draft target/runtime persistence and compilation-status defects. Following merged claim [#2075](https://github.com/CrispStrobe/brickwright/pull/2075), the bounded fixes are saved in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078). Complete their browser qualification, restage the corrected qualified supplier and pass production/hosted gates before adoption. |
+| External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) is combining its seven verified anchors with the same seven and five additional qualified originals from [#11](https://github.com/CrispStrobe/bbcbasic/pull/11). The corrected vector original also passes on actual supplier `944b88cc`. Preserve both histories, deduplicate identical entries, and qualify the exact new pin plus all 13 unique additions together: 91 execution originals, 86 fixed anchors and 182 comparisons. The final 14-job gate and strict comparison remain pending. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, is restaging supplier `944b88cc` with the exact 853-file export and matching locks. The earlier `72cd325c` checkpoint preserves the existing #2058 browser repair. The independent-draft target/runtime and compiler-feedback fixes from merged claim [#2075](https://github.com/CrispStrobe/brickwright/pull/2075) are saved in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078); its combination with current ACK/Cowgol packages passes all 15 production browser scenarios and three Code route probes locally. Final hosted repair/adoption gates remain pending. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -58,11 +71,11 @@ qualification and validation branches preserve receipts; they are not extra
 implementation branches to merge. All 86 observed refs were preserved or
 restored after #49. Recheck remote heads before starting another lane.
 
-The [immutable local proof for #53](https://github.com/CrispStrobe/crispbasic/blob/f03dd69193dd99be57d989f4bb46ecd345f653c9/validation/matrix-destinations-20261202/README.md)
+The [immutable proof for #53](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
 records 381 source passes, 441 compiler passes with 35 explicit local skips,
 893 native and 798 WASM compiler-parity passes without skips, and zero
 unexpected repository-corpus failures. All 21 C99 and 13 compact target
-boundaries remain explicit. Hosted execution remains the merge gate; the
+boundaries remain explicit. The final hosted gate passed all 26 jobs; the
 separate evidence branch preserves logs without changing the candidate.
 
 ### Integrated contracts and remaining boundaries
@@ -183,14 +196,14 @@ cross-platform artifact validation).
 ### Definition of Done (DoD)
 - [x] External `compiler.lock.json` points to the verified compiler revision
       recorded below.
-- [x] All existing and newly added `expectedText` comparisons pass with 0
+- [x] All 156 comparisons in the initial 78-execution manifest pass with 0
       failures across both native and WASM references.
 - [x] External target-corpus emission (34 targets), multi-route artifact builds,
       and Pico/Uno cold-boot verifications pass in CI without relaxing flash,
       SRAM, or timeout budgets.
-- [ ] Qualify the follow-up eight execution anchors and corrected supplier pin
-      in #10, preserving every earlier source identity, acceptance pair and
-      exact execution outcome.
+- [ ] Qualify the combined #10/#11 manifest and corrected supplier pin,
+      preserving every earlier source identity, acceptance pair and exact
+      execution outcome.
 
 ### Qualified Revision and Follow-up Execution Anchors
 
@@ -247,12 +260,20 @@ under the unchanged five-second and one-MiB limits. The
 retains both generated programs, binaries and reference identities. This
 candidate proof does not replace full hosted supplier or corpus qualification.
 
-Seven other finite text/math originals have matching reference/generated
-outputs and are appended in held #10. The prepared eighth anchor would bring
-the manifest to 86 executions and 81 fixed output anchors. The
-Pythagorean-triples original reaches the unchanged five-second WASM deadline;
-two interactive unseeded-random games and two graphics programs remain outside
-the fixed text-anchor selection.
+Seven other finite text/math originals passed the complete interim 14-job
+qualification in #10, preserving all 156 earlier outcomes and adding 14 exact
+comparisons. The [immutable interim receipts](https://github.com/CrispStrobe/bbcbasic/blob/9bfdb036d3536a5ef90b22e6e3bb02f3d51d8fd9/qualification/results/compiler-math-anchors-20261202/interim-run-46818410996/README.md)
+retain authenticated old/new audits, all 34 artifact routes and both MCU gates.
+Newly inspected #11 contains the same seven entries byte-for-byte plus five
+additional originals, and also passed all 14 jobs. Those five subsequently
+passed two fresh trials in each reference and generated profile on `944b88cc`.
+The combined unique manifest, including the corrected vector program, contains
+91 execution originals and 86 fixed anchors; its final pin update and 182
+comparisons still require the new 14-job qualification.
+
+The Pythagorean-triples original reaches the unchanged five-second WASM
+deadline; two interactive unseeded-random games and two graphics programs
+remain outside the fixed text-anchor selection.
 
 The prior qualification was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
 supplier `38117d7cfda90e2b782a88719858b7973ed9f134`, and

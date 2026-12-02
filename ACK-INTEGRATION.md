@@ -8,8 +8,10 @@ The downstream `main` snapshot inspected for this reconciliation is
 `ca883d8387b59987feea87904fede9710afdca25`; its CrispBASIC supplier pin and
 compiler lock both select `7385f4664c41188f6f75a7dbfca40a691c21ccfc` following
 [Brickwright #2066](https://github.com/CrispStrobe/brickwright/pull/2066).
-The next qualified supplier is
-`8353c95b4faad6765332f9aaf2a93e8ca8860235`, integrated through upstream #49.
+The qualified supplier for the new adoption is
+`944b88cc20b0e32944dd66f010fce2d395cec4c1`, integrated through upstream #53
+after all 26 required jobs passed. It includes #49 and the matrix-destination
+correction; the actual merge retains the frozen candidate's tested tree.
 Merged source, qualification of an exact snapshot, and deployed-editor
 availability remain separate results.
 
@@ -138,12 +140,21 @@ is saved separately in [#2078](https://github.com/CrispStrobe/brickwright/pull/2
 including runtime preservation while editing and switching a retargeted draft.
 Focused negative controls reproduce the original errors; the repair preserves
 primary and independent authored text, undo history, explicit runtime choices,
-and save/restore behavior. Its production browser qualification remains an
-adoption gate. The upstream matrix destination correction is implemented in
-[CrispBASIC #53](https://github.com/CrispStrobe/crispbasic/pull/53), with local
-native/WASM parity and the unchanged original program passing. Its complete
-hosted qualification and merge must precede the final consumer supplier pin,
-exact restaging and affected browser/hosted reruns.
+and save/restore behavior. Its hosted production qualification remains an
+adoption gate. The repair's later combination with the current ACK/Cowgol
+packages passed all 15 production browser scenarios and three Code route
+probes at synthetic merge `5634e4ea37ca593f866a62eb60caf4f23dc5d10b`, with the
+expected-build guard active. [Those separate combined-main receipts](https://github.com/CrispStrobe/brickwright/tree/293279d90ba1d322ddb0abb584fe48f062b1bf60/docs/qualification/code-draft-retarget-main-20261202)
+preserve the exact incoming package identities. Hosted qualification remains
+pending at the frozen repair head `b39135740134d03eade275c56fae0a8ccde31e80`.
+
+The upstream matrix destination correction is now qualified and merged through
+[CrispBASIC #53](https://github.com/CrispStrobe/crispbasic/pull/53) at supplier
+`944b88cc20b0e32944dd66f010fce2d395cec4c1`. All 26 hosted jobs passed, with
+native/WASM parity and the unchanged original program verified separately.
+The consumer can now restage that exact revision and qualify its final
+combined adoption; those downstream results are not implied by the supplier
+qualification.
 
 Reconciliation of #2042 against that main found that the editor-harness helper
 and runtime-packaging script are already byte-identical. Its remaining test
@@ -253,9 +264,14 @@ jobs** passed at candidate `fbb72e4112008d6fdbc405d85a16a6e5254924c2`, including
 native/portable compiler hosts, all eight SDL jobs, ARM CPU and Windows WASM.
 The final merge preserves the tested tree `272b4243699799d60e744c80dd93976f13283e1c`.
 The [final hosted and merge receipts](https://github.com/CrispStrobe/crispbasic/tree/b578fdc2513b0a5959622d7169cbc6c41c53b256/validation/combined-qualification-20261202/hosted-final)
-record the successful retries and earlier failures. The consumer can now adopt
-this exact supplier, but must restage and qualify its own editor, circuit, CAD
-and browser integration. Native SDL runner qualification does not add a
+record the successful retries and earlier failures. The later qualified
+[matrix correction in #53](https://github.com/CrispStrobe/crispbasic/pull/53)
+merged as `944b88cc20b0e32944dd66f010fce2d395cec4c1`, tree
+`ce9400d9578710b80895956d70e28199deff3509`, after the same complete 26-job gate.
+Its [independently verified final evidence](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+preserves both setup failures and targeted successful retries. This is the
+supplier selected for the new consumer adoption, which must still qualify its
+own editor, circuit, CAD and browser integration. Native SDL runner qualification does not add a
 compiled execution route to the consumer's interpreted SDL Controller.
 
 The [earlier combined desktop/graphics record](https://github.com/CrispStrobe/crispbasic/blob/81bd3765cc8b4a667f6c8734a9cd427523e6819c/validation/desktop-graphics-integration-20261201/README.md)

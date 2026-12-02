@@ -56,6 +56,16 @@ The [immutable final receipts](https://github.com/CrispStrobe/crispbasic/tree/b5
 also record successful native compiler and portable CLI ARM64 jobs. This
 qualifies those actual Windows ARM64 executions; Windows native compiled
 graphics pipes remain explicitly unsupported.
+
+These Windows ARM64 jobs also passed in the full 26-job qualification for
+[PR #53](https://github.com/CrispStrobe/crispbasic/pull/53), candidate
+`6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, merged as supplier
+`944b88cc20b0e32944dd66f010fce2d395cec4c1` with tree
+`ce9400d9578710b80895956d70e28199deff3509`. The
+[latest immutable evidence](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+records every job and its actual execution steps, including the two Linux
+setup retries that recovered from Ubuntu package-index mismatches.
+
 The [Windows ARM64 cross-build record](validation/desktop-arm64-signing-20261201/README.md#executed-windows-arm64-cross-build)
 documents a successful full LLVM-MinGW build, ARM64 PE/system-DLL inspection
 and exact package-resource checks; it is historical cross-build evidence,
