@@ -913,6 +913,13 @@ statement scopes let AVR GCC reuse temporary stack storage between statements.
 Real wall-clock timing and unseeded randomness are not deterministic test
 outputs. Tests seed `RND` and check `TIME` invariants rather than comparing two
 different runs' elapsed time as though they happened simultaneously.
+The native `TIME$` parity test controls only the wall-clock provider and leaves
+the pinned interpreter and generated program's calendar conversion intact.
+Its 25 fixed UTC/timezone anchors cover every English month and weekday,
+Gregorian leap day, midnight/year changes, both daylight-saving transitions,
+fractional timezone offsets and dates beyond the signed-32 epoch boundary.
+All three native C99 numeric profiles compare exact output under ASan/UBSan;
+foreign-CPU clock providers remain outside this direct native test.
 
 ## Portable pin behavior
 
