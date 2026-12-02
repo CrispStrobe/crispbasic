@@ -50,8 +50,10 @@ the BASIC program's input separately. End-of-input cancels the paused program.
 `--json` returns one transcript containing stops, scalar snapshots, watch
 observations, exit information and captured program output. Numeric snapshot
 values remain decimal strings, and stdout uses a Latin-1 view that preserves
-all bytes. Accumulated transcript data is capped at 8 MiB in addition to the
-session's separate output and event limits. This CLI does not evaluate arbitrary
+all bytes. Accumulated serialized stop, snapshot and watch payloads are capped
+at 8 MiB in addition to the session's separate output and event limits. At most
+64 watches may be registered, and each command must be shorter than 2,048
+UTF-8 bytes. This CLI does not evaluate arbitrary
 BASIC expressions in `print` or `watch`.
 
 Successful execution reports `status: "completed"` and shell exit zero. A

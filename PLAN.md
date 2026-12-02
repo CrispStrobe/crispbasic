@@ -16,6 +16,14 @@ repairs and regression tests are included in this follow-up; complete hosted
 qualification against current `main` remains required. The supplier and
 downstream pins described below have not advanced.
 
+Independent native/WASM review also exposed an older error-scope defect: the
+compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
+retains their current values. #63 now discards the saved ownership at the
+handler checkpoint and preserves PRIVATE's active-site behavior. The exact
+counterexample is retained, with 68 native/WASM differential checks and repeated
+allocation/sanitizer checks. Actual Windows execution remains required to
+qualify the separate MinGW jump-mode repair.
+
 The latest qualified public supplier is
 [`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
 [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
@@ -122,10 +130,10 @@ and the complete selected platform qualification remain required.
 [The immutable complete local receipts and independent final review](https://github.com/CrispStrobe/crispbasic/blob/fd6ae408f4c6c467c81cdf7070dc3138c647de2b/validation/next-wave-integration-20261202/README.md)
 preserve original failures, oracle/source identities, actual commands and
 publication mappings. All five original PR heads remain in ancestry and all
-14 interpreter build inputs match the qualified supplier. Component PRs
-#52 and #56–#59 carry `hold` while #60 receives the single complete current-base
-qualification; their source refs remain intact. This documentation follow-through
-changes no compiler, runtime, test, workflow, lock or qualification policy.
+14 interpreter build inputs match the qualified supplier. These receipts
+describe that earlier candidate and its documentation follow-through.
+Component PRs #52 and #56–#62 now carry `hold` while #63 receives the complete
+current-head/current-base qualification; their source refs remain intact.
 
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
@@ -691,6 +699,10 @@ Support structured/scoped error trapping in C99 generated programs via
      before executing handler statements) and `ON ERROR LOCAL stmt...` (unwinding
      `cb_scope` back to the declaring `PROC`/`FN` frame depth and restoring the
      previous error handler on `ENDPROC` / `= expr` or `RESTORE ERROR`).
+     Discarded scope saves retain their current bindings; only normal returns
+     restore bindings saved before the handler checkpoint. PRIVATE sites whose
+     control records are discarded remain active. See the corrected
+     [scope contract](COMPILER.md#scoped-error-trapping).
    - `ON ERROR OFF` clears the active trap so unhandled errors revert to exit
      code `1` with stderr diagnostic.
    - Fatal/host limit errors (`ERR 0` / code `256` / simulation limits) must
@@ -951,9 +963,16 @@ continues to apply.
   headers, retaining CrispBASIC's explicit scope/ownership cleanup. New native
   execution regressions cover both numeric profiles at `-O0`, `-O1` and `-O2`
   and are required in both Windows compiler jobs. The existing failing anchors
-  are unchanged. Nontrapping and non-native generated programs retain identical
-  C. The upstream MinGW saved-frame regression is a diagnosis lead; actual
+  are unchanged. The isolated jump-mode change leaves nontrapping and non-native
+  C byte-identical; the separate error-scope correction below changes the shared
+  C99 runtime. The upstream MinGW saved-frame regression is a diagnosis lead; actual
   Windows execution must confirm this candidate's repair.
+- **Error-scope compatibility correction in #63**: discarded LOCAL and parameter
+  snapshots release saved ownership while retaining the current values, and
+  discarded PRIVATE control records keep their declaration active. The original
+  nested string/array program remains unchanged and is anchored by both
+  interpreters. Same-frame, caller, formal, PRIVATE, rethrow and ordinary-return
+  cases distinguish the error checkpoint from normal scope restoration.
 - **Scope**:
   1. If an ACK C89 compiler target profile is adopted downstream, qualify an
      explicit C89/ACK profile in `src/compiler/` without weakening existing C99

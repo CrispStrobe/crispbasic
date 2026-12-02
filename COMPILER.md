@@ -384,6 +384,12 @@ applies to early `ENDPROC` and function results, duplicate private names, and
 PRIVATE declarations that shadow scalar RETURN formals. String and array
 references remain owned throughout these operations.
 
+An error that discards a PRIVATE declaration's control records leaves that
+declaration active. Later calls therefore share its current binding, as a
+recursive call would. A PRIVATE declaration before a retained local handler
+checkpoint still saves its state and restores its caller on normal return.
+See [scoped error trapping](#scoped-error-trapping) for the checkpoint rule.
+
 As in the pinned interpreter, declaring PRIVATE directly in an active FOR,
 WHILE or REPEAT frame produces a source-line runtime error. A nested procedure
 called from a loop has its own call frame and may declare PRIVATE. Selected
@@ -520,8 +526,10 @@ binding. A subsequent `DIM` can allocate a different shape; returning restores
 the saved binding. Calls evaluate actuals from left to right and bind formals
 in reverse order. A trapped failure during argument evaluation or binding
 releases staged ownership while retaining the side effects and partial
-bindings that BBCSDL exposes. Successfully bound calls restore their saved
-formal bindings on return or scoped error unwinding.
+bindings that BBCSDL exposes. Successfully bound calls restore saved formal
+bindings on normal return. A trapped error discards saves beyond its handler
+checkpoint while retaining the current bindings; see
+[scoped error trapping](#scoped-error-trapping).
 
 `PRIVATE items{()}`, `RETURN items{()}`, whole structure-array expressions and
 an empty subscript used as a member base are explicitly refused. `DIM(item{})`
@@ -613,6 +621,47 @@ RETURN parameters: the reference's saved string descriptors have
 pointer-sensitive behavior that this increment does not qualify. Ordinary
 calls without RETURN retain their existing acceptance. Compact C89 continues
 to refuse user PROC/FN definitions.
+
+### Scoped error trapping
+
+C99 programs support `ON ERROR`, `ON ERROR LOCAL`, `ON ERROR OFF`,
+`LOCAL ERROR`, `RESTORE ERROR`, `ERR`, `ERL`, `REPORT` and `REPORT$`.
+The handler receives the BASIC error number, source record and diagnostic.
+Compact C89 targets refuse error trapping explicitly.
+
+Error transfer discards saved LOCAL and parameter bindings beyond the selected
+handler checkpoint; it retains their current values. It does not perform the
+binding restoration of an ordinary procedure or function return. A global
+handler discards all active call scopes. A local handler retains saves made
+before it was established, so a later normal return can still restore those
+older bindings. For example:
+
+```basic
+s$="global"
+PROCp
+PRINT s$
+END
+DEF PROCp
+ON ERROR LOCAL PRINT s$:ENDPROC
+LOCAL s$
+s$="inner"
+ERROR 99,"example"
+ENDPROC
+```
+
+This prints `inner` twice. Moving `LOCAL s$` before `ON ERROR LOCAL` makes the
+final line `global`, while the handler still prints `inner`. Parameter saves
+also precede a handler established inside the called procedure.
+
+Discarded saves release their old scalar, array and structure ownership without
+freeing the current bindings. PRIVATE control records follow the active-site
+rule described above. These semantics are checked against both pinned native
+and WASM interpreters, including nested calls, partial parameter binding and
+repeated errors. They follow BBC BASIC's documented
+[LOCAL and ON ERROR LOCAL behavior](https://www.bbcbasic.co.uk/bbcwin/manual/bbcwin2.html).
+The interpreter can invalidate stack-backed LOCAL arrays or structures when
+their scope is discarded; post-error access to those abandoned allocations is
+not a qualified compatibility surface. Generated heap ownership remains safe.
 
 ### String slice assignments
 

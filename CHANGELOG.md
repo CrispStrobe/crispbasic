@@ -20,9 +20,14 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   SemVer and unmatched release headings, and disables package lifecycle hooks.
   The check is required by the ordinary source-test gate.
 - **MinGW x64 trapped-error repair**: native trapping builds request the C
-  runtime's supported non-SEH jump mode; BASIC scope and ownership cleanup is
-  unchanged. Global/local/rethrown errors and existing file-record anchors run
+  runtime's supported non-SEH jump mode while retaining explicit BASIC cleanup.
+  Global/local/rethrown errors and existing file-record anchors run
   under three optimization levels in the actual Windows compiler gates.
+- **Error-scope bindings**: trapped errors discard saved LOCAL and parameter
+  ownership beyond their handler checkpoint while retaining the current values.
+  Discarded PRIVATE control records keep that declaration active. Normal returns
+  still restore retained saves. Native/WASM oracle regressions preserve the
+  exact counterexample and cover scalar, array and structure ownership.
 
 - **Native binary file records**: opt-in `PRINT#` and `INPUT#` use the pinned
   BBCSDL default five-byte numeric records and CR-terminated strings. The
