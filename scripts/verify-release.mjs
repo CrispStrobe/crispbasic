@@ -61,11 +61,32 @@ export async function resolveNpmCommand(args, {
     throw new Error('npm-cli.js is unavailable; install npm beside Node or set npm_execpath to its JavaScript CLI');
 }
 
-function collectExportTargets(value, out = []) {
+function collectExportTargets(value, errors, out = [], root = true) {
     if (typeof value === 'string') {
         out.push(value);
+    } else if (Array.isArray(value)) {
+        for (const target of value) collectExportTargets(target, errors, out, false);
     } else if (value && typeof value === 'object') {
-        for (const v of Object.values(value)) collectExportTargets(v, out);
+        const keys = Object.keys(value);
+        const subpaths = keys.filter(key => key.startsWith('.'));
+        if (root && subpaths.length && subpaths.length !== keys.length)
+            errors.push('package.json exports cannot mix subpath and condition keys');
+        if (!root && subpaths.length)
+            errors.push('package.json exports cannot contain nested subpath maps');
+        const subpathMap = root && subpaths.length === keys.length && keys.length > 0;
+        for (const key of keys) {
+            if (subpathMap) {
+                if (key !== '.' && !key.startsWith('./'))
+                    errors.push(`package.json export subpath must be . or start with ./ : ${key}`);
+            } else {
+                // Canonical numeric property names reorder condition objects;
+                // Node rejects them rather than applying insertion precedence.
+                const numeric = Number(key);
+                if (String(numeric) === key && numeric >= 0 && numeric < 0xffffffff)
+                    errors.push(`package.json exports cannot use numeric condition keys: ${key}`);
+            }
+            collectExportTargets(value[key], errors, out, false);
+        }
     } else if (value !== null && value !== undefined) {
         out.push(value); // Report invalid targets instead of silently ignoring them.
     }
@@ -112,9 +133,11 @@ export async function verifyRelease({
     else if (pkg.bin && typeof pkg.bin === 'object') {
         for (const v of Object.values(pkg.bin)) referencedPaths.add(v);
     } else if (pkg.bin !== undefined) referencedPaths.add(pkg.bin);
-    for (const target of collectExportTargets(pkg.exports)) {
+    for (const target of collectExportTargets(pkg.exports, errors)) {
         if (typeof target === 'string' && !target.startsWith('./'))
             errors.push(`package.json export target must start with ./ : ${target}`);
+        if (typeof target === 'string' && /[%#]/.test(target))
+            errors.push(`package.json export target must be a literal filename without percent or hash characters: ${target}`);
         referencedPaths.add(target);
     }
 

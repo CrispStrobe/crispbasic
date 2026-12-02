@@ -33,6 +33,20 @@ function initializeGit(root) {
         '-c', 'commit.gpgsign=false', 'commit', '-m', 'Fixture baseline');
 }
 
+function nodeImport(root, specifier = 'release-fixture') {
+    const source = `try {
+        const module = await import(process.argv[1]);
+        console.log(JSON.stringify({value: module.default}));
+    } catch (error) {
+        console.log(JSON.stringify({code: error.code}));
+        process.exitCode = 1;
+    }`;
+    const child = spawnSync(process.execPath, ['--input-type=module', '--eval', source, specifier],
+        {cwd: root, encoding: 'utf8', timeout: 10000});
+    assert.ifError(child.error);
+    return {status: child.status, ...JSON.parse(child.stdout)};
+}
+
 test('verifyRelease validates package metadata, legal docs, and npm pack tarball cleanliness', async () => {
     const report = await verifyRelease();
     assert.equal(report.status, 'passed', JSON.stringify(report.errors));
@@ -64,7 +78,63 @@ test('npm exclusions cannot hide advertised exports or required release document
 test('conditional export arrays and blocked null exports preserve their package file requirements', async t => {
     const {root} = await fixture(t, {exports: {'.': {import: './index.mjs', default: './browser.mjs'},
         './host': [null, './src/host.mjs'], './blocked': null}});
+    await writeFile(path.join(root, 'index.mjs'), 'export default "main";\n');
+    await writeFile(path.join(root, 'src/host.mjs'), 'export default "host";\n');
     assert.equal((await verifyRelease({root})).status, 'passed');
+    assert.deepEqual(nodeImport(root), {status: 0, value: 'main'});
+    assert.deepEqual(nodeImport(root, 'release-fixture/host'), {status: 0, value: 'host'});
+    assert.deepEqual(nodeImport(root, 'release-fixture/blocked'), {status: 1, code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+});
+
+test('malformed export maps fail verification and actual Node package resolution', async t => {
+    const cases = [
+        {exports: {'.': './index.mjs', default: './browser.mjs'}, code: 'ERR_INVALID_PACKAGE_CONFIG', message: 'mix subpath and condition'},
+        {exports: {'.': {'.': './index.mjs'}}, code: 'ERR_PACKAGE_PATH_NOT_EXPORTED', message: 'nested subpath maps'},
+        {exports: {0: './browser.mjs', default: './index.mjs'}, code: 'ERR_INVALID_PACKAGE_CONFIG', message: 'numeric condition keys'},
+        {exports: {'.': {node: {'1.5': './browser.mjs', default: './index.mjs'}}}, code: 'ERR_INVALID_PACKAGE_CONFIG', message: 'numeric condition keys'}
+    ];
+    for (const item of cases) {
+        const {root} = await fixture(t, {exports: item.exports});
+        await writeFile(path.join(root, 'index.mjs'), 'export default "main";\n');
+        const imported = nodeImport(root);
+        assert.deepEqual(imported, {status: 1, code: item.code});
+        const report = await verifyRelease({root});
+        assert.equal(report.status, 'failed');
+        assert.ok(report.errors.some(error => error.includes(item.message)), JSON.stringify(report.errors));
+    }
+});
+
+test('literal export filenames cannot use URL decoding or fragment syntax to pass inventory checks', async t => {
+    for (const [target, code] of [
+        ['./src/%2e%2e/outside.mjs', 'ERR_INVALID_PACKAGE_TARGET'],
+        ['./src%2fhost.mjs', 'ERR_INVALID_MODULE_SPECIFIER'],
+        ['./src/host.mjs#fragment', 'ERR_MODULE_NOT_FOUND']
+    ]) {
+        const {root} = await fixture(t, {exports: {'.': target}});
+        const literal = path.join(root, target);
+        await mkdir(path.dirname(literal), {recursive: true});
+        await writeFile(literal, 'export default "literal file";\n');
+        if (target.includes('#')) await rm(path.join(root, 'src/host.mjs'));
+        assert.deepEqual(nodeImport(root), {status: 1, code});
+        const report = await verifyRelease({root});
+        assert.equal(report.status, 'failed');
+        assert.ok(report.errors.some(error => error.includes('without percent or hash characters')),
+            JSON.stringify(report.errors));
+    }
+});
+
+test('legal root conditions, nested conditions and fallback arrays still resolve in Node', async t => {
+    for (const exports of [
+        {browser: './browser.mjs', node: {import: './index.mjs', default: './browser.mjs'}},
+        [null, {node: [null, './index.mjs']}],
+        {'01': './browser.mjs', '4294967295': './browser.mjs', default: './index.mjs'}
+    ]) {
+        const {root} = await fixture(t, {exports});
+        await writeFile(path.join(root, 'index.mjs'), 'export default "main";\n');
+        assert.deepEqual(nodeImport(root), {status: 0, value: 'main'});
+        const report = await verifyRelease({root});
+        assert.equal(report.status, 'passed', JSON.stringify(report.errors));
+    }
 });
 
 test('invalid package references fail as diagnostics instead of escaping the root or throwing', async t => {
