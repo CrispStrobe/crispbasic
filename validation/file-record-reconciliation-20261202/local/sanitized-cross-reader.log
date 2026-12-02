@@ -1,0 +1,19 @@
+✔ native file records match BBCSDL bytes and both implementations cross-read them (806.706023ms)
+✔ native numeric file records cover rounding and exponent boundaries (native-bbcsdl) (1018.984292ms)
+✔ native numeric file records cover rounding and exponent boundaries (binary64) (1005.111411ms)
+✔ native string records preserve LF, NUL and high bytes and stop only at CR (645.955596ms)
+✔ INPUT# accepts legacy signed integer records and zero-fills truncated numeric records (374.886725ms)
+✔ INPUT# consumes CR only and preserves a following LF and unterminated trailing bytes (495.278796ms)
+✔ BPUT# string writes its default LF while numeric writes retain one-byte truncation (558.340951ms)
+✔ OPENUP and PTR# preserve binary record offsets during replacement (366.980539ms)
+✔ numeric file record overflow reports the source line (2^128) (348.558084ms)
+✔ numeric file record overflow reports the source line (-2^128) (346.621131ms)
+✔ numeric file record overflow reports the source line (2^128-2^95) (433.243114ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6521.67355

@@ -1,0 +1,19 @@
+{
+  "candidate": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+  "tree": "f7f939be365878130e1d73d1caaa2b244c72705a",
+  "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "parents": [
+    "1caddd6541958a4b3b0ddc438e51da5d11bdca01",
+    "d5097e679e1d7d2334334fd8aa7f4b05ad32622a",
+    "5ea2a00e45005ca5ed74e04bce607c7387cf94e0"
+  ],
+  "sourceSha256": {
+    "src/compiler/index.mjs": "c2d5ee2210169e1dbd89f5da2fdb8b9d37be070d136deecbf1d3d36bb0f8e8bf",
+    "src/compiler/runtime.mjs": "92aedaf83e3eb54e7147cc65994085586e6c3ec414791eeda944a1bd5711ae01"
+  },
+  "qualification": "Complete local baseline, native/WASM parity, execution corpus, focused and sanitized interoperability gates passed; hosted qualification remains queued.",
+  "sourceReviewMatches": {
+    "index": true,
+    "runtime": true
+  }
+}

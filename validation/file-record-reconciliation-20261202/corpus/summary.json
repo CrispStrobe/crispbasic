@@ -1,0 +1,106 @@
+{
+  "sourceCommit": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+  "trackedChanges": "",
+  "status": "passed",
+  "mode": "execution",
+  "startedAt": "2026-12-02T08:51:46.750Z",
+  "finishedAt": "2026-12-02T08:52:45.180Z",
+  "census": {
+    "trackedBasicFiles": 46,
+    "reusableFixtures": 51,
+    "programs": 97,
+    "profiles": [
+      "native",
+      "binary64",
+      "pico",
+      "arduino-uno"
+    ]
+  },
+  "totals": {
+    "prepared": 97,
+    "emitted": 340,
+    "expectedRefusals": 48,
+    "interpreterExecutions": 156,
+    "unavailableNativePinReferences": 38,
+    "compiledExecutions": 170,
+    "exactComparisons": 154,
+    "failures": 0
+  },
+  "failures": [],
+  "profiles": {
+    "native": {
+      "records": 97,
+      "compilerStatuses": {
+        "emitted": 85,
+        "expected-refusal": 12
+      },
+      "executionStatuses": {
+        "executed": 85
+      },
+      "comparisons": {
+        "no-native-interpreter-pin-bridge": 16,
+        "exact-output-and-exit": 68,
+        "exact-output-and-error-line": 1
+      },
+      "referenceStatuses": {
+        "unavailable-host-feature": 27,
+        "completed": 69,
+        "error": 1
+      }
+    },
+    "binary64": {
+      "records": 97,
+      "compilerStatuses": {
+        "emitted": 85,
+        "expected-refusal": 12
+      },
+      "executionStatuses": {
+        "executed": 85
+      },
+      "comparisons": {
+        "exact-output-and-exit": 81,
+        "exact-output-and-error-line": 4
+      },
+      "referenceStatuses": {
+        "completed": 82,
+        "error": 4,
+        "unavailable-host-feature": 11
+      }
+    },
+    "pico": {
+      "records": 97,
+      "compilerStatuses": {
+        "emitted": 85,
+        "expected-refusal": 12
+      },
+      "executionStatuses": {},
+      "comparisons": {},
+      "referenceStatuses": {}
+    },
+    "arduino-uno": {
+      "records": 97,
+      "compilerStatuses": {
+        "emitted": 85,
+        "expected-refusal": 12
+      },
+      "executionStatuses": {},
+      "comparisons": {},
+      "referenceStatuses": {}
+    }
+  },
+  "files": {
+    "repository-corpus-audit.json": {
+      "bytes": 508445,
+      "sha256": "91d36afde2f5b38b809d99567e35ac5f5473148df76738d5eaa48fb9bdacb91b"
+    },
+    "repository-corpus-audit.log": {
+      "bytes": 1503,
+      "sha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e"
+    },
+    "audit-reference-verification.json": {
+      "bytes": 505,
+      "sha256": "7478a5c434d7e46978905865a26b943d8927e31d06a28ee6338a695abe1dbeef"
+    }
+  },
+  "worktreeStatus": ""
+}

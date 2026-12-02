@@ -1,0 +1,658 @@
+{
+  "observedAt": "2026-12-02T08:56:32.266Z",
+  "candidate": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+  "runs": [
+    {
+      "pr": 52,
+      "sha": "e0bae415a26419ab31f455ba0363a81955d9cb2c",
+      "workflow_runs": [
+        {
+          "id": 46843943440,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 166,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943440/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943440/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 46843943382,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 169,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943382/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943382/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 46843943534,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 629,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943534/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943534/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 46843943464,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 152,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943464/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943464/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 46843943383,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 621,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943383/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943383/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 46843943446,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 628,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943446/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46843943446/logs",
+          "workflow_id": 433915509
+        }
+      ]
+    },
+    {
+      "pr": 56,
+      "sha": "1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7",
+      "workflow_runs": [
+        {
+          "id": 46844712918,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 154,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712918/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712918/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 46844712966,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 635,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712966/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712966/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 46844713020,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 171,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713020/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713020/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 46844712896,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 628,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712896/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844712896/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 46844713108,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 636,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713108/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713108/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 46844713017,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 168,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713017/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46844713017/logs",
+          "workflow_id": 435001293
+        }
+      ]
+    },
+    {
+      "pr": 57,
+      "sha": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+      "workflow_runs": [
+        {
+          "id": 46845137446,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 640,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137446/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137446/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 46845136652,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 631,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136652/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136652/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 46845137508,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 639,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137508/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137508/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 46845137367,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 632,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137367/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137367/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 46845136640,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 169,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136640/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136640/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 46845137451,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 170,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137451/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137451/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 46845136702,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 155,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136702/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136702/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 46845136927,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 638,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136927/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136927/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 46845136467,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 639,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136467/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136467/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 46845137428,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 156,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137428/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137428/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 46845137460,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 173,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137460/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845137460/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 46845136571,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 172,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136571/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46845136571/logs",
+          "workflow_id": 434974432
+        }
+      ]
+    }
+  ],
+  "prs": [
+    {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+      "number": 52,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Why\nSignals arriving during fork can be handled before the launcher has installed the child PID, or by the child's inherited handler before exec. The launcher must preserve those signals and release both processes cleanly.\n\n## Changes\nBlock SIGINT, SIGTERM and SIGHUP across fork in the Linux and macOS SDL launchers. The parent records the child PID before restoring its original mask. The child restores default handlers before unblocking the signals.\n\nThe deterministic pipe-handshake regression sends SIGTERM while both processes are inside fork. It runs in the selected Linux x64/ARM64 and macOS x64/ARM64 native SDL qualification steps, where a C compiler is required. Ordinary source tests explicitly skip only when the compiler is absent; installed but broken compilers fail.\n\n## Validation\n105 focused launcher, desktop and workflow-policy checks passed locally with zero skips. Five subprocess probes verified optional/required compiler absence, broken compiler failure and actual required execution. The original C signal implementation was independently reviewed and is unchanged by the test integration follow-up.\n\nSaved follow-up head: `e0bae415a26419ab31f455ba0363a81955d9cb2c`; tested tree: `d9d9c91b07559113d756b3adc129ab660b98ba0e`. Full hosted qualification against the eventual current base is required before integration. This work does not establish a connection to the earlier undiagnosed PR #49 SDL hold-process failure.",
+      "title": "sdl: close fork-to-child_pid signal forwarding race in launchers",
+      "base": "main",
+      "base_sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+      "head": "fix/sdl-launcher-signal-race-20261202",
+      "head_sha": "e0bae415a26419ab31f455ba0363a81955d9cb2c",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "4e8994d3b656c1768024c41f37b68d07d96d858e",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-02T05:38:19Z",
+      "updated_at": "2026-12-02T08:43:24Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 4,
+      "changed_files": 6,
+      "additions": 145,
+      "deletions": 5,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+      "display_title": "sdl: close fork-to-child_pid signal forwarding race in launchers"
+    },
+    {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+      "number": 56,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Purpose\nRecord the completed compiler milestone and define the next work after Priorities 1–10, preserving the existing qualification receipts and implementation.\n\n## Changes\n- Add CHANGELOG.md with the qualified supplier `944b88cc` and documentation follow-through `7039cfc`.\n- Keep the supplier's 26-job qualification separate from the external corpus's 14-job gate and downstream adoption's eight selected jobs; retain hardware, deployment and distribution limits.\n- State the compact C89 control-flow boundary correctly: static-target GOTO/GOSUB and computed selection among static targets; PROC remains refused.\n- Define release preparation, default BBCSDL binary PRINT#/INPUT# records, source debugging, and explicit future ACK/corpus work.\n- Describe default records as untagged five-byte numeric records and forward CR-terminated strings. Alternate 64-bit/80-bit numeric modes remain outside the file-record lane.\n- Require file-cache/error-path regression evidence and a staged release dry run before publication.\n\n## Validation\nOnly CHANGELOG.md and PLAN.md changed. `git diff --check` passes. Independent review and exact remote file readback verified final correction head `1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7`, preserving original #56 head `85259a8` in ancestry. The next-wave implementation is being reconciled in #57; this Markdown-only proposal does not claim a new compiler qualification or published release.",
+      "title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap",
+      "base": "main",
+      "base_sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+      "head": "docs/changelog-and-v2-roadmap-20261202",
+      "head_sha": "1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "d4fdd9ed7819855549fb0b3fb44f85559047cb91",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-02T08:30:43Z",
+      "updated_at": "2026-12-02T08:48:13Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 3,
+      "changed_files": 2,
+      "additions": 156,
+      "deletions": 0,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+      "display_title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap"
+    },
+    {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+      "number": 57,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Why\nThe next compiler lane is native opt-in BBCSDL binary file records. The original proposal and preserved earlier codec need reconciliation: default-mode legacy integer decoding, binary64 narrowing before FLOAT40 rounding, numeric overflow ordering, and string-effect lifetime checks must agree with the independent interpreter.\n\n## Changes\n- Implement default untagged five-byte numeric records and forward CR-terminated strings through the existing managed 256-byte file window.\n- Preserve original proposal `d5097e6`, independent implementation `1caddd6`, and oracle fixture contribution `5ea2a00` in the reconciled history. The original PR fixture remains intact.\n- Correct legacy signed-integer/truncated reads, binary64 narrowing before 32-significant-bit record rounding, encoding overflow before channel lookup, and INPUT# participation in string-lifetime effect guards.\n- Add 56 independent native-oracle fixtures, historical cross-reader programs, sanitizer/error-ownership coverage, and the native Windows fixed-anchor gate. Default builds, WASM, cross targets and compact C89 continue to refuse file I/O.\n- Document exact supported formats and boundaries; unsupported *FLOAT64/*FLOAT80 modes remain refused.\n\n## Saved candidate\n`b8f4ca4c7aade946400fafe45c7df54ed9520ad4`, tree `f7f939be365878130e1d73d1caaa2b244c72705a`, based on main `7039cfc`.\n\n## Validation\n- 72 focused compiler, record-anchor, ownership and sanitizer checks passed with zero skips.\n- 11 bidirectional native-BBCSDL/generated-C interoperability tests passed under ASan/UBSan, including the three historically failing overflow programs.\n- Independent review reproduced three original-proposal errors and verified corrected bytes/errors in both numeric profiles; 136 target refusal checks plus two native opt-in cases passed, and repeated error-path allocation counts did not grow.\n- [Pinned oracle contract, 56 exact observations and replay](https://github.com/CrispStrobe/crispbasic/blob/1514268f56a7ea6e05084596d856e725fe5e4f5f/validation/file-record-oracle-20261202/README.md).\n\nFull local baseline/parity/corpus checks are running. The `ci:compiler` label requests complete hosted qualification; the final current-head/current-base gate remains required before integration. No release or downstream supplier repin is claimed.",
+      "title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)",
+      "base": "main",
+      "base_sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+      "head": "work/compiler-file-records-20261202",
+      "head_sha": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "6cd798e896c23d3653c7fd6cbb403d48803b3edf",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-02T08:41:54Z",
+      "updated_at": "2026-12-02T08:51:39Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 4,
+      "changed_files": 14,
+      "additions": 801,
+      "deletions": 40,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+      "display_title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)"
+    }
+  ],
+  "selectedJobSnapshots": [
+    {
+      "jobs": [
+        {
+          "id": 143335375711,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335376112,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335376218,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335376414,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335376576,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335378015,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 46845136467,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "jobs": [
+        {
+          "id": 143335374263,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374670,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374678,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374764,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374808,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374811,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374900,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335374926,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136652,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "jobs": [
+        {
+          "id": 143335376358,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136927,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143335376884,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136927,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "jobs": [
+        {
+          "id": 143335375107,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46845136702,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "issue": {
+        "id": 6737845472,
+        "url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+        "title": "sdl: close fork-to-child_pid signal forwarding race in launchers",
+        "issue_number": 52,
+        "body": "## Why\nSignals arriving during fork can be handled before the launcher has installed the child PID, or by the child's inherited handler before exec. The launcher must preserve those signals and release both processes cleanly.\n\n## Changes\nBlock SIGINT, SIGTERM and SIGHUP across fork in the Linux and macOS SDL launchers. The parent records the child PID before restoring its original mask. The child restores default handlers before unblocking the signals.\n\nThe deterministic pipe-handshake regression sends SIGTERM while both processes are inside fork. It runs in the selected Linux x64/ARM64 and macOS x64/ARM64 native SDL qualification steps, where a C compiler is required. Ordinary source tests explicitly skip only when the compiler is absent; installed but broken compilers fail.\n\n## Validation\n105 focused launcher, desktop and workflow-policy checks passed locally with zero skips. Five subprocess probes verified optional/required compiler absence, broken compiler failure and actual required execution. The original C signal implementation was independently reviewed and is unchanged by the test integration follow-up.\n\nSaved follow-up head: `e0bae415a26419ab31f455ba0363a81955d9cb2c`; tested tree: `d9d9c91b07559113d756b3adc129ab660b98ba0e`. Full hosted qualification against the eventual current base is required before integration. This work does not establish a connection to the earlier undiagnosed PR #49 SDL hold-process failure.",
+        "state": "open",
+        "user": {
+          "login": "CrispStrobe",
+          "name": "CrispStrobe",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "id": 154636388
+        },
+        "assignees": null,
+        "labels": [
+          {
+            "name": "ci:compiler",
+            "color": "4266A8",
+            "description": "Run an optional CI qualification tier"
+          }
+        ],
+        "milestone": null,
+        "state_reason": null,
+        "comments": 0,
+        "created_at": "2026-12-02T05:38:19Z",
+        "updated_at": "2026-12-02T08:43:24Z",
+        "closed_at": null,
+        "display_url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+        "display_title": "sdl: close fork-to-child_pid signal forwarding race in launchers"
+      },
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+      "title": "sdl: close fork-to-child_pid signal forwarding race in launchers",
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/52",
+      "display_title": "sdl: close fork-to-child_pid signal forwarding race in launchers"
+    },
+    {
+      "issue": {
+        "id": 6740427278,
+        "url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+        "title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap",
+        "issue_number": 56,
+        "body": "## Purpose\nRecord the completed compiler milestone and define the next work after Priorities 1–10, preserving the existing qualification receipts and implementation.\n\n## Changes\n- Add CHANGELOG.md with the qualified supplier `944b88cc` and documentation follow-through `7039cfc`.\n- Keep the supplier's 26-job qualification separate from the external corpus's 14-job gate and downstream adoption's eight selected jobs; retain hardware, deployment and distribution limits.\n- State the compact C89 control-flow boundary correctly: static-target GOTO/GOSUB and computed selection among static targets; PROC remains refused.\n- Define release preparation, default BBCSDL binary PRINT#/INPUT# records, source debugging, and explicit future ACK/corpus work.\n- Describe default records as untagged five-byte numeric records and forward CR-terminated strings. Alternate 64-bit/80-bit numeric modes remain outside the file-record lane.\n- Require file-cache/error-path regression evidence and a staged release dry run before publication.\n\n## Validation\nOnly CHANGELOG.md and PLAN.md changed. `git diff --check` passes. Independent review and exact remote file readback verified final correction head `1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7`, preserving original #56 head `85259a8` in ancestry. The next-wave implementation is being reconciled in #57; this Markdown-only proposal does not claim a new compiler qualification or published release.",
+        "state": "open",
+        "user": {
+          "login": "CrispStrobe",
+          "name": "CrispStrobe",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "id": 154636388
+        },
+        "assignees": null,
+        "labels": null,
+        "milestone": null,
+        "state_reason": null,
+        "comments": 0,
+        "created_at": "2026-12-02T08:30:43Z",
+        "updated_at": "2026-12-02T08:48:13Z",
+        "closed_at": null,
+        "display_url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+        "display_title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap"
+      },
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+      "title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap",
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/56",
+      "display_title": "docs: add CHANGELOG.md milestone summary and v2 next-wave roadmap"
+    },
+    {
+      "issue": {
+        "id": 6740614827,
+        "url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+        "title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)",
+        "issue_number": 57,
+        "body": "## Why\nThe next compiler lane is native opt-in BBCSDL binary file records. The original proposal and preserved earlier codec need reconciliation: default-mode legacy integer decoding, binary64 narrowing before FLOAT40 rounding, numeric overflow ordering, and string-effect lifetime checks must agree with the independent interpreter.\n\n## Changes\n- Implement default untagged five-byte numeric records and forward CR-terminated strings through the existing managed 256-byte file window.\n- Preserve original proposal `d5097e6`, independent implementation `1caddd6`, and oracle fixture contribution `5ea2a00` in the reconciled history. The original PR fixture remains intact.\n- Correct legacy signed-integer/truncated reads, binary64 narrowing before 32-significant-bit record rounding, encoding overflow before channel lookup, and INPUT# participation in string-lifetime effect guards.\n- Add 56 independent native-oracle fixtures, historical cross-reader programs, sanitizer/error-ownership coverage, and the native Windows fixed-anchor gate. Default builds, WASM, cross targets and compact C89 continue to refuse file I/O.\n- Document exact supported formats and boundaries; unsupported *FLOAT64/*FLOAT80 modes remain refused.\n\n## Saved candidate\n`b8f4ca4c7aade946400fafe45c7df54ed9520ad4`, tree `f7f939be365878130e1d73d1caaa2b244c72705a`, based on main `7039cfc`.\n\n## Validation\n- 72 focused compiler, record-anchor, ownership and sanitizer checks passed with zero skips.\n- 11 bidirectional native-BBCSDL/generated-C interoperability tests passed under ASan/UBSan, including the three historically failing overflow programs.\n- Independent review reproduced three original-proposal errors and verified corrected bytes/errors in both numeric profiles; 136 target refusal checks plus two native opt-in cases passed, and repeated error-path allocation counts did not grow.\n- [Pinned oracle contract, 56 exact observations and replay](https://github.com/CrispStrobe/crispbasic/blob/1514268f56a7ea6e05084596d856e725fe5e4f5f/validation/file-record-oracle-20261202/README.md).\n\nFull local baseline/parity/corpus checks are running. The `ci:compiler` label requests complete hosted qualification; the final current-head/current-base gate remains required before integration. No release or downstream supplier repin is claimed.",
+        "state": "open",
+        "user": {
+          "login": "CrispStrobe",
+          "name": "CrispStrobe",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "id": 154636388
+        },
+        "assignees": null,
+        "labels": [
+          {
+            "name": "ci:compiler",
+            "color": "4266A8",
+            "description": "Run an optional CI qualification tier"
+          }
+        ],
+        "milestone": null,
+        "state_reason": null,
+        "comments": 0,
+        "created_at": "2026-12-02T08:41:54Z",
+        "updated_at": "2026-12-02T08:51:39Z",
+        "closed_at": null,
+        "display_url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+        "display_title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)"
+      },
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+      "title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)",
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/57",
+      "display_title": "compiler: implement exact BBCSDL binary PRINT# and INPUT# file records (Priority 12)"
+    }
+  ]
+}

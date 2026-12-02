@@ -1,0 +1,9 @@
+{
+  "candidate": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+  "tree": "f7f939be365878130e1d73d1caaa2b244c72705a",
+  "referenceDirectory": "/workspace/scratch/be255cd3e8ba/corpus-evidence/anchors/references",
+  "nativeSha256": "11f95e1e52b8067ba3596ddfa2b576aff89d9879d7b4aea7d7dffca27f3ca38e",
+  "wasmModuleSha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+  "wasmSha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+  "localSourceInputsVerified": 10
+}

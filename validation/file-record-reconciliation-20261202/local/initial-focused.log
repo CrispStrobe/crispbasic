@@ -1,0 +1,46 @@
+✔ compile CLI emits self-contained C99 and gcc executable with a truthful build receipt (354.871006ms)
+✔ emit-c needs no toolchain and retains the requested target platform (160.299546ms)
+✔ compile CLI opts into native file byte streams with native-bbcsdl (351.085773ms)
+✔ compile CLI opts into native file byte streams with binary64 (431.686162ms)
+✔ native file-I/O emit-c accepts the host alias without invoking a toolchain (200.457661ms)
+✔ file I/O stays refused by default with a source-mapped diagnostic and no output files (188.165272ms)
+✔ CLI file records require opt-in and emit without executing source or invoking a compiler (488.092658ms)
+✔ CLI file-I/O opt-in rejects WASM, cross targets and compact profiles before source access (664.572574ms)
+✔ CLI file-I/O flag is a bare boolean for compilation, not a discovery option (478.409853ms)
+✔ compiler refusal reports physical and BASIC source lines before writing outputs (97.089154ms)
+✔ toolchain failure cannot produce a successful receipt (101.073356ms)
+✔ compiler CLI prevents source replacement and rejects unknown target/options (457.31949ms)
+✔ binary interpreter input is refused before compiler outputs are written (118.898638ms)
+✔ no-space numbered E-prefixed variables compile with BBCSDL line semantics (238.276754ms)
+✔ CLI native graphics opt-in emits an independent program and preserves default refusal (288.225647ms)
+✔ CLI graphics opt-in rejects incompatible targets and discovery before reading source (969.750373ms)
+✔ opt-in allowFileIO emits only for native and refuses both WASM hosts and all cross targets (20.703367ms)
+✔ file I/O is opt-in on every compiler target (3.434052ms)
+✔ file statements require parentheses around channel arithmetic (0.932247ms)
+✔ PRINT# and INPUT# records require native file-I/O opt-in at their source location (16.200046ms)
+✔ enabling hosted file I/O preserves console-only generated C (0.817317ms)
+✔ filesystem access requires an explicit boolean option (0.768835ms)
+✔ native-bbcsdl: repeated caught file errors release their owned temporaries (1725.814706ms)
+✔ binary64: repeated caught file errors release their owned temporaries (1557.038975ms)
+✔ a failed write channel remains closable but subsequent queries fail outside BASIC error trapping (953.154052ms)
+✔ out-of-int64 numeric BPUT is an explicit host boundary outside BASIC error trapping (1714.762376ms)
+✔ regular-file checks follow symlinks and reject device aliases (302.720105ms)
+✔ native file records match BBCSDL bytes and both implementations cross-read them (624.573214ms)
+✔ native numeric file records cover rounding and exponent boundaries (native-bbcsdl) (752.98313ms)
+✔ native numeric file records cover rounding and exponent boundaries (binary64) (647.956842ms)
+✔ native string records preserve LF, NUL and high bytes and stop only at CR (410.434817ms)
+✔ INPUT# accepts legacy signed integer records and zero-fills truncated numeric records (248.197894ms)
+✔ INPUT# consumes CR only and preserves a following LF and unterminated trailing bytes (340.993339ms)
+✔ BPUT# string writes its default LF while numeric writes retain one-byte truncation (281.357594ms)
+✔ OPENUP and PTR# preserve binary record offsets during replacement (261.620269ms)
+✔ numeric file record overflow reports the source line (2^128) (233.028041ms)
+✔ numeric file record overflow reports the source line (-2^128) (309.660652ms)
+✔ numeric file record overflow reports the source line (2^128-2^95) (321.873348ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6461.466054

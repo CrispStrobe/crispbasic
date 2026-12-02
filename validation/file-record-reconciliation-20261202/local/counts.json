@@ -1,0 +1,72 @@
+{
+  "compiler.log": {
+    "tests": 536,
+    "pass": 501,
+    "fail": 0,
+    "skipped": 35,
+    "cancelled": 0
+  },
+  "focused-records.log": {
+    "tests": 72,
+    "pass": 72,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "initial-corpus-test-expectation-failure.log": {
+    "tests": 69,
+    "pass": 68,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "initial-focused.log": {
+    "tests": 38,
+    "pass": 38,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "native-parity.log": {
+    "tests": 904,
+    "pass": 904,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "sanitized-cross-reader.log": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "source.log": {
+    "tests": 381,
+    "pass": 381,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "vendor-export.log": {
+    "tests": 381,
+    "pass": 381,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "wasm-parity.log": {
+    "tests": 798,
+    "pass": 798,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "workflow-contracts.log": {
+    "tests": 90,
+    "pass": 90,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  }
+}

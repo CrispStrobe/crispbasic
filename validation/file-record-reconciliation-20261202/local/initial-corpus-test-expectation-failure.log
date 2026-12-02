@@ -1,0 +1,110 @@
+✔ compiled file records / fixed BBCSDL anchor: mixed records have fixed default file bytes and cross-read values (613.261376ms)
+✔ compiled file records / fixed BBCSDL anchor: string records preserve binary bytes and split only at CR (642.26286ms)
+✔ compiled file records / fixed BBCSDL anchor: legacy signed integer and truncated records zero-fill without moving beyond EOF (459.09929ms)
+✔ compiled file records / fixed BBCSDL anchor: string reads retain LF and unterminated binary tails (543.207547ms)
+✔ compiled file records / fixed BBCSDL anchor: typed numeric destinations convert only after consuming the record (451.649807ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT index side effects run before the first read (366.244273ms)
+✔ compiled file records / fixed BBCSDL anchor: nested INPUT in an index reads before the outer destination (323.07611ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT captures its channel once despite index mutations (325.549571ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT captures its channel once despite expression mutations (248.788265ms)
+✔ compiled file records / fixed BBCSDL anchor: nested PRINT executes before its outer expression result (235.893271ms)
+✔ compiled file records / fixed BBCSDL anchor: empty item lists perform no numeric channel lookup (210.391213ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT channel type conversion precedes expression effects (385.283627ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT expression effects precede numeric channel lookup (300.253905ms)
+✔ compiled file records / fixed BBCSDL anchor: empty PRINT string still writes its CR and validates the channel (275.382979ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT channel type conversion precedes index effects (311.045687ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT index effects precede numeric channel lookup (300.102416ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT rejects bad destination bounds before channel lookup (314.797317ms)
+✔ compiled file records / fixed BBCSDL anchor: INPUT validates the channel after an index closes it (369.379835ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT validates the channel after an expression closes it (369.21089ms)
+✔ compiled file records / fixed BBCSDL anchor: empty item lists still convert their channel type (263.35522ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT performs numeric encoding before nonexistent-channel lookup (379.314826ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT converts a large numeric expression before nonexistent-channel lookup (307.870992ms)
+✔ compiled file records / fixed BBCSDL anchor: PRINT preserves earlier expression errors before channel lookup (332.585035ms)
+✔ compiled file records / fixed BBCSDL anchor: record overflow on a read-only channel writes no pending bytes (416.373386ms)
+✔ compiled file records / fixed BBCSDL anchor: empty string writes on a read-only channel defer failure until close (355.980601ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 0 (233.298637ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: -0.0 (261.615115ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 1 (236.259608ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: -1 (237.580802ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 1/3 (271.383129ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: PI (222.87404ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 2147483647 (230.184243ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: -2147483648 (314.57761ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 4294967295 (226.960209ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 4294967296 (228.875889ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 1+2^-32-2^-52 (321.007686ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 1+2^-32 (316.967409ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 1+2^-32+2^-52 (332.687163ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 2^-127 (305.992809ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 2^-128 (342.078359ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: -2^-128 (288.878059ms)
+✔ compiled file records / fixed BBCSDL anchor: default numeric record bytes: 2^128-2^96 (309.687985ms)
+✔ compiled file records / fixed BBCSDL anchor: string record supports 65535 bytes across the old 16-bit boundary (425.379782ms)
+✔ compiled file records / fixed BBCSDL anchor: string record supports 65536 bytes across the old 16-bit boundary (411.206365ms)
+✔ compiled file records / fixed BBCSDL anchor: string record supports 65537 bytes across the old 16-bit boundary (434.738645ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 254 string bytes (347.595052ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 255 string bytes (348.935794ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 256 string bytes (361.092533ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 257 string bytes (354.594616ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 510 string bytes (347.032219ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 511 string bytes (381.156439ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 512 string bytes (356.062574ms)
+✔ compiled file records / fixed BBCSDL anchor: unhandled record overflow preserves only completed windows after 513 string bytes (380.413986ms)
+✔ compiled file records / fixed BBCSDL anchor: caught record overflow flushes the earlier item on END: 2^128 (401.022874ms)
+✔ compiled file records / fixed BBCSDL anchor: caught record overflow flushes the earlier item on END: -2^128 (381.443837ms)
+✔ compiled file records / fixed BBCSDL anchor: caught record overflow flushes the earlier item on END: 2^128-2^95 (450.753601ms)
+✔ record format switches and malformed item lists remain source-mapped refusals (1.861369ms)
+✖ INPUT# string writes participate in slice and function-argument lifetime guards (1.4365ms)
+✔ native file records match BBCSDL bytes and both implementations cross-read them (612.881657ms)
+✔ native numeric file records cover rounding and exponent boundaries (native-bbcsdl) (757.400917ms)
+✔ native numeric file records cover rounding and exponent boundaries (binary64) (777.811277ms)
+✔ native string records preserve LF, NUL and high bytes and stop only at CR (519.320938ms)
+✔ INPUT# accepts legacy signed integer records and zero-fills truncated numeric records (297.357155ms)
+✔ INPUT# consumes CR only and preserves a following LF and unterminated trailing bytes (354.487944ms)
+✔ BPUT# string writes its default LF while numeric writes retain one-byte truncation (269.429403ms)
+✔ OPENUP and PTR# preserve binary record offsets during replacement (244.035217ms)
+✔ numeric file record overflow reports the source line (2^128) (230.832838ms)
+✔ numeric file record overflow reports the source line (-2^128) (237.748693ms)
+✔ numeric file record overflow reports the source line (2^128-2^95) (323.308236ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 68
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19313.756818
+
+✖ failing tests:
+
+test at tests/compiler-file-record-core.test.mjs:31:1
+✖ INPUT# string writes participate in slice and function-argument lifetime guards (1.4365ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  CompileError: main.bas:2:13: slice RHS functions that can bind or modify string storage are outside the compiled subset
+      at TestContext.<anonymous> (file:///workspace/scratch/ec0f43e4a545/crispbasic/tests/compiler-file-record-core.test.mjs:37:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: CompileError: main.bas:2:13: slice RHS functions that can bind or modify string storage are outside the compiled subset
+        at Generator.error (file:///workspace/scratch/ec0f43e4a545/crispbasic/src/compiler/index.mjs:1870:15)
+        at Generator.statement (file:///workspace/scratch/ec0f43e4a545/crispbasic/src/compiler/index.mjs:2867:26)
+        at Generator.block (file:///workspace/scratch/ec0f43e4a545/crispbasic/src/compiler/index.mjs:2614:18)
+        at Generator.build (file:///workspace/scratch/ec0f43e4a545/crispbasic/src/compiler/index.mjs:3393:14)
+        at compileSource (file:///workspace/scratch/ec0f43e4a545/crispbasic/src/compiler/index.mjs:3619:26)
+        at file:///workspace/scratch/ec0f43e4a545/crispbasic/tests/compiler-file-record-core.test.mjs:37:29
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///workspace/scratch/ec0f43e4a545/crispbasic/tests/compiler-file-record-core.test.mjs:37:16)
+        at Test.runInAsyncScope (node:async_hooks:227:14),
+    operator: 'throws',
+    diff: 'simple'
+  }

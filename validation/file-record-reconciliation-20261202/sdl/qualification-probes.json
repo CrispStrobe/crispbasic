@@ -1,0 +1,35 @@
+{
+  "base": "0ece1313f031c60e5499d03ad9178f984591f720",
+  "cases": [
+    {
+      "name": "missing optional compiler",
+      "status": 0,
+      "stdout": "﹣ the native SDL launcher forwards SIGTERM received during fork (0.90904ms) # C compiler (cc) unavailable\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 123.025706\n",
+      "stderr": ""
+    },
+    {
+      "name": "missing required compiler",
+      "status": 1,
+      "stdout": "✖ the native SDL launcher forwards SIGTERM received during fork (1.120054ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.200171\n\n✖ failing tests:\n\ntest at tests/sdl-launcher-signal.test.mjs:80:1\n✖ the native SDL launcher forwards SIGTERM received during fork (1.120054ms)\n  AssertionError [ERR_ASSERTION]: CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC requires an available C compiler (cc)\n      at TestContext.<anonymous> (file:///workspace/scratch/ec0f43e4a545/sdl-review/tests/sdl-launcher-signal.test.mjs:84:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+      "stderr": ""
+    },
+    {
+      "name": "installed compiler fails compilation",
+      "status": 1,
+      "stdout": "intentional compiler failure\n✖ the native SDL launcher forwards SIGTERM received during fork (8.694691ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 103.739952\n\n✖ failing tests:\n\ntest at tests/sdl-launcher-signal.test.mjs:80:1\n✖ the native SDL launcher forwards SIGTERM received during fork (8.694691ms)\n  Error: Command failed: cc -Dfork=fixture_fork -Dkill=fixture_kill -c /workspace/scratch/ec0f43e4a545/sdl-review/sdl/launcher.c -o /tmp/crisp-sig-083PzV/launcher.o\n  intentional compiler failure\n  \n      at genericNodeError (node:internal/errors:986:15)\n      at wrappedFn (node:internal/errors:540:14)\n      at checkExecSyncError (node:child_process:943:11)\n      at execFileSync (node:child_process:979:15)\n      at TestContext.<anonymous> (file:///workspace/scratch/ec0f43e4a545/sdl-review/tests/sdl-launcher-signal.test.mjs:92:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    status: 37,\n    signal: null,\n    output: [ null, <Buffer >, <Buffer 69 6e 74 65 6e 74 69 6f 6e 61 6c 20 63 6f 6d 70 69 6c 65 72 20 66 61 69 6c 75 72 65 0a> ],\n    pid: 69,\n    stdout: <Buffer >,\n    stderr: <Buffer 69 6e 74 65 6e 74 69 6f 6e 61 6c 20 63 6f 6d 70 69 6c 65 72 20 66 61 69 6c 75 72 65 0a>\n  }\n",
+      "stderr": ""
+    },
+    {
+      "name": "installed compiler fails version and compilation",
+      "status": 1,
+      "stdout": "intentional broken compiler\n✖ the native SDL launcher forwards SIGTERM received during fork (14.358812ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 117.415985\n\n✖ failing tests:\n\ntest at tests/sdl-launcher-signal.test.mjs:80:1\n✖ the native SDL launcher forwards SIGTERM received during fork (14.358812ms)\n  Error: Command failed: cc -Dfork=fixture_fork -Dkill=fixture_kill -c /workspace/scratch/ec0f43e4a545/sdl-review/sdl/launcher.c -o /tmp/crisp-sig-mERFVK/launcher.o\n  intentional broken compiler\n  \n      at genericNodeError (node:internal/errors:986:15)\n      at wrappedFn (node:internal/errors:540:14)\n      at checkExecSyncError (node:child_process:943:11)\n      at execFileSync (node:child_process:979:15)\n      at TestContext.<anonymous> (file:///workspace/scratch/ec0f43e4a545/sdl-review/tests/sdl-launcher-signal.test.mjs:92:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    status: 38,\n    signal: null,\n    output: [ null, <Buffer >, <Buffer 69 6e 74 65 6e 74 69 6f 6e 61 6c 20 62 72 6f 6b 65 6e 20 63 6f 6d 70 69 6c 65 72 0a> ],\n    pid: 90,\n    stdout: <Buffer >,\n    stderr: <Buffer 69 6e 74 65 6e 74 69 6f 6e 61 6c 20 62 72 6f 6b 65 6e 20 63 6f 6d 70 69 6c 65 72 0a>\n  }\n",
+      "stderr": ""
+    },
+    {
+      "name": "installed required compiler executes signal fixture",
+      "status": 0,
+      "stdout": "✔ the native SDL launcher forwards SIGTERM received during fork (109.262587ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 195.925534\n",
+      "stderr": ""
+    }
+  ]
+}
