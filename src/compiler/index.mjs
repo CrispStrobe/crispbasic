@@ -3668,7 +3668,7 @@ export function compileSource(
     // MinGW x64, use the supported plain-C jump mode rather than asking the
     // Windows CRT to unwind SEH frames supplied by compiler-specific headers.
     // This must precede every header and must not affect nontrapping programs.
-    const mingwErrorTrapping = parser.hasErrorTrapping ? [
+    const mingwErrorTrapping = target === 'native' && parser.hasErrorTrapping ? [
         '#if defined(__MINGW32__) && defined(__x86_64__) && !defined(__arm64ec__)',
         '#ifndef __USE_MINGW_SETJMP_NON_SEH',
         '#define __USE_MINGW_SETJMP_NON_SEH 1',
