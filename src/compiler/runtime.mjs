@@ -512,7 +512,7 @@ static void cb_free_array(cb_array *array) {
 }
 static int32_t cb_dimension_bound(cb_value value) {
     int32_t bound=cb_as_int32(value);cb_release(value);
-    if(bound<0)cb_fail("bad array bound");
+    if(bound<0)cb_fail("Bad DIM statement");
     return bound;
 }
 static void cb_dimension(cb_array *array,int kind,size_t dimensions,const int32_t *bounds) {
@@ -1506,7 +1506,7 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
         if(!strcmp(name,"ABS"))n=fabsl(x);
         else if(!strcmp(name,"INT"))n=floorl(x);
         else if(!strcmp(name,"SGN"))n=(x>0)-(x<0);
-        else if(!strcmp(name,"SQR"))n=sqrtl(x);
+        else if(!strcmp(name,"SQR")){if(x<0)cb_fail("Negative root");n=sqrtl(x);}
         else if(!strcmp(name,"SIN"))n=sinl(x);
         else if(!strcmp(name,"COS"))n=cosl(x);
         else if(!strcmp(name,"TAN"))n=tanl(x);
@@ -1807,10 +1807,13 @@ static void cb_try_trap_fail(const char *message) {
     if (!cb_err_top) return;
     if (!strcmp(message, "out of memory")) return;
     if (!strcmp(message, "division by zero")) { code = 18; text = "Division by zero"; }
+    else if (!strcmp(message, "Negative root")) { code = 21; }
     else if (!strcmp(message, "Bad DIM statement")) { code = 10; }
     else if (!strncmp(message, "type mismatch", 13)) { code = 6; text = "Type mismatch"; }
     else if (!strncmp(message, "number too big", 14) || !strncmp(message, "integer overflow", 16)) { code = 20; text = "Number too big"; }
-    else if (!strcmp(message, "array subscript out of range") || !strcmp(message, "subscript out of range")) { code = 15; text = "Bad subscript"; }
+    else if (!strcmp(message, "array subscript out of range") || !strcmp(message, "subscript out of range") ||
+             !strcmp(message, "array dimension out of range")) { code = 15; text = "Bad subscript"; }
+    else if (!strcmp(message, "too many array initializers")) { code = 16; text = "Syntax error"; }
     else if (!strcmp(message, "array not dimensioned") || !strncmp(message, "wrong number of array", 21) ||
              !strncmp(message, "negative array", 14) || !strncmp(message, "array already dimensioned", 25)) { code = 14; text = "Bad use of array"; }
     else if (!strcmp(message, "no such variable")) { code = 26; text = "No such variable"; }
