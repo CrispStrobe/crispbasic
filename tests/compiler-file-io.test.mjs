@@ -30,8 +30,9 @@ test('file I/O is opt-in on every compiler target', () => {
     }
 });
 
-test('BPUT# and CLOSE# require parentheses around channel arithmetic', () => {
-    for (const [statement, column] of [['BPUT#5+1,65', 9], ['CLOSE#5+1', 10]]) {
+test('file statements require parentheses around channel arithmetic', () => {
+    for (const [statement, column] of [['BPUT#5+1,65', 9], ['CLOSE#5+1', 10],
+        ['PRINT#5+1,65', 10], ['INPUT#5+1,n%', 10]]) {
         assert.throws(() => compileSource(`PRINT "before"\n  ${statement}\n`, {
             allowFileIO: true, filename: 'channel.bas'
         }), error => error instanceof CompileError && error.code === 'syntax' &&
@@ -39,16 +40,25 @@ test('BPUT# and CLOSE# require parentheses around channel arithmetic', () => {
     }
 });
 
-test('unqualified PRINT# and INPUT# records fail at their source location even with file I/O enabled', () => {
+test('PRINT# and INPUT# records require native file-I/O opt-in at their source location', () => {
     for (const statement of ['PRINT#1, 42, "hello", 3.5', 'INPUT#1, number%, text$']) {
         for (const target of listCompilerTargets()) {
             for (const allowFileIO of [false, true]) {
+                if (allowFileIO && target.id === 'native') {
+                    const result = compileSource(statement + '\nEND\n', {target: target.id, allowFileIO});
+                    assert.match(result.c, /#define CB_HAS_FILE_IO 1/);
+                    continue;
+                }
                 assert.throws(() => compileSource(`PRINT "before"\n  ${statement}\n`, {
                     target: target.id, allowFileIO, filename: 'records.bas'
                 }), error => error instanceof CompileError && error.code === 'unsupported-file-io' &&
                     error.line === 2 && error.column === 3);
             }
         }
+    }
+    for (const statement of ['PRINT#1,42', 'INPUT#1,n%']) {
+        assert.throws(() => compileSource(statement, {allowFileIO: true, numericProfile: 'portable-integer'}),
+            error => error instanceof CompileError && error.code === 'unsupported-file-io');
     }
 });
 

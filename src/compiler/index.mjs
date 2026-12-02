@@ -56,7 +56,6 @@ const functions = new Set([
 ]);
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
 const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
-const fileRecordDiagnostic = 'PRINT# and INPUT# record encoding and file-cache semantics are outside the qualified compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
     ['EVAL', 'EVAL requires run-time parsing'],
     ['SYS', 'OS calls are not portable'],
@@ -1162,7 +1161,11 @@ class Parser {
         }
         if (this.take('PRINT')) {
             if (this.take('#')) {
-                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.primary(), items = [];
+                while (this.take(',')) items.push(this.expression());
+                return {kind: 'file-print', ch, items, t};
             }
             const items = [];
             while (!this.endStatement()) {
@@ -1466,7 +1469,11 @@ class Parser {
         }
         if (this.take('INPUT')) {
             if (this.take('#')) {
-                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.primary(), variables = [];
+                while (this.take(',')) variables.push(this.variable());
+                return {kind: 'file-input', ch, variables, t};
             }
             const lineMode = !!this.take('LINE');
             const items = [];
@@ -1910,7 +1917,7 @@ class Generator {
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'private', 'dim', 'read', 'input'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
             const definition = this.parser.definitions.find(def => def.name === node.name);
@@ -1931,7 +1938,7 @@ class Generator {
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'private', 'read', 'input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
         if (writes.some(same)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
             const definition = this.parser.definitions.find(def => def.name === node.name);
@@ -3003,6 +3010,24 @@ class Generator {
                 this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
                 const pos = this.expression(s.pos);
                 this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
+                break;
+            }
+            case 'file-print': {
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                for (const item of s.items) {
+                    const value = this.expression(item);
+                    this.emit(`cb_file_print_item(${ch}, ${value});`);
+                }
+                break;
+            }
+            case 'file-input': {
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                for (const variable of s.variables) {
+                    const pointer = this.pointer(variable);
+                    this.emit(`cb_set(${pointer}, cb_file_input_item(${ch}, ${variableKind(variable.name)}));`);
+                }
                 break;
             }
             case 'report':
