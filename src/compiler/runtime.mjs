@@ -2065,9 +2065,12 @@ static void cb_file_ptr_set(int64_t channel, cb_value pos_val) {
 
 export const debugRuntime = String.raw`
 /* CrispBASIC source-level debug hook runtime (protocol v1, BSD-3-Clause). */
-#ifndef _WIN32
-#include <unistd.h>
+#ifdef _WIN32
+#error "Compiled debug protocol v1 requires POSIX file descriptors"
 #endif
+#include <unistd.h>
+#include <poll.h>
+#include <errno.h>
 typedef struct { const char *name; cb_var *var; } cb_debug_entry;
 static const cb_debug_entry *cb_dbg_vars = NULL;
 static size_t cb_dbg_var_count = 0;
@@ -2075,26 +2078,35 @@ static int cb_dbg_evt_fd = -1, cb_dbg_cmd_fd = -1, cb_dbg_active = 0;
 static int cb_dbg_mode = 1; /* 0=continue, 1=step(entry), 2=next, 3=stepOut */
 static int cb_dbg_target_depth = 0;
 static int cb_debug_depth = 0;
+static int cb_dbg_entered = 0;
 static unsigned long cb_dbg_bps[64];
 static size_t cb_dbg_bp_count = 0;
+static void cb_dbg_finish(int status) {
+#ifdef CB_HAS_FILE_IO
+    cb_file_finish();
+#endif
+    exit(status);
+}
+static void cb_dbg_fail(const char *message) {
+    fprintf(stderr, "Compiled debug protocol: %s\n", message);
+    cb_dbg_finish(1);
+}
 static int cb_dbg_parse_fd(const char *name) {
     const char *raw = getenv(name);
     char *end = NULL;
     long fd;
     if (!raw || !*raw) return -1;
+    errno = 0;
     fd = strtol(raw, &end, 10);
-    if (!end || *end || fd < 0 || fd > 1024) return -1;
+    if (errno || !end || *end || fd < 3 || fd > 1024) return -1;
     return (int)fd;
 }
 static void cb_dbg_write_str(const char *s, size_t len) {
     size_t off = 0;
     while (off < len) {
-#ifdef _WIN32
-        int n = _write(cb_dbg_evt_fd, s + off, (unsigned int)(len - off));
-#else
         ssize_t n = write(cb_dbg_evt_fd, s + off, len - off);
-#endif
-        if (n <= 0) break;
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) { cb_dbg_fail("event pipe closed"); return; }
         off += (size_t)n;
     }
 }
@@ -2119,7 +2131,7 @@ static void cb_dbg_write_json_str(const unsigned char *s, size_t len) {
 static void cb_dbg_emit_vars(void) {
     size_t i;
     int first = 1;
-    char numbuf[64];
+    char numbuf[128];
     cb_dbg_write_cstr("{\"event\":\"variables\",\"variables\":[");
     for (i = 0; i < cb_dbg_var_count; i++) {
         cb_var *v = cb_dbg_vars[i].var;
@@ -2132,11 +2144,18 @@ static void cb_dbg_emit_vars(void) {
             cb_dbg_write_cstr(",\"kind\":\"string\",\"value\":");
             cb_dbg_write_json_str(v->value.text->data, v->value.text->length);
         } else if (v->value.integer) {
-            int n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"integer\",\"value\":%lld", (long long)v->value.whole);
-            if (n > 0) cb_dbg_write_str(numbuf, (size_t)n);
+            int n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"integer\",\"value\":\"%lld\"", (long long)v->value.whole);
+            if (n <= 0 || (size_t)n >= sizeof numbuf) cb_dbg_fail("integer snapshot overflow");
+            cb_dbg_write_str(numbuf, (size_t)n);
         } else {
-            int n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"real\",\"value\":%.15g", (double)v->value.number);
-            if (n > 0) cb_dbg_write_str(numbuf, (size_t)n);
+            int n;
+#ifdef CB_REAL_BINARY64
+            n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"real\",\"value\":\"%.17g\"", (double)v->value.number);
+#else
+            n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"real\",\"value\":\"%.*Lg\"", DECIMAL_DIG, v->value.number);
+#endif
+            if (n <= 0 || (size_t)n >= sizeof numbuf) cb_dbg_fail("real snapshot overflow");
+            cb_dbg_write_str(numbuf, (size_t)n);
         }
         cb_dbg_write_str("}", 1);
     }
@@ -2146,17 +2165,77 @@ static int cb_dbg_read_line(char *buf, size_t cap) {
     size_t len = 0;
     while (len + 1 < cap) {
         char ch;
-#ifdef _WIN32
-        int n = _read(cb_dbg_cmd_fd, &ch, 1);
-#else
         ssize_t n = read(cb_dbg_cmd_fd, &ch, 1);
-#endif
-        if (n <= 0) return len > 0 ? 1 : 0;
-        if (ch == '\n') break;
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) { buf[len] = 0; return n == 0 && len == 0 ? 0 : -1; }
+        if (ch == '\n') { buf[len] = 0; return 1; }
+        if (ch == 0 || (unsigned char)ch > 127) return -1;
         if (ch != '\r') buf[len++] = ch;
     }
     buf[len] = 0;
+    return -1;
+}
+/* Commands use the bounded canonical JSON shape emitted by encodeDebugCommand.
+ * Token matching rejects trailing fields, substring lookalikes and partial EOF. */
+static const char *cb_dbg_space(const char *p) {
+    while (*p == ' ' || *p == '\t') p++;
+    return p;
+}
+static int cb_dbg_token(const char **p, const char *token) {
+    const char *start = cb_dbg_space(*p);
+    size_t n = strlen(token);
+    if (strncmp(start, token, n)) return 0;
+    *p = start + n;
     return 1;
+}
+static int cb_dbg_command(const char *line) {
+    const char *p = line;
+    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\""};
+    unsigned long pending[64];
+    size_t count = 0;
+    int command;
+    if (!cb_dbg_token(&p, "{") || !cb_dbg_token(&p, "\"cmd\"") || !cb_dbg_token(&p, ":")) return 0;
+    for (command = 1; command <= 7; command++) if (cb_dbg_token(&p, names[command - 1])) break;
+    if (command > 7) return 0;
+    if (command == 1) {
+        if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"lines\"") ||
+            !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "[")) return 0;
+        p = cb_dbg_space(p);
+        if (*p != ']') for (;;) {
+            char *end;
+            unsigned long number;
+            p = cb_dbg_space(p);
+            if (*p < '1' || *p > '9' || count == 64) return 0;
+            errno = 0; number = strtoul(p, &end, 10);
+            if (errno || number > 2147483647UL) return 0;
+            pending[count++] = number; p = cb_dbg_space(end);
+            if (*p != ',') break;
+            p++;
+        }
+        if (!cb_dbg_token(&p, "]")) return 0;
+    }
+    if (!cb_dbg_token(&p, "}") || *cb_dbg_space(p)) return 0;
+    if (command == 1) { memcpy(cb_dbg_bps, pending, count * sizeof *pending); cb_dbg_bp_count = count; }
+    return command;
+}
+static int cb_dbg_read_command(void) {
+    char line[2048];
+    int result = cb_dbg_read_line(line, sizeof line), command;
+    if (result == 0) cb_dbg_finish(0);
+    if (result < 0) cb_dbg_fail("invalid, oversized or truncated command");
+    command = cb_dbg_command(line);
+    if (!command) cb_dbg_fail("invalid command");
+    return command;
+}
+static void cb_dbg_poll_cancel(void) {
+    struct pollfd fd = {cb_dbg_cmd_fd, POLLIN, 0};
+    int ready;
+    do { ready = poll(&fd, 1, 0); } while (ready < 0 && errno == EINTR);
+    if (ready < 0) cb_dbg_fail("command poll failed");
+    if (ready > 0) {
+        if (cb_dbg_read_command() == 7) cb_dbg_finish(0);
+        cb_dbg_fail("only terminate is permitted while running");
+    }
 }
 static void cb_debug_init(const cb_debug_entry *vars, size_t count) {
     cb_dbg_vars = vars;
@@ -2166,19 +2245,23 @@ static void cb_debug_init(const cb_debug_entry *vars, size_t count) {
     cb_dbg_active = (cb_dbg_evt_fd >= 0 && cb_dbg_cmd_fd >= 0);
     cb_dbg_mode = 1;
     cb_debug_depth = 0;
+    cb_dbg_entered = 0;
 }
-static void cb_debug_hook(unsigned long line, int32_t basic_line) {
+static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_depth) {
     int hit_bp = 0;
     size_t i;
     const char *reason = NULL;
-    char cmd[2048];
+    /* Each generated frame owns its stable depth. A caught BASIC error can
+     * longjmp past any number of ordinary return hooks. */
+    cb_debug_depth = frame_depth;
     if (!cb_dbg_active) return;
     for (i = 0; i < cb_dbg_bp_count; i++) if (cb_dbg_bps[i] == line) { hit_bp = 1; break; }
-    if (cb_dbg_mode == 1) reason = "step";
+    if (!cb_dbg_entered) { reason = "entry"; cb_dbg_entered = 1; }
+    else if (cb_dbg_mode == 1) reason = "step";
     else if (cb_dbg_mode == 2 && cb_debug_depth <= cb_dbg_target_depth) reason = "step";
     else if (cb_dbg_mode == 3 && cb_debug_depth < cb_dbg_target_depth) reason = "step";
     else if (hit_bp) reason = "breakpoint";
-    if (!reason) return;
+    if (!reason) { cb_dbg_poll_cancel(); return; }
     fflush(stdout);
     {
         char evt[160];
@@ -2187,30 +2270,14 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line) {
         if (n > 0) cb_dbg_write_str(evt, (size_t)n);
     }
     for (;;) {
-        if (!cb_dbg_read_line(cmd, sizeof cmd)) { cb_dbg_active = 0; return; }
-        if (strstr(cmd, "\"setBreakpoints\"")) {
-            const char *p = strchr(cmd, '[');
-            cb_dbg_bp_count = 0;
-            while (p && *p && *p != ']' && cb_dbg_bp_count < 64) {
-                if (*p >= '0' && *p <= '9') {
-                    char *end = NULL;
-                    unsigned long ln = strtoul(p, &end, 10);
-                    if (ln > 0) cb_dbg_bps[cb_dbg_bp_count++] = ln;
-                    p = end;
-                } else p++;
-            }
-        } else if (strstr(cmd, "\"inspect\"")) {
-            cb_dbg_emit_vars();
-        } else if (strstr(cmd, "\"continue\"")) {
-            cb_dbg_mode = 0; return;
-        } else if (strstr(cmd, "\"stepOut\"")) {
-            cb_dbg_mode = 3; cb_dbg_target_depth = cb_debug_depth; return;
-        } else if (strstr(cmd, "\"step\"")) {
-            cb_dbg_mode = 1; return;
-        } else if (strstr(cmd, "\"next\"")) {
-            cb_dbg_mode = 2; cb_dbg_target_depth = cb_debug_depth; return;
-        } else if (strstr(cmd, "\"terminate\"")) {
-            exit(0);
+        switch (cb_dbg_read_command()) {
+            case 1: break;
+            case 2: cb_dbg_mode = 0; return;
+            case 3: cb_dbg_mode = 1; return;
+            case 4: cb_dbg_mode = 2; cb_dbg_target_depth = cb_debug_depth; return;
+            case 5: cb_dbg_mode = 3; cb_dbg_target_depth = cb_debug_depth; return;
+            case 6: cb_dbg_emit_vars(); break;
+            case 7: cb_dbg_finish(0); break;
         }
     }
 }

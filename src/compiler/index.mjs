@@ -2595,7 +2595,7 @@ class Generator {
                 this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
         }
         this.emit('cb_restore(&cb_scope);');
-        if (this.debug) this.emit('--cb_debug_depth;');
+        if (this.debug) this.emit('cb_debug_depth = cb_debug_frame_depth - 1;');
         if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
         if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
     }
@@ -2617,7 +2617,7 @@ class Generator {
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
         if (this.debug && s.kind !== 'noop')
-            this.emit(`cb_debug_hook(${s.t.line}UL, ${s.t.basicLine ?? s.t.line});`);
+            this.emit(`cb_debug_hook(${s.t.line}UL, ${s.t.basicLine ?? s.t.line}, cb_debug_frame_depth);`);
         switch (s.kind) {
             case 'noop':
                 break;
@@ -3360,6 +3360,7 @@ class Generator {
         this.frameInfo = mainInfo;
         this.emit('static void cb_program(void) {');
         this.indent++;
+        if (this.debug) this.emit('const int cb_debug_frame_depth = 0;');
         if (mainInfo.hasLineJumps) {
             for (const decl of mainInfo.hoisted) this.emit(decl);
             if (mainInfo.hasDynamicJump) this.emit(`int32_t cb_jump_target_${mainInfo.frameId} = 0;`);
@@ -3389,7 +3390,7 @@ class Generator {
                 ])].join(', ')}) {`
             );
             this.indent++;
-            if (this.debug) this.emit('++cb_debug_depth;');
+            if (this.debug) this.emit('const int cb_debug_frame_depth = ++cb_debug_depth;');
             if (def.params.some(parameter => parameter.returnParameter))
                 this.emit('cb_scope_record *cb_parameter_scope = cb_scope;');
             if (defInfo.hasLineJumps) {
@@ -3585,6 +3586,8 @@ export function compileSource(
     if (typeof debug !== 'boolean') throw new TypeError('debug must be a boolean');
     if (debug && (target !== 'native' || numericProfile === 'portable-integer'))
         throw new TypeError('debug requires the native target with a C99 numeric profile');
+    if (debug && allowNativeGraphics)
+        throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
