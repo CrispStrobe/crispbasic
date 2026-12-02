@@ -8,7 +8,7 @@ import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 import {structArrayQueryCases, structArrayQueryRefusals, structArrayArgumentCases} from './compiler-struct-cases.mjs';
-import {structDimAllocationCases} from './compiler-struct-dim-cases.mjs';
+import {structDimAllocationCases, structLayoutCallRefusals} from './compiler-struct-dim-cases.mjs';
 
 const smoke = 'DIM p{x%, s$}\np.x% = 7 : p.s$ = "ok"\nPRINT ;p.x%;p.s$\n';
 
@@ -33,6 +33,16 @@ test('raw memory layout and pointer indirection on structures fail closed with f
     ]) {
         assert.throws(() => compileSource(source, {filename: 'struct-raw.bas'}), error =>
             error instanceof CompileError && error.code === 'forbidden-feature' && error.line === 2);
+    }
+});
+
+test('FN calls in structure member declarations fail with exact source locations on every target', () => {
+    for (const fixture of structLayoutCallRefusals) for (const target of listCompilerTargets()) {
+        assert.throws(() => compileSource(fixture.source, {target: target.id, filename: 'struct-layout-call.bas'}),
+            error => error instanceof CompileError && error.code === 'unsupported-structure-layout-call' &&
+                error.line === fixture.line && error.basicLine === (fixture.basicLine ?? fixture.line) &&
+                error.column === fixture.column && error.filename === 'struct-layout-call.bas',
+            `${target.id}: ${fixture.name}`);
     }
 });
 
