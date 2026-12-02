@@ -2062,3 +2062,156 @@ static void cb_file_ptr_set(int64_t channel, cb_value pos_val) {
     file->active = 0;
 }
 `;
+
+export const debugRuntime = String.raw`
+/* CrispBASIC source-level debug hook runtime (protocol v1, BSD-3-Clause). */
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+typedef struct { const char *name; cb_var *var; } cb_debug_entry;
+static const cb_debug_entry *cb_dbg_vars = NULL;
+static size_t cb_dbg_var_count = 0;
+static int cb_dbg_evt_fd = -1, cb_dbg_cmd_fd = -1, cb_dbg_active = 0;
+static int cb_dbg_mode = 1; /* 0=continue, 1=step(entry), 2=next, 3=stepOut */
+static int cb_dbg_target_depth = 0;
+static int cb_debug_depth = 0;
+static unsigned long cb_dbg_bps[64];
+static size_t cb_dbg_bp_count = 0;
+static int cb_dbg_parse_fd(const char *name) {
+    const char *raw = getenv(name);
+    char *end = NULL;
+    long fd;
+    if (!raw || !*raw) return -1;
+    fd = strtol(raw, &end, 10);
+    if (!end || *end || fd < 0 || fd > 1024) return -1;
+    return (int)fd;
+}
+static void cb_dbg_write_str(const char *s, size_t len) {
+    size_t off = 0;
+    while (off < len) {
+#ifdef _WIN32
+        int n = _write(cb_dbg_evt_fd, s + off, (unsigned int)(len - off));
+#else
+        ssize_t n = write(cb_dbg_evt_fd, s + off, len - off);
+#endif
+        if (n <= 0) break;
+        off += (size_t)n;
+    }
+}
+static void cb_dbg_write_cstr(const char *s) { cb_dbg_write_str(s, strlen(s)); }
+static void cb_dbg_write_json_str(const unsigned char *s, size_t len) {
+    size_t i;
+    char esc[8];
+    cb_dbg_write_str("\"", 1);
+    for (i = 0; i < len; i++) {
+        unsigned char c = s[i];
+        if (c == '"' || c == '\\') { esc[0] = '\\'; esc[1] = (char)c; cb_dbg_write_str(esc, 2); }
+        else if (c == '\n') cb_dbg_write_str("\\n", 2);
+        else if (c == '\r') cb_dbg_write_str("\\r", 2);
+        else if (c == '\t') cb_dbg_write_str("\\t", 2);
+        else if (c < 32 || c >= 127) {
+            int n = snprintf(esc, sizeof esc, "\\u%04x", (unsigned int)c);
+            if (n > 0) cb_dbg_write_str(esc, (size_t)n);
+        } else cb_dbg_write_str((const char *)&c, 1);
+    }
+    cb_dbg_write_str("\"", 1);
+}
+static void cb_dbg_emit_vars(void) {
+    size_t i;
+    int first = 1;
+    char numbuf[64];
+    cb_dbg_write_cstr("{\"event\":\"variables\",\"variables\":[");
+    for (i = 0; i < cb_dbg_var_count; i++) {
+        cb_var *v = cb_dbg_vars[i].var;
+        if (!v || !v->defined) continue;
+        if (!first) cb_dbg_write_str(",", 1);
+        first = 0;
+        cb_dbg_write_cstr("{\"name\":");
+        cb_dbg_write_json_str((const unsigned char *)cb_dbg_vars[i].name, strlen(cb_dbg_vars[i].name));
+        if (v->value.string && v->value.text) {
+            cb_dbg_write_cstr(",\"kind\":\"string\",\"value\":");
+            cb_dbg_write_json_str(v->value.text->data, v->value.text->length);
+        } else if (v->value.integer) {
+            int n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"integer\",\"value\":%lld", (long long)v->value.whole);
+            if (n > 0) cb_dbg_write_str(numbuf, (size_t)n);
+        } else {
+            int n = snprintf(numbuf, sizeof numbuf, ",\"kind\":\"real\",\"value\":%.15g", (double)v->value.number);
+            if (n > 0) cb_dbg_write_str(numbuf, (size_t)n);
+        }
+        cb_dbg_write_str("}", 1);
+    }
+    cb_dbg_write_cstr("]}\n");
+}
+static int cb_dbg_read_line(char *buf, size_t cap) {
+    size_t len = 0;
+    while (len + 1 < cap) {
+        char ch;
+#ifdef _WIN32
+        int n = _read(cb_dbg_cmd_fd, &ch, 1);
+#else
+        ssize_t n = read(cb_dbg_cmd_fd, &ch, 1);
+#endif
+        if (n <= 0) return len > 0 ? 1 : 0;
+        if (ch == '\n') break;
+        if (ch != '\r') buf[len++] = ch;
+    }
+    buf[len] = 0;
+    return 1;
+}
+static void cb_debug_init(const cb_debug_entry *vars, size_t count) {
+    cb_dbg_vars = vars;
+    cb_dbg_var_count = count;
+    cb_dbg_evt_fd = cb_dbg_parse_fd("CRISPBASIC_DBG_EVT_FD");
+    cb_dbg_cmd_fd = cb_dbg_parse_fd("CRISPBASIC_DBG_CMD_FD");
+    cb_dbg_active = (cb_dbg_evt_fd >= 0 && cb_dbg_cmd_fd >= 0);
+    cb_dbg_mode = 1;
+    cb_debug_depth = 0;
+}
+static void cb_debug_hook(unsigned long line, int32_t basic_line) {
+    int hit_bp = 0;
+    size_t i;
+    const char *reason = NULL;
+    char cmd[2048];
+    if (!cb_dbg_active) return;
+    for (i = 0; i < cb_dbg_bp_count; i++) if (cb_dbg_bps[i] == line) { hit_bp = 1; break; }
+    if (cb_dbg_mode == 1) reason = "step";
+    else if (cb_dbg_mode == 2 && cb_debug_depth <= cb_dbg_target_depth) reason = "step";
+    else if (cb_dbg_mode == 3 && cb_debug_depth < cb_dbg_target_depth) reason = "step";
+    else if (hit_bp) reason = "breakpoint";
+    if (!reason) return;
+    fflush(stdout);
+    {
+        char evt[160];
+        int n = snprintf(evt, sizeof evt, "{\"event\":\"stopped\",\"reason\":\"%s\",\"line\":%lu,\"basicLine\":%ld,\"depth\":%d}\n",
+            reason, line, (long)basic_line, cb_debug_depth);
+        if (n > 0) cb_dbg_write_str(evt, (size_t)n);
+    }
+    for (;;) {
+        if (!cb_dbg_read_line(cmd, sizeof cmd)) { cb_dbg_active = 0; return; }
+        if (strstr(cmd, "\"setBreakpoints\"")) {
+            const char *p = strchr(cmd, '[');
+            cb_dbg_bp_count = 0;
+            while (p && *p && *p != ']' && cb_dbg_bp_count < 64) {
+                if (*p >= '0' && *p <= '9') {
+                    char *end = NULL;
+                    unsigned long ln = strtoul(p, &end, 10);
+                    if (ln > 0) cb_dbg_bps[cb_dbg_bp_count++] = ln;
+                    p = end;
+                } else p++;
+            }
+        } else if (strstr(cmd, "\"inspect\"")) {
+            cb_dbg_emit_vars();
+        } else if (strstr(cmd, "\"continue\"")) {
+            cb_dbg_mode = 0; return;
+        } else if (strstr(cmd, "\"stepOut\"")) {
+            cb_dbg_mode = 3; cb_dbg_target_depth = cb_debug_depth; return;
+        } else if (strstr(cmd, "\"step\"")) {
+            cb_dbg_mode = 1; return;
+        } else if (strstr(cmd, "\"next\"")) {
+            cb_dbg_mode = 2; cb_dbg_target_depth = cb_debug_depth; return;
+        } else if (strstr(cmd, "\"terminate\"")) {
+            exit(0);
+        }
+    }
+}
+`;

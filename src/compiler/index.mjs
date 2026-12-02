@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
-import runtime, {fileIORuntime} from './runtime.mjs';
+import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 
@@ -1841,11 +1841,12 @@ function dataStates(parser) {
 }
 
 class Generator {
-    constructor(prepared, parser, target, numericProfile) {
+    constructor(prepared, parser, target, numericProfile, {debug = false} = {}) {
         this.prepared = prepared;
         this.parser = parser;
         this.target = target;
         this.numericProfile = numericProfile;
+        this.debug = debug;
         this.variables = new Map();
         this.arrays = new Map();
         this.structs = new Map();
@@ -2594,6 +2595,7 @@ class Generator {
                 this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
         }
         this.emit('cb_restore(&cb_scope);');
+        if (this.debug) this.emit('--cb_debug_depth;');
         if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
         if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
     }
@@ -2614,6 +2616,8 @@ class Generator {
         this.emit(`cb_line = ${s.t.line};`);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
+        if (this.debug && s.kind !== 'noop')
+            this.emit(`cb_debug_hook(${s.t.line}UL, ${s.t.basicLine ?? s.t.line});`);
         switch (s.kind) {
             case 'noop':
                 break;
@@ -3385,6 +3389,7 @@ class Generator {
                 ])].join(', ')}) {`
             );
             this.indent++;
+            if (this.debug) this.emit('++cb_debug_depth;');
             if (def.params.some(parameter => parameter.returnParameter))
                 this.emit('cb_scope_record *cb_parameter_scope = cb_scope;');
             if (defInfo.hasLineJumps) {
@@ -3518,11 +3523,15 @@ class Generator {
                     p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.array ? 'cb_array *' : 'cb_var *'] : [])
                 ])].join(', ')});`
         );
+        if (this.debug) {
+            const entries = [...this.variables].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
+            declarations.push('static const cb_debug_entry cb_debug_vars[] = {', ...entries, '    {NULL, NULL}', '};');
+        }
         return [
             ...declarations,
             ...prototypes,
             ...this.lines,
-            'int main(void) { cb_platform_init(); cb_program(); return 0; }',
+            `int main(void) { cb_platform_init(); ${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`,
             ''
         ].join('\n');
     }
@@ -3561,7 +3570,8 @@ export function compileSource(
         target = 'native',
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
         allowFileIO = false,
-        allowNativeGraphics = false
+        allowNativeGraphics = false,
+        debug = false
     } = {}
 ) {
     // The standard WASI and Brickwright hosts intentionally have no filesystem
@@ -3572,6 +3582,9 @@ export function compileSource(
     if (typeof allowNativeGraphics !== 'boolean') throw new TypeError('allowNativeGraphics must be a boolean');
     if (allowNativeGraphics && (target !== 'native' || numericProfile === 'portable-integer'))
         throw new TypeError('allowNativeGraphics requires the native target with a C99 numeric profile');
+    if (typeof debug !== 'boolean') throw new TypeError('debug must be a boolean');
+    if (debug && (target !== 'native' || numericProfile === 'portable-integer'))
+        throw new TypeError('debug requires the native target with a C99 numeric profile');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
@@ -3590,7 +3603,7 @@ export function compileSource(
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
         parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
-    const generator = new Generator(prepared, parser, target, numericProfile),
+    const generator = new Generator(prepared, parser, target, numericProfile, {debug}),
         body = generator.build(main);
     // MinGW can default to UCRT stdio even with -std=c99. The profiles that
     // pass real long doubles must select its matching formatter before headers.
@@ -3625,6 +3638,7 @@ typedef long double cb_real;
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
         sourceMap: prepared.sourceMap,
@@ -3637,6 +3651,7 @@ typedef long double cb_real;
             interpreterEmbedded: false,
             numericProfile,
             ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
+            ...(debug ? {debugProtocol: 1} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length

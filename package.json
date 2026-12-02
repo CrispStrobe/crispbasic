@@ -63,7 +63,7 @@
     "test:sdl-stream:browser": "node scripts/test-sdl-stream-browser.mjs",
     "test:compiler:graphics": "node --test tests/compiler-graphics-core.test.mjs tests/compiler-graphics.test.mjs",
     "test:sdl-interaction:browser": "node scripts/test-sdl-interaction-browser.mjs",
-    "test:compiler:graphics-native": "node --test tests/compiler-native-graphics-options.test.mjs tests/compiler-native-graphics-host.test.mjs",
+    "test:compiler:graphics-native": "node --test tests/compiler-native-graphics-options.test.mjs tests/compiler-native-graphics-host.test.mjs tests/compiler-debug-session.test.mjs",
     "test:compiler:sdl-native": "node --test tests/native-sdl-graphics.test.mjs tests/compiled-native-sdl.test.mjs",
     "run:compiled:sdl": "node scripts/run-compiled-sdl-native.mjs"
   },
