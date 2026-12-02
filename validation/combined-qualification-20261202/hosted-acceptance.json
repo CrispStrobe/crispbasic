@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "candidate": "1c695b4c18fa932f604c571644b2b1ed0fca8dc0",
+  "base": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+  "requiredCount": 26,
+  "jobs": [
+    ".github/workflows/ci.yml: Native arm64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native x64",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: board-targets",
+    ".github/workflows/ci.yml: imported-history",
+    ".github/workflows/ci.yml: source",
+    ".github/workflows/ci.yml: wasm",
+    ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+    ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+    ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+    ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+    ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+  ],
+  "requirements": [
+    "Every listed job completed successfully on the final candidate and current main integration base",
+    "Full collection including paginated/retried evidence and publisher identity",
+    "No missing, queued, skipped, neutral, failed or cancelled required job counts as passed",
+    "Current reviews, protection rules, synthetic merge parents/tree and expected-head lease verified",
+    "Actual Linux/macOS compiled native SDL execution and three-browser query steps successful",
+    "No component PR independently merged during combined qualification"
+  ]
+}

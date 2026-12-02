@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "candidate": "1c695b4c18fa932f604c571644b2b1ed0fca8dc0",
+  "tree": "b3a1d8d19189b27bca3150d5a1f4428c5755d621",
+  "base": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+  "pr": 49,
+  "localStatus": "passed",
+  "hostedStatus": "pending",
+  "suites": {
+    "source": {
+      "tests": 381,
+      "pass": 381,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "compiler": {
+      "tests": 473,
+      "pass": 438,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 35
+    },
+    "native-parity": {
+      "tests": 872,
+      "pass": 872,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wasm-parity": {
+      "tests": 778,
+      "pass": 778,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "workflow": {
+      "tests": 90,
+      "pass": 90,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "native-sdl": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "vendor-export": {
+      "tests": 381,
+      "pass": 381,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "corpus": {
+    "census": {
+      "trackedBasicFiles": 46,
+      "reusableFixtures": 51,
+      "programs": 97,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 97,
+      "emitted": 340,
+      "expectedRefusals": 48,
+      "interpreterExecutions": 156,
+      "unavailableNativePinReferences": 38,
+      "compiledExecutions": 170,
+      "exactComparisons": 154,
+      "failures": 0
+    }
+  },
+  "initialFinalBaseline": {
+    "sourceHead": "0ec35e8944f45b78af8df6a8088f1cbaa8063157",
+    "sourceTree": "222430ea28d90231e352c441b30425dd516b55b7",
+    "suites": [
+      "source",
+      "compiler",
+      "native-parity"
+    ],
+    "differenceToCandidate": [
+      "validation/language-integration-20261202/README.md",
+      "validation/language-integration-20261202/SHA256SUMS",
+      "validation/language-integration-20261202/adjacent.log",
+      "validation/language-integration-20261202/focused.log",
+      "validation/language-integration-20261202/native-reference.json",
+      "validation/language-integration-20261202/qualification.json",
+      "validation/language-integration-20261202/wasm-reference.json"
+    ],
+    "explanation": "Only seven retained language evidence files were added afterward. All owning source, tests, configuration and compiler input bytes are identical."
+  },
+  "runtimeScope": {
+    "native": "Reused core-only native executable from qualified evidence archive; no fresh local interpreter build or complete standard library claim.",
+    "wasm": "Reused pinned 3.1.64 artifact from successful Windows hosted build; local source bytes match after explicitly verified CRLF conversion.",
+    "sdl": "Reused hash-verified Linux x64 hosted runtime pack; actual local software rendering and dummy audio executed.",
+    "notQualified": [
+      "Current-head hosted cross-platform execution",
+      "Windows native graphics pipe execution",
+      "Physical boards and physical display/input/audio",
+      "Public Developer ID notarized distribution",
+      "LeakSanitizer",
+      "New local generated-WASM toolchain builds"
+    ]
+  },
+  "recordedAt": "2026-12-02T00:51:05.073628+00:00"
+}

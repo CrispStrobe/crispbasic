@@ -1,0 +1,321 @@
+{
+  "candidate": "1c695b4c18fa932f604c571644b2b1ed0fca8dc0",
+  "base": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+  "status": "pending",
+  "selectedRuns": [
+    {
+      "id": 46782206633,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 544,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206633/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206633/logs",
+      "workflow_id": 433995985
+    },
+    {
+      "id": 46782206715,
+      "name": "CrispBASIC ARM CPU emulation",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 551,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206715/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206715/logs",
+      "workflow_id": 433915509
+    },
+    {
+      "id": 46782206652,
+      "name": "Windows WebAssembly toolchain qualification",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 129,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206652/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206652/logs",
+      "workflow_id": 436074524
+    },
+    {
+      "id": 46782206726,
+      "name": "Compact CrispBASIC CPU qualification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 143,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206726/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206726/logs",
+      "workflow_id": 435001293
+    },
+    {
+      "id": 46782206733,
+      "name": "CrispBASIC native and WASM runtimes",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 552,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206733/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206733/logs",
+      "workflow_id": 433915507
+    },
+    {
+      "id": 46782206696,
+      "name": "Direct CrispBASIC target qualification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 146,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206696/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46782206696/logs",
+      "workflow_id": 434974432
+    }
+  ],
+  "jobs": [
+    {
+      "run_id": 46782206733,
+      "jobs": [
+        {
+          "id": 143123019847,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123019929,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123019980,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123020244,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123020269,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123020291,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206733,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run_id": 46782206715,
+      "jobs": [
+        {
+          "id": 143123011766,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206715,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123012467,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206715,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run_id": 46782206633,
+      "jobs": [
+        {
+          "id": 143123011654,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123011920,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123011938,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123011959,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123011998,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123012043,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123012078,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143123012216,
+          "name": "Full native SDL macos-x64",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_id": 46782206633,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install native macOS assembler",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 4
+            },
+            {
+              "name": "Install pinned native Windows assembler",
+              "status": "pending",
+              "conclusion": null,
+              "number": 5
+            },
+            {
+              "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+              "status": "pending",
+              "conclusion": null,
+              "number": 6
+            },
+            {
+              "name": "Build full native SDL and its complete pinned static dependencies",
+              "status": "pending",
+              "conclusion": null,
+              "number": 7
+            },
+            {
+              "name": "Execute native source and relocated applications with exact graphics and audio checks",
+              "status": "pending",
+              "conclusion": null,
+              "number": 8
+            },
+            {
+              "name": "Verify native packaging contracts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 9
+            },
+            {
+              "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+              "status": "pending",
+              "conclusion": null,
+              "number": 10
+            },
+            {
+              "name": "Retain native runtime packs and execution receipts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 11
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "pending",
+              "conclusion": null,
+              "number": 21
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "pending",
+              "conclusion": null,
+              "number": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 46782206652,
+      "jobs": [
+        {
+          "id": 143123012449,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46782206652,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    }
+  ]
+}
