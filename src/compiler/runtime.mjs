@@ -2017,6 +2017,99 @@ static void cb_file_bput(int64_t channel, cb_value value, int no_newline) {
     }
     cb_file_cleanup();
 }
+/* Default BBC file records are untagged: strings end with CR; numbers use
+ * four little-endian fraction/sign bytes and an exponent biased by 128.
+ * This original arithmetic codec continues the preserved 48bb900 experiment,
+ * now using the qualified byte-window transport rather than libc buffering.
+ * Neither C struct layout nor the host's long-double representation is part
+ * of the format. Alternate interpreter modes require unsupported OS commands. */
+static void cb_file_print_item(int64_t channel, cb_value value) {
+    struct cb_file_state *file;
+    size_t i;
+    cb_file_argument = value;
+    cb_file_argument_active = 1;
+    if (value.string) {
+        file = cb_file_handle(channel);
+        for (i = 0; i < value.text->length; ++i)
+            cb_file_write_byte(file, value.text->data[i]);
+        cb_file_write_byte(file, 13);
+    } else {
+        /* BBCSDL narrows the expression to binary64 before rounding the
+         * record's 32 significant bits, with halfway ties away from zero. */
+        double number = (double)(value.integer ? (long double)value.whole : value.number);
+        uint32_t word = 0;
+        int exponent = 0;
+        if (!isfinite(number)) cb_file_error(20, "Number too big");
+        if (number != 0) {
+            int power;
+            double fraction = frexp(fabs(number), &power);
+            uint64_t significant = (uint64_t)floor(fraction * 4294967296.0 + 0.5);
+            if (significant == UINT64_C(4294967296)) {
+                significant >>= 1;
+                ++power;
+            }
+            exponent = power + 127;
+            if (exponent > 255) cb_file_error(20, "Number too big");
+            if (exponent <= 0) exponent = 0;
+            else {
+                word = (uint32_t)(significant - UINT64_C(2147483648));
+                if (number < 0) word |= UINT32_C(0x80000000);
+            }
+        }
+        /* Numeric conversion and overflow precede the first channel lookup,
+         * just as value-expression side effects precede the first write. */
+        file = cb_file_handle(channel);
+        for (i = 0; i < 4; ++i)
+            cb_file_write_byte(file, (unsigned char)(word >> (i * 8)));
+        cb_file_write_byte(file, (unsigned char)exponent);
+    }
+    cb_file_cleanup();
+}
+static cb_value cb_file_input_item(int64_t channel, int kind) {
+    struct cb_file_state *file = cb_file_handle(channel);
+    int byte, at_end;
+    if (kind != 2) {
+        uint32_t word = 0;
+        unsigned int i, exponent;
+        double magnitude;
+        /* EOF reads provide zero without advancing the pointer, including
+         * the missing suffix of a truncated numeric record. */
+        for (i = 0; i < 4; ++i)
+            word |= (uint32_t)cb_file_read_byte(file, &at_end) << (i * 8);
+        exponent = (unsigned int)cb_file_read_byte(file, &at_end);
+        if (!exponent) {
+            /* Legacy integer records store a signed two's-complement word
+             * with exponent zero, rather than discarding that word. */
+            return cb_integer_value(word <= INT32_MAX ? (int64_t)word :
+                (int64_t)word - INT64_C(4294967296));
+        }
+        magnitude = ldexp(1.0 + (double)(word & UINT32_C(0x7fffffff)) /
+            2147483648.0, (int)exponent - 128);
+        return cb_number_value(word & UINT32_C(0x80000000) ? -magnitude : magnitude);
+    } else {
+        size_t capacity = 128, length = 0;
+        unsigned char *bytes = cb_allocate(capacity);
+        cb_value result;
+        cb_file_line_bytes = bytes;
+        for (;;) {
+            byte = cb_file_read_byte(file, &at_end);
+            if (at_end || byte == 13) break;
+            if (length == capacity) {
+                unsigned char *larger;
+                if (capacity > SIZE_MAX / 2) cb_file_unsupported("out of memory");
+                capacity *= 2;
+                larger = realloc(bytes, capacity);
+                if (!larger) cb_file_unsupported("out of memory");
+                bytes = larger;
+                cb_file_line_bytes = bytes;
+            }
+            bytes[length++] = (unsigned char)byte;
+        }
+        result = cb_string_value(bytes, length);
+        cb_file_cleanup();
+        return result;
+    }
+}
 static long cb_file_extent(struct cb_file_state *file) {
     long position = cb_file_position(file), end;
     /* Querying the physical stream publishes earlier completed windows, but
