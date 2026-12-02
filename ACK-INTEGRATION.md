@@ -5,7 +5,7 @@ dialect and source-preservation boundary in
 [Brickwright PR #2039](https://github.com/CrispStrobe/brickwright/pull/2039)
 is merged as `5d500ad1aea27f3d54d6d68293209c22aa50b28d`.
 The downstream `main` snapshot inspected for this reconciliation is
-`ca883d8387b59987feea87904fede9710afdca25`; its CrispBASIC supplier pin and
+`88094eada1c9e6d91f618781c2d73d5222e3d5b0`; its CrispBASIC supplier pin and
 compiler lock both select `7385f4664c41188f6f75a7dbfca40a691c21ccfc` following
 [Brickwright #2066](https://github.com/CrispStrobe/brickwright/pull/2066).
 The qualified supplier for the new adoption is
@@ -110,15 +110,15 @@ and [#2052](https://github.com/CrispStrobe/brickwright/pull/2052), the
 the [rendering/unmount harness repair in #2045](https://github.com/CrispStrobe/brickwright/pull/2045),
 and the matrix-product adoption and aliasing regressions in
 [#2066](https://github.com/CrispStrobe/brickwright/pull/2066).
-Its [supplier pin](https://github.com/CrispStrobe/brickwright/blob/ca883d8387b59987feea87904fede9710afdca25/vendor-pins.json)
-and [compiler lock](https://github.com/CrispStrobe/brickwright/blob/ca883d8387b59987feea87904fede9710afdca25/crispbasic-compiler.lock.json)
+Its [supplier pin](https://github.com/CrispStrobe/brickwright/blob/88094eada1c9e6d91f618781c2d73d5222e3d5b0/vendor-pins.json)
+and [compiler lock](https://github.com/CrispStrobe/brickwright/blob/88094eada1c9e6d91f618781c2d73d5222e3d5b0/crispbasic-compiler.lock.json)
 agree on `7385f4664c41188f6f75a7dbfca40a691c21ccfc`. This adoption is already
 on main; the older stacked [#2042](https://github.com/CrispStrobe/brickwright/pull/2042)
 is not a prerequisite for it.
 
 The next adoption is [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073),
 following merged claim [#2072](https://github.com/CrispStrobe/brickwright/pull/2072).
-Its candidate `0b562b15a7a13a5fefdb67a4b00907fc829fb42c` selects qualified
+Its earlier candidate `0b562b15a7a13a5fefdb67a4b00907fc829fb42c` selects qualified
 supplier `8353c95b` in both pins. Independent review verified all 853 exported
 supplier files and modes, all 11 compiler-lock entries, and the staged 40
 runtime/11 compiler assets. The new actual compiled-execution regression
@@ -152,9 +152,18 @@ The upstream matrix destination correction is now qualified and merged through
 [CrispBASIC #53](https://github.com/CrispStrobe/crispbasic/pull/53) at supplier
 `944b88cc20b0e32944dd66f010fce2d395cec4c1`. All 26 hosted jobs passed, with
 native/WASM parity and the unchanged original program verified separately.
-The consumer can now restage that exact revision and qualify its final
-combined adoption; those downstream results are not implied by the supplier
-qualification.
+The corrected consumer candidate
+`365409fbbf48f0a2f3c6fb1d2ed3bae992b7aea6` now selects that exact revision in
+both pins. Independent review verifies all 853 exported files and modes,
+11 compiler-lock entries, 40 staged interpreter assets and 11 compiler assets,
+including the authenticated fresh #53 WASM archive. The candidate preserves
+current main `88094eada`, repair head `b3913574` and #2058 as ancestors; other
+supplier pins and current ACK/Cowgol package bytes remain unchanged.
+Its real locked-compiler/GCC regression requires exact `18\r\n` output and
+fails on the previous supplier. It passes 17 focused checks, 474 integration
+checks with six explicit optional-firmware skips, and 16 actual focused
+Chromium checks. The final production/browser and hosted qualification remain
+separate gates; those downstream outcomes are not implied by supplier proof.
 
 Reconciliation of #2042 against that main found that the editor-harness helper
 and runtime-packaging script are already byte-identical. Its remaining test

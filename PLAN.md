@@ -60,8 +60,8 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) is combining its seven verified anchors with the same seven and five additional qualified originals from [#11](https://github.com/CrispStrobe/bbcbasic/pull/11). The corrected vector original also passes on actual supplier `944b88cc`. Preserve both histories, deduplicate identical entries, and qualify the exact new pin plus all 13 unique additions together: 91 execution originals, 86 fixed anchors and 182 comparisons. The final 14-job gate and strict comparison remain pending. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, is restaging supplier `944b88cc` with the exact 853-file export and matching locks. The earlier `72cd325c` checkpoint preserves the existing #2058 browser repair. The independent-draft target/runtime and compiler-feedback fixes from merged claim [#2075](https://github.com/CrispStrobe/brickwright/pull/2075) are saved in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078); its combination with current ACK/Cowgol packages passes all 15 production browser scenarios and three Code route probes locally. Final hosted repair/adoption gates remain pending. |
+| External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) candidate `98b1d5af17d4e0f909de08233761fe37ec127c9e` preserves both its earlier head and [#11](https://github.com/CrispStrobe/bbcbasic/pull/11) as parents. It deduplicates seven identical anchors, retains five additional originals and adds the corrected vector program at supplier `944b88cc`: 91 execution originals, 86 fixed anchors and 182 comparisons. [The final 14-job qualification](https://github.com/CrispStrobe/bbcbasic/actions/runs/46829646053) and strict comparison remain pending. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073) candidate `365409fbbf48f0a2f3c6fb1d2ed3bae992b7aea6` selects supplier `944b88cc` in both pins. Independent review verified the exact 853-file export, all compiler locks and staged assets, plus preserved current ACK/Cowgol packages and the existing #2058 repair. It includes the independent-draft target/runtime and compiler-feedback fixes from [#2078](https://github.com/CrispStrobe/brickwright/pull/2078); that repair's combination with current main passes all 15 production browser scenarios and three Code route probes locally. Final hosted repair/adoption gates remain pending. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -268,8 +268,11 @@ Newly inspected #11 contains the same seven entries byte-for-byte plus five
 additional originals, and also passed all 14 jobs. Those five subsequently
 passed two fresh trials in each reference and generated profile on `944b88cc`.
 The combined unique manifest, including the corrected vector program, contains
-91 execution originals and 86 fixed anchors; its final pin update and 182
-comparisons still require the new 14-job qualification.
+91 execution originals and 86 fixed anchors. Candidate
+`98b1d5af17d4e0f909de08233761fe37ec127c9e` preserves both earlier PR heads as
+parents and pins actual supplier `944b88cc`; its 182 comparisons and full
+14-job qualification are running in
+[run 46829646053](https://github.com/CrispStrobe/bbcbasic/actions/runs/46829646053).
 
 The Pythagorean-triples original reaches the unchanged five-second WASM
 deadline; two interactive unseeded-random games and two graphics programs

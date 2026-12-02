@@ -260,18 +260,18 @@ also remains a separate consumer.
 
 ## Work still needed for broader parity
 
-- Complete native execution qualification of the new Windows ARM64 SDL pack
-  and credentialed qualification of optional Developer ID/notarized macOS
-  distributions. All four desktop packages have native execution gates;
-  use the qualification records to distinguish implemented gates from passes.
-- Qualify the composed native graphics route on every selected Linux/macOS
-  host, and implement/qualify a Windows transport before enabling it there.
+- Perform credentialed qualification of optional Developer ID/notarized macOS
+  distributions. The native SDL packages, including Windows ARM64, passed the
+  recorded #53 hosted gate; those executions do not establish a publicly
+  signed and notarized distribution.
+- Implement and qualify a Windows compiled-graphics transport before enabling
+  it there. The composed native graphics route passed its selected Linux
+  x64/ARM64 and macOS x64/ARM64 jobs in the same recorded qualification.
   Ordinary compiled `INPUT` still uses finite supplied input; graphical key
   requests remain a separate route.
-- Execution on further browser/device environments. Windows ARM64 now has a
-  separate native C compiler gate in addition to its portable CLI gate; neither
-  establishes SDL behavior; the new ARM64 SDL gate supplies its own evidence,
-  and physical desktop device behavior remains a separate qualification.
+- Execute on further browser/device environments. The recorded native,
+  portable and SDL jobs qualify their respective routes; physical desktop
+  displays, input peripherals and audio devices remain separate qualification.
 - Display/peripheral adapters for boards that have hardware beyond the
   documented digital-I/O/timing and console interfaces.
 - Physical-board and desktop-device qualification where only build or
