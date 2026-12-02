@@ -2170,7 +2170,9 @@ static int cb_dbg_read_line(char *buf, size_t cap) {
         if (n <= 0) { buf[len] = 0; return n == 0 && len == 0 ? 0 : -1; }
         if (ch == '\n') { buf[len] = 0; return 1; }
         if (ch == 0 || (unsigned char)ch > 127) return -1;
-        if (ch != '\r') buf[len++] = ch;
+        /* Canonical commands end with LF. Preserve other bytes so a CR inside
+         * a command name cannot be silently removed to produce a valid token. */
+        buf[len++] = ch;
     }
     buf[len] = 0;
     return -1;

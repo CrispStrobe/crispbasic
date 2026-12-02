@@ -206,7 +206,8 @@ test('cooperative debugger termination flushes the existing managed file cache',
 
 test('compiled command parser refuses lookalikes, oversized and truncated JSON commands', posix, async t => {
     const {executable} = await build(t, 'PRINT "must not run"\nEND\n');
-    for (const command of ['{"wrong":"continue"}\n', '{"cmd":"continue"', 'x'.repeat(2048)+'\n']) {
+    for (const command of ['{"wrong":"continue"}\n', '{"cmd":"con\rti\rnue"}\n',
+        '{"cmd":"continue"', 'x'.repeat(2048)+'\n']) {
         const child = spawn(executable, [], {env: {...process.env, CRISPBASIC_DBG_EVT_FD: '3', CRISPBASIC_DBG_CMD_FD: '4'},
             stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe']});
         for (const stream of child.stdio.filter(Boolean)) stream.on('error', () => {});
