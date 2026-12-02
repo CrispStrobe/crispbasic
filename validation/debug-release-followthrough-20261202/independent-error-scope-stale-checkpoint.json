@@ -1,0 +1,74 @@
+{
+  "candidate": "9dbc8d21c4b33e1d2f16c8e94d68057e2428ce71",
+  "source": "s$=\"global\"\nON ERROR PRINT \"outer:\";ERR;\":\";s$:END\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$:s$=\"local\"\nON ERROR LOCAL PRINT \"local:\";ERR;\":\";s$:ENDPROC\nON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"\nERROR 99,\"first\"\nENDPROC\n",
+  "oracleResults": [
+    {
+      "backend": "native",
+      "status": "error",
+      "text": "",
+      "error": {
+        "kind": "basic",
+        "code": 512,
+        "message": "ON ERROR not LOCAL",
+        "basicLine": 9,
+        "line": 9,
+        "filename": "main.bas"
+      }
+    },
+    {
+      "backend": "wasm",
+      "status": "timeout",
+      "text": "",
+      "error": null
+    }
+  ],
+  "flags": [
+    "-std=c99",
+    "-O1",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all"
+  ],
+  "asan": "detect_leaks=0",
+  "results": [
+    {
+      "revision": "parent",
+      "numericProfile": "native-bbcsdl",
+      "sourceHash": "9e868696c714840e9a49ed30af4dba679737eb4501cd8b8e003cb71679b19494",
+      "buildStatus": 0,
+      "status": 0,
+      "signal": null,
+      "stdout": "local:77:local\r\nafter:global\r\n",
+      "stderr": ""
+    },
+    {
+      "revision": "candidate",
+      "numericProfile": "native-bbcsdl",
+      "sourceHash": "efad86e85a798436709e670b0bc7368a2f3b8b99ce0e4435609a95103cbc0bc1",
+      "buildStatus": 0,
+      "status": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "/tmp/scope-review-regression-JA01Kz/candidate-native-bbcsdl.c:1833:24: runtime error: member access within null pointer of type 'struct cb_scope_record'\n"
+    },
+    {
+      "revision": "parent",
+      "numericProfile": "binary64",
+      "sourceHash": "9953f3b2d3c46ecffb5e6ff960b78ab2156bcb08844c083c1b628a3eb2a4a323",
+      "buildStatus": 0,
+      "status": 0,
+      "signal": null,
+      "stdout": "local:77:local\r\nafter:global\r\n",
+      "stderr": ""
+    },
+    {
+      "revision": "candidate",
+      "numericProfile": "binary64",
+      "sourceHash": "de5bdf7910203cabfdd1752bb986e08d674854082da54dfa8c2b39d4de20488d",
+      "buildStatus": 0,
+      "status": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "/tmp/scope-review-regression-JA01Kz/candidate-binary64.c:1819:24: runtime error: member access within null pointer of type 'struct cb_scope_record'\n"
+    }
+  ]
+}

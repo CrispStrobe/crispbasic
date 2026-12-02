@@ -1,0 +1,189 @@
+{
+  "candidate": "9dbc8d21c4b33e1d2f16c8e94d68057e2428ce71",
+  "timeoutMs": 1000,
+  "maxOutputBytes": 4096,
+  "cases": [
+    {
+      "id": "no-handler",
+      "source": "RESTORE ERROR\nPRINT \"after\"\nEND\n",
+      "sourceSha256": "40a0a9a03dc30bc26f53fe96c5f67f44ec935a163a80f16f3c6746ebf8bfb8d0",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 1,
+            "line": 1,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "error",
+          "text": "",
+          "error": {
+            "code": 255,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 1,
+            "kind": "basic",
+            "line": 1,
+            "filename": "main.bas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "global-handler",
+      "source": "ON ERROR PRINT \"handler:\";ERR:END\nRESTORE ERROR\nEND\n",
+      "sourceSha256": "31cc5252e7f177c6893efa1e0282538917fed2cd859757da865f609f332b4e53",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 2,
+            "line": 2,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "handler:255\r\n",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "local-error-preserves-global",
+      "source": "ON ERROR PRINT \"outer:\";ERR:END\nPROCp\nEND\nDEF PROCp\nLOCAL ERROR\nON ERROR PRINT \"inner:\";ERR:END\nRESTORE ERROR\nERROR 77,\"after\"\nENDPROC\n",
+      "sourceSha256": "f0fa4784375341139ffc5df6ce4d8fd3f38cb72a01a9425c2d7a231aff240a37",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 7,
+            "line": 7,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "inner:255\r\n",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "local-handler-restore",
+      "source": "ON ERROR PRINT \"outer:\";ERR:END\nPROCp\nEND\nDEF PROCp\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"after\"\nERROR 66,\"first\"\nENDPROC\n",
+      "sourceSha256": "85747710eb14fa1f652ca79249a26b5bdce47d8cd07451951bac3ba2e8d24ac5",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "outer:77\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "outer:77\r\n",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "local-error-only",
+      "source": "ON ERROR PRINT \"outer:\";ERR:END\nPROCp\nEND\nDEF PROCp\nLOCAL ERROR\nRESTORE ERROR\nERROR 77,\"after\"\nENDPROC\n",
+      "sourceSha256": "2d9497c8a6eebade8bf291989d49d49f24db68b27259e5c787baf4d9f58f072b",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 6,
+            "line": 6,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "outer:255\r\n",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "global-in-procedure",
+      "source": "PROCp\nEND\nDEF PROCp\nON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"\nERROR 99,\"first\"\nENDPROC\n",
+      "sourceSha256": "9fee1ace09c0d7399a1f6d044ababec947ce512e0454bdb8140d4874f07c95ca",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 4,
+            "line": 4,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "timeout",
+          "text": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "mixed-local-global-rethrow",
+      "source": "s$=\"global\"\nON ERROR PRINT \"outer:\";ERR;\":\";s$:END\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$:s$=\"local\"\nON ERROR LOCAL PRINT \"local:\";ERR;\":\";s$:ENDPROC\nON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"\nERROR 99,\"first\"\nENDPROC\n",
+      "sourceSha256": "76d628176e30b22815baebdb828263832bc65b7f0856dd4d530e4d47652bde0f",
+      "results": [
+        {
+          "backend": "native",
+          "status": "error",
+          "text": "",
+          "error": {
+            "kind": "basic",
+            "code": 512,
+            "message": "ON ERROR not LOCAL",
+            "basicLine": 9,
+            "line": 9,
+            "filename": "main.bas"
+          }
+        },
+        {
+          "backend": "wasm",
+          "status": "timeout",
+          "text": "",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

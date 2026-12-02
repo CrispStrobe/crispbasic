@@ -1,0 +1,52 @@
+[
+  {
+    "script": "test:native",
+    "args": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "tests/runtime.test.mjs",
+      "tests/cli.test.mjs",
+      "tests/file-source-native.test.mjs",
+      "tests/native-corpus.test.mjs",
+      "tests/bundle-native.test.mjs",
+      "tests/parser-native.test.mjs"
+    ],
+    "sourceHead": "e787ec839eb7e66918e6debb3b66944901243fdb",
+    "exitCode": 0,
+    "seconds": 6.286,
+    "log": "/workspace/scratch/1607add6da99/test-native-final.log"
+  },
+  {
+    "script": "test:wasm",
+    "args": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "tests/wasm-runtime.test.mjs",
+      "tests/wasm-policy.test.mjs",
+      "tests/wasm-simulation.test.mjs",
+      "tests/wasm-cli.test.mjs",
+      "tests/board-targets-wasm.test.mjs",
+      "tests/parser-wasm.test.mjs",
+      "tests/picobb-reference.test.mjs"
+    ],
+    "sourceHead": "e787ec839eb7e66918e6debb3b66944901243fdb",
+    "exitCode": 0,
+    "seconds": 29.641,
+    "log": "/workspace/scratch/1607add6da99/test-wasm-final.log"
+  },
+  {
+    "script": "test:parity",
+    "args": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "tests/parity.test.mjs"
+    ],
+    "sourceHead": "e787ec839eb7e66918e6debb3b66944901243fdb",
+    "exitCode": 0,
+    "seconds": 1.649,
+    "log": "/workspace/scratch/1607add6da99/test-parity-final.log"
+  }
+]

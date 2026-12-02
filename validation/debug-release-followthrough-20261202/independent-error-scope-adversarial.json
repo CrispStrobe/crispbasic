@@ -1,0 +1,257 @@
+{
+  "candidate": "9dbc8d21c4b33e1d2f16c8e94d68057e2428ce71",
+  "flags": [
+    "-std=c99",
+    "-O1",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all"
+  ],
+  "asan": "detect_leaks=0; address/UB only",
+  "cases": [
+    {
+      "id": "undefined-local-scalar",
+      "source": "PROCp\nPRINT s$\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nLOCAL s$:s$=\"inner\"\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "76f4c41ebdb61f600c369f5aaea85d02af4c1898010a64106d8bfff73e792bf7",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "inner\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "inner\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "inner\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "inner\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "null-local-array",
+      "source": "PROCp\nON ERROR PRINT ERR:END\nPRINT DIM(a$())\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"caught\":ENDPROC\nLOCAL a$()\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "3e9fe4ca05d96bccac0ab50ab806753ebca13a992c2f1df6cac5ab94c7e3c18a",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "caught\r\n        14\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "caught\r\n        14\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "caught\r\n        14\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "caught\r\n        14\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "private-duplicate-scalar",
+      "source": "s$=\"old\"\nPROCp:PROCp\nPRINT s$\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nPRIVATE s$,s$\ns$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "01e6ce94edfa3e469ef3649c9348a59247dbd4768b7910f4d9f2896a1df71a8f",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "x\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "x\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "xx\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "xx\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "private-external-rebind",
+      "source": "s$=\"old\"\nPROCp:s$=\"replace\":PROCp\nPRINT s$\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nPRIVATE s$\ns$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "18c5766e024b41b250db95cc5dd25f472aa975c62d799d8ee811db40bd9e7a72",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "replacex\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "replacex\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "replacex\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "replacex\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "aliased-return-scalars",
+      "source": "s$=\"old\":t$=\"other\"\nON ERROR PRINT s$;\":\";t$:END\nPROCp(s$,s$)\nEND\nDEF PROCp(RETURN s$,RETURN t$)\ns$=\"new\":t$=\"changed\"\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "6b754ffb1b4a631b9e43baa46319fbaee251e6fcf3262a76f023051a302ca3f0",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "new:changed\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "new:changed\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:changed\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:changed\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "aliased-array-formals",
+      "source": "DIM a$(0),b$(0):a$(0)=\"old\":b$(0)=\"new\"\nON ERROR PRINT a$(0);\":\";b$(0):END\nPROCp(b$(),b$())\nEND\nDEF PROCp(a$(),b$())\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "1c9f1afd7573901387cca3325e70b42ce44663166d8dce5c733f57c883e8a2ae",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "new:new\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "new:new\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:new\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:new\r\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "aliased-structure-formals",
+      "source": "DIM a{text$},b{text$}:a.text$=\"old\":b.text$=\"new\"\nON ERROR PRINT a.text$;\":\";b.text$:END\nPROCp(b{},b{})\nEND\nDEF PROCp(a{},b{})\nERROR 99,\"fail\"\nENDPROC\n",
+      "sourceSha256": "efd2433ae792074d44930a5def182b5147e2f2e844f3bc302ac9d3da4c97c14e",
+      "results": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "text": "new:new\r\n",
+          "error": null
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "text": "new:new\r\n",
+          "error": null
+        },
+        {
+          "backend": "native-bbcsdl",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:new\r\n",
+          "stderr": ""
+        },
+        {
+          "backend": "binary64",
+          "build": 0,
+          "status": 0,
+          "signal": null,
+          "text": "new:new\r\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}
