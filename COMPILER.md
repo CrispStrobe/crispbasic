@@ -73,7 +73,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Whole-array scalar fills, comma-separated initializer lists, C99 copies/arithmetic/compound assignments, rank/upper-bound queries, numeric/string `SUM`, string-byte `SUMLEN` and C99 numeric `MOD` norms are supported within the grammar below. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference and `RETURN` parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
-| Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
+| Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), bare `IF expression` at the end of its physical record, block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
 | Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
@@ -82,7 +82,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
 | Maths | `ABS`, `ACS`, `ASN`, `ATN`, `COS`, `DEG`, `EXP`, `INT`, `LN`, `LOG`, `PI`, `RAD`, `SGN`, `SIN`, `SQR`, `TAN`, and `RND`. Seeded random sequences can be compared deterministically. |
-| Time/termination | Read/write numeric `TIME` in centiseconds, `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
+| Time/termination | Read/write numeric `TIME` in centiseconds; read-only `TIME$` on native C99 targets with the host's local wall clock; `END`, `QUIT` and explicit `ERROR`. Unhandled runtime errors terminate with a line diagnostic. |
 | Interactive graphics (both WASM targets) | `POINT`/`TINT`, `GET`/`GET$`, `INKEY`/`INKEY$`, `MOUSE`, `WAIT`, `SOUND` and `ENVELOPE` through an explicit typed graphics host; exact forms and target boundaries below. |
 | Portable pins | `PROCpinMode`, `PROCdigitalWrite`, `PROCdigitalToggle`, `FNdigitalRead`, `PROCdelay` and `FNmillis`. |
 
@@ -648,6 +648,29 @@ explicitly refused: a skipped outer branch scans physical records without
 counting that inner clause as a block, which can choose a different `ELSE`.
 The compiler does not substitute ordinary nested-block behavior for that case.
 
+Bare `IF expression` without `THEN` or a body at the end of its physical
+record evaluates the expression once, applies the ordinary checked numeric
+condition conversion, and continues at the following record. This permits
+`IF FNsideEffect` when the function's numeric result is intentionally unused.
+Strings, division by zero and conversion overflow retain their ordinary
+diagnostics; bare `IF` is not an unchecked value discard. Trailing whitespace
+or `REM` leaves the clause empty. A following colon and statement on the same
+record still belongs to that `IF` and is conditional. The compact C89 profile
+supports bare conditions within its existing signed-32 expression subset;
+`PROC`/`FN`, strings and real-number expressions keep their existing refusals.
+
+`TIME$` reads the host's local calendar time as `Day.DD Mon YYYY,HH:MM:SS`
+(24 bytes for a four-digit year), with fixed English weekday and month
+abbreviations and zero-padded numeric fields. It is independent of elapsed
+numeric `TIME`, and assigning `TIME` does not set the calendar clock.
+Reading `TIME$` is supported only by `target: 'native'` with the
+`native-bbcsdl`, `binary64` or `extended` numeric profile. The standard WASM
+hosts and every cross/compact target continue to refuse it with a
+source-mapped `CompileError`; no placeholder clock is supplied. Assignment
+to `TIME$` remains unsupported. Ordinary time reads depend on the host's
+clock and timezone, so deterministic comparisons require an explicitly
+controlled clock.
+
 `DATA` retains BBCSDL's un-tokenized contents: spellings such as `SIN` are
 variable names there, rather than tokens for built-in functions. The compiler
 builds the possible typed read positions and numeric expressions ahead of time;
@@ -916,6 +939,13 @@ statement scopes let AVR GCC reuse temporary stack storage between statements.
 Real wall-clock timing and unseeded randomness are not deterministic test
 outputs. Tests seed `RND` and check `TIME` invariants rather than comparing two
 different runs' elapsed time as though they happened simultaneously.
+The native `TIME$` parity test controls only the wall-clock provider and leaves
+the pinned interpreter and generated program's calendar conversion intact.
+Its 25 fixed UTC/timezone anchors cover every English month and weekday,
+Gregorian leap day, midnight/year changes, both daylight-saving transitions,
+fractional timezone offsets and dates beyond the signed-32 epoch boundary.
+All three native C99 numeric profiles compare exact output under ASan/UBSan;
+foreign-CPU clock providers remain outside this direct native test.
 
 ## Portable pin behavior
 
