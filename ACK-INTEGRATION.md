@@ -146,7 +146,7 @@ production GUI, exercise SDL, or run a generated guest. The full Chromium
 worker/runtime and production workflow remains a separate gate; #2058 is
 still draft at this reconciliation. Its proposed claim
 [#2060](https://github.com/CrispStrobe/brickwright/pull/2060) and implementation
-both conflict with the newer main and need reconciliation. The separate
+need reconciliation against current main before further integration. The separate
 [#2068](https://github.com/CrispStrobe/brickwright/pull/2068) adds Code browser
 execution gates, including the offline compact C89/ACK CP/M route; preserve
 that work when qualifying the new supplier. No deployment is inferred from
