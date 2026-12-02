@@ -518,8 +518,8 @@
   "qualificationLimit": "Final actual job metadata was collected after the existing trusted bot merged PR53. The historical replay explicitly restores only removed PR/run associations from the same pre-merge run IDs; it is not a fabricated pre-merge green snapshot. Failed attempts and local environment limits remain recorded. This evidence branch changes no downstream pin.",
   "artifacts": {
     "README.md": {
-      "bytes": 13324,
-      "sha256": "9cf2dac844373c9edb24c68e1dc7d6632f6b168021fe42b6d185e397b6a32e32"
+      "bytes": 13970,
+      "sha256": "67585e438f7fc0308281364fd453cb2485861f5708e368c47f7b0a1ff033c4ca"
     },
     "hosted/artifacts/wasm-artifact-metadata.json": {
       "bytes": 793,
@@ -777,6 +777,30 @@
       "bytes": 4630,
       "sha256": "ec13073fd0c7eb4e14d258db71314468f8b66c3f985a705447bbcf69a44afe49"
     },
+    "reconciliation/pr54-and-readme51/README.md": {
+      "bytes": 4530,
+      "sha256": "cdb0be8ea44aea00d8e089809ae7d8286aad000811b63c9cb1577544e6e34fa8"
+    },
+    "reconciliation/pr54-and-readme51/fixture-execution.json": {
+      "bytes": 2744,
+      "sha256": "6a2acba1259c997cd2d925ea7d2056194a8a91c6203c302503c354135c1e38de"
+    },
+    "reconciliation/pr54-and-readme51/pr51-readme.patch": {
+      "bytes": 7331,
+      "sha256": "1cf777013a39b99b7de82e3f7f6bb4593ddba555771e189121445f445cc62918"
+    },
+    "reconciliation/pr54-and-readme51/pr54-change.patch": {
+      "bytes": 2560,
+      "sha256": "091c66eb958bd6bd396da9a8331ceefcd29f7d8879671be1bcb1671366f8cc6b"
+    },
+    "reconciliation/pr54-and-readme51/pr54-runtime-vs-main.patch": {
+      "bytes": 1758,
+      "sha256": "5c1ef05e63f168751885308236d087f7c83a00bf879e7ec0ad6c9cb9343c10d6"
+    },
+    "reconciliation/pr54-and-readme51/refs-and-scope.json": {
+      "bytes": 2689,
+      "sha256": "b41f85f8ad3ba6e84cbc2e17646b7bdc754eae951422198619a9e1b85b38a1c9"
+    },
     "repository-corpus-audit.json.gz": {
       "bytes": 68512,
       "sha256": "dc751fbb4ae7ff9894050f05cc0d2b48304b3492ecf4bf2c7b2777caeababce0"
@@ -844,5 +868,16 @@
     "allRequiredJobsCompletedBeforeMerge": true,
     "supplierCommit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
     "snapshotSha256": "d74aa1e575be908dbb66a0b7d68c4c6c74fb687ff600a948a518737d80c9d5bd"
+  },
+  "reconciliationReviews": {
+    "artifact": "reconciliation/pr54-and-readme51/README.md",
+    "main": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "pr54Head": "7f17d77ed3ca408f5659eaaa794edfdb292cbe47",
+    "pr51Head": "ffaa07d4f56bb76da5e69d66860c73389288ea07",
+    "pr54Recommendation": "Preserve source branch/history; runtime superseded; optional explicit singleton-axis test variant retained without extraction.",
+    "pr51Recommendation": "Preserve exact README history and clarify Linux/macOS native compiled graphics, including Windows pipe refusal.",
+    "targetedPr54FixtureReferenceExecutions": 2,
+    "targetedPr54FixtureCompiledExecutions": 2,
+    "implementationChanged": false
   }
 }

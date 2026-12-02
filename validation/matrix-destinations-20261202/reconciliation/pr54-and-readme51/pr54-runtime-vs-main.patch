@@ -1,0 +1,27 @@
+diff --git a/src/compiler/runtime.mjs b/src/compiler/runtime.mjs
+index 758a397..1050603 100644
+--- a/src/compiler/runtime.mjs
++++ b/src/compiler/runtime.mjs
+@@ -991,7 +991,7 @@ static void cb_array_expression_array(const cb_array *array,cb_var *values,const
+ }
+ static void cb_array_expression_dot(const cb_array *dst,cb_var *values,const cb_array *lhs,const cb_array *rhs) {
+     size_t ra,ca,rb,cb,i,j,k;
+-    if(lhs->kind==2||rhs->kind==2||dst->kind==2||lhs->kind!=rhs->kind)
++    if(lhs->kind==2||rhs->kind==2||dst->kind==2||lhs->kind!=rhs->kind||dst->kind!=lhs->kind)
+         cb_fail("type mismatch in matrix dot product");
+     if((lhs->dimensions!=1&&lhs->dimensions!=2)||(rhs->dimensions!=1&&rhs->dimensions!=2))
+         cb_fail("type mismatch in matrix dot product");
+@@ -999,9 +999,10 @@ static void cb_array_expression_dot(const cb_array *dst,cb_var *values,const cb_
+     ca=lhs->dimensions==2?lhs->bounds[1]:lhs->bounds[0];
+     rb=rhs->bounds[0];
+     cb=rhs->dimensions==2?rhs->bounds[1]:1;
+-    /* Destination storage may have a different rank, shape or numeric type.
+-     * Its element count must match; cb_set converts each completed sum. */
+-    if(ca!=rb||ra>SIZE_MAX/cb||dst->count!=ra*cb)cb_fail("type mismatch in matrix dot product");
++    if(ca!=rb)cb_fail("type mismatch in matrix dot product");
++    if(dst->dimensions==2){if(dst->bounds[0]!=ra||dst->bounds[1]!=cb)cb_fail("type mismatch in matrix dot product");}
++    else if(dst->dimensions==1){if(!((ra==1&&dst->bounds[0]==cb)||(cb==1&&dst->bounds[0]==ra)))cb_fail("type mismatch in matrix dot product");}
++    else cb_fail("type mismatch in matrix dot product");
+     for(i=0;i<ra;i++)for(j=0;j<cb;j++) {
+         cb_value acc=cb_integer_value(0);
+         for(k=0;k<ca;k++)

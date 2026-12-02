@@ -1,0 +1,71 @@
+{
+  "recordedAt": "2026-12-02T07:10:50.813709+00:00",
+  "sourceCommit": "7f17d77ed3ca408f5659eaaa794edfdb292cbe47",
+  "sourceFile": "tests/compiler-array-expression-cases.mjs",
+  "fixtureName": "matrix dot product accepts 1D and 2D singleton-axis destination shapes",
+  "source": "DIM a(2),b(2),c(0,0),m(1,2),v(1,0),n(2,1),r(0,1),p(0,1),q(1,0),s(0)\na()=3,4,5:b()=4,3,5:c()=a().b()\nm()=1,2,3,4,5,6:v()=m().a()\nn()=1,2,3,4,5,6:r()=a().n()\np()=2,3:q()=4,5:s()=p().q()\nPRINT ;c(0,0);\",\";v(0,0);\",\";v(1,0);\",\";r(0,0);\",\";r(0,1);\",\";s(0)\nEND\n",
+  "sourceSha256": "74ea6a7d626213431347186f4081050056d2c9286c71fe3a692e3da853571f9c",
+  "expectedOutput": "49,26,62,40,52,23\r\n",
+  "expectedBytes": [
+    52,
+    57,
+    44,
+    50,
+    54,
+    44,
+    54,
+    50,
+    44,
+    52,
+    48,
+    44,
+    53,
+    50,
+    44,
+    50,
+    51,
+    13,
+    10
+  ],
+  "compilerCommit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+  "actualMain": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "compilerTree": "ce9400d9578710b80895956d70e28199deff3509",
+  "compilerSourceTree": "ae32d4ad83d3f7d8737ed53c91e0efaec90bed90",
+  "referenceAssets": {
+    "crispbasic-native": {
+      "bytes": 205720,
+      "sha256": "11f95e1e52b8067ba3596ddfa2b576aff89d9879d7b4aea7d7dffca27f3ca38e"
+    },
+    "wasm/crispbasic.mjs": {
+      "bytes": 43977,
+      "sha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+    },
+    "wasm/crispbasic.wasm": {
+      "bytes": 216550,
+      "sha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+    }
+  },
+  "method": "One targeted run through the unchanged createNativeSession/createWasmSession engines and tests/compiler-regression-helpers.mjs build/execute; GCC -std=c99 -O2 with -lm. Exact byte equality, completed reference status, compiled exit0 and empty stderr were asserted. Temporary generated files were removed after execution.",
+  "referenceExecutions": 2,
+  "compiledExecutions": 2,
+  "results": [
+    {
+      "numericProfile": "native-bbcsdl",
+      "referenceStatus": "completed",
+      "referenceOutput": "49,26,62,40,52,23\r\n",
+      "compiledExit": 0,
+      "compiledOutput": "49,26,62,40,52,23\r\n",
+      "compiledStderrBytes": 0
+    },
+    {
+      "numericProfile": "binary64",
+      "referenceStatus": "completed",
+      "referenceOutput": "49,26,62,40,52,23\r\n",
+      "compiledExit": 0,
+      "compiledOutput": "49,26,62,40,52,23\r\n",
+      "compiledStderrBytes": 0
+    }
+  ],
+  "logScope": "Structured successful outcomes were observed in the original terminal result. No separate full GCC stdout log was retained; a failed compiler process would throw. This records no new PR54-compiler run and no broad-suite rerun.",
+  "repositoryModified": false
+}

@@ -213,3 +213,14 @@ matching module/binary at `.build/wasm/`. The command fields in
 run; the reproduction is expected to exit 1 and the fixed baseline/parity
 runs are expected to exit 0. Decompress `repository-corpus-audit.json.gz` and
 verify its recorded uncompressed SHA256 before examining the full audit.
+
+## Subsequent branch reconciliation
+
+The [read-only review of PR #54 and README PR #51](reconciliation/pr54-and-readme51/README.md)
+preserves their exact source identities and patches. PR #54's narrower
+destination guard is superseded by this qualified implementation; its added
+public fixture already passes both reference engines and both compiled
+profiles on the unchanged main tree. Its useful explicit singleton-axis
+variant remains preserved in its source branch. PR #51 needs the stated
+Linux/macOS scope for native compiled SDL graphics. This evidence checkpoint
+does not merge either independent branch or extract a new implementation.
