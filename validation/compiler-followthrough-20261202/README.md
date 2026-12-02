@@ -2,13 +2,26 @@
 
 This checkpoint preserves original failures, oracle provenance, focused test results, and independent reviews for the release-inventory, PRIVATE-string, and repeated-structure-DIM corrections. The evidence branch starts at published integration `a9ef36610b85749e411370448260c808eae7d339` (tree `11623ce88d0f31bf4146f550fb02e72bfb412032`). It is a separate evidence branch and is not intended to merge into the implementation branch.
 
-**This is a preliminary qualification record.** The final structure guard has focused qualification below, but this checkpoint does not claim a completed full compiler run, completed combined integration qualification, or successful hosted CI for the forthcoming integrated candidate. Historical PR #63 results qualify that historical candidate only.
+**This is a preliminary qualification record.** The frozen integration has completed the local source, workflow, vendor-export, and compiler-core runs recorded below. The compiler-core run retains one LeakSanitizer/ptrace failure and 35 explicit skips. Native/WASM oracle suites, corpus, and hosted final qualification remain pending; this checkpoint does not claim completed combined qualification or an all-green compiler result. Historical PR #63 results qualify that historical candidate only.
 
 ## Frozen integration candidate
 
 The final source candidate is `a14829f56f073ea9e76ab1f2ed212e97365e050c`, tree `6217a9e96276fcbe4d27bce431aaf2c0fbade765`, with base `7039cfc71244b340274905fa7d93f06b7da0b8d7`. Both `work/compiler-followthrough-20261202` and the existing PR #63 branch `work/debug-release-followthrough-20261202` were independently verified at this commit. `final-candidate.json` records its two parents and verified ancestry, including original candidate `47c25d2`; advancing the PR branch retains its original history.
 
 The initial 17:26–17:27 UTC observation did not yet expose the required 26-job pull-request gate. It showed push baselines and skipped matrix placeholders. `github/final-candidate-initial-ci-snapshot.json` preserves that scheduling gap and the ready, `ci:compiler` PR state. Direct run `46933160392` was verified as a push event at the correct head. A filtered workflow-list call returned empty even for that known push run, so its empty output is preserved as an API-observation limitation. Broader qualification remains pending an actual exact-head result.
+
+## Completed local gates on the frozen candidate
+
+`final/local-validation-progress.json` and the four full logs in `final/` record completed runs at `a14829f`:
+
+| Gate | Result | Scope |
+| --- | --- | --- |
+| Source tests | 402 passed, zero failed/skipped | Full source test command |
+| Workflow policy | 91 passed, zero failed/skipped | Qualification and event-selection policy |
+| Exact vendor export | 876 files verified; 402 tests passed, zero failed/skipped | Source tree `6217a9e9`, explicit `.github/` and `tools/` exclusions |
+| Compiler core | 615 total: 579 passed, one failed, 35 explicitly skipped | Full `test:compiler` command |
+
+The sole compiler failure is the existing debug-session sanitizer test: LeakSanitizer reports a fatal error because it cannot operate under ptrace. Its test file has the same Git blob at original candidate `47c25d2` and frozen candidate `a14829f`. The complete stdout/stderr and the 35 platform/toolchain skip reasons remain in `final/final-compiler.log` and the progress receipt. This is a failed local suite with a diagnosed environment limitation, not a passing leak-sanitizer qualification. No source or test was changed to suppress it. The separate exact-Node22/npm10 release result remains 20/20 as documented below.
 
 ## Source checkpoints
 
@@ -77,4 +90,4 @@ Further independent review found an existing interpreter/compiler boundary when 
 
 `source-copy-manifest.json` records the original SHA-256 and stored SHA-256 for each copied local receipt. Absolute scratch/home prefixes are replaced by `<workspace>` or `<home>` where necessary; GitHub log excerpts use `<runner-home>`. Source programs, result bytes, diagnostics, and failures are retained. The npm diagnosis also replaces references to omitted local npm-source copies with their distribution paths and digests.
 
-`SHA256SUMS` covers every file in this directory except itself. The evidence intentionally distinguishes original failures, intermediate results, focused final results, and historical hosted results. A later receipt must identify the final integrated source commit and its actual full-suite/hosted results before broader qualification can be claimed.
+`SHA256SUMS` covers every file in this directory except itself. The evidence intentionally distinguishes original failures, intermediate results, focused final results, and historical hosted results. The final integrated source identity and completed local results are recorded above; a later receipt must finish the oracle/corpus and hosted results before broader qualification can be claimed.

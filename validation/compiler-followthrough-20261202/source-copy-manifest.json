@@ -260,6 +260,36 @@
       "transformations": [
         "Absolute workspace or home prefixes normalized if present."
       ]
+    },
+    {
+      "path": "final/final-source.log",
+      "source": "crispbasic/.build/final-source.log",
+      "sourceSha256": "ca338251060c67dd05b9ea14340f84d08229876b19dbbd1fa6f7f2b8b4e68194",
+      "evidenceSha256": "ca338251060c67dd05b9ea14340f84d08229876b19dbbd1fa6f7f2b8b4e68194",
+      "transformations": []
+    },
+    {
+      "path": "final/final-workflow.log",
+      "source": "crispbasic/.build/final-workflow.log",
+      "sourceSha256": "892b919328f5ebb85a909b256bc2283500b5a3da899ce8b4b113821a040f155b",
+      "evidenceSha256": "892b919328f5ebb85a909b256bc2283500b5a3da899ce8b4b113821a040f155b",
+      "transformations": []
+    },
+    {
+      "path": "final/final-export.log",
+      "source": "crispbasic/.build/final-export.log",
+      "sourceSha256": "0e2346c547fc88b339e9f435289e493e8010859183fb96f15303c4efd7e95c56",
+      "evidenceSha256": "0e2346c547fc88b339e9f435289e493e8010859183fb96f15303c4efd7e95c56",
+      "transformations": []
+    },
+    {
+      "path": "final/final-compiler.log",
+      "source": "crispbasic/.build/final-compiler.log",
+      "sourceSha256": "7e66b7b67d40b31b7e1eeece8c4a58ec0107340d2789d83ce2b304343f2b48b9",
+      "evidenceSha256": "d8da0247d2257f2a71cd312a4b077f9af16b3dace9dca67f62e3ffa972d62100",
+      "transformations": [
+        "Absolute workspace/home prefixes replaced with placeholders."
+      ]
     }
   ]
 }

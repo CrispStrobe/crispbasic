@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-02T17:28:27Z",
+  "sourceHead": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "sourceTree": "6217a9e96276fcbe4d27bce431aaf2c0fbade765",
+  "scope": "Completed local source, workflow, exact vendor export, and compiler core gates at the frozen source. Native/WASM oracle suites, corpus, and hosted final qualification are still pending.",
+  "results": {
+    "final-source.log": {
+      "log": "final/final-source.log",
+      "counts": {
+        "tests": 402,
+        "pass": 402,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "ca338251060c67dd05b9ea14340f84d08229876b19dbbd1fa6f7f2b8b4e68194"
+    },
+    "final-workflow.log": {
+      "log": "final/final-workflow.log",
+      "counts": {
+        "tests": 91,
+        "pass": 91,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "892b919328f5ebb85a909b256bc2283500b5a3da899ce8b4b113821a040f155b"
+    },
+    "final-export.log": {
+      "log": "final/final-export.log",
+      "counts": {
+        "tests": 402,
+        "pass": 402,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "0e2346c547fc88b339e9f435289e493e8010859183fb96f15303c4efd7e95c56",
+      "vendorExportReceipt": {
+        "schemaVersion": 1,
+        "sourceTree": "6217a9e96276fcbe4d27bce431aaf2c0fbade765",
+        "excludedPrefixes": [
+          ".github/",
+          "tools/"
+        ],
+        "verifiedFiles": 876,
+        "command": [
+          "npm",
+          "test"
+        ],
+        "exitCode": 0
+      }
+    },
+    "final-compiler.log": {
+      "log": "final/final-compiler.log",
+      "counts": {
+        "tests": 615,
+        "pass": 579,
+        "fail": 1,
+        "skipped": 35
+      },
+      "sha256": "d8da0247d2257f2a71cd312a4b077f9af16b3dace9dca67f62e3ffa972d62100",
+      "failure": {
+        "test": "tests/compiler-debug-session.test.mjs:34",
+        "message": "LeakSanitizer has encountered a fatal error; LeakSanitizer does not work under ptrace (strace, gdb, etc).",
+        "classification": "Local LeakSanitizer/ptrace environment limitation as reported by the runtime. Full suite remains failed; no sanitizer assertion was disabled to make this run pass."
+      },
+      "explicitSkipLines": [
+        "\ufe63 direct cross API accepts an existing build-directory C input without replacing it (0.251429ms) # SKIP",
+        "\ufe63 RP2040 binary64 C99 builds validated ELF and raw SRAM image (0.090865ms) # SKIP",
+        "\ufe63 actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic (0.070185ms) # SKIP",
+        "\ufe63 actual RP2040 execution exposes GPIO writes, toggle and blocking delay (0.058064ms) # SKIP",
+        "\ufe63 actual RP2040 bounds errors return failure instead of a successful halt (0.089565ms) # SKIP",
+        "\ufe63 RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds (0.162064ms) # SKIP",
+        "\ufe63 actual RV32 binary64 machine code matches the independent host C output (0.078831ms) # SKIP",
+        "\ufe63 actual RV32 runtime bounds failures cannot count as execution success (0.06065ms) # SKIP"
+      ]
+    }
+  },
+  "debugSessionTestUnchanged": {
+    "path": "tests/compiler-debug-session.test.mjs",
+    "blobs": {
+      "47c25d2afe2d8401ad031bc82deef652323aff51": "7ddd31ebefb78e76ea9d769c400e470e77ba143c",
+      "a14829f56f073ea9e76ab1f2ed212e97365e050c": "7ddd31ebefb78e76ea9d769c400e470e77ba143c"
+    }
+  },
+  "totalClaim": "No combined all-green or complete qualification claim. The compiler core run had one failure and 35 explicit skips."
+}
