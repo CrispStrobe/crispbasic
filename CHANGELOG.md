@@ -9,6 +9,34 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+### Next-wave compiler and host changes
+
+- **Native binary file records**: opt-in `PRINT#` and `INPUT#` use the pinned
+  BBCSDL default five-byte numeric records and CR-terminated strings. The
+  reconciled codec preserves binary64 narrowing, legacy integer decoding,
+  evaluation/error order and managed 256-byte stream windows. Alternate
+  `*FLOAT64`/`*FLOAT80` modes and non-native filesystem targets remain refused.
+- **Native source debugging**: an explicit POSIX C99 process protocol provides
+  physical-line breakpoints, stepping, exact scalar snapshots and bounded
+  cancellation. It restores PROC/FN depth after trapped errors, preserves
+  buffered files on cooperative termination and reaps owned processes. Public
+  package entry points and actual compiler-suite coverage accompany the
+  [capability contract](docs/debug-protocol.md).
+- **Bare `IF` and hosted `TIME$`**: a condition ending its physical record
+  evaluates once without making the following record conditional. Native C99
+  `TIME$` returns the BBCSDL wall-clock format; compact and cross targets refuse
+  it. A trapped string condition now releases its temporary and reports BASIC
+  error 6 (`Type mismatch`).
+- **SDL launcher signal handling**: forwarded signals remain blocked until the
+  parent has installed the child PID and the child has restored its handlers.
+  The deterministic fork-race regression is required in selected SDL jobs.
+
+These proposals are reconciled with preserved histories in
+[PR #60](https://github.com/CrispStrobe/crispbasic/pull/60). Its current-head and
+current-base hosted gate governs integration; the earlier qualification
+milestone below does not qualify this new combined tree. Release publication
+and downstream supplier adoption remain separate work.
+
 ### Added — Independent C99 & Compact C89 Compiler
 - **`PRINT` tabulation and spacing**: `SPC(n)`, `TAB(x)`, and `TAB(x, y)` with
   exact column tracking, `WIDTH` wrapping, `COUNT`, and `~` hex-mode parity
@@ -43,7 +71,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - **Opt-in native byte-stream file I/O (`--allow-file-io`)**: explicit opt-in on
   `native` for `OPENIN`, `OPENOUT`, `OPENUP`, `CLOSE#`, `BGET#`, `BPUT#`,
   `GET$#`, `EOF#`, `EXT#`, and `PTR#` (preserving default `unsupported-file-io`
-  refusal and keeping `PRINT#`/`INPUT#` refused).
+  refusal; the later native record extension is described above).
 
 ### Added — Compiled Graphics, Desktop Packaging & CI Qualification
 - **Compiled graphics ABI revision-2 queries**: `POS`, `VPOS`, `GET(x, y)`,

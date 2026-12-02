@@ -78,11 +78,23 @@ Both downstream locks name the qualified implementation merge `944b88cc`.
 The status and README follow-through in #55 changes only Markdown and does
 not require another compiler/runtime qualification or supplier repin.
 
-| Work still open | Integration point / next action |
+| Next-wave work | Integration point / next action |
 | --- | --- |
 | Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), reviewed follow-up head `e0bae415a26419ab31f455ba0363a81955d9cb2c`, blocks signals until both fork branches are ready. Its deterministic regression now runs in the selected Linux/macOS SDL gates with a required compiler; portable source tests skip only an absent compiler. Full current-base hosted qualification remains required. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
 | Default binary file records | [#57](https://github.com/CrispStrobe/crispbasic/pull/57) reconciles the concurrent proposal with the preserved original arithmetic codec and 56 independent native-oracle fixtures. Native opt-in `PRINT#`/`INPUT#` now cover default five-byte numeric records, legacy integers and CR strings, including binary64 narrowing, error order, lifetime guards and 256-byte error boundaries. Both source histories and original fixtures are retained. The final candidate requires the complete current-base gate before becoming a qualified supplier. |
 | Release and next-wave roadmap | [#56](https://github.com/CrispStrobe/crispbasic/pull/56) records the completed milestone and defines release preparation, record interoperability, debugging and later corpus work. Its review separates supplier, corpus and consumer evidence and preserves compact C89 boundaries. No new release or consumer repin is claimed. |
+| Native source debugger | [#58](https://github.com/CrispStrobe/crispbasic/pull/58) is preserved with reviewed cancellation, process/pipe cleanup, error-depth and exact-snapshot repairs. The initial protocol is POSIX native C99 with physical-line selection and scalar inspection. Its full-strength sanitizer test now belongs to the actual compiler gate. See [the capability contract](docs/debug-protocol.md). |
+| Bare `IF` and native `TIME$` | [#59](https://github.com/CrispStrobe/crispbasic/pull/59) is preserved with native/WASM condition comparisons, string-condition ownership/error regressions, controlled native clock anchors and explicit target refusals. Compact bare conditions execute as checked-integer C89; `TIME$` remains native C99 only. |
+
+[The combined integration #60](https://github.com/CrispStrobe/crispbasic/pull/60)
+preserves these five source histories and their subsequent repairs. Its
+current-head/current-base qualification is the next integration point; earlier
+component successes do not qualify the composed tree. Continue that candidate
+instead of recreating these features or merging a superseded proposal alone.
+The checkpoint branches retain the reviewed source trees, and the separate
+`evidence/next-wave-integration-20261202` branch retains before/after failures,
+oracle provenance and qualification receipts. No release or downstream repin
+is implied by creating or reviewing the candidate.
 
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
@@ -868,11 +880,26 @@ continues to apply.
   variable inspection, and clean cancellation) across the WASM/native session
   boundary without perturbing normal non-debug execution performance or
   determinism.
+- **Implemented initial slice**: the POSIX native C99 protocol in #60 supports
+  physical-line breakpoints, PROC/FN step/next/step-out, exact scalar snapshots
+  and bounded cancellation, including scoped-error depth restoration and
+  cooperative flushing of managed file records. Debugging is an explicit
+  boolean option and has public package entry points. Disabled debugging
+  preserves generated C byte-for-byte; the new tests run in `test:compiler`.
+  The local full-strength LeakSanitizer run encounters the execution host's
+  ptrace incompatibility before debugging starts. Address/UB diagnostics and
+  independent ownership checks are recorded separately; they do not replace
+  the unchanged required hosted sanitizer execution.
 - **DoD**:
-  - [ ] Documented debug protocol and capability flags in `ARCHITECTURE.md` /
-        `docs/`.
-  - [ ] Unit and integration tests verifying breakpoints, stepping, variable
-        snapshots, and clean cancel/dispose with zero impact on non-debug runs.
+  - [x] Document the native protocol, public API and exact capability limits in
+        `ARCHITECTURE.md` and `docs/debug-protocol.md`.
+  - [x] Register native host/compiled regressions for breakpoints, stepping,
+        scalar snapshots, malformed transport and clean cancel/dispose.
+  - [ ] Complete the combined current-head/current-base hosted gate, including
+        the unchanged full-strength sanitizer test on supported native hosts.
+  - [ ] Add and qualify BASIC-line breakpoint selection and the separate
+        WASM/interpreter debugger boundary; do not infer those capabilities
+        from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
 - **Scope**:
@@ -882,6 +909,10 @@ continues to apply.
   2. Expand pure-language corpus acceptance where BBCSDL semantics are exact
      and portable (for example, safe continued-line `ON` / `IF` subsets or
      additional portable builtins identified by the external corpus census).
+- **Initial implementation**: #59 and its #60 reconciliation cover bare `IF`
+  evaluation and the native C99 wall-clock string. Shared native/WASM condition
+  fixtures and independently anchored native clock tests accompany the exact
+  target boundary. The ACK C89 profile and downstream corpus pin remain separate.
 - **DoD**:
   - [ ] Each added construct passes native + WASM differential parity suites
         and ASan/UBSan leak checks with zero regressions on existing refusal
