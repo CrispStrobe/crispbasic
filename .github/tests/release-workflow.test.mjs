@@ -330,6 +330,20 @@ test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () =
             job + ' executes TIME$ and bare IF fixed anchors on its actual native CPU');
 });
 
+test('emulated CPU parity uses the guest suite and direct native parity also runs the clock oracle', () => {
+    const scripts = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).scripts;
+    const guest = scripts['test:compiler:parity:guest'];
+    assert.match(guest, /^node --test /);
+    assert.match(guest, /tests\/compiler-file-record-native\.test\.mjs/);
+    assert.match(guest, /tests\/compiler-bare-if\.test\.mjs/);
+    assert.doesNotMatch(guest, /compiler-time-string/);
+    assert.equal(scripts['test:compiler:parity'],
+        'npm run test:compiler:parity:guest -- tests/compiler-time-string.test.mjs');
+    assert.match(workflow, /^ +npm run test:compiler:parity$/m);
+    const runner = readFileSync(new URL('../../scripts/run-compiler-cpu-tests.py', import.meta.url), 'utf8');
+    assert.match(runner, /command = \[executable\("npm"\), "run", "test:compiler:parity:guest"\]/);
+});
+
 test('Pico qualification requires the separate RP2040 SRAM route and retains its actual CPU images', () => {
     const boards = jobBlock(workflow, 'compiled-boards');
     const installAt = boards.indexOf('      - name: Install the exact Brickwright CPU adapters');
