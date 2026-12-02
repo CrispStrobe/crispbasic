@@ -1501,12 +1501,19 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
         start=n<=1?0:n>(long double)s->length?s->length:(size_t)n-1;
         if(needle->length&&needle->length<=s->length&&n<=(long double)s->length){for(i=start;i<=s->length-needle->length;i++)if(!memcmp(s->data+i,needle->data,needle->length)){result=cb_integer_value((int64_t)i+1);break;}}
     }
+    else if(!strcmp(name,"SQR")) {
+        /* SQR owns its argument, including a string rejected before the
+         * domain check. Release that value before a caught type error jumps. */
+        if(a.string){cb_release(a);cb_fail("type mismatch: number required");}
+        n=cb_number(a);
+        if(n<0)cb_fail("Negative root");
+        result=cb_number_value(sqrtl(n));
+    }
     else {
         long double x=cb_number(a);
         if(!strcmp(name,"ABS"))n=fabsl(x);
         else if(!strcmp(name,"INT"))n=floorl(x);
         else if(!strcmp(name,"SGN"))n=(x>0)-(x<0);
-        else if(!strcmp(name,"SQR")){if(x<0)cb_fail("Negative root");n=sqrtl(x);}
         else if(!strcmp(name,"SIN"))n=sinl(x);
         else if(!strcmp(name,"COS"))n=cosl(x);
         else if(!strcmp(name,"TAN"))n=tanl(x);
