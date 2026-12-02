@@ -4,6 +4,12 @@ This checkpoint preserves original failures, oracle provenance, focused test res
 
 **This is a preliminary qualification record.** The final structure guard has focused qualification below, but this checkpoint does not claim a completed full compiler run, completed combined integration qualification, or successful hosted CI for the forthcoming integrated candidate. Historical PR #63 results qualify that historical candidate only.
 
+## Frozen integration candidate
+
+The final source candidate is `a14829f56f073ea9e76ab1f2ed212e97365e050c`, tree `6217a9e96276fcbe4d27bce431aaf2c0fbade765`, with base `7039cfc71244b340274905fa7d93f06b7da0b8d7`. Both `work/compiler-followthrough-20261202` and the existing PR #63 branch `work/debug-release-followthrough-20261202` were independently verified at this commit. `final-candidate.json` records its two parents and verified ancestry, including original candidate `47c25d2`; advancing the PR branch retains its original history.
+
+The initial 17:26–17:27 UTC observation did not yet expose the required 26-job pull-request gate. It showed push baselines and skipped matrix placeholders. `github/final-candidate-initial-ci-snapshot.json` preserves that scheduling gap and the ready, `ci:compiler` PR state. Direct run `46933160392` was verified as a push event at the correct head. A filtered workflow-list call returned empty even for that known push run, so its empty output is preserved as an API-observation limitation. Broader qualification remains pending an actual exact-head result.
+
 ## Source checkpoints
 
 The paired local and published commits have identical Git trees. Publication through the GitHub API changed commit identities, not their source trees.

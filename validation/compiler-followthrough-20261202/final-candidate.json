@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-02",
+  "repository": "CrispStrobe/crispbasic",
+  "sourceHead": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "sourceTree": "6217a9e96276fcbe4d27bce431aaf2c0fbade765",
+  "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "parents": [
+    "a9ef36610b85749e411370448260c808eae7d339",
+    "4d8771eb4f4b39c4e86817246d6b02fc9053ccae"
+  ],
+  "branchesVerifiedByGitLsRemote": [
+    "work/compiler-followthrough-20261202",
+    "work/debug-release-followthrough-20261202"
+  ],
+  "pullRequest": 63,
+  "ancestorsVerifiedByGit": [
+    "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+    "47c25d2afe2d8401ad031bc82deef652323aff51",
+    "a9ef36610b85749e411370448260c808eae7d339",
+    "4d8771eb4f4b39c4e86817246d6b02fc9053ccae"
+  ],
+  "scope": "Frozen source identity for final qualification. Local full-suite results and hosted qualification are not yet included in this checkpoint."
+}
