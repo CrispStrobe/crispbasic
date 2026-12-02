@@ -35,8 +35,8 @@ Priorities 2–9 are implemented and passed the recorded gates at this supplier
 revision, including whole structure-array parameters, multi-segment `INPUT`, continued
 `DIM`, the graphics emitter and host queries, native compiled SDL graphics,
 matrix dot products and opt-in native byte-stream file I/O. Windows ARM64 SDL
-and macOS signing/notarization hooks from #31 are also merged. `PRINT#` and
-`INPUT#` remain refused; the standard compiled WASI/Brickwright hosts expose no
+and macOS signing/notarization hooks from #31 are also merged. At that qualified
+supplier, `PRINT#` and `INPUT#` remain refused; the standard compiled WASI/Brickwright hosts expose no
 filesystem ABI, so file I/O remains an explicit `native` opt-in.
 
 [Final qualification and merge receipts](https://github.com/CrispStrobe/crispbasic/tree/b578fdc2513b0a5959622d7169cbc6c41c53b256/validation/combined-qualification-20261202/hosted-final)
@@ -80,7 +80,9 @@ not require another compiler/runtime qualification or supplier repin.
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), head `b5b534335553e75d21e0d39730bb34e771e02f3b`, proposes forwarding signals received before the child PID is installed. It remains separate pending its own review and full current-base qualification. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
+| Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), reviewed follow-up head `e0bae415a26419ab31f455ba0363a81955d9cb2c`, blocks signals until both fork branches are ready. Its deterministic regression now runs in the selected Linux/macOS SDL gates with a required compiler; portable source tests skip only an absent compiler. Full current-base hosted qualification remains required. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
+| Default binary file records | [#57](https://github.com/CrispStrobe/crispbasic/pull/57) reconciles the concurrent proposal with the preserved original arithmetic codec and 56 independent native-oracle fixtures. Native opt-in `PRINT#`/`INPUT#` now cover default five-byte numeric records, legacy integers and CR strings, including binary64 narrowing, error order, lifetime guards and 256-byte error boundaries. Both source histories and original fixtures are retained. The final candidate requires the complete current-base gate before becoming a qualified supplier. |
+| Release and next-wave roadmap | [#56](https://github.com/CrispStrobe/crispbasic/pull/56) records the completed milestone and defines release preparation, record interoperability, debugging and later corpus work. Its review separates supplier, corpus and consumer evidence and preserves compact C89 boundaries. No new release or consumer repin is claimed. |
 
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),

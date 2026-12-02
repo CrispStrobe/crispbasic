@@ -26,8 +26,10 @@ async function directories(t) {
 async function build(root, source, name = 'program', numericProfile) {
     const cPath = join(root, `${name}.c`), binary = join(root, name);
     await writeFile(cPath, compileSource(source, {filename: `${name}.bas`, numericProfile, allowFileIO: true}).c);
+    const sanitize = process.env.CRISP_BASIC_TEST_FILE_RECORD_SANITIZERS === '1';
+    const flags = sanitize ? ['-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all'] : [];
     await exec(process.env.CRISP_BASIC_C99_CC || 'gcc',
-        ['-std=c99', '-O2', cPath, '-lm', '-o', binary],
+        ['-std=c99', '-O1', ...flags, cPath, '-lm', '-o', binary],
         {timeout: 30000, maxBuffer: 8 << 20});
     return binary;
 }
@@ -41,7 +43,8 @@ async function interpreted(source, cwd) {
 async function generated(binary, cwd) {
     try {
         return {status: 0, ...await exec(binary, [],
-            {cwd, encoding: 'buffer', timeout: 5000, maxBuffer: 1 << 20})};
+            {cwd, encoding: 'buffer', timeout: 5000, maxBuffer: 1 << 20,
+                env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}})};
     } catch (error) {
         if (!Number.isInteger(error.code)) throw error;
         return {status: error.code, stdout: error.stdout, stderr: error.stderr};
@@ -109,6 +112,7 @@ for (const numericProfile of ['native-bbcsdl', 'binary64']) {
             '1+2^-32-2^-52', '1+2^-32', '1+2^-32+2^-52',
             '-(1+2^-32-2^-52)', '-(1+2^-32)', '-(1+2^-32+2^-52)',
             '2-2^-32-2^-52', '2-2^-32', '2-2^-32+2^-52',
+            '1+2^-32-2^-60', '-(1+2^-32-2^-60)', '2-2^-32-2^-60',
             '2^-127', '2^-128', '-2^-128', '2^-129',
             '2^-127*(1-2^-33)', '2^-127*(1-2^-32)',
             '2^128-2^96', '-(2^128-2^96)'

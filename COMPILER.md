@@ -714,7 +714,8 @@ File I/O is refused by default on every compiler target with the
 `OPENIN`, `OPENOUT`, `OPENUP`, `BGET#`, `BPUT#`, `GET$#`, `PRINT#`, `INPUT#`,
 `CLOSE#`, `PTR#` reads and assignments, `EXT#` and `EOF#`. Console `PRINT` and
 `INPUT` remain supported. The `compileSource` API can explicitly enable managed
-regular-file byte streams with `{target: 'native', allowFileIO: true}` in either
+regular-file byte streams and default binary file records with
+`{target: 'native', allowFileIO: true}` in either
 the `native-bbcsdl` or `binary64` numeric profile. `allowFileIO` must be a boolean;
 strings such as `"false"` are rejected. The compile CLI exposes the same opt-in
 as a bare `--allow-file-io` flag for native C99 builds and C emission:
@@ -755,27 +756,52 @@ and the opened descriptor. Local qualification compares Linux native execution,
 both numeric profiles, file bytes, error recovery, and temporary-allocation
 counts; platform-native hosted checks remain a separate qualification gate.
 
-`PRINT#` and `INPUT#` remain refused with `unsupported-file-io` even after
-opting in: the compiled implementation must not publish a private record
-format as BBC BASIC. BBCSDL stores five-byte numeric records and CR-terminated
-strings; a successful read-back by the same compiled program does not prove
-compatibility. Record support requires exact file bytes, cross-reader and
-cross-writer execution, and file-cache/error-path qualification. Use the
-interpreter or a full native bundle for those record operations.
+With the same native opt-in, `PRINT#` and `INPUT#` use the pinned BBCSDL
+default file format. Records have no type tags or length prefixes: an input
+destination's type determines whether to read five numeric bytes or string
+bytes through the next CR. File encoding is independent of the selected
+compiler arithmetic profile.
 
-This boundary follows an observed compatibility failure in the attempted
-native extension: BBCSDL's default records use five-byte numeric values and
-CR-terminated strings, while the extension wrote LF-delimited decimal text.
-An independent codec corrected completed records and cross-reader tests, but
-fatal-error probes exposed BBCSDL's additional 256-byte file-cache semantics.
-A console-flushing `_Exit` experiment also lost already completed blocks.
-The incomplete implementation, unchanged failing tests and measurements are
-preserved in the [separate file-I/O work-in-progress checkpoint](https://github.com/CrispStrobe/crispbasic/tree/48bb900f9379241d833dd0f4a91d1dcb4f263552).
-They are not passing qualification for this compiler. The interpreter and
-bundler file routes retain their existing behavior.
+- Numeric output first narrows to binary64, then rounds to 32 significant
+  bits with halfway ties away from zero. The record contains four
+  little-endian fraction/sign bytes and an exponent biased by 128. Underflow
+  produces five zero bytes; exponent overflow, including a rounding carry,
+  raises catchable `ERR 20` (`Number too big`) before channel lookup or writing
+  any part of that number.
+- Numeric input accepts the default floating representation and legacy
+  signed 32-bit integer records whose exponent byte is zero. Truncated
+  records use zero for missing bytes without advancing `PTR#` beyond EOF.
+  Conversion to the destination type happens after consuming the record.
+- Strings contain forward bytes followed by CR (`0x0D`). LF, NUL and high
+  bytes are preserved; an embedded CR ends the next string read and leaves
+  the suffix for another read. Unterminated strings end at EOF. String
+  lengths above 65,535 bytes are supported within ordinary allocation limits.
+- Each statement evaluates and converts its channel primary once. Item
+  expressions or destination subscripts then execute in order, before their
+  respective channel lookup. Empty item lists still convert the channel
+  but perform no channel lookup. Commas separate items; malformed or trailing
+  separators are source-mapped compile errors. `INPUT#` string mutations
+  participate in the existing slice and `RETURN`-argument lifetime guards.
+
+Records share the qualified 256-byte byte-stream cache. A caught encoding
+error followed by `END` flushes earlier pending items; an unhandled error
+preserves only completed windows. The historical three overflowing-record
+programs and additional boundary fixtures cover this distinction. Alternate
+64-bit/80-bit numeric file modes selected through `*FLOAT64`/`*FLOAT80` remain
+outside the compiled contract, as do the other OS commands. Default builds,
+both WASM hosts, cross targets and compact C89 continue to refuse file I/O.
+
+The original arithmetic codec and its earlier cache failures are preserved
+in the [historical work-in-progress checkpoint](https://github.com/CrispStrobe/crispbasic/tree/48bb900f9379241d833dd0f4a91d1dcb4f263552).
+The current implementation uses the later managed byte-window runtime and
+cross-reads files with native BBCSDL in both directions. Fixed oracle bytes,
+interoperability, overflow recovery and ASan/UBSan tests cover both generated
+numeric profiles. [Independent pinned-oracle observations](https://github.com/CrispStrobe/crispbasic/blob/1514268f56a7ea6e05084596d856e725fe5e4f5f/validation/file-record-oracle-20261202/README.md)
+record the default format and evaluation order. These local results do not
+replace hosted qualification of the final candidate and integration base.
 
 Other syntax outside the table also receives a source diagnostic. Current
-examples include file operations, unsupported graphics forms,
+examples include file operations without the explicit native opt-in, unsupported graphics forms,
 and interpreter formatting-system variables. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
 normal termination is intended. `SPC` / `TAB(...)` formatting in `INPUT`

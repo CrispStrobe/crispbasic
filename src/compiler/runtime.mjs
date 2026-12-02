@@ -2028,8 +2028,8 @@ static void cb_file_print_item(int64_t channel, cb_value value) {
     size_t i;
     cb_file_argument = value;
     cb_file_argument_active = 1;
-    file = cb_file_handle(channel);
     if (value.string) {
+        file = cb_file_handle(channel);
         for (i = 0; i < value.text->length; ++i)
             cb_file_write_byte(file, value.text->data[i]);
         cb_file_write_byte(file, 13);
@@ -2056,6 +2056,9 @@ static void cb_file_print_item(int64_t channel, cb_value value) {
                 if (number < 0) word |= UINT32_C(0x80000000);
             }
         }
+        /* Numeric conversion and overflow precede the first channel lookup,
+         * just as value-expression side effects precede the first write. */
+        file = cb_file_handle(channel);
         for (i = 0; i < 4; ++i)
             cb_file_write_byte(file, (unsigned char)(word >> (i * 8)));
         cb_file_write_byte(file, (unsigned char)exponent);
