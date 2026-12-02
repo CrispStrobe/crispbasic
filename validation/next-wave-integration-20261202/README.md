@@ -4,6 +4,40 @@ This evidence branch preserves the work behind
 [integration PR #60](https://github.com/CrispStrobe/crispbasic/pull/60).
 It is a receipt branch, not an implementation branch to merge.
 
+## Frozen candidate and requested hosted gate
+
+Final candidate `0bf50da96f765926c06147df3f6d765baf46d4dc` has tree
+`708efef4d54433656716bfbde9a5a566c70e57e8`. It changes only `PLAN.md` and
+`docs/debug-protocol.md` relative to the locally tested code checkpoint below.
+Git verifies test-merge `e4a7a6ab36203d11d9834c8bf959838359c18bf7` has exact
+parents `7039cfc71244b340274905fa7d93f06b7da0b8d7` and the final candidate,
+with the same final tree. PR #60 is ready with `ci:compiler`.
+
+At 11:09 Europe/Berlin on 2026-12-02, all 17 materialized required jobs were
+queued, with zero running, completed or failed jobs. Nine further jobs depend
+on `wasm`: five portable CLI, two macOS compiler and two Windows compiler jobs.
+The required 26-job family is:
+
+| Workflow | Selected run |
+| --- | --- |
+| Native/WASM and compiler CI | [46857335434](https://github.com/CrispStrobe/crispbasic/actions/runs/46857335434) |
+| ARM CPU emulation | [46857335442](https://github.com/CrispStrobe/crispbasic/actions/runs/46857335442) |
+| SDL bundles and execution | [46857335364](https://github.com/CrispStrobe/crispbasic/actions/runs/46857335364) |
+| Windows WASM | [46857335373](https://github.com/CrispStrobe/crispbasic/actions/runs/46857335373) |
+
+`hosted-handoff-evidence.tar.xz` preserves the scoped connector snapshot,
+test-merge verification, final publication mapping and remote-ref inventory.
+All 103 initially observed branches remain among the final 108 refs; all five
+original proposal heads are unchanged. The source worktree is clean. No
+failure logs, reruns, completed hosted qualification or merge are claimed.
+
+Independent GitHub content readback also verifies the previous README and
+both published local-evidence archives byte-for-byte, including all 60 members,
+archive sizes, SHA-256 digests and Git blob identities. These are durable
+receipt checks; they do not substitute for hosted execution. Continue by
+reviewing the current run results and any real failure logs under the unchanged
+merge policy. Do not integrate the held component proposals independently.
+
 ## Complete local composition check
 
 Published code checkpoint `c5bae93af5549c96c738e5f3840a8e498cd19aa4`

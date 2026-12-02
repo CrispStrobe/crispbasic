@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "stage": "hosted-handoff",
+  "archive": {
+    "path": "hosted-handoff-evidence.tar.xz",
+    "bytes": 9384,
+    "sha256": "9695806a5259e7d0e6434a3d8fbd9a966e0af0cbc1e33a20cee68ed3603795f5"
+  },
+  "files": [
+    {
+      "path": "hosted-gate.json",
+      "bytes": 15427,
+      "sha256": "d3f76c171f4c32e73c10a9658e8d69c8233d4af33ca281f53f3fdc53401cc0ff"
+    },
+    {
+      "path": "publication.json",
+      "bytes": 13669,
+      "sha256": "4a0d34485c652fc8b99c54b9d1d52af2b62a69c23b28b9098b4724346eefce52"
+    },
+    {
+      "path": "remote-readback.json",
+      "bytes": 995,
+      "sha256": "9eade58615394529548071f563447a36673d1d1a39874cf167b62dcbe32706ad"
+    },
+    {
+      "path": "remote-refs.json",
+      "bytes": 13551,
+      "sha256": "584287b04bf1a3ec0884263a2e36f58d47bbe3f3d32bfa942932e4f58d7ce713"
+    }
+  ]
+}
