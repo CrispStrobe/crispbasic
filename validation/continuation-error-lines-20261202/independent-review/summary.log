@@ -1,0 +1,21 @@
+{
+  "implementationLocalCommit": "b0833c8ff0ee62aff23d7cddfd791683746b2d0b",
+  "compilerSha256": "b0055df9151a2f19614f3ce994ce18c33d76b42ff49ca1208f379933c91a8594",
+  "baselineCompilerSha256": "1da593d7f9f6ab75942478ccfb8382a2793960f508e3a9ad8d195b3e71f459aa",
+  "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+  "nativeSha256": "e3215501bfe36c1817e0fbab8db6a3d1ae21f97d84c5bec618af33afb8285bcb",
+  "wasmArtifactId": 15644084397,
+  "wasmSha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+  "probeCases": 40,
+  "referenceExecutions": 80,
+  "nativeWasmOutputMatches": 40,
+  "compiledExecutions": 80,
+  "errorLineComparisons": 76,
+  "errorLineMismatches": 0,
+  "correctedLineComparisons": 46,
+  "fullOutputMatches": 62,
+  "retainedPreexistingIdentityMismatches": 18,
+  "invariantChecks": 147,
+  "originalSourceUnchanged": true,
+  "assessment": "No introduced mismatch observed. All tested error-line positions match both pinned interpreters. Nine probes retain five preexisting error-code/message discrepancy classes; they are not counted as complete language parity."
+}

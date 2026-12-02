@@ -1,0 +1,8 @@
+{
+  "observedOriginalBranches": 125,
+  "unchangedOriginalBranches": 125,
+  "changedOriginalBranches": {},
+  "newBranches": {
+    "fix/continuation-error-lines-20261202": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5"
+  }
+}

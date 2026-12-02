@@ -1,0 +1,1261 @@
+{
+  "observed_at": "2026-12-02T20:20:29.761637+00:00",
+  "completed_at": "2026-12-02T20:21:34.094225+00:00",
+  "repository": "CrispStrobe/crispbasic",
+  "main": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "policy_source": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "required_jobs": [
+    ".github/workflows/ci.yml: source",
+    ".github/workflows/ci.yml: imported-history",
+    ".github/workflows/ci.yml: board-targets",
+    ".github/workflows/ci.yml: Native x64",
+    ".github/workflows/ci.yml: Native arm64",
+    ".github/workflows/ci.yml: wasm",
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+    ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+    ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+    ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+  ],
+  "source_receipt": {
+    "file": "ci-receipt-compact-20261202T202023Z.json",
+    "sha256": "d75f7ceb62a4096df8ff0cc155e14a977d49689dfc6216f8d908a992ceb26bab"
+  },
+  "pull_requests": [
+    {
+      "number": 63,
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/63",
+      "head": "5fa18dc08e538102ebafa10df3843505fd25343f",
+      "base_ref": "main",
+      "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+      "head_tree": "19a2ff6e3d3527ce157a7695ee413950aa7acf77",
+      "synthetic_merge": {
+        "sha": "cfcd760cc485fca854950aee08bb76725e813e2a",
+        "tree": "19a2ff6e3d3527ce157a7695ee413950aa7acf77",
+        "parents": [
+          "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+          "5fa18dc08e538102ebafa10df3843505fd25343f"
+        ]
+      },
+      "synthetic_parents_exact": true,
+      "synthetic_tree_equals_head": true,
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "labels": [
+        "ci:compiler"
+      ],
+      "reviews": [],
+      "statuses": [],
+      "required_job_results": {
+        ".github/workflows/ci.yml: source": {
+          "id": 143751045107,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:26:36Z",
+          "completed_at": "2026-12-02T18:27:18Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751045107"
+        },
+        ".github/workflows/ci.yml: imported-history": {
+          "id": 143750931221,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "imported-history",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:30:05Z",
+          "completed_at": "2026-12-02T19:30:18Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750931221"
+        },
+        ".github/workflows/ci.yml: board-targets": {
+          "id": 143751002309,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "board-targets",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:22:31Z",
+          "completed_at": "2026-12-02T19:22:53Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751002309"
+        },
+        ".github/workflows/ci.yml: Native x64": {
+          "id": 143750930616,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:13:46Z",
+          "completed_at": "2026-12-02T19:18:42Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750930616"
+        },
+        ".github/workflows/ci.yml: Native arm64": {
+          "id": 143751043182,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:22:13Z",
+          "completed_at": "2026-12-02T18:26:34Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751043182"
+        },
+        ".github/workflows/ci.yml: wasm": {
+          "id": 143751042690,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:32:10Z",
+          "completed_at": "2026-12-02T19:38:41Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751042690"
+        },
+        ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm": {
+          "id": 143750932569,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Portable CLI ubuntu-24.04-arm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:43:54Z",
+          "completed_at": "2026-12-02T19:44:26Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750932569"
+        },
+        ".github/workflows/ci.yml: Portable CLI macos-15": {
+          "id": 143751015394,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Portable CLI macos-15",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T20:06:40Z",
+          "completed_at": "2026-12-02T20:07:26Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751015394"
+        },
+        ".github/workflows/ci.yml: Portable CLI macos-15-intel": {
+          "id": 143750932777,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Portable CLI macos-15-intel",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:58:30Z",
+          "completed_at": "2026-12-02T19:59:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750932777"
+        },
+        ".github/workflows/ci.yml: Portable CLI windows-2025": {
+          "id": 143750933700,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Portable CLI windows-2025",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:49:53Z",
+          "completed_at": "2026-12-02T19:50:55Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750933700"
+        },
+        ".github/workflows/ci.yml: Portable CLI windows-11-arm": {
+          "id": 143750932654,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Portable CLI windows-11-arm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:44:46Z",
+          "completed_at": "2026-12-02T19:46:06Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750932654"
+        },
+        ".github/workflows/ci.yml: Native compiled C on macOS arm64": {
+          "id": 143750930111,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native compiled C on macOS arm64",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-02T20:17:18Z",
+          "completed_at": null,
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750930111"
+        },
+        ".github/workflows/ci.yml: Native compiled C on macOS x64": {
+          "id": 143750932509,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native compiled C on macOS x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:43:31Z",
+          "completed_at": "2026-12-02T19:49:09Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750932509"
+        },
+        ".github/workflows/ci.yml: Native compiled C on Windows x64": {
+          "id": 143751010535,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native compiled C on Windows x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:55:30Z",
+          "completed_at": "2026-12-02T19:58:04Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751010535"
+        },
+        ".github/workflows/ci.yml: Native compiled C on Windows ARM64": {
+          "id": 143751023952,
+          "run_id": 46937175101,
+          "run_attempt": 2,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Native compiled C on Windows ARM64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:44:04Z",
+          "completed_at": "2026-12-02T19:46:02Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143751023952"
+        },
+        ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7": {
+          "id": 143661727161,
+          "run_id": 46937174981,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "linux-armv7 on cortex-a7",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:28:43Z",
+          "completed_at": "2026-12-02T18:32:31Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174981/job/143661727161"
+        },
+        ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53": {
+          "id": 143661726858,
+          "run_id": 46937174981,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "linux-arm64 on cortex-a53",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:28:43Z",
+          "completed_at": "2026-12-02T18:32:30Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174981/job/143661726858"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL linux-x64": {
+          "id": 143661726450,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full SDL linux-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:08:28Z",
+          "completed_at": "2026-12-02T19:10:07Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726450"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64": {
+          "id": 143661726674,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full SDL linux-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:33:47Z",
+          "completed_at": "2026-12-02T18:35:03Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726674"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution": {
+          "id": 143661726331,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:33:48Z",
+          "completed_at": "2026-12-02T18:36:37Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726331"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64": {
+          "id": 143661726591,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full native SDL macos-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:27:24Z",
+          "completed_at": "2026-12-02T18:29:30Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726591"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64": {
+          "id": 143661726081,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full native SDL macos-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:34:20Z",
+          "completed_at": "2026-12-02T18:39:21Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726081"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64": {
+          "id": 143661726687,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full native SDL windows-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:23:12Z",
+          "completed_at": "2026-12-02T18:27:19Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726687"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64": {
+          "id": 143661726605,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full native SDL windows-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:24:56Z",
+          "completed_at": "2026-12-02T19:27:52Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726605"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page": {
+          "id": 143661726490,
+          "run_id": 46937175004,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Full SDL single offline HTML page",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:45:07Z",
+          "completed_at": "2026-12-02T18:53:00Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004/job/143661726490"
+        },
+        ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly": {
+          "id": 143661726968,
+          "run_id": 46937174924,
+          "run_attempt": 1,
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:22:25Z",
+          "completed_at": "2026-12-02T18:27:31Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174924/job/143661726968"
+        }
+      },
+      "required_success_count": 25,
+      "required_missing": [],
+      "required_not_successful": [
+        ".github/workflows/ci.yml: Native compiled C on macOS arm64"
+      ],
+      "runs": [
+        {
+          "id": 46937174924,
+          "name": "Windows WebAssembly toolchain qualification",
+          "path": ".github/workflows/windows-wasm.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126937092602,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T18:27:34Z",
+          "run_started_at": "2026-12-02T18:14:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174924",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46937174981,
+          "name": "CrispBASIC ARM CPU emulation",
+          "path": ".github/workflows/cpu-emulation.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126937092792,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T18:32:34Z",
+          "run_started_at": "2026-12-02T18:14:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174981",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46937174910,
+          "name": "Compact CrispBASIC CPU qualification",
+          "path": ".github/workflows/compact-targets.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "check_suite_id": 126937092501,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T18:14:17Z",
+          "run_started_at": "2026-12-02T18:14:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937174910",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46937175078,
+          "name": "Direct CrispBASIC target qualification",
+          "path": ".github/workflows/direct-targets.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "check_suite_id": 126937093232,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T18:14:18Z",
+          "run_started_at": "2026-12-02T18:14:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175078",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46937175004,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "path": ".github/workflows/sdl-bundles.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126937092917,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T19:27:53Z",
+          "run_started_at": "2026-12-02T18:14:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175004",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46937175101,
+          "name": "CrispBASIC native and WASM runtimes",
+          "path": ".github/workflows/ci.yml",
+          "event": "pull_request",
+          "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "head_branch": "work/debug-release-followthrough-20261202",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 2,
+          "check_suite_id": 126937093287,
+          "created_at": "2026-12-02T18:14:11Z",
+          "updated_at": "2026-12-02T20:17:17Z",
+          "run_started_at": "2026-12-02T20:17:11Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101",
+          "pull_requests": [
+            {
+              "number": 63,
+              "head": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 64,
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/64",
+      "head": "6815a0ae957dc84b63a98ec187365305c2766445",
+      "base_ref": "work/debug-release-followthrough-20261202",
+      "base": "5fa18dc08e538102ebafa10df3843505fd25343f",
+      "head_tree": "0ab6e786c44249daae665c6c61de29dda53ea1fd",
+      "synthetic_merge": {
+        "sha": "79297af116252e7a7ffd3606ed0925b9cb2379ac",
+        "tree": "0ab6e786c44249daae665c6c61de29dda53ea1fd",
+        "parents": [
+          "5fa18dc08e538102ebafa10df3843505fd25343f",
+          "6815a0ae957dc84b63a98ec187365305c2766445"
+        ]
+      },
+      "synthetic_parents_exact": true,
+      "synthetic_tree_equals_head": true,
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "labels": [
+        "ci:compiler"
+      ],
+      "reviews": [],
+      "statuses": [],
+      "required_job_results": {
+        ".github/workflows/ci.yml: source": {
+          "id": 143672631370,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:23:51Z",
+          "completed_at": "2026-12-02T19:24:37Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672631370"
+        },
+        ".github/workflows/ci.yml: imported-history": {
+          "id": 143672631395,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "imported-history",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:10:26Z",
+          "completed_at": "2026-12-02T19:10:35Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672631395"
+        },
+        ".github/workflows/ci.yml: board-targets": {
+          "id": 143672631233,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "board-targets",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:36:01Z",
+          "completed_at": "2026-12-02T19:36:19Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672631233"
+        },
+        ".github/workflows/ci.yml: Native x64": {
+          "id": 143672631545,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:26:56Z",
+          "completed_at": "2026-12-02T19:30:49Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672631545"
+        },
+        ".github/workflows/ci.yml: Native arm64": {
+          "id": 143672630936,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:57:06Z",
+          "completed_at": "2026-12-02T19:01:22Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672630936"
+        },
+        ".github/workflows/ci.yml: wasm": {
+          "id": 143672631692,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:30:21Z",
+          "completed_at": "2026-12-02T19:36:40Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143672631692"
+        },
+        ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm": {
+          "id": 143722605575,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Portable CLI ubuntu-24.04-arm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:48:28Z",
+          "completed_at": "2026-12-02T19:49:04Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605575"
+        },
+        ".github/workflows/ci.yml: Portable CLI macos-15": {
+          "id": 143722605549,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Portable CLI macos-15",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:58:11Z",
+          "completed_at": "2026-12-02T19:58:40Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605549"
+        },
+        ".github/workflows/ci.yml: Portable CLI macos-15-intel": {
+          "id": 143722605451,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Portable CLI macos-15-intel",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:38:47Z",
+          "completed_at": "2026-12-02T19:39:57Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605451"
+        },
+        ".github/workflows/ci.yml: Portable CLI windows-2025": {
+          "id": 143722605619,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Portable CLI windows-2025",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:39:59Z",
+          "completed_at": "2026-12-02T19:41:23Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605619"
+        },
+        ".github/workflows/ci.yml: Portable CLI windows-11-arm": {
+          "id": 143722605428,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Portable CLI windows-11-arm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:47:10Z",
+          "completed_at": "2026-12-02T19:48:31Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605428"
+        },
+        ".github/workflows/ci.yml: Native compiled C on macOS arm64": {
+          "id": 143722605369,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native compiled C on macOS arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:48:34Z",
+          "completed_at": "2026-12-02T19:51:26Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605369"
+        },
+        ".github/workflows/ci.yml: Native compiled C on macOS x64": {
+          "id": 143722605427,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native compiled C on macOS x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:38:13Z",
+          "completed_at": "2026-12-02T19:48:20Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605427"
+        },
+        ".github/workflows/ci.yml: Native compiled C on Windows x64": {
+          "id": 143722605396,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native compiled C on Windows x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:44:10Z",
+          "completed_at": "2026-12-02T19:46:34Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605396"
+        },
+        ".github/workflows/ci.yml: Native compiled C on Windows ARM64": {
+          "id": 143722605304,
+          "run_id": 46940272487,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Native compiled C on Windows ARM64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:50:01Z",
+          "completed_at": "2026-12-02T19:51:54Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487/job/143722605304"
+        },
+        ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7": {
+          "id": 143672629828,
+          "run_id": 46940272338,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "linux-armv7 on cortex-a7",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:25:04Z",
+          "completed_at": "2026-12-02T19:29:03Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272338/job/143672629828"
+        },
+        ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53": {
+          "id": 143672629412,
+          "run_id": 46940272338,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "linux-arm64 on cortex-a53",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:20:56Z",
+          "completed_at": "2026-12-02T19:24:02Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272338/job/143672629412"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL linux-x64": {
+          "id": 143672631546,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full SDL linux-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:06:38Z",
+          "completed_at": "2026-12-02T19:08:10Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631546"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64": {
+          "id": 143672631665,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full SDL linux-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:01:11Z",
+          "completed_at": "2026-12-02T19:02:22Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631665"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution": {
+          "id": 143672632267,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:03:24Z",
+          "completed_at": "2026-12-02T19:05:38Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672632267"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64": {
+          "id": 143672631309,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full native SDL macos-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:09:59Z",
+          "completed_at": "2026-12-02T19:12:51Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631309"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64": {
+          "id": 143672631923,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full native SDL macos-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:02:23Z",
+          "completed_at": "2026-12-02T19:08:14Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631923"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64": {
+          "id": 143672631607,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full native SDL windows-x64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:02:19Z",
+          "completed_at": "2026-12-02T19:06:12Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631607"
+        },
+        ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64": {
+          "id": 143672631590,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full native SDL windows-arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T18:58:31Z",
+          "completed_at": "2026-12-02T19:01:38Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672631590"
+        },
+        ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page": {
+          "id": 143672630801,
+          "run_id": 46940272601,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Full SDL single offline HTML page",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:24:08Z",
+          "completed_at": "2026-12-02T19:32:14Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601/job/143672630801"
+        },
+        ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly": {
+          "id": 143672632017,
+          "run_id": 46940272359,
+          "run_attempt": 1,
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T19:13:53Z",
+          "completed_at": "2026-12-02T19:18:40Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272359/job/143672632017"
+        }
+      },
+      "required_success_count": 26,
+      "required_missing": [],
+      "required_not_successful": [],
+      "runs": [
+        {
+          "id": 46940272471,
+          "name": "Direct CrispBASIC target qualification",
+          "path": ".github/workflows/direct-targets.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "check_suite_id": 126950606523,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T18:27:20Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272471",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46940272451,
+          "name": "Compact CrispBASIC CPU qualification",
+          "path": ".github/workflows/compact-targets.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "check_suite_id": 126950606434,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T18:27:20Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272451",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46940272359,
+          "name": "Windows WebAssembly toolchain qualification",
+          "path": ".github/workflows/windows-wasm.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126950605920,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T19:19:06Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272359",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46940272338,
+          "name": "CrispBASIC ARM CPU emulation",
+          "path": ".github/workflows/cpu-emulation.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126950605872,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T19:29:03Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272338",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46940272601,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "path": ".github/workflows/sdl-bundles.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126950607261,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T19:32:15Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272601",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 46940272487,
+          "name": "CrispBASIC native and WASM runtimes",
+          "path": ".github/workflows/ci.yml",
+          "event": "pull_request",
+          "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+          "head_branch": "feat/debug-basic-lines-20261202",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "check_suite_id": 126950606574,
+          "created_at": "2026-12-02T18:27:16Z",
+          "updated_at": "2026-12-02T19:58:41Z",
+          "run_started_at": "2026-12-02T18:27:16Z",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46940272487",
+          "pull_requests": [
+            {
+              "number": 64,
+              "head": {
+                "ref": "feat/debug-basic-lines-20261202",
+                "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+                "repo": {
+                  "id": 1475824201
+                }
+              },
+              "base": {
+                "ref": "work/debug-release-followthrough-20261202",
+                "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+                "repo": {
+                  "id": 1475824201
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "policy_replay": [
+    {
+      "number": 63,
+      "ineligible": null,
+      "required_success_count": 25,
+      "required_count": 26,
+      "reasons": [
+        "Workflow still queued: .github/workflows/ci.yml (46937175101)",
+        "Qualification queued: .github/workflows/ci.yml: Native compiled C on macOS arm64"
+      ]
+    },
+    {
+      "number": 64,
+      "ineligible": "PR must have same-repository head and main base",
+      "required_success_count": 26,
+      "required_count": 26,
+      "reasons": [
+        "PR metadata does not identify current main",
+        "Missing executed qualification: .github/workflows/ci.yml: source",
+        "Missing executed qualification: .github/workflows/ci.yml: imported-history",
+        "Missing executed qualification: .github/workflows/ci.yml: board-targets",
+        "Missing executed qualification: .github/workflows/ci.yml: Native x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native arm64",
+        "Missing executed qualification: .github/workflows/ci.yml: wasm",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI macos-15",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI macos-15-intel",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI windows-2025",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI windows-11-arm",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on macOS arm64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on macOS x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on Windows x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on Windows ARM64",
+        "Missing executed qualification: .github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+        "Missing executed qualification: .github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+        "Missing executed qualification: .github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+      ]
+    }
+  ],
+  "macos_queue_recheck": {
+    "observed_at": "2026-12-02T20:22:38.479340+00:00",
+    "endpoint": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143750930111",
+    "response": {
+      "id": 143750930111,
+      "run_id": 46937175101,
+      "workflow_name": "CrispBASIC native and WASM runtimes",
+      "head_branch": "work/debug-release-followthrough-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46937175101",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAheDkevw",
+      "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143750930111",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143750930111",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-02T20:17:18Z",
+      "started_at": "2026-12-02T20:17:18Z",
+      "completed_at": null,
+      "name": "Native compiled C on macOS arm64",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143750930111",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  },
+  "macos_cancelled_annotations": {
+    "observed_at": "2026-12-02T20:21:01.298719+00:00",
+    "endpoint": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143724021790/annotations?per_page=100",
+    "response": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/CrispStrobe/crispbasic/blob/5fa18dc08e538102ebafa10df3843505fd25343f/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/CrispStrobe/crispbasic/blob/5fa18dc08e538102ebafa10df3843505fd25343f/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "raw_details": ""
+      }
+    ]
+  }
+}

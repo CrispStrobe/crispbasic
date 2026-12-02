@@ -1,0 +1,294 @@
+✔ compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample (214.786661ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: div-rhs-record (192.470339ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: div-lookahead-record (266.618088ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: exponent-before-lookahead (231.087854ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: parenthesis-before-lookahead (237.646181ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: undefined-before-lookahead (191.903604ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: undefined-after-lookahead (185.938851ms)
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-argument-continuation (197.954018ms)
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-closing-continuation (202.8134ms)
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-complete-before-continuation (231.360044ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: three-record-div-lookahead (246.115864ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: after-return-caller-record (202.60421ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: callee-error-record (285.196985ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: first-argument-before-next (220.187384ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: later-argument-record (213.801842ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: mid-type-before-later-side-effect (184.543765ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: array-bound-before-later-side-effect (205.696681ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: assignment-overflow-after-continuation (229.749693ms)
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: continued-dim-negative-bound (173.967636ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: colon-after-continuation (241.532202ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-numeric-data-type (191.620215ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-data-undefined (181.318982ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-data-overflow (299.421854ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: unnumbered-after-rhs (183.317473ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: unnumbered-earlier-power (217.503294ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 21
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5507.356476
+
+✖ failing tests:
+
+test at tests/compiler-on-error-cases.mjs:644:9
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-argument-continuation (197.954018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Buffer(41) [Uint8Array] [
+  - Buffer(21) [Uint8Array] [
+      50,
+  +   53,
+  +   53,
+  -   49,
+      58,
+      55,
+      48,
+      58,
+  +   110,
+  +   117,
+  +   109,
+  -   78,
+      101,
+  +   114,
+  -   103,
+  -   97,
+  -   116,
+      105,
+  +   99,
+  +   32,
+  +   111,
+      118,
+      101,
+  +   114,
+  +   102,
+  +   108,
+  +   111,
+  +   119,
+      32,
+  +   111,
+      114,
+  +   32,
+  +   100,
+      111,
+  +   109,
+  +   97,
+  +   105,
+  +   110,
+  +   32,
+  +   101,
+  +   114,
+  +   114,
+      111,
+  +   114,
+  -   116,
+      13,
+      10
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic-error-fix/tests/compiler-on-error-cases.mjs:653:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 32 35 35 3a 37 30 3a 6e 75 6d 65 72 69 63 20 6f 76 65 72 66 6c 6f 77 20 6f 72 20 64 6f 6d 61 69 6e 20 65 72 72 6f 72 0d 0a>,
+    expected: <Buffer 32 31 3a 37 30 3a 4e 65 67 61 74 69 76 65 20 72 6f 6f 74 0d 0a>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-on-error-cases.mjs:644:9
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-closing-continuation (202.8134ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Buffer(41) [Uint8Array] [
+  - Buffer(21) [Uint8Array] [
+      50,
+  +   53,
+  +   53,
+  -   49,
+      58,
+      55,
+      48,
+      58,
+  +   110,
+  +   117,
+  +   109,
+  -   78,
+      101,
+  +   114,
+  -   103,
+  -   97,
+  -   116,
+      105,
+  +   99,
+  +   32,
+  +   111,
+      118,
+      101,
+  +   114,
+  +   102,
+  +   108,
+  +   111,
+  +   119,
+      32,
+  +   111,
+      114,
+  +   32,
+  +   100,
+      111,
+  +   109,
+  +   97,
+  +   105,
+  +   110,
+  +   32,
+  +   101,
+  +   114,
+  +   114,
+      111,
+  +   114,
+  -   116,
+      13,
+      10
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic-error-fix/tests/compiler-on-error-cases.mjs:653:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 32 35 35 3a 37 30 3a 6e 75 6d 65 72 69 63 20 6f 76 65 72 66 6c 6f 77 20 6f 72 20 64 6f 6d 61 69 6e 20 65 72 72 6f 72 0d 0a>,
+    expected: <Buffer 32 31 3a 37 30 3a 4e 65 67 61 74 69 76 65 20 72 6f 6f 74 0d 0a>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-on-error-cases.mjs:644:9
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: sqrt-complete-before-continuation (231.360044ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Buffer(41) [Uint8Array] [
+  - Buffer(21) [Uint8Array] [
+      50,
+  +   53,
+  +   53,
+  -   49,
+      58,
+      50,
+      48,
+      58,
+  +   110,
+  +   117,
+  +   109,
+  -   78,
+      101,
+  +   114,
+  -   103,
+  -   97,
+  -   116,
+      105,
+  +   99,
+  +   32,
+  +   111,
+      118,
+      101,
+  +   114,
+  +   102,
+  +   108,
+  +   111,
+  +   119,
+      32,
+  +   111,
+      114,
+  +   32,
+  +   100,
+      111,
+  +   109,
+  +   97,
+  +   105,
+  +   110,
+  +   32,
+  +   101,
+  +   114,
+  +   114,
+      111,
+  +   114,
+  -   116,
+      13,
+      10
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic-error-fix/tests/compiler-on-error-cases.mjs:653:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 32 35 35 3a 32 30 3a 6e 75 6d 65 72 69 63 20 6f 76 65 72 66 6c 6f 77 20 6f 72 20 64 6f 6d 61 69 6e 20 65 72 72 6f 72 0d 0a>,
+    expected: <Buffer 32 31 3a 32 30 3a 4e 65 67 61 74 69 76 65 20 72 6f 6f 74 0d 0a>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-on-error-cases.mjs:644:9
+✖ compiler ON ERROR / BBCSDL WASM: source cursor: continued-dim-negative-bound (173.967636ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Buffer(24) [Uint8Array] [
+  +   50,
+  +   53,
+  +   53,
+  - Buffer(25) [Uint8Array] [
+  -   49,
+  -   48,
+      58,
+      55,
+      48,
+      58,
+  +   98,
+  -   66,
+      97,
+      100,
+      32,
+  +   97,
+  +   114,
+  +   114,
+  +   97,
+  +   121,
+  -   68,
+  -   73,
+  -   77,
+      32,
+  +   98,
+  +   111,
+  +   117,
+  -   115,
+  -   116,
+  -   97,
+  -   116,
+  -   101,
+  -   109,
+  -   101,
+      110,
+  +   100,
+  -   116,
+      13,
+      10
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic-error-fix/tests/compiler-on-error-cases.mjs:653:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 32 35 35 3a 37 30 3a 62 61 64 20 61 72 72 61 79 20 62 6f 75 6e 64 0d 0a>,
+    expected: <Buffer 31 30 3a 37 30 3a 42 61 64 20 44 49 4d 20 73 74 61 74 65 6d 65 6e 74 0d 0a>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

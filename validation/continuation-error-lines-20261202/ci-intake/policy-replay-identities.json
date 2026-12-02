@@ -1,0 +1,464 @@
+{
+  "observed_at": "2026-12-02T20:22:58.349746+00:00",
+  "main": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "prs": {
+    "63": {
+      "number": 63,
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "merge_commit_sha": "cfcd760cc485fca854950aee08bb76725e813e2a",
+      "changed_files": 51,
+      "labels": [
+        {
+          "id": 13271398490,
+          "node_id": "LA_kwDOV_dKSc8AAAADFwl4Wg",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels/ci:compiler",
+          "name": "ci:compiler",
+          "description": "Run an optional CI qualification tier",
+          "color": "4266A8",
+          "default": false,
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "head": {
+        "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "ref": "work/debug-release-followthrough-20261202",
+        "repo": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      "base": {
+        "sha": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+        "ref": "main",
+        "repo": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      }
+    },
+    "64": {
+      "number": 64,
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "mergeable": true,
+      "mergeable_state": "clean",
+      "merge_commit_sha": "79297af116252e7a7ffd3606ed0925b9cb2379ac",
+      "changed_files": 13,
+      "labels": [
+        {
+          "id": 13271398490,
+          "node_id": "LA_kwDOV_dKSc8AAAADFwl4Wg",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels/ci:compiler",
+          "name": "ci:compiler",
+          "description": "Run an optional CI qualification tier",
+          "color": "4266A8",
+          "default": false,
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "head": {
+        "sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "ref": "feat/debug-basic-lines-20261202",
+        "repo": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      "base": {
+        "sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "ref": "work/debug-release-followthrough-20261202",
+        "repo": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      }
+    }
+  },
+  "runs": {
+    "63": [
+      {
+        "id": 46937174924,
+        "path": ".github/workflows/windows-wasm.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:14:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937092602,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46937174981,
+        "path": ".github/workflows/cpu-emulation.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:14:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937092792,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46937174910,
+        "path": ".github/workflows/compact-targets.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:14:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937092501,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46937175078,
+        "path": ".github/workflows/direct-targets.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:14:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937093232,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46937175004,
+        "path": ".github/workflows/sdl-bundles.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:14:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937092917,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46937175101,
+        "path": ".github/workflows/ci.yml",
+        "event": "pull_request",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 2,
+        "run_started_at": "2026-12-02T20:17:11Z",
+        "created_at": "2026-12-02T18:14:11Z",
+        "check_suite_id": 126937093287,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935887313,
+        "path": ".github/workflows/sdl-bundles.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:51Z",
+        "created_at": "2026-12-02T18:08:51Z",
+        "check_suite_id": 126932049580,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935887249,
+        "path": ".github/workflows/cpu-emulation.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:51Z",
+        "created_at": "2026-12-02T18:08:51Z",
+        "check_suite_id": 126932049215,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935887226,
+        "path": ".github/workflows/ci.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:51Z",
+        "created_at": "2026-12-02T18:08:51Z",
+        "check_suite_id": 126932049055,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935883676,
+        "path": ".github/workflows/ci.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:49Z",
+        "created_at": "2026-12-02T18:08:49Z",
+        "check_suite_id": 126932025722,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935883784,
+        "path": ".github/workflows/cpu-emulation.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:49Z",
+        "created_at": "2026-12-02T18:08:49Z",
+        "check_suite_id": 126932026396,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46935883640,
+        "path": ".github/workflows/sdl-bundles.yml",
+        "event": "push",
+        "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:08:49Z",
+        "created_at": "2026-12-02T18:08:49Z",
+        "check_suite_id": 126932025471,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      }
+    ],
+    "64": [
+      {
+        "id": 46940272471,
+        "path": ".github/workflows/direct-targets.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950606523,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46940272451,
+        "path": ".github/workflows/compact-targets.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950606434,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46940272359,
+        "path": ".github/workflows/windows-wasm.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950605920,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46940272338,
+        "path": ".github/workflows/cpu-emulation.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950605872,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46940272601,
+        "path": ".github/workflows/sdl-bundles.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950607261,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46940272487,
+        "path": ".github/workflows/ci.yml",
+        "event": "pull_request",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:27:16Z",
+        "created_at": "2026-12-02T18:27:16Z",
+        "check_suite_id": 126950606574,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46936186259,
+        "path": ".github/workflows/ci.yml",
+        "event": "push",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:10:28Z",
+        "created_at": "2026-12-02T18:10:28Z",
+        "check_suite_id": 126933467763,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46936186741,
+        "path": ".github/workflows/cpu-emulation.yml",
+        "event": "push",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:10:28Z",
+        "created_at": "2026-12-02T18:10:28Z",
+        "check_suite_id": 126933469221,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      },
+      {
+        "id": 46936186064,
+        "path": ".github/workflows/sdl-bundles.yml",
+        "event": "push",
+        "head_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "run_started_at": "2026-12-02T18:10:28Z",
+        "created_at": "2026-12-02T18:10:28Z",
+        "check_suite_id": 126933467094,
+        "repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        },
+        "head_repository": {
+          "full_name": "CrispStrobe/crispbasic"
+        }
+      }
+    ]
+  }
+}

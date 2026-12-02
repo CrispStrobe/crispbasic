@@ -1,0 +1,53 @@
+{
+  "evaluated_at": "2026-12-02T20:23:07.799Z",
+  "receipt": "ci-receipt-compact-20261202T202023Z.json",
+  "identities": "policy-replay-identities.json",
+  "main": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "observations": [
+    {
+      "number": 63,
+      "ineligible": null,
+      "required_success_count": 25,
+      "required_count": 26,
+      "reasons": [
+        "Workflow still queued: .github/workflows/ci.yml (46937175101)",
+        "Qualification queued: .github/workflows/ci.yml: Native compiled C on macOS arm64"
+      ]
+    },
+    {
+      "number": 64,
+      "ineligible": "PR must have same-repository head and main base",
+      "required_success_count": 26,
+      "required_count": 26,
+      "reasons": [
+        "PR metadata does not identify current main",
+        "Missing executed qualification: .github/workflows/ci.yml: source",
+        "Missing executed qualification: .github/workflows/ci.yml: imported-history",
+        "Missing executed qualification: .github/workflows/ci.yml: board-targets",
+        "Missing executed qualification: .github/workflows/ci.yml: Native x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native arm64",
+        "Missing executed qualification: .github/workflows/ci.yml: wasm",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI macos-15",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI macos-15-intel",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI windows-2025",
+        "Missing executed qualification: .github/workflows/ci.yml: Portable CLI windows-11-arm",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on macOS arm64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on macOS x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on Windows x64",
+        "Missing executed qualification: .github/workflows/ci.yml: Native compiled C on Windows ARM64",
+        "Missing executed qualification: .github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+        "Missing executed qualification: .github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+        "Missing executed qualification: .github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+        "Missing executed qualification: .github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+      ]
+    }
+  ]
+}

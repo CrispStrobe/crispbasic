@@ -1,0 +1,36 @@
+==41==LeakSanitizer has encountered a fatal error.
+==41==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==41==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+✖ compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (428.544424ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 509.136879
+
+✖ failing tests:
+
+test at ../crispbasic-baseline/tests/compiler-debug-session.test.mjs:48:1
+✖ compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (428.544424ms)
+  Error: Command failed: /tmp/crispbasic-debug-iEkBlj/debug_demo
+  ==41==LeakSanitizer has encountered a fatal error.
+  ==41==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+  ==41==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:943:11)
+      at execFileSync (node:child_process:979:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic-baseline/tests/compiler-debug-session.test.mjs:76:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '==41==LeakSanitizer has encountered a fatal error.\n==41==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1\n==41==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)\n' ],
+    pid: 41,
+    stdout: '',
+    stderr: '==41==LeakSanitizer has encountered a fatal error.\n==41==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1\n==41==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)\n'
+  }

@@ -1,0 +1,225 @@
+{
+  "observed_at": "2026-12-02T20:31:13.518Z",
+  "head": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+  "pr": {
+    "url": "https://github.com/CrispStrobe/crispbasic/pull/65",
+    "number": 65,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": false,
+    "body": "## Why\n\nPLAN Priority 14 preserves an exact continued-DIV counterexample from the #64 review: both interpreters report error 18 on BASIC line 70, while compiled programs report line 20. The parser already tracks physical evaluation/lookahead positions, but the generated BASIC error record stays at the statement start.\n\n## Resulting behavior\n\nSynchronize the existing physical error cursor and BASIC source record at expression, argument and array cursor updates. Preserve the failing DATA record and restore the READ cursor after successful reads. Keep debugger hooks, runtime error identities and source preparation unchanged.\n\nThe original source, including its blank record, remains verbatim in native/WASM parity tests. Fixed probes cover lookahead, early failures, caller/callee transitions, conversions, arrays, DATA and unnumbered source. The live debugger still stops at the handler's physical line 5 / BASIC line 80; the continued operand does not acquire a new stop.\n\n## Saved candidate\n\nHead `bec83d63090b60c7fcab1f57d5997c3a336fcbd5`, tree `4fd5d2d2cd0a3214e0eb3de9528f9191248590e4`.\n\nFour incremental remote checkpoints preserve the reproducer, implementation, target/debug regressions and documentation. This PR starts from #64 at `6815a0ae957dc84b63a98ec187365305c2766445`; #63/#64 and every contributing history remain ancestors. Remote trees were checked against the exact local snapshots.\n\n## Local qualification\n\n- Source: 402 passed; workflow policy: 91 passed.\n- Full native compiler parity: 1,044 passed; WASM parity: 935 passed; zero failures/skips. These complete runs include the first 25 added fixtures. The subsequent test-only expansion has 80 focused passes and a final complete error/debug replay (183 passes plus the one local sanitizer-host failure below).\n- Full compiler suite after the test expansion: 599 passed, 35 explicit tool/platform skips, one unchanged LeakSanitizer/ptrace host failure.\n- New focused native/WASM/core/debug qualification: 80 passed, zero skips; covers 38 fixtures per interpreter, all 34 target boundaries, 20 UBSan executions and direct/live debugger behavior in both numeric profiles.\n- Repository corpus: 97 programs, 170 compiled executions, 154 exact comparisons, zero unexpected failures.\n- Exact consumer export: 877 files verified; all 402 exported source tests passed. Release source inventory: passed, 899 entries, clean tree, lifecycle hooks disabled.\n- Independent review: both references agree on all 40 probe outputs; corrected generated profiles match all 76 trapped ERL observations and both successful cases. 46 previously wrong-line observations are fixed. 147 invariance checks preserve nontrapping generated C, source maps, debugger hook sites and unchanged runtime/protocol inputs.\n\nCounts overlap. The original full-strength debugger sanitizer test fails because LeakSanitizer cannot operate under this host's ptrace environment. The exact unchanged #64 baseline test and a minimal C malloc/free program fail with the same diagnostic. The requirement and original assertions remain unchanged; hosted sanitizer success is still required.\n\nNine independent probes retain five preexisting ERR/REPORT$ mismatch classes (negative SQR, negative DIM bounds, initializer overcapacity, invalid DIM axes and builtin-like numeric DATA text). Their baseline and candidate error identities are identical. The eight explicit ERL-only regression anchors do not claim complete error-identity parity. Exact cases are recorded as PLAN Priority 14 follow-ups.\n\n## Integration\n\nReady for review with `ci:compiler`. The complete current-head/current-main hosted gate remains required; stacked successes do not replace it. #63 currently waits for one macOS ARM64 runner-capacity job. After #63 integrates, #64 must qualify against actual main; this continuation then requires its own current-main qualification. No release or downstream repin is included.",
+    "title": "compiler: preserve BASIC error locations across continued expressions",
+    "base": "feat/debug-basic-lines-20261202",
+    "base_sha": "6815a0ae957dc84b63a98ec187365305c2766445",
+    "head": "fix/continuation-error-lines-20261202",
+    "head_sha": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "head_repo_id": 1475824201,
+    "head_repo_full_name": "CrispStrobe/crispbasic",
+    "merge_commit_sha": "baff550c96d2a052fe66b6cf3997caa31d6d73fa",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-02T20:26:12Z",
+    "updated_at": "2026-12-02T20:30:47Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 4,
+    "changed_files": 7,
+    "additions": 370,
+    "deletions": 52,
+    "display_url": "https://github.com/CrispStrobe/crispbasic/pull/65",
+    "display_title": "compiler: preserve BASIC error locations across continued expressions"
+  },
+  "runs": [
+    {
+      "run_id": 46964152458,
+      "result": {
+        "jobs": [
+          {
+            "id": 143760220483,
+            "name": "Native arm64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760220765,
+            "name": "board-targets",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760220798,
+            "name": "Native x64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760220891,
+            "name": "source",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760221015,
+            "name": "imported-history",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760221160,
+            "name": "wasm",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152458,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": 46964152381,
+      "result": {
+        "jobs": [
+          {
+            "id": 143760209004,
+            "name": "linux-arm64 on cortex-a53",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152381,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760211615,
+            "name": "linux-armv7 on cortex-a7",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152381,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": 46964152323,
+      "result": {
+        "jobs": [
+          {
+            "id": 143760209303,
+            "name": "Full SDL single offline HTML page",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760209637,
+            "name": "Full native SDL macos-arm64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760209679,
+            "name": "Full native SDL macos-x64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760210086,
+            "name": "Full SDL linux-x64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760210097,
+            "name": "Full SDL ARMv7 CPU execution",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760210487,
+            "name": "Full native SDL windows-arm64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760210495,
+            "name": "Full SDL linux-arm64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 143760211204,
+            "name": "Full native SDL windows-x64",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152323,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": 46964152465,
+      "result": {
+        "jobs": [
+          {
+            "id": 143760209068,
+            "name": "Windows x64 builds and executes WebAssembly",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 46964152465,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    }
+  ]
+}

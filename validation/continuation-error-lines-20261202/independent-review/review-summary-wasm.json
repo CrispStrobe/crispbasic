@@ -1,0 +1,163 @@
+{
+  "compilerSha256": "b0055df9151a2f19614f3ce994ce18c33d76b42ff49ca1208f379933c91a8594",
+  "cases": 40,
+  "compiledExecutions": 80,
+  "errorLineComparisons": 76,
+  "errorLineMismatches": [],
+  "correctedLineComparisons": 46,
+  "correctedCases": [
+    "array-initializer-comma-after-continuation",
+    "array-initializer-later-value-overflow",
+    "array-query-axis-later-record",
+    "array-query-closing-record",
+    "assignment-overflow-after-continuation",
+    "continued-dim-negative-bound",
+    "div-lookahead-record",
+    "div-rhs-record",
+    "later-argument-record",
+    "original-blank-record",
+    "read-data-builtin-error",
+    "read-data-function-error",
+    "read-data-overflow",
+    "read-data-success-after-function",
+    "read-data-undefined",
+    "read-numeric-data-type",
+    "sqrt-argument-continuation",
+    "sqrt-closing-continuation",
+    "three-record-div-lookahead",
+    "undefined-after-lookahead",
+    "unnumbered-after-rhs",
+    "whole-array-shape-later-record",
+    "whole-array-type-later-record"
+  ],
+  "retainedPreexistingErrorIdentityMismatches": [
+    [
+      "sqrt-argument-continuation",
+      "compiled-native-bbcsdl",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:70:numeric overflow or domain error\r\n",
+      "21:70:Negative root\r\n"
+    ],
+    [
+      "sqrt-argument-continuation",
+      "compiled-binary64",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:70:numeric overflow or domain error\r\n",
+      "21:70:Negative root\r\n"
+    ],
+    [
+      "sqrt-closing-continuation",
+      "compiled-native-bbcsdl",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:70:numeric overflow or domain error\r\n",
+      "21:70:Negative root\r\n"
+    ],
+    [
+      "sqrt-closing-continuation",
+      "compiled-binary64",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:70:numeric overflow or domain error\r\n",
+      "21:70:Negative root\r\n"
+    ],
+    [
+      "sqrt-complete-before-continuation",
+      "compiled-native-bbcsdl",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:20:numeric overflow or domain error\r\n",
+      "21:20:Negative root\r\n"
+    ],
+    [
+      "sqrt-complete-before-continuation",
+      "compiled-binary64",
+      "255:20:numeric overflow or domain error\r\n",
+      "255:20:numeric overflow or domain error\r\n",
+      "21:20:Negative root\r\n"
+    ],
+    [
+      "continued-dim-negative-bound",
+      "compiled-native-bbcsdl",
+      "255:20:bad array bound\r\n",
+      "255:70:bad array bound\r\n",
+      "10:70:Bad DIM statement\r\n"
+    ],
+    [
+      "continued-dim-negative-bound",
+      "compiled-binary64",
+      "255:20:bad array bound\r\n",
+      "255:70:bad array bound\r\n",
+      "10:70:Bad DIM statement\r\n"
+    ],
+    [
+      "read-data-builtin-error",
+      "compiled-native-bbcsdl",
+      "14:70:Bad use of array\r\n",
+      "14:200:Bad use of array\r\n",
+      "26:200:No such variable\r\n"
+    ],
+    [
+      "read-data-builtin-error",
+      "compiled-binary64",
+      "14:70:Bad use of array\r\n",
+      "14:200:Bad use of array\r\n",
+      "26:200:No such variable\r\n"
+    ],
+    [
+      "array-initializer-comma-before-continuation",
+      "compiled-native-bbcsdl",
+      "255:20:too many array initializers\r\n",
+      "255:20:too many array initializers\r\n",
+      "16:20:Syntax error\r\n"
+    ],
+    [
+      "array-initializer-comma-before-continuation",
+      "compiled-binary64",
+      "255:20:too many array initializers\r\n",
+      "255:20:too many array initializers\r\n",
+      "16:20:Syntax error\r\n"
+    ],
+    [
+      "array-initializer-comma-after-continuation",
+      "compiled-native-bbcsdl",
+      "255:20:too many array initializers\r\n",
+      "255:70:too many array initializers\r\n",
+      "16:70:Syntax error\r\n"
+    ],
+    [
+      "array-initializer-comma-after-continuation",
+      "compiled-binary64",
+      "255:20:too many array initializers\r\n",
+      "255:70:too many array initializers\r\n",
+      "16:70:Syntax error\r\n"
+    ],
+    [
+      "array-query-axis-later-record",
+      "compiled-native-bbcsdl",
+      "255:20:array dimension out of range\r\n",
+      "255:70:array dimension out of range\r\n",
+      "15:70:Bad subscript\r\n"
+    ],
+    [
+      "array-query-axis-later-record",
+      "compiled-binary64",
+      "255:20:array dimension out of range\r\n",
+      "255:70:array dimension out of range\r\n",
+      "15:70:Bad subscript\r\n"
+    ],
+    [
+      "array-query-closing-record",
+      "compiled-native-bbcsdl",
+      "255:20:array dimension out of range\r\n",
+      "255:70:array dimension out of range\r\n",
+      "15:70:Bad subscript\r\n"
+    ],
+    [
+      "array-query-closing-record",
+      "compiled-binary64",
+      "255:20:array dimension out of range\r\n",
+      "255:70:array dimension out of range\r\n",
+      "15:70:Bad subscript\r\n"
+    ]
+  ],
+  "fullOutputMatches": 62,
+  "scope": "WASM oracle checked; native oracle pending. All retained mismatch error codes/messages match baseline exactly; ERL fixed where previously incorrect."
+}

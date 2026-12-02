@@ -1,0 +1,38 @@
+✖ compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample (329.054952ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 423.665857
+
+✖ failing tests:
+
+test at tests/compiler-on-error-cases.mjs:643:9
+✖ compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample (329.054952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Buffer(7) [Uint8Array] [
+      49,
+      56,
+      58,
+  +   50,
+  -   55,
+      48,
+      13,
+      10
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/de65083529fd/crispbasic/tests/compiler-on-error-cases.mjs:652:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 31 38 3a 32 30 0d 0a>,
+    expected: <Buffer 31 38 3a 37 30 0d 0a>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,34 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 65,
+  "branch": "fix/continuation-error-lines-20261202",
+  "head": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+  "tree": "4fd5d2d2cd0a3214e0eb3de9528f9191248590e4",
+  "base": "6815a0ae957dc84b63a98ec187365305c2766445",
+  "checkpoints": [
+    {
+      "local": "e2821afe9ca5a97560cce061c688c419c68448a0",
+      "remote": "15823719dded3e74bc10274db0a488a90e4afbd5",
+      "tree": "2c4cb4210e9fcd01c8eb612d84db155f2d425423",
+      "treeEqual": true
+    },
+    {
+      "local": "b0833c8ff0ee62aff23d7cddfd791683746b2d0b",
+      "remote": "30bacbd6aad3b521baa0ab734a28e2f8f93bd4c3",
+      "tree": "e015fc90f05d23c33e7996dce31ac281f32fb325",
+      "treeEqual": true
+    },
+    {
+      "local": "5ca5e7703af874ed141fbfec652d439c68a18a78",
+      "remote": "fe29138d444dc3b14a0e762893d35bac76f1ad3b",
+      "tree": "f1ebb6ef12e9c8c965a1426700bf9e5cccd1cc05",
+      "treeEqual": true
+    },
+    {
+      "local": "1de4f012016d3646582628772403e5f7c929c8a4",
+      "remote": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+      "tree": "4fd5d2d2cd0a3214e0eb3de9528f9191248590e4",
+      "treeEqual": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "no-cont-data-type",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA \"x\"\n",
+    "status": "completed",
+    "output": "6:200:Type mismatch\r\n"
+  },
+  {
+    "id": "read-exhaustion-restores",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%,m%\n100 END\n200 DATA 2\n",
+    "status": "completed",
+    "output": "42:70:Out of data\r\n"
+  },
+  {
+    "id": "read-success-second-target",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n70 READ n%,a%(1)\n100 END\n200 DATA 2,3\n",
+    "status": "completed",
+    "output": "15:70:Bad subscript\r\n"
+  }
+]

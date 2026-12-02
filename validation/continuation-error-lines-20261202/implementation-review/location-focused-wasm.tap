@@ -1,0 +1,33 @@
+✔ compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample (239.632109ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: div-rhs-record (200.208459ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: div-lookahead-record (243.32096ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: exponent-before-lookahead (233.384742ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: parenthesis-before-lookahead (253.486461ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: undefined-before-lookahead (181.085058ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: undefined-after-lookahead (180.795762ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor only: sqrt-argument-continuation (210.03105ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor only: sqrt-closing-continuation (186.319417ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor only: sqrt-complete-before-continuation (224.232437ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: three-record-div-lookahead (223.3094ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: after-return-caller-record (201.428617ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: callee-error-record (196.342844ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: first-argument-before-next (204.257178ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: later-argument-record (214.825922ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: mid-type-before-later-side-effect (168.730172ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: array-bound-before-later-side-effect (219.839235ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: assignment-overflow-after-continuation (224.347235ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor only: continued-dim-negative-bound (185.13112ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: colon-after-continuation (220.283071ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-numeric-data-type (193.763106ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-data-undefined (200.841377ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: read-data-overflow (200.171814ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: unnumbered-after-rhs (196.590963ms)
+✔ compiler ON ERROR / BBCSDL WASM: source cursor: unnumbered-earlier-power (248.504582ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5329.871682

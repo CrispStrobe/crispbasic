@@ -1,0 +1,1038 @@
+{
+  "baseline": {
+    "path": "/workspace/scratch/de65083529fd/crispbasic",
+    "head": "ed1502df9da9d19f4b44b458f12c7de2d2dd59b4",
+    "compilerSha256": "1da593d7f9f6ab75942478ccfb8382a2793960f508e3a9ad8d195b3e71f459aa"
+  },
+  "candidate": {
+    "path": "/workspace/scratch/de65083529fd/crispbasic-error-fix",
+    "head": "b0833c8ff0ee62aff23d7cddfd791683746b2d0b",
+    "compilerSha256": "b0055df9151a2f19614f3ce994ce18c33d76b42ff49ca1208f379933c91a8594"
+  },
+  "results": [
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued literal strings concatenate across three physical records",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "fe1c066a22e601ecdf52ca8c2be920762fffd68efd74841b9ff1d1a0d58c274f",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued literal strings concatenate across three physical records",
+      "numericProfile": "binary64",
+      "sha256": "a176195fe2b1988b986f4d0269d534d3857b0ec78b4f3b2d6dad091fadfbb3cb",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued string functions keep evaluation order and results",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "f18b758b3b0c01645fc2e592c9c46b79cbc952b4347f424f8ceeffdb29deb5d4",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued string functions keep evaluation order and results",
+      "numericProfile": "binary64",
+      "sha256": "0ca64fe773915baa72bd407b4788176d47b5e79e9960c3a9fbd47a80892cd7e6",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arithmetic retains precedence and unary binding",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "08fe9cc3d9c0967978fea735fbbda0dc779c3fb24aa60186cb6c69440b057061",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arithmetic retains precedence and unary binding",
+      "numericProfile": "binary64",
+      "sha256": "9191324f4d4f8c40cb9f4ca352989565cbbbe426f74d890dec3e2693d97d6bc1",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT apostrophes follow completed function calls",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "d46ee8518b2c5d5312c6e438b90c9777e93f159a67799af1ebda96415fbb6198",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT apostrophes follow completed function calls",
+      "numericProfile": "binary64",
+      "sha256": "351326cb89fe61a298ff035abe5daa71b85ae853bde98cd1fb973ef62b055cd9",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT items retain width instead of merging numeric tokens",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "2107f7c5863e8b518ef4df4bfbbcddd241ef6ae5177e665c74847552353fe7ea",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT items retain width instead of merging numeric tokens",
+      "numericProfile": "binary64",
+      "sha256": "fb1e90047f67b4b4fb83a2684358c6f343ba8474f32a03170c1429e90c6c40df",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT preserves separators and Latin-1 strings",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "c70d1188269b124429d81592ce0b344eddfe036908a4a76a59a331cf9ee45288",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued PRINT preserves separators and Latin-1 strings",
+      "numericProfile": "binary64",
+      "sha256": "6bed34ea6e8a2aabde9f194810bae25e540006366d43a7ae812830f4672a34be",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued function arguments retain left-to-right side effects",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "b5167f699e836bc643e45880c05327771f7ceb9c184058cae9d42b37f61ef2d5",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued function arguments retain left-to-right side effects",
+      "numericProfile": "binary64",
+      "sha256": "05be798e41bd39f0c05d0c1a861e6a51fdd3839ac5b61b291161ba5ac0a9fc1f",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arguments may begin after an opening parenthesis",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "df35db9c41222e25fd45bd89f33c6110d7997ab75d9c95312742312ec2df146d",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arguments may begin after an opening parenthesis",
+      "numericProfile": "binary64",
+      "sha256": "0b84bdc6d6de489f1368b8eba0af63c1d3d69b106dd994a683cbce63554abb10",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued array expressions retain multidimensional indexing",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "87d909716c6cd8f02ef0be9a3ef087c02f32158f31dde2a0885b381c296f8dd4",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued array expressions retain multidimensional indexing",
+      "numericProfile": "binary64",
+      "sha256": "ed21ffec748f8d1775ef067a05321f2680fca42daca9ec927f5ccce8f05db051",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued statements execute within ordinary structured loops",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "0f4cc0e4ca835d9960da520f0305bd7e5de1b2b4e96535e7538a8f10edd0f851",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued statements execute within ordinary structured loops",
+      "numericProfile": "binary64",
+      "sha256": "04c675fecf740818baf948ee6b11ba608d3175cecfa8e3193f784d8cb30bb2f1",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arithmetic inside a parenthesis closes on a later record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "5c5c570303c9fe6de8b1e868e331b0134fc5604cd9eaa5628553646a137cf48c",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued arithmetic inside a parenthesis closes on a later record",
+      "numericProfile": "binary64",
+      "sha256": "ac15791fc9c70a92732a22e64945f984d6f13af6cacbd2a624c77ecb7c584ef6",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "literal backslashes remain data in strings REM and DATA",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9d97cdd6f9ccc42e3f26a2503fee89c4f24b81a5362482ed6255a460f532951f",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "literal backslashes remain data in strings REM and DATA",
+      "numericProfile": "binary64",
+      "sha256": "ccee3ffc50664767f4af8358422435c3ee264a7ac8946b0822d73c4ba2921e1f",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "numbered continuation records retain their source identities",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "5e36a36ded3072fa7a02178fb993f2b065bd8a620f6d08fed16d4c055179139a",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "numbered continuation records retain their source identities",
+      "numericProfile": "binary64",
+      "sha256": "f63d5928f15ccf19060483038e658ffeacf38bab91411db14659ff631fd1c48d",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued DIM declarations support multi-line arrays and structures",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "424be3249266592ef0e59399aba2b703e72ecd3c7c65fbde49882c27c4379efb",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued DIM declarations support multi-line arrays and structures",
+      "numericProfile": "binary64",
+      "sha256": "f2a81b62c087bbd2e2105e9b953f667568e39245a5f6046e560dc60aefcaf10d",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued structure fields may begin after adjacent opening braces",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "88e3875ff1fbc1334084b7f12ec2183ef297467ad6e13665569e05143ccc6a67",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "continued structure fields may begin after adjacent opening braces",
+      "numericProfile": "binary64",
+      "sha256": "8c1461d7a2dea4a372f1ec5647a304ff92e282ee48a8af3c37f682cfb182753b",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "division after a continued operand is attributed to that record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "e64e10e4b748df86f49567d2602d9c85c2664ac6cbf5a28787f52204205e6006",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "division after a continued operand is attributed to that record",
+      "numericProfile": "binary64",
+      "sha256": "1b7ae1795123d6386f22fb29d9da786f00a7ca4b8269d32c52b26d25792d2535",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "DIV lookahead crosses a continuation before performing the operation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "56ed6d1ed75cdde4af05f5be2fb9b3b9af7e3c1185b7e2cf2817f93dc3eaf0e8",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "DIV lookahead crosses a continuation before performing the operation",
+      "numericProfile": "binary64",
+      "sha256": "ae5bcf97d4bce2ec9eb229049d5deab9009d264e0e3824277e4375eb97fe8567",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "exponentiation fails before its subsequent continuation lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "0d2631d0b91f7175bf73f45e3d61ea5a3614151f75c9ce355fb17705e8aaf003",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "exponentiation fails before its subsequent continuation lookahead",
+      "numericProfile": "binary64",
+      "sha256": "d2902a28bb38e8fca407754268eaecf8c568caf72aa7d70f1688a5092a640583",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a closing parenthesis keeps inner arithmetic before the continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "0971d08bd1fc74834707bd4a23bc250ede5b09c9d441a21faabd569784a2431a",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a closing parenthesis keeps inner arithmetic before the continuation",
+      "numericProfile": "binary64",
+      "sha256": "08fce4f58dcc581f4be288784b178b05bfa964b6b25ee6e4fbdab9ede08e910e",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an undefined leaf before continuation fails before lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "7ea2663fde9637c5847032ede045a993af31d0608493e2f6b43d7783338f9915",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an undefined leaf before continuation fails before lookahead",
+      "numericProfile": "binary64",
+      "sha256": "e82922f19b7813aafdfed18db83fde23a14b315235f0b0dc2d192ae7825c5dd5",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an undefined leaf after continuation uses the later record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "b8cab53ee70a382e5342299d421cfdfc8a7c6ff639d15e0a4c0fdb560e2f543d",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an undefined leaf after continuation uses the later record",
+      "numericProfile": "binary64",
+      "sha256": "1dbea3a3b605e40f7937d60cbd58b8b7b84b0db3e6f5421bbbbba2b38b60acdd",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a failing complete builtin precedes following continuation lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "998bc5d05a28ad28e3336c42cdd3e041510ba58c053069cb9ee52afda4302a8f",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a failing complete builtin precedes following continuation lookahead",
+      "numericProfile": "binary64",
+      "sha256": "78e1a7605bb39200dec8ebd4be7d0bd75faabd7f238969ac5b0e6723b658ad12",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a builtin with a continued argument fails on the argument record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "de8ed0b5cfbaa3793a859d8bb2352976be45416d073628728a1e19d713e03855",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a builtin with a continued argument fails on the argument record",
+      "numericProfile": "binary64",
+      "sha256": "4933182c27dc3a79e3a6fae327d516a800611205e083051658f6e50675a60d57",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a builtin argument lookahead crosses the join before its closing parenthesis",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "1cb5805ac3afdf9aa756b90011575df5cbc8da22c014aabe2fbf6e164a9610df",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a builtin argument lookahead crosses the join before its closing parenthesis",
+      "numericProfile": "binary64",
+      "sha256": "41aef60bf735b240d3a06df8fbed40ecf8100b55e520273a243d1f33ef1c7649",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a continued FN call restores its caller line before later arithmetic",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "2da20a7833ac8b5f8fbf8932853826e56789e7bb4634c0ac742ec3b5298ea6e5",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a continued FN call restores its caller line before later arithmetic",
+      "numericProfile": "binary64",
+      "sha256": "5f9c66b267c959d29007f390dc5c323c1e4ddb4dfd9acddc50ded9f3ac8dbb28",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a function failure retains the function body source line",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "af19bd0cf1e0f94b79ba28e45b5fac535932e3f71e74404f1bc469aaacdbddf7",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a function failure retains the function body source line",
+      "numericProfile": "binary64",
+      "sha256": "292771379d1ff19a2567d5787b5654996432ff86775fbe63b10c72ce9c51648e",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a first FN argument fails before later continued arguments",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "79dad4621a79f0f1093f44e8d7089ec40a85b44463387cbb84bc50b04a3bdf54",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a first FN argument fails before later continued arguments",
+      "numericProfile": "binary64",
+      "sha256": "3b38f6d914f6b99da41deff64a638669b4d0a6bc17c11f84e8b14329952ed41d",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a later FN argument failure uses its continuation record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "dd1edc2b9c3f3a887bd784fbdc587401ac4476ea1766c18867a264af6e28acfa",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "a later FN argument failure uses its continuation record",
+      "numericProfile": "binary64",
+      "sha256": "21d379deb86d202509f15d5e93e7bc4dd519945b39c1e6b1a594230a075121b7",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an earlier string argument type failure prevents later continued effects",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "1d447fcc5f664904f64d8b26d2c09909657ac1c314b949ff29dea9f9765f33a4",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an earlier string argument type failure prevents later continued effects",
+      "numericProfile": "binary64",
+      "sha256": "d3b6d45a3513ac60a6f8e84ebc272d946f3e03a32fca7c2c4f561232e1169d56",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an earlier array bound failure prevents later continued effects",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc81297bd90a76d12f20f3b1f66939ad5ba1909e5dd91ac489e1bfeb377cb938",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "an earlier array bound failure prevents later continued effects",
+      "numericProfile": "binary64",
+      "sha256": "29e13d5f02044b732329a14fe5e9cbfae671b78bd1a843da34448a9bc901b177",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "numbered runtime failures retain physical and BASIC line identities",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "1f405b06e9b13404228b683ce43bd01e91fe24ba27429c33277b16e340ffc177",
+      "equal": true
+    },
+    {
+      "kind": "nontrapping-C-and-source-map",
+      "fixture": "numbered runtime failures retain physical and BASIC line identities",
+      "numericProfile": "binary64",
+      "sha256": "0890e61463ecc1f57fa668c4c52dc344ae90af0d476db5e38b6effe7ae0032bc",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "original-blank-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "38da95bddad33b04816733a1cc31590857c4653447924c61d7d948fc50c93a22",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "original-blank-record",
+      "numericProfile": "binary64",
+      "sha256": "38da95bddad33b04816733a1cc31590857c4653447924c61d7d948fc50c93a22",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "div-rhs-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "div-rhs-record",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "div-lookahead-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "div-lookahead-record",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "exponent-before-lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "exponent-before-lookahead",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "parenthesis-before-lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "parenthesis-before-lookahead",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "undefined-before-lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "undefined-before-lookahead",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "undefined-after-lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "undefined-after-lookahead",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-argument-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-argument-continuation",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-closing-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-closing-continuation",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-complete-before-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "sqrt-complete-before-continuation",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "three-record-div-lookahead",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8ec7127d2331a1f4bc4f9813ae85f4be9ae60319bf93a1689bb8809f9e050b66",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "three-record-div-lookahead",
+      "numericProfile": "binary64",
+      "sha256": "8ec7127d2331a1f4bc4f9813ae85f4be9ae60319bf93a1689bb8809f9e050b66",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "after-return-caller-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "after-return-caller-record",
+      "numericProfile": "binary64",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "callee-error-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "callee-error-record",
+      "numericProfile": "binary64",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "first-argument-before-next",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "first-argument-before-next",
+      "numericProfile": "binary64",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "later-argument-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "later-argument-record",
+      "numericProfile": "binary64",
+      "sha256": "44ba593171f5797d0d18302e9260f518f7ccb3743792b19fa3c04ac61536add3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "mid-type-before-later-side-effect",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "bec779e7e7f8721cd84ed5b46a9e6d8173c1a0011fb0715aea58145d876482a6",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "mid-type-before-later-side-effect",
+      "numericProfile": "binary64",
+      "sha256": "bec779e7e7f8721cd84ed5b46a9e6d8173c1a0011fb0715aea58145d876482a6",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-bound-before-later-side-effect",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "85f986e5a9f9c31853420285d6800b0b9941875c3509868efd6d4f8be3296d9e",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-bound-before-later-side-effect",
+      "numericProfile": "binary64",
+      "sha256": "85f986e5a9f9c31853420285d6800b0b9941875c3509868efd6d4f8be3296d9e",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "assignment-overflow-after-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "assignment-overflow-after-continuation",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "continued-dim-negative-bound",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "continued-dim-negative-bound",
+      "numericProfile": "binary64",
+      "sha256": "8398c19ec60aa269cc606aa55c09f3350014dc2c5becf601103e932b1ac5a250",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "colon-after-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "af51b8d8b8e3644726e58ba0f81523a96aa8b3dd4f3ae605234bae861dd0936b",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "colon-after-continuation",
+      "numericProfile": "binary64",
+      "sha256": "af51b8d8b8e3644726e58ba0f81523a96aa8b3dd4f3ae605234bae861dd0936b",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-numeric-data-type",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-numeric-data-type",
+      "numericProfile": "binary64",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-undefined",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-undefined",
+      "numericProfile": "binary64",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-div-zero",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-div-zero",
+      "numericProfile": "binary64",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-overflow",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-overflow",
+      "numericProfile": "binary64",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-builtin-error",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-builtin-error",
+      "numericProfile": "binary64",
+      "sha256": "9c2f07ad6719c87e7c8e5691e3f8b95bcebc0c932c969ad532fcdcab52811a21",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-function-error",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "de2238f966ec525961b2ae002a420bbdb29150628d0a5fbfd7c5339313c73160",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-function-error",
+      "numericProfile": "binary64",
+      "sha256": "de2238f966ec525961b2ae002a420bbdb29150628d0a5fbfd7c5339313c73160",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-success-after-function",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "5e37d317bf33b601579c20fc30c4a928f6944dbf0438d9752314aaa733abd4f3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-success-after-function",
+      "numericProfile": "binary64",
+      "sha256": "5e37d317bf33b601579c20fc30c4a928f6944dbf0438d9752314aaa733abd4f3",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-without-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "6bf3e3bf449b8847c80c550bc0ebbf8026ebea2c82a4799b18df6a3030fdac1a",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-data-without-continuation",
+      "numericProfile": "binary64",
+      "sha256": "6bf3e3bf449b8847c80c550bc0ebbf8026ebea2c82a4799b18df6a3030fdac1a",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "unnumbered-after-rhs",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "5c640c86bbc656e0e04e37f1368238432f4495f04ab3a6475eb79cd9152be5ee",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "unnumbered-after-rhs",
+      "numericProfile": "binary64",
+      "sha256": "5c640c86bbc656e0e04e37f1368238432f4495f04ab3a6475eb79cd9152be5ee",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "unnumbered-earlier-power",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "5c640c86bbc656e0e04e37f1368238432f4495f04ab3a6475eb79cd9152be5ee",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "unnumbered-earlier-power",
+      "numericProfile": "binary64",
+      "sha256": "5c640c86bbc656e0e04e37f1368238432f4495f04ab3a6475eb79cd9152be5ee",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-success-restores-callsite",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "6a1b46527379222f186dbbb00a49a67eae860896a515adf849b38b29bffa80ae",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-success-restores-callsite",
+      "numericProfile": "binary64",
+      "sha256": "6a1b46527379222f186dbbb00a49a67eae860896a515adf849b38b29bffa80ae",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-success-restores-callsite-named-data",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "4badd0a410ca66aca84422dd82859fff77ae96341fd03094d93db75bb1de3313",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "read-success-restores-callsite-named-data",
+      "numericProfile": "binary64",
+      "sha256": "4badd0a410ca66aca84422dd82859fff77ae96341fd03094d93db75bb1de3313",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-comma-before-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-comma-before-continuation",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-comma-after-continuation",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-comma-after-continuation",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-first-value-overflow",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-first-value-overflow",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-later-value-overflow",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-initializer-later-value-overflow",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-query-axis-later-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-query-axis-later-record",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-query-closing-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "array-query-closing-record",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "whole-array-shape-later-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "whole-array-shape-later-record",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "whole-array-type-later-record",
+      "numericProfile": "native-bbcsdl",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "debug-hook-sites-and-source-map",
+      "fixture": "whole-array-type-later-record",
+      "numericProfile": "binary64",
+      "sha256": "cc64ebe627d818bde20c1580fc633a726762c9452ae42a952917c36230ed0445",
+      "equal": true
+    },
+    {
+      "kind": "unchanged-source-input",
+      "path": "src/source.mjs",
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+      "equal": true
+    },
+    {
+      "kind": "unchanged-source-input",
+      "path": "src/compiler/runtime.mjs",
+      "sha256": "9d6f5c2bb5c42333ea528e76bc8d3049189bdee8e560897a059d793b933b4d12",
+      "equal": true
+    },
+    {
+      "kind": "unchanged-source-input",
+      "path": "src/compiler/compact.mjs",
+      "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+      "equal": true
+    },
+    {
+      "kind": "unchanged-source-input",
+      "path": "src/debug-protocol.mjs",
+      "sha256": "19d8b73eca841079a3796a297a97aba011618d3c6a5be259fac5f52fdbef6675",
+      "equal": true
+    },
+    {
+      "kind": "unchanged-source-input",
+      "path": "src/compiled-debug-session.mjs",
+      "sha256": "22bba0b954977a0103d83fb8fb944d947cbbfa09a90edce21541b941520a2bca",
+      "equal": true
+    }
+  ]
+}

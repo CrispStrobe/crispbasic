@@ -1,0 +1,20 @@
+✔ debug protocol validators and default non-debug invariance (7.477233ms)
+✔ compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (319.223807ms)
+✔ continued arithmetic ERL and handler breakpoint coordinates remain independent (294.062097ms)
+✔ BASIC breakpoints select numbered statements and preserve PROC step/next/out depth (358.19447ms)
+✔ replacing physical and BASIC breakpoint sets never retains the other coordinate kind (171.470558ms)
+✔ BASIC breakpoints follow original continuation token locations and accepted upper bound (412.867246ms)
+✔ BASIC breakpoints use automatically assigned lines and ignore non-statement locations (143.201785ms)
+✔ debug step-over and global/local error unwinding retain the actual PROC frame depth (260.127958ms)
+✔ debug snapshots preserve exact int64, real precision and all BASIC string bytes (316.16236ms)
+✔ terminate cancels running code and empty loops, while dispose absorbs pipe closure (355.602582ms)
+✔ cooperative debugger termination flushes the existing managed file cache (138.41922ms)
+✔ compiled command parser refuses lookalikes, oversized and truncated JSON commands (114.453812ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2961.491453

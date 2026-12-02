@@ -1,0 +1,1127 @@
+{
+  "tag": "candidate-initial",
+  "candidateRoot": "/workspace/scratch/de65083529fd/crispbasic-error-fix",
+  "compilerSha256": "b0055df9151a2f19614f3ce994ce18c33d76b42ff49ca1208f379933c91a8594",
+  "results": [
+    {
+      "id": "original-blank-record",
+      "source": "10 ON ERROR GOTO 80\n20 x%=1 DIV\\\n\n70 \\0\n80 PRINT ;ERR;\":\";ERL\n90 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "div-rhs-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1 DIV\\\n70 \\0\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "div-lookahead-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1 DIV 0\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "exponent-before-lookahead",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=0^-1\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:20:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:20:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:20:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "parenthesis-before-lookahead",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=(1 DIV 0)\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:20:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:20:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:20:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "undefined-before-lookahead",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=missing%\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:20:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:20:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "undefined-after-lookahead",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1+\\\n70 \\missing%\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:70:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:70:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:70:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "sqrt-argument-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(\\\n70 \\-1)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "sqrt-closing-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1\\\n70 \\)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "sqrt-complete-before-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1)\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:numeric overflow or domain error\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "three-record-div-lookahead",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1 DIV\\\n40 \\0\\\n70 \\+1\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "after-return-caller-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=FNvalue(\\\n70 \\2) DIV 0\n100 END\n200 DEF FNvalue(n%)=n%\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "callee-error-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=FNvalue(\\\n70 \\2)\n100 END\n200 DEF FNvalue(n%)=1 DIV 0\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:200:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:200:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:200:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "first-argument-before-next",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=FNvalue(missing%,\\\n70 \\2)\n100 END\n200 DEF FNvalue(a,b)=a+b\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:20:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:20:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "later-argument-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=FNvalue(1,\\\n70 \\missing%)\n100 END\n200 DEF FNvalue(a,b)=a+b\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:70:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:70:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:70:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "mid-type-before-later-side-effect",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x$=MID$(42,\\\n70 \\FNside)\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-bound-before-later-side-effect",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(2,\\\n70 \\FNside)\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "15:20:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "15:20:Bad subscript\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "15:20:Bad subscript\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "assignment-overflow-after-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1E100\\\n70 \\+0\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:70:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:70:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:70:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "continued-dim-negative-bound",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(\\\n70 \\-1)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "10:70:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:bad array bound\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:bad array bound\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "colon-after-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1+\\\n70 \\2:y%=1 DIV 0\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-numeric-data-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA \"x\"\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:200:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:200:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:200:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-undefined",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA missing%\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-div-zero",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA 1 DIV 0\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA 1E100\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:200:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:200:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:200:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-builtin-error",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA SQR(-1)\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "14:200:Bad use of array\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "14:200:Bad use of array\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-function-error",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA FNbad\n300 DEF FNbad=1 DIV 0\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-success-after-function",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA FNvalue\n300 DEF FNvalue=2\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "26:200:No such variable\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-data-without-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA 1 DIV 0\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "unnumbered-after-rhs",
+      "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nx%=1 DIV\\\n\\0\nEND\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:3:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:3:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:3:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "unnumbered-earlier-power",
+      "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nx=0^-1\\\n\\+1\nEND\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:2:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:2:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:2:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-success-restores-callsite",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA 2\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-success-restores-callsite-named-data",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 d%=2\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA d%\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-before-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1,\\\n70 \\2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-after-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1\\\n70 \\,2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "16:70:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-first-value-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1E100,\\\n70 \\2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-later-value-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1,\\\n70 \\1E100\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:70:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:70:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:70:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-query-axis-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),\\\n70 \\2)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-query-closing-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),2\\\n70 \\)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:70:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "whole-array-shape-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1),b%(2)\n20 a%()=b%(\\\n70 \\)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:70:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:70:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:70:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "whole-array-type-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 PROCf(a%(\\\n70 \\))\n100 END\n200 DEF PROCf(a$())\n210 ENDPROC\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:70:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:70:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:70:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

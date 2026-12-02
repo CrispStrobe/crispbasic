@@ -1,0 +1,13 @@
+{
+  "source": "#include <stdlib.h>\nint main(void) { void *p = malloc(16); free(p); return 0; }\n",
+  "compile": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "run": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "==11==LeakSanitizer has encountered a fatal error.\n==11==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1\n==11==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)\n"
+  }
+}

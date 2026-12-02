@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-02T20:20:40.204884+00:00",
+  "endpoint": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143724021790",
+  "response": {
+    "id": 143724021790,
+    "run_id": 46937175101,
+    "workflow_name": "CrispBASIC native and WASM runtimes",
+    "head_branch": "work/debug-release-followthrough-20261202",
+    "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46937175101",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOV_dKSc8AAAAhdp6IHg",
+    "head_sha": "5fa18dc08e538102ebafa10df3843505fd25343f",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143724021790",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46937175101/job/143724021790",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-02T19:38:42Z",
+    "started_at": "2026-12-02T19:38:42Z",
+    "completed_at": "2026-12-02T20:15:48Z",
+    "name": "Native compiled C on macOS arm64",
+    "steps": [],
+    "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143724021790",
+    "labels": [
+      "macos-15"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "runner_group_id": 0,
+    "runner_group_name": ""
+  }
+}

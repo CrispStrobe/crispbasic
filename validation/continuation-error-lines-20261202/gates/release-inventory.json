@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "scope": "source-package-inventory",
+  "lifecycleScripts": "disabled",
+  "status": "passed",
+  "name": "@crispstrobe/crispbasic",
+  "version": "0.1.0-dev.8",
+  "license": "BSD-3-Clause",
+  "changelogPresent": true,
+  "gitClean": true,
+  "pack": {
+    "filename": "crispstrobe-crispbasic-0.1.0-dev.8.tgz",
+    "entryCount": 899,
+    "size": 8346721,
+    "unpackedSize": 16194910
+  },
+  "errors": []
+}

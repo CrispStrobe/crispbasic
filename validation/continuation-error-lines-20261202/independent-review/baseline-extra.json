@@ -1,0 +1,288 @@
+{
+  "tag": "baseline-extra",
+  "candidateRoot": "/workspace/scratch/de65083529fd/crispbasic",
+  "compilerSha256": "1da593d7f9f6ab75942478ccfb8382a2793960f508e3a9ad8d195b3e71f459aa",
+  "start": 30,
+  "results": [
+    {
+      "id": "read-success-restores-callsite",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA 2\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "read-success-restores-callsite-named-data",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 d%=2\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA d%\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "18:70:Division by zero\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "18:70:Division by zero\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-before-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1,\\\n70 \\2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-after-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1\\\n70 \\,2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "16:70:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:too many array initializers\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-first-value-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1E100,\\\n70 \\2\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-later-value-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1,\\\n70 \\1E100\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "20:70:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "20:20:Number too big\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-query-axis-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),\\\n70 \\2)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "array-query-closing-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),2\\\n70 \\)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "255:20:array dimension out of range\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "whole-array-shape-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1),b%(2)\n20 a%()=b%(\\\n70 \\)\n100 END\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:70:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "whole-array-type-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 PROCf(a%(\\\n70 \\))\n100 END\n200 DEF PROCf(a$())\n210 ENDPROC\n",
+      "routes": [
+        {
+          "name": "wasm",
+          "status": "completed",
+          "stdout": "6:70:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "compiled-native-bbcsdl",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        },
+        {
+          "name": "compiled-binary64",
+          "status": 0,
+          "signal": null,
+          "stdout": "6:20:Type mismatch\r\n",
+          "stderr": "",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

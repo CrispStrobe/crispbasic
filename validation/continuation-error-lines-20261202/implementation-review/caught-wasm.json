@@ -1,0 +1,98 @@
+[
+  {
+    "name": "division after a continued operand is attributed to that record",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=1 DIV\\\n40 \\0\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n18:40:Division by zero\r\n"
+  },
+  {
+    "name": "DIV lookahead crosses a continuation before performing the operation",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=1 DIV 0\\\n40 \\+1\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n18:40:Division by zero\r\n"
+  },
+  {
+    "name": "exponentiation fails before its subsequent continuation lookahead",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=0^-1\\\n40 \\+1\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n18:30:Division by zero\r\n"
+  },
+  {
+    "name": "a closing parenthesis keeps inner arithmetic before the continuation",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=(1 DIV 0)\\\n40 \\+1\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n18:30:Division by zero\r\n"
+  },
+  {
+    "name": "an undefined leaf before continuation fails before lookahead",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=missing%\\\n40 \\+1\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n26:30:No such variable\r\n"
+  },
+  {
+    "name": "an undefined leaf after continuation uses the later record",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=1+\\\n40 \\missing%\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n26:40:No such variable\r\n"
+  },
+  {
+    "name": "a failing complete builtin precedes following continuation lookahead",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=SQR(-1)\\\n40 \\+1\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n21:30:Negative root\r\n"
+  },
+  {
+    "name": "a builtin with a continued argument fails on the argument record",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=SQR(\\\n40 \\-1)\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n21:40:Negative root\r\n"
+  },
+  {
+    "name": "a builtin argument lookahead crosses the join before its closing parenthesis",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=SQR(-1\\\n40 \\)\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n21:40:Negative root\r\n"
+  },
+  {
+    "name": "a continued FN call restores its caller line before later arithmetic",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=FNvalue(\\\n40 \\2) DIV 0\n50 END\n60 DEF FNvalue(n)=n\n",
+    "status": "completed",
+    "output": "before\r\n18:40:Division by zero\r\n"
+  },
+  {
+    "name": "a function failure retains the function body source line",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=FNvalue(\\\n40 \\2)\n50 END\n60 DEF FNvalue(n)=1 DIV 0\n",
+    "status": "completed",
+    "output": "before\r\n18:60:Division by zero\r\n"
+  },
+  {
+    "name": "a first FN argument fails before later continued arguments",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=FNvalue(missing%,\\\n40 \\2)\n50 END\n60 DEF FNvalue(a,b)=a+b\n",
+    "status": "completed",
+    "output": "before\r\n26:30:No such variable\r\n"
+  },
+  {
+    "name": "a later FN argument failure uses its continuation record",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x=FNvalue(1,\\\n40 \\missing%)\n50 END\n60 DEF FNvalue(a,b)=a+b\n",
+    "status": "completed",
+    "output": "before\r\n26:40:No such variable\r\n"
+  },
+  {
+    "name": "an earlier string argument type failure prevents later continued effects",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x$=MID$(42,\\\n40 \\FNside)\n50 END\n60 DEF FNside\n70 PRINT \"unexpected\"\n80 =1\n",
+    "status": "completed",
+    "output": "before\r\n6:30:Type mismatch\r\n"
+  },
+  {
+    "name": "an earlier array bound failure prevents later continued effects",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1,1)\n30 PRINT \"before\"\n40 x=a%(2,\\\n50 \\FNside)\n60 END\n70 DEF FNside\n80 PRINT \"unexpected\"\n90 =1\n",
+    "status": "completed",
+    "output": "before\r\n15:40:Bad subscript\r\n"
+  },
+  {
+    "name": "numbered runtime failures retain physical and BASIC line identities",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PRINT \"before\"\n30 x%=1 DIV\\\n40 \\0\n50 END\n",
+    "status": "completed",
+    "output": "before\r\n18:40:Division by zero\r\n"
+  }
+]

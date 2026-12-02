@@ -1,0 +1,100 @@
+[
+  {
+    "gate": "source-final",
+    "command": "npm test",
+    "sourceCommit": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "log": "gates/source-final.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "workflow",
+    "command": "node --test .github/tests/*.test.mjs",
+    "sourceCommit": "15823719dded3e74bc10274db0a488a90e4afbd5",
+    "note": "Workflow and policy sources are unchanged in the final candidate.",
+    "log": "gates/workflow.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "native-parity",
+    "command": "npm run test:compiler:parity",
+    "sourceCommit": "30bacbd6aad3b521baa0ab734a28e2f8f93bd4c3",
+    "localCommit": "72533ee",
+    "log": "gates/native-parity.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "wasm-parity",
+    "command": "npm run test:compiler:wasm-parity",
+    "sourceCommit": "30bacbd6aad3b521baa0ab734a28e2f8f93bd4c3",
+    "localCommit": "72533ee",
+    "log": "gates/wasm-parity.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "compiler",
+    "command": "npm run test:compiler",
+    "sourceCommit": "fe29138d444dc3b14a0e762893d35bac76f1ad3b",
+    "localCommit": "659c6ea",
+    "note": "Documentation follow-through occurred during this run; compiler and test inputs were unchanged.",
+    "log": "gates/compiler.log",
+    "exitCode": 1
+  },
+  {
+    "gate": "error-debug",
+    "command": "node --test tests/compiler-on-error.test.mjs tests/compiler-on-error-wasm.test.mjs tests/compiler-on-error-core.test.mjs tests/compiler-debug-session.test.mjs",
+    "sourceCommit": "fe29138d444dc3b14a0e762893d35bac76f1ad3b",
+    "localCommit": "659c6ea",
+    "log": "gates/final-error-debug.log",
+    "exitCode": 1
+  },
+  {
+    "gate": "corpus",
+    "command": "npm run audit:corpus -- --output ../continuation-evidence/corpus.json",
+    "sourceCommit": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "log": "gates/corpus.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "vendor-export",
+    "command": "node .github/scripts/check-vendor-export.mjs",
+    "sourceCommit": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "log": "gates/vendor-export.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "release-inventory",
+    "command": "npm run verify:release -- --json --require-clean-git",
+    "sourceCommit": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "log": "gates/release-inventory.log",
+    "exitCode": 0
+  },
+  {
+    "gate": "address-ub-debug-diagnostic",
+    "command": "ASAN_OPTIONS=detect_leaks=0 node --test tests/compiler-debug-session.test.mjs",
+    "sourceCommit": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+    "log": "gates/address-ub-debug-diagnostic.log",
+    "exitCode": 0,
+    "note": "Separate diagnostic only; not leak qualification."
+  },
+  {
+    "gate": "original-reproducer-native",
+    "command": "node --test --test-name-pattern='debugger-review ERL' tests/compiler-on-error.test.mjs",
+    "sourceCommit": "15823719dded3e74bc10274db0a488a90e4afbd5",
+    "log": "gates/baseline-root-native.log",
+    "exitCode": 1
+  },
+  {
+    "gate": "original-reproducer-wasm",
+    "command": "node --test --test-name-pattern='debugger-review ERL' tests/compiler-on-error-wasm.test.mjs",
+    "sourceCommit": "15823719dded3e74bc10274db0a488a90e4afbd5",
+    "log": "gates/baseline-root-wasm.log",
+    "exitCode": 1
+  },
+  {
+    "gate": "baseline-debug-sanitizer",
+    "command": "node --test --test-name-pattern='supports breakpoints, step,' tests/compiler-debug-session.test.mjs",
+    "sourceCommit": "6815a0ae957dc84b63a98ec187365305c2766445",
+    "log": "gates/baseline-lsan-debug.log",
+    "exitCode": 1
+  }
+]
