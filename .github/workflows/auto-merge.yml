@@ -1,13 +1,23 @@
 name: Auto-merge green pull requests
 
 on:
-  check_suite:
+  # Actions-created check_suite events do not trigger another workflow.
+  # Never include this workflow in the list or execute candidate code here.
+  workflow_run:
+    workflows:
+      - CrispBASIC native and WASM runtimes
+      - CrispBASIC ARM CPU emulation
+      - Full BBCSDL executable and offline page bundles
+      - Direct CrispBASIC target qualification
+      - Compact CrispBASIC CPU qualification
+      - Windows WebAssembly toolchain qualification
     types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  actions: read
   checks: read
   statuses: read
 
@@ -17,86 +27,24 @@ concurrency:
 
 jobs:
   auto-merge:
-    if: github.event_name == 'workflow_dispatch' || github.event.check_suite.conclusion == 'success'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REPO: ${{ github.repository }}
-      EVENT_NAME: ${{ github.event_name }}
-      HEAD_SHA: ${{ github.event.check_suite.head_sha }}
+    timeout-minutes: 10
     steps:
-      - name: Merge same-repository PRs when all checks are green
-        run: |
-          node - <<'EOF'
-          const { execFileSync } = require('node:child_process');
-
-          function ghApi(endpoint, args = []) {
-            const out = execFileSync('gh', ['api', endpoint, ...args], { encoding: 'utf8' });
-            return out.trim() ? JSON.parse(out) : null;
-          }
-
-          const repo = process.env.REPO;
-          const eventName = process.env.EVENT_NAME;
-          const targetSha = process.env.HEAD_SHA || '';
-          const selfCheckName = 'auto-merge';
-
-          const openPrs = ghApi(`repos/${repo}/pulls?state=open&base=main&per_page=100`);
-          const candidates = openPrs.filter((pr) => {
-            if (pr.draft) return false;
-            if (!pr.head || !pr.head.repo || pr.head.repo.full_name !== repo) return false;
-            const labels = (pr.labels || []).map((l) => String(l.name || '').toLowerCase());
-            if (labels.includes('do-not-merge') || labels.includes('hold')) return false;
-            if (eventName === 'check_suite' && targetSha && pr.head.sha !== targetSha) return false;
-            return true;
-          });
-
-          for (const pr of candidates) {
-            const sha = pr.head.sha;
-            const checksRes = ghApi(`repos/${repo}/commits/${sha}/check-runs?per_page=100`);
-            const runs = (checksRes.check_runs || []).filter((r) => r.name !== selfCheckName);
-            const passed = runs.filter((r) => r.status === 'completed' && r.conclusion === 'success');
-            const pending = runs.filter((r) => r.status !== 'completed');
-            const failed = runs.filter(
-              (r) =>
-                r.status === 'completed' &&
-                !['success', 'skipped', 'neutral'].includes(r.conclusion)
-            );
-
-            const statusRes = ghApi(`repos/${repo}/commits/${sha}/status`);
-            const commitStatusOk =
-              !statusRes ||
-              statusRes.total_count === 0 ||
-              statusRes.state === 'success';
-
-            console.log(
-              `PR #${pr.number} (${sha.slice(0, 7)}): passed=${passed.length} pending=${pending.length} failed=${failed.length} commitStatus=${statusRes?.state ?? 'none'}`
-            );
-
-            if (passed.length === 0 || pending.length > 0 || failed.length > 0 || !commitStatusOk) {
-              continue;
-            }
-
-            const detail = ghApi(`repos/${repo}/pulls/${pr.number}`);
-            if (detail.mergeable === false || detail.mergeable_state === 'dirty') {
-              console.log(`PR #${pr.number} has merge conflicts; skipping.`);
-              continue;
-            }
-
-            try {
-              execFileSync(
-                'gh',
-                [
-                  'api',
-                  '-X', 'PUT',
-                  `repos/${repo}/pulls/${pr.number}/merge`,
-                  '-f', `sha=${sha}`,
-                  '-f', 'merge_method=merge'
-                ],
-                { stdio: 'inherit' }
-              );
-              console.log(`Merged PR #${pr.number}.`);
-            } catch (err) {
-              console.log(`Could not merge PR #${pr.number}: ${err.message}`);
-            }
-          }
-          EOF
+      - name: Read the trusted default-branch policy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Merge only a completely qualified current integration
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          POLICY_SHA: ${{ github.sha }}
+          GATE_RUN_ID: ${{ github.run_id }}
+        run: node .github/scripts/auto-merge.mjs
