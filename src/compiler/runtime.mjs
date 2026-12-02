@@ -781,7 +781,13 @@ static int cb_compare(cb_value a,cb_value b) {
     return (a.number>b.number)-(a.number<b.number);
 }
 static int cb_equal(cb_value a,cb_value b){return cb_compare(a,b)==0;}
-static int cb_truth(cb_value value){int yes=cb_as_int64(value)!=0;cb_release(value);return yes;}
+static int cb_truth(cb_value value){
+    int yes;
+    /* A condition owns its value even when conversion raises a trapped
+     * error. Release a string before longjmp and retain BBC's error 6. */
+    if(value.string){cb_release(value);cb_fail("type mismatch: number required");}
+    yes=cb_as_int64(value)!=0;cb_release(value);return yes;
+}
 static cb_value cb_unary(const char *operation,cb_value value) {
     long double n=cb_number(value);
     if(!strcmp(operation,"NOT")){int64_t i=cb_as_int64(value);cb_release(value);return cb_integer_value(~i);}
