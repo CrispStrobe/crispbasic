@@ -60,19 +60,39 @@ All 684 native/binary64 builds, 68 artifact builds across 34 targets, and the
 Pico/Uno cold boots passed. Both contributing histories and every original
 program, expected byte and budget are preserved; immutable receipts are below.
 
+The consumer adoption [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073)
+merged as `342c7cc16af5b6f6e512388e77e27cbcfaddebbc`, with the exact qualified
+tree `1a04db1464d8c1f9577d832ee5892f78f705636d` and supplier `944b88cc` in both
+pins. It preserves the editor repairs in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078)
+and the browser-server repair in [#2058](https://github.com/CrispStrobe/brickwright/pull/2058);
+both were marked merged through ancestry. Each selected eight-job hosted gate
+passed, including all 15 production browser scenarios and three Code route
+probes. Independent review verified the exact 853-file supplier export,
+compiler locks and shipped assets, preserving current ACK/Cowgol packages and
+all other supplier pins. [The hosted proof](https://github.com/CrispStrobe/brickwright/blob/3711390942807a027d67285b8ae929606b5de10c/docs/qualification/crispbasic-corrected-production-20261202/hosted/README.md)
+and [consumer integration record](ACK-INTEGRATION.md#current-adoption-and-browser-qualification)
+retain the complete scope and results. Neither source integration nor these
+checks establish a deployed-editor release.
+
+Both downstream locks name the qualified implementation merge `944b88cc`.
+The status and README follow-through in #55 changes only Markdown and does
+not require another compiler/runtime qualification or supplier repin.
+
 | Work still open | Integration point / next action |
 | --- | --- |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073) candidate `365409fbbf48f0a2f3c6fb1d2ed3bae992b7aea6` selects supplier `944b88cc` in both pins. Independent review verified the exact 853-file export, all compiler locks and staged assets, plus preserved current ACK/Cowgol packages and the existing #2058 repair. It includes the independent-draft target/runtime and compiler-feedback fixes from [#2078](https://github.com/CrispStrobe/brickwright/pull/2078); that repair's combination with current main passes all 15 production browser scenarios and three Code route probes locally. Final hosted repair/adoption gates remain pending. |
 | Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), head `b5b534335553e75d21e0d39730bb34e771e02f3b`, proposes forwarding signals received before the child PID is installed. It remains separate pending its own review and full current-base qualification. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
 
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
 with the Linux/macOS boundary explicit for native compiled SDL graphics.
 The later overlapping matrix proposal [#54](https://github.com/CrispStrobe/crispbasic/pull/54)
-has been reviewed against qualified #53: its fixture passes unchanged on both
-references and both generated profiles, while its narrower runtime would
-restore restrictions that #53 correctly removed. Preserve its source branch
-and useful fixture variants; do not integrate that superseded runtime.
+was closed as superseded after review against qualified #53. Its fixture passes
+unchanged on both references and both generated profiles, while its narrower
+runtime would restore restrictions that #53 correctly removed. The source
+branch, exact diffs and useful fixture variants remain preserved in the
+[immutable reconciliation record](https://github.com/CrispStrobe/crispbasic/blob/06872328a9d819c3d9eaea1cac3b5dd0a94d1f93/validation/matrix-destinations-20261202/reconciliation/pr54-and-readme51/README.md).
+A future test-only extraction can retain that history without importing the
+superseded runtime.
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -786,5 +806,7 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
 - [x] `windows-arm64` SDL bundle passes PE validation and native execution on
       Windows ARM64 CI; PR #31 is merged. Optional macOS signing/notarization
       configuration is implemented, without claiming a public notarized release.
-- [ ] Downstream consumer pin updated with passing integration/browser suites,
-      and `ACK-INTEGRATION.md` checklist items verified and checked off.
+- [x] Downstream consumer pins updated to `944b88cc` through merged #2073,
+      with passing integration/browser suites, both selected hosted gates and
+      the verified `ACK-INTEGRATION.md` boundary checklist. Actual consumer
+      main `342c7cc1` retains the tested tree and preserved repair histories.
