@@ -8,6 +8,17 @@ The full hosted 26-job qualification against the current main base remains a
 separate merge requirement. Consumer and external-corpus pin advances remain
 subject to that qualification.
 
+## First hosted infrastructure failure
+
+SDL ARMv7 job `143250841027` failed before building source: `apt-get update`
+received a `noble-security` armhf package index of 530284 bytes where the
+Ubuntu mirror metadata expected 531980 bytes, and exited 100. The original
+[job log](logs/hosted-armv7-sdl-attempt1.log) and
+[non-passing observation](hosted-observations.json) are retained. The mirror
+reported a possible sync in progress. No source or workflow change was made.
+A targeted retry was still pending when this observation was archived; this
+attempt does not qualify as a passed gate.
+
 ## Observed contract and narrow change
 
 Both qualified native and WASM interpreters accept an independently written

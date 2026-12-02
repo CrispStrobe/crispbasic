@@ -511,6 +511,14 @@
   },
   "qualificationLimit": "Full hosted 26-job qualification against the current main base is still required. This branch is evidence only and does not change candidate53 or the consumer/corpus pins.",
   "artifacts": {
+    "README.md": {
+      "bytes": 7769,
+      "sha256": "128e7b7c3927c95fd4829a3a9e9d39099330c52a472f875965d2b9863cfd3f37"
+    },
+    "hosted-observations.json": {
+      "bytes": 930,
+      "sha256": "a537a46b2a447aa00e635d2da223ac09d43669cf3b9a3de2b3cd44b750cb31fe"
+    },
     "logs/after-fix.log": {
       "bytes": 19658,
       "sha256": "7428cfed7d91f6d87b7ff0d87e03e657259d5a47af9ad8671cec1038b396d8ec"
@@ -543,6 +551,10 @@
       "bytes": 15675,
       "sha256": "a65e33b47d9b88a580e13a774ec05f2c42b1b1afa36a10eef8ac74960cfd08df"
     },
+    "logs/hosted-armv7-sdl-attempt1.log": {
+      "bytes": 19528,
+      "sha256": "d3a9357c47936b435fc06d8aa5163b362fbcf5367af9b2ea5b9c41ed7a10cafc"
+    },
     "logs/reproducer-af03762.log": {
       "bytes": 23537,
       "sha256": "47ad218dd9f9912245a9a56ddb8e27c35fa7820aa325b29c182a01c19952869b"
@@ -571,5 +583,6 @@
       "bytes": 68512,
       "sha256": "dc751fbb4ae7ff9894050f05cc0d2b48304b3492ecf4bf2c7b2777caeababce0"
     }
-  }
+  },
+  "hostedObservations": "hosted-observations.json"
 }
