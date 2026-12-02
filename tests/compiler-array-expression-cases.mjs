@@ -110,7 +110,50 @@ export const arrayExpressionErrors = [
     {name: 'matrix dot product refuses mismatched numeric element types', source: source(
         'DIM a%(1,1),b(1,1),c(1,1)', 'PRINT "before"', 'c()=a%().b()', 'END'), line: 3, code: 6},
     {name: 'matrix dot product refuses mismatched inner dimensions', source: source(
-        'DIM a%(1,2),b%(1,1),c%(1,1)', 'PRINT "before"', 'c%()=a%().b%()', 'END'), line: 3, code: 6}
+        'DIM a%(1,2),b%(1,1),c%(1,1)', 'PRINT "before"', 'c%()=a%().b%()', 'END'), line: 3, code: 6},
+    ...['0,1', '1,0', '0,0,1'].map(bounds => ({
+        name: `vector dot product refuses a nonsingleton destination (${bounds}) before later effects`, source: source(
+            `DIM left%(2),right%(2),out%(${bounds})`, 'PRINT "before"',
+            'out%()=left%().right%()+(FNside)', 'END', 'DEF FNside', 'PRINT "bad"', '=1'), line: 3, code: 6})),
+    ...[4, 6].map(bound => ({
+        name: `matrix dot product refuses destination element count ${bound + 1} instead of six`, source: source(
+            `DIM left%(1,1),right%(1,2),out%(${bound})`, 'PRINT "before"',
+            'out%()=left%().right%()+(FNside)', 'END', 'DEF FNside', 'PRINT "bad"', '=1'), line: 3, code: 6})),
+    ...[['0,0,0', '0'], ['0', '0,0,0']].map(([left, right]) => ({
+        name: `matrix dot product refuses rank-three operands (${left}) and (${right})`, source: source(
+            `DIM left%(${left}),right%(${right}),out%(0,0)`, 'PRINT "before"',
+            'out%()=left%().right%()', 'END'), line: 3, code: 6})),
+    {name: 'matrix dot product requires the destination numeric element type to match', source: source(
+        'DIM left%(2),right%(2),out(0,0)', 'PRINT "before"',
+        'out()=left%().right%()', 'END'), line: 3, code: 6},
+    {name: 'matrix dot product refuses string operands and destination', source: source(
+        'DIM left$(2),right$(2),out$(0,0)', 'PRINT "before"',
+        'out$()=left$().right$()', 'END'), line: 3, code: 6}
+];
+
+// Destination rank and bounds are independent of the product's row/column
+// layout. These original examples have fixed native and WASM byte anchors.
+export const matrixDestinationCases = [
+    {name: 'vector dot product fills singleton destinations of different ranks', source: source(
+        'DIM left%(2),right%(2),flat%(0),matrix%(0,0),cube%(0,0,0)',
+        'left%()=2:right%()=3',
+        'flat%()=left%().right%():matrix%()=left%().right%():cube%()=left%().right%()',
+        'PRINT ;flat%(0);"|";matrix%(0,0);"|";cube%(0,0,0)', 'END'), output: '18|18|18\r\n'},
+    ...['5', '2,1', '1,0,2'].map(bounds => ({
+        name: `matrix dot product fills destination (${bounds}) in storage order`, source: source(
+            `DIM left%(1,1),right%(1,2),out%(${bounds}),flat%(5)`,
+            'left%()=1,2,3,4:right%()=2,3,4,5,6,7', 'out%()=left%().right%()',
+            'flat%()=out%()', 'FOR i%=0 TO 5:PRINT ;flat%(i%);"|";:NEXT:PRINT', 'END'),
+        output: '12|15|18|26|33|40|\r\n'})),
+    {name: 'matrix-vector dot product fills a rank-three destination', source: source(
+        'DIM left%(1,1),right%(1),out%(0,0,1)', 'left%()=1,2,3,4:right%()=2,3',
+        'out%()=left%().right%()', 'PRINT ;out%(0,0,0);"|";out%(0,0,1)', 'END'), output: '8|18\r\n'},
+    {name: 'vector-matrix dot product fills a rank-three destination', source: source(
+        'DIM left%(1),right%(1,2),out%(0,0,2)', 'left%()=1,2:right%()=2,3,4,5,6,7',
+        'out%()=left%().right%()', 'PRINT ;out%(0,0,0);"|";out%(0,0,1);"|";out%(0,0,2)', 'END'), output: '12|15|18\r\n'},
+    {name: 'real vector dot product stages a singleton compound assignment', source: source(
+        'DIM left#(1),right#(1),out#(0,0)', 'left#()=1.5,-2:right#()=2,4:out#()=7',
+        'out#()+=left#().right#()', 'PRINT ;out#(0,0)', 'END'), output: '2\r\n'}
 ];
 
 arrayExpressionCases.push(
@@ -125,7 +168,8 @@ arrayExpressionCases.push(
         'a%()=1,2,3,4 : b%()=1,0,0,1 : c%()=10,10,10,10',
         'a%()=a%().a%() : c%()+=a%().b%()',
         'PRINT ;a%(0,0);"|";a%(0,1);"|";a%(1,0);"|";a%(1,1);"|";c%(0,0);"|";c%(1,1)',
-        'END'), output: '7|10|15|22|17|32\r\n'}
+        'END'), output: '7|10|15|22|17|32\r\n'},
+    ...matrixDestinationCases
 );
 
 export function registerArrayExpressions({name, createSession, numericProfile, binary64Arithmetic = numericProfile === 'binary64'}) {
