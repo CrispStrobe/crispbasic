@@ -9,6 +9,7 @@ import {verifyNativeCompiledExecutable} from '../src/compiler-targets.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 import {fileRecordCases} from './compiler-file-record-corpus.mjs';
+import {onErrorScopeCases} from './compiler-on-error-cases.mjs';
 import {assertRecordBytes, prepareRecordCase} from './compiler-file-record-helpers.mjs';
 
 const cases = [
@@ -17,22 +18,9 @@ const cases = [
         source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 ERROR 100,"global"\n',
         output: '100:20:global\r\n'
     },
-    {
-        name: 'local handler unwinds nested owned strings and arrays repeatedly',
-        source: [
-            's$="global":caught%=0',
-            'FOR i%=1 TO 16:PROCouter:NEXT',
-            'PRINT s$;":";caught%', 'END',
-            'DEF PROCouter',
-            'ON ERROR LOCAL caught%+=1:ENDPROC',
-            'PROCinner', 'ENDPROC',
-            'DEF PROCinner',
-            'LOCAL s$,a$()', 'DIM a$(4)',
-            's$=STRING$(128,"x"):a$(2)=s$+"!"',
-            'ERROR 99,"nested"', 'ENDPROC'
-        ].join('\n') + '\n',
-        output: 'global:16\r\n'
-    },
+    // Preserve the original source; native and WASM observe its final LOCAL
+    // scalar value after the error discards the inner frame's saved binding.
+    onErrorScopeCases.find(fixture => fixture.id === 'original-exact'),
     {
         name: 'RESTORE ERROR rethrows from a local handler to its caller',
         source: [
