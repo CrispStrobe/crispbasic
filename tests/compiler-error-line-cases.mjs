@@ -2,9 +2,9 @@
 // Independent numbered/unnumbered probes of continuation lookahead, error
 // order and DATA cursor movement. Fixed bytes are checked against both pinned
 // interpreter profiles by the existing ON ERROR parity suites.
-// The four "cursor only" probes isolate source location. The preserved full
-// probes separately record existing SQR and DIM error-code/message mismatches;
-// they do not establish parity for those error identities.
+// Eight "cursor only" probes isolate source location. Preserved full probes
+// separately record existing SQR/DIM/initializer error-identity mismatches;
+// these cases do not establish parity for those error codes or messages.
 export const errorLineCases = [
     {
         "name": "source cursor: div-rhs-record",
@@ -125,5 +125,70 @@ export const errorLineCases = [
         "name": "source cursor: unnumbered-earlier-power",
         "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nx=0^-1\\\n\\+1\nEND\n",
         "output": "18:2:Division by zero\r\n"
+    },
+    {
+        "name": "source cursor: read-success-restores-callsite",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA 2\n",
+        "output": "18:70:Division by zero\r\n"
+    },
+    {
+        "name": "source cursor: read-success-restores-callsite-named-data",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 d%=2\n20 dummy%=1+\\\n30 \\1\n70 READ n%:x%=1 DIV 0\n100 END\n200 DATA d%\n",
+        "output": "18:70:Division by zero\r\n"
+    },
+    {
+        "name": "source cursor only: array-initializer-comma-before-continuation",
+        "source": "10 ON ERROR PRINT ;ERL:END\n15 DIM a%(0)\n20 a%()=1,\\\n70 \\2\n100 END\n",
+        "output": "20\r\n"
+    },
+    {
+        "name": "source cursor only: array-initializer-comma-after-continuation",
+        "source": "10 ON ERROR PRINT ;ERL:END\n15 DIM a%(0)\n20 a%()=1\\\n70 \\,2\n100 END\n",
+        "output": "70\r\n"
+    },
+    {
+        "name": "source cursor: array-initializer-first-value-overflow",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1E100,\\\n70 \\2\n100 END\n",
+        "output": "20:20:Number too big\r\n"
+    },
+    {
+        "name": "source cursor: array-initializer-later-value-overflow",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1,\\\n70 \\1E100\n100 END\n",
+        "output": "20:70:Number too big\r\n"
+    },
+    {
+        "name": "source cursor only: array-query-axis-later-record",
+        "source": "10 ON ERROR PRINT ;ERL:END\n15 DIM a%(1)\n20 x%=DIM(a%(),\\\n70 \\2)\n100 END\n",
+        "output": "70\r\n"
+    },
+    {
+        "name": "source cursor only: array-query-closing-record",
+        "source": "10 ON ERROR PRINT ;ERL:END\n15 DIM a%(1)\n20 x%=DIM(a%(),2\\\n70 \\)\n100 END\n",
+        "output": "70\r\n"
+    },
+    {
+        "name": "source cursor: whole-array-shape-later-record",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1),b%(2)\n20 a%()=b%(\\\n70 \\)\n100 END\n",
+        "output": "6:70:Type mismatch\r\n"
+    },
+    {
+        "name": "source cursor: whole-array-type-later-record",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 PROCf(a%(\\\n70 \\))\n100 END\n200 DEF PROCf(a$())\n210 ENDPROC\n",
+        "output": "6:70:Type mismatch\r\n"
+    },
+    {
+        "name": "source cursor: no-cont-data-type",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA \"x\"\n",
+        "output": "6:200:Type mismatch\r\n"
+    },
+    {
+        "name": "source cursor: read-exhaustion-restores",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%,m%\n100 END\n200 DATA 2\n",
+        "output": "42:70:Out of data\r\n"
+    },
+    {
+        "name": "source cursor: read-success-second-target",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n70 READ n%,a%(1)\n100 END\n200 DATA 2,3\n",
+        "output": "15:70:Bad subscript\r\n"
     }
 ];
