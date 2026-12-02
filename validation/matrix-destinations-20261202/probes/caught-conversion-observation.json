@@ -1,0 +1,71 @@
+{
+  "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+  "source": "10 DIM left#(1,1),right#(1,1),out%(1,1)\n20 left#()=1,0,0,1:right#()=1,0,0,2147483648:out%()=9\n30 ON ERROR PRINT ;ERR;\":\";out%(0,0);\",\";out%(0,1);\",\";out%(1,0);\",\";out%(1,1):END\n40 out%()=left#().right#()\n50 PRINT \"unreachable\"\n60 END\n",
+  "results": [
+    {
+      "profile": "native-bbcsdl",
+      "reference": {
+        "status": "completed",
+        "backend": "bbcsdl-native",
+        "output": {
+          "0": 50,
+          "1": 48,
+          "2": 58,
+          "3": 57,
+          "4": 44,
+          "5": 57,
+          "6": 44,
+          "7": 57,
+          "8": 44,
+          "9": 57,
+          "10": 13,
+          "11": 10
+        },
+        "text": "20:9,9,9,9\r\n",
+        "diagnostics": "",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 13
+      },
+      "compiled": {
+        "status": 0,
+        "stdout": "20:9,9,9,9\r\n",
+        "stderr": ""
+      }
+    },
+    {
+      "profile": "binary64",
+      "reference": {
+        "status": "completed",
+        "backend": "bbcsdl-wasm",
+        "output": {
+          "0": 50,
+          "1": 48,
+          "2": 58,
+          "3": 57,
+          "4": 44,
+          "5": 57,
+          "6": 44,
+          "7": 57,
+          "8": 44,
+          "9": 57,
+          "10": 13,
+          "11": 10
+        },
+        "text": "20:9,9,9,9\r\n",
+        "diagnostics": "",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 168
+      },
+      "compiled": {
+        "status": 0,
+        "stdout": "20:9,9,9,9\r\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "expectedText": "20:9,9,9,9\r\n",
+  "verified": true,
+  "scope": "Independent review probe: a caught overflow on a later result element preserves the complete destination in both references and compiled profiles. The frozen implementation candidate was not changed."
+}

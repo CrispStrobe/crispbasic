@@ -1,0 +1,3017 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-02 06:46:40 UTC",
+  "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+  "base": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+  "merge": "19a33f95ffc060e7b9a89c3d116445dbd07ce71c",
+  "mergeParents": [
+    "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc"
+  ],
+  "mergeTree": "ce9400d9578710b80895956d70e28199deff3509",
+  "labels": [
+    "ci:compiler"
+  ],
+  "trustedPolicy": {
+    "commit": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "path": ".github/scripts/auto-merge.mjs",
+    "sha256": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1"
+  },
+  "eligibility": "PR is closed, merged, or draft",
+  "reasons": [],
+  "required": 26,
+  "successful": 26,
+  "failed": [],
+  "missing": [],
+  "jobs": [
+    {
+      "name": ".github/workflows/ci.yml: source",
+      "runId": 46819919946,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143250808848,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:06:26Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819919946/job/143250808848",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:05:58Z",
+          "completed_at": "2026-12-02T06:06:00Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:06:00Z",
+          "completed_at": "2026-12-02T06:06:04Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:06:04Z",
+          "completed_at": "2026-12-02T06:06:08Z"
+        },
+        {
+          "name": "Run npm test",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:06:08Z",
+          "completed_at": "2026-12-02T06:06:14Z"
+        },
+        {
+          "name": "Run node --test .github/tests/*.test.mjs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:06:14Z",
+          "completed_at": "2026-12-02T06:06:14Z"
+        },
+        {
+          "name": "Run node .github/scripts/check-vendor-export.mjs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:06:14Z",
+          "completed_at": "2026-12-02T06:06:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:06:22Z",
+          "completed_at": "2026-12-02T06:06:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-02T06:06:23Z",
+          "completed_at": "2026-12-02T06:06:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T06:06:23Z",
+          "completed_at": "2026-12-02T06:06:23Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: imported-history",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272969170,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:24:38Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272969170",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:24:33Z",
+          "completed_at": "2026-12-02T06:24:34Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:24:34Z",
+          "completed_at": "2026-12-02T06:24:36Z"
+        },
+        {
+          "name": "Preserve the extracted package baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:24:36Z",
+          "completed_at": "2026-12-02T06:24:36Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:24:36Z",
+          "completed_at": "2026-12-02T06:24:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:24:37Z",
+          "completed_at": "2026-12-02T06:24:37Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: board-targets",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272939430,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:22:35Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272939430",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:22:23Z",
+          "completed_at": "2026-12-02T06:22:24Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:22:24Z",
+          "completed_at": "2026-12-02T06:22:28Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:22:28Z",
+          "completed_at": "2026-12-02T06:22:32Z"
+        },
+        {
+          "name": "Check out bw-board at the pins.json commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:22:32Z",
+          "completed_at": "2026-12-02T06:22:33Z"
+        },
+        {
+          "name": "The committed catalog equals the pinned supplier source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:22:33Z",
+          "completed_at": "2026-12-02T06:22:33Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:22:33Z",
+          "completed_at": "2026-12-02T06:22:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:22:33Z",
+          "completed_at": "2026-12-02T06:22:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:22:33Z",
+          "completed_at": "2026-12-02T06:22:33Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native x64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272895594,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:09:09Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272895594",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:06:36Z",
+          "completed_at": "2026-12-02T06:06:37Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:06:37Z",
+          "completed_at": "2026-12-02T06:06:38Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:06:38Z",
+          "completed_at": "2026-12-02T06:06:39Z"
+        },
+        {
+          "name": "Install native build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:06:39Z",
+          "completed_at": "2026-12-02T06:06:47Z"
+        },
+        {
+          "name": "Check source preparation and release workflow",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:06:47Z",
+          "completed_at": "2026-12-02T06:07:03Z"
+        },
+        {
+          "name": "Build the pinned headless core",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:07:03Z",
+          "completed_at": "2026-12-02T06:07:22Z"
+        },
+        {
+          "name": "Run real native runtime and CLI tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:07:22Z",
+          "completed_at": "2026-12-02T06:07:23Z"
+        },
+        {
+          "name": "Verify the independent C99 compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:07:23Z",
+          "completed_at": "2026-12-02T06:09:05Z"
+        },
+        {
+          "name": "Run the standalone example",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:09:05Z",
+          "completed_at": "2026-12-02T06:09:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:09:05Z",
+          "completed_at": "2026-12-02T06:09:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:09:06Z",
+          "completed_at": "2026-12-02T06:09:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:09:06Z",
+          "completed_at": "2026-12-02T06:09:06Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native arm64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272893473,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:45:14Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272893473",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:42:29Z",
+          "completed_at": "2026-12-02T06:42:29Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:42:29Z",
+          "completed_at": "2026-12-02T06:42:30Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:42:30Z",
+          "completed_at": "2026-12-02T06:42:31Z"
+        },
+        {
+          "name": "Install native build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:42:31Z",
+          "completed_at": "2026-12-02T06:42:43Z"
+        },
+        {
+          "name": "Check source preparation and release workflow",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:42:43Z",
+          "completed_at": "2026-12-02T06:43:00Z"
+        },
+        {
+          "name": "Build the pinned headless core",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:43:00Z",
+          "completed_at": "2026-12-02T06:43:17Z"
+        },
+        {
+          "name": "Run real native runtime and CLI tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:43:17Z",
+          "completed_at": "2026-12-02T06:43:19Z"
+        },
+        {
+          "name": "Verify the independent C99 compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:43:19Z",
+          "completed_at": "2026-12-02T06:45:11Z"
+        },
+        {
+          "name": "Run the standalone example",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:45:11Z",
+          "completed_at": "2026-12-02T06:45:11Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:45:11Z",
+          "completed_at": "2026-12-02T06:45:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:45:11Z",
+          "completed_at": "2026-12-02T06:45:12Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:45:12Z",
+          "completed_at": "2026-12-02T06:45:12Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: wasm",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272933741,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:18:19Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272933741",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:11:54Z",
+          "completed_at": "2026-12-02T06:11:55Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:11:55Z",
+          "completed_at": "2026-12-02T06:11:56Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:11:56Z",
+          "completed_at": "2026-12-02T06:11:57Z"
+        },
+        {
+          "name": "Check out the pinned SDK installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:11:57Z",
+          "completed_at": "2026-12-02T06:11:58Z"
+        },
+        {
+          "name": "Install the validated Emscripten toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:11:58Z",
+          "completed_at": "2026-12-02T06:12:22Z"
+        },
+        {
+          "name": "Install native parity and browser test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:12:22Z",
+          "completed_at": "2026-12-02T06:13:13Z"
+        },
+        {
+          "name": "Build both real interpreter backends",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:13:13Z",
+          "completed_at": "2026-12-02T06:13:40Z"
+        },
+        {
+          "name": "Build and verify portable compiled WASM applications for both targets and every logical board",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:13:40Z",
+          "completed_at": "2026-12-02T06:13:56Z"
+        },
+        {
+          "name": "Retain the complete portable compiled application qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:13:56Z",
+          "completed_at": "2026-12-02T06:13:58Z"
+        },
+        {
+          "name": "Retain the pinned WASM build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:13:58Z",
+          "completed_at": "2026-12-02T06:14:00Z"
+        },
+        {
+          "name": "Verify WASM lifecycle and restricted host operations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:14:00Z",
+          "completed_at": "2026-12-02T06:14:15Z"
+        },
+        {
+          "name": "Compare both backends against fixed expected results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-02T06:14:15Z",
+          "completed_at": "2026-12-02T06:14:16Z"
+        },
+        {
+          "name": "Compare binary64 compiled C against the independent WASM interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T06:14:16Z",
+          "completed_at": "2026-12-02T06:15:56Z"
+        },
+        {
+          "name": "Verify external corpus execution with both real references",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-02T06:15:56Z",
+          "completed_at": "2026-12-02T06:15:59Z"
+        },
+        {
+          "name": "Audit every repository BASIC program through interpreter and compiler routes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T06:15:59Z",
+          "completed_at": "2026-12-02T06:16:48Z"
+        },
+        {
+          "name": "Retain the complete source census and execution receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:16:48Z",
+          "completed_at": "2026-12-02T06:16:50Z"
+        },
+        {
+          "name": "Verify real browser workers and offline single-file bundles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:16:50Z",
+          "completed_at": "2026-12-02T06:18:14Z"
+        },
+        {
+          "name": "Retain compiled application browser execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:18:14Z",
+          "completed_at": "2026-12-02T06:18:15Z"
+        },
+        {
+          "name": "Post Check out the pinned SDK installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34,
+          "started_at": "2026-12-02T06:18:15Z",
+          "completed_at": "2026-12-02T06:18:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35,
+          "started_at": "2026-12-02T06:18:16Z",
+          "completed_at": "2026-12-02T06:18:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36,
+          "started_at": "2026-12-02T06:18:16Z",
+          "completed_at": "2026-12-02T06:18:16Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37,
+          "started_at": "2026-12-02T06:18:16Z",
+          "completed_at": "2026-12-02T06:18:16Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272896282,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:29:45Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272896282",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:29:27Z",
+          "completed_at": "2026-12-02T06:29:29Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:29:29Z",
+          "completed_at": "2026-12-02T06:29:30Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:29:30Z",
+          "completed_at": "2026-12-02T06:29:31Z"
+        },
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:29:31Z",
+          "completed_at": "2026-12-02T06:29:32Z"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:29:32Z",
+          "completed_at": "2026-12-02T06:29:34Z"
+        },
+        {
+          "name": "Restore this exact commit's compiled application artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:29:34Z",
+          "completed_at": "2026-12-02T06:29:35Z"
+        },
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:29:35Z",
+          "completed_at": "2026-12-02T06:29:38Z"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:29:38Z",
+          "completed_at": "2026-12-02T06:29:41Z"
+        },
+        {
+          "name": "Preserve host-specific compiled application execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:29:41Z",
+          "completed_at": "2026-12-02T06:29:42Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:29:42Z",
+          "completed_at": "2026-12-02T06:29:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:29:42Z",
+          "completed_at": "2026-12-02T06:29:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:29:43Z",
+          "completed_at": "2026-12-02T06:29:43Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272948068,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:32:02Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272948068",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:31:44Z",
+          "completed_at": "2026-12-02T06:31:45Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:31:45Z",
+          "completed_at": "2026-12-02T06:31:48Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:31:48Z",
+          "completed_at": "2026-12-02T06:31:49Z"
+        },
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:31:49Z",
+          "completed_at": "2026-12-02T06:31:49Z"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:31:49Z",
+          "completed_at": "2026-12-02T06:31:51Z"
+        },
+        {
+          "name": "Restore this exact commit's compiled application artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:31:51Z",
+          "completed_at": "2026-12-02T06:31:52Z"
+        },
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:31:52Z",
+          "completed_at": "2026-12-02T06:31:56Z"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:31:56Z",
+          "completed_at": "2026-12-02T06:31:58Z"
+        },
+        {
+          "name": "Preserve host-specific compiled application execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:31:58Z",
+          "completed_at": "2026-12-02T06:31:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:31:59Z",
+          "completed_at": "2026-12-02T06:31:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:31:59Z",
+          "completed_at": "2026-12-02T06:31:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:31:59Z",
+          "completed_at": "2026-12-02T06:32:00Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272896893,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:31:04Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272896893",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:30:34Z",
+          "completed_at": "2026-12-02T06:30:36Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:30:36Z",
+          "completed_at": "2026-12-02T06:30:39Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:30:39Z",
+          "completed_at": "2026-12-02T06:30:40Z"
+        },
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:30:40Z",
+          "completed_at": "2026-12-02T06:30:42Z"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:30:42Z",
+          "completed_at": "2026-12-02T06:30:46Z"
+        },
+        {
+          "name": "Restore this exact commit's compiled application artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:30:46Z",
+          "completed_at": "2026-12-02T06:30:48Z"
+        },
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:30:48Z",
+          "completed_at": "2026-12-02T06:30:53Z"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:30:53Z",
+          "completed_at": "2026-12-02T06:30:58Z"
+        },
+        {
+          "name": "Preserve host-specific compiled application execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:30:58Z",
+          "completed_at": "2026-12-02T06:31:00Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:31:00Z",
+          "completed_at": "2026-12-02T06:31:00Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:31:00Z",
+          "completed_at": "2026-12-02T06:31:01Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:31:01Z",
+          "completed_at": "2026-12-02T06:31:02Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272896921,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:30:30Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272896921",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:30:03Z",
+          "completed_at": "2026-12-02T06:30:04Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:30:04Z",
+          "completed_at": "2026-12-02T06:30:09Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:30:09Z",
+          "completed_at": "2026-12-02T06:30:13Z"
+        },
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:30:13Z",
+          "completed_at": "2026-12-02T06:30:14Z"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:30:14Z",
+          "completed_at": "2026-12-02T06:30:17Z"
+        },
+        {
+          "name": "Restore this exact commit's compiled application artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:30:17Z",
+          "completed_at": "2026-12-02T06:30:18Z"
+        },
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:30:18Z",
+          "completed_at": "2026-12-02T06:30:22Z"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:30:22Z",
+          "completed_at": "2026-12-02T06:30:26Z"
+        },
+        {
+          "name": "Preserve host-specific compiled application execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:30:26Z",
+          "completed_at": "2026-12-02T06:30:27Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:30:27Z",
+          "completed_at": "2026-12-02T06:30:27Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:30:27Z",
+          "completed_at": "2026-12-02T06:30:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:30:29Z",
+          "completed_at": "2026-12-02T06:30:29Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272897507,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:31:24Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272897507",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:30:43Z",
+          "completed_at": "2026-12-02T06:30:45Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:30:45Z",
+          "completed_at": "2026-12-02T06:30:53Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:30:53Z",
+          "completed_at": "2026-12-02T06:30:59Z"
+        },
+        {
+          "name": "Restore this exact commit's qualified portable interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:30:59Z",
+          "completed_at": "2026-12-02T06:31:00Z"
+        },
+        {
+          "name": "Qualify capability discovery and real WASM CLI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:31:00Z",
+          "completed_at": "2026-12-02T06:31:04Z"
+        },
+        {
+          "name": "Restore this exact commit's compiled application artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:31:04Z",
+          "completed_at": "2026-12-02T06:31:06Z"
+        },
+        {
+          "name": "Require compiled application host and worker contract tests on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:31:06Z",
+          "completed_at": "2026-12-02T06:31:11Z"
+        },
+        {
+          "name": "Execute both compiled WASM targets and all eighteen logical profiles on this host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:31:11Z",
+          "completed_at": "2026-12-02T06:31:16Z"
+        },
+        {
+          "name": "Preserve host-specific compiled application execution results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:31:16Z",
+          "completed_at": "2026-12-02T06:31:17Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:31:17Z",
+          "completed_at": "2026-12-02T06:31:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:31:17Z",
+          "completed_at": "2026-12-02T06:31:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:31:22Z",
+          "completed_at": "2026-12-02T06:31:22Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272896670,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:36:50Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272896670",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:34:13Z",
+          "completed_at": "2026-12-02T06:34:15Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:34:15Z",
+          "completed_at": "2026-12-02T06:34:17Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:34:17Z",
+          "completed_at": "2026-12-02T06:34:18Z"
+        },
+        {
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:34:18Z",
+          "completed_at": "2026-12-02T06:34:19Z"
+        },
+        {
+          "name": "Qualify native CLI linking and retain complete Mach-O output",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:34:19Z",
+          "completed_at": "2026-12-02T06:34:22Z"
+        },
+        {
+          "name": "Verify compiler core and Darwin decimal and clock paths",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:34:22Z",
+          "completed_at": "2026-12-02T06:35:12Z"
+        },
+        {
+          "name": "Compare native compiled C against the independent WASM interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:35:12Z",
+          "completed_at": "2026-12-02T06:36:46Z"
+        },
+        {
+          "name": "Retain native compiler qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:36:46Z",
+          "completed_at": "2026-12-02T06:36:47Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T06:36:47Z",
+          "completed_at": "2026-12-02T06:36:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:36:47Z",
+          "completed_at": "2026-12-02T06:36:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:36:48Z",
+          "completed_at": "2026-12-02T06:36:48Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272896769,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:38:01Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272896769",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:32:12Z",
+          "completed_at": "2026-12-02T06:32:15Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:32:15Z",
+          "completed_at": "2026-12-02T06:32:19Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:32:19Z",
+          "completed_at": "2026-12-02T06:32:21Z"
+        },
+        {
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:32:21Z",
+          "completed_at": "2026-12-02T06:32:23Z"
+        },
+        {
+          "name": "Qualify native CLI linking and retain complete Mach-O output",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:32:23Z",
+          "completed_at": "2026-12-02T06:32:31Z"
+        },
+        {
+          "name": "Verify compiler core and Darwin decimal and clock paths",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:32:31Z",
+          "completed_at": "2026-12-02T06:34:30Z"
+        },
+        {
+          "name": "Compare native compiled C against the independent WASM interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:34:30Z",
+          "completed_at": "2026-12-02T06:37:49Z"
+        },
+        {
+          "name": "Retain native compiler qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:37:49Z",
+          "completed_at": "2026-12-02T06:37:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T06:37:51Z",
+          "completed_at": "2026-12-02T06:37:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:37:51Z",
+          "completed_at": "2026-12-02T06:37:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:37:52Z",
+          "completed_at": "2026-12-02T06:37:52Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272951512,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:28:20Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272951512",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:27:17Z",
+          "completed_at": "2026-12-02T06:27:18Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:27:18Z",
+          "completed_at": "2026-12-02T06:27:25Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:27:25Z",
+          "completed_at": "2026-12-02T06:27:30Z"
+        },
+        {
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:27:30Z",
+          "completed_at": "2026-12-02T06:27:31Z"
+        },
+        {
+          "name": "Build real PE applications and compare raw bytes with the independent interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:27:31Z",
+          "completed_at": "2026-12-02T06:27:48Z"
+        },
+        {
+          "name": "Require binary stream, host clock, PE identity and source preservation checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:27:48Z",
+          "completed_at": "2026-12-02T06:28:14Z"
+        },
+        {
+          "name": "Package verified web packs and raw VDU replay on the actual Windows filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:28:14Z",
+          "completed_at": "2026-12-02T06:28:15Z"
+        },
+        {
+          "name": "Retain complete Windows executables and qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:28:15Z",
+          "completed_at": "2026-12-02T06:28:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T06:28:16Z",
+          "completed_at": "2026-12-02T06:28:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:28:17Z",
+          "completed_at": "2026-12-02T06:28:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:28:18Z",
+          "completed_at": "2026-12-02T06:28:18Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "runId": 46819929451,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143272897140,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:36:03Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929451/job/143272897140",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:35:02Z",
+          "completed_at": "2026-12-02T06:35:04Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:35:04Z",
+          "completed_at": "2026-12-02T06:35:11Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:35:11Z",
+          "completed_at": "2026-12-02T06:35:16Z"
+        },
+        {
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:35:16Z",
+          "completed_at": "2026-12-02T06:35:17Z"
+        },
+        {
+          "name": "Install the pinned native ARM64 C99 toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:35:17Z",
+          "completed_at": "2026-12-02T06:35:34Z"
+        },
+        {
+          "name": "Build real PE applications and compare raw bytes with the independent interpreter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:35:34Z",
+          "completed_at": "2026-12-02T06:35:41Z"
+        },
+        {
+          "name": "Require binary stream, host clock, PE identity and source preservation checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:35:41Z",
+          "completed_at": "2026-12-02T06:35:54Z"
+        },
+        {
+          "name": "Package verified web packs and raw VDU replay on the actual Windows filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:35:54Z",
+          "completed_at": "2026-12-02T06:35:55Z"
+        },
+        {
+          "name": "Retain complete Windows executables and qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:35:55Z",
+          "completed_at": "2026-12-02T06:35:57Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:35:57Z",
+          "completed_at": "2026-12-02T06:35:57Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:35:57Z",
+          "completed_at": "2026-12-02T06:36:01Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:36:01Z",
+          "completed_at": "2026-12-02T06:36:01Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "runId": 46819929616,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143250840759,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:01:00Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929616/job/143250840759",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T05:52:21Z",
+          "completed_at": "2026-12-02T05:52:24Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T05:52:24Z",
+          "completed_at": "2026-12-02T05:52:29Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T05:52:29Z",
+          "completed_at": "2026-12-02T05:52:33Z"
+        },
+        {
+          "name": "Install the cross compiler and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T05:52:33Z",
+          "completed_at": "2026-12-02T05:58:18Z"
+        },
+        {
+          "name": "Verify source, target and launch contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T05:58:18Z",
+          "completed_at": "2026-12-02T05:58:33Z"
+        },
+        {
+          "name": "Cross-build the pinned interpreter for the guest CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T05:58:33Z",
+          "completed_at": "2026-12-02T05:58:54Z"
+        },
+        {
+          "name": "Execute the actual guest instructions through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T05:58:54Z",
+          "completed_at": "2026-12-02T05:58:58Z"
+        },
+        {
+          "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T05:58:58Z",
+          "completed_at": "2026-12-02T06:00:53Z"
+        },
+        {
+          "name": "Retain compiler CPU comparisons and verified ELF identities",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:00:53Z",
+          "completed_at": "2026-12-02T06:00:55Z"
+        },
+        {
+          "name": "Run the documented emulator CLI route",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:00:55Z",
+          "completed_at": "2026-12-02T06:00:55Z"
+        },
+        {
+          "name": "Retain the architecture-verified executable and provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:00:55Z",
+          "completed_at": "2026-12-02T06:00:56Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T06:00:56Z",
+          "completed_at": "2026-12-02T06:00:56Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T06:00:56Z",
+          "completed_at": "2026-12-02T06:00:57Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T06:00:57Z",
+          "completed_at": "2026-12-02T06:00:57Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "runId": 46819929616,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143250841052,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:05:34Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929616/job/143250841052",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:03:08Z",
+          "completed_at": "2026-12-02T06:03:08Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:03:08Z",
+          "completed_at": "2026-12-02T06:03:10Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:03:10Z",
+          "completed_at": "2026-12-02T06:03:10Z"
+        },
+        {
+          "name": "Install the cross compiler and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:03:10Z",
+          "completed_at": "2026-12-02T06:03:23Z"
+        },
+        {
+          "name": "Verify source, target and launch contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:03:23Z",
+          "completed_at": "2026-12-02T06:03:38Z"
+        },
+        {
+          "name": "Cross-build the pinned interpreter for the guest CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:03:38Z",
+          "completed_at": "2026-12-02T06:03:56Z"
+        },
+        {
+          "name": "Execute the actual guest instructions through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:03:56Z",
+          "completed_at": "2026-12-02T06:03:59Z"
+        },
+        {
+          "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:03:59Z",
+          "completed_at": "2026-12-02T06:05:30Z"
+        },
+        {
+          "name": "Retain compiler CPU comparisons and verified ELF identities",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:05:30Z",
+          "completed_at": "2026-12-02T06:05:30Z"
+        },
+        {
+          "name": "Run the documented emulator CLI route",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:05:30Z",
+          "completed_at": "2026-12-02T06:05:31Z"
+        },
+        {
+          "name": "Retain the architecture-verified executable and provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:05:31Z",
+          "completed_at": "2026-12-02T06:05:32Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T06:05:32Z",
+          "completed_at": "2026-12-02T06:05:32Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T06:05:32Z",
+          "completed_at": "2026-12-02T06:05:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T06:05:32Z",
+          "completed_at": "2026-12-02T06:05:32Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269217162,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:27:14Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269217162",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:20:07Z",
+          "completed_at": "2026-12-02T06:20:09Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:20:09Z",
+          "completed_at": "2026-12-02T06:20:13Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:20:13Z",
+          "completed_at": "2026-12-02T06:20:18Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:20:18Z",
+          "completed_at": "2026-12-02T06:26:38Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:26:38Z",
+          "completed_at": "2026-12-02T06:26:56Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:26:56Z",
+          "completed_at": "2026-12-02T06:27:03Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:27:03Z",
+          "completed_at": "2026-12-02T06:27:04Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:27:04Z",
+          "completed_at": "2026-12-02T06:27:09Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:27:09Z",
+          "completed_at": "2026-12-02T06:27:11Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:27:11Z",
+          "completed_at": "2026-12-02T06:27:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:27:11Z",
+          "completed_at": "2026-12-02T06:27:11Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:27:11Z",
+          "completed_at": "2026-12-02T06:27:11Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269250341,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T05:54:33Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269250341",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T05:53:39Z",
+          "completed_at": "2026-12-02T05:53:40Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T05:53:40Z",
+          "completed_at": "2026-12-02T05:53:41Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T05:53:41Z",
+          "completed_at": "2026-12-02T05:53:42Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T05:53:42Z",
+          "completed_at": "2026-12-02T05:54:00Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T05:54:00Z",
+          "completed_at": "2026-12-02T05:54:15Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T05:54:15Z",
+          "completed_at": "2026-12-02T05:54:23Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T05:54:23Z",
+          "completed_at": "2026-12-02T05:54:24Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T05:54:24Z",
+          "completed_at": "2026-12-02T05:54:29Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T05:54:29Z",
+          "completed_at": "2026-12-02T05:54:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T05:54:31Z",
+          "completed_at": "2026-12-02T05:54:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T05:54:31Z",
+          "completed_at": "2026-12-02T05:54:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T05:54:31Z",
+          "completed_at": "2026-12-02T05:54:31Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269176534,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:37:42Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269176534",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:36:04Z",
+          "completed_at": "2026-12-02T06:36:05Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:36:05Z",
+          "completed_at": "2026-12-02T06:36:06Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:36:06Z",
+          "completed_at": "2026-12-02T06:36:06Z"
+        },
+        {
+          "name": "Install the ARMv7 toolchain, target SDL libraries and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:36:06Z",
+          "completed_at": "2026-12-02T06:36:45Z"
+        },
+        {
+          "name": "Cross-build the full ARMv7 host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:36:45Z",
+          "completed_at": "2026-12-02T06:36:59Z"
+        },
+        {
+          "name": "Execute both real ARM executables through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:36:59Z",
+          "completed_at": "2026-12-02T06:37:38Z"
+        },
+        {
+          "name": "Package the actual ARMv7 runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:37:38Z",
+          "completed_at": "2026-12-02T06:37:38Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:37:38Z",
+          "completed_at": "2026-12-02T06:37:40Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T06:37:40Z",
+          "completed_at": "2026-12-02T06:37:40Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:37:40Z",
+          "completed_at": "2026-12-02T06:37:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:37:40Z",
+          "completed_at": "2026-12-02T06:37:40Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269178306,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:03:04Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269178306",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:00:07Z",
+          "completed_at": "2026-12-02T06:00:08Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:00:08Z",
+          "completed_at": "2026-12-02T06:00:10Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:00:10Z",
+          "completed_at": "2026-12-02T06:00:11Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:00:11Z",
+          "completed_at": "2026-12-02T06:00:20Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T06:00:20Z",
+          "completed_at": "2026-12-02T06:00:20Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T06:00:20Z",
+          "completed_at": "2026-12-02T06:00:20Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:00:20Z",
+          "completed_at": "2026-12-02T06:02:03Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:02:03Z",
+          "completed_at": "2026-12-02T06:02:33Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:02:33Z",
+          "completed_at": "2026-12-02T06:02:35Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:02:35Z",
+          "completed_at": "2026-12-02T06:02:55Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:02:55Z",
+          "completed_at": "2026-12-02T06:02:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T06:02:59Z",
+          "completed_at": "2026-12-02T06:02:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T06:02:59Z",
+          "completed_at": "2026-12-02T06:02:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T06:02:59Z",
+          "completed_at": "2026-12-02T06:03:01Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269179005,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:10:01Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269179005",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:05:21Z",
+          "completed_at": "2026-12-02T06:05:23Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:05:23Z",
+          "completed_at": "2026-12-02T06:05:27Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:05:27Z",
+          "completed_at": "2026-12-02T06:05:29Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:05:29Z",
+          "completed_at": "2026-12-02T06:05:39Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T06:05:39Z",
+          "completed_at": "2026-12-02T06:05:39Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T06:05:39Z",
+          "completed_at": "2026-12-02T06:05:39Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:05:39Z",
+          "completed_at": "2026-12-02T06:08:32Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:08:32Z",
+          "completed_at": "2026-12-02T06:09:22Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:09:22Z",
+          "completed_at": "2026-12-02T06:09:24Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T06:09:24Z",
+          "completed_at": "2026-12-02T06:09:53Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:09:53Z",
+          "completed_at": "2026-12-02T06:09:57Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T06:09:57Z",
+          "completed_at": "2026-12-02T06:09:57Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T06:09:57Z",
+          "completed_at": "2026-12-02T06:09:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T06:09:58Z",
+          "completed_at": "2026-12-02T06:09:58Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269245463,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:00:07Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269245463",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T05:55:25Z",
+          "completed_at": "2026-12-02T05:55:26Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T05:55:26Z",
+          "completed_at": "2026-12-02T05:55:35Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T05:55:35Z",
+          "completed_at": "2026-12-02T05:55:42Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T05:55:42Z",
+          "completed_at": "2026-12-02T05:55:42Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T05:55:42Z",
+          "completed_at": "2026-12-02T05:55:44Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T05:55:44Z",
+          "completed_at": "2026-12-02T05:55:44Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T05:55:44Z",
+          "completed_at": "2026-12-02T05:59:49Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T05:59:49Z",
+          "completed_at": "2026-12-02T05:59:58Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T05:59:58Z",
+          "completed_at": "2026-12-02T06:00:02Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T06:00:02Z",
+          "completed_at": "2026-12-02T06:00:02Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T06:00:02Z",
+          "completed_at": "2026-12-02T06:00:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T06:00:03Z",
+          "completed_at": "2026-12-02T06:00:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T06:00:03Z",
+          "completed_at": "2026-12-02T06:00:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T06:00:06Z",
+          "completed_at": "2026-12-02T06:00:06Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269246255,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T05:53:35Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269246255",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T05:50:41Z",
+          "completed_at": "2026-12-02T05:50:42Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T05:50:42Z",
+          "completed_at": "2026-12-02T05:50:50Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T05:50:50Z",
+          "completed_at": "2026-12-02T05:50:56Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T05:50:56Z",
+          "completed_at": "2026-12-02T05:50:56Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T05:50:56Z",
+          "completed_at": "2026-12-02T05:50:56Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T05:50:56Z",
+          "completed_at": "2026-12-02T05:51:15Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T05:51:15Z",
+          "completed_at": "2026-12-02T05:53:15Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T05:53:15Z",
+          "completed_at": "2026-12-02T05:53:23Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T05:53:23Z",
+          "completed_at": "2026-12-02T05:53:26Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T05:53:26Z",
+          "completed_at": "2026-12-02T05:53:26Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T05:53:26Z",
+          "completed_at": "2026-12-02T05:53:28Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T05:53:28Z",
+          "completed_at": "2026-12-02T05:53:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T05:53:28Z",
+          "completed_at": "2026-12-02T05:53:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T05:53:33Z",
+          "completed_at": "2026-12-02T05:53:33Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "runId": 46819929656,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143269244407,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T06:29:50Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929656/job/143269244407",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T06:19:26Z",
+          "completed_at": "2026-12-02T06:19:28Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T06:19:28Z",
+          "completed_at": "2026-12-02T06:19:32Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T06:19:32Z",
+          "completed_at": "2026-12-02T06:19:37Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T06:19:37Z",
+          "completed_at": "2026-12-02T06:19:37Z"
+        },
+        {
+          "name": "Install the pinned SDK and all three real browser engines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T06:19:37Z",
+          "completed_at": "2026-12-02T06:23:32Z"
+        },
+        {
+          "name": "Start an actual software audio sink for browser PCM qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T06:23:32Z",
+          "completed_at": "2026-12-02T06:23:33Z"
+        },
+        {
+          "name": "Build the complete graphical WASM host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T06:23:33Z",
+          "completed_at": "2026-12-02T06:24:51Z"
+        },
+        {
+          "name": "Verify packaging boundaries and actual isolated browser execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T06:24:51Z",
+          "completed_at": "2026-12-02T06:29:46Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T06:29:46Z",
+          "completed_at": "2026-12-02T06:29:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T06:29:47Z",
+          "completed_at": "2026-12-02T06:29:47Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T06:29:47Z",
+          "completed_at": "2026-12-02T06:29:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T06:29:48Z",
+          "completed_at": "2026-12-02T06:29:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T06:29:48Z",
+          "completed_at": "2026-12-02T06:29:48Z"
+        }
+      ]
+    },
+    {
+      "name": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "runId": 46819929459,
+      "runStatus": "completed",
+      "runConclusion": "success",
+      "jobId": 143250839812,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T05:55:28Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46819929459/job/143250839812",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T05:51:29Z",
+          "completed_at": "2026-12-02T05:51:30Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T05:51:30Z",
+          "completed_at": "2026-12-02T05:51:38Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T05:51:38Z",
+          "completed_at": "2026-12-02T05:51:43Z"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T05:51:43Z",
+          "completed_at": "2026-12-02T05:51:43Z"
+        },
+        {
+          "name": "Check out the pinned SDK installer in a path containing spaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T05:51:43Z",
+          "completed_at": "2026-12-02T05:51:48Z"
+        },
+        {
+          "name": "Install the pinned Windows Emscripten SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T05:51:48Z",
+          "completed_at": "2026-12-02T05:52:10Z"
+        },
+        {
+          "name": "Build the restricted interpreter through the Windows batch entry point",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T05:52:10Z",
+          "completed_at": "2026-12-02T05:52:20Z"
+        },
+        {
+          "name": "Require all shell-free resolver contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T05:52:20Z",
+          "completed_at": "2026-12-02T05:52:21Z"
+        },
+        {
+          "name": "Require actual WASM toolchain tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T05:52:21Z",
+          "completed_at": "2026-12-02T05:52:24Z"
+        },
+        {
+          "name": "Execute the freshly built restricted interpreter and CLI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T05:52:24Z",
+          "completed_at": "2026-12-02T05:52:32Z"
+        },
+        {
+          "name": "Build both application routes and compare two executions with fixed bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T05:52:32Z",
+          "completed_at": "2026-12-02T05:52:37Z"
+        },
+        {
+          "name": "Require production compiled application host and worker contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-02T05:52:37Z",
+          "completed_at": "2026-12-02T05:52:42Z"
+        },
+        {
+          "name": "Execute production compiled application hosts and every logical board profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T05:52:42Z",
+          "completed_at": "2026-12-02T05:53:04Z"
+        },
+        {
+          "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-02T05:53:04Z",
+          "completed_at": "2026-12-02T05:55:20Z"
+        },
+        {
+          "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T05:55:20Z",
+          "completed_at": "2026-12-02T05:55:21Z"
+        },
+        {
+          "name": "Preserve compiler commands, complete binaries and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T05:55:21Z",
+          "completed_at": "2026-12-02T05:55:23Z"
+        },
+        {
+          "name": "Post Check out the pinned SDK installer in a path containing spaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-02T05:55:23Z",
+          "completed_at": "2026-12-02T05:55:25Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-02T05:55:25Z",
+          "completed_at": "2026-12-02T05:55:25Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-02T05:55:25Z",
+          "completed_at": "2026-12-02T05:55:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-02T05:55:25Z",
+          "completed_at": "2026-12-02T05:55:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-02T05:55:27Z",
+          "completed_at": "2026-12-02T05:55:27Z"
+        }
+      ]
+    }
+  ],
+  "scope": "Post-merge historical qualification collection. Raw PR/main/runs remain unchanged. GitHub removed run pull_requests associations after merge; policyInput restores only those associations from the same immutable run IDs in polls/20261202064504Z.snapshot.json.gz. It retains the actual closed/merged PR, uses its actual qualified base8353, and attaches final job attempts. This is a declared historical replay, not a pre-merge green snapshot or merge authorization.",
+  "jobsCapturedAt": "2026-12-02 06:48:26 UTC",
+  "actualMerge": {
+    "commit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "tree": "ce9400d9578710b80895956d70e28199deff3509",
+    "parents": [
+      "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+      "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc"
+    ]
+  },
+  "preMergeSnapshot": "polls/20261202064504Z.snapshot.json.gz",
+  "actualPrState": {
+    "state": "closed",
+    "merged": true,
+    "mergedAt": "2026-12-02T06:46:31Z",
+    "mergedBy": "github-actions[bot]"
+  }
+}

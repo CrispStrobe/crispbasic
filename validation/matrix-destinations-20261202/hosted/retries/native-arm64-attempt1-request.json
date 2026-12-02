@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "requestedAt": "2026-12-02 06:40:50 UTC",
+  "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+  "base": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+  "runId": 46819929451,
+  "jobId": 143250840427,
+  "previousAttempt": 1,
+  "preflightSnapshot": "polls/20261202063959Z.snapshot.json.gz",
+  "diagnosis": "Archived Ubuntu noble-security universe arm64 package-index size mismatch; apt-get failed before source builds.",
+  "accepted": true,
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "success": true
+    },
+    "isError": false
+  }
+}

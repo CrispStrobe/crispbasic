@@ -1,0 +1,19 @@
+{
+  "id": 15576811482,
+  "name": "crispbasic-wasm-19a33f95ffc060e7b9a89c3d116445dbd07ce71c",
+  "size_in_bytes": 123171,
+  "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15576811482",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15576811482/zip",
+  "expired": false,
+  "created_at": "2026-12-02T06:13:59Z",
+  "expires_at": "2027-01-01T06:13:58Z",
+  "updated_at": "2026-12-02T06:13:59Z",
+  "digest": "sha256:9ca6bb6dc53655c5b9366bbc36500bfbfbde3982987e2d7049f16ff7aa4bed4e",
+  "workflow_run": {
+    "id": 46819929451,
+    "repository_id": 1475824201,
+    "head_repository_id": 1475824201,
+    "head_branch": "fix/compiler-vector-return-20261202",
+    "head_sha": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc"
+  }
+}

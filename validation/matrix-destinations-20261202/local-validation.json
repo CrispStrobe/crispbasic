@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-12-02T05:57:59.529992+00:00",
-  "status": "local-proof-passed-hosted-qualification-pending",
+  "status": "local-and-hosted-proof-passed-merged-by-existing-trusted-policy",
   "pullRequest": "https://github.com/CrispStrobe/crispbasic/pull/53",
   "base": {
     "commit": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
@@ -36,7 +36,13 @@
       "Existing operand guards and staging remain intact; checked cb_set performs final conversion.",
       "Cases cover destination ranks, storage order, compounds, conversions, errors before effects and all 34 compiler routes.",
       "Native int64-only case follows the existing numeric-profile test contract; no private original was copied."
-    ]
+    ],
+    "caughtConversionProbe": {
+      "artifact": "probes/caught-conversion-observation.json",
+      "result": "Both native/WASM references and fresh generated profiles preserve every destination element when ON ERROR catches overflow in a later matrix-result element.",
+      "expectedOutput": "20:9,9,9,9\r\n",
+      "candidateChanged": false
+    }
   },
   "environment": {
     "node": "v24.22.3",
@@ -509,19 +515,39 @@
     "evidence": "https://github.com/CrispStrobe/bbcbasic/blob/856927a1f61a49c574e1665358ef6c043b0e334d/qualification/results/compiler-math-anchors-20261202/vector-candidate-6c6b292/README.md",
     "scope": "Private original, generated C, binaries and execution bytes remain exclusively in private evidence. This public receipt links the result without copying those artifacts."
   },
-  "qualificationLimit": "Full hosted 26-job qualification against the current main base is still required. This branch is evidence only and does not change candidate53 or the consumer/corpus pins.",
+  "qualificationLimit": "Final actual job metadata was collected after the existing trusted bot merged PR53. The historical replay explicitly restores only removed PR/run associations from the same pre-merge run IDs; it is not a fabricated pre-merge green snapshot. Failed attempts and local environment limits remain recorded. This evidence branch changes no downstream pin.",
   "artifacts": {
     "README.md": {
-      "bytes": 8878,
-      "sha256": "94a89e2679b908c84ec40adb2d63b263c0d4a0a0ebc249343564ebbaadc5a02a"
+      "bytes": 12696,
+      "sha256": "3235c699366b2dbf124dd24267c391e9675124bc357257c6ac321121f8806308"
+    },
+    "hosted/artifacts/wasm-artifact-metadata.json": {
+      "bytes": 793,
+      "sha256": "46401afa0b9af415aff9ae0971b73b7398b33d21b3d3f4823436bb61fb3c639c"
+    },
+    "hosted/artifacts/wasm-artifact-verification.json": {
+      "bytes": 10170,
+      "sha256": "684e0171873a89a39dc985bfd0da95b4cf4b79ee380859c7d32470d51481fd79"
+    },
+    "hosted/final-gate.json": {
+      "bytes": 105823,
+      "sha256": "6b029dd9252a24f7fbf7617505b7788686e92a55a5acca3c4d93fb66c590ef59"
+    },
+    "hosted/final-post-merge.sha256.json": {
+      "bytes": 246,
+      "sha256": "03a7cd9ca3a07843271d376d87833372b7e6d8dff9fb2632fde40c1be19dd3a3"
+    },
+    "hosted/final-post-merge.snapshot.json.gz": {
+      "bytes": 102588,
+      "sha256": "eed586704f2f37b4f33c1c47c363b702fd26cdc6f2a916f9f858fffd3efb7040"
     },
     "hosted/infra-failures.json": {
       "bytes": 1980,
       "sha256": "f64830761ecb84ef35ec875b2074b812a366b836a5e0a483cec9fff033a4a667"
     },
     "hosted/latest-gate.json": {
-      "bytes": 56992,
-      "sha256": "a96f07c5409bff5085271f772785b6128a9a190e15ab4ad8d8f99f6684b7f1cb"
+      "bytes": 104596,
+      "sha256": "a37485495637c558534bfb0701026884524e7c7c5b3b390f0000c744ac5feb04"
     },
     "hosted/polls/20261202060520Z.sha256.json": {
       "bytes": 245,
@@ -538,6 +564,130 @@
     "hosted/polls/20261202061026Z.snapshot.json.gz": {
       "bytes": 75981,
       "sha256": "f10c0750d5bec364815e5c599264d5dbc029dc0826710eb13a599cfd91ec401b"
+    },
+    "hosted/polls/20261202061453Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "d75e4514b39a144cb27833ce4603528143b14ae6a7a4fcd256107ad2cb56a068"
+    },
+    "hosted/polls/20261202061453Z.snapshot.json.gz": {
+      "bytes": 77093,
+      "sha256": "b87c7a0912f3a1c1c012887fc871a30af937c06224dcb6cec41b6e8c462b2184"
+    },
+    "hosted/polls/20261202061717Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "5c43d9f2b2768a026c636a2baaf93fb049cd496a4aa87f451d970fbffa0d8035"
+    },
+    "hosted/polls/20261202061717Z.snapshot.json.gz": {
+      "bytes": 77132,
+      "sha256": "f0444e450c0e4d61f46b5e736444232feb078b5bccf780ecfd98201c19b5da18"
+    },
+    "hosted/polls/20261202061841Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "a938af9d1e7092fa2e0df31bbc836b523380be5af2be88a89425265372184093"
+    },
+    "hosted/polls/20261202061841Z.snapshot.json.gz": {
+      "bytes": 80836,
+      "sha256": "d921612a6fc83857bbc9211dc0b978cb7a999ee062f56664b1f001fe9a3376fa"
+    },
+    "hosted/polls/20261202062105Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "72f81aca82bfece867401f1ce21d58bcaeef68b09a670acab7f8f36a28a68d81"
+    },
+    "hosted/polls/20261202062105Z.snapshot.json.gz": {
+      "bytes": 81459,
+      "sha256": "ec259babb50c06fb96605b8f7fd84bbd83030fc41214bf69f1d67084ad0501c8"
+    },
+    "hosted/polls/20261202062245Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "6420ab931f6eb8bddbfc41359c42de4d4c4e7d9dd4c0534ee35c4d2a1999b14a"
+    },
+    "hosted/polls/20261202062245Z.snapshot.json.gz": {
+      "bytes": 82230,
+      "sha256": "c635be2e847cfbad15684c6f9aca2121f65751766ba7be1259e138945751e26f"
+    },
+    "hosted/polls/20261202062447Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "d39e3a04d9cda3bd5032242c78496ae3e9282c896c80d1ee78825f94b758abcc"
+    },
+    "hosted/polls/20261202062447Z.snapshot.json.gz": {
+      "bytes": 82615,
+      "sha256": "5a85e571a940ca588d6b09bee9c1ac3f0facc5e666ec049f7cb57062168555d7"
+    },
+    "hosted/polls/20261202062656Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "b5f2aa4891bc0f82b5565d9b3d69f2b4112fd2c0410dfdc3d9063fcc2b1bac50"
+    },
+    "hosted/polls/20261202062656Z.snapshot.json.gz": {
+      "bytes": 82628,
+      "sha256": "93b36d24fafc2cd94b5ea0b0dc19a408576173ec72b6bc01c5fdcb6b043b0dcc"
+    },
+    "hosted/polls/20261202062914Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "62a253905d715dd1697d2fa064b5e397053452b7caff6ca7472742cfa5ee017e"
+    },
+    "hosted/polls/20261202062914Z.snapshot.json.gz": {
+      "bytes": 83476,
+      "sha256": "1cacd2531282b4f633a6edc52195f1c3aa2056fd9ad291e096273ab999ba9eb5"
+    },
+    "hosted/polls/20261202063133Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "32587d704108eb209b6b3d625d6a1ad9df3a1bfa3e463dcf697160ae0b90e088"
+    },
+    "hosted/polls/20261202063133Z.snapshot.json.gz": {
+      "bytes": 84997,
+      "sha256": "82867cd07d1e2b1137b9597d2f629943335b9e705faf770d3c680df7755247b8"
+    },
+    "hosted/polls/20261202063358Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "fc40e814d5663fb05da6897a9877b0c1b68d55c4221717aa9fd17c0fbecc43b6"
+    },
+    "hosted/polls/20261202063358Z.snapshot.json.gz": {
+      "bytes": 89610,
+      "sha256": "a289d4c391fc686bc167b2c7d93730933a41efe509ed43ccff28b420740a955a"
+    },
+    "hosted/polls/20261202063701Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "9ce0dd7075e51092433d85cc0cedc28854ce43bbbd4f18ef8637936aeb91c113"
+    },
+    "hosted/polls/20261202063701Z.snapshot.json.gz": {
+      "bytes": 90414,
+      "sha256": "94da76a8340b5adb6470cd0d329bc09d93a3d4fba4d8395be676c892d4dade45"
+    },
+    "hosted/polls/20261202063959Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "cdea1e7d3c32a5ed424a1b21cc735e120a82e3f0962d1ae7ed27068c6ba35c4e"
+    },
+    "hosted/polls/20261202063959Z.snapshot.json.gz": {
+      "bytes": 90232,
+      "sha256": "57da66c4f06bebb9656de2af036dbcb79c440547ec840b9d342dd5739602492f"
+    },
+    "hosted/polls/20261202064305Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "53588b21861bacaf0b6c380f264fd98be9610deaae344a26d29f20a4557f0934"
+    },
+    "hosted/polls/20261202064305Z.snapshot.json.gz": {
+      "bytes": 99100,
+      "sha256": "02af89c3933a7d47e7532578dbf23e9036110cdea993d89e33abe5a08e97aece"
+    },
+    "hosted/polls/20261202064504Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "bf4b91752d4a1b2e457127476e6663e44c540f8cb15b115bb373b7129c1d6650"
+    },
+    "hosted/polls/20261202064504Z.snapshot.json.gz": {
+      "bytes": 99096,
+      "sha256": "fea214d2334ee127f5711fbbdf326acb6ddf3c2e0aa63bf6c2ab3c87141f6e09"
+    },
+    "hosted/retries/native-arm64-attempt1-request.json": {
+      "bytes": 668,
+      "sha256": "10314ec422585c5bd2bf4e1aa035071f6cc84e3c68c30d92d181c5275674a6b1"
+    },
+    "hosted/retries/sdl-armv7-attempt1-request.json": {
+      "bytes": 659,
+      "sha256": "4fe1266935c1b0e16d51dab3b7ce055b678efd044ff950f3fbc1dfd517648994"
+    },
+    "hosted/source-refs.json": {
+      "bytes": 1625,
+      "sha256": "9b81778e252a13eaa783d0963acfdc10eafa8706068079876db7543ebf4875c9"
     },
     "hosted-observations.json": {
       "bytes": 930,
@@ -579,9 +729,21 @@
       "bytes": 19528,
       "sha256": "d3a9357c47936b435fc06d8aa5163b362fbcf5367af9b2ea5b9c41ed7a10cafc"
     },
+    "logs/hosted-armv7-sdl-attempt2.log": {
+      "bytes": 163141,
+      "sha256": "84ab5d21aa258d3277cf25a4455a42db5fd4944c1fcffe02dfe9d7f1d52e8204"
+    },
+    "logs/hosted-auto-merge-policy.log": {
+      "bytes": 14443,
+      "sha256": "eeace2b820940d198cfa47bfad061403e2633fb9e796758d81a956e3f5fe497e"
+    },
     "logs/hosted-native-arm64-attempt1.log": {
       "bytes": 16940,
       "sha256": "2c071afe2c12a970ff22928524f5de060cae48f263a786007010735823a68609"
+    },
+    "logs/hosted-native-arm64-attempt2.log.gz": {
+      "bytes": 165600,
+      "sha256": "b8a0f2d748ed8a0a701e33aa6dd772c6afba078fe7267b90d5e48e89235fffb5"
     },
     "logs/reproducer-af03762.log": {
       "bytes": 23537,
@@ -590,6 +752,10 @@
     "logs/source-suite.log": {
       "bytes": 36448,
       "sha256": "76b633fe99d676a3e03fc9185c9696a6d63015cacc3f503376fb057c2e4124d5"
+    },
+    "probes/caught-conversion-observation.json": {
+      "bytes": 1897,
+      "sha256": "e0e88d290ff1069a439ef8858e39aaf211e7454bd2767aef3e2115b09df6c714"
     },
     "probes/probe-conversions.json": {
       "bytes": 4806,
@@ -615,8 +781,52 @@
   "hostedObservations": "hosted-observations.json",
   "hostedSnapshots": {
     "directory": "hosted/polls",
-    "latestGate": "hosted/latest-gate.json",
     "failureInventory": "hosted/infra-failures.json",
-    "policy": "unchanged8353 .github/scripts/auto-merge.mjs; snapshot policyInput is directly evaluable"
+    "policy": "unchanged8353 .github/scripts/auto-merge.mjs; snapshot policyInput is directly evaluable",
+    "latestPreMergeGate": "hosted/latest-gate.json",
+    "finalPostMergeGate": "hosted/final-gate.json",
+    "finalPostMergeSnapshot": "hosted/final-post-merge.snapshot.json.gz",
+    "finalPostMergeSnapshotHashes": "hosted/final-post-merge.sha256.json"
+  },
+  "actualWasmArtifactVerification": {
+    "reviewer": "independent root agent",
+    "artifactId": 15576811482,
+    "metadata": "hosted/artifacts/wasm-artifact-metadata.json",
+    "verification": "hosted/artifacts/wasm-artifact-verification.json",
+    "scope": "One actual WASM artifact archive only; no claim that every hosted archive was downloaded."
+  },
+  "hostedQualification": {
+    "required": 26,
+    "successful": 26,
+    "reasons": [],
+    "actualClosedPrEligibility": "PR is closed, merged, or draft",
+    "actualMerge": {
+      "commit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+      "tree": "ce9400d9578710b80895956d70e28199deff3509",
+      "parents": [
+        "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+        "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc"
+      ]
+    },
+    "botGateRun": 46827122799,
+    "botGateJob": 143274823043,
+    "botLog": "logs/hosted-auto-merge-policy.log",
+    "capturedAt": "2026-12-02 06:46:40 UTC",
+    "jobsCapturedAt": "2026-12-02 06:48:26 UTC",
+    "historicalReplayProvenance": {
+      "pr": "post-merge raw pr",
+      "baseSha": "post-merge pr.base.sha, identical to pre-merge main8353",
+      "files": "post-merge files",
+      "runFields": "post-merge raw runs",
+      "runPullRequests": "pre-merge polls/20261202064504Z.snapshot.json.gz raw runs by exact run ID, head SHA, path and event",
+      "jobs": "post-merge actual attempt endpoints",
+      "checksStatusesReviews": "post-merge raw collections",
+      "actualState": "closed and merged; ineligibleReason is expected to report this"
+    }
+  },
+  "decodedNativeRetryLog": {
+    "artifact": "logs/hosted-native-arm64-attempt2.log.gz",
+    "uncompressedBytes": 973244,
+    "uncompressedSha256": "1fb137b08923134e53d07d273ea6cf63903c0aee534ea876c5ded1119d9b5261"
   }
 }

@@ -1,12 +1,16 @@
-# Matrix-product destination correction: local proof
+# Matrix-product destination correction: local and hosted proof
 
 This evidence records [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53)
 at candidate `6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, tree
 `ce9400d9578710b80895956d70e28199deff3509`, against base
 `8353c95b4faad6765332f9aaf2a93e8ca8860235`. It does not change the candidate.
-The full hosted 26-job qualification against the current main base remains a
-separate merge requirement. Consumer and external-corpus pin advances remain
-subject to that qualification.
+All 26 required hosted jobs subsequently passed. The repository's existing
+trusted bot merged PR #53 at `944b88cc20b0e32944dd66f010fce2d395cec4c1` on
+2026-12-02 at 06:46:31 UTC, with exactly the base and candidate parents above
+and the unchanged candidate tree. The final job metadata was collected after
+that merge; this evidence does not present it as a pre-merge green snapshot.
+The source and documentation branch refs remain preserved at their exact
+heads. This evidence branch does not advance downstream pins.
 
 ## Initial hosted infrastructure failures
 
@@ -16,15 +20,22 @@ Ubuntu mirror metadata expected 531980 bytes, and exited 100. The original
 [job log](logs/hosted-armv7-sdl-attempt1.log) and
 [non-passing observation](hosted-observations.json) are retained. The mirror
 reported a possible sync in progress. No source or workflow change was made.
-A targeted retry was still pending when this observation was archived; this
-attempt does not qualify as a passed gate.
+A targeted retry was still pending when this initial observation was archived;
+the failed attempt remains a failure. The later same-candidate retry, job
+`143269176534` in attempt 2, passed; its [complete log](logs/hosted-armv7-sdl-attempt2.log)
+and [accepted retry request](hosted/retries/sdl-armv7-attempt1-request.json) are retained.
 
 Native ARM64 job `143250840427` in the CI workflow subsequently hit the same
 package-index failure: 1345296 received bytes versus 1345984 expected bytes,
 also exiting 100 before source build. Its [original log](logs/hosted-native-arm64-attempt1.log)
 and the [combined failure inventory](hosted/infra-failures.json) preserve the
-non-passing result. Only these diagnosed infrastructure failures are eligible
-for targeted retry once their parent workflows finish.
+non-passing result. After the parent workflow finished, the targeted retry was
+accepted and job `143272893473` passed in attempt 2. Its [complete compressed log](logs/hosted-native-arm64-attempt2.log.gz)
+and [accepted retry request](hosted/retries/native-arm64-attempt1-request.json)
+are retained. Only these two diagnosed infrastructure jobs were retried; no
+source or workflow changed. GitHub's attempt-2 API also carries forward
+successful siblings with new job IDs and their original execution timestamps;
+the evidence does not claim that those siblings ran again.
 
 Full hosted snapshots are preserved under [hosted/polls](hosted/polls) as
 compressed JSON with separate uncompressed/compressed SHA256 records. Each
@@ -33,8 +44,35 @@ eligible attempt's jobs and steps, check runs, statuses, reviews and the
 synthetic merge commit. The `policyInput` member can be passed directly to
 `evaluateEvidence` from the unchanged trusted base's
 `.github/scripts/auto-merge.mjs`. [latest-gate.json](hosted/latest-gate.json)
-records that evaluator's current reasons and the 26 required job identities;
-it is an observed qualification state, not permission to merge.
+records the final pre-merge poll at 06:45:04 UTC: 25 required jobs had passed
+and the last retry was still running. That historical observation is retained.
+
+## Final hosted qualification and actual merge
+
+The [final gate record](hosted/final-gate.json) contains 26 successful required
+job identities, zero missing jobs and zero failure reasons from the unchanged
+trusted policy at `8353c95b`. It includes every selected job's steps. The
+[full post-merge collection](hosted/final-post-merge.snapshot.json.gz) preserves
+raw PR/main metadata, all candidate workflow runs, all 14 eligible run
+attempts, checks, statuses, reviews, both synthetic and actual merge objects,
+and the bot gate run/job. [Hash metadata](hosted/final-post-merge.sha256.json)
+covers both compressed and decompressed bytes.
+
+GitHub removed each run's `pull_requests` association after the merge. The
+declared historical `policyInput` restores only that association from the
+same run ID, head SHA, workflow path and event in the unmodified
+[06:45:04 pre-merge snapshot](hosted/polls/20261202064504Z.snapshot.json.gz).
+All other run fields and final jobs come from the post-merge API response;
+the actual closed/merged PR remains closed in this input. The evaluator
+therefore reports zero job-evidence reasons and the expected separate
+eligibility message that the PR is already closed/merged. This is historical
+verification, not a contemporaneous authorization to merge.
+
+The [trusted bot log](logs/hosted-auto-merge-policy.log) records policy
+`8353c95b`, candidate `6c6b2921`, gate run `46827122799`, and the actual merge
+`944b88cc`. [Source ref observations](hosted/source-refs.json) preserve both
+the implementation and contained documentation branch identities. The
+actual merge parents and tree match the previously qualified synthetic merge.
 
 ## Observed contract and narrow change
 
@@ -130,11 +168,30 @@ before `SIZE_MAX/cb`, overflow before indexing, preserved operand/staging
 guards, final checked conversion, profile-specific int64 coverage, the 34
 target boundaries and the original provenance of the regression examples.
 
+The root agent also independently checked a caught overflow in a later result
+element. Both native/WASM references and fresh generated profiles left the
+entire destination unchanged, producing exactly `20:9,9,9,9\r\n` with exit 0
+and no compiled stderr. [The original probe and all outcomes](probes/caught-conversion-observation.json)
+are retained; the frozen candidate was not changed.
+
 The private original that exposed the defect was subsequently rebuilt against
 the frozen candidate and compared with both references in two trials per
 profile. Its source, generated C, binaries and execution bytes remain in
 [private immutable evidence at `856927a1`](https://github.com/CrispStrobe/bbcbasic/blob/856927a1f61a49c574e1665358ef6c043b0e334d/qualification/results/compiler-math-anchors-20261202/vector-candidate-6c6b292/README.md).
 Only that evidence link is included here.
+
+## Independently downloaded WASM artifact
+
+The root agent downloaded actual artifact `15576811482` from the successful
+PR #53 WASM job and independently verified its ZIP CRC/member inventory,
+all ten immutable candidate build inputs, module/binary receipt hashes and
+five toolchain notices. The archive is 123171 bytes with SHA256
+`9ca6bb6dc53655c5b9366bbc36500bfbfbde3982987e2d7049f16ff7aa4bed4e`.
+[Artifact metadata](hosted/artifacts/wasm-artifact-metadata.json) and the
+[complete verification receipt](hosted/artifacts/wasm-artifact-verification.json)
+are retained. This verification covers that actual archive only; it does not
+claim that every hosted artifact was downloaded. The separate job metadata
+above establishes the 26 successful hosted jobs.
 
 ## Replay
 
