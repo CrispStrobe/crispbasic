@@ -1,0 +1,16 @@
+{
+  "initialBranchCount": 110,
+  "finalBranchAndTagCount": 117,
+  "missingOriginalRefs": [],
+  "changedOriginalRefs": {},
+  "newRefs": {
+    "refs/heads/diagnostic/crisp-win-record": "f1a0ca7411bdfe7e2e6e1a3a6fb0835a94c66668",
+    "refs/heads/evidence/debug-release-followthrough-20261202": "323f1237b9a04e15a3f0ed2880c252f9846c4979",
+    "refs/heads/fix/debug-cli-lifecycle-20261202": "4e1c89435a477e12f9fe6ac3e95550362e714079",
+    "refs/heads/fix/error-scope-discard-20261202": "6799a8c2acca995268dff7f49e50016e3484897b",
+    "refs/heads/fix/mingw-error-unwind-20261202": "4429b13072b8e41dbf72274b72d0564f92723469",
+    "refs/heads/fix/release-package-verification-20261202": "3868d44b835d771ad22f675e0e7033166d5b6caf",
+    "refs/heads/work/debug-release-followthrough-20261202": "47c25d2afe2d8401ad031bc82deef652323aff51"
+  },
+  "snapshotNote": "Captured before final evidence-only publication; implementation47c25d2 and original refs unchanged."
+}

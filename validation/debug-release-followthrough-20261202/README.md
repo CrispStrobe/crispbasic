@@ -24,8 +24,28 @@ skipped placeholders: zero required successes. After verifying the PR was
 ready with the exact identities, `ci:compiler` was removed and re-added once at
 16:11:02 UTC to request a fresh ready-state label event. No code, workflow,
 assertion or execution limit changed. The initial skipped attempts are retained;
-see `ci-ready-label-reschedule.json`. A later hosted snapshot will record the
-observed scheduling outcome.
+see `ci-ready-label-reschedule.json`. The 16:15:02 UTC expanded snapshot now accounts for every required job:
+
+| Current-head workflow | Run | Required | Queued | Waiting for dependency |
+| --- | --- | ---: | ---: | ---: |
+| Native/WASM/general | [46923150875](https://github.com/CrispStrobe/crispbasic/actions/runs/46923150875) | 15 | 6 | 9 |
+| ARM CPU | [46923150558](https://github.com/CrispStrobe/crispbasic/actions/runs/46923150558) | 2 | 2 | 0 |
+| SDL | [46923150569](https://github.com/CrispStrobe/crispbasic/actions/runs/46923150569) | 8 | 8 | 0 |
+| Windows WASM | [46923150658](https://github.com/CrispStrobe/crispbasic/actions/runs/46923150658) | 1 | 1 | 0 |
+
+There are **17 queued jobs, nine dependent jobs, zero required successes, and no
+required skips or failures in that expanded family**. The nine not-yet-created
+matrix jobs depend explicitly on the queued WASM job `143610254551`.
+`pr63-hosted-expanded.json.gz` and `hosted-status-summary.json` retain the exact
+mapping, timestamps and identity/veto checks. Earlier skipped families remain
+separate evidence. All 111 original remote branch refs are unchanged; six new
+implementation/checkpoint/evidence branches were added.
+
+The next action is to inspect these exact current-head runs, address real code
+failures without weakening fixtures, and allow integration only once the full
+trusted gate succeeds against current main. Preserve targeted retry receipts
+for any infrastructure failure. The known local LeakSanitizer limitation cannot
+substitute for a successful hosted sanitizer execution.
 
 ## What the composed changes repair
 
@@ -140,8 +160,11 @@ references, or LOCAL allocations retained before the handler checkpoint.
   interpreter inputs and merge-policy blob/hash checks.
 - `integration-registration-review.json`: independent review of ancestry,
   registration, scope documentation and the exact 26 required hosted job names.
-- `pr63-hosted-initial.json.gz`: raw current-head/base run/check/review metadata,
-  including initial skipped selection and queued baseline jobs.
+- `pr63-hosted-initial.json.gz`, `pr63-hosted-recheck.json.gz` and
+  `pr63-hosted-expanded.json.gz`: raw current-head/base run/check/review metadata,
+  preserving the initial skipped families and final complete scheduling map.
+- `remote-ref-preservation.json` and both remote-ref snapshots: all original refs
+  unchanged, including main and the contributing proposal heads.
 - `initial-README.md`, `snapshot.json`, Windows/SDL logs: historical #60 evidence,
   including all eight Windows access violations and earlier browser failure.
 - Scope/ownership/RESTORE before/after records retain independent references and
