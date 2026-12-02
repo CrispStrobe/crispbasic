@@ -1540,6 +1540,30 @@ static cb_value cb_input(int kind) {
 }
 static void cb_input_end(void){free(cb_input_buffer);cb_input_buffer=NULL;cb_input_length=cb_input_position=0;}
 #ifdef CB_HAS_ERROR_TRAPPING
+static void cb_discard_scope_to(cb_scope_record **scope, cb_scope_record *end) {
+    /* An error discards stack saves; it does not perform a normal return.
+     * Keep the current bindings and release only the snapshots being lost.
+     * Generated arrays/structures retain owned heap handles. This does not
+     * qualify access to abandoned BBCSDL LOCAL allocations on its stack. */
+    while (*scope != end) {
+        cb_scope_record *record = *scope;
+        *scope = record->next;
+        if (!record->address) { free(record); continue; }
+#ifdef CB_PRIVATE_BINDINGS
+        /* Discarding PRIVATE's save/exit control records neither saves its
+         * current value nor clears its active flag. BBCSDL keeps that site
+         * reentrant after the stack records needed to exit it are lost. */
+        if (record->array == 2 || record->array == 3) { free(record); continue; }
+#endif
+#ifdef CB_HAS_STRUCTS
+        if (record->array == 4) { cb_struct_release(record->saved.structure); free(record); continue; }
+        if (record->array == 5) { cb_struct_array_release(record->saved.struct_array.ptr); free(record); continue; }
+#endif
+        if (record->array) cb_free_array(&record->saved.vector);
+        else if (record->saved.scalar.defined) cb_release(record->saved.scalar.value);
+        free(record);
+    }
+}
 #ifdef CB_STAGED_STRUCT_CALLS
 typedef struct {
     int kind;
@@ -1564,15 +1588,7 @@ static void cb_pending_discard(cb_pending_call *call) {
     /* Discard saved bindings without restoring them until every parameter has
      * bound. Earlier argument side effects and completed reverse bindings stay
      * visible when a later evaluation or conversion raises an error. */
-    if (call->scope_slot) while (*call->scope_slot) {
-        cb_scope_record *record = *call->scope_slot;
-        *call->scope_slot = record->next;
-        if (record->array == 4) cb_struct_release(record->saved.structure);
-        else if (record->array == 5) cb_struct_array_release(record->saved.struct_array.ptr);
-        else if (record->array) cb_free_array(&record->saved.vector);
-        else if (record->saved.scalar.defined) cb_release(record->saved.scalar.value);
-        free(record);
-    }
+    if (call->scope_slot) cb_discard_scope_to(call->scope_slot, NULL);
 }
 #endif
 typedef struct cb_call_frame {
@@ -1693,12 +1709,13 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
     while (cb_call_top && cb_call_top != target->owner_call) {
         cb_call_frame *cf = cb_call_top;
         cb_call_top = cf->prev;
-        if (cf->scope_slot) cb_restore(cf->scope_slot);
+        if (cf->scope_slot) cb_discard_scope_to(cf->scope_slot, NULL);
 #ifdef CB_HAS_GOSUB
         if (cf->gosub_slot) cb_gosub_free(cf->gosub_slot);
 #endif
     }
-    if (target->scope_slot) cb_restore_to(target->scope_slot, target->saved_scope);
+    if (target->scope_slot)
+        cb_discard_scope_to(target->scope_slot, target->is_local ? target->saved_scope : NULL);
 #ifdef CB_HAS_GOSUB
     if (target->gosub_slot && target->gosub_slot->depth > target->saved_gosub_depth)
         target->gosub_slot->depth = target->saved_gosub_depth;

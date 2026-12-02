@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
+import {onErrorScopeCases} from './compiler-on-error-cases.mjs';
 
 const smoke = '10 ON ERROR PRINT ERR;" ";REPORT$ : END\n20 ERROR 100, "ok"\n';
 
@@ -60,5 +61,62 @@ test('ASan/UBSan verifies nested LOCAL string and array unwinding across ON ERRO
         assert.ifError(run.error);
         assert.equal(run.status, 0, run.stderr.toString());
         assert.equal(run.stdout.toString('latin1'), 'clean\r\n');
+    }
+});
+
+test('error-scope discard retains current bindings without accumulating abandoned snapshots', async t => {
+    // Count live allocations independently of LSan: currently visible values
+    // remain owned, but repeating the error must not retain old binding saves.
+    const preamble = '#include <stdlib.h>\n' +
+        'static void *tracked_malloc(size_t); static void *tracked_realloc(void *,size_t); static void tracked_free(void *);\n' +
+        '#define malloc tracked_malloc\n#define realloc tracked_realloc\n#define free tracked_free\n#define main cb_example_main\n';
+    const harness = `
+#undef malloc
+#undef realloc
+#undef free
+#undef main
+static size_t live_allocations;
+static void *tracked_malloc(size_t n) { void *p=malloc(n); if(p)++live_allocations; return p; }
+static void *tracked_realloc(void *old,size_t n) {
+    int had_old=old!=NULL; void *p=realloc(old,n);
+    if(p&&!had_old)++live_allocations;
+    else if(!p&&!n&&had_old)--live_allocations;
+    return p;
+}
+static void tracked_free(void *p) { if(p)--live_allocations; free(p); }
+static void report_allocations(void) { fprintf(stderr,"%zu\\n",live_allocations); }
+int main(void) { atexit(report_allocations); return cb_example_main(); }
+`;
+    for (const id of ['original-exact', 'private-after-local-handler',
+        'private-array-after-local-handler', 'private-struct-after-local-handler']) {
+        const fixture = onErrorScopeCases.find(item => item.id === id);
+        assert.ok(fixture, id);
+        for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+            const counts = [];
+            for (const iterations of [1, 25]) {
+                const source = id === 'original-exact'
+                    ? fixture.source.replace('TO 16', `TO ${iterations}`)
+                    : fixture.source.replace('PROCp:PROCp', `FOR i%=1 TO ${iterations}:PROCp:NEXT`);
+                const output = id === 'original-exact'
+                    ? 'x'.repeat(128) + ':' + iterations + '\r\n'
+                    : Array.from({length: iterations}, (_, i) => 'handler:' + 'x'.repeat(i + 1) + '\r\n').join('') +
+                        'after:' + 'x'.repeat(iterations) + '\r\n';
+                const dir = await workspace(t), file = join(dir, 'scope.c'), bin = join(dir, 'scope');
+                await writeFile(file, preamble + compileSource(source, {numericProfile}).c + harness);
+                const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+                    ['-std=c99', '-pedantic-errors', '-O1', '-g', '-fsanitize=address,undefined',
+                        '-fno-sanitize-recover=all', file, '-lm', '-o', bin], {encoding: 'utf8', timeout: 30000});
+                assert.ifError(built.error);
+                assert.equal(built.status, 0, built.stderr);
+                const run = spawnSync(bin, [], {timeout: 5000,
+                    env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}});
+                assert.ifError(run.error);
+                assert.equal(run.status, 0, run.stderr.toString());
+                assert.equal(run.stdout.toString('latin1'), output, numericProfile + ': ' + id);
+                assert.match(run.stderr.toString(), /^\d+\n$/);
+                counts.push(Number(run.stderr.toString()));
+            }
+            assert.equal(counts[1], counts[0], numericProfile + ' retains abandoned snapshots: ' + id);
+        }
     }
 });
