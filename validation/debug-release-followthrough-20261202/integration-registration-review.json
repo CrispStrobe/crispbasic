@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "review_debug_cli",
+  "reviewedHead": "25c0f318fd8537c52e9c752852edbd9987883ca4",
+  "reviewScope": "Independent static composition, registration, documentation and integration-gate review",
+  "sources": [
+    {
+      "pr": 52,
+      "sha": "e0bae415a26419ab31f455ba0363a81955d9cb2c",
+      "preserved": true
+    },
+    {
+      "pr": 56,
+      "sha": "1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7",
+      "preserved": true
+    },
+    {
+      "pr": 57,
+      "sha": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+      "preserved": true
+    },
+    {
+      "pr": 58,
+      "sha": "83a548a4cb56bceddf262835963df07a4d6a6072",
+      "preserved": true
+    },
+    {
+      "pr": 59,
+      "sha": "d0698736862b2e43cfea0b810359ad05b58d07bc",
+      "preserved": true
+    },
+    {
+      "pr": 60,
+      "sha": "59f3079e7ed185534362fc4d0422b1f7f918d83b",
+      "preserved": true
+    },
+    {
+      "pr": 61,
+      "sha": "07ef930ba158c5aae132ef399413fe104313b700",
+      "preserved": true
+    },
+    {
+      "pr": 62,
+      "sha": "9d8b862bb999957ab898149518bbc7630ccd59a2",
+      "preserved": true
+    }
+  ],
+  "documents": {
+    "PLAN.md": "7ef7920ff41a3cb1f5ea5eb4e79c74c2018bf0d5",
+    "COMPILER.md": "ec04e918621a3d4e08d1f331b70cac04ac17599d",
+    "CHANGELOG.md": "d7ebb07ebc7e68943bb0af925e6e1d56207a7bf9",
+    "docs/debug-protocol.md": "e7b43af0c1a734a549e284f79e206353053cbd68",
+    ".github/README.md": "c552c711e23cb646dc586f500529f9fca105cc93"
+  },
+  "findings": [],
+  "resolvedFindings": [
+    "PLAN historic #60 qualification paragraph now explicitly historical and names active #63.",
+    "MinGW ABI byte-identity claim separated from shared C99 error-scope correction.",
+    "Debugger payload budget described exactly, with watch and command limits."
+  ],
+  "registration": {
+    "release": "tests/release-verify.test.mjs in npm test; actual source and native Linux/CPU host checks execute it",
+    "cli": "tests/compiler-debug-cli.test.mjs in test:compiler; native Linux and macOS compiler jobs execute it",
+    "errorUnwind": "tests/compiler-error-unwind.test.mjs in test:compiler and explicit Windows x64/ARM64 compiler steps",
+    "scopeParity": "compiler-on-error-cases.mjs shared by native and WASM registered parity suites, including CPU guest parity",
+    "scopeOwnership": "compiler-on-error-core.test.mjs in test:compiler",
+    "existingTestFilesRemovedSincePR60": []
+  },
+  "policy": {
+    "unchangedFromMain": true,
+    "expectedJobs": [
+      ".github/workflows/ci.yml: source",
+      ".github/workflows/ci.yml: imported-history",
+      ".github/workflows/ci.yml: board-targets",
+      ".github/workflows/ci.yml: Native x64",
+      ".github/workflows/ci.yml: Native arm64",
+      ".github/workflows/ci.yml: wasm",
+      ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      ".github/workflows/ci.yml: Portable CLI macos-15",
+      ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      ".github/workflows/ci.yml: Portable CLI windows-2025",
+      ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+    ],
+    "recommendedSequence": [
+      "Publish final candidate and verify head/base identities.",
+      "Add ci:compiler while PR63 remains draft.",
+      "Mark ready last; ready_for_review observes the label and schedules baseline plus all expanded jobs.",
+      "Require all26 successful executions for this head/current main; retain component holds."
+    ]
+  },
+  "executedVerification": {
+    "command": "node --test .github/tests/auto-merge.test.mjs .github/tests/release-workflow.test.mjs",
+    "passed": 86,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limitations": [
+    "Static registration review and local workflow-policy tests do not establish hosted Windows repair qualification.",
+    "Release verifier Windows npm resolution has an emulated contract test; actual Windows inventory execution is not claimed.",
+    "Source-package inventory does not establish a built, published, signed or notarized release."
+  ],
+  "githubObservation": {
+    "pr": 63,
+    "draft": true,
+    "labels": [],
+    "head": "371d3cd0067c913b08b407303ca990d3ab799364",
+    "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+    "note": "Read-only observation before final candidate publication; all eight component PRs held."
+  }
+}

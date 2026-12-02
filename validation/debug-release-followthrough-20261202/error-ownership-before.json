@@ -1,0 +1,386 @@
+[
+  {
+    "name": "global-scalar-formal",
+    "source": "s$=\"old\"\nON ERROR PRINT s$:END\nPROCp(\"new\")\nEND\nDEF PROCp(s$)\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "new\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "new\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "old\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "old\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-array-formal",
+    "source": "DIM a$(0),b$(0)\na$(0)=\"old\":b$(0)=\"new\"\nON ERROR PRINT a$(0);\":\";b$(0):END\nPROCp(b$())\nEND\nDEF PROCp(a$())\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-struct-formal",
+    "source": "DIM a{text$},b{text$}\na.text$=\"old\":b.text$=\"new\"\nON ERROR PRINT a.text$;\":\";b.text$:END\nPROCp(b{})\nEND\nDEF PROCp(a{})\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-struct-array-formal",
+    "source": "DIM a{(0) text$},b{(0) text$}\na{(0)}.text$=\"old\":b{(0)}.text$=\"new\"\nON ERROR PRINT a{(0)}.text$;\":\";b{(0)}.text$:END\nPROCp(b{()})\nEND\nDEF PROCp(a{()})\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "new:new\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "old:new\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-return-scalar-formal",
+    "source": "s$=\"old\":t$=\"actual\"\nON ERROR PRINT s$;\":\";t$:END\nPROCp(t$)\nEND\nDEF PROCp(RETURN s$)\ns$=\"new\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "new:actual\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "new:actual\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "old:actual\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "old:actual\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "private-before-local-handler",
+    "source": "s$=\"global\":n%=0\nPROCp:PROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nPRIVATE s$\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\ns$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:x\r\nhandler:xx\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:x\r\nhandler:xx\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "private-after-local-handler",
+    "source": "s$=\"global\":n%=0\nPROCp:PROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nPRIVATE s$\ns$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "private-array-after-local-handler",
+    "source": "DIM a$(0):a$(0)=\"global\"\nPROCp:PROCp\nPRINT \"after:\";a$(0)\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"handler:\";a$(0):ENDPROC\nPRIVATE a$()\nDIM a$(0)\na$(0)+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "private-struct-after-local-handler",
+    "source": "DIM a{text$}:a.text$=\"global\"\nPROCp:PROCp\nPRINT \"after:\";a.text$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"handler:\";a.text$:ENDPROC\nPRIVATE a{}\nDIM a{text$}\na.text$+=\"x\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:x\r\nhandler:xx\r\nafter:xx\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nhandler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "duplicate-local-after-handler",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nLOCAL s$:s$=\"first\"\nLOCAL s$:s$=\"second\"\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:second\r\nafter:second\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:second\r\nafter:second\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "local-outer-array-preserved-checkpoint",
+    "source": "DIM a$(0):a$(0)=\"global\"\nPROCp\nPRINT \"after:\";a$(0)\nEND\nDEF PROCp\nLOCAL a$():DIM a$(0):a$(0)=\"local\"\nON ERROR LOCAL PRINT \"handler:\";a$(0):ENDPROC\nPROCfail\nENDPROC\nDEF PROCfail\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:local\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:local\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:local\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:local\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-handler-defined-inside-procedure",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$:s$=\"local\"\nON ERROR PRINT \"handler:\";s$:END\nERROR 99,\"fail\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:local\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:local\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:local\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:local\r\n",
+        "stderr": ""
+      }
+    ]
+  }
+]
