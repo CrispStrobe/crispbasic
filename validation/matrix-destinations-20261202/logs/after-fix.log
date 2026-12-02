@@ -1,0 +1,223 @@
+✔ whole-array expressions emit on each C99 route and explicitly refuse compact C89 (31.417049ms)
+✔ invalid dot operands, scalar-context arrays and unqualified FN lookup stay source mapped (3.59469ms)
+✔ matrix destination ranks keep the C99 routes and compact refusal boundary (25.564846ms)
+✔ MOD array norm retains the explicit compact real-number boundary (0.359922ms)
+✔ array-expression string writes participate in the reentrant slice lifetime guard (1.387833ms)
+✖ native-bbcsdl: matrix product writes respect reshaped destination storage (546.578975ms)
+✖ native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership (582.225914ms)
+✔ native-bbcsdl: repeated array expressions release all per-call allocations (734.897201ms)
+✖ binary64: matrix product writes respect reshaped destination storage (518.582224ms)
+✖ binary64: repeated LOCAL array staging has defined arithmetic and ownership (617.021592ms)
+✔ binary64: repeated array expressions release all per-call allocations (735.475872ms)
+✔ compiler array expressions / binary64: copies convert numeric element types while matching total length (418.315544ms)
+✔ compiler array expressions / binary64: mixed arrays apply operations left to right with per-step destination stores (399.522999ms)
+✔ compiler array expressions / binary64: scalar operands retain precedence above their preceding array operator (374.700312ms)
+✔ compiler array expressions / binary64: unparenthesized scalar arithmetic stages destination conversions (409.977393ms)
+✔ compiler array expressions / binary64: power belongs to scalar primaries and supports subsequent array operations (379.573619ms)
+✔ compiler array expressions / binary64: negated source arrays and self-aliasing are staged (355.911483ms)
+✔ compiler array expressions / binary64: compound assignments stage converted RHS before modifying the original values (394.144279ms)
+✔ compiler array expressions / binary64: numeric compound operators retain scalar overflow and bitwise behavior (354.003856ms)
+✔ compiler array expressions / binary64: byte array copies and arithmetic apply checked signed32 then low-byte stores (361.328822ms)
+✔ compiler array expressions / binary64: partial lists retain untouched tails after full-array and scalar operands (320.684747ms)
+✔ compiler array expressions / binary64: array expressions may precede partial scalar initializer tails (416.919674ms)
+✔ compiler array expressions / binary64: string array copies, concatenation and compound self-appends preserve ownership (359.861541ms)
+✔ compiler array expressions / binary64: empty and binary string elements survive array copies and partial updates (400.689415ms)
+✔ compiler array expressions / binary64: scalar RHS functions run once and observe staged arrays before commit (368.812548ms)
+✔ compiler array expressions / binary64: compound final stores observe changes made by RHS functions (367.963123ms)
+✔ compiler array expressions / binary64: RHS function writes affect later array operands but not earlier staged values (426.233311ms)
+✔ compiler array expressions / binary64: target identity survives a later function swapping global descriptors (359.676091ms)
+✔ compiler array expressions / binary64: array-reference parameters support copies and staged mutations (360.727477ms)
+✔ compiler array expressions / binary64: LOCAL arrays retain ownership across repeated numeric and string expressions (391.990793ms)
+✔ compiler array expressions / binary64: MOD computes the numeric Euclidean norm without changing array values (387.736473ms)
+✔ compiler array expressions / binary64: MOD preserves profile-specific subnormal multiplication (488.289218ms)
+✔ compiler array expressions / binary64: MOD retains profile-specific underflow (470.967887ms)
+✔ compiler array expressions / binary64: MOD checks overflow while accumulating squared elements (346.103254ms)
+✔ compiler array expressions / binary64: continued array operands and operators retain evaluation order (344.683679ms)
+✔ compiler array expressions / binary64: matrix dot product supports 2D×2D, 2D×1D, 1D×2D, and 1D×1D shapes (459.302461ms)
+✔ compiler array expressions / binary64: matrix dot product stages self-aliasing and supports compound assignment (448.679514ms)
+✔ compiler array expressions / binary64: vector dot product fills singleton destinations of different ranks (529.3496ms)
+✔ compiler array expressions / binary64: matrix dot product fills destination (5) in storage order (426.334347ms)
+✔ compiler array expressions / binary64: matrix dot product fills destination (2,1) in storage order (398.797083ms)
+✔ compiler array expressions / binary64: matrix dot product fills destination (1,0,2) in storage order (422.937534ms)
+✔ compiler array expressions / binary64: matrix-vector dot product fills a rank-three destination (382.279538ms)
+✔ compiler array expressions / binary64: vector-matrix dot product fills a rank-three destination (532.699841ms)
+✔ compiler array expressions / binary64: real vector dot product stages a singleton compound assignment (389.000392ms)
+✔ compiler array expressions / binary64: real matrix dot products convert the final accumulated value to destination storage (421.116268ms)
+✔ compiler array expressions / binary64: integer matrix dot products convert to real and byte destinations (401.793196ms)
+✔ compiler array expressions / binary64: undimensioned target stops before RHS side effects (319.677056ms)
+✔ compiler array expressions / binary64: undimensioned source stops before later scalar side effects (391.989594ms)
+✔ compiler array expressions / binary64: unequal element counts fail before later RHS expressions (527.982454ms)
+✔ compiler array expressions / binary64: string and numeric array copies are type mismatches (269.14827ms)
+✔ compiler array expressions / binary64: intermediate checked stores fail before the following operand (380.644532ms)
+✔ compiler array expressions / binary64: division failure in an array operand stops before later functions (370.722655ms)
+✔ compiler array expressions / binary64: excess list values following an array expression are never evaluated (354.352578ms)
+✔ compiler array expressions / binary64: MOD refuses string array inputs at runtime (330.130303ms)
+✔ compiler array expressions / binary64: continued source array lookup fails on its own physical record (421.523705ms)
+✔ compiler array expressions / binary64: continued overflow follows lookahead to the next physical record (326.328276ms)
+✔ compiler array expressions / binary64: matrix dot product refuses mismatched numeric element types (351.712463ms)
+✔ compiler array expressions / binary64: matrix dot product refuses mismatched inner dimensions (311.123032ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (0,1) before later effects (363.794172ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (1,0) before later effects (331.98823ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (0,0,1) before later effects (497.961749ms)
+✔ compiler array expressions / binary64: matrix dot product refuses destination element count 5 instead of six (359.011962ms)
+✔ compiler array expressions / binary64: matrix dot product refuses destination element count 7 instead of six (333.994597ms)
+✔ compiler array expressions / binary64: matrix dot product refuses rank-three operands (0,0,0) and (0) (316.065722ms)
+✔ compiler array expressions / binary64: matrix dot product refuses rank-three operands (0) and (0,0,0) (355.284193ms)
+✔ compiler array expressions / binary64: numeric matrix dot product refuses a string destination (329.576704ms)
+✔ compiler array expressions / binary64: matrix dot product refuses string operands and destination (429.19842ms)
+✔ compiler array expressions / binary64: matrix dot product checks the % destination conversion before later effects (382.581393ms)
+✔ compiler array expressions / binary64: matrix dot product checks the & destination conversion before later effects (397.400158ms)
+✔ compiler array expressions / native: copies convert numeric element types while matching total length (287.471621ms)
+✔ compiler array expressions / native: mixed arrays apply operations left to right with per-step destination stores (349.113919ms)
+✔ compiler array expressions / native: scalar operands retain precedence above their preceding array operator (316.972773ms)
+✔ compiler array expressions / native: unparenthesized scalar arithmetic stages destination conversions (333.053248ms)
+✔ compiler array expressions / native: power belongs to scalar primaries and supports subsequent array operations (299.895379ms)
+✔ compiler array expressions / native: negated source arrays and self-aliasing are staged (319.618692ms)
+✔ compiler array expressions / native: compound assignments stage converted RHS before modifying the original values (327.901821ms)
+✔ compiler array expressions / native: numeric compound operators retain scalar overflow and bitwise behavior (296.261163ms)
+✔ compiler array expressions / native: byte array copies and arithmetic apply checked signed32 then low-byte stores (327.816782ms)
+✔ compiler array expressions / native: partial lists retain untouched tails after full-array and scalar operands (222.674247ms)
+✔ compiler array expressions / native: array expressions may precede partial scalar initializer tails (334.887149ms)
+✔ compiler array expressions / native: string array copies, concatenation and compound self-appends preserve ownership (319.148805ms)
+✔ compiler array expressions / native: empty and binary string elements survive array copies and partial updates (359.072902ms)
+✔ compiler array expressions / native: scalar RHS functions run once and observe staged arrays before commit (285.32637ms)
+✔ compiler array expressions / native: compound final stores observe changes made by RHS functions (304.785632ms)
+✔ compiler array expressions / native: RHS function writes affect later array operands but not earlier staged values (312.586455ms)
+✔ compiler array expressions / native: target identity survives a later function swapping global descriptors (288.547056ms)
+✔ compiler array expressions / native: array-reference parameters support copies and staged mutations (301.75999ms)
+✔ compiler array expressions / native: LOCAL arrays retain ownership across repeated numeric and string expressions (386.600811ms)
+✔ compiler array expressions / native: MOD computes the numeric Euclidean norm without changing array values (298.580155ms)
+✔ compiler array expressions / native: MOD preserves profile-specific subnormal multiplication (281.759722ms)
+✔ compiler array expressions / native: MOD retains profile-specific underflow (272.468923ms)
+✔ compiler array expressions / native: MOD checks overflow while accumulating squared elements (261.28653ms)
+✔ compiler array expressions / native: native int64 copies retain exact values and norms promote integer overflow (333.645245ms)
+✔ compiler array expressions / native: continued array operands and operators retain evaluation order (298.264049ms)
+✔ compiler array expressions / native: matrix dot product supports 2D×2D, 2D×1D, 1D×2D, and 1D×1D shapes (587.79596ms)
+✔ compiler array expressions / native: matrix dot product stages self-aliasing and supports compound assignment (354.429423ms)
+✔ compiler array expressions / native: vector dot product fills singleton destinations of different ranks (309.881774ms)
+✔ compiler array expressions / native: matrix dot product fills destination (5) in storage order (322.541465ms)
+✔ compiler array expressions / native: matrix dot product fills destination (2,1) in storage order (317.285992ms)
+✔ compiler array expressions / native: matrix dot product fills destination (1,0,2) in storage order (357.266596ms)
+✔ compiler array expressions / native: matrix-vector dot product fills a rank-three destination (371.094358ms)
+✔ compiler array expressions / native: vector-matrix dot product fills a rank-three destination (368.588827ms)
+✔ compiler array expressions / native: real vector dot product stages a singleton compound assignment (310.69698ms)
+✔ compiler array expressions / native: real matrix dot products convert the final accumulated value to destination storage (395.845804ms)
+✔ compiler array expressions / native: integer matrix dot products convert to real and byte destinations (341.289149ms)
+✔ compiler array expressions / native: native int64 dot destinations and sources retain exact accumulation and final conversion (351.155866ms)
+✔ compiler array expressions / native: undimensioned target stops before RHS side effects (227.250544ms)
+✔ compiler array expressions / native: undimensioned source stops before later scalar side effects (392.849385ms)
+✔ compiler array expressions / native: unequal element counts fail before later RHS expressions (304.112111ms)
+✔ compiler array expressions / native: string and numeric array copies are type mismatches (189.765556ms)
+✔ compiler array expressions / native: intermediate checked stores fail before the following operand (291.650055ms)
+✔ compiler array expressions / native: division failure in an array operand stops before later functions (295.789632ms)
+✔ compiler array expressions / native: excess list values following an array expression are never evaluated (287.805904ms)
+✔ compiler array expressions / native: MOD refuses string array inputs at runtime (224.99956ms)
+✔ compiler array expressions / native: continued source array lookup fails on its own physical record (281.957135ms)
+✔ compiler array expressions / native: continued overflow follows lookahead to the next physical record (402.774345ms)
+✔ compiler array expressions / native: matrix dot product refuses mismatched numeric element types (348.211387ms)
+✔ compiler array expressions / native: matrix dot product refuses mismatched inner dimensions (293.945406ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (0,1) before later effects (317.682977ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (1,0) before later effects (317.851616ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (0,0,1) before later effects (292.516619ms)
+✔ compiler array expressions / native: matrix dot product refuses destination element count 5 instead of six (312.306667ms)
+✔ compiler array expressions / native: matrix dot product refuses destination element count 7 instead of six (381.233074ms)
+✔ compiler array expressions / native: matrix dot product refuses rank-three operands (0,0,0) and (0) (294.696697ms)
+✔ compiler array expressions / native: matrix dot product refuses rank-three operands (0) and (0,0,0) (281.560116ms)
+✔ compiler array expressions / native: numeric matrix dot product refuses a string destination (265.246244ms)
+✔ compiler array expressions / native: matrix dot product refuses string operands and destination (265.629988ms)
+✔ compiler array expressions / native: matrix dot product checks the % destination conversion before later effects (324.943944ms)
+✔ compiler array expressions / native: matrix dot product checks the & destination conversion before later effects (296.714033ms)
+ℹ tests 129
+ℹ suites 0
+ℹ pass 125
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22630.924851
+
+✖ failing tests:
+
+test at tests/compiler-array-expression-core.test.mjs:79:5
+✖ native-bbcsdl: matrix product writes respect reshaped destination storage (546.578975ms)
+  AssertionError [ERR_ASSERTION]: vector dot product fills singleton destinations of different ranks: ==73==LeakSanitizer has encountered a fatal error.
+  ==73==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+  ==73==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-fix/tests/compiler-array-expression-core.test.mjs:88:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-core.test.mjs:93:5
+✖ native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership (582.225914ms)
+  AssertionError [ERR_ASSERTION]: ==104==LeakSanitizer has encountered a fatal error.
+  ==104==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+  ==104==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-fix/tests/compiler-array-expression-core.test.mjs:100:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-core.test.mjs:79:5
+✖ binary64: matrix product writes respect reshaped destination storage (518.582224ms)
+  AssertionError [ERR_ASSERTION]: vector dot product fills singleton destinations of different ranks: ==176==LeakSanitizer has encountered a fatal error.
+  ==176==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+  ==176==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-fix/tests/compiler-array-expression-core.test.mjs:88:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-core.test.mjs:93:5
+✖ binary64: repeated LOCAL array staging has defined arithmetic and ownership (617.021592ms)
+  AssertionError [ERR_ASSERTION]: ==204==LeakSanitizer has encountered a fatal error.
+  ==204==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+  ==204==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-fix/tests/compiler-array-expression-core.test.mjs:100:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

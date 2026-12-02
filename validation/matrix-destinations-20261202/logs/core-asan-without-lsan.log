@@ -1,0 +1,19 @@
+✔ whole-array expressions emit on each C99 route and explicitly refuse compact C89 (44.602792ms)
+✔ invalid dot operands, scalar-context arrays and unqualified FN lookup stay source mapped (5.157847ms)
+✔ matrix destination ranks keep the C99 routes and compact refusal boundary (22.51625ms)
+✔ MOD array norm retains the explicit compact real-number boundary (0.531842ms)
+✔ array-expression string writes participate in the reentrant slice lifetime guard (1.468755ms)
+✔ native-bbcsdl: matrix product writes respect reshaped destination storage (5616.055804ms)
+✔ native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership (569.448151ms)
+✔ native-bbcsdl: repeated array expressions release all per-call allocations (765.926424ms)
+✔ binary64: matrix product writes respect reshaped destination storage (4766.663218ms)
+✔ binary64: repeated LOCAL array staging has defined arithmetic and ownership (567.975777ms)
+✔ binary64: repeated array expressions release all per-call allocations (714.846411ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13272.532943

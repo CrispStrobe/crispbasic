@@ -1,0 +1,170 @@
+[
+  {
+    "name": "integer to real",
+    "source": "DIM left%(1),right%(1),out(0,0)\nleft%()=2,-3:right%()=4,5\nPRINT \"before\"\nout()=left%().right%()\nPRINT ;out(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n-7\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n-7\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "real to integer",
+    "source": "DIM left(1),right(1),out%(0,0)\nleft()=1.5,-2.25:right()=2,3\nPRINT \"before\"\nout%()=left().right()\nPRINT ;out%(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n-3\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n-3\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "double to byte",
+    "source": "DIM left#(1),right#(1),out&(0,0)\nleft#()=1.5,128:right#()=2,2\nPRINT \"before\"\nout&()=left#().right#()\nPRINT ;out&(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n3\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n3\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "byte to integer",
+    "source": "DIM left&(1),right&(1),out%(0,0)\nleft&()=200,100:right&()=2,3\nPRINT \"before\"\nout%()=left&().right&()\nPRINT ;out%(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n700\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n700\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "double to real",
+    "source": "DIM left#(1),right#(1),out(0,0)\nleft#()=1.5,-2.25:right#()=2,3\nPRINT \"before\"\nout()=left#().right#()\nPRINT ;out(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n-3.75\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n-3.75\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "real to double",
+    "source": "DIM left(1),right(1),out#(0,0)\nleft()=1.5,-2.25:right()=2,3\nPRINT \"before\"\nout#()=left().right()\nPRINT ;out#(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n-3.75\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n-3.75\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "integer to double",
+    "source": "DIM left%(1),right%(1),out#(0,0)\nleft%()=2,-3:right%()=4,5\nPRINT \"before\"\nout#()=left%().right%()\nPRINT ;out#(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n-7\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n-7\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "mismatched source types",
+    "source": "DIM left%(1),right(1),out%(0,0)\nleft%()=2,-3:right()=4,5\nPRINT \"before\"\nout%()=left%().right()\nPRINT ;out%(0,0)\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-types.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-types.bas"
+      }
+    }
+  },
+  {
+    "name": "numeric to string",
+    "source": "DIM left%(1),right%(1),out$(0,0)\nleft%()=2,-3:right%()=4,5\nPRINT \"before\"\nout$()=left%().right%()\nPRINT ;out$(0,0)\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-types.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-types.bas"
+      }
+    }
+  },
+  {
+    "name": "real accumulation into integer",
+    "source": "DIM left(1),right(1),out%(0,0)\nleft()=.5,.5:right()=.5,.5\nPRINT \"before\"\nout%()=left().right()\nPRINT ;out%(0,0)\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n0\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n0\r\n",
+      "error": null
+    }
+  }
+]

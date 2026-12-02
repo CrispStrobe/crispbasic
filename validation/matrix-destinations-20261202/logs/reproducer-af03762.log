@@ -1,0 +1,470 @@
+✔ compiler array expressions / binary64: matrix dot product supports 2D×2D, 2D×1D, 1D×2D, and 1D×1D shapes (633.880518ms)
+✔ compiler array expressions / binary64: matrix dot product stages self-aliasing and supports compound assignment (436.136236ms)
+✖ compiler array expressions / binary64: vector dot product fills singleton destinations of different ranks (417.807637ms)
+✖ compiler array expressions / binary64: matrix dot product fills destination (5) in storage order (420.354803ms)
+✖ compiler array expressions / binary64: matrix dot product fills destination (2,1) in storage order (388.009446ms)
+✖ compiler array expressions / binary64: matrix dot product fills destination (1,0,2) in storage order (389.184578ms)
+✖ compiler array expressions / binary64: matrix-vector dot product fills a rank-three destination (389.737011ms)
+✖ compiler array expressions / binary64: vector-matrix dot product fills a rank-three destination (387.509021ms)
+✖ compiler array expressions / binary64: real vector dot product stages a singleton compound assignment (377.583204ms)
+✖ compiler array expressions / binary64: real matrix dot products convert the final accumulated value to destination storage (405.862288ms)
+✖ compiler array expressions / binary64: integer matrix dot products convert to real and byte destinations (374.644204ms)
+✔ compiler array expressions / binary64: matrix dot product refuses mismatched numeric element types (355.776719ms)
+✔ compiler array expressions / binary64: matrix dot product refuses mismatched inner dimensions (339.931836ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (0,1) before later effects (336.090252ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (1,0) before later effects (348.01914ms)
+✔ compiler array expressions / binary64: vector dot product refuses a nonsingleton destination (0,0,1) before later effects (343.871317ms)
+✔ compiler array expressions / binary64: matrix dot product refuses destination element count 5 instead of six (376.879912ms)
+✔ compiler array expressions / binary64: matrix dot product refuses destination element count 7 instead of six (343.608974ms)
+✔ compiler array expressions / binary64: matrix dot product refuses rank-three operands (0,0,0) and (0) (411.282569ms)
+✔ compiler array expressions / binary64: matrix dot product refuses rank-three operands (0) and (0,0,0) (325.520048ms)
+✔ compiler array expressions / binary64: numeric matrix dot product refuses a string destination (319.596465ms)
+✔ compiler array expressions / binary64: matrix dot product refuses string operands and destination (330.386942ms)
+✖ compiler array expressions / binary64: matrix dot product checks the % destination conversion before later effects (354.945185ms)
+✖ compiler array expressions / binary64: matrix dot product checks the & destination conversion before later effects (384.839855ms)
+✔ compiler array expressions / native: matrix dot product supports 2D×2D, 2D×1D, 1D×2D, and 1D×1D shapes (452.029523ms)
+✔ compiler array expressions / native: matrix dot product stages self-aliasing and supports compound assignment (396.922828ms)
+✖ compiler array expressions / native: vector dot product fills singleton destinations of different ranks (340.496972ms)
+✖ compiler array expressions / native: matrix dot product fills destination (5) in storage order (353.009396ms)
+✖ compiler array expressions / native: matrix dot product fills destination (2,1) in storage order (325.003984ms)
+✖ compiler array expressions / native: matrix dot product fills destination (1,0,2) in storage order (358.103673ms)
+✖ compiler array expressions / native: matrix-vector dot product fills a rank-three destination (300.463277ms)
+✖ compiler array expressions / native: vector-matrix dot product fills a rank-three destination (333.161546ms)
+✖ compiler array expressions / native: real vector dot product stages a singleton compound assignment (323.689487ms)
+✖ compiler array expressions / native: real matrix dot products convert the final accumulated value to destination storage (356.150267ms)
+✖ compiler array expressions / native: integer matrix dot products convert to real and byte destinations (311.73816ms)
+✖ compiler array expressions / native: native int64 dot destinations and sources retain exact accumulation and final conversion (347.477974ms)
+✔ compiler array expressions / native: matrix dot product refuses mismatched numeric element types (280.257016ms)
+✔ compiler array expressions / native: matrix dot product refuses mismatched inner dimensions (286.360124ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (0,1) before later effects (270.423494ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (1,0) before later effects (302.97474ms)
+✔ compiler array expressions / native: vector dot product refuses a nonsingleton destination (0,0,1) before later effects (275.8226ms)
+✔ compiler array expressions / native: matrix dot product refuses destination element count 5 instead of six (281.945434ms)
+✔ compiler array expressions / native: matrix dot product refuses destination element count 7 instead of six (278.360518ms)
+✔ compiler array expressions / native: matrix dot product refuses rank-three operands (0,0,0) and (0) (271.708472ms)
+✔ compiler array expressions / native: matrix dot product refuses rank-three operands (0) and (0,0,0) (249.71732ms)
+✔ compiler array expressions / native: numeric matrix dot product refuses a string destination (251.992171ms)
+✔ compiler array expressions / native: matrix dot product refuses string operands and destination (278.271348ms)
+✖ compiler array expressions / native: matrix dot product checks the % destination conversion before later effects (409.506846ms)
+✖ compiler array expressions / native: matrix dot product checks the & destination conversion before later effects (304.832782ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 26
+ℹ fail 23
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9340.68171
+
+✖ failing tests:
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: vector dot product fills singleton destinations of different ranks (417.807637ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix dot product fills destination (5) in storage order (420.354803ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix dot product fills destination (2,1) in storage order (388.009446ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix dot product fills destination (1,0,2) in storage order (389.184578ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix-vector dot product fills a rank-three destination (389.737011ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: vector-matrix dot product fills a rank-three destination (387.509021ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: real vector dot product stages a singleton compound assignment (377.583204ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: real matrix dot products convert the final accumulated value to destination storage (405.862288ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: integer matrix dot products convert to real and byte destinations (374.644204ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix dot product checks the % destination conversion before later effects (354.945185ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /number too big for integer assignment/. Input:
+  
+  'BASIC line 4: type mismatch in matrix dot product\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:217:48)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BASIC line 4: type mismatch in matrix dot product\n',
+    expected: /number too big for integer assignment/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / binary64: matrix dot product checks the & destination conversion before later effects (384.839855ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /number too big for integer assignment/. Input:
+  
+  'BASIC line 4: type mismatch in matrix dot product\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:217:48)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BASIC line 4: type mismatch in matrix dot product\n',
+    expected: /number too big for integer assignment/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: vector dot product fills singleton destinations of different ranks (340.496972ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix dot product fills destination (5) in storage order (353.009396ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix dot product fills destination (2,1) in storage order (325.003984ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix dot product fills destination (1,0,2) in storage order (358.103673ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix-vector dot product fills a rank-three destination (300.463277ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: vector-matrix dot product fills a rank-three destination (333.161546ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: real vector dot product stages a singleton compound assignment (323.689487ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: real matrix dot products convert the final accumulated value to destination storage (356.150267ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: integer matrix dot products convert to real and byte destinations (311.73816ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: native int64 dot destinations and sources retain exact accumulation and final conversion (347.477974ms)
+  AssertionError [ERR_ASSERTION]: BASIC line 3: type mismatch in matrix dot product
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:213:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix dot product checks the % destination conversion before later effects (409.506846ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /number too big for integer assignment/. Input:
+  
+  'BASIC line 4: type mismatch in matrix dot product\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:217:48)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BASIC line 4: type mismatch in matrix dot product\n',
+    expected: /number too big for integer assignment/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/compiler-array-expression-cases.mjs:205:9
+✖ compiler array expressions / native: matrix dot product checks the & destination conversion before later effects (304.832782ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /number too big for integer assignment/. Input:
+  
+  'BASIC line 4: type mismatch in matrix dot product\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/be255cd3e8ba/crispbasic-vector-repro/tests/compiler-array-expression-cases.mjs:217:48)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BASIC line 4: type mismatch in matrix dot product\n',
+    expected: /number too big for integer assignment/,
+    operator: 'match',
+    diff: 'simple'
+  }

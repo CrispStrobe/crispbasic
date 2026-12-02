@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-02T05:57:59.529992+00:00",
+  "status": "local-proof-passed-hosted-qualification-pending",
+  "pullRequest": "https://github.com/CrispStrobe/crispbasic/pull/53",
+  "base": {
+    "commit": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "tree": "272b4243699799d60e744c80dd93976f13283e1c",
+    "compilerTree": "1ce35bbfada300573b363f3f5099461f73b8a7d5"
+  },
+  "candidate": {
+    "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+    "tree": "ce9400d9578710b80895956d70e28199deff3509",
+    "parents": [
+      "2e2479b6b78ad9da34f8d18dad395d84a47e8515",
+      "d4a2e44161ebac5f0f8b7ded6ab9b65a0d968852"
+    ],
+    "compilerTree": "ae32d4ad83d3f7d8737ed53c91e0efaec90bed90",
+    "cleanWorktree": true
+  },
+  "checkpoints": {
+    "firstRegression": "c6d839746065107319be20e4885c24be207f4bda",
+    "observedConversionBoundary": "af03762a8194c6073ad3cb1d81a819f329573a1b",
+    "runtimeCorrection": "2e2479b6b78ad9da34f8d18dad395d84a47e8515",
+    "mergedDocs": "d4a2e44161ebac5f0f8b7ded6ab9b65a0d968852"
+  },
+  "runtimeDiff": "Destination kind may differ while remaining numeric; destination element count must equal rows times columns with overflow-safe multiplication. Operand rank/type/inner-dimension guards, staged arithmetic and checked cb_set conversion are retained.",
+  "independentReview": {
+    "reviewer": "separate root agent",
+    "reviewedBase": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "reviewedHead": "2e2479b6b78ad9da34f8d18dad395d84a47e8515",
+    "result": "no blocker",
+    "findings": [
+      "Allocated bounds are positive extents, so SIZE_MAX/cb cannot divide by zero.",
+      "The element-count guard prevents size_t overflow before loops.",
+      "Existing operand guards and staging remain intact; checked cb_set performs final conversion.",
+      "Cases cover destination ranks, storage order, compounds, conversions, errors before effects and all 34 compiler routes.",
+      "Native int64-only case follows the existing numeric-profile test contract; no private original was copied."
+    ]
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "platform": {
+      "os": "linux",
+      "architecture": "x64"
+    }
+  },
+  "references": {
+    "qualificationSupplier": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "qualificationRun": "https://github.com/CrispStrobe/bbcbasic/actions/runs/46816138206",
+    "runtimeArtifactId": 15572164013,
+    "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+    "native": {
+      "binary": {
+        "bytes": 205720,
+        "sha256": "11f95e1e52b8067ba3596ddfa2b576aff89d9879d7b4aea7d7dffca27f3ca38e"
+      },
+      "buildReceipt": {
+        "bytes": 534,
+        "sha256": "28f86b56fe51ec689165c75eb95fe781125a54da58bfe5421e240cd39e56918a"
+      },
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "target": "linux-x64"
+    },
+    "wasm": {
+      "module": {
+        "bytes": 43977,
+        "sha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+      },
+      "binary": {
+        "bytes": 216550,
+        "sha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+      },
+      "buildReceipt": {
+        "bytes": 7074,
+        "sha256": "31cabcee6565c5cc6bac213d78e71d62841fefce9aeaaa812c3f59f0a3d94db2"
+      },
+      "toolchain": "a1fe3902bf73a3802eae0357d273d0e37ea79898",
+      "localSourceInputsMatchCandidate": true,
+      "localSourceInputs": [
+        {
+          "path": "scripts/build-wasm.mjs",
+          "sha256": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851"
+        },
+        {
+          "path": "src/toolchain-command.mjs",
+          "sha256": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93"
+        },
+        {
+          "path": "upstream.lock.json",
+          "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35"
+        },
+        {
+          "path": "wasm/build-inputs.mjs",
+          "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e"
+        },
+        {
+          "path": "wasm/toolchain.lock.json",
+          "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef"
+        },
+        {
+          "path": "wasm/patch-upstream.mjs",
+          "sha256": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e"
+        },
+        {
+          "path": "native/patch-upstream.mjs",
+          "sha256": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f"
+        },
+        {
+          "path": "wasm/crisp-host.h",
+          "sha256": "ed4a4785f9410e40b01dc8c48a5b1cae75b6741af40ef5019a024087c205f9f7"
+        },
+        {
+          "path": "wasm/crispbasic.c",
+          "sha256": "ba4d86f5dcac77b9b54925651923e62aeebbf82738fc9a167a02e6c05fd96e57"
+        },
+        {
+          "path": "wasm/emscripten-host.c",
+          "sha256": "3ca91c0cd19ee998bf287d0acadbfe3e8f22c6e248ad03d4513c6dd2777edc7d"
+        }
+      ]
+    },
+    "verification": "Actual asset SHA256 values match native-build.json/build.json; all WASM local-source input hashes match the frozen candidate. Artifact authentication is preserved by the private corpus qualification evidence."
+  },
+  "runs": [
+    {
+      "id": "initial-successful-case-reproduction",
+      "exitCode": 1,
+      "compilerTree": "1ce35bbfada300573b363f3f5099461f73b8a7d5",
+      "notes": "Working test additions before final diagnostic assertion were committed. Both references passed every successful-case anchor; all 19 newly successful generated executions failed. This initial observation is followed by the clean committed reproduction below.",
+      "summary": {
+        "tests": 49,
+        "pass": 30,
+        "fail": 19,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 10484.469163
+      },
+      "artifact": "logs/before-fix-verified-anchors.log"
+    },
+    {
+      "id": "committed-before-fix-reproduction",
+      "exitCode": 1,
+      "commit": "af03762a8194c6073ad3cb1d81a819f329573a1b",
+      "tree": "f7ee3a4ababd69ea1c0e09987871cc784c2e0100",
+      "command": "node --test --test-name-pattern='dot product|dot destinations' tests/compiler-array-expression.test.mjs tests/compiler-array-expression-wasm.test.mjs",
+      "notes": "Expected failure: 19 valid executions are incorrectly rejected, and four overflow controls get a type-mismatch diagnostic instead of checked integer-assignment overflow. Compiler source tree is byte-identical to base8353.",
+      "summary": {
+        "tests": 49,
+        "pass": 26,
+        "fail": 23,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 9340.68171
+      },
+      "artifact": "logs/reproducer-af03762.log"
+    },
+    {
+      "id": "optional-asan-with-lsan-unavailable",
+      "exitCode": 1,
+      "command": "CRISP_BASIC_TEST_ASAN=1 node --test tests/compiler-array-expression-core.test.mjs tests/compiler-array-expression.test.mjs tests/compiler-array-expression-wasm.test.mjs",
+      "notes": "Four core tests (both existing LOCAL tests and both new matrix tests) hit LeakSanitizer fatal ptrace incompatibility in this container; 118 native/WASM parity cases all pass. This run is not claimed as a sanitizer pass.",
+      "summary": {
+        "tests": 129,
+        "pass": 125,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 22630.924851
+      },
+      "artifact": "logs/after-fix.log"
+    },
+    {
+      "id": "focused-ubsan",
+      "exitCode": 0,
+      "command": "node --test tests/compiler-array-expression-core.test.mjs tests/compiler-array-expression.test.mjs tests/compiler-array-expression-wasm.test.mjs",
+      "notes": "129 tests: 118 actual native/WASM differential cases and 11 core tests, including UBSan execution for all new successful fixtures in applicable profiles.",
+      "summary": {
+        "tests": 129,
+        "pass": 129,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 21807.675378
+      },
+      "artifact": "logs/focused-ubsan.log"
+    },
+    {
+      "id": "asan-bounds-without-lsan",
+      "exitCode": 0,
+      "command": "ASAN_OPTIONS=detect_leaks=0 CRISP_BASIC_TEST_ASAN=1 node --test tests/compiler-array-expression-core.test.mjs",
+      "notes": "Supplemental ASan bounds and UBSan checks only. LeakSanitizer is disabled for this explicitly labeled local run, not for hosted gates. Existing independent allocation-count controls remain enabled.",
+      "summary": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 13272.532943
+      },
+      "artifact": "logs/core-asan-without-lsan.log"
+    },
+    {
+      "id": "source-baseline",
+      "exitCode": 0,
+      "command": "npm test",
+      "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "summary": {
+        "tests": 381,
+        "pass": 381,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 10414.22394
+      },
+      "artifact": "logs/source-suite.log"
+    },
+    {
+      "id": "compiler-baseline",
+      "exitCode": 0,
+      "command": "npm run test:compiler",
+      "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "summary": {
+        "tests": 476,
+        "pass": 441,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 35,
+        "todo": 0,
+        "durationMs": 33153.339712
+      },
+      "artifact": "logs/compiler-suite.log"
+    },
+    {
+      "id": "native-compiler-parity",
+      "exitCode": 0,
+      "command": "npm run test:compiler:parity",
+      "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "summary": {
+        "tests": 893,
+        "pass": 893,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 59981.555819
+      },
+      "artifact": "logs/compiler-native-parity.log"
+    },
+    {
+      "id": "wasm-compiler-parity",
+      "exitCode": 0,
+      "command": "npm run test:compiler:wasm-parity",
+      "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "summary": {
+        "tests": 798,
+        "pass": 798,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 67944.479982
+      },
+      "artifact": "logs/compiler-wasm-parity.log"
+    }
+  ],
+  "compilerBaselineSkips": [
+    "\ufe63 real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes (0.09259ms) # ACK C and an independent DOS CPU emulator are required",
+    "\ufe63 real binary64 firmware builds for arduino-nano with bounded resources (0.355196ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real binary64 firmware builds for arduino-mega with bounded resources (0.191599ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real binary64 firmware builds for atmega168p with bounded resources (0.117637ms) # AVR binary64 compiler unavailable",
+    "\ufe63 ATmega168P rejects an oversized real ELF before replacing an existing HEX (3.822014ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real wasm32-wasi command executes independent BASIC string, number and control flow (0.107553ms) # WASI compiler unavailable",
+    "\ufe63 real wasm32-brickwright command executes independent BASIC string, number and control flow (0.105268ms) # WASI compiler unavailable",
+    "\ufe63 Brickwright WASM uses independent typed host callbacks and refuses missing hosts (0.116195ms) # WASI compiler unavailable",
+    "\ufe63 WASI console GPIO reports an execution failure instead of simulated hardware (0.107612ms) # WASI compiler unavailable",
+    "\ufe63 unexpected WASM imports and invalid memory bounds cannot replace an existing artifact (0.048043ms) # WASI compiler unavailable",
+    "\ufe63 direct cross API accepts an existing build-directory C input without replacing it (0.217097ms) # SKIP",
+    "\ufe63 RP2040 binary64 C99 builds validated ELF and raw SRAM image (0.071749ms) # SKIP",
+    "\ufe63 actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic (0.161253ms) # SKIP",
+    "\ufe63 actual RP2040 execution exposes GPIO writes, toggle and blocking delay (0.250207ms) # SKIP",
+    "\ufe63 actual RP2040 bounds errors return failure instead of a successful halt (0.494626ms) # SKIP",
+    "\ufe63 RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds (0.146391ms) # SKIP",
+    "\ufe63 actual RV32 binary64 machine code matches the independent host C output (0.068463ms) # SKIP",
+    "\ufe63 actual RV32 runtime bounds failures cannot count as execution success (0.080171ms) # SKIP",
+    "\ufe63 amigacpm directly compiles and executes array/control flow on its CPU (0.943373ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos directly compiles and executes array/control flow on its CPU (0.121042ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx directly compiles and executes array/control flow on its CPU (0.117136ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 directly compiles and executes array/control flow on its CPU (0.240162ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 amigacpm signed32 arithmetic agrees with the real BBC interpreter (0.188775ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos signed32 arithmetic agrees with the real BBC interpreter (0.101293ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx signed32 arithmetic agrees with the real BBC interpreter (0.115935ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 signed32 arithmetic agrees with the real BBC interpreter (0.146221ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 amigacpm rejects arithmetic failures explicitly at runtime (0.174072ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos rejects arithmetic failures explicitly at runtime (0.180211ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx rejects arithmetic failures explicitly at runtime (0.128484ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 rejects arithmetic failures explicitly at runtime (0.091428ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 TOS packer requires retained relocations and rejects misaligned fixups (0.147713ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 BK packer rejects unresolved ACK objects and a stack-overlapping image (0.108383ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 the UnixV7 CPU oracle aligns its initial stack for both filename lengths (0.25881ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 BK startup reports its EIS ROM prerequisite before running on an unsupported machine (0.110447ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 Windows reports its unqualified native descriptor boundary before spawn (0.057076ms) # Windows-only boundary"
+  ],
+  "targetRoutes": {
+    "c99Emits": 21,
+    "compactRefusals": 13,
+    "total": 34,
+    "notes": "C99 emission/metadata plus source-mapped compact refusal only; does not claim local execution of unavailable cross targets."
+  },
+  "corpusAudit": {
+    "command": "npm run audit:corpus",
+    "commit": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+    "exitCode": 0,
+    "status": "passed",
+    "totals": {
+      "prepared": 97,
+      "emitted": 340,
+      "expectedRefusals": 48,
+      "interpreterExecutions": 156,
+      "unavailableNativePinReferences": 38,
+      "compiledExecutions": 170,
+      "exactComparisons": 154,
+      "failures": 0
+    },
+    "log": "logs/corpus-audit.log",
+    "compressedReport": "repository-corpus-audit.json.gz",
+    "uncompressedReport": {
+      "bytes": 507996,
+      "sha256": "79027aa222e004bac463d53b34fa4a9d7fecdf2dc3150e19b0567eddf605f744"
+    },
+    "notes": "38 unavailable native pin references are the existing explicit host-feature boundary, not successful comparisons."
+  },
+  "sourceHashes": {
+    "baseCompiler": {
+      "src/compiler-target-catalog.mjs": {
+        "bytes": 5978,
+        "sha256": "0fcb2554da38a1e803d1be886544e8639fc5ba22743d72670b79caebcecd554c",
+        "gitBlob": "ed69c77da6a5f059e7b37423bc95ef8051c3288e"
+      },
+      "src/compiler-targets.mjs": {
+        "bytes": 19046,
+        "sha256": "bee45b12fe86f770af567f0d17cc3f3c9c77bd722549474d1dd62f3fc6b99a8f",
+        "gitBlob": "6577dcd0b033087a3e7c35dcca6026a527cff052"
+      },
+      "src/compiler/compact-platforms.mjs": {
+        "bytes": 11752,
+        "sha256": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9",
+        "gitBlob": "e3401a6ccaa819e4ad5d98a33300f1a0cd0b1ec9"
+      },
+      "src/compiler/compact.mjs": {
+        "bytes": 32379,
+        "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+        "gitBlob": "63e642854090d18a8334d622fb5f6deb9840c0f8"
+      },
+      "src/compiler/extended-platforms.mjs": {
+        "bytes": 8475,
+        "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba",
+        "gitBlob": "50ce8724b706915ef1300faf06d7b4b4665eb355"
+      },
+      "src/compiler/freestanding-platforms.mjs": {
+        "bytes": 3263,
+        "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484",
+        "gitBlob": "33e27702d470478d86b0ff5291356ee7c276cbd4"
+      },
+      "src/compiler/index.mjs": {
+        "bytes": 186509,
+        "sha256": "cc18d6682fcf4f07580b4726c663d13907152ffc1649779ae798efb4dd7a714c",
+        "gitBlob": "d5f15355f21b1af6a5ed27d1c6e98f952331017c"
+      },
+      "src/compiler/platform.mjs": {
+        "bytes": 17169,
+        "sha256": "a05895ca844553a8ff718f79f6684fee2151c1a2896a1c87e23167e5e2999cfd",
+        "gitBlob": "44ec12f268a1454c40729c754d58f630edfcf3b4"
+      },
+      "src/compiler/runtime.mjs": {
+        "bytes": 100826,
+        "sha256": "79d2b6221401da854356c490a31e0aad6f40202c4fb161d15d0dee7354ed20b1",
+        "gitBlob": "22ab3762dc72cc6b19e354432405eca7f68e490b"
+      },
+      "src/compiler/sdk-boards.json": {
+        "bytes": 8125,
+        "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d",
+        "gitBlob": "0ca2f259fc102eba3119e2111912bd8df465467a"
+      },
+      "src/compiler/sdk-platform.mjs": {
+        "bytes": 4306,
+        "sha256": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe",
+        "gitBlob": "8927b69571cfef12ffe70c610bad2d6488c486dd"
+      },
+      "src/source.mjs": {
+        "bytes": 6903,
+        "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+        "gitBlob": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7"
+      }
+    },
+    "candidateCompiler": {
+      "src/compiler-target-catalog.mjs": {
+        "bytes": 5978,
+        "sha256": "0fcb2554da38a1e803d1be886544e8639fc5ba22743d72670b79caebcecd554c",
+        "gitBlob": "ed69c77da6a5f059e7b37423bc95ef8051c3288e"
+      },
+      "src/compiler-targets.mjs": {
+        "bytes": 19046,
+        "sha256": "bee45b12fe86f770af567f0d17cc3f3c9c77bd722549474d1dd62f3fc6b99a8f",
+        "gitBlob": "6577dcd0b033087a3e7c35dcca6026a527cff052"
+      },
+      "src/compiler/compact-platforms.mjs": {
+        "bytes": 11752,
+        "sha256": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9",
+        "gitBlob": "e3401a6ccaa819e4ad5d98a33300f1a0cd0b1ec9"
+      },
+      "src/compiler/compact.mjs": {
+        "bytes": 32379,
+        "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+        "gitBlob": "63e642854090d18a8334d622fb5f6deb9840c0f8"
+      },
+      "src/compiler/extended-platforms.mjs": {
+        "bytes": 8475,
+        "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba",
+        "gitBlob": "50ce8724b706915ef1300faf06d7b4b4665eb355"
+      },
+      "src/compiler/freestanding-platforms.mjs": {
+        "bytes": 3263,
+        "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484",
+        "gitBlob": "33e27702d470478d86b0ff5291356ee7c276cbd4"
+      },
+      "src/compiler/index.mjs": {
+        "bytes": 186509,
+        "sha256": "cc18d6682fcf4f07580b4726c663d13907152ffc1649779ae798efb4dd7a714c",
+        "gitBlob": "d5f15355f21b1af6a5ed27d1c6e98f952331017c"
+      },
+      "src/compiler/platform.mjs": {
+        "bytes": 17169,
+        "sha256": "a05895ca844553a8ff718f79f6684fee2151c1a2896a1c87e23167e5e2999cfd",
+        "gitBlob": "44ec12f268a1454c40729c754d58f630edfcf3b4"
+      },
+      "src/compiler/runtime.mjs": {
+        "bytes": 100489,
+        "sha256": "67079372fd352b3272589f86930bf796b6d8bd9c8455e7b0732899d733d118ca",
+        "gitBlob": "758a3976d115014504c1a7ed5880c720abec2164"
+      },
+      "src/compiler/sdk-boards.json": {
+        "bytes": 8125,
+        "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d",
+        "gitBlob": "0ca2f259fc102eba3119e2111912bd8df465467a"
+      },
+      "src/compiler/sdk-platform.mjs": {
+        "bytes": 4306,
+        "sha256": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe",
+        "gitBlob": "8927b69571cfef12ffe70c610bad2d6488c486dd"
+      },
+      "src/source.mjs": {
+        "bytes": 6903,
+        "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+        "gitBlob": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7"
+      }
+    },
+    "candidateChangedFiles": {
+      "ACK-INTEGRATION.md": {
+        "bytes": 20716,
+        "sha256": "1d31e83c9a999e15e746b97f43ef87825fa0228cde9965719d4366eed49c3984",
+        "gitBlob": "a9ebe9fed607d3ae548db7d5959c3115478392c8"
+      },
+      "BRICKWRIGHT.md": {
+        "bytes": 15535,
+        "sha256": "293902a0a05611fb841fa5af474d0c725c8fde1ad5888cc76c4e9926072ece6b",
+        "gitBlob": "3d1b6c71d3773ad00699df4e9b47fae18147a007"
+      },
+      "COMPILER.md": {
+        "bytes": 59717,
+        "sha256": "8d606a300cf652b1aa0f9d1c13fb0a84a3438086b3262630de6722890317d4ee",
+        "gitBlob": "b15003c8f2177b43735f26846219918a514665a0"
+      },
+      "PLAN.md": {
+        "bytes": 41234,
+        "sha256": "6f474a4dd239f43d4eb0e05f04a5e75525b9b359be51a8fa62a02aa97f7b89a9",
+        "gitBlob": "b0eb8c4bafe2c854d8d35c2b154659e80c3f23cf"
+      },
+      "PLATFORM-SUPPORT.md": {
+        "bytes": 19545,
+        "sha256": "64462f2cbd93461f84a485e44ed4fa42292179eeec685777811daf08da8d3052",
+        "gitBlob": "8272d391c65b23f807e567f95c05c6f2106b9cf8"
+      },
+      "src/compiler/runtime.mjs": {
+        "bytes": 100489,
+        "sha256": "67079372fd352b3272589f86930bf796b6d8bd9c8455e7b0732899d733d118ca",
+        "gitBlob": "758a3976d115014504c1a7ed5880c720abec2164"
+      },
+      "tests/compiler-array-expression-cases.mjs": {
+        "bytes": 17505,
+        "sha256": "7515ab5219b9ee2cd3e0e925d32357288b132a3809c9402b50b6c415fb6c43a4",
+        "gitBlob": "b058c8868766e6cfa657fb989228f5cb970a99ea"
+      },
+      "tests/compiler-array-expression-core.test.mjs": {
+        "bytes": 7739,
+        "sha256": "098852fe04ed47ebeba1fbfa32ffbfc4651a4579bc0fe230a9c0b7d072c37aaf",
+        "gitBlob": "3fe9d081ba1935257d1be9d2a592f0926efa0cdd"
+      }
+    }
+  },
+  "privateOriginalValidation": {
+    "evidence": "https://github.com/CrispStrobe/bbcbasic/blob/856927a1f61a49c574e1665358ef6c043b0e334d/qualification/results/compiler-math-anchors-20261202/vector-candidate-6c6b292/README.md",
+    "scope": "Private original, generated C, binaries and execution bytes remain exclusively in private evidence. This public receipt links the result without copying those artifacts."
+  },
+  "qualificationLimit": "Full hosted 26-job qualification against the current main base is still required. This branch is evidence only and does not change candidate53 or the consumer/corpus pins.",
+  "artifacts": {
+    "logs/after-fix.log": {
+      "bytes": 19658,
+      "sha256": "7428cfed7d91f6d87b7ff0d87e03e657259d5a47af9ad8671cec1038b396d8ec"
+    },
+    "logs/before-fix-verified-anchors.log": {
+      "bytes": 19906,
+      "sha256": "3c8145c130ab300b3aec84df60281dc6671705966ad00e5ac91baa3af62f17cf"
+    },
+    "logs/compiler-native-parity.log": {
+      "bytes": 101020,
+      "sha256": "60fb7c098d5f22038ccfaec754e94e501ffb624e7a63f4ce72279200ef305015"
+    },
+    "logs/compiler-suite.log": {
+      "bytes": 47261,
+      "sha256": "49184c03d93b51fb9947ebd4074e50af858316d6cb36afb1bb236d10e46a67bd"
+    },
+    "logs/compiler-wasm-parity.log": {
+      "bytes": 92729,
+      "sha256": "816396b0c4b003bfb737f7fad40452631dd2138b7bdec9165480f755ef9d9bae"
+    },
+    "logs/core-asan-without-lsan.log": {
+      "bytes": 1156,
+      "sha256": "ec6cc5fd7db9801a9e1ba33f0ce4301a9c43cba520c475618c8e7b0018307ee5"
+    },
+    "logs/corpus-audit.log": {
+      "bytes": 1503,
+      "sha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e"
+    },
+    "logs/focused-ubsan.log": {
+      "bytes": 15675,
+      "sha256": "a65e33b47d9b88a580e13a774ec05f2c42b1b1afa36a10eef8ac74960cfd08df"
+    },
+    "logs/reproducer-af03762.log": {
+      "bytes": 23537,
+      "sha256": "47ad218dd9f9912245a9a56ddb8e27c35fa7820aa325b29c182a01c19952869b"
+    },
+    "logs/source-suite.log": {
+      "bytes": 36448,
+      "sha256": "76b633fe99d676a3e03fc9185c9696a6d63015cacc3f503376fb057c2e4124d5"
+    },
+    "probes/probe-conversions.json": {
+      "bytes": 4806,
+      "sha256": "b7510a2dc8cba3cb73b314d1e84cf1c463c694a28b25a40cdf49e892f0aa8943"
+    },
+    "probes/probe-layout.json": {
+      "bytes": 4147,
+      "sha256": "fc2f0f08ad383955d2614d6688f7af7387b8f5c7bba4737a65fd4e5a58d1796d"
+    },
+    "probes/probe-shapes.json": {
+      "bytes": 8636,
+      "sha256": "2a7ec47a37f91f821a473038e68afa48df71d5736f1866ed39afa97979b0cd99"
+    },
+    "probes/probe-types.json": {
+      "bytes": 4630,
+      "sha256": "ec13073fd0c7eb4e14d258db71314468f8b66c3f985a705447bbcf69a44afe49"
+    },
+    "repository-corpus-audit.json.gz": {
+      "bytes": 68512,
+      "sha256": "dc751fbb4ae7ff9894050f05cc0d2b48304b3492ecf4bf2c7b2777caeababce0"
+    }
+  }
+}

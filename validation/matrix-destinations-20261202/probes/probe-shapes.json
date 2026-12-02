@@ -1,0 +1,310 @@
+[
+  {
+    "name": "vectors, rank 1 singleton",
+    "source": "DIM left%(2),right%(2),out%(0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vectors, rank 2 singleton",
+    "source": "DIM left%(2),right%(2),out%(0,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vectors, rank 3 singleton",
+    "source": "DIM left%(2),right%(2),out%(0,0,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vectors, rank 1 nonsingleton",
+    "source": "DIM left%(2),right%(2),out%(1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    }
+  },
+  {
+    "name": "vectors, rank 2 wide",
+    "source": "DIM left%(2),right%(2),out%(0,1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    }
+  },
+  {
+    "name": "vectors, rank 2 tall",
+    "source": "DIM left%(2),right%(2),out%(1,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    }
+  },
+  {
+    "name": "matrix-vector, vector result",
+    "source": "DIM left%(1,2),right%(2),out%(1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "matrix-vector, column result",
+    "source": "DIM left%(1,2),right%(2),out%(1,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "matrix-vector, row result",
+    "source": "DIM left%(1,2),right%(2),out%(0,1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vector-matrix, vector result",
+    "source": "DIM left%(2),right%(2,1),out%(1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vector-matrix, row result",
+    "source": "DIM left%(2),right%(2,1),out%(0,1)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vector-matrix, column result",
+    "source": "DIM left%(2),right%(2,1),out%(1,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n36\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "singleton matrices, vector result",
+    "source": "DIM left%(0,2),right%(2,0),out%(0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "singleton matrices, matrix result",
+    "source": "DIM left%(0,2),right%(2,0),out%(0,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "singleton matrices, rank3 result",
+    "source": "DIM left%(0,2),right%(2,0),out%(0,0,0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n18\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "rank3 lhs singleton",
+    "source": "DIM left%(0,0,0),right%(0),out%(0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    }
+  },
+  {
+    "name": "rank3 rhs singleton",
+    "source": "DIM left%(0),right%(0,0,0),out%(0)\nleft%()=2:right%()=3:out%()=71\nPRINT \"before\"\nout%()=left%().right%()\nPRINT ;SUM(out%())\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-shape.bas"
+      }
+    }
+  }
+]

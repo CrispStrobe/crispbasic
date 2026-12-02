@@ -1,0 +1,128 @@
+[
+  {
+    "name": "matrix result flattened",
+    "source": "DIM left%(1,1),right%(1,2),out%(5),flat%(5)\nleft%()=1,2,3,4:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "matrix result reshaped",
+    "source": "DIM left%(1,1),right%(1,2),out%(2,1),flat%(5)\nleft%()=1,2,3,4:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "matrix result rank3",
+    "source": "DIM left%(1,1),right%(1,2),out%(1,0,2),flat%(5)\nleft%()=1,2,3,4:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|26|33|40|\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "matrix result too small",
+    "source": "DIM left%(1,1),right%(1,2),out%(4),flat%(4)\nleft%()=1,2,3,4:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-layout.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-layout.bas"
+      }
+    }
+  },
+  {
+    "name": "matrix result too large",
+    "source": "DIM left%(1,1),right%(1,2),out%(6),flat%(6)\nleft%()=1,2,3,4:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "kind": "basic",
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "line": 4,
+        "filename": "dot-layout.bas"
+      }
+    },
+    "wasm": {
+      "status": "error",
+      "output": "before\r\n",
+      "error": {
+        "code": 6,
+        "message": "Type mismatch",
+        "basicLine": 4,
+        "kind": "basic",
+        "line": 4,
+        "filename": "dot-layout.bas"
+      }
+    }
+  },
+  {
+    "name": "matrix-vector rank3",
+    "source": "DIM left%(1,1),right%(1),out%(0,0,1),flat%(1)\nleft%()=1,2,3,4:right%()=2,3\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n8|18|\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n8|18|\r\n",
+      "error": null
+    }
+  },
+  {
+    "name": "vector-matrix rank3",
+    "source": "DIM left%(1),right%(1,2),out%(0,0,2),flat%(2)\nleft%()=1,2:right%()=2,3,4,5,6,7\nPRINT \"before\"\nout%()=left%().right%()\nflat%()=out%()\nFOR i%=0 TO DIM(flat%(),1):PRINT ;flat%(i%);\"|\";:NEXT:PRINT\nEND\n",
+    "native": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|\r\n",
+      "error": null
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "before\r\n12|15|18|\r\n",
+      "error": null
+    }
+  }
+]
