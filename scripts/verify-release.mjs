@@ -3,7 +3,7 @@
 // Source-package inventory gate for CrispBASIC package cuts (Priority 11).
 // This does not qualify hosted execution, built release assets or signatures.
 import {execFileSync} from 'node:child_process';
-import {access, mkdtemp, readFile, rm, stat} from 'node:fs/promises';
+import {access, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -189,7 +189,17 @@ export async function verifyRelease({
     const cacheDir = await mkdtemp(path.join(tmpdir(), 'crispbasic-npm-cache-'));
     let packInfo = null;
     try {
-        const command = await resolveNpmCommand(['pack', '--dry-run', '--json', '--ignore-scripts', '--cache', cacheDir]);
+        // npm 10's pacote directory packer runs prepare despite ignore-scripts.
+        // Keep the actual package inventory, but make any attempted lifecycle
+        // shell an inert Node process. npm applies node-options to children
+        // after its own startup; the CommonJS preload exits before Node can
+        // interpret the hook supplied as the shell's -c argument. No package
+        // metadata or source files need to be rewritten for this guard.
+        const lifecycleGuard = path.join(cacheDir, 'disable-lifecycle.cjs');
+        await writeFile(lifecycleGuard, 'process.exit(0);\n');
+        const command = await resolveNpmCommand(['pack', '--dry-run', '--json', '--ignore-scripts',
+            '--foreground-scripts=false', '--script-shell', process.execPath,
+            '--node-options', `--require=${JSON.stringify(lifecycleGuard)}`, '--cache', cacheDir]);
         const raw = execFileSync(command.executable, command.args, {
             cwd: root,
             encoding: 'utf8',

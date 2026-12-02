@@ -180,6 +180,44 @@ test('verification does not execute package hooks, mutate metadata, or leave an 
     assert.ok(!(await readdir(root)).some(file => file.endsWith('.tgz')));
 });
 
+test('project npm configuration cannot re-enable package hooks or select their execution shell', async t => {
+    const {root} = await fixture(t, {scripts: {prepare: 'node mutate.cjs'}});
+    await writeFile(path.join(root, 'mutate.cjs'),
+        "require('node:fs').writeFileSync('HOOK_RAN', 'unexpected mutation');\n");
+    await writeFile(path.join(root, '.npmrc'), [
+        'ignore-scripts=false',
+        'foreground-scripts=true',
+        'script-shell=crispbasic-nonexistent-hook-shell',
+        'node-options=--require=./mutate.cjs'
+    ].join('\n') + '\n');
+    const before = await readFile(path.join(root, '.npmrc'));
+    const report = await verifyRelease({root});
+    assert.equal(report.status, 'passed', JSON.stringify(report.errors));
+    assert.ok(!(await readdir(root)).includes('HOOK_RAN'));
+    assert.deepEqual(await readFile(path.join(root, '.npmrc')), before);
+});
+
+test('hook suppression works with spaces in the temporary-directory path', async t => {
+    const {root} = await fixture(t, {scripts: {prepare: 'node mutate.cjs'}});
+    await writeFile(path.join(root, 'mutate.cjs'),
+        "require('node:fs').writeFileSync('HOOK_RAN', 'unexpected mutation');\n");
+    const scratch = path.join(root, 'temporary cache directory');
+    await mkdir(scratch);
+    const script = fileURLToPath(new URL('../scripts/verify-release.mjs', import.meta.url));
+    const source = `import {verifyRelease} from ${JSON.stringify(new URL('../scripts/verify-release.mjs', import.meta.url).href)};
+        console.log(JSON.stringify(await verifyRelease({root: process.argv[1]})));`;
+    const child = spawnSync(process.execPath, ['--input-type=module', '--eval', source, root], {
+        cwd: path.dirname(script), encoding: 'utf8', timeout: 60000,
+        env: {...process.env, TMPDIR: scratch, TMP: scratch, TEMP: scratch}
+    });
+    assert.ifError(child.error);
+    assert.equal(child.status, 0, child.stderr);
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.status, 'passed', JSON.stringify(report.errors));
+    assert.ok(!(await readdir(root)).includes('HOOK_RAN'));
+    assert.ok(!(await readdir(scratch)).some(name => name.startsWith('crispbasic-npm-cache-')));
+});
+
 test('requested git cleanliness accepts a clean checkout and rejects untracked source changes', async t => {
     const {root} = await fixture(t);
     initializeGit(root);
