@@ -120,7 +120,7 @@ node bin/crispbasic.mjs compile examples/structured.bas --emit-c -o .build/struc
 gcc -std=c99 -O2 .build/structured.c -lm -o .build/structured
 ```
 
-The compiler supports typed numeric and string variables, arrays (including whole-array copies/arithmetic, matrix dot product `.`, and `RETURN` array parameters), user-defined structures and structure arrays (including `s{()}` parameters and `DIM(s{()})` queries), procedures and functions (including recursion, dynamic `LOCAL` and persistent `PRIVATE` scope, and single-line `DEF FN`), structured loops, conditionals, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR` / `ON ERROR LOCAL` / `ERR` / `ERL` / `REPORT$`, `DATA`/`READ`/`RESTORE`, multi-segment `INPUT` prompts, `PRINT` `TAB`/`SPC` tabulation, string operations, maths, and VDU/graphics commands that emit bytes. Native builds can explicitly opt in to byte-stream file I/O (`--allow-file-io`, leaving `PRINT#`/`INPUT#` refused) and, on Linux/macOS, the native compiled SDL graphics pipe host (`--allow-native-graphics`); both remain refused by default. It preserves target-specific numeric and conversion behavior rather than relying on C's accidental overflow or rounding behavior.
+The compiler supports typed numeric and string variables, arrays (including whole-array copies/arithmetic, matrix dot product `.`, and `RETURN` array parameters), user-defined structures and structure arrays (including `s{()}` parameters and `DIM(s{()})` queries), procedures and functions (including recursion, dynamic `LOCAL` and persistent `PRIVATE` scope, and single-line `DEF FN`), structured loops, conditionals, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR` / `ON ERROR LOCAL` / `ERR` / `ERL` / `REPORT$`, `DATA`/`READ`/`RESTORE`, multi-segment `INPUT` prompts, `PRINT` `TAB`/`SPC` tabulation, string operations, maths, and VDU/graphics commands that emit bytes. Native builds can explicitly opt in to byte-stream and default binary-record file I/O (`--allow-file-io`, including `PRINT#`/`INPUT#`) and, on Linux/macOS, the native compiled SDL graphics pipe host (`--allow-native-graphics`); both remain refused by default. It preserves target-specific numeric and conversion behavior rather than relying on C's accidental overflow or rounding behavior.
 
 It is **not a full BBCSDL replacement**: unsupported constructs receive mapped diagnostics. Compiled VDU output can be displayed through the [shared SDL replay route](GRAPHICS.md):
 
@@ -132,6 +132,23 @@ node bin/crispbasic.mjs serve .build/graphics.html
 ```
 
 Replay displays captured bytes. The browser `createSDLStream` API also displays bytes from a running compiled WASM worker and answers interactive requests through the same SDL host. Both WASM compiler targets — and Linux/macOS `native` builds opting in via `--allow-native-graphics` — support pixel/cursor/character/width queries, keyboard/mouse input, waits and sound through the [typed graphics ABI](docs/compiled-graphics-abi.md). Consult [COMPILER.md](COMPILER.md) for the actual subset and numeric profiles, and [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) for native Windows/macOS and architecture qualification.
+
+### Debug a compiled program
+
+On Linux or macOS with a native C99 compiler, use the interactive debugger:
+
+```sh
+node bin/crispbasic.mjs debug examples/structured.bas --break 3
+node bin/crispbasic.mjs debug examples/structured.bas --commands 'step; vars; continue' --json
+```
+
+Breakpoints use physical source lines. `step`, `next` and `out` follow
+procedure/function calls; `vars`, `print` and `watch` inspect exact scalar
+values. Program input comes from `--input FILE`, leaving the terminal for
+debug commands. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+describes scripting, limits and process cleanup. This initial debugger covers
+compiled native POSIX programs; Windows, WASM and interpreter debugging remain
+outside its supported routes.
 
 ### Compile to microcontroller firmware
 

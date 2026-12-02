@@ -53,6 +53,7 @@ jobs:
       - name: Compare compiled native graphics with the pinned SDL renderer
         env:
           CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
           SDL_VIDEODRIVER: x11
           SDL_RENDER_DRIVER: software
           SDL_AUDIODRIVER: dummy
@@ -156,6 +157,7 @@ jobs:
         if: runner.os == 'macOS'
         env:
           CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
           SDL_RENDER_DRIVER: software
           SDL_AUDIODRIVER: dummy
         run: npm run test:compiler:sdl-native
