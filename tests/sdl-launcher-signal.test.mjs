@@ -8,6 +8,10 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const macos = process.platform === 'darwin';
+const supported = macos || process.platform === 'linux';
+// Keep the portable source suite usable without native build tools. An installed
+// compiler that fails must still fail the test, including compilation errors.
+const compilerMissing = supported && spawnSync('cc', ['--version'], {timeout: 5000}).error?.code === 'ENOENT';
 const launcher = fileURLToPath(new URL(macos ? '../sdl/launcher-macos.c' : '../sdl/launcher.c', import.meta.url));
 
 // Deliver SIGTERM to the launcher before fork returns in either process. The
@@ -73,7 +77,7 @@ function linuxTrailer (files) {
 }
 
 test('the native SDL launcher forwards SIGTERM received during fork', {
-    skip: !macos && process.platform !== 'linux'
+    skip: !supported ? 'native SDL launchers require Linux or macOS' : compilerMissing && 'C compiler (cc) unavailable'
 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'crisp-sig-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
