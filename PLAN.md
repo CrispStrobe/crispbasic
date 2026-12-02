@@ -26,19 +26,32 @@ catchable WASM behavior from native ARM's binary64 storage macro, causing a
 loop. Selection now follows the existing error-profile constant. The original
 fixture and 1,000 ms budget are unchanged; six cross-storage/profile
 regressions, the 11-test error-core suite and 82 native/WASM error comparisons
-pass locally. Actual native ARM execution and the full hosted gate remain
-required. The session API and CLI keep physical lines as their default; the
+pass locally. The current #63 native ARM job also passes; the complete hosted
+gate remains required. The session API and CLI keep physical lines as their default; the
 new selector uses the same statement hooks and bounded breakpoint set.
-Current-head hosted qualification remains required for this continuation as
-well as for #63; no earlier job result qualifies the added debugger code.
+The current #64 stacked gate passes; it still requires qualification against
+the actual main base after #63 integrates. No earlier job result qualifies a
+later head or integration base.
+
+The next compiler correction is
+[PR #65](https://github.com/CrispStrobe/crispbasic/pull/65), stacked on #64 at
+`6815a0ae957dc84b63a98ec187365305c2766445`. It preserves the exact continued-DIV
+counterexample and synchronizes BASIC error records with the existing physical
+evaluation cursor. The DATA reader preserves the failing DATA record and
+restores the READ cursor after success. Debugger hooks and the ordinary runtime
+are unchanged. Its own qualification is separate from the preceding PRs.
+The intake review found #63 at 25/26 required jobs, waiting for macOS ARM64
+runner capacity, and #64 at 26/26 against its stacked base. Actual ARM64 and
+Windows execution of #63 now pass. These observations do not replace fresh
+current-main qualification after either base advances.
 
 Independent native/WASM review also exposed an older error-scope defect: the
 compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
 retains their current values. #63 now discards the saved ownership at the
 handler checkpoint and preserves PRIVATE's active-site behavior. The exact
 counterexample is retained, with native/WASM differential checks and repeated
-allocation/sanitizer checks. Actual Windows execution remains required to
-qualify the separate MinGW jump-mode repair.
+allocation/sanitizer checks. The current Windows jobs pass with the separate
+MinGW jump-mode repair; the complete integration gate remains required.
 
 The continuation of #63 repairs its first actual hosted blocker: npm 10.9.9
 ran a `prepare` hook despite `npm pack --ignore-scripts`. The verifier now
@@ -1000,16 +1013,29 @@ continues to apply.
         do not infer those capabilities from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
-- **Recorded continuation error-line follow-up**: independent review of #64
-  preserved a separate preexisting mismatch in a numbered expression split
-  after `DIV`: `20 x%=1 DIV` continued by `70` with a zero divisor reports
-  `ERR=18, ERL=70` in the pinned native interpreter but `ERR=18, ERL=20`
-  in the original #63 compiler, with debugging both disabled and enabled.
-  The new selector preserves that baseline and correctly stops at the handler's
-  BASIC line 80; it does not change arithmetic error-line tracking. Retain the
-  exact source and all observed routes in #64's qualification evidence. A
-  separate compiler correction must qualify error location/order on both
-  interpreter profiles rather than altering the breakpoint hooks.
+- **Candidate continuation error-line correction in #65**: independent review
+  of #64 preserved a numbered expression split after `DIV`, including a blank
+  physical record. Both pinned interpreters report `ERR=18, ERL=70`; both
+  original compiler profiles report `ERR=18, ERL=20`, with debugging disabled
+  or enabled. The exact source remains unchanged in the regression suite.
+  The candidate synchronizes BASIC error records with the existing physical
+  evaluation cursor, including lookahead, early argument failures, conversion,
+  array operations and caller/callee transitions. DATA failures retain their
+  DATA record; successful reads restore both cursor coordinates. Debugger
+  hooks, ordinary runtime code, source preparation and compact C89 remain
+  unchanged. Nontrapping continuation programs retain byte-identical C.
+  The complete current-head/current-main gate remains required before merging.
+- **Remaining error-identity follow-ups from #65 review**: full original probes
+  exposed five existing classes whose `ERR`/`REPORT$` still differ in both
+  generated profiles: `SQR(-1)` returns generic error 255 instead of 21;
+  negative array bounds return 255 instead of 10; too many array initializers
+  return 255 instead of 16; an invalid `DIM` query axis returns 255 instead of
+  15; numeric DATA containing builtin-like text such as `SQR(-1)` returns 14
+  instead of the references' un-tokenized-text error 26. The original probes,
+  exact old/new outputs and both reference results are retained separately.
+  ERL-only regressions isolate location and do not claim complete error-identity
+  parity. Correct each mapping with its evaluation-order and ownership checks;
+  do not replace the original failing probes with reduced passing programs.
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
   recorded eight real access violations in caught file-error fixtures. Native
   MinGW x64 trapping programs now select the supported plain-C jump mode before
@@ -1018,8 +1044,8 @@ continues to apply.
   and are required in both Windows compiler jobs. The existing failing anchors
   are unchanged. The isolated jump-mode change leaves nontrapping and non-native
   C byte-identical; the separate error-scope correction below changes the shared
-  C99 runtime. The upstream MinGW saved-frame regression is a diagnosis lead; actual
-  Windows execution must confirm this candidate's repair.
+  C99 runtime. The upstream MinGW saved-frame regression remains the recorded
+  diagnosis lead; the current #63 Windows jobs now pass with this repair.
 - **Error-scope compatibility correction in #63**: discarded LOCAL and parameter
   snapshots release saved ownership while retaining the current values, and
   discarded PRIVATE control records keep their declaration active. The original
