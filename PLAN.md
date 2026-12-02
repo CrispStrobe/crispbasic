@@ -62,11 +62,15 @@ The separate 180-test error suite passes without skips. Counts overlap.
 No release or downstream repin is included; both downstream locks still name
 supplier `944b88cc` as described below.
 
-The next compiler continuation is the five Priority 14 error-identity classes
-preserved by #65's independent review. Start from qualified main `c4a9d6ae`,
-retain the original full `ERR`/`ERL`/`REPORT$` probes, and qualify corrections
-against both native and WASM references, including evaluation order and owned
-temporary cleanup. New code requires its own current-head/current-base gate.
+The current compiler continuation is
+[PR #66](https://github.com/CrispStrobe/crispbasic/pull/66), starting from
+qualified main `c4a9d6ae`. It corrects the five Priority 14 error-identity classes
+preserved by #65's independent review, retaining all nine original full
+`ERR`/`ERL`/`REPORT$` probes. Runtime and DATA lanes are composed in this PR;
+do not independently merge their checkpoint branches. Native/WASM anchors,
+portable native executions, all-target boundaries and repeated-error ownership
+checks accompany the candidate. Its complete current-head/current-base hosted
+gate remains required; #65's earlier successes do not qualify this new code.
 
 ### Preserved implementation and qualification history
 
@@ -165,7 +169,10 @@ Both downstream locks name the qualified implementation merge `944b88cc`.
 The status and README follow-through in #55 changes only Markdown and does
 not require another compiler/runtime qualification or supplier repin.
 
-| Next-wave work | Integration point / next action |
+The following components are preserved in merged #63/#65. The descriptions
+retain their original qualification scopes; #66 is the current continuation.
+
+| Integrated next-wave work | Preserved implementation / original qualification scope |
 | --- | --- |
 | Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), reviewed follow-up head `e0bae415a26419ab31f455ba0363a81955d9cb2c`, blocks signals until both fork branches are ready. Its deterministic regression now runs in the selected Linux/macOS SDL gates with a required compiler; portable source tests skip only an absent compiler. Full current-base hosted qualification remains required. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
 | Default binary file records | [#57](https://github.com/CrispStrobe/crispbasic/pull/57) reconciles the concurrent proposal with the preserved original arithmetic codec and 56 independent native-oracle fixtures. Native opt-in `PRINT#`/`INPUT#` now cover default five-byte numeric records, legacy integers and CR strings, including binary64 narrowing, error order, lifetime guards and 256-byte error boundaries. Both source histories and original fixtures are retained. The final candidate requires the complete current-base gate before becoming a qualified supplier. |
@@ -176,8 +183,8 @@ not require another compiler/runtime qualification or supplier repin.
 [The combined integration #60](https://github.com/CrispStrobe/crispbasic/pull/60)
 preserves these five source histories and their subsequent repairs. Its latest
 clock-oracle and SDL pixel-settling follow-ups are preserved in #63 alongside
-the newer #61/#62 proposals. Continue #63 as the current integration point;
-earlier component successes do not qualify the composed tree.
+the newer #61/#62 proposals. These integrations are now on main; continue #66
+from the qualified #65 merge rather than reopening the component proposals.
 The checkpoint branches retain the reviewed source trees, and the separate
 `evidence/next-wave-integration-20261202` branch retains before/after failures,
 oracle provenance and qualification receipts. No release or downstream repin
@@ -202,8 +209,8 @@ preserve original failures, oracle/source identities, actual commands and
 publication mappings. All five original PR heads remain in ancestry and all
 14 interpreter build inputs match the qualified supplier. These receipts
 describe that earlier candidate and its documentation follow-through.
-Component PRs #52 and #56–#62 now carry `hold` while #63 receives the complete
-current-head/current-base qualification; their source refs remain intact.
+Component PRs #52 and #56–#62 merged through #63 after complete qualification;
+their source refs remain intact.
 
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
@@ -1051,17 +1058,35 @@ continues to apply.
   unchanged. Nontrapping continuation programs retain byte-identical C.
   The complete current-head/current-main gate passed before the #65 merge
   recorded in Current Status.
-- **Remaining error-identity follow-ups from #65 review**: full original probes
-  exposed five existing classes whose `ERR`/`REPORT$` still differ in both
-  generated profiles: `SQR(-1)` returns generic error 255 instead of 21;
-  negative array bounds return 255 instead of 10; too many array initializers
-  return 255 instead of 16; an invalid `DIM` query axis returns 255 instead of
-  15; numeric DATA containing builtin-like text such as `SQR(-1)` returns 14
-  instead of the references' un-tokenized-text error 26. The original probes,
-  exact old/new outputs and both reference results are retained separately.
-  ERL-only regressions isolate location and do not claim complete error-identity
-  parity. Correct each mapping with its evaluation-order and ownership checks;
-  do not replace the original failing probes with reduced passing programs.
+- **Error-identity correction candidate in #66**: all nine original full probes
+  are preserved byte-for-byte. Negative `SQR` now reports 21 / `Negative root`;
+  negative array bounds report 10 / `Bad DIM statement`; excess initializers
+  report 16 / `Syntax error`; invalid DIM axes report 15 / `Bad subscript`;
+  numeric DATA such as `SQR(-1)` resolves an un-tokenized, never-created array
+  name and reports 26 / `No such variable`. The existing cursor-only regressions
+  remain alongside the full anchors. The lookup correction distinguishes
+  unknown reads from present null bindings, including LOCAL restoration,
+  formals, PRIVATE, RETURN and failed destinations/DIM. It preserves early
+  failure before index effects and later successful READ cursor restoration.
+  The candidate also releases rejected owned SQR arguments and retained
+  array-expression destinations on capacity errors; independent allocation
+  counts remain stable between one and 25 caught failures. All 63 fixed
+  programs execute in both profiles in the portable suite, explicitly selected
+  by both Windows compiler jobs. Native/WASM reference comparisons and separate
+  sanitizer/ownership tests retain their existing gates. Baselines and later
+  evidence are kept on `evidence/error-identity-parity-20261202`; source
+  branches are checkpoints within #66, not additional integration candidates.
+- **Preserved residual errors outside #66**: string-valued DIM bounds/query
+  axes and existing-array string subscripts can still report 255 instead of 6;
+  changed-shape re-DIM reports 14 instead of 10; empty/invalid numeric DATA can
+  report 255 instead of 16. Unknown arrays in SWAP, DIM queries, reductions and
+  whole-array right-hand sides/dot operands retain additional pre-existing
+  first-error mismatches. A continued undefined-array write preserves its old
+  error 14 but reports record 20 instead of the references' record 70. Original
+  sources and unchanged-baseline comparisons remain in the independent review;
+  no complete array-error parity claim is made. The observed unstable reference
+  string state after initializer overflow is retained as evidence and must not
+  be converted into a fixed garbage-byte anchor.
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
   recorded eight real access violations in caught file-error fixtures. Native
   MinGW x64 trapping programs now select the supported plain-C jump mode before
