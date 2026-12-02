@@ -19,8 +19,15 @@ downstream pins described below have not advanced.
 A separate continuation, [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), starts from #63
 head `a14829f56f073ea9e76ab1f2ed212e97365e050c` and implements the next
 Priority 13 slice: BASIC-line breakpoint selection for the native debugger.
-It preserves #63's frozen qualification candidate and all contributing source
-histories. The session API and CLI keep physical lines as their default; the
+It preserves all contributing source histories and now includes #63's minimal
+ARM64 error-profile repair `5fa18dc08e538102ebafa10df3843505fd25343f`.
+That repair follows an actual hosted failure: invalid `RESTORE ERROR` selected
+catchable WASM behavior from native ARM's binary64 storage macro, causing a
+loop. Selection now follows the existing error-profile constant. The original
+fixture and 1,000 ms budget are unchanged; six cross-storage/profile
+regressions, the 11-test error-core suite and 82 native/WASM error comparisons
+pass locally. Actual native ARM execution and the full hosted gate remain
+required. The session API and CLI keep physical lines as their default; the
 new selector uses the same statement hooks and bounded breakpoint set.
 Current-head hosted qualification remains required for this continuation as
 well as for #63; no earlier job result qualifies the added debugger code.

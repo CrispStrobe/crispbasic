@@ -1786,9 +1786,11 @@ static void cb_err_restore(void) {
     if (!old || !old->is_local) {
         /* A global handler cannot restore a previous LOCAL checkpoint: an
          * earlier error may already have discarded the saved scope it names.
-         * Native BBCSDL makes this fatal; its binary64 build reports a
-         * catchable 255. Leave the handler chain intact in either case. */
-#ifdef CB_REAL_BINARY64
+         * Native BBCSDL makes this fatal; the explicit binary64/WASM profile
+         * reports a catchable 255. Native ARM also stores binary64 reals but
+         * retains the native error contract. Select by semantic profile, not
+         * real storage, and leave the handler chain intact in either case. */
+#if CB_FATAL_ERROR_CODE == 255
         static const unsigned char message[] = "ON ERROR not LOCAL";
         cb_raise_error(255, message, sizeof message - 1);
 #endif

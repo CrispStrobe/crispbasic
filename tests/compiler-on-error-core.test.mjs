@@ -147,3 +147,39 @@ test('ASan/UBSan rejects invalid RESTORE ERROR before revisiting discarded LOCAL
         }
     }
 });
+
+for (const id of ['mixed-local-global-rethrow', 'global-handler', 'local-handler-restore']) {
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        test(`RESTORE ERROR ${id} preserves ${numericProfile} semantics with binary64 storage under ASan/UBSan`, async t => {
+            const fixture = onErrorRestoreCases.find(item => item.id === id);
+            assert.ok(fixture, id);
+            const expected = numericProfile === 'binary64' ? fixture.wasm : fixture.native;
+            const dir = await workspace(t), file = join(dir, 'restore.c'), bin = join(dir, 'restore');
+            // Native ARM selects binary64 storage without adopting the WASM
+            // reference's catchable error-255 semantics. Exercise that storage
+            // choice on every C99 host using the unchanged oracle fixtures.
+            await writeFile(file, compileSource(fixture.source, {numericProfile}).c +
+                '\ntypedef char require_binary64_storage[(sizeof(cb_real) == 8) ? 1 : -1];\n');
+            const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+                ['-std=c99', '-pedantic-errors', '-DCB_REAL_BINARY64=1', '-O1', '-g',
+                    '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
+                    file, '-lm', '-o', bin], {encoding: 'utf8', timeout: 30000});
+            assert.ifError(built.error);
+            assert.equal(built.status, 0, built.stderr);
+            const run = spawnSync(bin, [], {timeout: 1000,
+                env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}});
+            assert.equal(run.stdout.toString('latin1'), expected.output);
+            if (expected.status === 'timeout') {
+                assert.equal(run.error?.code, 'ETIMEDOUT');
+                assert.equal(run.status, null);
+                assert.equal(run.stderr.length, 0, run.stderr.toString());
+            } else {
+                assert.ifError(run.error);
+                assert.equal(run.signal, null);
+                assert.equal(run.status, expected.status === 'error' ? 1 : 0);
+                assert.equal(run.stderr.toString('latin1'), expected.status === 'error'
+                    ? `BASIC line ${expected.line}: error ${expected.code}: ${expected.message}\n` : '');
+            }
+        });
+    }
+}
