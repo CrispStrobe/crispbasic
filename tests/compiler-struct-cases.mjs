@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {build, execute, workspace} from './compiler-regression-helpers.mjs';
+import {structDimCases} from './compiler-struct-dim-cases.mjs';
 
 export const structCases = [
     {
@@ -276,7 +277,7 @@ export const structArrayArgumentCases = [
 ];
 
 export function registerCompilerStructs({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of [...structCases, ...structArrayQueryCases, ...structArrayArgumentCases]) {
+    for (const fixture of [...structCases, ...structDimCases, ...structArrayQueryCases, ...structArrayArgumentCases]) {
         test(`compiler structs / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());
