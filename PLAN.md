@@ -24,6 +24,22 @@ counterexample is retained, with native/WASM differential checks and repeated
 allocation/sanitizer checks. Actual Windows execution remains required to
 qualify the separate MinGW jump-mode repair.
 
+The continuation of #63 repairs its first actual hosted blocker: npm 10.9.9
+ran a `prepare` hook despite `npm pack --ignore-scripts`. The verifier now
+keeps the real npm inventory while making any attempted lifecycle process
+inert. The original mutation regression remains intact, with project-config
+and temporary-path coverage; the existing five-host portable CLI matrix now
+executes these checks on Windows, macOS and Linux. The exact hosted Node
+22.23.5/npm 10.9.9 combination passes all 20 release-verifier tests locally.
+
+The two recorded Priority 14 compiler discrepancies below are also repaired
+in this candidate: repeated structure `DIM` retains compatible objects and
+aliases, and duplicate PRIVATE strings preserve reverse entry staging and
+error 31. Both original counterexamples and their earlier evidence remain
+preserved. These corrections extend #63; its earlier-head successes do not
+qualify the new tree. Complete current-head/current-base hosted execution,
+including the unchanged full-strength sanitizer gate, remains required.
+
 The latest qualified public supplier is
 [`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
 [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
@@ -976,24 +992,42 @@ continues to apply.
   Invalid `RESTORE ERROR` is checked before modifying the handler chain, with
   each interpreter profile's error behavior and the exact discarded-checkpoint
   regression preserved.
-- **Recorded follow-up: repeated structure `DIM`**: a separate reduced program
+- **Candidate correction: repeated structure `DIM`**: a separate reduced program
   with `PRIVATE a{}`, repeated `DIM a{text$}` and `a.text$+="x"` prints `x`,
-  then `xx` in both interpreters; the compiler prints `x`, then `x`. The
-  discrepancy also occurs without error handling. Preserve the existing
-  initialization/alias rules while correcting repeated structure construction,
-  and qualify both numeric profiles before claiming a repair. The exact
+  then `xx` in both interpreters; the former compiler printed `x`, then `x`.
+  The candidate now preserves existing contents and aliases on compatible
+  repeated declarations. Changed fields, ranks, bounds and incompatible
+  prototype identities raise error 10 without replacing the live object.
+  Construction temporaries join the existing pending-ownership cleanup before
+  member expressions run. Native/WASM differential suites, all 34 target
+  boundaries and independent ASan/UBSan allocation checks cover the repair. The exact
   [four-route counterexample](https://github.com/CrispStrobe/crispbasic/blob/452674c309abf0adca61b3596e07d6e3e4b7812a/validation/debug-release-followthrough-20261202/private-struct-repeat-dim.json)
   is retained. The error-scope structure fixture dimensions once to isolate
   scope behavior from this separate construction defect.
-- **Recorded follow-up: duplicate PRIVATE string entry binding**: a declaration
+- **Structure layout call boundary**: independent review found a preexisting
+  mismatch when a user-defined FN runs during member-layout construction,
+  including member-array bounds and nested prototype-array indexes. Even a
+  constant-returning FN can corrupt the pinned interpreter's metadata; other
+  preserved probes fault in both references. The candidate refuses these calls
+  with a source-mapped diagnostic. Ordinary bounds and builtins remain supported,
+  as do qualified FN calls in outer structure-array dimensions and root
+  prototype selection. Original unsafe programs remain in refusal tests and
+  oracle evidence; no interpreter crash is treated as a successful comparison.
+- **Candidate correction: duplicate PRIVATE string entry binding**: a declaration
   such as `PRIVATE s$,s$` with a nonempty caller binding can raise `Incorrect
-  arguments` (31) in both references before the body, while both pre-correction
-  and current compiled profiles continue. Empty/undefined caller strings are
+  arguments` (31) in both references before the body, while pre-correction
+  compiled profiles continue. Empty/undefined caller strings are
   accepted, so simply rejecting duplicate names would break valid behavior.
-  Reverse-order partial binding and cached PRIVATE state need separate staging
-  qualification. The [six-route baseline](https://github.com/CrispStrobe/crispbasic/blob/754c38edf618bb18e51674ab2edde5167883368d/validation/debug-release-followthrough-20261202/duplicate-private-baseline.json)
+  The candidate stages caller strings in reverse declaration order before
+  installing cached values, preserving partial state and active-site behavior
+  when entry fails. Native and WASM PRIVATE suites each pass 51 comparisons;
+  30 core checks preserve ASan/UBSan and constant live-allocation counts.
+  Independent review adds 30 executions across both references and both
+  compiled profiles, with and without address/UB sanitizers. The
+  [six-route baseline](https://github.com/CrispStrobe/crispbasic/blob/754c38edf618bb18e51674ab2edde5167883368d/validation/debug-release-followthrough-20261202/duplicate-private-baseline.json)
   contains no error handler and proves this is an existing entry-binding issue.
-  Preserve the original caught-error observation alongside that reduction.
+  Both that source and the original caught-error observation remain verbatim
+  in the regressions; neither is replaced with a reduced passing fixture.
 - **Scope**:
   1. If an ACK C89 compiler target profile is adopted downstream, qualify an
      explicit C89/ACK profile in `src/compiler/` without weakening existing C99

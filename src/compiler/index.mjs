@@ -632,12 +632,13 @@ class Parser {
                 if (this.take('{')) {
                     if (this.take('}')) {
                         this.expect('=');
-                        fields.push({kind: 'substruct', name: ft.value, fields: null, proto: this.parseStructRef(), t: ft});
+                        fields.push({kind: 'substruct', name: ft.value, fields: null,
+                            proto: this.checkStructLayoutCalls(this.parseStructRef()), t: ft});
                     } else {
                         fields.push({kind: 'substruct', name: ft.value, fields: this.parseStructFields(), proto: null, t: ft});
                     }
                 } else if (this.take('(')) {
-                    const bounds = this.list(')', () => this.expression());
+                    const bounds = this.list(')', () => this.checkStructLayoutCalls(this.expression()));
                     if (!bounds.length) this.error('structure array members require dimension bounds', ft, 'syntax');
                     fields.push({kind: 'array', name: ft.value, varKind: variableKind(ft.value), bounds, t: ft});
                 } else {
@@ -647,6 +648,21 @@ class Parser {
         }
         this.expect('}');
         return fields;
+    }
+    checkStructLayoutCalls(node) {
+        // BBCSDL constructs member metadata while evaluating these expressions.
+        // Even a constant FN can disturb that construction state. Keep this
+        // boundary local to member bounds and nested prototype indices: outer
+        // structure-array bounds and top-level prototype indices remain valid.
+        const visit = value => {
+            if (!value || typeof value !== 'object') return;
+            if (value.kind === 'call')
+                this.error('FN calls inside structure member declarations are outside the compiled subset; compute the bound or prototype index before DIM',
+                    value.t, 'unsupported-structure-layout-call');
+            for (const [key, child] of Object.entries(value)) if (key !== 't') visit(child);
+        };
+        visit(node);
+        return node;
     }
     parseStructRef() {
         const t = this.token;

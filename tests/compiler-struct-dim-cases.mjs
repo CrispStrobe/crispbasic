@@ -52,11 +52,9 @@ export const structDimCases = [
         onError, 'DIM a{(1,1) x%}', 'DIM a{(2,FNbound) x%}', 'END', 'DEF FNbound',
         'PRINT "bound"', '=1'), output: 'bound\r\n10:3:Bad DIM statement\r\n'},
     {name: 'repeated structure DIM evaluates member bounds before comparing earlier fields', source: source(
-        onError, 'DIM a{x%,v%(1)}', 'DIM a{y%,v%(FNfail)}', 'END', 'DEF FNfail',
-        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), output: 'bound\r\n99:7:bound\r\n'},
+        onError, 'DIM a{x%,v%(1)}', 'DIM a{y%,v%(1 DIV 0)}', 'END'), output: '18:3:Division by zero\r\n'},
     {name: 'repeated structure DIM evaluates member bounds before comparing array shapes', source: source(
-        onError, 'DIM a{(1) x%(1)}', 'DIM a{(2) x%(FNfail)}', 'END', 'DEF FNfail',
-        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), output: 'bound\r\n99:7:bound\r\n'},
+        onError, 'DIM a{(1) x%(1)}', 'DIM a{(2) x%(1 DIV 0)}', 'END'), output: '18:3:Division by zero\r\n'},
     ...[
         ['nested inline to another prototype', 'DIM p{x%}:DIM a{sub{x%}}', 'DIM a{sub{}=p{}}', false],
         ['nested prototype to inline', 'DIM p{x%}:DIM a{sub{}=p{}}', 'DIM a{sub{x%}}', false],
@@ -79,7 +77,45 @@ export const structDimCases = [
     })),
     {name: 'repeated structure DIM preserves an outer constructor across a handled bound-function error', source: source(
         'DIM a{(FNbound) x%}', 'a{(1)}.x%=7', 'DIM a{(FNbound) x%}', 'PRINT ;a{(1)}.x%', 'END',
-        'DEF FNbound', 'ON ERROR LOCAL =1', 'ERROR 99,"bound"', '=0'), output: '7\r\n'}
+        'DEF FNbound', 'ON ERROR LOCAL =1', 'ERROR 99,"bound"', '=0'), output: '7\r\n'},
+    {name: 'structure member bounds retain builtin and ordinary expression support', source: source(
+        'n%=1', 'DIM a{x%(ABS(-n%)),s$(LEN("x")),sub{z%(INT(1.9))}}',
+        'a.x%(1)=7:a.s$(1)="s":a.sub.z%(1)=8', 'PRINT ;a.x%(1);":";a.s$(1);":";a.sub.z%(1)',
+        'DIM a{x%(ABS(-n%)),s$(LEN("x")),sub{z%(INT(1.9))}}',
+        'PRINT ;a.x%(1);":";a.s$(1);":";a.sub.z%(1)', 'END'), output: '7:s:8\r\n7:s:8\r\n'},
+    {name: 'root prototype indices and ordinary array bounds retain user FN calls', source: source(
+        'DIM templates{(1) x%}', 'DIM a{}=templates{(FNindex)}', 'a.x%=7',
+        'DIM a{}=templates{(FNindex)}', 'DIM ordinary%(FNindex)', 'ordinary%(1)=8',
+        'PRINT ;a.x%;":";ordinary%(1)', 'END', 'DEF FNindex=1'), output: '7:8\r\n'}
+];
+
+export const structLayoutCallRefusals = [
+    {name: 'constant user FN inside a scalar member bound', source: source(
+        onError, 'DIM a{x%(FNbound)}', 'a.x%(1)=7', 'PRINT ;a.x%(1)', 'END', 'DEF FNbound=1'),
+        line: 2, column: 10, output: '4:3:Mistake\r\n'},
+    {name: 'user FN nested under a builtin inside a member bound', source: source(
+        onError, 'DIM a{x%(ABS(FNbound(1)))}', 'a.x%(1)=7', 'PRINT ;a.x%(1)', 'END', 'DEF FNbound(n%)=n%'),
+        line: 2, column: 14, output: '4:3:Mistake\r\n'},
+    {name: 'handled constructor reentry inside nested member bounds', source: source(
+        onError, 'DIM a{s$,sub{v%(FNbound)}}', 'a.s$="x"', 'DIM a{s$,sub{v%(FNbound)}}',
+        'PRINT a.s$', 'END', 'DEF FNbound', 'ON ERROR LOCAL =1', 'DIM temp{x%(1 DIV 0)}', '=0'),
+        line: 2, column: 17, output: '26:3:No such variable\r\n'},
+    {name: 'original throwing member FN before an earlier-field mismatch', source: source(
+        onError, 'DIM a{x%,v%(1)}', 'DIM a{y%,v%(FNfail)}', 'END', 'DEF FNfail',
+        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), line: 3, column: 13, output: 'bound\r\n99:7:bound\r\n'},
+    {name: 'original throwing member FN before an array-shape mismatch', source: source(
+        onError, 'DIM a{(1) x%(1)}', 'DIM a{(2) x%(FNfail)}', 'END', 'DEF FNfail',
+        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), line: 3, column: 14, output: 'bound\r\n99:7:bound\r\n'},
+    {name: 'constant user FN inside a nested prototype index', source: source(
+        onError, 'DIM templates{(1) x%}', 'DIM a{sub{}=templates{(FNbound)}}',
+        'a.sub.x%=7', 'PRINT ;a.sub.x%', 'END', 'DEF FNbound=1'),
+        line: 3, column: 24, output: '4:4:Mistake\r\n'},
+    {name: 'numbered deeply nested member FN source locations', source: source(
+        '10 DIM a{(1) sub{v%(FNbound)}}', '20 END', '30 DEF FNbound=1'),
+        line: 1, basicLine: 10, column: 19},
+    {name: 'numbered nested prototype FN beneath arithmetic and a builtin', source: source(
+        '10 DIM templates{(2) x%}', '90 DIM a{sub{}=templates{(1+ABS(FNbound))}}', '100 END', '110 DEF FNbound=0'),
+        line: 2, basicLine: 90, column: 31}
 ];
 
 export const structDimAllocationCases = [

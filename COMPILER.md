@@ -390,13 +390,16 @@ recursive call would. A PRIVATE declaration before a retained local handler
 checkpoint still saves its state and restores its caller on normal return.
 See [scoped error trapping](#scoped-error-trapping) for the checkpoint rule.
 
-Repeated scalar string names in one PRIVATE declaration retain an existing
-compatibility gap when the caller's string is nonempty: the references can
-raise `Incorrect arguments` during entry binding, while the compiler currently
-continues. Empty/undefined caller strings have different accepted behavior.
-The [recorded follow-up](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility)
-preserves the baseline and partial-binding evidence; error-scope qualification
-does not claim to repair that separate entry-binding rule.
+Entry captures the caller bindings, then stages scalar strings in reverse
+declaration order before installing any persistent values. A repeated
+nonempty caller string, such as `PRIVATE text$,text$`, raises `Incorrect
+arguments` (31) when the earlier occurrence encounters the already-cleared
+binding. Empty and undefined caller strings remain valid duplicates. Numeric
+and whole-array bindings are unchanged during this string-staging phase.
+A trapped entry failure retains the partial cleared-string state and active
+declaration; it does not install cached values or restore abandoned snapshots.
+The [recorded correction](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility)
+preserves both original counterexamples and independent native/WASM evidence.
 
 As in the pinned interpreter, declaring PRIVATE directly in an active FOR,
 WHILE or REPEAT frame produces a source-line runtime error. A nested procedure
@@ -498,6 +501,28 @@ prototype declarations such as `DIM points{(2)} = Point{}`. Bounds are inclusive
 the last subscript varies fastest in multidimensional arrays. Individual
 members use `points{(i%)}.x%` and `points{(i%)}.tag$`. String members retain owned
 storage across copying, local scope and array release.
+
+Repeating a compatible scalar or structure-array `DIM` keeps the existing
+object, member values and reference aliases. Bounds and member expressions
+are evaluated before compatibility is checked. Different field metadata,
+array ranks or bounds, or incompatible prototype identities raise `Bad DIM
+statement` (10) without replacing the previous object. Equal member layouts
+alone do not make separately declared prototypes interchangeable. A scalar
+created from a prototype permits a matching inline redeclaration; a
+prototype-based structure array does not. Nested prototypes retain their own
+format identities. Failed construction releases temporary structures while
+preserving the state exposed to a caught-error handler.
+
+User-defined FN calls during member-layout construction are refused with a
+source-mapped `CompileError` (`unsupported-structure-layout-call`): this covers member-array bounds and nested
+prototype-array index expressions, including calls inside larger expressions.
+The pinned native and WASM interpreters can corrupt their layout state in
+these cases, so the compiler does not substitute its own successful result.
+Ordinary variables and supported builtins remain valid in member bounds.
+FN calls in outer structure-array dimensions and root prototype-array
+selection remain supported and independently compared with both references.
+For an unsupported member-layout call, evaluate the function before `DIM`
+and use its scalar result as the bound or prototype index.
 
 A whole structure-array parameter is written `items{()}` in both a `PROC`/`FN`
 definition and its call. The actual must be a named, dimensioned structure
