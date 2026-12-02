@@ -2,7 +2,7 @@
 
 This checkpoint preserves original failures, oracle provenance, focused test results, and independent reviews for the release-inventory, PRIVATE-string, and repeated-structure-DIM corrections. The evidence branch starts at published integration `a9ef36610b85749e411370448260c808eae7d339` (tree `11623ce88d0f31bf4146f550fb02e72bfb412032`). It is a separate evidence branch and is not intended to merge into the implementation branch.
 
-**This is a preliminary qualification record.** The frozen integration has completed the local source, workflow, vendor-export, and compiler-core runs recorded below. The compiler-core run retains one LeakSanitizer/ptrace failure and 35 explicit skips. Native/WASM compiler parity, corpus execution, and release inventory have also completed with the results below. Hosted final qualification remains pending; this checkpoint does not claim completed combined qualification or an all-green compiler result. Historical PR #63 results qualify that historical candidate only.
+**Local validation is complete; hosted qualification remains pending.** The frozen integration has completed the local source, workflow, vendor-export, and compiler-core runs recorded below. The compiler-core run retains one LeakSanitizer/ptrace failure and 35 explicit skips. Native/WASM compiler parity, corpus execution, and release inventory have also completed with the results below. This checkpoint does not claim completed combined qualification or an all-green compiler result. Historical PR #63 results qualify that historical candidate only.
 
 ## Frozen integration candidate
 
@@ -11,6 +11,17 @@ The final source candidate is `a14829f56f073ea9e76ab1f2ed212e97365e050c`, tree `
 The initial 17:26–17:27 UTC observation did not yet expose the required 26-job pull-request gate. It showed push baselines and skipped matrix placeholders. `github/final-candidate-initial-ci-snapshot.json` preserves that scheduling gap and the ready, `ci:compiler` PR state. Direct run `46933160392` was verified as a push event at the correct head. A filtered workflow-list call returned empty even for that known push run, so its empty output is preserved as an API-observation limitation. Broader qualification remains pending an actual exact-head result.
 
 ## Completed local gates on the frozen candidate
+
+At the closing observation, **2026-12-02 17:37:10 UTC**, GitHub still exposed no
+pull-request run for `a14829f`. Its 30 check runs comprised one successful push
+baseline, five queued push baselines and 24 skipped matrix placeholders. The
+PR timeline records the `ci:compiler` selector cycle, draft-to-ready transition,
+and same-head close/reopen request, but none had yet instantiated the required
+PR family. `github/final-hosted-scheduling.json` preserves the check identities,
+events and queried endpoints. PR #63 remains open, ready and labeled
+`ci:compiler`; its source head and main base are unchanged. The trusted policy
+still requires all 26 actual current-head/current-base PR jobs. No merge,
+release or downstream repin was performed.
 
 `final/local-validation-progress.json`, the full logs, and the detailed corpus/release receipts in `final/` record completed runs at `a14829f`:
 
