@@ -166,22 +166,30 @@ export async function runDebugCli(
             : null;
         let rl = null;
         let lineIterator = null;
+        let sessionFinished = false;
+        const completion = session.waitForExit();
+        // A timeout or transport failure must release an idle command prompt.
+        // Observe both outcomes immediately, even while readline is waiting.
+        const closePrompt = () => { sessionFinished = true; rl?.close(); };
+        completion.then(closePrompt, closePrompt);
         if (!scripted) {
             rl = createInterface({input: stdin, crlfDelay: Infinity});
             lineIterator = rl[Symbol.asyncIterator]();
+            if (sessionFinished) rl.close();
         }
 
         const nextCommand = async () => {
             if (scripted) return scripted.length ? scripted.shift() : 'continue';
             if (!json) writeOut('(cbdbg) ');
             const next = await lineIterator.next();
-            return next.done ? 'quit' : next.value.trim();
+            return next.done ? (sessionFinished ? null : 'quit') : next.value.trim();
         };
 
         try {
             let running = true;
             while (running) {
                 const rawCmd = await nextCommand();
+                if (rawCmd === null) break;
                 if (!rawCmd) continue;
                 const [verbRaw, ...rest] = rawCmd.split(/\s+/);
                 const verb = verbRaw.toLowerCase();
@@ -276,13 +284,14 @@ export async function runDebugCli(
                 }
             }
         } finally {
-            if (rl) rl.close();
+            if (rl) { rl.close(); stdin.pause(); }
         }
 
-        const exitInfo = await session.waitForExit();
+        const exitInfo = await completion;
         const result = {
             schemaVersion: 1,
-            status: exitInfo.terminated ? 'terminated' : 'completed',
+            status: exitInfo.terminated ? 'terminated' :
+                (exitInfo.exitCode === 0 && exitInfo.signal === null ? 'completed' : 'error'),
             filename,
             stops,
             snapshots,
@@ -292,6 +301,7 @@ export async function runDebugCli(
             stdout: exitInfo.stdout.toString('latin1'),
             stderr: exitInfo.stderr.toString('utf8')
         };
+        if (result.status === 'error') process.exitCode = exitInfo.exitCode || 1;
         if (json) {
             writeOut(`${JSON.stringify(result)}\n`);
         } else {
