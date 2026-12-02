@@ -224,13 +224,6 @@ export async function runDebugCli(
             record(watchHistory, entry);
         };
 
-        let currentStop = await session.waitForStop();
-        record(stops, currentStop);
-        if (breakpoints.size) session.setBreakpoints([...breakpoints]);
-        if (!json) {
-            writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
-        }
-
         let rl = null;
         let lineIterator = null;
         let sessionFinished = false;
@@ -239,7 +232,22 @@ export async function runDebugCli(
         // Observe both outcomes immediately, even while readline is waiting.
         const closePrompt = () => { sessionFinished = true; rl?.close(); };
         completion.then(closePrompt, closePrompt);
-        if (!scripted) {
+        let currentStop = null;
+        try { currentStop = await session.waitForStop(); }
+        catch {
+            // Empty and comment-only programs can finish before any debug hook.
+            // Normal completion still carries its real exit status; transport
+            // failures remain rejections of the independently observed exit.
+            await completion;
+        }
+        if (currentStop) {
+            record(stops, currentStop);
+            if (breakpoints.size) session.setBreakpoints([...breakpoints]);
+            if (!json) {
+                writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
+            }
+        }
+        if (currentStop && !scripted) {
             rl = createInterface({input: stdin, crlfDelay: Infinity});
             lineIterator = rl[Symbol.asyncIterator]();
             if (sessionFinished) rl.close();
@@ -253,7 +261,7 @@ export async function runDebugCli(
         };
 
         try {
-            let running = true;
+            let running = currentStop !== null;
             while (running) {
                 const rawCmd = await nextCommand();
                 if (rawCmd === null) break;
