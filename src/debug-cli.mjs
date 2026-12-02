@@ -8,7 +8,41 @@ import {parseArgs} from 'node:util';
 import {CompileError, compileSource} from './compiler/index.mjs';
 import {buildCompiledC} from './compiler-targets.mjs';
 import {createCompiledDebugSession} from './compiled-debug-session.mjs';
+import {MAX_DEBUG_COMMAND_BYTES, MAX_DEBUG_LINE, validateBreakpoints} from './debug-protocol.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
+
+const MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024;
+const MAX_WATCHES = 64;
+const COMMAND_NAMES = Object.freeze({
+    b: 'break', break: 'break', clear: 'clear', del: 'clear',
+    c: 'continue', continue: 'continue', s: 'step', step: 'step',
+    n: 'next', next: 'next', o: 'stepout', out: 'stepout', stepout: 'stepout',
+    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print',
+    w: 'watch', watch: 'watch', unwatch: 'unwatch', where: 'where', bt: 'where',
+    l: 'list', list: 'list', q: 'quit', quit: 'quit', h: 'help', help: 'help'
+});
+
+function commandError(message) {
+    return Object.assign(new Error(message), {code: 'debug-command'});
+}
+
+function parseCommand(raw) {
+    if (Buffer.byteLength(raw) >= MAX_DEBUG_COMMAND_BYTES)
+        throw commandError(`Debug command must be shorter than ${MAX_DEBUG_COMMAND_BYTES} bytes`);
+    const [name, ...rest] = raw.trim().split(/\s+/);
+    const key = name.toLowerCase();
+    if (!Object.hasOwn(COMMAND_NAMES, key)) throw commandError(`Unknown debug command "${name}"`);
+    const verb = COMMAND_NAMES[key];
+    const required = ['break', 'print', 'watch'].includes(verb);
+    const optional = ['clear', 'unwatch'].includes(verb);
+    if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
+        throw commandError(`Invalid arguments for debug command "${name}"`);
+    if (['break', 'clear'].includes(verb) && rest.length &&
+        (!/^[0-9]+$/.test(rest[0]) || !Number.isSafeInteger(Number(rest[0])) ||
+            Number(rest[0]) < 1 || Number(rest[0]) > MAX_DEBUG_LINE))
+        throw commandError(`Breakpoint line must be an integer from 1 to ${MAX_DEBUG_LINE}`);
+    return {verb, rest};
+}
 
 const HELP = `Usage: crispbasic debug program.bas [options]
 
@@ -39,6 +73,10 @@ Interactive commands:
   l, list             Show source lines around the current stop
   q, quit             Terminate the debugged program
   h, help             Show command help
+
+Limits: 64 breakpoints, 64 watches, commands below 2048 UTF-8 bytes,
+and 8 MiB of accumulated stop, snapshot and watch payloads.
+Malformed scripts fail before compilation. SIGINT/SIGTERM clean up the session.
 `;
 
 function formatListing(sourceLines, currentLine, breakpoints) {
@@ -58,12 +96,22 @@ export async function runDebugCli(
     {
         writeOut = text => process.stdout.write(text),
         writeError = text => process.stderr.write(text),
-        stdin = process.stdin
+        stdin = process.stdin,
+        onSession = () => {}
     } = {}
 ) {
     const json = args.includes('--json');
     let dir;
     let session;
+    let activeControl = false;
+    let interruptedBy = null;
+    const cancellation = new AbortController();
+    const cancel = () => {
+        cancellation.abort();
+        if (session) void session.terminate().catch(() => {});
+    };
+    const onInterrupt = () => { interruptedBy ||= 'SIGINT'; cancel(); };
+    const onTerminate = () => { interruptedBy ||= 'SIGTERM'; cancel(); };
     try {
         const {values, positionals} = parseArgs({
             args,
@@ -99,6 +147,17 @@ export async function runDebugCli(
                 throw new Error(`--break must be a positive integer line number, got "${raw}"`);
             breakpoints.add(ln);
         }
+        validateBreakpoints([...breakpoints]);
+        const scripted = values.commands !== undefined
+            ? values.commands.split(';').map(s => s.trim()).filter(Boolean)
+            : null;
+        // Refuse malformed scripts before compiling or running user code.
+        scripted?.forEach(parseCommand);
+
+        process.on('SIGINT', onInterrupt);
+        process.on('SIGTERM', onTerminate);
+        activeControl = true;
+        onSession({cancel});
 
         const filename = resolve(positionals[0]);
         const rawBytes = await readFile(filename);
@@ -130,20 +189,31 @@ export async function runDebugCli(
             target: 'native',
             output: exePath,
             cc: values.cc,
-            timeoutMs
+            timeoutMs,
+            signal: cancellation.signal
         });
 
+        cancellation.signal.throwIfAborted();
         session = createCompiledDebugSession(exePath, {input: programInput, timeoutMs});
         const stops = [];
         const snapshots = [];
         const watchNames = new Set();
         const watchHistory = [];
+        let transcriptBytes = 0;
+        const record = (entries, value) => {
+            const bytes = Buffer.byteLength(JSON.stringify(value));
+            if (bytes > MAX_TRANSCRIPT_BYTES - transcriptBytes)
+                throw Object.assign(new RangeError(`Debug transcript exceeded ${MAX_TRANSCRIPT_BYTES} bytes`),
+                    {code: 'debug-transcript-limit'});
+            transcriptBytes += bytes;
+            entries.push(value);
+        };
 
         const emitWatches = async stop => {
             if (!watchNames.size) return;
             const vars = await session.inspect();
             const byName = new Map(vars.map(v => [v.name, v]));
-            const entry = {line: stop.line, depth: stop.depth, values: {}};
+            const entry = {line: stop.line, depth: stop.depth, values: Object.create(null)};
             for (const name of watchNames) {
                 const hit = byName.get(name);
                 entry.values[name] = hit ? {kind: hit.kind, value: hit.value} : null;
@@ -151,19 +221,16 @@ export async function runDebugCli(
                     writeOut(`  watch ${name} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
                 }
             }
-            watchHistory.push(entry);
+            record(watchHistory, entry);
         };
 
         let currentStop = await session.waitForStop();
-        stops.push(currentStop);
+        record(stops, currentStop);
         if (breakpoints.size) session.setBreakpoints([...breakpoints]);
         if (!json) {
             writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
         }
 
-        const scripted = values.commands !== undefined
-            ? values.commands.split(';').map(s => s.trim()).filter(Boolean)
-            : null;
         let rl = null;
         let lineIterator = null;
         let sessionFinished = false;
@@ -191,8 +258,13 @@ export async function runDebugCli(
                 const rawCmd = await nextCommand();
                 if (rawCmd === null) break;
                 if (!rawCmd) continue;
-                const [verbRaw, ...rest] = rawCmd.split(/\s+/);
-                const verb = verbRaw.toLowerCase();
+                let verb, rest;
+                try { ({verb, rest} = parseCommand(rawCmd)); }
+                catch (error) {
+                    if (scripted) throw error;
+                    writeError(`${error.message}\n`);
+                    continue;
+                }
 
                 if (verb === 'h' || verb === 'help') {
                     if (!json) writeOut(HELP);
@@ -202,8 +274,9 @@ export async function runDebugCli(
                         if (!json) writeOut('Usage: break <positive-line-number>\n');
                         continue;
                     }
+                    const selected = validateBreakpoints([...new Set([...breakpoints, ln])]);
+                    session.setBreakpoints(selected);
                     breakpoints.add(ln);
-                    session.setBreakpoints([...breakpoints]);
                     if (!json) writeOut(`Breakpoint set at line ${ln}\n`);
                 } else if (verb === 'clear' || verb === 'del') {
                     if (rest[0]) {
@@ -216,7 +289,7 @@ export async function runDebugCli(
                     if (!json) writeOut('Breakpoints updated\n');
                 } else if (verb === 'v' || verb === 'vars' || verb === 'inspect') {
                     const vars = await session.inspect();
-                    snapshots.push({line: currentStop.line, depth: currentStop.depth, variables: vars});
+                    record(snapshots, {line: currentStop.line, depth: currentStop.depth, variables: vars});
                     if (!json) {
                         if (!vars.length) writeOut('(no defined scalar variables)\n');
                         for (const v of vars) writeOut(`  ${v.name} = ${JSON.stringify(v.value)} (${v.kind})\n`);
@@ -229,7 +302,7 @@ export async function runDebugCli(
                     }
                     const vars = await session.inspect();
                     const hit = vars.find(v => v.name === target);
-                    snapshots.push({line: currentStop.line, depth: currentStop.depth, query: target, variable: hit ?? null});
+                    record(snapshots, {line: currentStop.line, depth: currentStop.depth, query: target, variable: hit ?? null});
                     if (!json) {
                         writeOut(`  ${target} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
                     }
@@ -239,6 +312,8 @@ export async function runDebugCli(
                         if (!json) writeOut('Usage: watch <variable-name>\n');
                         continue;
                     }
+                    if (!watchNames.has(target) && watchNames.size >= MAX_WATCHES)
+                        throw commandError(`At most ${MAX_WATCHES} variable watches are supported`);
                     watchNames.add(target);
                     if (!json) writeOut(`Watching ${target}\n`);
                 } else if (verb === 'unwatch') {
@@ -260,27 +335,29 @@ export async function runDebugCli(
                             : () => session.stepOut();
                     try {
                         currentStop = await action();
-                        stops.push(currentStop);
-                        if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
-                        await emitWatches(currentStop);
                     } catch {
+                        await completion;
                         running = false;
+                        continue;
                     }
+                    record(stops, currentStop);
+                    if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
+                    await emitWatches(currentStop);
                 } else if (verb === 'c' || verb === 'continue') {
                     session.continue();
                     try {
                         currentStop = await session.waitForStop();
-                        stops.push(currentStop);
-                        if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
-                        await emitWatches(currentStop);
                     } catch {
+                        await completion;
                         running = false;
+                        continue;
                     }
+                    record(stops, currentStop);
+                    if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
+                    await emitWatches(currentStop);
                 } else if (verb === 'q' || verb === 'quit') {
                     await session.terminate();
                     running = false;
-                } else {
-                    if (!json) writeOut(`Unknown command "${verbRaw}". Type "help" for commands.\n`);
                 }
             }
         } finally {
@@ -298,10 +375,12 @@ export async function runDebugCli(
             watches: watchHistory,
             exitCode: exitInfo.exitCode,
             signal: exitInfo.signal,
+            ...(interruptedBy ? {interruptedBy} : {}),
             stdout: exitInfo.stdout.toString('latin1'),
             stderr: exitInfo.stderr.toString('utf8')
         };
-        if (result.status === 'error') process.exitCode = exitInfo.exitCode || 1;
+        if (!process.exitCode && interruptedBy) process.exitCode = interruptedBy === 'SIGINT' ? 130 : 143;
+        else if (!process.exitCode && result.status === 'error') process.exitCode = exitInfo.exitCode || 1;
         if (json) {
             writeOut(`${JSON.stringify(result)}\n`);
         } else {
@@ -311,15 +390,24 @@ export async function runDebugCli(
         }
         return result;
     } catch (error) {
-        process.exitCode = 1;
+        if (!process.exitCode) process.exitCode = interruptedBy === 'SIGINT' ? 130 : interruptedBy === 'SIGTERM' ? 143 : 1;
         if (json) {
-            writeOut(`${JSON.stringify({schemaVersion: 1, status: 'error', error: {code: error.code || 'debug-error', message: error.message}})}\n`);
+            writeOut(`${JSON.stringify({schemaVersion: 1, status: 'error', ...(interruptedBy ? {interruptedBy} : {}),
+                error: {code: error.code || 'debug-error', message: error.message}})}\n`);
         } else {
             writeError(`${error.message}\n`);
         }
         return {status: 'error', error};
     } finally {
-        if (session) await session.dispose();
-        if (dir) await rm(dir, {recursive: true, force: true});
+        try {
+            if (session) await session.dispose();
+            if (dir) await rm(dir, {recursive: true, force: true});
+        } finally {
+            if (activeControl) {
+                process.removeListener('SIGINT', onInterrupt);
+                process.removeListener('SIGTERM', onTerminate);
+                onSession(null);
+            }
+        }
     }
 }
