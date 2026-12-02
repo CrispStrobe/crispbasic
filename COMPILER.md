@@ -946,6 +946,9 @@ Gregorian leap day, midnight/year changes, both daylight-saving transitions,
 fractional timezone offsets and dates beyond the signed-32 epoch boundary.
 All three native C99 numeric profiles compare exact output under ASan/UBSan;
 foreign-CPU clock providers remain outside this direct native test.
+Separate host core checks compile and execute recorded UTC anchors and bare
+`IF` side-effect/error-report anchors without a sanitizer dependency. Both
+Windows x64 and Windows ARM64 compiler jobs explicitly select these checks.
 
 ## Portable pin behavior
 

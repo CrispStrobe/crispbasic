@@ -73,6 +73,32 @@ export const onErrorCases = [
             '30 PRINT "recovered"',
             '40 END'
         ].join('\n') + '\n'
+    },
+    {
+        name: 'a bare string function condition reports the calling BASIC line',
+        source: [
+            '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END',
+            '20 IF FNtext', '30 END', '100 DEF FNtext', '140 ="bad"'
+        ].join('\n') + '\n',
+        output: '6:20:Type mismatch\r\n'
+    },
+    {
+        name: 'arithmetic after a continued function return reports the closing caller record',
+        source: [
+            '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END',
+            '20 x%=FNvalue(' + '\\', '90 ' + '\\' + '2) DIV 0',
+            '100 END', '200 DEF FNvalue(n%)=n%'
+        ].join('\n') + '\n',
+        output: '18:90:Division by zero\r\n'
+    },
+    {
+        name: 'an error inside a called function still reports the callee record',
+        source: [
+            '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END',
+            '20 x%=FNvalue(' + '\\', '90 ' + '\\' + '2)',
+            '100 END', '200 DEF FNvalue(n%)=1 DIV 0'
+        ].join('\n') + '\n',
+        output: '18:200:Division by zero\r\n'
     }
 ];
 
@@ -100,6 +126,8 @@ export function registerCompilerOnError({name, createSession, numericProfile = '
             t.after(() => session.dispose());
             const reference = await session.run(fixture.source, {filename: 'on-error.bas'});
             assert.equal(reference.status, 'completed', JSON.stringify(reference));
+            if (fixture.output !== undefined)
+                assert.deepEqual(Buffer.from(reference.output), Buffer.from(fixture.output));
             const compiled = await execute(await build(await workspace(t), fixture.source, [], numericProfile));
             assert.equal(compiled.status, 0, compiled.stderr.toString());
             assert.deepEqual(compiled.stdout, Buffer.from(reference.output));

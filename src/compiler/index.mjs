@@ -2416,7 +2416,14 @@ class Generator {
         const result = this.temp(call);
         if (stagedStructCall) this.emit(`cb_pending_top = ${pending}.prev;`);
         for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
-        this.emit(`cb_line = ${this.parser.hasContinuations ? e.endLine : e.t.line};`);
+        const callerLine = this.parser.hasContinuations ? e.endLine : e.t.line;
+        this.emit(`cb_line = ${callerLine};`);
+        if (this.parser.hasErrorTrapping) {
+            // Conversion of a returned value happens at the caller. Match
+            // both source identities, including a continued closing argument.
+            const basicLine = this.prepared.lines.find(line => line.line === callerLine).basicLine;
+            this.emit(`cb_basic_line = ${basicLine};`);
+        }
         return result;
     }
     analyzeFrame(body, def = null) {
