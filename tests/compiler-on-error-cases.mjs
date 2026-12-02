@@ -6,6 +6,13 @@ import {build, execute, workspace} from './compiler-regression-helpers.mjs';
 
 export const onErrorCases = [
     {
+        // Exact counterexample preserved by the independent #64 review,
+        // including its blank physical record and distinct BASIC numbers.
+        name: 'continued DIV preserves the exact debugger-review ERL counterexample',
+        source: '10 ON ERROR GOTO 80\n20 x%=1 DIV\\\n\n70 \\0\n80 PRINT ;ERR;":";ERL\n90 END\n',
+        output: '18:70\r\n'
+    },
+    {
         name: 'global ON ERROR captures ERR, ERL, REPORT$, and REPORT for division by zero',
         source: [
             '10 ON ERROR PRINT ERR;"|";ERL;"|";REPORT$ : REPORT : PRINT "!" : END',
