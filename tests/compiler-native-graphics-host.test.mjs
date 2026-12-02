@@ -240,6 +240,33 @@ test('stdout and stderr share a hard output budget and requests have a separate 
     for(const fd of [1,2]) await assert.rejects(fixture(`fs.writeSync(${fd},Buffer.alloc(5));`,{maxOutputBytes:4}), /output exceeded/);
     await assert.rejects(fixture('fs.writeSync(3,packet());reply();fs.writeSync(3,packet());reply();', {maxGraphicsRequests:1}), /exceeded 1 requests/);
 });
+test('retained request bytes bound repeated WIDTH payloads before provider effects', posix, async () => {
+    const script = 'for(let i=0;i<2;i++){fs.writeSync(3,packet({op:16,argc:65,payload:Buffer.alloc(65,65)}));reply();}';
+    const exact = await fixture(script, {maxGraphicsBytes: 2 * (28 + 65)});
+    assert.equal(exact.exitCode, 0);
+    assert.equal(exact.requests.length, 2);
+    let calls = 0;
+    await assert.rejects(fixture(script, {maxGraphicsBytes: 2 * (28 + 65) - 1,
+        provider: {request(op, args) { calls++; args.fill(0); return [1]; }}
+    }), cause => {
+        assert.match(cause.message, /exceeded 185 graphics request bytes/);
+        assert.equal(cause.requests.length, 1, 'rejected payload must not become retained evidence');
+        assert.deepEqual(cause.requests[0].args, new Uint8Array(65).fill(65));
+        return true;
+    });
+    assert.equal(calls, 1, 'the second request is refused before renderer effects');
+});
+test('retained request bytes also charge headers for empty argument payloads', posix, async () => {
+    let calls = 0;
+    await assert.rejects(fixture('for(let i=0;i<3;i++){fs.writeSync(3,packet());reply();}', {
+        maxGraphicsBytes: 56, provider: {request() { calls++; return [1]; }}
+    }), cause => {
+        assert.match(cause.message, /exceeded 56 graphics request bytes/);
+        assert.equal(cause.requests.length, 2);
+        return true;
+    });
+    assert.equal(calls, 2);
+});
 test('multiple requests cannot be pipelined before the first response', posix, async () => {
     await assert.rejects(fixture('fs.writeSync(3,Buffer.concat([packet(),packet()]));reply();'), /Overlapping/);
     await assert.rejects(fixture('fs.writeSync(3,packet());setTimeout(()=>{fs.writeSync(3,packet());reply();},30);', {
@@ -266,6 +293,7 @@ test('spawn failures settle cleanly', posix, async () => {
 });
 test('host options fail before spawning', posix, async () => {
     for(const options of [{timeoutMs:0},{timeoutMs:Infinity},{maxOutputBytes:-1},{maxOutputBytes:67108865},
+        {maxGraphicsBytes:0},{maxGraphicsBytes:Infinity},{maxGraphicsBytes:67108865},
         {maxGraphicsRequests:0},{input:'\u0100'},{input:{}},{signal:{}},{provider:{request:()=>[1],onOutput:3}}])
         await assert.rejects(fixture('process.exit(99);',options), /must|input|contains|exceeds/);
     const signal=AbortSignal.abort();await assert.rejects(fixture('process.exit(99);',{signal}),error=>error.name==='AbortError');

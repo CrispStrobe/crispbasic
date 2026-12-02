@@ -123,6 +123,16 @@ cancellation abort pending callbacks, terminate the compiled child and wait
 for it to be reaped. Timeout/output/request budgets remain finite even if a
 provider ignores its cancellation signal.
 
+Native request traces additionally have a cumulative `maxGraphicsBytes`
+budget, defaulting to 16 MiB and configurable from 1 byte through 64 MiB.
+Every accepted request charges its 28-byte header and complete argument
+payload before invoking the provider. The independent request-count limit
+still applies. Repeated maximum-size WIDTH calls therefore cannot retain
+unbounded payload history, and zero-argument operations also charge their
+headers. Exceeding either limit is a host failure with the already completed
+operation trace and output attached; the rejected operation has no provider
+effects.
+
 The host runs on Linux/macOS. Windows CRT inheritance for additional Node
 pipes is not qualified and is refused before spawning. The generated Windows
 graphics entry also fails explicitly. This transport changes no WASM ABI,

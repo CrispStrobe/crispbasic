@@ -5,7 +5,7 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
-## Current Status — 2026-12-01
+## Current Status — 2026-12-02
 
 Reconciled against public `main` at
 [`ae996ea`](https://github.com/CrispStrobe/crispbasic/commit/ae996ea436a5882d36578718f61e5b86c68e9c1c):
@@ -27,20 +27,39 @@ unchanged-original builds**, including Pico flash and all seven SDK boards.
 Priority 10.1 is complete at compiler `38117d7`; the exact successful run and
 the boundary for subsequent compiler-pin refreshes are recorded below.
 
-| Work still open | Existing owner / integration point |
-| --- | --- |
-| Compiled graphics host integration | [#32](https://github.com/CrispStrobe/crispbasic/pull/32); all three browser engines and ARM/Windows workflows passed at `b8458b77`; general CI was cancelled, so WASM/descendant jobs and the current integration base remain unqualified |
-| Consumer supplier-pin refresh | The record in merged [#38](https://github.com/CrispStrobe/crispbasic/pull/38) preserves the qualified downstream revisions; select a newly qualified supplier before restaging further compiler changes |
-| Native byte-stream file-I/O correction and CLI opt-in | [#41](https://github.com/CrispStrobe/crispbasic/pull/41) at `d2c2e233` separates QEMU CPU parity from native-host ASan/UBSan; all 47 file-I/O comparisons pass in actual AArch64 guest code with the exact compiler, emulator and interpreter from the failed hosted run; fresh hosted gates remain required |
-| Automatic integration gate repair | [#45](https://github.com/CrispStrobe/crispbasic/pull/45) at `e2f21d0b` includes the #41 CPU qualification repair; 87 workflow tests pass; integrate the file-I/O prerequisite first, then retarget to main and qualify that base |
-| Whole structure-array parameters and metadata | [#42](https://github.com/CrispStrobe/crispbasic/pull/42) at `2cdea068` releases retained actuals and formal snapshots when argument evaluation or binding fails; 99 focused, 239 adjacent and 12 independent sanitized executions pass, including allocation plateaus and preserved partial bindings; hosted integration remains required |
-| Native compiled SDL host and integration | [#48](https://github.com/CrispStrobe/crispbasic/pull/48) at `c1a60396` preserves #41/#32/#40/#43/#47, includes the file-I/O qualification repair, and terminates inherited-pipe helpers on timeout/cancellation; local real SDL tests pass, Linux ARM64/macOS hosted checks remain required |
-| Multi-segment and newline INPUT prompts | [#44](https://github.com/CrispStrobe/crispbasic/pull/44) at `462fb387` preserves question mode after variable semicolons; 12 shared cases now compare against native and WASM BBCSDL (25 focused tests); `ci:compiler` is selected and integration is held |
-| Continued DIM declarations | [#46](https://github.com/CrispStrobe/crispbasic/pull/46), repaired at `3250459d`, evidence at `0ec1c868`; split name/brace continuations now fail closed with 95 passing native/WASM/core tests; preserve legal continuations after the opening brace |
-| External corpus refresh after later compiler changes | Reuse the existing 14-job gate after selecting a qualified compiler revision; do not recreate the SDK build matrix |
+The active integration candidate is
+[#49](https://github.com/CrispStrobe/crispbasic/pull/49), branch
+`work/combined-qualification-20261202`. It preserves the histories of all ten
+open component PRs (#32, #40–#48), including their latest qualification records.
+Continue this combined branch instead of independently merging the component
+PRs or recreating their implementation. All component branches remain available.
 
-PR #48 supersedes the initial native transport/CLI integration in #43/#47
-while preserving their history. It qualifies a real Linux x64 SDL renderer:
+| Work still open | Integration point / next action |
+| --- | --- |
+| Combined compiler, native graphics and file-I/O qualification | #49 composes #32/#40/#41/#42/#43/#44/#45/#46/#47/#48, preserves every package test suite, and includes the corrections below. Require all 26 `ci:compiler` acceptance jobs on its final head against current `main`. |
+| Automatic integration gate repair | #45 at `e2f21d0b` is an ancestor of #49. Integrating #49 includes the file-I/O prerequisite and policy together; no separate merge into #45's temporary base is needed. The old policy remains active until the combined candidate merges. |
+| External corpus supplier-pin refresh | After the combined supplier is qualified and integrated, advance the external compiler lock and repeat its existing 14-job gate. Do not recreate the 34-target/68-build matrix. |
+| Consumer supplier-pin refresh | Merged #38 preserves the qualified downstream revisions. Select the newly qualified supplier before restaging and rerunning editor/circuit/CAD/browser integration gates. |
+
+The language composition preserves #42's structure-array ownership and query
+repairs, #44's question-state semantics, and #46's continued-DIM adjacency
+boundary. Review found whole structure-array references reaching scalar
+destinations and expressions, causing internal JavaScript errors. The combined
+candidate now rejects those contexts with source-mapped `CompileError`s while
+preserving parameter, `LOCAL` and `DIM` query support. Its regressions cover all
+34 registered targets and a single program combining continued `DIM`, a whole
+structure-array parameter and multi-segment `INPUT`, compared byte-for-byte
+with both native and WASM BBCSDL. `COMPILER.md` now documents these contracts.
+
+The native graphics continuation at `46771532` adds `maxGraphicsBytes`: a
+16 MiB default cumulative request-header/payload budget, configurable up to
+64 MiB. It prevents retained WIDTH argument histories from growing to multiple
+GiB under the request-count limit and rejects an over-budget operation before
+calling the renderer. The existing count, output, timeout and queue limits
+remain independent. Evidence head `fef3ddb9` retains 57 passing focused/real-SDL
+tests and one explicit Windows-only skip.
+
+PR #48 supplies the native transport and pinned real Linux x64 SDL renderer:
 44 text/readback anchors, independent BASIC-versus-compiled output, binary
 payloads, request/output ordering, cancellation, limits and process cleanup.
 Windows native pipe execution remains explicitly refused; successful injected
@@ -62,20 +81,23 @@ Recheck remote heads and CI before continuing these lanes. Historical
 evidence/qualification/validation branches preserve receipts and are not
 additional implementation branches to merge.
 
-PR #48 resolves the earlier #43/#41 compiler-option and test-list conflicts,
-and the duplicate #47/#41 file-I/O CLI flag. Both native opt-ins require actual
-booleans and preserve the separate native file-parity suite. #42/#44/#46 remain
-separate compiler lanes; #44 still has an INPUT test-list overlap to reconcile.
-Its semicolon question-state mismatch is repaired with shared native/WASM
-regressions; prompt-only/trailing prompt or separator forms remain explicit
-unsupported cases. Rebase or merge
-against current remote heads before combining those lanes.
+PR #49 preserves #48's resolution of the #43/#41 compiler-option overlap and
+the duplicate #47/#41 file-I/O CLI flag, and resolves #44's package test-list
+overlap without dropping native file, sanitizer, graphics or prompt tests.
+Both native opt-ins still require actual booleans. `PRINT#`/`INPUT#`, Windows
+native graphics pipes, and unqualified INPUT prompt forms remain refused.
 
-The current default-branch auto-merge policy is repaired by pending #45.
-#41, #42, #44, #46 and #48 remain held from automatic integration until their complete
-current-head hosted checks and integration base are reviewed. Missing, skipped
-or historical checks do not qualify a combined tree. No default branch is
-advanced by the local qualification records.
+At historical #48 head `666f45a0`, SDL run `46761085238` passed native compiled
+graphics execution on Linux x64/ARM64 and macOS x64/ARM64, and the ARM CPU and
+Windows WASM workflows passed. These results establish those platform routes
+at that revision; they do not qualify #49's new combined tree.
+
+Keep #49 and its component implementation PRs held until complete current-head
+hosted checks and the integration base are reviewed. Missing, skipped,
+cancelled or historical jobs do not qualify the combined candidate. Merge
+using the expected head and verify the resulting tree, then close any
+superseded component PRs that GitHub has not closed automatically. No default
+branch or downstream supplier pin is advanced by local qualification records.
 
 ---
 
@@ -577,11 +599,12 @@ host runner for compiled desktop applications.
       `unsupported-graphics-target`.
 - [x] `docs/compiled-graphics-abi.md`, `GRAPHICS.md`, and `COMPILER.md` updated
       in the existing emitter/host changes.
-- [ ] Integrate PR #32 after its remaining general WASM and dependent platform
-      checks pass, and preserve qualification of the resulting main tree.
+- [ ] Integrate PR #32 through the combined #49 candidate after its current-head
+      general WASM and dependent platform checks pass, and verify the resulting
+      main tree.
 - [x] Implement the native C99 pipe transport and pinned SDL provider; verify
       real Linux x64 rendering, readback and controlled cleanup locally in #48.
-- [ ] Qualify the combined #48 revision through all selected hosted gates,
+- [ ] Qualify the combined #49 revision through all selected hosted gates,
       including Linux ARM64 and both macOS native compiled-SDL executions.
 
 ### Qualified Browser Revision

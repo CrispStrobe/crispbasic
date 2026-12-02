@@ -35,6 +35,29 @@ test('raw memory layout and pointer indirection on structures fail closed with f
     }
 });
 
+test('whole structure-array references fail with mapped diagnostics outside their supported contexts', () => {
+    const fixtures = [
+        ['INPUT a{()}', 'syntax', 8],
+        ['INPUT LINE a{()}', 'syntax', 13],
+        ['READ a{()}', 'syntax', 7],
+        ['FOR a{()}=1 TO 3:NEXT', 'syntax', 6],
+        ['a{()}=1', 'syntax', 2],
+        ['a{()}+=1', 'syntax', 2],
+        ['SWAP a{()},b{()}', 'syntax', 7],
+        ['SWAP b{},a{()}', 'syntax', 11],
+        ['LEFT$(a{()},1)="x"', 'syntax', 8],
+        ['PRINT a{()}', 'forbidden-feature', 8],
+        ['x=LEN(a{()})', 'forbidden-feature', 8]
+    ];
+    for (const [statement, code, column] of fixtures) for (const target of listCompilerTargets()) {
+        assert.throws(() => compileSource(`10 DIM a{(1) x%}\n90 ${statement}\n`,
+            {target: target.id, filename: 'struct-context.bas'}), error =>
+            error instanceof CompileError && error.code === code && error.line === 2 &&
+            error.basicLine === 90 && error.column === column && error.filename === 'struct-context.bas',
+        `${target.id}: ${statement}`);
+    }
+});
+
 test('ASan/UBSan checks memory access across LOCAL, PRIVATE, copy, SWAP, and structure arrays with strings', async t => {
     const source = [
         'DIM Proto{x%, s$, arr$(2), sub{k%, tag$}}',

@@ -889,6 +889,8 @@ class Parser {
                 const node = this.parseStructAccess(t);
                 if (node.kind === 'struct-ref')
                     this.error('structure raw memory addresses are unsupported', t, 'forbidden-feature');
+                if (node.kind === 'struct-array-ref')
+                    this.error('whole structure-array values require a parameter or DIM query', t, 'forbidden-feature');
                 return node;
             }
             const hasArgs = !!this.take('('),
@@ -975,7 +977,7 @@ class Parser {
         }
         return left;
     }
-    variable(allowTime = false, localArray = false, allowStruct = false) {
+    variable(allowTime = false, localArray = false, allowStruct = false, allowStructArray = false) {
         const t = this.token;
         if (allowTime && this.take('TIME')) return {kind: 'time', t};
         if (t.kind !== 'name' || /^(PROC|FN)/.test(t.value)) this.error('expected a static variable name', t);
@@ -984,6 +986,8 @@ class Parser {
             const node = this.parseStructAccess(t);
             if (node.kind === 'struct-ref' && !allowStruct)
                 this.error('structure reference is not valid here', t, 'syntax');
+            if (node.kind === 'struct-array-ref' && !allowStructArray)
+                this.error('whole structure-array reference is not valid here', t, 'syntax');
             return node;
         }
         let indices = null;
@@ -1044,7 +1048,7 @@ class Parser {
         const params = this.take('(') ? this.list(')', () => {
             const returnToken = this.take('RETURN');
             const start = this.i;
-            const parameter = this.variable(false, true, true);
+            const parameter = this.variable(false, true, true, true);
             if (parameter.kind === 'struct-ref') {
                 if (returnToken || parameter.baseIndices || parameter.path.length)
                     this.error('structure parameters must be plain name{}', parameter.t, 'syntax');
@@ -1555,7 +1559,7 @@ class Parser {
             }
             const variables = [];
             do {
-                const v = this.variable(false, true, true);
+                const v = this.variable(false, true, true, true);
                 if (v.kind === 'struct-ref') {
                     if (v.baseIndices || v.path.length)
                         this.error(`${t.value} structure declarations must use plain name{}`, v.t, 'syntax');
