@@ -48,7 +48,7 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 | --- | --- |
 | Matrix dot-product destination parity | [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53), candidate `6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, corrects destination element-count validation and final numeric conversion. Local native/WASM differential suites and the original failing program pass; all 26 hosted jobs and the guarded merge remain required before downstream pins advance. |
 | External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) preserves seven independently observed new math anchors. The eighth, vector-products, now passes both generated profiles on #53 and is prepared separately. After the corrected supplier qualifies and merges, advance the exact pin, append that anchor and require the complete 14-job audit and strict old/new comparison. Keep the five-second WASM deadline case and interactive/graphics originals build-only. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. The production build completes, but actual browser checks exposed independent-draft retargeting and compilation-status defects, scoped in [#2075](https://github.com/CrispStrobe/brickwright/pull/2075). Complete those consumer fixes, restage the corrected qualified supplier and pass production/hosted gates before adoption. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. Actual production checks exposed independent-draft target/runtime persistence and compilation-status defects. Following merged claim [#2075](https://github.com/CrispStrobe/brickwright/pull/2075), the bounded fixes are saved in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078). Complete their browser qualification, restage the corrected qualified supplier and pass production/hosted gates before adoption. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -57,6 +57,13 @@ See [.github/README.md](.github/README.md#automatic-integration). Evidence,
 qualification and validation branches preserve receipts; they are not extra
 implementation branches to merge. All 86 observed refs were preserved or
 restored after #49. Recheck remote heads before starting another lane.
+
+The [immutable local proof for #53](https://github.com/CrispStrobe/crispbasic/blob/f03dd69193dd99be57d989f4bb46ecd345f653c9/validation/matrix-destinations-20261202/README.md)
+records 381 source passes, 441 compiler passes with 35 explicit local skips,
+893 native and 798 WASM compiler-parity passes without skips, and zero
+unexpected repository-corpus failures. All 21 C99 and 13 compact target
+boundaries remain explicit. Hosted execution remains the merge gate; the
+separate evidence branch preserves logs without changing the candidate.
 
 ### Integrated contracts and remaining boundaries
 

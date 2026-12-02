@@ -132,9 +132,14 @@ The production build completes with the same minification configuration and
 fewer local workers. Fourteen of 15 production Chromium scenarios pass; the
 compiler scenario exposes a cleared completion status, and a separate actual
 Python route check exposes lost retargeting of an independent draft. These
-consumer state defects are scoped in
-[#2075](https://github.com/CrispStrobe/brickwright/pull/2075); they remain gates
-for adoption. The upstream matrix destination correction is implemented in
+consumer state defects are scoped in merged claim
+[#2075](https://github.com/CrispStrobe/brickwright/pull/2075). Their bounded repair
+is saved separately in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078),
+including runtime preservation while editing and switching a retargeted draft.
+Focused negative controls reproduce the original errors; the repair preserves
+primary and independent authored text, undo history, explicit runtime choices,
+and save/restore behavior. Its production browser qualification remains an
+adoption gate. The upstream matrix destination correction is implemented in
 [CrispBASIC #53](https://github.com/CrispStrobe/crispbasic/pull/53), with local
 native/WASM parity and the unchanged original program passing. Its complete
 hosted qualification and merge must precede the final consumer supplier pin,
