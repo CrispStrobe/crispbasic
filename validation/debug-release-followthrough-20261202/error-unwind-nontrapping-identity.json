@@ -1,0 +1,71 @@
+{
+  "baseline": "59f3079e7ed185534362fc4d0422b1f7f918d83b",
+  "candidate": "82c1aaaa6aa6f1d3113369614bb6bf791fa7d987",
+  "nontrappingGeneratedCByteIdentical": 18,
+  "profiles": [
+    "native-bbcsdl",
+    "binary64",
+    "extended"
+  ],
+  "samples": [
+    "PRINT \"plain\":END\n",
+    "x%=42:PRINT x%\n",
+    "ERROR 100,\"unhandled\"\n",
+    "s$=\"abc\":PRINT s$\n",
+    "DIM a%(2):a%()=1,2,3:PRINT SUM(a%())\n",
+    "f%=OPENOUT(\"example.bin\"):PRINT#f%,42,\"bytes\":CLOSE#f%:END\n"
+  ],
+  "nonNativeTrappingGeneratedCByteIdentical": [
+    "pico",
+    "arduino-uno",
+    "arduino-nano",
+    "arduino-mega",
+    "atmega168p",
+    "wasm32-wasi",
+    "wasm32-brickwright",
+    "microbit-v2",
+    "esp8266",
+    "stm32",
+    "pybadge",
+    "esp32",
+    "esp32-c3",
+    "esp32-s3",
+    "rp2040-sram",
+    "riscv32",
+    "lx386",
+    "lxthumb2",
+    "lxppc",
+    "lx68k"
+  ],
+  "preprocessorChoices": [
+    {
+      "name": "ordinary host",
+      "flags": [],
+      "selection": "policy_absent"
+    },
+    {
+      "name": "MinGW x64",
+      "flags": [
+        "-D__MINGW32__"
+      ],
+      "selection": "policy_selected"
+    },
+    {
+      "name": "MinGW ARM64EC",
+      "flags": [
+        "-D__MINGW32__",
+        "-D__arm64ec__"
+      ],
+      "selection": "policy_absent"
+    },
+    {
+      "name": "MinGW non-x64",
+      "flags": [
+        "-D__MINGW32__",
+        "-U__x86_64__"
+      ],
+      "selection": "policy_absent"
+    }
+  ],
+  "limit": "Preprocessor checks simulate macro choices only; they are not Windows execution."
+}

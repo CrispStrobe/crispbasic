@@ -1,0 +1,47 @@
+[
+  {
+    "name": "mixed condition and subpath keys",
+    "exports": {
+      ".": "./index.mjs",
+      "default": "./browser.mjs"
+    },
+    "inventoryStatus": "passed",
+    "inventoryErrors": [],
+    "importExit": 1,
+    "importError": "ERR_INVALID_PACKAGE_CONFIG",
+    "stderr": "node:internal/modules/esm/resolve:570\n      throw new ERR_INVALID_PACKAGE_CONFIG(\n            ^\n\nError [ERR_INVALID_PACKAGE_CONFIG]: Invalid package config /tmp/release-adversarial-XiwxCe/package.json while importing file:///tmp/release-adversarial-XiwxCe/[eval1]. \"exports\" cannot contain some keys starting with '.' and some not. The exports object must either be an object of package subpath keys or an object of main entry condition name keys only.\n    at isConditionalExportsMainSugar (node:internal/modules/esm/resolve:570:13)\n    at packageExportsResolve (node:internal/modules/esm/resolve:592:7)\n    at packageResolve (node:internal/modules/esm/resolve:792:12)\n    at moduleResolve (node:internal/modules/esm/resolve:873:18)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35) {\n  code: 'ERR_INVALID_PACKAGE_CONFIG'\n}\n\nNode.js v24.22.3\n"
+  },
+  {
+    "name": "encoded parent segment",
+    "exports": {
+      ".": "./src/%2e%2e/outside.mjs"
+    },
+    "inventoryStatus": "passed",
+    "inventoryErrors": [],
+    "importExit": 1,
+    "importError": "ERR_INVALID_PACKAGE_TARGET",
+    "stderr": "node:internal/modules/esm/resolve:353\n  return new ERR_INVALID_PACKAGE_TARGET(\n         ^\n\nError [ERR_INVALID_PACKAGE_TARGET]: Invalid \"exports\" main target \"./src/%2e%2e/outside.mjs\" defined in the package config /tmp/release-adversarial-U8Hmeo/package.json imported from /tmp/release-adversarial-U8Hmeo/[eval1]\n    at invalidPackageTarget (node:internal/modules/esm/resolve:353:10)\n    at resolvePackageTargetString (node:internal/modules/esm/resolve:421:13)\n    at resolvePackageTarget (node:internal/modules/esm/resolve:485:12)\n    at packageExportsResolve (node:internal/modules/esm/resolve:600:27)\n    at packageResolve (node:internal/modules/esm/resolve:792:12)\n    at moduleResolve (node:internal/modules/esm/resolve:873:18)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56) {\n  code: 'ERR_INVALID_PACKAGE_TARGET'\n}\n\nNode.js v24.22.3\n"
+  },
+  {
+    "name": "encoded slash",
+    "exports": {
+      ".": "./src%2fhost.mjs"
+    },
+    "inventoryStatus": "passed",
+    "inventoryErrors": [],
+    "importExit": 1,
+    "importError": "ERR_INVALID_MODULE_SPECIFIER",
+    "stderr": "node:internal/modules/esm/resolve:234\n    throw new ERR_INVALID_MODULE_SPECIFIER(\n          ^\n\nTypeError [ERR_INVALID_MODULE_SPECIFIER]: Invalid module \"/tmp/release-adversarial-WXieND/src%2fhost.mjs\" must not include encoded \"/\" or \"\\\" characters imported from /tmp/release-adversarial-WXieND/[eval1]\n    at finalizeResolution (node:internal/modules/esm/resolve:234:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14) {\n  code: 'ERR_INVALID_MODULE_SPECIFIER'\n}\n\nNode.js v24.22.3\n"
+  },
+  {
+    "name": "literal hash in advertised filename",
+    "exports": {
+      ".": "./src/host.mjs#fragment"
+    },
+    "inventoryStatus": "passed",
+    "inventoryErrors": [],
+    "importExit": 1,
+    "importError": "ERR_MODULE_NOT_FOUND",
+    "stderr": "node:internal/modules/esm/resolve:272\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/release-adversarial-aTwnMK/src/host.mjs' imported from /tmp/release-adversarial-aTwnMK/[eval1]\n    at finalizeResolution (node:internal/modules/esm/resolve:272:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at node:internal/modules/esm/loader:636:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:370:14) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/release-adversarial-aTwnMK/src/host.mjs#fragment'\n}\n\nNode.js v24.22.3\n"
+  }
+]

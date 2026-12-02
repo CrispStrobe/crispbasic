@@ -1,0 +1,14 @@
+{
+  "wasmArtifact": {
+    "id": 15607983324,
+    "run": 46868384561,
+    "size": 123171,
+    "sha256": "7e34a02ced33275d92e8a36d9fb9ce130871c3c6fe21856ba3b20629bb955ef1",
+    "checked": "ZIP CRCs, each localSourceInputs hash, upstream commit, moduleSha256, wasmSha256"
+  },
+  "nativeBuild": {
+    "source": "unchanged locked build:native with GCC 14.2 and NASM 2.16.03",
+    "nasmPackageUrl": "https://deb.debian.org/debian/pool/main/n/nasm/nasm_2.16.03-1_amd64.deb",
+    "nasmPackageSha256": "e5096e91356d643f54d46f3ede1d8d44e45c81a3995fb057c28ec51e3791818f"
+  }
+}

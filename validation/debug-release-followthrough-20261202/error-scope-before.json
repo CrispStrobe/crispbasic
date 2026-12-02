@@ -1,0 +1,378 @@
+[
+  {
+    "name": "original-exact",
+    "source": "s$=\"global\":caught%=0\nFOR i%=1 TO 16:PROCouter:NEXT\nPRINT s$;\":\";caught%\nEND\nDEF PROCouter\nON ERROR LOCAL caught%+=1:ENDPROC\nPROCinner\nENDPROC\nDEF PROCinner\nLOCAL s$,a$()\nDIM a$(4)\ns$=STRING$(128,\"x\"):a$(2)=s$+\"!\"\nERROR 99,\"nested\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:16\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:16\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "global:16\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "global:16\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "normal-inner-return",
+    "source": "s$=\"global\"\nPROCinner\nPRINT s$\nEND\nDEF PROCinner\nLOCAL s$\ns$=\"inner\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "same-frame-handler-before-local",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "same-frame-handler-after-local",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:inner\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:inner\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-inner-local",
+    "source": "s$=\"global\"\nPROCouter\nPRINT \"after:\";s$\nEND\nDEF PROCouter\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nPROCinner\nENDPROC\nDEF PROCinner\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-owner-local-before-handler",
+    "source": "s$=\"global\"\nPROCouter\nPRINT \"after:\";s$\nEND\nDEF PROCouter\nLOCAL s$\ns$=\"outer\"\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nPROCinner\nENDPROC\nDEF PROCinner\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:outer\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:outer\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-owner-parameter-before-handler",
+    "source": "s$=\"global\"\nPROCouter(\"outer\")\nPRINT \"after:\";s$\nEND\nDEF PROCouter(s$)\nON ERROR LOCAL PRINT \"handler:\";s$:ENDPROC\nPROCinner\nENDPROC\nDEF PROCinner\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:outer\r\nafter:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:outer\r\nafter:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "global-handler-inner-local",
+    "source": "s$=\"global\"\nON ERROR PRINT \"handler:\";s$:END\nPROCinner\nEND\nDEF PROCinner\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:global\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-numeric-local",
+    "source": "n%=7\nPROCouter\nPRINT \"after:\";n%\nEND\nDEF PROCouter\nON ERROR LOCAL PRINT \"handler:\";n%:ENDPROC\nPROCinner\nENDPROC\nDEF PROCinner\nLOCAL n%\nn%=9\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:9\r\nafter:9\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:9\r\nafter:9\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "handler:7\r\nafter:7\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "handler:7\r\nafter:7\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "local-after-handler-restore-local",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nON ERROR LOCAL RESTORE LOCAL:PRINT \"handler:\";s$:ENDPROC\nLOCAL s$\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:inner\r\nafter:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "stage": "compile",
+        "error": "local-after-handler-restore-local.bas:6:24: unsupported expression LOCAL"
+      },
+      {
+        "kind": "binary64",
+        "stage": "compile",
+        "error": "local-after-handler-restore-local.bas:6:24: unsupported expression LOCAL"
+      }
+    ]
+  },
+  {
+    "name": "local-before-handler-restore-local",
+    "source": "s$=\"global\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$\nON ERROR LOCAL RESTORE LOCAL:PRINT \"handler:\";s$:ENDPROC\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "handler:global\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "handler:global\r\nafter:global\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "stage": "compile",
+        "error": "local-before-handler-restore-local.bas:7:24: unsupported expression LOCAL"
+      },
+      {
+        "kind": "binary64",
+        "stage": "compile",
+        "error": "local-before-handler-restore-local.bas:7:24: unsupported expression LOCAL"
+      }
+    ]
+  },
+  {
+    "name": "rethrow-keeps-local",
+    "source": "s$=\"global\"\nON ERROR PRINT \"global:\";s$:END\nPROCp\nEND\nDEF PROCp\nLOCAL s$\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"rethrow\"\ns$=\"inner\"\nERROR 99,\"scope\"\nENDPROC\n",
+    "observations": [
+      {
+        "kind": "native",
+        "status": "completed",
+        "output": "global:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "wasm",
+        "status": "completed",
+        "output": "global:inner\r\n",
+        "error": null
+      },
+      {
+        "kind": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "output": "global:global\r\n",
+        "stderr": ""
+      },
+      {
+        "kind": "binary64",
+        "status": 0,
+        "signal": null,
+        "output": "global:global\r\n",
+        "stderr": ""
+      }
+    ]
+  }
+]
