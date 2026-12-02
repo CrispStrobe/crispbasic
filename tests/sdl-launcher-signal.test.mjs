@@ -12,6 +12,7 @@ const supported = macos || process.platform === 'linux';
 // Keep the portable source suite usable without native build tools. An installed
 // compiler that fails must still fail the test, including compilation errors.
 const compilerMissing = supported && spawnSync('cc', ['--version'], {timeout: 5000}).error?.code === 'ENOENT';
+const compilerRequired = process.env.CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC === '1';
 const launcher = fileURLToPath(new URL(macos ? '../sdl/launcher-macos.c' : '../sdl/launcher.c', import.meta.url));
 
 // Deliver SIGTERM to the launcher before fork returns in either process. The
@@ -77,8 +78,10 @@ function linuxTrailer (files) {
 }
 
 test('the native SDL launcher forwards SIGTERM received during fork', {
-    skip: !supported ? 'native SDL launchers require Linux or macOS' : compilerMissing && 'C compiler (cc) unavailable'
+    skip: !supported ? 'native SDL launchers require Linux or macOS' :
+        compilerMissing && !compilerRequired && 'C compiler (cc) unavailable'
 }, async t => {
+    assert.ok(!compilerMissing, 'CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC requires an available C compiler (cc)');
     const directory = await mkdtemp(join(tmpdir(), 'crisp-sig-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const hook = join(directory, 'fork-control.c');

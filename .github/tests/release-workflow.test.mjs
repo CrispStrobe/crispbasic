@@ -377,13 +377,17 @@ test('native compiled SDL requires real Linux and macOS execution and retains it
     assert.match(linux, /target: linux-x64/);
     assert.match(linux, /target: linux-arm64/);
     assert.match(linux, /CRISPBASIC_REQUIRE_NATIVE_SDL: '1'/);
+    assert.match(linux, /CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'/);
     assert.match(linux, /xvfb-run -a npm run test:compiler:sdl-native/);
     assert.match(linux, /\.build\/native-sdl-qualification\//);
     const mac = desktop.split('      - name: Compare compiled native graphics on macOS')[1]?.split('      - name:')[0];
     assert.ok(mac, 'the macOS graphics execution gate exists');
     assert.match(mac, /if: runner.os == 'macOS'/);
     assert.match(mac, /CRISPBASIC_REQUIRE_NATIVE_SDL: '1'/);
+    assert.match(mac, /CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'/);
     assert.match(mac, /npm run test:compiler:sdl-native/);
+    const scripts = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).scripts;
+    assert.match(scripts['test:compiler:sdl-native'], /tests\/sdl-launcher-signal\.test\.mjs/);
     assert.match(desktop, /\.build\/native-sdl-qualification\//);
 });
 
