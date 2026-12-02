@@ -150,6 +150,22 @@ test('debug CLI treats interactive EOF as a clean quit', {skip: isWindows}, asyn
     assert.equal(receipt.stdout, '');
 });
 
+test('debug CLI accepts successful empty and comment-only programs without an entry stop', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-empty-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    for (const [filename, source] of [['empty.bas', ''], ['remark.bas', 'REM no executable statements\n']]) {
+        await writeFile(join(dir, filename), source);
+        const result = run([filename, '--commands', 'continue', '--json'], dir);
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        const receipt = JSON.parse(result.stdout);
+        assert.equal(receipt.status, 'completed');
+        assert.equal(receipt.exitCode, 0);
+        assert.deepEqual(receipt.stops, []);
+        assert.equal(receipt.stdout, '');
+        assert.equal(receipt.stderr, '');
+    }
+});
+
 test('debug CLI reaps and removes its owned build on SIGINT and SIGTERM',
     {skip: isWindows, timeout: 15000}, async t => {
         for (const [signal, expectedCode] of [['SIGINT', 130], ['SIGTERM', 143]]) {
