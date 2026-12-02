@@ -362,7 +362,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
         'REPEAT', 'UNTIL', 'EXIT', 'DEF', 'ENDPROC', 'RETURN', 'END', 'QUIT',
-        'ERROR', 'LOCAL', 'DATA', 'READ', 'RESTORE', 'DIM', 'INPUT', 'ON', 'GOTO', 'GOSUB']);
+        'ERROR', 'LOCAL', 'DATA', 'READ', 'RESTORE', 'INPUT', 'ON', 'GOTO', 'GOSUB']);
     const flush = () => {
         const marker = group.find(t => t.kind === 'continuation');
         if (marker) {
@@ -370,14 +370,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
                     exponent, prepared.filename, 'unsupported-continuation');
-            const control = group.find((t, index) => {
-                if (t.kind !== 'keyword' || !controls.has(t.value)) return false;
-                if (t.value !== 'DIM') return true;
-                // DIM at a statement boundary retains the declaration
-                // restriction; its array metadata expression uses nxt().
-                const previous = group.slice(0, index).findLast(t => t.kind !== 'continuation');
-                return !previous || (previous.kind === 'operator' && previous.value === ':');
-            });
+            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
@@ -390,8 +383,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 if (before?.kind === 'keyword' && before.value === 'LET')
                     throw new CompileError('LET and its assignment target must begin on the same physical line',
                         t, prepared.filename, 'unsupported-continuation');
-                if (before?.kind === 'name' && after?.kind === 'operator' && after.value === '(')
-                    throw new CompileError('a name and its opening parenthesis must be on the same physical line',
+                if (before?.kind === 'name' && after?.kind === 'operator' && ['(', '{'].includes(after.value))
+                    throw new CompileError(`a name and its opening ${after.value === '(' ? 'parenthesis' : 'brace'} must be on the same physical line`,
                         t, prepared.filename, 'unsupported-continuation');
                 if ((before?.kind === 'operator' || (before?.kind === 'keyword' && ['AND', 'DIV', 'EOR', 'MOD', 'OR'].includes(before.value))) &&
                     after?.kind === 'operator' &&
@@ -1126,8 +1119,8 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME'].includes(t.value))))
-            this.error('continued statements are limited to assignments, PRINT and PROC calls', t, 'unsupported-continuation');
+        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
+            this.error('continued statements are limited to assignments, PRINT, DIM and PROC calls', t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && this.take('CLOSE')) {
