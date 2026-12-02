@@ -1,0 +1,18 @@
+Selected execution evidence from 1101 log lines; complete job log at https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175462242
+2026-12-02T02:05:38.7377500Z ok 18 - native default hold forwards cancellation and removes its extracted runtime
+2026-12-02T02:05:38.7379244Z # pass 18
+2026-12-02T02:05:38.7379426Z # fail 0
+2026-12-02T02:05:38.7379807Z # skipped 0
+2026-12-02T02:05:39.1462478Z # pass 10
+2026-12-02T02:05:39.1463140Z # fail 0
+2026-12-02T02:05:39.1464107Z # skipped 0
+2026-12-02T02:05:39.5498868Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer
+2026-12-02T02:05:40.5888518Z ok 2 - native SDL wrapper runs a real compiled application twice with fresh renderer state
+2026-12-02T02:05:42.6237940Z ok 4 - real native compiled graphics matches independent full SDL bytes with readback/input/timing/audio
+2026-12-02T02:05:44.4387914Z ok 8 - blocked real GET times out and disposal reaps the renderer and removes its files
+2026-12-02T02:05:45.0040386Z ok 11 - an unsolicited successful renderer exit cannot masquerade as graceful provider shutdown
+2026-12-02T02:05:45.0510435Z ok 12 - wrong upstream pins and corrupt pack bytes are refused before renderer admission
+2026-12-02T02:05:45.0683681Z # pass 12
+2026-12-02T02:05:45.0684212Z # fail 0
+2026-12-02T02:05:45.0685272Z # skipped 0
+2026-12-02T02:05:46.2416106Z Artifact crispbasic-full-sdl-linux-x64-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 2481620 bytes. Artifact ID is 15561144273

@@ -1,0 +1,14 @@
+Selected execution evidence from 1539 log lines; complete job log at https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175423614
+2026-12-02T02:07:24.7159080Z # pass 27
+2026-12-02T02:07:24.7159240Z # fail 0
+2026-12-02T02:07:24.7159520Z # skipped 0
+2026-12-02T02:07:25.1449140Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer
+2026-12-02T02:07:31.3741420Z ok 2 - native SDL wrapper runs a real compiled application twice with fresh renderer state
+2026-12-02T02:07:35.3951130Z ok 4 - real native compiled graphics matches independent full SDL bytes with readback/input/timing/audio
+2026-12-02T02:07:43.7377170Z ok 8 - blocked real GET times out and disposal reaps the renderer and removes its files
+2026-12-02T02:07:48.3622570Z ok 11 - an unsolicited successful renderer exit cannot masquerade as graceful provider shutdown
+2026-12-02T02:07:48.4461180Z ok 12 - wrong upstream pins and corrupt pack bytes are refused before renderer admission
+2026-12-02T02:07:48.4689700Z # pass 12
+2026-12-02T02:07:48.4689900Z # fail 0
+2026-12-02T02:07:48.4690460Z # skipped 0
+2026-12-02T02:07:51.6455650Z Artifact crispbasic-native-sdl-macos-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 3108472 bytes. Artifact ID is 15560724164

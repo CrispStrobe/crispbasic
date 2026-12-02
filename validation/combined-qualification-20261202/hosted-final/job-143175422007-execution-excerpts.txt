@@ -1,0 +1,6 @@
+Selected execution evidence from 1657 log lines; complete job log at https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175422007
+2026-12-02T02:48:30.0280745Z ok 18 - native default hold forwards cancellation and removes its extracted runtime
+2026-12-02T02:48:30.0282635Z # pass 18
+2026-12-02T02:48:30.0282791Z # fail 0
+2026-12-02T02:48:30.0283123Z # skipped 0
+2026-12-02T02:48:32.1012544Z Artifact crispbasic-full-sdl-linux-armv7-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 2142985 bytes. Artifact ID is 15564569361

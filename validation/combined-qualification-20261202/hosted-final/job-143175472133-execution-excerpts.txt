@@ -1,0 +1,150 @@
+Selected execution evidence from 2896 log lines; complete job log at https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175472133
+2026-12-02T02:08:11.2466321Z [36;1mfor (const engine of ['chromium', 'firefox', 'webkit']) {[0m
+2026-12-02T02:08:11.2479817Z [36;1m    assert.equal(readback.hostTextQueries.queryCount, 44);[0m
+2026-12-02T02:08:11.2480326Z [36;1m    assert.equal(readback.compiledTextQueries.queryCount, 44);[0m
+2026-12-02T02:08:11.2480970Z [36;1m    assert.equal(readback.compiledTextQueries.application.target, target);[0m
+2026-12-02T02:08:11.2481791Z [36;1m    assert.equal(readback.compiledTextQueries.application.sourceSha256, readback.hostTextQueries.sourceSha256);[0m
+2026-12-02T02:08:11.2482767Z [36;1m    assert.equal(readback.compiledTextQueries.outputSha256, readback.hostTextQueries.referenceOutputSha256);[0m
+2026-12-02T02:08:13.0024216Z # pass 23
+2026-12-02T02:08:13.0024351Z # fail 0
+2026-12-02T02:08:13.0024633Z # skipped 0
+2026-12-02T02:08:17.2317657Z ok 1 - chromium: offline full SDL: EVAL and raw memory
+2026-12-02T02:08:18.2532609Z ok 2 - chromium: offline full SDL: structured control and dynamic LOCAL
+2026-12-02T02:08:19.1463579Z ok 3 - chromium: offline full SDL: SDL graphics and point readback
+2026-12-02T02:08:20.0708786Z ok 4 - chromium: offline full SDL: upstream WebAssembly SYS wrapper
+2026-12-02T02:08:21.2374634Z ok 5 - chromium: offline full SDL: queued keyboard INPUT
+2026-12-02T02:08:22.1879360Z ok 6 - chromium: offline full SDL: binary resources and virtual output files
+2026-12-02T02:08:23.8388169Z ok 7 - chromium: offline full SDL: SOUND and ENVELOPE produce PCM samples
+2026-12-02T02:08:24.8191973Z ok 8 - chromium: offline full SDL: raw VDU byte capture
+2026-12-02T02:08:25.7709671Z ok 9 - chromium: offline full SDL: optional Box2D is an explicit unknown SYS
+2026-12-02T02:08:26.6600125Z ok 10 - chromium: offline full SDL: upstream WebAssembly assembler refusal
+2026-12-02T02:08:28.0665019Z ok 11 - chromium: compiled VDU replay shares exact offline SDL pixels with source graphics
+2026-12-02T02:08:28.7184752Z ok 12 - chromium: SDL replay can hold for a key without echoing or appending output bytes
+2026-12-02T02:08:29.3412396Z ok 13 - chromium: full SDL file-origin diagnostic and explicit Stop
+2026-12-02T02:08:29.8330784Z ok 14 - chromium: full SDL capture is opt-in and ordinary execution is unbounded
+2026-12-02T02:08:30.2494170Z ok 15 - chromium: source-loader failure resolves the completion promise with its diagnostic
+2026-12-02T02:08:30.2824389Z # pass 15
+2026-12-02T02:08:30.2824528Z # fail 0
+2026-12-02T02:08:30.2824856Z # skipped 0
+2026-12-02T02:08:43.5287078Z ok 1 - firefox: offline full SDL: EVAL and raw memory
+2026-12-02T02:08:44.9545691Z ok 2 - firefox: offline full SDL: structured control and dynamic LOCAL
+2026-12-02T02:08:46.3117950Z ok 3 - firefox: offline full SDL: SDL graphics and point readback
+2026-12-02T02:08:52.6197957Z ok 4 - firefox: offline full SDL: upstream WebAssembly SYS wrapper
+2026-12-02T02:08:54.7173945Z ok 5 - firefox: offline full SDL: queued keyboard INPUT
+2026-12-02T02:08:56.0424481Z ok 6 - firefox: offline full SDL: binary resources and virtual output files
+2026-12-02T02:08:58.0557827Z ok 7 - firefox: offline full SDL: SOUND and ENVELOPE produce PCM samples
+2026-12-02T02:08:59.4196477Z ok 8 - firefox: offline full SDL: raw VDU byte capture
+2026-12-02T02:09:00.8346363Z ok 9 - firefox: offline full SDL: optional Box2D is an explicit unknown SYS
+2026-12-02T02:09:02.8062958Z ok 10 - firefox: offline full SDL: upstream WebAssembly assembler refusal
+2026-12-02T02:09:04.5294461Z ok 11 - firefox: compiled VDU replay shares exact offline SDL pixels with source graphics
+2026-12-02T02:09:05.2958612Z ok 12 - firefox: SDL replay can hold for a key without echoing or appending output bytes
+2026-12-02T02:09:06.0382210Z ok 13 - firefox: full SDL file-origin diagnostic and explicit Stop
+2026-12-02T02:09:06.6614724Z ok 14 - firefox: full SDL capture is opt-in and ordinary execution is unbounded
+2026-12-02T02:09:07.1915759Z ok 15 - firefox: source-loader failure resolves the completion promise with its diagnostic
+2026-12-02T02:09:07.4790242Z # pass 15
+2026-12-02T02:09:07.4790416Z # fail 0
+2026-12-02T02:09:07.4790796Z # skipped 0
+2026-12-02T02:09:10.6611467Z ok 1 - webkit: offline full SDL: EVAL and raw memory
+2026-12-02T02:09:11.9873717Z ok 2 - webkit: offline full SDL: structured control and dynamic LOCAL
+2026-12-02T02:09:13.3758207Z ok 3 - webkit: offline full SDL: SDL graphics and point readback
+2026-12-02T02:09:14.6984540Z ok 4 - webkit: offline full SDL: upstream WebAssembly SYS wrapper
+2026-12-02T02:09:16.3366709Z ok 5 - webkit: offline full SDL: queued keyboard INPUT
+2026-12-02T02:09:17.6942542Z ok 6 - webkit: offline full SDL: binary resources and virtual output files
+2026-12-02T02:09:19.7964398Z ok 7 - webkit: offline full SDL: SOUND and ENVELOPE produce PCM samples
+2026-12-02T02:09:21.0805849Z ok 8 - webkit: offline full SDL: raw VDU byte capture
+2026-12-02T02:09:22.4088809Z ok 9 - webkit: offline full SDL: optional Box2D is an explicit unknown SYS
+2026-12-02T02:09:23.7335187Z ok 10 - webkit: offline full SDL: upstream WebAssembly assembler refusal
+2026-12-02T02:09:25.7264754Z ok 11 - webkit: compiled VDU replay shares exact offline SDL pixels with source graphics
+2026-12-02T02:09:26.5002152Z ok 12 - webkit: SDL replay can hold for a key without echoing or appending output bytes
+2026-12-02T02:09:27.4880934Z ok 13 - webkit: full SDL file-origin diagnostic and explicit Stop
+2026-12-02T02:09:28.1566325Z ok 14 - webkit: full SDL capture is opt-in and ordinary execution is unbounded
+2026-12-02T02:09:28.7624764Z ok 15 - webkit: source-loader failure resolves the completion promise with its diagnostic
+2026-12-02T02:09:28.8168180Z # pass 15
+2026-12-02T02:09:28.8168375Z # fail 0
+2026-12-02T02:09:28.8168751Z # skipped 0
+2026-12-02T02:09:31.6298665Z ok 1 - chromium: wasm32-wasi streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:32.0805104Z ok 2 - chromium: wasm32-wasi paints before a nonterminating producer finishes
+2026-12-02T02:09:33.0872420Z ok 3 - chromium: wasm32-brickwright streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:33.5439843Z ok 4 - chromium: wasm32-brickwright paints before a nonterminating producer finishes
+2026-12-02T02:09:37.2950641Z ok 5 - chromium: binary fragments, all byte values, multiple ring wraps and owned snapshots
+2026-12-02T02:09:38.1628146Z ok 6 - chromium: empty EOF, blocked writes and startup cancellation release SDL resources
+2026-12-02T02:09:38.1901386Z # pass 6
+2026-12-02T02:09:38.1901548Z # fail 0
+2026-12-02T02:09:38.1901926Z # skipped 0
+2026-12-02T02:09:40.9582346Z ok 1 - firefox: wasm32-wasi streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:41.6888154Z ok 2 - firefox: wasm32-wasi paints before a nonterminating producer finishes
+2026-12-02T02:09:43.0567421Z ok 3 - firefox: wasm32-brickwright streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:43.7846460Z ok 4 - firefox: wasm32-brickwright paints before a nonterminating producer finishes
+2026-12-02T02:09:49.4919582Z ok 5 - firefox: binary fragments, all byte values, multiple ring wraps and owned snapshots
+2026-12-02T02:09:50.9991511Z ok 6 - firefox: empty EOF, blocked writes and startup cancellation release SDL resources
+2026-12-02T02:09:51.2748742Z # pass 6
+2026-12-02T02:09:51.2748985Z # fail 0
+2026-12-02T02:09:51.2749508Z # skipped 0
+2026-12-02T02:09:53.7012606Z ok 1 - webkit: wasm32-wasi streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:54.6839356Z ok 2 - webkit: wasm32-wasi paints before a nonterminating producer finishes
+2026-12-02T02:09:56.5157175Z ok 3 - webkit: wasm32-brickwright streams through SDL with exact source pixels and bytes
+2026-12-02T02:09:57.4948840Z ok 4 - webkit: wasm32-brickwright paints before a nonterminating producer finishes
+2026-12-02T02:10:01.7342655Z ok 5 - webkit: binary fragments, all byte values, multiple ring wraps and owned snapshots
+2026-12-02T02:10:03.2051813Z ok 6 - webkit: empty EOF, blocked writes and startup cancellation release SDL resources
+2026-12-02T02:10:03.2540426Z # pass 6
+2026-12-02T02:10:03.2540664Z # fail 0
+2026-12-02T02:10:03.2541195Z # skipped 0
+2026-12-02T02:10:10.2570981Z ok 23 - a rejected graphics status becomes a mapped compiled runtime error after prior output
+2026-12-02T02:10:10.2639993Z # pass 23
+2026-12-02T02:10:10.2640190Z # fail 0
+2026-12-02T02:10:10.2640586Z # skipped 0
+2026-12-02T02:10:10.5928961Z # pass 1
+2026-12-02T02:10:10.5929350Z # fail 0
+2026-12-02T02:10:10.5930116Z # skipped 0
+2026-12-02T02:10:28.9631525Z ok 1 - chromium: wasm32-wasi readback matches actual full SDL source
+2026-12-02T02:10:30.8244488Z ok 2 - chromium: wasm32-wasi keyboard matches actual full SDL source
+2026-12-02T02:10:32.0357021Z ok 3 - chromium: wasm32-wasi mouse matches actual full SDL source
+2026-12-02T02:10:32.9653800Z ok 4 - chromium: wasm32-wasi timing matches actual full SDL source
+2026-12-02T02:10:34.3820883Z ok 5 - chromium: wasm32-wasi sound matches actual full SDL source
+2026-12-02T02:10:36.1924956Z ok 6 - chromium: wasm32-wasi cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:10:38.6332381Z ok 7 - chromium: wasm32-wasi physical Escape stops pending input and timing requests
+2026-12-02T02:10:47.6254190Z ok 8 - chromium: wasm32-brickwright readback matches actual full SDL source
+2026-12-02T02:10:49.4509885Z ok 9 - chromium: wasm32-brickwright keyboard matches actual full SDL source
+2026-12-02T02:10:50.6248074Z ok 10 - chromium: wasm32-brickwright mouse matches actual full SDL source
+2026-12-02T02:10:51.5066420Z ok 11 - chromium: wasm32-brickwright timing matches actual full SDL source
+2026-12-02T02:10:52.8578547Z ok 12 - chromium: wasm32-brickwright sound matches actual full SDL source
+2026-12-02T02:10:54.4980576Z ok 13 - chromium: wasm32-brickwright cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:10:56.5902878Z ok 14 - chromium: wasm32-brickwright physical Escape stops pending input and timing requests
+2026-12-02T02:10:56.6201989Z # pass 14
+2026-12-02T02:10:56.6202184Z # fail 0
+2026-12-02T02:10:56.6202608Z # skipped 0
+2026-12-02T02:11:23.0604621Z ok 1 - firefox: wasm32-wasi readback matches actual full SDL source
+2026-12-02T02:11:25.4549688Z ok 2 - firefox: wasm32-wasi keyboard matches actual full SDL source
+2026-12-02T02:11:27.3929190Z ok 3 - firefox: wasm32-wasi mouse matches actual full SDL source
+2026-12-02T02:11:29.4298847Z ok 4 - firefox: wasm32-wasi timing matches actual full SDL source
+2026-12-02T02:11:32.3967278Z ok 5 - firefox: wasm32-wasi sound matches actual full SDL source
+2026-12-02T02:11:35.6148857Z ok 6 - firefox: wasm32-wasi cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:11:40.1729455Z ok 7 - firefox: wasm32-wasi physical Escape stops pending input and timing requests
+2026-12-02T02:12:05.5616093Z ok 8 - firefox: wasm32-brickwright readback matches actual full SDL source
+2026-12-02T02:12:08.2564302Z ok 9 - firefox: wasm32-brickwright keyboard matches actual full SDL source
+2026-12-02T02:12:10.2138171Z ok 10 - firefox: wasm32-brickwright mouse matches actual full SDL source
+2026-12-02T02:12:11.6800100Z ok 11 - firefox: wasm32-brickwright timing matches actual full SDL source
+2026-12-02T02:12:15.1193385Z ok 12 - firefox: wasm32-brickwright sound matches actual full SDL source
+2026-12-02T02:12:19.0390005Z ok 13 - firefox: wasm32-brickwright cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:12:22.8111823Z ok 14 - firefox: wasm32-brickwright physical Escape stops pending input and timing requests
+2026-12-02T02:12:23.0988897Z # pass 14
+2026-12-02T02:12:23.0989088Z # fail 0
+2026-12-02T02:12:23.0989501Z # skipped 0
+2026-12-02T02:12:33.0818311Z ok 1 - webkit: wasm32-wasi readback matches actual full SDL source
+2026-12-02T02:12:35.4548753Z ok 2 - webkit: wasm32-wasi keyboard matches actual full SDL source
+2026-12-02T02:12:37.2200003Z ok 3 - webkit: wasm32-wasi mouse matches actual full SDL source
+2026-12-02T02:12:38.6998750Z ok 4 - webkit: wasm32-wasi timing matches actual full SDL source
+2026-12-02T02:12:40.6435054Z ok 5 - webkit: wasm32-wasi sound matches actual full SDL source
+2026-12-02T02:12:43.6899666Z ok 6 - webkit: wasm32-wasi cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:12:47.5647751Z ok 7 - webkit: wasm32-wasi physical Escape stops pending input and timing requests
+2026-12-02T02:12:57.2911860Z ok 8 - webkit: wasm32-brickwright readback matches actual full SDL source
+2026-12-02T02:12:59.3108639Z ok 9 - webkit: wasm32-brickwright keyboard matches actual full SDL source
+2026-12-02T02:13:01.0752087Z ok 10 - webkit: wasm32-brickwright mouse matches actual full SDL source
+2026-12-02T02:13:02.4808831Z ok 11 - webkit: wasm32-brickwright timing matches actual full SDL source
+2026-12-02T02:13:04.3875550Z ok 12 - webkit: wasm32-brickwright sound matches actual full SDL source
+2026-12-02T02:13:07.4671135Z ok 13 - webkit: wasm32-brickwright cancellation releases blocked input timing sound and readback requests
+2026-12-02T02:13:11.1707888Z ok 14 - webkit: wasm32-brickwright physical Escape stops pending input and timing requests
+2026-12-02T02:13:11.2462569Z # pass 14
+2026-12-02T02:13:11.2462769Z # fail 0
+2026-12-02T02:13:11.2463236Z # skipped 0
+2026-12-02T02:13:12.9298860Z Artifact crispbasic-full-sdl-web-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 2706506 bytes. Artifact ID is 15562747409

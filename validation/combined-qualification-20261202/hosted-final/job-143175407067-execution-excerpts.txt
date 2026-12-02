@@ -1,0 +1,172 @@
+Selected execution evidence from 9062 log lines; complete job log at https://github.com/CrispStrobe/crispbasic/actions/runs/46792305522/job/143175407067
+2026-12-02T02:48:39.8340789Z Verified wasm32-wasi-portable: two fresh direct and worker executions
+2026-12-02T02:48:39.9792893Z Verified wasm32-brickwright-portable: two fresh direct and worker executions
+2026-12-02T02:48:40.1188358Z Verified wasm32-wasi-return-parameters: two fresh direct and worker executions
+2026-12-02T02:48:40.2499225Z Verified wasm32-brickwright-return-parameters: two fresh direct and worker executions
+2026-12-02T02:48:40.3876609Z Verified wasm32-wasi-binary-vdu: two fresh direct and worker executions
+2026-12-02T02:48:40.5218367Z Verified wasm32-brickwright-binary-vdu: two fresh direct and worker executions
+2026-12-02T02:48:40.6550553Z Verified wasm32-wasi-binary-input: two fresh direct and worker executions
+2026-12-02T02:48:40.7900166Z Verified wasm32-brickwright-binary-input: two fresh direct and worker executions
+2026-12-02T02:48:40.9228526Z Verified wasm32-wasi-nonzero-exit: two fresh direct and worker executions
+2026-12-02T02:48:41.0549005Z Verified wasm32-brickwright-nonzero-exit: two fresh direct and worker executions
+2026-12-02T02:48:41.1491060Z Verified board-mcu: two fresh direct and worker executions
+2026-12-02T02:48:41.2382264Z Verified board-stc15_mcu: two fresh direct and worker executions
+2026-12-02T02:48:41.3307130Z Verified board-stm32f030: two fresh direct and worker executions
+2026-12-02T02:48:41.4281041Z Verified board-pi_pico: two fresh direct and worker executions
+2026-12-02T02:48:41.5184355Z Verified board-arduino_nano: two fresh direct and worker executions
+2026-12-02T02:48:41.6057889Z Verified board-esp8266: two fresh direct and worker executions
+2026-12-02T02:48:41.6973417Z Verified board-microbit: two fresh direct and worker executions
+2026-12-02T02:48:41.7857528Z Verified board-microbit_breakout: two fresh direct and worker executions
+2026-12-02T02:48:41.8761510Z Verified board-arduino_uno: two fresh direct and worker executions
+2026-12-02T02:48:41.9649503Z Verified board-arduino_mega: two fresh direct and worker executions
+2026-12-02T02:48:42.0562459Z Verified board-calliopemini: two fresh direct and worker executions
+2026-12-02T02:48:42.1452544Z Verified board-circuit_playground_express: two fresh direct and worker executions
+2026-12-02T02:48:42.2362355Z Verified board-pybadge: two fresh direct and worker executions
+2026-12-02T02:48:42.3336626Z Verified board-esp32_4848s040: two fresh direct and worker executions
+2026-12-02T02:48:42.4231660Z Verified board-attiny85: two fresh direct and worker executions
+2026-12-02T02:48:42.5152076Z Verified board-attiny88: two fresh direct and worker executions
+2026-12-02T02:48:42.6034742Z Verified board-attiny88_qfn32: two fresh direct and worker executions
+2026-12-02T02:48:42.6958355Z Verified board-eater6502: two fresh direct and worker executions
+2026-12-02T02:48:44.3987295Z Artifact crispbasic-compiled-applications-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 1111421 bytes. Artifact ID is 15563234688
+2026-12-02T02:48:45.7151056Z Artifact crispbasic-wasm-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 123171 bytes. Artifact ID is 15563434358
+2026-12-02T02:48:59.7983760Z # pass 225
+2026-12-02T02:48:59.7983988Z # fail 0
+2026-12-02T02:48:59.7984461Z # skipped 0
+2026-12-02T02:49:00.7599072Z # pass 11
+2026-12-02T02:49:00.7599404Z # fail 0
+2026-12-02T02:49:00.7600182Z # skipped 0
+2026-12-02T02:50:32.4473434Z # pass 778
+2026-12-02T02:50:32.4473646Z # fail 0
+2026-12-02T02:50:32.4474065Z # skipped 0
+2026-12-02T02:50:34.4850354Z ok 15 - curated audit executes real native and WASM interpreters against both compiled profiles
+2026-12-02T02:50:34.5369962Z # pass 15
+2026-12-02T02:50:34.5370423Z # fail 0
+2026-12-02T02:50:34.5371355Z # skipped 0
+2026-12-02T02:51:23.9343278Z Artifact crispbasic-repository-corpus-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 67951 bytes. Artifact ID is 15564856560
+2026-12-02T02:51:34.8078203Z # pass 18
+2026-12-02T02:51:34.8078475Z # fail 0
+2026-12-02T02:51:34.8085048Z # skipped 0
+2026-12-02T02:51:38.3233555Z # pass 12
+2026-12-02T02:51:38.3233963Z # fail 0
+2026-12-02T02:51:38.3234473Z # skipped 0
+2026-12-02T02:51:39.4830663Z ok 2 - compiled wasm32-wasi: wasm32-wasi-portable runs twice on page and in workers
+2026-12-02T02:51:39.7091394Z ok 3 - compiled wasm32-brickwright: wasm32-brickwright-portable runs twice on page and in workers
+2026-12-02T02:51:39.8762371Z ok 4 - compiled wasm32-wasi: wasm32-wasi-return-parameters runs twice on page and in workers
+2026-12-02T02:51:40.0429122Z ok 5 - compiled wasm32-brickwright: wasm32-brickwright-return-parameters runs twice on page and in workers
+2026-12-02T02:51:40.2081985Z ok 6 - compiled wasm32-wasi: wasm32-wasi-binary-vdu runs twice on page and in workers
+2026-12-02T02:51:40.3675440Z ok 7 - compiled wasm32-brickwright: wasm32-brickwright-binary-vdu runs twice on page and in workers
+2026-12-02T02:51:40.5293483Z ok 8 - compiled wasm32-wasi: wasm32-wasi-binary-input runs twice on page and in workers
+2026-12-02T02:51:40.6878001Z ok 9 - compiled wasm32-brickwright: wasm32-brickwright-binary-input runs twice on page and in workers
+2026-12-02T02:51:40.8383063Z ok 10 - compiled wasm32-wasi: wasm32-wasi-nonzero-exit runs twice on page and in workers
+2026-12-02T02:51:40.9999986Z ok 11 - compiled wasm32-brickwright: wasm32-brickwright-nonzero-exit runs twice on page and in workers
+2026-12-02T02:51:41.1648070Z ok 12 - compiled wasm32-brickwright: board-mcu runs twice on page and in workers
+2026-12-02T02:51:41.3259423Z ok 13 - compiled wasm32-brickwright: board-stc15_mcu runs twice on page and in workers
+2026-12-02T02:51:41.4986633Z ok 14 - compiled wasm32-brickwright: board-stm32f030 runs twice on page and in workers
+2026-12-02T02:51:41.6607180Z ok 15 - compiled wasm32-brickwright: board-pi_pico runs twice on page and in workers
+2026-12-02T02:51:41.8273244Z ok 16 - compiled wasm32-brickwright: board-arduino_nano runs twice on page and in workers
+2026-12-02T02:51:41.9896455Z ok 17 - compiled wasm32-brickwright: board-esp8266 runs twice on page and in workers
+2026-12-02T02:51:42.1614590Z ok 18 - compiled wasm32-brickwright: board-microbit runs twice on page and in workers
+2026-12-02T02:51:42.3235384Z ok 19 - compiled wasm32-brickwright: board-microbit_breakout runs twice on page and in workers
+2026-12-02T02:51:42.4834879Z ok 20 - compiled wasm32-brickwright: board-arduino_uno runs twice on page and in workers
+2026-12-02T02:51:42.6503172Z ok 21 - compiled wasm32-brickwright: board-arduino_mega runs twice on page and in workers
+2026-12-02T02:51:42.8185784Z ok 22 - compiled wasm32-brickwright: board-calliopemini runs twice on page and in workers
+2026-12-02T02:51:42.9833738Z ok 23 - compiled wasm32-brickwright: board-circuit_playground_express runs twice on page and in workers
+2026-12-02T02:51:43.1594473Z ok 24 - compiled wasm32-brickwright: board-pybadge runs twice on page and in workers
+2026-12-02T02:51:43.3219407Z ok 25 - compiled wasm32-brickwright: board-esp32_4848s040 runs twice on page and in workers
+2026-12-02T02:51:43.4965534Z ok 26 - compiled wasm32-brickwright: board-attiny85 runs twice on page and in workers
+2026-12-02T02:51:43.6665946Z ok 27 - compiled wasm32-brickwright: board-attiny88 runs twice on page and in workers
+2026-12-02T02:51:43.8285465Z ok 28 - compiled wasm32-brickwright: board-attiny88_qfn32 runs twice on page and in workers
+2026-12-02T02:51:44.0011862Z ok 29 - compiled wasm32-brickwright: board-eater6502 runs twice on page and in workers
+2026-12-02T02:51:46.5149504Z # pass 30
+2026-12-02T02:51:46.5149861Z # fail 0
+2026-12-02T02:51:46.5151074Z # skipped 0
+2026-12-02T02:51:49.9633003Z ok 2 - compiled wasm32-wasi: wasm32-wasi-portable runs twice on page and in workers
+2026-12-02T02:51:50.4048155Z ok 3 - compiled wasm32-brickwright: wasm32-brickwright-portable runs twice on page and in workers
+2026-12-02T02:51:50.8506986Z ok 4 - compiled wasm32-wasi: wasm32-wasi-return-parameters runs twice on page and in workers
+2026-12-02T02:51:51.2844201Z ok 5 - compiled wasm32-brickwright: wasm32-brickwright-return-parameters runs twice on page and in workers
+2026-12-02T02:51:51.7237045Z ok 6 - compiled wasm32-wasi: wasm32-wasi-binary-vdu runs twice on page and in workers
+2026-12-02T02:51:52.1288566Z ok 7 - compiled wasm32-brickwright: wasm32-brickwright-binary-vdu runs twice on page and in workers
+2026-12-02T02:51:52.5366318Z ok 8 - compiled wasm32-wasi: wasm32-wasi-binary-input runs twice on page and in workers
+2026-12-02T02:51:52.9651202Z ok 9 - compiled wasm32-brickwright: wasm32-brickwright-binary-input runs twice on page and in workers
+2026-12-02T02:51:54.1283173Z ok 10 - compiled wasm32-wasi: wasm32-wasi-nonzero-exit runs twice on page and in workers
+2026-12-02T02:51:54.5596298Z ok 11 - compiled wasm32-brickwright: wasm32-brickwright-nonzero-exit runs twice on page and in workers
+2026-12-02T02:51:54.9702720Z ok 12 - compiled wasm32-brickwright: board-mcu runs twice on page and in workers
+2026-12-02T02:51:55.3722760Z ok 13 - compiled wasm32-brickwright: board-stc15_mcu runs twice on page and in workers
+2026-12-02T02:51:55.7687785Z ok 14 - compiled wasm32-brickwright: board-stm32f030 runs twice on page and in workers
+2026-12-02T02:51:56.1588828Z ok 15 - compiled wasm32-brickwright: board-pi_pico runs twice on page and in workers
+2026-12-02T02:51:56.5489735Z ok 16 - compiled wasm32-brickwright: board-arduino_nano runs twice on page and in workers
+2026-12-02T02:51:56.9407670Z ok 17 - compiled wasm32-brickwright: board-esp8266 runs twice on page and in workers
+2026-12-02T02:51:57.3380290Z ok 18 - compiled wasm32-brickwright: board-microbit runs twice on page and in workers
+2026-12-02T02:51:57.7547709Z ok 19 - compiled wasm32-brickwright: board-microbit_breakout runs twice on page and in workers
+2026-12-02T02:51:58.8761777Z ok 20 - compiled wasm32-brickwright: board-arduino_uno runs twice on page and in workers
+2026-12-02T02:51:59.3169240Z ok 21 - compiled wasm32-brickwright: board-arduino_mega runs twice on page and in workers
+2026-12-02T02:51:59.7093609Z ok 22 - compiled wasm32-brickwright: board-calliopemini runs twice on page and in workers
+2026-12-02T02:52:00.1055777Z ok 23 - compiled wasm32-brickwright: board-circuit_playground_express runs twice on page and in workers
+2026-12-02T02:52:00.4894422Z ok 24 - compiled wasm32-brickwright: board-pybadge runs twice on page and in workers
+2026-12-02T02:52:00.8815450Z ok 25 - compiled wasm32-brickwright: board-esp32_4848s040 runs twice on page and in workers
+2026-12-02T02:52:01.2702859Z ok 26 - compiled wasm32-brickwright: board-attiny85 runs twice on page and in workers
+2026-12-02T02:52:01.6573217Z ok 27 - compiled wasm32-brickwright: board-attiny88 runs twice on page and in workers
+2026-12-02T02:52:02.0786448Z ok 28 - compiled wasm32-brickwright: board-attiny88_qfn32 runs twice on page and in workers
+2026-12-02T02:52:02.4883987Z ok 29 - compiled wasm32-brickwright: board-eater6502 runs twice on page and in workers
+2026-12-02T02:52:04.4371786Z # pass 30
+2026-12-02T02:52:04.4372092Z # fail 0
+2026-12-02T02:52:04.4372737Z # skipped 0
+2026-12-02T02:52:12.9165127Z ok 2 - compiled wasm32-wasi: wasm32-wasi-portable runs twice on page and in workers
+2026-12-02T02:52:13.2942801Z ok 3 - compiled wasm32-brickwright: wasm32-brickwright-portable runs twice on page and in workers
+2026-12-02T02:52:13.6379615Z ok 4 - compiled wasm32-wasi: wasm32-wasi-return-parameters runs twice on page and in workers
+2026-12-02T02:52:13.9846145Z ok 5 - compiled wasm32-brickwright: wasm32-brickwright-return-parameters runs twice on page and in workers
+2026-12-02T02:52:14.3444803Z ok 6 - compiled wasm32-wasi: wasm32-wasi-binary-vdu runs twice on page and in workers
+2026-12-02T02:52:14.6899876Z ok 7 - compiled wasm32-brickwright: wasm32-brickwright-binary-vdu runs twice on page and in workers
+2026-12-02T02:52:15.0560654Z ok 8 - compiled wasm32-wasi: wasm32-wasi-binary-input runs twice on page and in workers
+2026-12-02T02:52:15.4120374Z ok 9 - compiled wasm32-brickwright: wasm32-brickwright-binary-input runs twice on page and in workers
+2026-12-02T02:52:15.7656976Z ok 10 - compiled wasm32-wasi: wasm32-wasi-nonzero-exit runs twice on page and in workers
+2026-12-02T02:52:16.1161477Z ok 11 - compiled wasm32-brickwright: wasm32-brickwright-nonzero-exit runs twice on page and in workers
+2026-12-02T02:52:16.4742631Z ok 12 - compiled wasm32-brickwright: board-mcu runs twice on page and in workers
+2026-12-02T02:52:16.8330298Z ok 13 - compiled wasm32-brickwright: board-stc15_mcu runs twice on page and in workers
+2026-12-02T02:52:17.2048747Z ok 14 - compiled wasm32-brickwright: board-stm32f030 runs twice on page and in workers
+2026-12-02T02:52:17.5737641Z ok 15 - compiled wasm32-brickwright: board-pi_pico runs twice on page and in workers
+2026-12-02T02:52:17.9348902Z ok 16 - compiled wasm32-brickwright: board-arduino_nano runs twice on page and in workers
+2026-12-02T02:52:18.2798649Z ok 17 - compiled wasm32-brickwright: board-esp8266 runs twice on page and in workers
+2026-12-02T02:52:18.6623538Z ok 18 - compiled wasm32-brickwright: board-microbit runs twice on page and in workers
+2026-12-02T02:52:19.0191216Z ok 19 - compiled wasm32-brickwright: board-microbit_breakout runs twice on page and in workers
+2026-12-02T02:52:19.3927751Z ok 20 - compiled wasm32-brickwright: board-arduino_uno runs twice on page and in workers
+2026-12-02T02:52:19.7467185Z ok 21 - compiled wasm32-brickwright: board-arduino_mega runs twice on page and in workers
+2026-12-02T02:52:20.0971401Z ok 22 - compiled wasm32-brickwright: board-calliopemini runs twice on page and in workers
+2026-12-02T02:52:20.4727348Z ok 23 - compiled wasm32-brickwright: board-circuit_playground_express runs twice on page and in workers
+2026-12-02T02:52:20.8426279Z ok 24 - compiled wasm32-brickwright: board-pybadge runs twice on page and in workers
+2026-12-02T02:52:21.1850089Z ok 25 - compiled wasm32-brickwright: board-esp32_4848s040 runs twice on page and in workers
+2026-12-02T02:52:21.5229043Z ok 26 - compiled wasm32-brickwright: board-attiny85 runs twice on page and in workers
+2026-12-02T02:52:21.8639730Z ok 27 - compiled wasm32-brickwright: board-attiny88 runs twice on page and in workers
+2026-12-02T02:52:22.2094105Z ok 28 - compiled wasm32-brickwright: board-attiny88_qfn32 runs twice on page and in workers
+2026-12-02T02:52:22.5392834Z ok 29 - compiled wasm32-brickwright: board-eater6502 runs twice on page and in workers
+2026-12-02T02:52:23.4000901Z # pass 30
+2026-12-02T02:52:23.4001176Z # fail 0
+2026-12-02T02:52:23.4001817Z # skipped 0
+2026-12-02T02:52:24.4719458Z ok 1 - chromium: fixed graphics operations preserve signed values and output order on pages and workers
+2026-12-02T02:52:24.7256272Z ok 2 - chromium: WIDTH snapshots empty binary and maximum-size strings across repeated real requests
+2026-12-02T02:52:25.0157149Z ok 3 - chromium: invalid guest ranges and request budgets refuse browser effects and preserve prior bytes
+2026-12-02T02:52:25.2034509Z ok 4 - chromium: worker cancellation ignores late providers and permits fresh graphics sessions
+2026-12-02T02:52:28.3661101Z ok 5 - chromium: provider failures and deadlines release real browser workers
+2026-12-02T02:52:28.4536348Z ok 6 - chromium: ordinary pages execute direct providers and diagnose unavailable worker isolation
+2026-12-02T02:52:28.4798318Z # pass 6
+2026-12-02T02:52:28.4798678Z # fail 0
+2026-12-02T02:52:28.4799385Z # skipped 0
+2026-12-02T02:52:31.0558189Z ok 1 - firefox: fixed graphics operations preserve signed values and output order on pages and workers
+2026-12-02T02:52:31.5437815Z ok 2 - firefox: WIDTH snapshots empty binary and maximum-size strings across repeated real requests
+2026-12-02T02:52:32.1240741Z ok 3 - firefox: invalid guest ranges and request budgets refuse browser effects and preserve prior bytes
+2026-12-02T02:52:32.6146270Z ok 4 - firefox: worker cancellation ignores late providers and permits fresh graphics sessions
+2026-12-02T02:52:36.0425028Z ok 5 - firefox: provider failures and deadlines release real browser workers
+2026-12-02T02:52:36.3230909Z ok 6 - firefox: ordinary pages execute direct providers and diagnose unavailable worker isolation
+2026-12-02T02:52:36.6646544Z # pass 6
+2026-12-02T02:52:36.6646871Z # fail 0
+2026-12-02T02:52:36.6647483Z # skipped 0
+2026-12-02T02:52:38.2074069Z ok 1 - webkit: fixed graphics operations preserve signed values and output order on pages and workers
+2026-12-02T02:52:38.7530551Z ok 2 - webkit: WIDTH snapshots empty binary and maximum-size strings across repeated real requests
+2026-12-02T02:52:39.3168239Z ok 3 - webkit: invalid guest ranges and request budgets refuse browser effects and preserve prior bytes
+2026-12-02T02:52:39.8116989Z ok 4 - webkit: worker cancellation ignores late providers and permits fresh graphics sessions
+2026-12-02T02:52:43.2746786Z ok 5 - webkit: provider failures and deadlines release real browser workers
+2026-12-02T02:52:43.5089889Z ok 6 - webkit: ordinary pages execute direct providers and diagnose unavailable worker isolation
+2026-12-02T02:52:43.5550244Z # pass 6
+2026-12-02T02:52:43.5550596Z # fail 0
+2026-12-02T02:52:43.5551228Z # skipped 0
+2026-12-02T02:52:44.7040070Z Artifact crispbasic-compiled-browser-aafa8f4f760969f3e41e30e19a0c9251b54203b7 has been successfully uploaded! Final size is 54582 bytes. Artifact ID is 15564602690
