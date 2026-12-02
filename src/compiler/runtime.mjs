@@ -661,6 +661,7 @@ static void cb_private_record(cb_scope_record **scope,cb_private_site *site,int 
 }
 static void cb_private_enter(cb_scope_record **scope,cb_private_site *site) {
     size_t i;
+    cb_scope_record *record;
     /* A declaration owns one persistent state and one reentry guard. Nested
      * calls that reach the same declaration keep the currently visible names. */
     if(site->active)return;
@@ -677,6 +678,22 @@ static void cb_private_enter(cb_scope_record **scope,cb_private_site *site) {
         else {
             cb_ensure(slot->address);cb_ensure(&slot->value.scalar);
             cb_capture(scope,slot->address);
+        }
+    }
+    /* Entry first stages caller strings in reverse declaration order, before
+     * installing any cached PRIVATE values. A repeated nonempty string has
+     * already lost its entry binding when its earlier occurrence is reached.
+     * Empty strings remain valid duplicates, as do numeric/array bindings.
+     * Walk the captures just made so a failure preserves the exact partial
+     * string state and lets ordinary error-scope cleanup release the saves. */
+    record=*scope;
+    for(i=site->count;i>0;i--,record=record->next) {
+        cb_private_slot *slot=&site->slots[i-1];
+        if(!slot->array && ((cb_var *)slot->address)->kind==2) {
+            cb_var *variable=slot->address;
+            cb_string *saved=record->saved.scalar.value.text;
+            if(saved->length && saved!=variable->value.text)cb_fail("Incorrect arguments");
+            cb_set(variable,cb_zero(2));
         }
     }
     for(i=site->count;i>0;i--) {
@@ -1045,17 +1062,20 @@ static void cb_gosub_free(cb_gosub_stack *stack) {
 typedef struct {
     const char *name;
     int kind; /* 0=scalar, 1=array, 2=substruct */
+    int prototype;
     cb_var scalar;
     cb_array array;
     cb_struct *sub;
 } cb_struct_field;
 struct cb_struct {
     size_t references;
+    size_t format_identity;
     size_t count;
     cb_struct_field *fields;
 };
 struct cb_struct_array {
     size_t references;
+    int prototype;
     size_t dimensions, count;
     size_t *bounds;
     cb_struct **items;
@@ -1095,9 +1115,19 @@ static void cb_local_struct(cb_scope_record **scope, cb_struct_var *slot) {
     record->next = *scope; *scope = record;
     slot->ptr = NULL;
 }
+static size_t cb_struct_format_identity;
+static int32_t cb_struct_dimension_bound(cb_value value) {
+    int32_t bound;
+    if (value.string) { cb_release(value); cb_fail("type mismatch: number required"); }
+    bound = cb_as_int32(value); cb_release(value);
+    if (bound < 0) cb_fail("Bad DIM statement");
+    return bound;
+}
 static cb_struct *cb_struct_new(size_t count) {
     cb_struct *s = cb_allocate(sizeof *s);
+    if (cb_struct_format_identity == SIZE_MAX) cb_fail("too many structure formats");
     s->references = 1;
+    s->format_identity = ++cb_struct_format_identity;
     s->count = count;
     s->fields = count ? cb_allocate(count * sizeof(cb_struct_field)) : NULL;
     if (count) memset(s->fields, 0, count * sizeof(cb_struct_field));
@@ -1116,16 +1146,18 @@ static void cb_struct_init_array(cb_struct *s, size_t idx, const char *name, int
     memset(&s->fields[idx].array, 0, sizeof(cb_array));
     cb_dimension(&s->fields[idx].array, var_kind, dims, bounds);
 }
-static void cb_struct_init_sub(cb_struct *s, size_t idx, const char *name, cb_struct *sub) {
+static void cb_struct_init_sub(cb_struct *s, size_t idx, const char *name, cb_struct *sub, int prototype) {
     s->fields[idx].name = name;
     s->fields[idx].kind = 2;
     s->fields[idx].sub = sub;
+    s->fields[idx].prototype = prototype;
 }
 static cb_struct *cb_struct_clone_zero(const cb_struct *proto) {
     size_t i, d;
     cb_struct *copy;
-    if (!proto) cb_fail("Unknown structure");
+    if (!proto) cb_fail("type mismatch: unknown structure prototype");
     copy = cb_struct_new(proto->count);
+    copy->format_identity = proto->format_identity;
     for (i = 0; i < proto->count; i++) {
         const cb_struct_field *f = &proto->fields[i];
         if (f->kind == 0) {
@@ -1136,7 +1168,7 @@ static cb_struct *cb_struct_clone_zero(const cb_struct *proto) {
             cb_struct_init_array(copy, i, f->name, f->array.kind, f->array.dimensions, bounds);
             free(bounds);
         } else {
-            cb_struct_init_sub(copy, i, f->name, cb_struct_clone_zero(f->sub));
+            cb_struct_init_sub(copy, i, f->name, cb_struct_clone_zero(f->sub), f->prototype);
         }
     }
     return copy;
@@ -1156,6 +1188,29 @@ static int cb_struct_compatible(const cb_struct *a, const cb_struct *b) {
         if (fa->kind == 2 && !cb_struct_compatible(fa->sub, fb->sub)) return 0;
     }
     return 1;
+}
+static int cb_struct_dim_compatible(const cb_struct *old, const cb_struct *candidate) {
+    size_t i;
+    if (!cb_struct_compatible(old, candidate)) return 0;
+    for (i = 0; i < old->count; i++) {
+        const cb_struct_field *a = &old->fields[i], *b = &candidate->fields[i];
+        if (b->kind != 2) continue;
+        /* A prototype names a shared format, independently of its values.
+         * Inline nested formats also retain whether their metadata was stored
+         * in the enclosing declaration or borrowed from another prototype. */
+        if (b->prototype) {
+            if (a->sub->format_identity != b->sub->format_identity) return 0;
+        } else if (a->prototype || !cb_struct_dim_compatible(a->sub, b->sub)) return 0;
+    }
+    return 1;
+}
+static void cb_struct_dim(cb_struct_var *slot, cb_struct *candidate, int prototype) {
+    if (slot->ptr) {
+        if (prototype ? slot->ptr->format_identity != candidate->format_identity :
+            !cb_struct_dim_compatible(slot->ptr, candidate)) cb_fail("Bad DIM statement");
+        return;
+    }
+    cb_struct_bind(slot, candidate);
 }
 static void cb_struct_copy_values(cb_struct *dst, cb_struct *src) {
     size_t i, j;
@@ -1237,11 +1292,23 @@ static void cb_local_struct_array(cb_scope_record **scope, cb_struct_array_var *
     record->next = *scope; *scope = record;
     slot->ptr = NULL; slot->declared = 1;
 }
-static void cb_struct_array_dim(cb_struct_array_var *slot, size_t dims, const int32_t *bounds, const cb_struct *proto) {
+static void cb_struct_array_dim(cb_struct_array_var *slot, size_t dims, const int32_t *bounds, const cb_struct *proto, int prototype) {
     size_t i, count = 1, *sizes;
     cb_struct_array *sa;
     if (!proto) cb_fail("Unknown structure");
     if (!dims) cb_fail("wrong number of array dimensions");
+    /* Bounds and every member/prototype expression have already executed.
+     * Repeating a DIM validates the original format and keeps all values and
+     * aliases. Incompatibility must not replace the live descriptor. */
+    if (slot->ptr) {
+        sa = slot->ptr;
+        if (dims != sa->dimensions) cb_fail("Bad DIM statement");
+        for (i = 0; i < dims; i++)
+            if (bounds[i] < 0 || (uint64_t)bounds[i] + 1 != sa->bounds[i]) cb_fail("Bad DIM statement");
+        if (prototype ? sa->items[0]->format_identity != proto->format_identity :
+            sa->prototype || !cb_struct_dim_compatible(sa->items[0], proto)) cb_fail("Bad DIM statement");
+        return;
+    }
     sizes = cb_allocate(dims * sizeof(size_t));
     for (i = 0; i < dims; i++) {
         if (bounds[i] < 0) { free(sizes); cb_fail("negative array dimension"); }
@@ -1250,7 +1317,7 @@ static void cb_struct_array_dim(cb_struct_array_var *slot, size_t dims, const in
         count *= sizes[i];
     }
     sa = cb_allocate(sizeof *sa);
-    sa->references = 1; sa->dimensions = dims; sa->count = count; sa->bounds = sizes;
+    sa->references = 1; sa->prototype = prototype; sa->dimensions = dims; sa->count = count; sa->bounds = sizes;
     sa->items = cb_allocate(count * sizeof(cb_struct *));
     for (i = 0; i < count; i++) sa->items[i] = cb_struct_clone_zero(proto);
     cb_struct_array_release(slot->ptr);
@@ -1738,6 +1805,7 @@ static void cb_try_trap_fail(const char *message) {
     if (!cb_err_top) return;
     if (!strcmp(message, "out of memory")) return;
     if (!strcmp(message, "division by zero")) { code = 18; text = "Division by zero"; }
+    else if (!strcmp(message, "Bad DIM statement")) { code = 10; }
     else if (!strncmp(message, "type mismatch", 13)) { code = 6; text = "Type mismatch"; }
     else if (!strncmp(message, "number too big", 14) || !strncmp(message, "integer overflow", 16)) { code = 20; text = "Number too big"; }
     else if (!strcmp(message, "array subscript out of range") || !strcmp(message, "subscript out of range")) { code = 15; text = "Bad subscript"; }
@@ -1750,6 +1818,7 @@ static void cb_try_trap_fail(const char *message) {
     else if (!strcmp(message, "ON range")) { code = 40; text = "ON range"; }
     else if (!strcmp(message, "No such line") || !strcmp(message, "no such line")) { code = 41; text = "No such line"; }
     else if (!strcmp(message, "string too long")) { code = 19; text = "String too long"; }
+    else if (!strcmp(message, "Incorrect arguments")) { code = 31; }
     else if (!strcmp(message, "unknown logical pin (expected 0..255)") || !strcmp(message, "portable pin arguments must be nonnegative integers")) { code = 201; text = "Simulation invalid-pin: unknown or invalid logical pin"; }
     else if (!strcmp(message, "invalid pin mode")) { code = 202; text = "Simulation invalid-mode: expected input, output or input-pullup"; }
     else if (!strcmp(message, "digital level must be 0 or 1")) { code = 203; text = "Simulation invalid-level: expected numeric 0 or 1"; }

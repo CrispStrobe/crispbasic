@@ -2003,30 +2003,32 @@ class Generator {
         }
         return slot;
     }
-    emitStructBuild(fields, proto) {
+    emitStructBuild(fields, proto, register = null) {
         if (proto) {
             const pslot = this.structSlotPtr(proto);
             const out = this.fresh('struct');
             this.emit(`cb_struct *${out} = cb_struct_clone_zero(*${pslot});`);
+            if (register) register(out);
             return out;
         }
         const out = this.fresh('struct');
         this.emit(`cb_struct *${out} = cb_struct_new(${fields.length}u);`);
+        if (register) register(out);
         fields.forEach((f, idx) => {
             if (f.kind === 'scalar') {
                 this.emit(`cb_struct_init_scalar(${out}, ${idx}u, ${cstring(f.name)}, ${f.varKind});`);
             } else if (f.kind === 'array') {
                 const bnames = f.bounds.map(x => {
                     const v = this.expression(x), b = this.fresh('bound');
-                    this.emit(`int32_t ${b} = cb_dimension_bound(${v});`);
+                    this.emit(`int32_t ${b} = cb_struct_dimension_bound(${v});`);
                     return b;
                 });
                 const bArr = this.fresh('bounds');
                 this.emit(`int32_t ${bArr}[] = {${bnames.join(', ')}};`);
                 this.emit(`cb_struct_init_array(${out}, ${idx}u, ${cstring(f.name)}, ${f.varKind}, ${bnames.length}u, ${bArr});`);
             } else if (f.kind === 'substruct') {
-                const sub = this.emitStructBuild(f.fields, f.proto);
-                this.emit(`cb_struct_init_sub(${out}, ${idx}u, ${cstring(f.name)}, ${sub});`);
+                this.emitStructBuild(f.fields, f.proto, sub =>
+                    this.emit(`cb_struct_init_sub(${out}, ${idx}u, ${cstring(f.name)}, ${sub}, ${f.proto ? 1 : 0});`));
             }
         });
         return out;
@@ -2922,25 +2924,37 @@ class Generator {
             case 'dim':
                 for (const v of s.variables) {
                     if (v.kind === 'struct-dim') {
+                        let pending = null, owner = null;
+                        if (this.parser.hasErrorTrapping) {
+                            this.hasStagedStructCalls = true;
+                            pending = this.fresh('struct_pending');
+                            owner = this.fresh('struct_owner');
+                            this.emit(`cb_pending_argument ${owner} = {0};`);
+                            this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, &${owner}, 1u};`);
+                            this.emit(`cb_pending_top = &${pending};`);
+                        }
+                        const register = owner ? built =>
+                            this.emit(`${owner}.kind = 3; ${owner}.value.structure = ${built};`) : null;
                         if (v.indices) {
                             const sa = this.structArrayName(v.name);
                             this.emit(`${sa}.declared = 1;`);
                             const dims = v.indices.map(x => {
                                 const value = this.expression(x), bound = this.fresh('bound');
-                                this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
+                                this.emit(`int32_t ${bound} = cb_struct_dimension_bound(${value});`);
                                 return bound;
                             });
                             const b = this.fresh('bounds');
                             this.emit(`int32_t ${b}[] = {${dims.join(', ')}};`);
-                            const proto = this.emitStructBuild(v.fields, v.proto);
-                            this.emit(`cb_struct_array_dim(&${sa}, ${dims.length}u, ${b}, ${proto});`);
+                            const proto = this.emitStructBuild(v.fields, v.proto, register);
+                            this.emit(`cb_struct_array_dim(&${sa}, ${dims.length}u, ${b}, ${proto}, ${v.proto ? 1 : 0});`);
                             this.emit(`cb_struct_release(${proto});`);
                         } else {
-                            const built = this.emitStructBuild(v.fields, v.proto);
+                            const built = this.emitStructBuild(v.fields, v.proto, register);
                             const sn = this.structName(v.name);
-                            this.emit(`cb_struct_bind(&${sn}, ${built});`);
+                            this.emit(`cb_struct_dim(&${sn}, ${built}, ${v.proto ? 1 : 0});`);
                             this.emit(`cb_struct_release(${built});`);
                         }
+                        if (pending) this.emit(`${owner}.kind = 0; cb_pending_top = ${pending}.prev;`);
                         continue;
                     }
                     const name = this.name(v),
