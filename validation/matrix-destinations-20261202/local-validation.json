@@ -518,8 +518,8 @@
   "qualificationLimit": "Final actual job metadata was collected after the existing trusted bot merged PR53. The historical replay explicitly restores only removed PR/run associations from the same pre-merge run IDs; it is not a fabricated pre-merge green snapshot. Failed attempts and local environment limits remain recorded. This evidence branch changes no downstream pin.",
   "artifacts": {
     "README.md": {
-      "bytes": 12696,
-      "sha256": "3235c699366b2dbf124dd24267c391e9675124bc357257c6ac321121f8806308"
+      "bytes": 13324,
+      "sha256": "9cf2dac844373c9edb24c68e1dc7d6632f6b168021fe42b6d185e397b6a32e32"
     },
     "hosted/artifacts/wasm-artifact-metadata.json": {
       "bytes": 793,
@@ -685,6 +685,10 @@
       "bytes": 659,
       "sha256": "4fe1266935c1b0e16d51dab3b7ce055b678efd044ff950f3fbc1dfd517648994"
     },
+    "hosted/root-final-verification.json": {
+      "bytes": 5936,
+      "sha256": "d4b8f40ff461aa4e028e614f8a5cbcbd0da5432b220fbda9609af5686f6f5c2a"
+    },
     "hosted/source-refs.json": {
       "bytes": 1625,
       "sha256": "9b81778e252a13eaa783d0963acfdc10eafa8706068079876db7543ebf4875c9"
@@ -828,5 +832,17 @@
     "artifact": "logs/hosted-native-arm64-attempt2.log.gz",
     "uncompressedBytes": 973244,
     "uncompressedSha256": "1fb137b08923134e53d07d273ea6cf63903c0aee534ea876c5ded1119d9b5261"
+  },
+  "independentHostedReview": {
+    "reviewer": "separate root agent",
+    "artifact": "hosted/root-final-verification.json",
+    "result": "passed",
+    "required": 26,
+    "successful": 26,
+    "policyReasons": [],
+    "historicalAssociationsVerified": true,
+    "allRequiredJobsCompletedBeforeMerge": true,
+    "supplierCommit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "snapshotSha256": "d74aa1e575be908dbb66a0b7d68c4c6c74fb687ff600a948a518737d80c9d5bd"
   }
 }

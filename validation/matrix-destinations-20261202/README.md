@@ -74,6 +74,16 @@ The [trusted bot log](logs/hosted-auto-merge-policy.log) records policy
 the implementation and contained documentation branch identities. The
 actual merge parents and tree match the previously qualified synthetic merge.
 
+A separate root agent independently replayed this declared historical
+evidence. The [verification report](hosted/root-final-verification.json)
+confirms all 26 required jobs passed, zero policy reasons, matching source
+and merge identities, the complete 15-run/96-check/14-attempt collections,
+and the limited restoration of historical PR associations. It also confirms
+that every required job completed before the bot's actual merge. The root
+review verified the compressed/decompressed hashes and unchanged trusted
+policy independently; no implementation change or additional test run was
+needed for this evidence checkpoint.
+
 ## Observed contract and narrow change
 
 Both qualified native and WASM interpreters accept an independently written

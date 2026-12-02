@@ -1,0 +1,201 @@
+{
+  "review": "Independent root verification of declared post-merge historical evidence",
+  "supplierCommit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "tree": "ce9400d9578710b80895956d70e28199deff3509",
+  "base": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+  "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+  "required": 26,
+  "successful": 26,
+  "policyReasons": [],
+  "actualEligibility": "PR is closed, merged, or draft",
+  "runs": 15,
+  "checks": 96,
+  "attemptCollections": 14,
+  "snapshotSha256": "d74aa1e575be908dbb66a0b7d68c4c6c74fb687ff600a948a518737d80c9d5bd",
+  "historicalAssociationsVerified": true,
+  "allRequiredJobsCompletedBeforeMerge": true,
+  "jobs": [
+    {
+      "name": ".github/workflows/ci.yml: source",
+      "run": 46819919946,
+      "job": 143250808848,
+      "attempt": 1,
+      "completedAt": "2026-12-02T06:06:26Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: imported-history",
+      "run": 46819929451,
+      "job": 143272969170,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:24:38Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: board-targets",
+      "run": 46819929451,
+      "job": 143272939430,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:22:35Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native x64",
+      "run": 46819929451,
+      "job": 143272895594,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:09:09Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native arm64",
+      "run": 46819929451,
+      "job": 143272893473,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:45:14Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: wasm",
+      "run": 46819929451,
+      "job": 143272933741,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:18:19Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "run": 46819929451,
+      "job": 143272896282,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:29:45Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "run": 46819929451,
+      "job": 143272948068,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:32:02Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "run": 46819929451,
+      "job": 143272896893,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:31:04Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "run": 46819929451,
+      "job": 143272896921,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:30:30Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "run": 46819929451,
+      "job": 143272897507,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:31:24Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "run": 46819929451,
+      "job": 143272896670,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:36:50Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "run": 46819929451,
+      "job": 143272896769,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:38:01Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "run": 46819929451,
+      "job": 143272951512,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:28:20Z"
+    },
+    {
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "run": 46819929451,
+      "job": 143272897140,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:36:03Z"
+    },
+    {
+      "name": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "run": 46819929616,
+      "job": 143250840759,
+      "attempt": 1,
+      "completedAt": "2026-12-02T06:01:00Z"
+    },
+    {
+      "name": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "run": 46819929616,
+      "job": 143250841052,
+      "attempt": 1,
+      "completedAt": "2026-12-02T06:05:34Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "run": 46819929656,
+      "job": 143269217162,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:27:14Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "run": 46819929656,
+      "job": 143269250341,
+      "attempt": 2,
+      "completedAt": "2026-12-02T05:54:33Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "run": 46819929656,
+      "job": 143269176534,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:37:42Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "run": 46819929656,
+      "job": 143269178306,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:03:04Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "run": 46819929656,
+      "job": 143269179005,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:10:01Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "run": 46819929656,
+      "job": 143269245463,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:00:07Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "run": 46819929656,
+      "job": 143269246255,
+      "attempt": 2,
+      "completedAt": "2026-12-02T05:53:35Z"
+    },
+    {
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "run": 46819929656,
+      "job": 143269244407,
+      "attempt": 2,
+      "completedAt": "2026-12-02T06:29:50Z"
+    },
+    {
+      "name": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "run": 46819929459,
+      "job": 143250839812,
+      "attempt": 1,
+      "completedAt": "2026-12-02T05:55:28Z"
+    }
+  ]
+}
