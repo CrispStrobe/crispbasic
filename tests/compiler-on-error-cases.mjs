@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {build, execute, workspace} from './compiler-regression-helpers.mjs';
+import {errorLineCases} from './compiler-error-line-cases.mjs';
 
 export const onErrorCases = [
     {
@@ -639,7 +640,7 @@ export const onErrorUncaughtCases = [
 ];
 
 export function registerCompilerOnError({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of [...onErrorCases, ...onErrorScopeCases]) {
+    for (const fixture of [...onErrorCases, ...onErrorScopeCases, ...errorLineCases]) {
         test(`compiler ON ERROR / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());
