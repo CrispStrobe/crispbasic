@@ -20,5 +20,5 @@
     "a9ef36610b85749e411370448260c808eae7d339",
     "4d8771eb4f4b39c4e86817246d6b02fc9053ccae"
   ],
-  "scope": "Frozen source identity for final qualification. Local full-suite results and hosted qualification are not yet included in this checkpoint."
+  "scope": "Frozen source identity for final qualification. Completed local validation results, including the retained compiler-core LeakSanitizer failure and explicit skips, are recorded in final/local-validation-progress.json. Hosted qualification remains pending."
 }

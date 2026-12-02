@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "sourceTree": "6217a9e96276fcbe4d27bce431aaf2c0fbade765",
+  "comparisonHead": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "lockFiles": [
+    {
+      "path": "native/libraries.lock.json",
+      "sha256": "69bb2695748fcfb8b724dafa2ec8016427c371f4aacaac3f72d73d987f97d631",
+      "gitBlob": "816711d856723f5de8952c4d06ced91d136148be",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "a7434975541794dbdd5f9d9c91d5f35fa677334d1ab7da0eee00e0424415c601",
+      "gitBlob": "04b7e37c14be463c0dbcbe0a43fa19263a85054d",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "pico/picobb.lock.json",
+      "sha256": "7fd09eda66735c2b1f7469b8d40165755786f1005c41c59703cbf7136b391aee",
+      "gitBlob": "99106403aaceadbc156c6ccf14f1992cc387b661",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "sdl/desktop-dependencies.lock.json",
+      "sha256": "c58742d1e1fcf93ce89eaef1ea51373f3e8fbb7ebf52f5fa0861b2ceb84661b3",
+      "gitBlob": "1ea1d5d1a7b5612294e89521236ee25317b0d3f5",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "sdl/upstream.lock.json",
+      "sha256": "4da430ee083d3c22de53e92efc50beed1983ad5421f479e69903630034261d69",
+      "gitBlob": "b667bdb52e5d656776e42a11a23cd148864772e1",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+      "gitBlob": "a7f59a21dc8102cb88dd319496a67e42130a5d71",
+      "unchangedFromOriginalCandidate": true
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+      "gitBlob": "c4f99cf14c6cf6835965af71b4016d51e17d4c7c",
+      "unchangedFromOriginalCandidate": true
+    }
+  ],
+  "wasmLocalInputs": [
+    {
+      "path": "scripts/build-wasm.mjs",
+      "sha256": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "src/toolchain-command.mjs",
+      "sha256": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/patch-upstream.mjs",
+      "sha256": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "native/patch-upstream.mjs",
+      "sha256": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/crisp-host.h",
+      "sha256": "ed4a4785f9410e40b01dc8c48a5b1cae75b6741af40ef5019a024087c205f9f7",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/crispbasic.c",
+      "sha256": "ba4d86f5dcac77b9b54925651923e62aeebbf82738fc9a167a02e6c05fd96e57",
+      "matchesDownloadedOracleInput": true
+    },
+    {
+      "path": "wasm/emscripten-host.c",
+      "sha256": "3ca91c0cd19ee998bf287d0acadbfe3e8f22c6e248ad03d4513c6dd2777edc7d",
+      "matchesDownloadedOracleInput": true
+    }
+  ],
+  "nativeInterpreterSha256": "e38670c189b6903f9f821f37d7df602dd13889536e7029cdd23976f8ac1e2b1f",
+  "wasmModuleSha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+  "wasmInterpreterSha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+  "scope": "All seven tracked lock files are unchanged from original candidate47c25. All ten recorded local WASM interpreter inputs match the downloaded and verified oracle. Corpus receipt records the exact native/WASM binary hashes used."
+}

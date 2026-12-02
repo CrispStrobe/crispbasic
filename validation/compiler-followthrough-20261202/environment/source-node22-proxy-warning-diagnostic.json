@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "scope": "Historical environment diagnostic; not the final frozen-candidate source gate.",
+  "sourceRevision": "Not recorded by this preliminary command; no exact final-head claim.",
+  "node": "22.23.5",
+  "npm": "10.9.9",
+  "runtimeProvenance": "../release/node22-provenance.json and ../release/npm10-diagnosis.json",
+  "counts": {
+    "tests": 402,
+    "pass": 389,
+    "fail": 13,
+    "skipped": 0
+  },
+  "failures": [
+    {
+      "test": "not ok 1 - target discovery reports every admitted board without loading an interpreter",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 2 - CLI selects 8051 as the explicit mcu logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 3 - CLI selects stc15 as the explicit stc15_mcu logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 4 - CLI selects stm32 as the explicit stm32f030 logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 5 - CLI selects pico as the explicit pi_pico logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 6 - CLI selects rp2040 as the explicit pi_pico logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 7 - CLI selects nano as the explicit arduino_nano logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 8 - CLI selects 8266 as the explicit esp8266 logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 9 - CLI selects esp8266 as the explicit esp8266 logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 10 - CLI selects microbit as the explicit microbit logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 11 - CLI selects micro:bit as the explicit microbit logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 12 - CLI selects microbit-breakout as the explicit microbit_breakout logical target",
+      "containsProxyWarning": true
+    },
+    {
+      "test": "not ok 14 - target fixtures admit exact terminal names and can narrow the pin set",
+      "containsProxyWarning": true
+    }
+  ],
+  "diagnosis": "All 13 failing assertions include host-injected UNDICI-EHPA EnvHttpProxyAgent experimental warning output. This diagnostic is retained separately from the passing 402-test final source gate and the passing exact Node22/npm10 20-test release suite.",
+  "log": "source-node22-proxy-warning-diagnostic.log"
+}

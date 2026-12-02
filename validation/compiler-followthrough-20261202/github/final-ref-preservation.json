@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-02T17:32:42Z",
+  "source": "git ls-remote --heads origin",
+  "initialCount": 117,
+  "finalCount": 122,
+  "originalHeadsUnchanged": 116,
+  "originalNamesPreserved": 117,
+  "missing": [],
+  "intentionalAdvancement": {
+    "ref": "refs/heads/work/debug-release-followthrough-20261202",
+    "before": "47c25d2afe2d8401ad031bc82deef652323aff51",
+    "after": "a14829f56f073ea9e76ab1f2ed212e97365e050c"
+  },
+  "oldCandidateIsAncestorOfNewCandidate": true,
+  "newBranches": [
+    {
+      "ref": "refs/heads/evidence/compiler-followthrough-20261202",
+      "sha": "0a934c31aed07b7c2dddca55186d47715c5cb4db"
+    },
+    {
+      "ref": "refs/heads/fix/private-string-bindings-20261202",
+      "sha": "583a8bf9d545ba3ad47086e393ffe290ab3f2c4a"
+    },
+    {
+      "ref": "refs/heads/fix/release-lifecycle-npm10-20261202",
+      "sha": "38b29ef2d5979eda75f607c4b33548fcaa11aef3"
+    },
+    {
+      "ref": "refs/heads/fix/structure-redim-20261202",
+      "sha": "4d8771eb4f4b39c4e86817246d6b02fc9053ccae"
+    },
+    {
+      "ref": "refs/heads/work/compiler-followthrough-20261202",
+      "sha": "a14829f56f073ea9e76ab1f2ed212e97365e050c"
+    }
+  ],
+  "mainUnchanged": true,
+  "note": "The existing PR63 branch intentionally advanced after review. Its previous commit remains an ancestor. The separate evidence branch advances again when this evidence checkpoint is published."
+}

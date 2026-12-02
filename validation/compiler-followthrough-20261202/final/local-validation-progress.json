@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "recordedAtUtc": "2026-12-02T17:28:27Z",
+  "recordedAtUtc": "2026-12-02T17:32:42Z",
   "sourceHead": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
   "sourceTree": "6217a9e96276fcbe4d27bce431aaf2c0fbade765",
-  "scope": "Completed local source, workflow, exact vendor export, and compiler core gates at the frozen source. Native/WASM oracle suites, corpus, and hosted final qualification are still pending.",
+  "scope": "Completed local source, workflow, exact vendor export, compiler core, native/WASM compiler parity, corpus, and release inventory at the frozen source. Hosted final qualification remains pending.",
   "results": {
     "final-source.log": {
       "log": "final/final-source.log",
@@ -100,6 +100,77 @@
         "\ufe63 BK startup reports its EIS ROM prerequisite before running on an unsupported machine (0.176247ms) # bk10dx compiler/CPU oracle unavailable",
         "\ufe63 Windows reports its unqualified native descriptor boundary before spawn (0.114965ms) # Windows-only boundary"
       ]
+    },
+    "final-native-parity.log": {
+      "log": "final/final-native-parity.log",
+      "counts": {
+        "tests": 1019,
+        "pass": 1019,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "c9e77544d3030afca3236b61bf9a74eb13753bdc84fb56ee704473dbf52d4f00"
+    },
+    "final-wasm-parity.log": {
+      "log": "final/final-wasm-parity.log",
+      "counts": {
+        "tests": 910,
+        "pass": 910,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "676943e68662f667ece734287967c0447356bdc7260b48fcbd967b1df0681f8b"
+    },
+    "corpus": {
+      "receipt": "final/final-corpus.json",
+      "log": "final/final-corpus.log",
+      "sha256": "6eb77e0ce8129c16a819ef9ee0e900f538f2ead8d9cd4d8304acca0982f339b8",
+      "status": "passed",
+      "census": {
+        "trackedBasicFiles": 46,
+        "reusableFixtures": 51,
+        "programs": 97,
+        "profiles": [
+          "native",
+          "binary64",
+          "pico",
+          "arduino-uno"
+        ]
+      },
+      "totals": {
+        "prepared": 97,
+        "emitted": 340,
+        "expectedRefusals": 48,
+        "interpreterExecutions": 156,
+        "unavailableNativePinReferences": 38,
+        "compiledExecutions": 170,
+        "exactComparisons": 154,
+        "failures": 0
+      },
+      "limits": [
+        "Source preparation validates loading and mapping; actual interpreter execution and independent compiler parsing are recorded separately.",
+        "Only named reusable corpora are included here. Other embedded test programs remain covered by their owning test suites.",
+        "Pico and Uno C generation is not a firmware build or MCU execution.",
+        "Portable pin comparisons use matching static logical hosts; they do not simulate electrical circuits, CAD physics or scheduled external inputs.",
+        "The CAD robot requires external encoder input; its floating-input failure is recorded, not a completed robot simulation.",
+        "No physical hardware or full SDL graphics/audio host is executed by this audit."
+      ],
+      "observedNode": "v24.22.3"
+    },
+    "releaseInventory": {
+      "receipt": "final/final-release-report.json",
+      "sha256": "c2a7eeca087677ba1d305735b9e249dc7854e33452c30b24cd1d7b242327c47e",
+      "status": "passed",
+      "scope": "source-package-inventory",
+      "lifecycleScripts": "disabled",
+      "gitClean": true,
+      "pack": {
+        "filename": "crispstrobe-crispbasic-0.1.0-dev.8.tgz",
+        "entryCount": 898,
+        "size": 8337129,
+        "unpackedSize": 16150755
+      },
+      "stderrEmpty": true
     }
   },
   "debugSessionTestUnchanged": {
@@ -109,5 +180,5 @@
       "a14829f56f073ea9e76ab1f2ed212e97365e050c": "7ddd31ebefb78e76ea9d769c400e470e77ba143c"
     }
   },
-  "totalClaim": "No combined all-green or complete qualification claim. The compiler core run had one failure and 35 explicit skips."
+  "totalClaim": "Local required executions are recorded; compiler core retains one LeakSanitizer/ptrace failure and 35 explicit skips. No all-green combined or completed hosted qualification claim."
 }

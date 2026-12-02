@@ -290,6 +290,59 @@
       "transformations": [
         "Absolute workspace/home prefixes replaced with placeholders."
       ]
+    },
+    {
+      "path": "final/final-native-parity.log",
+      "source": "crispbasic/.build/final-native-parity.log",
+      "sourceSha256": "c9e77544d3030afca3236b61bf9a74eb13753bdc84fb56ee704473dbf52d4f00",
+      "evidenceSha256": "c9e77544d3030afca3236b61bf9a74eb13753bdc84fb56ee704473dbf52d4f00",
+      "transformations": []
+    },
+    {
+      "path": "final/final-wasm-parity.log",
+      "source": "crispbasic/.build/final-wasm-parity.log",
+      "sourceSha256": "676943e68662f667ece734287967c0447356bdc7260b48fcbd967b1df0681f8b",
+      "evidenceSha256": "676943e68662f667ece734287967c0447356bdc7260b48fcbd967b1df0681f8b",
+      "transformations": []
+    },
+    {
+      "path": "final/final-corpus.log",
+      "source": "crispbasic/.build/final-corpus.log",
+      "sourceSha256": "65af93e3b0fca1d7a790290599be57e1879f2adf9d2eda205acc721a0f3bf33a",
+      "evidenceSha256": "65af93e3b0fca1d7a790290599be57e1879f2adf9d2eda205acc721a0f3bf33a",
+      "transformations": []
+    },
+    {
+      "path": "final/final-corpus.json",
+      "source": "crispbasic/.build/final-corpus.json",
+      "sourceSha256": "698fd0ec6a7b86335f7cfe0733825e1590edf6f0cfe2355ca2483cfd6719faa1",
+      "evidenceSha256": "6eb77e0ce8129c16a819ef9ee0e900f538f2ead8d9cd4d8304acca0982f339b8",
+      "transformations": [
+        "Absolute workspace/home prefixes replaced with placeholders."
+      ]
+    },
+    {
+      "path": "final/final-release-report.json",
+      "source": "crispbasic/.build/final-release-report.json",
+      "sourceSha256": "c2a7eeca087677ba1d305735b9e249dc7854e33452c30b24cd1d7b242327c47e",
+      "evidenceSha256": "c2a7eeca087677ba1d305735b9e249dc7854e33452c30b24cd1d7b242327c47e",
+      "transformations": []
+    },
+    {
+      "path": "final/final-release-report.stderr.log",
+      "source": "crispbasic/.build/final-release-report.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformations": []
+    },
+    {
+      "path": "environment/source-node22-proxy-warning-diagnostic.log",
+      "source": "source-node22-npm10.log",
+      "sourceSha256": "e2af673853f2d43dbf6307e75c5d99b9aed86b402d635dd3ab37658b2710b1fc",
+      "evidenceSha256": "8833edc727a4d110c484becafc55b1c526f73d9a688a3ad76225b3f0f920f518",
+      "transformations": [
+        "Absolute workspace/home prefixes replaced with placeholders."
+      ]
     }
   ]
 }

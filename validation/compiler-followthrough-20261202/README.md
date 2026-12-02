@@ -2,7 +2,7 @@
 
 This checkpoint preserves original failures, oracle provenance, focused test results, and independent reviews for the release-inventory, PRIVATE-string, and repeated-structure-DIM corrections. The evidence branch starts at published integration `a9ef36610b85749e411370448260c808eae7d339` (tree `11623ce88d0f31bf4146f550fb02e72bfb412032`). It is a separate evidence branch and is not intended to merge into the implementation branch.
 
-**This is a preliminary qualification record.** The frozen integration has completed the local source, workflow, vendor-export, and compiler-core runs recorded below. The compiler-core run retains one LeakSanitizer/ptrace failure and 35 explicit skips. Native/WASM oracle suites, corpus, and hosted final qualification remain pending; this checkpoint does not claim completed combined qualification or an all-green compiler result. Historical PR #63 results qualify that historical candidate only.
+**This is a preliminary qualification record.** The frozen integration has completed the local source, workflow, vendor-export, and compiler-core runs recorded below. The compiler-core run retains one LeakSanitizer/ptrace failure and 35 explicit skips. Native/WASM compiler parity, corpus execution, and release inventory have also completed with the results below. Hosted final qualification remains pending; this checkpoint does not claim completed combined qualification or an all-green compiler result. Historical PR #63 results qualify that historical candidate only.
 
 ## Frozen integration candidate
 
@@ -12,7 +12,7 @@ The initial 17:26–17:27 UTC observation did not yet expose the required 26-job
 
 ## Completed local gates on the frozen candidate
 
-`final/local-validation-progress.json` and the four full logs in `final/` record completed runs at `a14829f`:
+`final/local-validation-progress.json`, the full logs, and the detailed corpus/release receipts in `final/` record completed runs at `a14829f`:
 
 | Gate | Result | Scope |
 | --- | --- | --- |
@@ -20,8 +20,18 @@ The initial 17:26–17:27 UTC observation did not yet expose the required 26-job
 | Workflow policy | 91 passed, zero failed/skipped | Qualification and event-selection policy |
 | Exact vendor export | 876 files verified; 402 tests passed, zero failed/skipped | Source tree `6217a9e9`, explicit `.github/` and `tools/` exclusions |
 | Compiler core | 615 total: 579 passed, one failed, 35 explicitly skipped | Full `test:compiler` command |
+| Native compiler parity | 1,019 passed, zero failed/skipped | Full native parity and controlled TIME$ anchors |
+| WASM compiler parity | 910 passed, zero failed/skipped | Full compiler/WASM reference suite |
+| Corpus execution | 97 programs, 170 compiled executions, 154 exact comparisons, zero failures | Full receipt also records 48 expected refusals and unavailable pin references |
+| Release inventory | Passed; clean source tree; lifecycle scripts disabled | 898 package entries; empty stderr |
 
 The sole compiler failure is the existing debug-session sanitizer test: LeakSanitizer reports a fatal error because it cannot operate under ptrace. Its test file has the same Git blob at original candidate `47c25d2` and frozen candidate `a14829f`. The complete stdout/stderr and the 35 platform/toolchain skip reasons remain in `final/final-compiler.log` and the progress receipt. This is a failed local suite with a diagnosed environment limitation, not a passing leak-sanitizer qualification. No source or test was changed to suppress it. The separate exact-Node22/npm10 release result remains 20/20 as documented below.
+
+The full corpus receipt records 46 tracked BASIC files plus 51 reusable fixtures, 340 emitted programs, 156 interpreter executions, 170 compiled executions, and 154 exact comparisons. It also retains 48 expected subset refusals and 38 unavailable native pin references. Its declared limits remain explicit: Pico/Uno C generation is not MCU execution, portable pin comparisons do not simulate electrical circuits, the CAD robot needs external encoder input, and this audit does not execute physical hardware or a full SDL graphics/audio host. The corpus receipt records Node `v24.22.3` and the exact native/WASM binary hashes.
+
+`final/final-release-report.json` is a source-package inventory check for existing version `0.1.0-dev.8`, not publication of a package or release. It reports 898 entries, clean Git state, and disabled lifecycle scripts.
+
+The historical Node22 full-source diagnostic is retained separately in `environment/`: 389 tests passed and 13 assertions failed with `UNDICI-EHPA` proxy-agent warnings in stderr. Its preliminary command did not record an exact source revision, so it is not assigned to frozen candidate `a14829f`. The complete diagnostic and all 13 failing test names are preserved. It does not replace either the final passing 402-test source gate or the exact Node22/npm10 20-test release qualification.
 
 ## Source checkpoints
 
@@ -41,6 +51,8 @@ The paired local and published commits have identical Git trees. Publication thr
 ## Remote reconciliation
 
 `github/initial-remote-refs.txt` contains the 117 branch heads observed before this work. `github/checkpoint-remote-refs.txt` contains 121 branch heads observed after publishing integration `a9ef366`. All 117 original names and exact commit IDs remain unchanged; four new owned work branches account for the difference. `github/ref-preservation.json` records that comparison. Later owned checkpoints, including the final structure guard and this evidence branch, are outside that snapshot.
+
+The final snapshot in `github/final-remote-refs.txt` contains 122 branches. `github/final-ref-preservation.json` verifies all 117 original branch names remain, 116 original heads are byte-for-byte unchanged, and only the existing PR #63 branch intentionally advanced from `47c25d2` to `a14829f`. The original candidate is a verified ancestor of the new candidate; main remains `7039cfc`. Five new owned branches account for the added names. The evidence branch itself advances after the snapshot is recorded.
 
 The previous candidate remains PR [#63](https://github.com/CrispStrobe/crispbasic/pull/63), exact head `47c25d2afe2d8401ad031bc82deef652323aff51`, with base `7039cfc71244b340274905fa7d93f06b7da0b8d7`. This work preserves its source branches and the previous evidence branch.
 
@@ -66,6 +78,8 @@ The WASM reference was downloaded from successful PR #63 job [143612214620](http
 
 The original successful hosted WASM job had 225 runtime, 11 fixed interpreter, and 849 compiler/WASM passes with no skips. Its selected log excerpts and job metadata are historical provenance, not validation of the new compiler changes.
 
+`final/input-lock-verification.json` verifies all seven tracked lock files are unchanged between original candidate `47c25d2` and frozen candidate `a14829f`, and all ten recorded WASM interpreter build inputs still match the qualified artifact. The corpus used the exact native/WASM hashes in that receipt.
+
 The locally built native reference uses the same pinned upstream commit, GCC 14.2.0, and NASM 2.16.03. `oracles/native-build.json` records its binary SHA-256 and build configuration. This branch stores provenance and text receipts; it excludes interpreter binaries, downloaded archives, and upstream source copies.
 
 ## PRIVATE string bindings
@@ -90,4 +104,4 @@ Further independent review found an existing interpreter/compiler boundary when 
 
 `source-copy-manifest.json` records the original SHA-256 and stored SHA-256 for each copied local receipt. Absolute scratch/home prefixes are replaced by `<workspace>` or `<home>` where necessary; GitHub log excerpts use `<runner-home>`. Source programs, result bytes, diagnostics, and failures are retained. The npm diagnosis also replaces references to omitted local npm-source copies with their distribution paths and digests.
 
-`SHA256SUMS` covers every file in this directory except itself. The evidence intentionally distinguishes original failures, intermediate results, focused final results, and historical hosted results. The final integrated source identity and completed local results are recorded above; a later receipt must finish the oracle/corpus and hosted results before broader qualification can be claimed.
+`SHA256SUMS` covers every file in this directory except itself. The evidence intentionally distinguishes original failures, intermediate results, focused final results, and historical hosted results. The final integrated source identity and completed local oracle/corpus results are recorded above; a later receipt must establish actual hosted qualification before broader qualification can be claimed. `evidence-publication-checkpoints.json` records the previously published evidence commits and independently verified identical local/remote Git trees.

@@ -1,0 +1,3165 @@
+(node:5) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 test
+> node --test tests/source.test.mjs tests/detokenize.test.mjs tests/file-source.test.mjs tests/cli-options.test.mjs tests/simulation-host.test.mjs tests/simulation-bridge.test.mjs tests/native-targets.test.mjs tests/board-targets.test.mjs tests/board-target-cli.test.mjs tests/board-target-pins.test.mjs tests/stage-release.test.mjs tests/bundle.test.mjs tests/serve-bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/corpus-audit.test.mjs tests/picobb-library.test.mjs tests/external-corpus-audit.test.mjs tests/vdu-replay.test.mjs tests/toolchain-command.test.mjs tests/compiler-browser-catalog.test.mjs tests/compiled-wasm-host.test.mjs tests/compiled-wasm-session.test.mjs tests/compiled-wasm-adversarial.test.mjs tests/sdl-stream.test.mjs tests/compiled-wasm-streaming.test.mjs tests/compiled-graphics.test.mjs tests/compiler-graphics-core.test.mjs tests/sdl-desktop.test.mjs tests/sdl-launcher-signal.test.mjs tests/release-verify.test.mjs
+
+(node:18) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:25) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: target discovery reports every admitted board without loading an interpreter
+not ok 1 - target discovery reports every admitted board without loading an interpreter
+  ---
+  duration_ms: 247.531953
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:87) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:87) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:21:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ...
+# Subtest: CLI selects 8051 as the explicit mcu logical target
+not ok 2 - CLI selects 8051 as the explicit mcu logical target
+  ---
+  duration_ms: 179.811753
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:139) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:139) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: CLI selects stc15 as the explicit stc15_mcu logical target
+not ok 3 - CLI selects stc15 as the explicit stc15_mcu logical target
+  ---
+  duration_ms: 133.325373
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:181) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:181) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects stm32 as the explicit stm32f030 logical target
+not ok 4 - CLI selects stm32 as the explicit stm32f030 logical target
+  ---
+  duration_ms: 173.286341
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:219) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:219) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects pico as the explicit pi_pico logical target
+not ok 5 - CLI selects pico as the explicit pi_pico logical target
+  ---
+  duration_ms: 134.72981
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:269) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:269) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects rp2040 as the explicit pi_pico logical target
+not ok 6 - CLI selects rp2040 as the explicit pi_pico logical target
+  ---
+  duration_ms: 145.210447
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:297) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:297) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects nano as the explicit arduino_nano logical target
+not ok 7 - CLI selects nano as the explicit arduino_nano logical target
+  ---
+  duration_ms: 149.973802
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:321) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:321) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects 8266 as the explicit esp8266 logical target
+not ok 8 - CLI selects 8266 as the explicit esp8266 logical target
+  ---
+  duration_ms: 128.131613
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:347) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:347) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects esp8266 as the explicit esp8266 logical target
+not ok 9 - CLI selects esp8266 as the explicit esp8266 logical target
+  ---
+  duration_ms: 154.494237
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:382) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:382) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects microbit as the explicit microbit logical target
+not ok 10 - CLI selects microbit as the explicit microbit logical target
+  ---
+  duration_ms: 147.996395
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:409) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:409) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects micro:bit as the explicit microbit logical target
+not ok 11 - CLI selects micro:bit as the explicit microbit logical target
+  ---
+  duration_ms: 123.217981
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:455) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:455) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI selects microbit-breakout as the explicit microbit_breakout logical target
+not ok 12 - CLI selects microbit-breakout as the explicit microbit_breakout logical target
+  ---
+  duration_ms: 186.775828
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:44:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:509) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:509) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:45:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: CLI validates target and option conflicts before opening files or creating a worker
+ok 13 - CLI validates target and option conflicts before opening files or creating a worker
+  ---
+  duration_ms: 2270.013988
+  type: 'test'
+  ...
+# Subtest: target fixtures admit exact terminal names and can narrow the pin set
+not ok 14 - target fixtures admit exact terminal names and can narrow the pin set
+  ---
+  duration_ms: 127.972078
+  type: 'test'
+  location: '<workspace>/crispbasic/tests/board-target-cli.test.mjs:79:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '(node:1050) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n' +
+    +   '(Use `node --trace-warnings ...` to show where the warning was created)\n'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    (node:1050) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    
+  operator: 'strictEqual'
+  stack: |-
+    json (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:16:12)
+    TestContext.<anonymous> (file://<workspace>/crispbasic/tests/board-target-cli.test.mjs:85:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: target fixtures cannot expand the target, duplicate terminals, or hide malformed fields
+ok 15 - target fixtures cannot expand the target, duplicate terminals, or hide malformed fields
+  ---
+  duration_ms: 650.698073
+  type: 'test'
+  ...
+# Subtest: help identifies logical targets and the classic Nano/STM32 scope
+ok 16 - help identifies logical targets and the classic Nano/STM32 scope
+  ---
+  duration_ms: 78.444941
+  type: 'test'
+  ...
+# (node:26) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: pins.json names the bw-board commit the catalog was generated from
+ok 17 - pins.json names the bw-board commit the catalog was generated from
+  ---
+  duration_ms: 1.454833
+  type: 'test'
+  ...
+# Subtest: the sync reads no pin or lockfile outside this repository
+ok 18 - the sync reads no pin or lockfile outside this repository
+  ---
+  duration_ms: 0.427651
+  type: 'test'
+  ...
+# Subtest: the sync refuses to judge the catalog without the supplier source
+ok 19 - the sync refuses to judge the catalog without the supplier source
+  ---
+  duration_ms: 317.0723
+  type: 'test'
+  ...
+# Subtest: rendering refuses an inexact pin or empty profiles
+ok 20 - rendering refuses an inexact pin or empty profiles
+  ---
+  duration_ms: 1.065071
+  type: 'test'
+  ...
+# (node:31) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all canonical profiles and explicit aliases resolve to immutable targets
+ok 21 - all canonical profiles and explicit aliases resolve to immutable targets
+  ---
+  duration_ms: 3.591536
+  type: 'test'
+  ...
+# Subtest: 8051 uses the exact model pins with logical timing and retained latches
+ok 22 - 8051 uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 4.127176
+  type: 'test'
+  ...
+# Subtest: stc15 uses the exact model pins with logical timing and retained latches
+ok 23 - stc15 uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 0.901343
+  type: 'test'
+  ...
+# Subtest: stm32 uses the exact model pins with logical timing and retained latches
+ok 24 - stm32 uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 0.964402
+  type: 'test'
+  ...
+# Subtest: pico uses the exact model pins with logical timing and retained latches
+ok 25 - pico uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 1.04957
+  type: 'test'
+  ...
+# Subtest: rp2040 uses the exact model pins with logical timing and retained latches
+ok 26 - rp2040 uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 0.937167
+  type: 'test'
+  ...
+# Subtest: nano uses the exact model pins with logical timing and retained latches
+ok 27 - nano uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 0.682775
+  type: 'test'
+  ...
+# Subtest: 8266 uses the exact model pins with logical timing and retained latches
+ok 28 - 8266 uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 0.685796
+  type: 'test'
+  ...
+# Subtest: micro:bit uses the exact model pins with logical timing and retained latches
+ok 29 - micro:bit uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 1.263911
+  type: 'test'
+  ...
+# Subtest: microbit-breakout uses the exact model pins with logical timing and retained latches
+ok 30 - microbit-breakout uses the exact model pins with logical timing and retained latches
+  ---
+  duration_ms: 2.045411
+  type: 'test'
+  ...
+# Subtest: every catalog profile can construct a host without the Circuit solver
+ok 31 - every catalog profile can construct a host without the Circuit solver
+  ---
+  duration_ms: 49.301061
+  type: 'test'
+  ...
+# Subtest: target pin subsets cannot expand through aliases, stimuli, or runtime calls
+ok 32 - target pin subsets cannot expand through aliases, stimuli, or runtime calls
+  ---
+  duration_ms: 0.740251
+  type: 'test'
+  ...
+# Subtest: unknown and malformed targets and fixture fields refuse before creating a run
+ok 33 - unknown and malformed targets and fixture fields refuse before creating a run
+  ---
+  duration_ms: 1.371288
+  type: 'test'
+  ...
+# Subtest: prepared fixtures copy mutable inputs and create isolated fresh state
+ok 34 - prepared fixtures copy mutable inputs and create isolated fresh state
+  ---
+  duration_ms: 1.231419
+  type: 'test'
+  ...
+# Subtest: profile wrapper preserves atomic trace/time budgets and disposal
+ok 35 - profile wrapper preserves atomic trace/time budgets and disposal
+  ---
+  duration_ms: 0.337492
+  type: 'test'
+  ...
+# (node:33) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: runtime containment follows POSIX and Windows drive/UNC path boundaries
+ok 36 - runtime containment follows POSIX and Windows drive/UNC path boundaries
+  ---
+  duration_ms: 7.255504
+  type: 'test'
+  ...
+# Subtest: full SDL page embeds bytes, escapes source and title, and preserves notices
+ok 37 - full SDL page embeds bytes, escapes source and title, and preserves notices
+  ---
+  duration_ms: 41.847541
+  type: 'test'
+  ...
+# Subtest: runtime integrity and required BBCSDL notice are enforced
+ok 38 - runtime integrity and required BBCSDL notice are enforced
+  ---
+  duration_ms: 19.409347
+  type: 'test'
+  ...
+# Subtest: virtual resource paths reject traversal, reserved roots and collisions
+ok 39 - virtual resource paths reject traversal, reserved roots and collisions
+  ---
+  duration_ms: 77.179348
+  type: 'test'
+  ...
+# Subtest: atomic output never replaces an existing file or any aliased input accidentally
+ok 40 - atomic output never replaces an existing file or any aliased input accidentally
+  ---
+  duration_ms: 26.895544
+  type: 'test'
+  ...
+# Subtest: runtime receipt paths cannot escape their pack through traversal or symlinks
+ok 41 - runtime receipt paths cannot escape their pack through traversal or symlinks
+  ---
+  duration_ms: 10.262928
+  type: 'test'
+  ...
+# Subtest: Start creates and resumes audio before async loading and SDL reuses that owned context
+ok 42 - Start creates and resumes audio before async loading and SDL reuses that owned context
+  ---
+  duration_ms: 5.936526
+  type: 'test'
+  ...
+# Subtest: startup failure and page departure close the owned audio context and terminate SDL workers
+ok 43 - startup failure and page departure close the owned audio context and terminate SDL workers
+  ---
+  duration_ms: 4.558703
+  type: 'test'
+  ...
+# Subtest: Stop during embedded script loading closes audio and prevents a later runtime from starting
+ok 44 - Stop during embedded script loading closes audio and prevents a later runtime from starting
+  ---
+  duration_ms: 2.808982
+  type: 'test'
+  ...
+# Subtest: preRun failure releases preloaded workers without invoking uninitialized C exports
+ok 45 - preRun failure releases preloaded workers without invoking uninitialized C exports
+  ---
+  duration_ms: 1.709011
+  type: 'test'
+  ...
+# Subtest: normal completion retains the canvas runtime until page departure and legacy packs remain cancellable
+ok 46 - normal completion retains the canvas runtime until page departure and legacy packs remain cancellable
+  ---
+  duration_ms: 3.461013
+  type: 'test'
+  ...
+# Subtest: capture export failures preserve the output prefix and settle with cleanup after abort or polling
+ok 47 - capture export failures preserve the output prefix and settle with cleanup after abort or polling
+  ---
+  duration_ms: 5.568351
+  type: 'test'
+  ...
+# (node:42) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the public bundle API defaults to the SDL pack for each target family
+ok 48 - the public bundle API defaults to the SDL pack for each target family
+  ---
+  duration_ms: 14.391625
+  type: 'test'
+  ...
+# Subtest: bundle dispatch rejects mismatched profile options before opening runtime files
+ok 49 - bundle dispatch rejects mismatched profile options before opening runtime files
+  ---
+  duration_ms: 0.639927
+  type: 'test'
+  ...
+# Subtest: bundle retains Latin-1 source, line mapping, runtime bytes and notices
+ok 50 - bundle retains Latin-1 source, line mapping, runtime bytes and notices
+  ---
+  duration_ms: 11.712504
+  type: 'test'
+  ...
+# Subtest: bundler verifies ELF target and rejects old hosts and already bundled inputs
+ok 51 - bundler verifies ELF target and rejects old hosts and already bundled inputs
+  ---
+  duration_ms: 13.121532
+  type: 'test'
+  ...
+# Subtest: bundle checks build receipts, never overwrites sources, and preserves existing outputs
+ok 52 - bundle checks build receipts, never overwrites sources, and preserves existing outputs
+  ---
+  duration_ms: 11.650254
+  type: 'test'
+  ...
+# Subtest: source diagnostics retain physical line positions and malformed overlays fail closed
+ok 53 - source diagnostics retain physical line positions and malformed overlays fail closed
+  ---
+  duration_ms: 1.078366
+  type: 'test'
+  ...
+# Subtest: offline page embeds assets safely without external script or stylesheet references
+ok 54 - offline page embeds assets safely without external script or stylesheet references
+  ---
+  duration_ms: 18.141794
+  type: 'test'
+  ...
+# (node:45) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:114) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:161) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:719) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: CLI capability discovery requires no program or built interpreter artifact
+ok 55 - CLI capability discovery requires no program or built interpreter artifact
+  ---
+  duration_ms: 331.194186
+  type: 'test'
+  ...
+# Subtest: CLI and package version describe the same runtime revision
+ok 56 - CLI and package version describe the same runtime revision
+  ---
+  duration_ms: 0.64671
+  type: 'test'
+  ...
+# Subtest: CLI rejects ambiguous backend and discovery arguments before source access
+ok 57 - CLI rejects ambiguous backend and discovery arguments before source access
+  ---
+  duration_ms: 889.42223
+  type: 'test'
+  ...
+# Subtest: native capability flags are refused by runtime and bundle commands before source access
+ok 58 - native capability flags are refused by runtime and bundle commands before source access
+  ---
+  duration_ms: 1323.567227
+  type: 'test'
+  ...
+# Subtest: fixture discovery reports the selected pins and limits without connecting hardware
+ok 59 - fixture discovery reports the selected pins and limits without connecting hardware
+  ---
+  duration_ms: 240.556004
+  type: 'test'
+  ...
+# Subtest: fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+ok 60 - fixtures create isolated repeatable hosts and preserve equal-time stimulus order
+  ---
+  duration_ms: 3.436408
+  type: 'test'
+  ...
+# Subtest: invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+ok 61 - invalid fixture shapes, unsupported fields and out-of-domain stimuli fail before execution
+  ---
+  duration_ms: 0.877054
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: typed graphics ABI works in both builders and direct execution, preserves signed values and callback identity
+ok 62 - typed graphics ABI works in both builders and direct execution, preserves signed values and callback identity
+  ---
+  duration_ms: 17.421418
+  type: 'test'
+  ...
+# Subtest: graphics ABI refuses missing hosts and wrong signatures before any output
+ok 63 - graphics ABI refuses missing hosts and wrong signatures before any output
+  ---
+  duration_ms: 2.513757
+  type: 'test'
+  ...
+# Subtest: invalid opcode, count or guest pointer produces no host effects and keeps prior output
+ok 64 - invalid opcode, count or guest pointer produces no host effects and keeps prior output
+  ---
+  duration_ms: 17.121789
+  type: 'test'
+  ...
+# Subtest: direct replies require complete int32 arrays and reject asynchronous results without unhandled rejections
+ok 65 - direct replies require complete int32 arrays and reject asynchronous results without unhandled rejections
+  ---
+  duration_ms: 9.954105
+  type: 'test'
+  ...
+# Subtest: all ABI operation shapes, including commands and three-value mouse replies, execute as declared
+ok 66 - all ABI operation shapes, including commands and three-value mouse replies, execute as declared
+  ---
+  duration_ms: 37.697822
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: graphics requests have an independent exact budget
+ok 67 - graphics requests have an independent exact budget
+  ---
+  duration_ms: 134.190668
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: WIDTH owns exact raw bytes through direct and asynchronous worker hosts
+ok 68 - WIDTH owns exact raw bytes through direct and asynchronous worker hosts
+  ---
+  duration_ms: 435.393903
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: WIDTH counts and guest ranges fail before callbacks, including oversize and unsigned overflow
+ok 69 - WIDTH counts and guest ranges fail before callbacks, including oversize and unsigned overflow
+  ---
+  duration_ms: 961.744716
+  type: 'test'
+  ...
+# Subtest: graphics text validation preserves byte subviews and rejects text, sparse arrays and coercions
+ok 70 - graphics text validation preserves byte subviews and rejects text, sparse arrays and coercions
+  ---
+  duration_ms: 0.91721
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker awaits asynchronous graphics and output in original program order
+ok 71 - worker awaits asynchronous graphics and output in original program order
+  ---
+  duration_ms: 171.889483
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: worker cancellation aborts the host request, keeps delivered bytes, and allows a fresh session run
+ok 72 - worker cancellation aborts the host request, keeps delivered bytes, and allows a fresh session run
+  ---
+  duration_ms: 447.611701
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: deadline expires while the real worker is blocked in a graphics callback
+ok 73 - deadline expires while the real worker is blocked in a graphics callback
+  ---
+  duration_ms: 162.425651
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rejected worker graphics callbacks preserve the original error and output prefix
+ok 74 - rejected worker graphics callbacks preserve the original error and output prefix
+  ---
+  duration_ms: 537.234958
+  type: 'test'
+  ...
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker graphics protocol rejects malformed, overlapping and premature messages
+ok 75 - worker graphics protocol rejects malformed, overlapping and premature messages
+  ---
+  duration_ms: 1519.150906
+  type: 'test'
+  ...
+# (node:55) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: malformed later iovecs cannot partially write output or consume finite input
+ok 76 - malformed later iovecs cannot partially write output or consume finite input
+  ---
+  duration_ms: 15.683793
+  type: 'test'
+  ...
+# Subtest: signed pointers, descriptor numbers and large vector counts return guest errno without wrapping
+ok 77 - signed pointers, descriptor numbers and large vector counts return guest errno without wrapping
+  ---
+  duration_ms: 7.214013
+  type: 'test'
+  ...
+# Subtest: partial reads preserve EOF and descriptor close state, while the next run starts fresh
+ok 78 - partial reads preserve EOF and descriptor close state, while the next run starts fresh
+  ---
+  duration_ms: 6.021402
+  type: 'test'
+  ...
+# Subtest: WASI argument and environment counts use UTF-8 bytes and invalid destinations do not corrupt tables
+ok 79 - WASI argument and environment counts use UTF-8 bytes and invalid destinations do not corrupt tables
+  ---
+  duration_ms: 3.676707
+  type: 'test'
+  ...
+# (node:55) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: stdout and stderr share one exact byte limit and retain the accepted prefix on failure
+ok 80 - stdout and stderr share one exact byte limit and retain the accepted prefix on failure
+  ---
+  duration_ms: 170.929998
+  type: 'test'
+  ...
+# Subtest: owned memory growth refreshes WASI views and never exceeds a declared byte-input maximum
+ok 81 - owned memory growth refreshes WASI views and never exceeds a declared byte-input maximum
+  ---
+  duration_ms: 9.745417
+  type: 'test'
+  ...
+# Subtest: invalid byte signatures refuse before execution; caller-validated modules still check entry and memory after execution
+ok 82 - invalid byte signatures refuse before execution; caller-validated modules still check entry and memory after execution
+  ---
+  duration_ms: 12.581651
+  type: 'test'
+  ...
+# Subtest: proc_exit preserves all unsigned i32 bits and a trap remains an execution error
+ok 83 - proc_exit preserves all unsigned i32 bits and a trap remains an execution error
+  ---
+  duration_ms: 3.890157
+  type: 'test'
+  ...
+# Subtest: custom simulation request budgets stop before another callback and reject asynchronous results without unhandled rejection
+ok 84 - custom simulation request budgets stop before another callback and reject asynchronous results without unhandled rejection
+  ---
+  duration_ms: 12.396318
+  type: 'test'
+  ...
+# Subtest: direct execution copies caller input and application bytes before asynchronous compilation
+ok 85 - direct execution copies caller input and application bytes before asynchronous compilation
+  ---
+  duration_ms: 1.359711
+  type: 'test'
+  ...
+# (node:105) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: direct host preserves every binary byte, Latin-1 code point and nonzero proc_exit
+ok 86 - direct host preserves every binary byte, Latin-1 code point and nonzero proc_exit
+  ---
+  duration_ms: 15.082683
+  type: 'test'
+  ...
+# Subtest: Buffer input, nonzero-offset views and source bytes are snapshotted before asynchronous compilation
+ok 87 - Buffer input, nonzero-offset views and source bytes are snapshotted before asynchronous compilation
+  ---
+  duration_ms: 1.256058
+  type: 'test'
+  ...
+# Subtest: repeat and concurrent runs allocate fresh WASM memory and independent stdin state
+ok 88 - repeat and concurrent runs allocate fresh WASM memory and independent stdin state
+  ---
+  duration_ms: 10.094345
+  type: 'test'
+  ...
+# Subtest: stdout and stderr share an exact output budget and failures retain the accepted prefix
+ok 89 - stdout and stderr share an exact output budget and failures retain the accepted prefix
+  ---
+  duration_ms: 4.37973
+  type: 'test'
+  ...
+# Subtest: invalid stdio descriptors return BADF and close state does not escape its run
+ok 90 - invalid stdio descriptors return BADF and close state does not escape its run
+  ---
+  duration_ms: 6.614443
+  type: 'test'
+  ...
+# Subtest: all output iovecs and count pointer are checked before any write, including unsigned overflow
+ok 91 - all output iovecs and count pointer are checked before any write, including unsigned overflow
+  ---
+  duration_ms: 13.354987
+  type: 'test'
+  ...
+# Subtest: failed reads leave stdin untouched and read vectors are snapshotted before overlapping writes
+ok 92 - failed reads leave stdin untouched and read vectors are snapshotted before overlapping writes
+  ---
+  duration_ms: 2.592006
+  type: 'test'
+  ...
+# Subtest: WASI arguments and environment use byte-counted UTF-8 with explicit trailing NUL
+ok 93 - WASI arguments and environment use byte-counted UTF-8 with explicit trailing NUL
+  ---
+  duration_ms: 3.871224
+  type: 'test'
+  ...
+# Subtest: WASI argument pointer failures do not perform partial writes
+ok 94 - WASI argument pointer failures do not perform partial writes
+  ---
+  duration_ms: 2.217665
+  type: 'test'
+  ...
+# Subtest: fdstat reports closed-stdio capabilities and fd_seek reports a nonseekable stream
+ok 95 - fdstat reports closed-stdio capabilities and fd_seek reports a nonseekable stream
+  ---
+  duration_ms: 3.149363
+  type: 'test'
+  ...
+# Subtest: WASI clock uses nanoseconds, validates pointers/IDs and rejects a negative host clock
+ok 96 - WASI clock uses nanoseconds, validates pointers/IDs and rejects a negative host clock
+  ---
+  duration_ms: 14.992657
+  type: 'test'
+  ...
+# Subtest: declarations reject unsupported imports, incorrect signatures and implicit starts before execution
+ok 97 - declarations reject unsupported imports, incorrect signatures and implicit starts before execution
+  ---
+  duration_ms: 5.578549
+  type: 'test'
+  ...
+# Subtest: byte inputs require declared bounded memory and Module inputs are checked at execution boundaries
+ok 98 - byte inputs require declared bounded memory and Module inputs are checked at execution boundaries
+  ---
+  duration_ms: 6.90025
+  type: 'test'
+  ...
+# Subtest: compiled GPIO uses actual board-constrained fresh hosts and all six typed callbacks
+ok 99 - compiled GPIO uses actual board-constrained fresh hosts and all six typed callbacks
+  ---
+  duration_ms: 12.002103
+  type: 'test'
+  ...
+# Subtest: explicit synchronous hosts remain caller-owned; request limits and async/invalid replies are failures
+ok 100 - explicit synchronous hosts remain caller-owned; request limits and async/invalid replies are failures
+  ---
+  duration_ms: 9.186129
+  type: 'test'
+  ...
+# Subtest: options reject ambiguous, oversized or non-byte input without hidden host capabilities
+ok 101 - options reject ambiguous, oversized or non-byte input without hidden host capabilities
+  ---
+  duration_ms: 5.571296
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker returns actual WASI raw bytes and nonzero process exit unchanged
+ok 102 - worker returns actual WASI raw bytes and nonzero process exit unchanged
+  ---
+  duration_ms: 182.870006
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker copies application views and binary input before any asynchronous boundary
+ok 103 - worker copies application views and binary input before any asynchronous boundary
+  ---
+  duration_ms: 121.416069
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker snapshots shared byte views rather than sharing mutable application or input stores
+ok 104 - worker snapshots shared byte views rather than sharing mutable application or input stores
+  ---
+  duration_ms: 108.67839
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: compiled modules have fresh application memory on repeated and concurrent runs
+ok 105 - compiled modules have fresh application memory on repeated and concurrent runs
+  ---
+  duration_ms: 341.849433
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: host errors survive worker serialization with bytes written before a trap
+ok 106 - host errors survive worker serialization with bytes written before a trap
+  ---
+  duration_ms: 96.467881
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: parent deadline terminates a tight WASM loop without host calls and permits reuse
+ok 107 - parent deadline terminates a tight WASM loop without host calls and permits reuse
+  ---
+  duration_ms: 358.286018
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: explicit cancellation terminates active execution exactly once and permits reuse
+ok 108 - explicit cancellation terminates active execution exactly once and permits reuse
+  ---
+  duration_ms: 160.990171
+  type: 'test'
+  ...
+# Subtest: AbortSignal rejects before startup and terminates an already running application
+ok 109 - AbortSignal rejects before startup and terminates an already running application
+  ---
+  duration_ms: 54.14204
+  type: 'test'
+  ...
+# Subtest: reset stops the prior run, busy admission rejects overlap and disposal is terminal
+ok 110 - reset stops the prior run, busy admission rejects overlap and disposal is terminal
+  ---
+  duration_ms: 29.140358
+  type: 'test'
+  ...
+# Subtest: worker admission rejects non-data options and invalid budgets without owning a run
+ok 111 - worker admission rejects non-data options and invalid budgets without owning a run
+  ---
+  duration_ms: 1.837033
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: constructor budgets and per-run overrides reach the actual host
+ok 112 - constructor budgets and per-run overrides reach the actual host
+  ---
+  duration_ms: 583.451203
+  type: 'test'
+  ...
+# (node:137) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: missing trusted worker asset fails visibly and releases the session
+ok 113 - missing trusted worker asset fails visibly and releases the session
+  ---
+  duration_ms: 144.622822
+  type: 'test'
+  ...
+# Subtest: cancellation during worker startup retains the cancellation result without an unhandled worker error
+ok 114 - cancellation during worker startup retains the cancellation result without an unhandled worker error
+  ---
+  duration_ms: 20.044183
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: direct output callbacks observe raw bytes in fd_write order and cannot mutate retained output
+ok 115 - direct output callbacks observe raw bytes in fd_write order and cannot mutate retained output
+  ---
+  duration_ms: 9.91017
+  type: 'test'
+  ...
+# Subtest: direct output callbacks are bounded and retain only the accepted prefix when consumers fail
+ok 116 - direct output callbacks are bounded and retain only the accepted prefix when consumers fail
+  ---
+  duration_ms: 78.265244
+  type: 'test'
+  ...
+# Subtest: direct host rejects promises without leaking their rejection and validates callback types
+ok 117 - direct host rejects promises without leaking their rejection and validates callback types
+  ---
+  duration_ms: 3.123041
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker delivers output before a nonterminating guest completes and cancellation retains delivered bytes
+ok 118 - worker delivers output before a nonterminating guest completes and cancellation retains delivered bytes
+  ---
+  duration_ms: 250.909634
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker awaits each asynchronous consumer before allowing the producer to write again
+ok 119 - worker awaits each asynchronous consumer before allowing the producer to write again
+  ---
+  duration_ms: 138.076678
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker bounds large deliveries and covers streams without a registered consumer
+ok 120 - worker bounds large deliveries and covers streams without a registered consumer
+  ---
+  duration_ms: 311.601097
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: consumer rejection preserves the worker output prefix and original diagnostic, then permits reuse
+ok 121 - consumer rejection preserves the worker output prefix and original diagnostic, then permits reuse
+  ---
+  duration_ms: 278.226119
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: deadline and disposal terminate a producer waiting on a consumer that never completes
+ok 122 - deadline and disposal terminate a producer waiting on a consumer that never completes
+  ---
+  duration_ms: 2107.706292
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: streamed failures preserve the exact output limit and guest traps
+ok 123 - streamed failures preserve the exact output limit and guest traps
+  ---
+  duration_ms: 225.721839
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker output admission fails without affecting no-callback execution
+ok 124 - worker output admission fails without affecting no-callback execution
+  ---
+  duration_ms: 106.596824
+  type: 'test'
+  ...
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:155) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: worker output protocol rejects unsolicited, out-of-order, oversized, overlapping and premature deliveries
+ok 125 - worker output protocol rejects unsolicited, out-of-order, oversized, overlapping and premature deliveries
+  ---
+  duration_ms: 855.324721
+  type: 'test'
+  ...
+# (node:168) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: portable and native discovery expose the same 34 targets, aliases and numeric contracts
+ok 126 - portable and native discovery expose the same 34 targets, aliases and numeric contracts
+  ---
+  duration_ms: 9.774975
+  type: 'test'
+  ...
+# Subtest: portable discovery requires an explicit Windows build host and native discovery retains automatic .exe
+ok 127 - portable discovery requires an explicit Windows build host and native discovery retains automatic .exe
+  ---
+  duration_ms: 161.652145
+  type: 'test'
+  ...
+# Subtest: catalog and compiler module closures have only local browser-readable dependencies
+ok 128 - catalog and compiler module closures have only local browser-readable dependencies
+  ---
+  duration_ms: 18.681306
+  type: 'test'
+  ...
+# Subtest: all 34 target C outputs and metadata are unchanged without Node globals
+ok 129 - all 34 target C outputs and metadata are unchanged without Node globals
+  ---
+  duration_ms: 369.512121
+  type: 'test'
+  ...
+# (node:180) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: wasm32-wasi accepts the complete interactive graphics surface
+ok 130 - wasm32-wasi accepts the complete interactive graphics surface
+  ---
+  duration_ms: 12.489736
+  type: 'test'
+  ...
+# Subtest: wasm32-brickwright accepts the complete interactive graphics surface
+ok 131 - wasm32-brickwright accepts the complete interactive graphics surface
+  ---
+  duration_ms: 4.738707
+  type: 'test'
+  ...
+# Subtest: all other compiler targets retain an explicit mapped interactive graphics boundary
+ok 132 - all other compiler targets retain an explicit mapped interactive graphics boundary
+  ---
+  duration_ms: 64.304893
+  type: 'test'
+  ...
+# Subtest: console-only source does not opt into the graphics ABI
+ok 133 - console-only source does not opt into the graphics ABI
+  ---
+  duration_ms: 1.619131
+  type: 'test'
+  ...
+# Subtest: graphics expression types participate in function discovery and string boundaries
+ok 134 - graphics expression types participate in function discovery and string boundaries
+  ---
+  duration_ms: 5.252026
+  type: 'test'
+  ...
+# Subtest: revision-2 graphics text queries emit exact ABI operations 13-16 and preserve console WIDTH
+ok 135 - revision-2 graphics text queries emit exact ABI operations 13-16 and preserve console WIDTH
+  ---
+  duration_ms: 1.724327
+  type: 'test'
+  ...
+# Subtest: malformed graphics forms remain explicit compile errors
+ok 136 - malformed graphics forms remain explicit compile errors
+  ---
+  duration_ms: 1.9048
+  type: 'test'
+  ...
+# (node:193) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every tracked BASIC file is included exactly once in the corpus audit
+ok 137 - every tracked BASIC file is included exactly once in the corpus audit
+  ---
+  duration_ms: 87.094857
+  type: 'test'
+  ...
+# Subtest: all repository programs and reusable fixtures generate C or the reviewed source diagnostic
+ok 138 - all repository programs and reusable fixtures generate C or the reviewed source diagnostic
+  ---
+  duration_ms: 619.555693
+  type: 'test'
+  ...
+# Subtest: the corpus gate does not turn a new unsupported construct into a passing refusal
+ok 139 - the corpus gate does not turn a new unsupported construct into a passing refusal
+  ---
+  duration_ms: 2.131797
+  type: 'test'
+  ...
+# (node:238) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: isTokenizedBbc, detokenizeBbc, and decodeInterpreterSource handle numbered and unnumbered BBCSDL records
+ok 140 - isTokenizedBbc, detokenizeBbc, and decodeInterpreterSource handle numbered and unnumbered BBCSDL records
+  ---
+  duration_ms: 3.393156
+  type: 'test'
+  ...
+# Subtest: detokenizeBbc never invents fake line numbers for mixed numbered/unnumbered records
+ok 141 - detokenizeBbc never invents fake line numbers for mixed numbered/unnumbered records
+  ---
+  duration_ms: 0.323714
+  type: 'test'
+  ...
+# Subtest: detokenizeBbc decodes TLINO 3-byte line number references and REM/DATA/*cmd modes
+ok 142 - detokenizeBbc decodes TLINO 3-byte line number references and REM/DATA/*cmd modes
+  ---
+  duration_ms: 0.110306
+  type: 'test'
+  ...
+# Subtest: detokenizeBbc reconstructs delimiter spaces for crunched token sequences
+ok 143 - detokenizeBbc reconstructs delimiter spaces for crunched token sequences
+  ---
+  duration_ms: 0.127078
+  type: 'test'
+  ...
+# Subtest: isTokenizedBbc rejects plain text and malformed binary
+ok 144 - isTokenizedBbc rejects plain text and malformed binary
+  ---
+  duration_ms: 0.262596
+  type: 'test'
+  ...
+# Subtest: DATA, REM and star-command tails preserve raw Latin-1 bytes and quotes
+ok 145 - DATA, REM and star-command tails preserve raw Latin-1 bytes and quotes
+  ---
+  duration_ms: 0.160411
+  type: 'test'
+  ...
+# Subtest: keyword delimiters distinguish crunched constants from legal identifiers
+ok 146 - keyword delimiters distinguish crunched constants from legal identifiers
+  ---
+  duration_ms: 0.140751
+  type: 'test'
+  ...
+# Subtest: the independent compiler refuses interpreter binary input explicitly
+ok 147 - the independent compiler refuses interpreter binary input explicitly
+  ---
+  duration_ms: 0.597525
+  type: 'test'
+  ...
+# (node:278) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: external byte classification preserves text precedence and distinguishes both binary record families
+ok 148 - external byte classification preserves text precedence and distinguishes both binary record families
+  ---
+  duration_ms: 266.010487
+  type: 'test'
+  ...
+# Subtest: external manifests select exact tracked paths and refuse ambiguous or missing requirements
+ok 149 - external manifests select exact tracked paths and refuse ambiguous or missing requirements
+  ---
+  duration_ms: 4.123293
+  type: 'test'
+  ...
+# Subtest: a complete synthetic Git census records refusals, exclusions, source hashes and incremental receipts
+ok 150 - a complete synthetic Git census records refusals, exclusions, source hashes and incremental receipts
+  ---
+  duration_ms: 327.209058
+  type: 'test'
+  ...
+# Subtest: curated execution has mandatory native and WASM prerequisites
+ok 151 - curated execution has mandatory native and WASM prerequisites
+  ---
+  duration_ms: 123.564026
+  type: 'test'
+  ...
+# Subtest: optional WASM census distinguishes interactive graphics acceptance from execution
+ok 152 - optional WASM census distinguishes interactive graphics acceptance from execution
+  ---
+  duration_ms: 287.406473
+  type: 'test'
+  ...
+# Subtest: an audit report cannot replace a tracked source file
+ok 153 - an audit report cannot replace a tracked source file
+  ---
+  duration_ms: 144.904974
+  type: 'test'
+  ...
+# Subtest: a tracked symlink cannot read source from outside the corpus
+ok 154 - a tracked symlink cannot read source from outside the corpus
+  ---
+  duration_ms: 303.707567
+  type: 'test'
+  ...
+# Subtest: an aliased work directory cannot overwrite tracked input through generated C
+ok 155 - an aliased work directory cannot overwrite tracked input through generated C
+  ---
+  duration_ms: 186.815267
+  type: 'test'
+  ...
+# Subtest: preexisting generated-C symlinks and hardlinks cannot replace corpus or compiler inputs
+ok 156 - preexisting generated-C symlinks and hardlinks cannot replace corpus or compiler inputs
+  ---
+  duration_ms: 702.120382
+  type: 'test'
+  ...
+# Subtest: an audit report cannot replace its untracked selection manifest
+ok 157 - an audit report cannot replace its untracked selection manifest
+  ---
+  duration_ms: 166.027489
+  type: 'test'
+  ...
+# Subtest: the build mode really compiles both native profiles and does not execute unselected loops
+ok 158 - the build mode really compiles both native profiles and does not execute unselected loops
+  ---
+  duration_ms: 874.096128
+  type: 'test'
+  ...
+# Subtest: C toolchain failures remain failures instead of becoming source refusals
+ok 159 - C toolchain failures remain failures instead of becoming source refusals
+  ---
+  duration_ms: 133.034404
+  type: 'test'
+  ...
+# Subtest: bounded child execution rejects timeouts and excessive output with bounded evidence
+ok 160 - bounded child execution rejects timeouts and excessive output with bounded evidence
+  ---
+  duration_ms: 134.353491
+  type: 'test'
+  ...
+# Subtest: execution comparison requires exact bytes, exits and an optional independent expected result
+ok 161 - execution comparison requires exact bytes, exits and an optional independent expected result
+  ---
+  duration_ms: 1.929816
+  type: 'test'
+  ...
+# (node:340) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: accented CRLF source is text despite matching the old compiler first-record heuristic
+ok 162 - accented CRLF source is text despite matching the old compiler first-record heuristic
+  ---
+  duration_ms: 1.893453
+  type: 'test'
+  ...
+# Subtest: complete CR-only record framing still gives valid accented and ASCII text precedence
+ok 163 - complete CR-only record framing still gives valid accented and ASCII text precedence
+  ---
+  duration_ms: 6.596708
+  type: 'test'
+  ...
+# Subtest: ordinary source line endings, initial BOM, tabs and empty input retain their bytes as text
+ok 164 - ordinary source line endings, initial BOM, tabs and empty input retain their bytes as text
+  ---
+  duration_ms: 0.630309
+  type: 'test'
+  ...
+# Subtest: unsupported printable Unicode remains text even when it also has binary framing
+ok 165 - unsupported printable Unicode remains text even when it also has binary framing
+  ---
+  duration_ms: 1.355644
+  type: 'test'
+  ...
+# Subtest: genuine tokenized records keep canonical, lone-zero and exact-EOF endings
+ok 166 - genuine tokenized records keep canonical, lone-zero and exact-EOF endings
+  ---
+  duration_ms: 0.558061
+  type: 'test'
+  ...
+# Subtest: UTF-8-decodable binary with source-control header bytes remains binary
+ok 167 - UTF-8-decodable binary with source-control header bytes remains binary
+  ---
+  duration_ms: 0.503839
+  type: 'test'
+  ...
+# Subtest: incomplete binary records do not win on a plausible first record alone
+ok 168 - incomplete binary records do not win on a plausible first record alone
+  ---
+  duration_ms: 0.943835
+  type: 'test'
+  ...
+# Subtest: nonrecord raw controls, C1 characters and corrupt UTF-8 cannot become accepted source
+ok 169 - nonrecord raw controls, C1 characters and corrupt UTF-8 cannot become accepted source
+  ---
+  duration_ms: 0.484305
+  type: 'test'
+  ...
+# (node:391) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: target selection keeps ARM32 and ARM64 layouts distinct and refuses unknown CPUs
+ok 170 - target selection keeps ARM32 and ARM64 layouts distinct and refuses unknown CPUs
+  ---
+  duration_ms: 12.583278
+  type: 'test'
+  ...
+# Subtest: binary verification rejects a wrong CPU, ELF class, byte order or ARM soft-float ABI
+ok 171 - binary verification rejects a wrong CPU, ELF class, byte order or ARM soft-float ABI
+  ---
+  duration_ms: 0.976327
+  type: 'test'
+  ...
+# Subtest: native runner validation rejects malformed configuration without launching a child
+ok 172 - native runner validation rejects malformed configuration without launching a child
+  ---
+  duration_ms: 0.600795
+  type: 'test'
+  ...
+# Subtest: a configured runner receives copied literal argv without shell evaluation
+ok 173 - a configured runner receives copied literal argv without shell evaluation
+  ---
+  duration_ms: 192.500319
+  type: 'test'
+  ...
+# Subtest: CLI refuses native runner flags on WASM and runner arguments without a runner
+ok 174 - CLI refuses native runner flags on WASM and runner arguments without a runner
+  ---
+  duration_ms: 292.085142
+  type: 'test'
+  ...
+# (node:411) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the library text is the one recorded in the lock file
+ok 175 - the library text is the one recorded in the lock file
+  ---
+  duration_ms: 1.809195
+  type: 'test'
+  ...
+# Subtest: library lines are numbered, reserved, ASCII and short enough for the PicoBB editor
+ok 176 - library lines are numbered, reserved, ASCII and short enough for the PicoBB editor
+  ---
+  duration_ms: 2.743179
+  type: 'test'
+  ...
+# Subtest: admitted pins are the named pico target minus the firmware console pins
+ok 177 - admitted pins are the named pico target minus the firmware console pins
+  ---
+  duration_ms: 0.687626
+  type: 'test'
+  ...
+# Subtest: typed program lines use the same BASIC line numbers as CrispBASIC source preparation
+ok 178 - typed program lines use the same BASIC line numbers as CrispBASIC source preparation
+  ---
+  duration_ms: 23.803664
+  type: 'test'
+  ...
+# Subtest: unsupported listings are refused with the physical line, never rewritten
+ok 179 - unsupported listings are refused with the physical line, never rewritten
+  ---
+  duration_ms: 0.913266
+  type: 'test'
+  ...
+# (node:474) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: verifyRelease validates package metadata, legal docs, and npm pack tarball cleanliness
+ok 180 - verifyRelease validates package metadata, legal docs, and npm pack tarball cleanliness
+  ---
+  duration_ms: 3197.714488
+  type: 'test'
+  ...
+# Subtest: verifyRelease catches mismatched expectedVersion cleanly
+ok 181 - verifyRelease catches mismatched expectedVersion cleanly
+  ---
+  duration_ms: 362.929394
+  type: 'test'
+  ...
+# Subtest: npm exclusions cannot hide advertised exports or required release documents
+ok 182 - npm exclusions cannot hide advertised exports or required release documents
+  ---
+  duration_ms: 414.951966
+  type: 'test'
+  ...
+# Subtest: conditional export arrays and blocked null exports preserve their package file requirements
+ok 183 - conditional export arrays and blocked null exports preserve their package file requirements
+  ---
+  duration_ms: 618.245084
+  type: 'test'
+  ...
+# Subtest: malformed export maps fail verification and actual Node package resolution
+ok 184 - malformed export maps fail verification and actual Node package resolution
+  ---
+  duration_ms: 2110.219629
+  type: 'test'
+  ...
+# Subtest: literal export filenames cannot use URL decoding or fragment syntax to pass inventory checks
+ok 185 - literal export filenames cannot use URL decoding or fragment syntax to pass inventory checks
+  ---
+  duration_ms: 1594.750932
+  type: 'test'
+  ...
+# Subtest: legal root conditions, nested conditions and fallback arrays still resolve in Node
+ok 186 - legal root conditions, nested conditions and fallback arrays still resolve in Node
+  ---
+  duration_ms: 1492.9792
+  type: 'test'
+  ...
+# Subtest: invalid package references fail as diagnostics instead of escaping the root or throwing
+ok 187 - invalid package references fail as diagnostics instead of escaping the root or throwing
+  ---
+  duration_ms: 360.231746
+  type: 'test'
+  ...
+# Subtest: main and bin files must exist and contain bytes before packaging
+ok 188 - main and bin files must exist and contain bytes before packaging
+  ---
+  duration_ms: 362.09911
+  type: 'test'
+  ...
+# Subtest: nested environment files cannot enter an otherwise valid npm package
+ok 189 - nested environment files cannot enter an otherwise valid npm package
+  ---
+  duration_ms: 355.682449
+  type: 'test'
+  ...
+# Subtest: verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+ok 190 - verification does not execute package hooks, mutate metadata, or leave an archive in the checkout
+  ---
+  duration_ms: 476.403825
+  type: 'test'
+  ...
+# Subtest: project npm configuration cannot re-enable package hooks or select their execution shell
+ok 191 - project npm configuration cannot re-enable package hooks or select their execution shell
+  ---
+  duration_ms: 462.555669
+  type: 'test'
+  ...
+# Subtest: hook suppression works with spaces in the temporary-directory path
+ok 192 - hook suppression works with spaces in the temporary-directory path
+  ---
+  duration_ms: 795.060177
+  type: 'test'
+  ...
+# Subtest: requested git cleanliness accepts a clean checkout and rejects untracked source changes
+ok 193 - requested git cleanliness accepts a clean checkout and rejects untracked source changes
+  ---
+  duration_ms: 1098.247022
+  type: 'test'
+  ...
+# Subtest: requested git cleanliness fails closed outside a repository
+ok 194 - requested git cleanliness fails closed outside a repository
+  ---
+  duration_ms: 516.155152
+  type: 'test'
+  ...
+# Subtest: version validation rejects empty identifiers and prerelease numeric leading zeros
+ok 195 - version validation rejects empty identifiers and prerelease numeric leading zeros
+  ---
+  duration_ms: 2503.978277
+  type: 'test'
+  ...
+# Subtest: release mode requires the exact requested changelog heading instead of an Unreleased placeholder
+ok 196 - release mode requires the exact requested changelog heading instead of an Unreleased placeholder
+  ---
+  duration_ms: 1698.038392
+  type: 'test'
+  ...
+# Subtest: requireChangelog without an expected version still requires the package version heading
+ok 197 - requireChangelog without an expected version still requires the package version heading
+  ---
+  duration_ms: 632.861812
+  type: 'test'
+  ...
+# Subtest: CLI refuses missing version values, unknown options, invalid versions and positional arguments
+ok 198 - CLI refuses missing version values, unknown options, invalid versions and positional arguments
+  ---
+  duration_ms: 566.463382
+  type: 'test'
+  ...
+# Subtest: Windows npm invocation runs the JavaScript CLI without interpreting spaces or shell characters
+ok 199 - Windows npm invocation runs the JavaScript CLI without interpreting spaces or shell characters
+  ---
+  duration_ms: 1.438734
+  type: 'test'
+  ...
+# (node:589) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: full SDL targets distinguish native packages from the headless interpreter catalog
+ok 200 - full SDL targets distinguish native packages from the headless interpreter catalog
+  ---
+  duration_ms: 4.267703
+  type: 'test'
+  ...
+# Subtest: Windows resources reject device aliases, streams and normalization collisions
+ok 201 - Windows resources reject device aliases, streams and normalization collisions
+  ---
+  duration_ms: 0.511724
+  type: 'test'
+  ...
+# Subtest: Windows desktop tools follow LLVM-MinGW and GNU compiler paths without a shell
+ok 202 - Windows desktop tools follow LLVM-MinGW and GNU compiler paths without a shell
+  ---
+  duration_ms: 5.081603
+  type: 'test'
+  ...
+# Subtest: Windows ARM64 host patch refuses upstream drift and isolates the SYS register-bank change
+ok 203 - Windows ARM64 host patch refuses upstream drift and isolates the SYS register-bank change
+  ---
+  duration_ms: 1.681475
+  type: 'test'
+  ...
+# Subtest: macOS signing defaults to deterministic ad-hoc and requires an explicit Developer ID for notarization
+ok 204 - macOS signing defaults to deterministic ad-hoc and requires an explicit Developer ID for notarization
+  ---
+  duration_ms: 0.894623
+  type: 'test'
+  ...
+# Subtest: macOS signing requests fail before writing on unsupported hosts or incompatible packs
+ok 205 - macOS signing requests fail before writing on unsupported hosts or incompatible packs
+  ---
+  duration_ms: 42.521886
+  type: 'test'
+  ...
+# Subtest: stored app ZIP has independent CRC anchor and executable POSIX mode
+ok 206 - stored app ZIP has independent CRC anchor and executable POSIX mode
+  ---
+  duration_ms: 0.492822
+  type: 'test'
+  ...
+# Subtest: macos-x64 packages a relocatable app and seals its resources on macOS
+ok 207 - macos-x64 packages a relocatable app and seals its resources on macOS
+  ---
+  duration_ms: 270.303743
+  type: 'test'
+  ...
+# Subtest: macos-arm64 packages a relocatable app and seals its resources on macOS
+ok 208 - macos-arm64 packages a relocatable app and seals its resources on macOS
+  ---
+  duration_ms: 358.523443
+  type: 'test'
+  ...
+# Subtest: windows-x64 package preserves complete PE launcher and its exact binary resources
+ok 209 - windows-x64 package preserves complete PE launcher and its exact binary resources
+  ---
+  duration_ms: 86.489168
+  type: 'test'
+  ...
+# Subtest: windows-arm64 package preserves complete PE launcher and its exact binary resources
+ok 210 - windows-arm64 package preserves complete PE launcher and its exact binary resources
+  ---
+  duration_ms: 38.284097
+  type: 'test'
+  ...
+# Subtest: desktop packs refuse altered launchers and incomplete static dependencies before output
+ok 211 - desktop packs refuse altered launchers and incomplete static dependencies before output
+  ---
+  duration_ms: 50.976264
+  type: 'test'
+  ...
+# Subtest: desktop pack rejects case-folding resource aliases before writing a package
+ok 212 - desktop pack rejects case-folding resource aliases before writing a package
+  ---
+  duration_ms: 34.013771
+  type: 'test'
+  ...
+# Subtest: macOS enables Objective-C before configuring static SDL dependencies
+ok 213 - macOS enables Objective-C before configuring static SDL dependencies
+  ---
+  duration_ms: 2.648554
+  type: 'test'
+  ...
+# (node:697) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the native SDL launcher forwards SIGTERM received during fork
+ok 214 - the native SDL launcher forwards SIGTERM received during fork
+  ---
+  duration_ms: 360.279077
+  type: 'test'
+  ...
+# (node:774) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SDL browser receipt includes successful teardown
+ok 215 - SDL browser receipt includes successful teardown
+  ---
+  duration_ms: 221.879377
+  type: 'test'
+  ...
+# Subtest: SDL browser receipt includes context failure
+ok 216 - SDL browser receipt includes context failure
+  ---
+  duration_ms: 152.932207
+  type: 'test'
+  ...
+# Subtest: SDL browser receipt includes browser failure
+ok 217 - SDL browser receipt includes browser failure
+  ---
+  duration_ms: 87.470464
+  type: 'test'
+  ...
+# Subtest: SDL browser receipt includes abort failure
+ok 218 - SDL browser receipt includes abort failure
+  ---
+  duration_ms: 123.902182
+  type: 'test'
+  ...
+# Subtest: live SDL snapshots typed-array subviews and serializes concurrent binary writes
+ok 219 - live SDL snapshots typed-array subviews and serializes concurrent binary writes
+  ---
+  duration_ms: 3.32944
+  type: 'test'
+  ...
+# Subtest: live SDL queue limit is immediate and does not poison accepted writes
+ok 220 - live SDL queue limit is immediate and does not poison accepted writes
+  ---
+  duration_ms: 4.190808
+  type: 'test'
+  ...
+# Subtest: live SDL cancellation interrupts a blocked write, pending close and worker lifetime
+ok 221 - live SDL cancellation interrupts a blocked write, pending close and worker lifetime
+  ---
+  duration_ms: 0.777876
+  type: 'test'
+  ...
+# Subtest: live SDL refuses an old runtime, lack of isolation and invalid API values
+ok 222 - live SDL refuses an old runtime, lack of isolation and invalid API values
+  ---
+  duration_ms: 0.870677
+  type: 'test'
+  ...
+# Subtest: live SDL times out startup and releases a late runtime
+ok 223 - live SDL times out startup and releases a late runtime
+  ---
+  duration_ms: 31.851971
+  type: 'test'
+  ...
+# Subtest: live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports
+ok 224 - live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports
+  ---
+  duration_ms: 21.060088
+  type: 'test'
+  ...
+# Subtest: live SDL empty EOF is empty and capture is optional
+ok 225 - live SDL empty EOF is empty and capture is optional
+  ---
+  duration_ms: 1.054836
+  type: 'test'
+  ...
+# Subtest: live SDL capture overflow and premature renderer exit fail explicitly
+ok 226 - live SDL capture overflow and premature renderer exit fail explicitly
+  ---
+  duration_ms: 17.492386
+  type: 'test'
+  ...
+# Subtest: live SDL polling exceptions settle completion and release its workers
+ok 227 - live SDL polling exceptions settle completion and release its workers
+  ---
+  duration_ms: 10.229167
+  type: 'test'
+  ...
+# Subtest: live SDL close-export failures settle both promises and retain partial capture
+ok 228 - live SDL close-export failures settle both promises and retain partial capture
+  ---
+  duration_ms: 1.779996
+  type: 'test'
+  ...
+# Subtest: live SDL cancellation keeps byte snapshots after disposal and repeated disposal is harmless
+ok 229 - live SDL cancellation keeps byte snapshots after disposal and repeated disposal is harmless
+  ---
+  duration_ms: 1.174915
+  type: 'test'
+  ...
+# Subtest: live SDL invalid capture does not replace the original renderer failure
+ok 230 - live SDL invalid capture does not replace the original renderer failure
+  ---
+  duration_ms: 9.387041
+  type: 'test'
+  ...
+# Subtest: SDL graphics requests preserve byte/query order, snapshots and three-value replies
+ok 231 - SDL graphics requests preserve byte/query order, snapshots and three-value replies
+  ---
+  duration_ms: 2.262376
+  type: 'test'
+  ...
+# Subtest: SDL request admission and queue limits leave already accepted work intact
+ok 232 - SDL request admission and queue limits leave already accepted work intact
+  ---
+  duration_ms: 6.598975
+  type: 'test'
+  ...
+# Subtest: cancelling an active SDL request releases its wait, queued output and full display lifetime
+ok 233 - cancelling an active SDL request releases its wait, queued output and full display lifetime
+  ---
+  duration_ms: 4.198235
+  type: 'test'
+  ...
+# Subtest: old SDL packs remain one-way compatible and reject interactive requests explicitly
+ok 234 - old SDL packs remain one-way compatible and reject interactive requests explicitly
+  ---
+  duration_ms: 0.651116
+  type: 'test'
+  ...
+# Subtest: extended SDL queries share the output queue and own exact WIDTH byte snapshots
+ok 235 - extended SDL queries share the output queue and own exact WIDTH byte snapshots
+  ---
+  duration_ms: 0.867193
+  type: 'test'
+  ...
+# Subtest: WIDTH consumes the bounded queue and releases capacity after completion or cancellation
+ok 236 - WIDTH consumes the bounded queue and releases capacity after completion or cancellation
+  ---
+  duration_ms: 7.92469
+  type: 'test'
+  ...
+# Subtest: revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory
+ok 237 - revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory
+  ---
+  duration_ms: 2.2623
+  type: 'test'
+  ...
+# Subtest: invalid SDL byte mailboxes fail without writing fixed request or unrelated runtime memory
+ok 238 - invalid SDL byte mailboxes fail without writing fixed request or unrelated runtime memory
+  ---
+  duration_ms: 3.808303
+  type: 'test'
+  ...
+# Subtest: invalid SDL request memory, submission and completion fail without leaking an active stream
+ok 239 - invalid SDL request memory, submission and completion fail without leaking an active stream
+  ---
+  duration_ms: 1.094896
+  type: 'test'
+  ...
+# Subtest: SDL sound reserves the user gesture before asynchronous startup and releases its audio owner
+ok 240 - SDL sound reserves the user gesture before asynchronous startup and releases its audio owner
+  ---
+  duration_ms: 1.381935
+  type: 'test'
+  ...
+# (node:790) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: serve CLI dispatch prints a live loopback URL and exits cleanly on SIGTERM
+ok 241 - serve CLI dispatch prints a live loopback URL and exits cleanly on SIGTERM
+  ---
+  duration_ms: 314.161764
+  type: 'test'
+  ...
+# Subtest: offline SDL server binds loopback and serves one file with isolation headers
+ok 242 - offline SDL server binds loopback and serves one file with isolation headers
+  ---
+  duration_ms: 77.402461
+  type: 'test'
+  ...
+# Subtest: offline server refuses invalid ports and directories
+ok 243 - offline server refuses invalid ports and directories
+  ---
+  duration_ms: 3.5804
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the native backend explicitly refuses simulation configuration
+ok 244 - the native backend explicitly refuses simulation configuration
+  ---
+  duration_ms: 4.294937
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge routes only the six scalar operations and acknowledges void methods
+ok 245 - bridge routes only the six scalar operations and acknowledges void methods
+  ---
+  duration_ms: 149.732596
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an original five-operation adapter remains usable and refuses only an unavailable toggle
+ok 246 - an original five-operation adapter remains usable and refuses only an unavailable toggle
+  ---
+  duration_ms: 122.819674
+  type: 'test'
+  ...
+# Subtest: a provided nonfunction toggle is rejected before any operation
+ok 247 - a provided nonfunction toggle is rejected before any operation
+  ---
+  duration_ms: 7.969873
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a request without an explicitly enabled bridge is rejected
+ok 248 - a request without an explicitly enabled bridge is rejected
+  ---
+  duration_ms: 107.010355
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: host promises are awaited serially and results remain bound to their request
+ok 249 - host promises are awaited serially and results remain bound to their request
+  ---
+  duration_ms: 88.590484
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects wrong protocol version before invoking the host
+ok 250 - bridge rejects wrong protocol version before invoking the host
+  ---
+  duration_ms: 107.718959
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects missing run ownership before invoking the host
+ok 251 - bridge rejects missing run ownership before invoking the host
+  ---
+  duration_ms: 98.447272
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects another run before invoking the host
+ok 252 - bridge rejects another run before invoking the host
+  ---
+  duration_ms: 107.746022
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects missing request ID before invoking the host
+ok 253 - bridge rejects missing request ID before invoking the host
+  ---
+  duration_ms: 75.041007
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects zero request ID before invoking the host
+ok 254 - bridge rejects zero request ID before invoking the host
+  ---
+  duration_ms: 98.504453
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects future request ID before invoking the host
+ok 255 - bridge rejects future request ID before invoking the host
+  ---
+  duration_ms: 97.019226
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects fractional request ID before invoking the host
+ok 256 - bridge rejects fractional request ID before invoking the host
+  ---
+  duration_ms: 76.823065
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects string request ID before invoking the host
+ok 257 - bridge rejects string request ID before invoking the host
+  ---
+  duration_ms: 79.891104
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects unknown operation before invoking the host
+ok 258 - bridge rejects unknown operation before invoking the host
+  ---
+  duration_ms: 64.870207
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects string operation before invoking the host
+ok 259 - bridge rejects string operation before invoking the host
+  ---
+  duration_ms: 94.80093
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects missing arguments before invoking the host
+ok 260 - bridge rejects missing arguments before invoking the host
+  ---
+  duration_ms: 62.496823
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects too many arguments before invoking the host
+ok 261 - bridge rejects too many arguments before invoking the host
+  ---
+  duration_ms: 67.484235
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects a sparse argument tuple before invoking the host
+ok 262 - bridge rejects a sparse argument tuple before invoking the host
+  ---
+  duration_ms: 88.858831
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects an extra argument property before invoking the host
+ok 263 - bridge rejects an extra argument property before invoking the host
+  ---
+  duration_ms: 91.776473
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects object argument before invoking the host
+ok 264 - bridge rejects object argument before invoking the host
+  ---
+  duration_ms: 69.370956
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects string argument before invoking the host
+ok 265 - bridge rejects string argument before invoking the host
+  ---
+  duration_ms: 82.427548
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects fractional argument before invoking the host
+ok 266 - bridge rejects fractional argument before invoking the host
+  ---
+  duration_ms: 90.170723
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects out of range pin before invoking the host
+ok 267 - bridge rejects out of range pin before invoking the host
+  ---
+  duration_ms: 58.953564
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects out of range toggle pin before invoking the host
+ok 268 - bridge rejects out of range toggle pin before invoking the host
+  ---
+  duration_ms: 105.645327
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects fractional toggle pin before invoking the host
+ok 269 - bridge rejects fractional toggle pin before invoking the host
+  ---
+  duration_ms: 80.772445
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects unused nonzero toggle argument before invoking the host
+ok 270 - bridge rejects unused nonzero toggle argument before invoking the host
+  ---
+  duration_ms: 83.334561
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects invalid mode enum before invoking the host
+ok 271 - bridge rejects invalid mode enum before invoking the host
+  ---
+  duration_ms: 68.849026
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects invalid digital value before invoking the host
+ok 272 - bridge rejects invalid digital value before invoking the host
+  ---
+  duration_ms: 65.818563
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects negative delay before invoking the host
+ok 273 - bridge rejects negative delay before invoking the host
+  ---
+  duration_ms: 60.217941
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects overflowing delay before invoking the host
+ok 274 - bridge rejects overflowing delay before invoking the host
+  ---
+  duration_ms: 70.282568
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects unused nonzero argument before invoking the host
+ok 275 - bridge rejects unused nonzero argument before invoking the host
+  ---
+  duration_ms: 60.623308
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an overlapping request terminates the run instead of executing concurrently
+ok 276 - an overlapping request terminates the run instead of executing concurrently
+  ---
+  duration_ms: 68.116902
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a duplicate request cannot repeat an already acknowledged mutation
+ok 277 - a duplicate request cannot repeat an already acknowledged mutation
+  ---
+  duration_ms: 70.103975
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a duplicate toggle request cannot invert a latch twice
+ok 278 - a duplicate toggle request cannot invert a latch twice
+  ---
+  duration_ms: 61.87614
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: completion while a host operation is pending is a protocol failure
+ok 279 - completion while a host operation is pending is a protocol failure
+  ---
+  duration_ms: 70.794782
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: typed argument and state errors cross as bounded codes, without arbitrary host text
+ok 280 - typed argument and state errors cross as bounded codes, without arbitrary host text
+  ---
+  duration_ms: 69.542525
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: trace-limit remains a parent terminal outcome and never becomes a BASIC reply
+ok 281 - trace-limit remains a parent terminal outcome and never becomes a BASIC reply
+  ---
+  duration_ms: 59.731366
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: input-limit remains a parent terminal outcome and never becomes a BASIC reply
+ok 282 - input-limit remains a parent terminal outcome and never becomes a BASIC reply
+  ---
+  duration_ms: 59.950895
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: time-limit remains a parent terminal outcome and never becomes a BASIC reply
+ok 283 - time-limit remains a parent terminal outcome and never becomes a BASIC reply
+  ---
+  duration_ms: 130.014488
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: solver-limit remains a parent terminal outcome and never becomes a BASIC reply
+ok 284 - solver-limit remains a parent terminal outcome and never becomes a BASIC reply
+  ---
+  duration_ms: 90.377662
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the request ceiling includes operations such as millis that produce no trace
+ok 285 - the request ceiling includes operations such as millis that produce no trace
+  ---
+  duration_ms: 103.622321
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ordinary Error is a host failure, never a catchable simulation response
+ok 286 - ordinary Error is a host failure, never a catchable simulation response
+  ---
+  duration_ms: 76.190036
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: code-shaped object is a host failure, never a catchable simulation response
+ok 287 - code-shaped object is a host failure, never a catchable simulation response
+  ---
+  duration_ms: 94.955153
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: unknown SimulationError is a host failure, never a catchable simulation response
+ok 288 - unknown SimulationError is a host failure, never a catchable simulation response
+  ---
+  duration_ms: 95.56006
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects digital read outside 0/1 from the adapter
+ok 289 - bridge rejects digital read outside 0/1 from the adapter
+  ---
+  duration_ms: 72.013796
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects boolean digital read from the adapter
+ok 290 - bridge rejects boolean digital read from the adapter
+  ---
+  duration_ms: 287.506159
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects fractional millis from the adapter
+ok 291 - bridge rejects fractional millis from the adapter
+  ---
+  duration_ms: 95.803944
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects negative millis from the adapter
+ok 292 - bridge rejects negative millis from the adapter
+  ---
+  duration_ms: 72.594337
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects overflowing millis from the adapter
+ok 293 - bridge rejects overflowing millis from the adapter
+  ---
+  duration_ms: 76.340479
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects string millis from the adapter
+ok 294 - bridge rejects string millis from the adapter
+  ---
+  duration_ms: 80.753639
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects object result from the adapter
+ok 295 - bridge rejects object result from the adapter
+  ---
+  duration_ms: 80.150022
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects NaN result from the adapter
+ok 296 - bridge rejects NaN result from the adapter
+  ---
+  duration_ms: 155.359242
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects unexpected void result from the adapter
+ok 297 - bridge rejects unexpected void result from the adapter
+  ---
+  duration_ms: 96.718036
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects unexpected toggle result from the adapter
+ok 298 - bridge rejects unexpected toggle result from the adapter
+  ---
+  duration_ms: 101.461989
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bridge rejects boolean toggle result from the adapter
+ok 299 - bridge rejects boolean toggle result from the adapter
+  ---
+  duration_ms: 96.611806
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cancellation aborts and disposes a pending host before the run settles
+ok 300 - cancellation aborts and disposes a pending host before the run settles
+  ---
+  duration_ms: 96.690871
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: late replies from a cancelled run cannot leak into the next run
+ok 301 - late replies from a cancelled run cannot leak into the next run
+  ---
+  duration_ms: 178.536325
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: timeout covers an uncooperative pending host promise
+ok 302 - timeout covers an uncooperative pending host promise
+  ---
+  duration_ms: 301.947863
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AbortSignal, reset and dispose all release an outstanding request
+ok 303 - AbortSignal, reset and dispose all release an outstanding request
+  ---
+  duration_ms: 224.767413
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: each run claims a fresh host, including across different sessions
+ok 304 - each run claims a fresh host, including across different sessions
+  ---
+  duration_ms: 57.986041
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two concurrent sessions have distinct host ownership and results
+ok 305 - two concurrent sessions have distinct host ownership and results
+  ---
+  duration_ms: 125.617727
+  type: 'test'
+  ...
+# Subtest: a synchronous factory failure is reported without starting the interpreter
+ok 306 - a synchronous factory failure is reported without starting the interpreter
+  ---
+  duration_ms: 0.805994
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: invalid factory results and asynchronous disposal fail clearly
+ok 307 - invalid factory results and asynchronous disposal fail clearly
+  ---
+  duration_ms: 76.854141
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dispose failure is reported and the session can still create a fresh next host
+ok 308 - dispose failure is reported and the session can still create a fresh next host
+  ---
+  duration_ms: 151.885993
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: output limits stop a run before a following simulation request can mutate its host
+ok 309 - output limits stop a run before a following simulation request can mutate its host
+  ---
+  duration_ms: 63.605239
+  type: 'test'
+  ...
+# Subtest: source validation and already-aborted runs do not allocate simulation hosts
+ok 310 - source validation and already-aborted runs do not allocate simulation hosts
+  ---
+  duration_ms: 1.162339
+  type: 'test'
+  ...
+# Subtest: cancellation inside the host factory still disposes its returned host without running it
+ok 311 - cancellation inside the host factory still disposes its returned host without running it
+  ---
+  duration_ms: 0.451619
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cancellation inside a host callback suppresses its returned reply
+ok 312 - cancellation inside a host callback suppresses its returned reply
+  ---
+  duration_ms: 67.744558
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a non-coercible factory exception is reported without leaving the session running
+ok 313 - a non-coercible factory exception is reported without leaving the session running
+  ---
+  duration_ms: 68.659234
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a non-coercible operation exception is reported without leaving the session running
+ok 314 - a non-coercible operation exception is reported without leaving the session running
+  ---
+  duration_ms: 155.359304
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a non-coercible disposal exception is reported without leaving the session running
+ok 315 - a non-coercible disposal exception is reported without leaving the session running
+  ---
+  duration_ms: 152.044147
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker carries a delayed host reply through its JavaScript ABI
+ok 316 - the production worker carries a delayed host reply through its JavaScript ABI
+  ---
+  duration_ms: 104.124298
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker sends one atomic toggle request with a void acknowledgement
+ok 317 - the production worker sends one atomic toggle request with a void acknowledgement
+  ---
+  duration_ms: 93.312271
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a missing simulation ABI is rejected before the interpreter is called
+ok 318 - a missing simulation ABI is rejected before the interpreter is called
+  ---
+  duration_ms: 67.333804
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a unsupported zero simulation ABI is rejected before the interpreter is called
+ok 319 - a unsupported zero simulation ABI is rejected before the interpreter is called
+  ---
+  duration_ms: 125.036921
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a stale five-operation simulation ABI is rejected before the interpreter is called
+ok 320 - a stale five-operation simulation ABI is rejected before the interpreter is called
+  ---
+  duration_ms: 68.14436
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a wrong run reply
+ok 321 - the production worker rejects a wrong run reply
+  ---
+  duration_ms: 67.71119
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a wrong request reply
+ok 322 - the production worker rejects a wrong request reply
+  ---
+  duration_ms: 118.85775
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a wrong version reply
+ok 323 - the production worker rejects a wrong version reply
+  ---
+  duration_ms: 84.363337
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a invalid success value reply
+ok 324 - the production worker rejects a invalid success value reply
+  ---
+  duration_ms: 61.650016
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a unknown error code reply
+ok 325 - the production worker rejects a unknown error code reply
+  ---
+  duration_ms: 68.535352
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the production worker rejects a missing result discriminator reply
+ok 326 - the production worker rejects a missing result discriminator reply
+  ---
+  duration_ms: 68.285543
+  type: 'test'
+  ...
+# (node:823) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a malformed reply produces exactly one terminal record even as the pending hook rejects
+ok 327 - a malformed reply produces exactly one terminal record even as the pending hook rejects
+  ---
+  duration_ms: 81.279947
+  type: 'test'
+  ...
+# (node:960) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: digital pin operations produce fixed logical levels and timestamped traces
+ok 328 - digital pin operations produce fixed logical levels and timestamped traces
+  ---
+  duration_ms: 2.301473
+  type: 'test'
+  ...
+# Subtest: floating inputs refuse; pull-ups and explicit release have distinct semantics
+ok 329 - floating inputs refuse; pull-ups and explicit release have distinct semantics
+  ---
+  duration_ms: 0.752552
+  type: 'test'
+  ...
+# Subtest: output latch and input stimulus are independent, with no circuit contention claims
+ok 330 - output latch and input stimulus are independent, with no circuit contention claims
+  ---
+  duration_ms: 0.145424
+  type: 'test'
+  ...
+# Subtest: toggle inverts the retained electrical latch once without reading stimulus or moving time
+ok 331 - toggle inverts the retained electrical latch once without reading stimulus or moving time
+  ---
+  duration_ms: 0.387154
+  type: 'test'
+  ...
+# Subtest: scheduled stimuli apply in chronological and stable equal-time order
+ok 332 - scheduled stimuli apply in chronological and stable equal-time order
+  ---
+  duration_ms: 0.543995
+  type: 'test'
+  ...
+# Subtest: current-time scheduled inputs remain queued until an explicit zero delay
+ok 333 - current-time scheduled inputs remain queued until an explicit zero delay
+  ---
+  duration_ms: 0.15355
+  type: 'test'
+  ...
+# Subtest: trace limit refuses an entire time advance atomically, including due stimuli
+ok 334 - trace limit refuses an entire time advance atomically, including due stimuli
+  ---
+  duration_ms: 0.300934
+  type: 'test'
+  ...
+# Subtest: pin mode and write refusal at a trace limit do not change the completed trace
+ok 335 - pin mode and write refusal at a trace limit do not change the completed trace
+  ---
+  duration_ms: 0.24195
+  type: 'test'
+  ...
+# Subtest: time and queue limits preserve current time, trace and pending inputs
+ok 336 - time and queue limits preserve current time, trace and pending inputs
+  ---
+  duration_ms: 0.427099
+  type: 'test'
+  ...
+# Subtest: invalid pins, modes, levels and durations never coerce or silently clamp
+ok 337 - invalid pins, modes, levels and durations never coerce or silently clamp
+  ---
+  duration_ms: 0.97786
+  type: 'test'
+  ...
+# Subtest: constructor rejects invalid pin maps and unbounded resource options
+ok 338 - constructor rejects invalid pin maps and unbounded resource options
+  ---
+  duration_ms: 0.444153
+  type: 'test'
+  ...
+# Subtest: capabilities and trace snapshots cannot mutate the host
+ok 339 - capabilities and trace snapshots cannot mutate the host
+  ---
+  duration_ms: 0.282411
+  type: 'test'
+  ...
+# Subtest: reset retains configuration, clears stimuli and reproduces the same trace
+ok 340 - reset retains configuration, clears stimuli and reproduces the same trace
+  ---
+  duration_ms: 0.290942
+  type: 'test'
+  ...
+# Subtest: separate hosts have independent state; disposal is final and idempotent
+ok 341 - separate hosts have independent state; disposal is final and idempotent
+  ---
+  duration_ms: 0.514819
+  type: 'test'
+  ...
+# (node:986) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: structured source keeps case, strings and indentation while adding a source map
+ok 342 - structured source keeps case, strings and indentation while adding a source map
+  ---
+  duration_ms: 3.047125
+  type: 'test'
+  ...
+# Subtest: CRLF and standalone CR normalize to LF without adding a phantom final line
+ok 343 - CRLF and standalone CR normalize to LF without adding a phantom final line
+  ---
+  duration_ms: 0.452616
+  type: 'test'
+  ...
+# Subtest: an initial BOM is removed; a BOM inside a program is rejected
+ok 344 - an initial BOM is removed; a BOM inside a program is rejected
+  ---
+  duration_ms: 1.056156
+  type: 'test'
+  ...
+# Subtest: blank unnumbered lines retain editor line identity, including consecutive blanks
+ok 345 - blank unnumbered lines retain editor line identity, including consecutive blanks
+  ---
+  duration_ms: 0.251616
+  type: 'test'
+  ...
+# Subtest: explicit line numbers survive with blank separators mapped back to editor lines
+ok 346 - explicit line numbers survive with blank separators mapped back to editor lines
+  ---
+  duration_ms: 0.721742
+  type: 'test'
+  ...
+# Subtest: mixed numbering is rejected in either order and reports the physical editor line
+ok 347 - mixed numbering is rejected in either order and reports the physical editor line
+  ---
+  duration_ms: 0.376181
+  type: 'test'
+  ...
+# Subtest: duplicate, descending, zero and out-of-range numbers cannot corrupt source maps
+ok 348 - duplicate, descending, zero and out-of-range numbers cannot corrupt source maps
+  ---
+  duration_ms: 0.64093
+  type: 'test'
+  ...
+# Subtest: numeric prefixes have explicit semantics instead of guessed expression rewrites
+ok 349 - numeric prefixes have explicit semantics instead of guessed expression rewrites
+  ---
+  duration_ms: 0.953802
+  type: 'test'
+  ...
+# Subtest: Latin-1 literals round-trip as single bytes and Unicode is never silently truncated
+ok 350 - Latin-1 literals round-trip as single bytes and Unicode is never silently truncated
+  ---
+  duration_ms: 0.652498
+  type: 'test'
+  ...
+# Subtest: source control bytes cannot enter the loader while ordinary tabs remain intact
+ok 351 - source control bytes cannot enter the loader while ordinary tabs remain intact
+  ---
+  duration_ms: 0.767713
+  type: 'test'
+  ...
+# Subtest: raw byte limit includes generated line number but does not approximate token compression
+ok 352 - raw byte limit includes generated line number but does not approximate token compression
+  ---
+  duration_ms: 1.643538
+  type: 'test'
+  ...
+# Subtest: line numbering limit counts blank physical lines and ignores the terminating newline
+ok 353 - line numbering limit counts blank physical lines and ignores the terminating newline
+  ---
+  duration_ms: 148.973911
+  type: 'test'
+  ...
+# Subtest: source diagnostics carry stable code, filename, line and column
+ok 354 - source diagnostics carry stable code, filename, line and column
+  ---
+  duration_ms: 0.623996
+  type: 'test'
+  ...
+# (node:996) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a valid build stages the fixed layout with matching SHA256SUMS
+ok 355 - a valid build stages the fixed layout with matching SHA256SUMS
+  ---
+  duration_ms: 12.331735
+  type: 'test'
+  ...
+# Subtest: a tampered binary, a wrong licence or a mismatched tag is refused before writing
+ok 356 - a tampered binary, a wrong licence or a mismatched tag is refused before writing
+  ---
+  duration_ms: 6.065348
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed crispbasic.mjs
+ok 357 - missing digest cannot authorize changed crispbasic.mjs
+  ---
+  duration_ms: 1.987834
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed crispbasic.mjs
+ok 358 - mismatched digest rejects changed crispbasic.mjs
+  ---
+  duration_ms: 2.18928
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed crispbasic.wasm
+ok 359 - missing digest cannot authorize changed crispbasic.wasm
+  ---
+  duration_ms: 3.03056
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed crispbasic.wasm
+ok 360 - mismatched digest rejects changed crispbasic.wasm
+  ---
+  duration_ms: 1.23029
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed BBCSDL-LICENSE.txt
+ok 361 - missing digest cannot authorize changed BBCSDL-LICENSE.txt
+  ---
+  duration_ms: 1.90206
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed BBCSDL-LICENSE.txt
+ok 362 - mismatched digest rejects changed BBCSDL-LICENSE.txt
+  ---
+  duration_ms: 2.066265
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed licenses/EMSCRIPTEN-LICENSE.txt
+ok 363 - missing digest cannot authorize changed licenses/EMSCRIPTEN-LICENSE.txt
+  ---
+  duration_ms: 2.063505
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed licenses/EMSCRIPTEN-LICENSE.txt
+ok 364 - mismatched digest rejects changed licenses/EMSCRIPTEN-LICENSE.txt
+  ---
+  duration_ms: 1.668164
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed licenses/EMSCRIPTEN-AUTHORS.txt
+ok 365 - missing digest cannot authorize changed licenses/EMSCRIPTEN-AUTHORS.txt
+  ---
+  duration_ms: 1.620498
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed licenses/EMSCRIPTEN-AUTHORS.txt
+ok 366 - mismatched digest rejects changed licenses/EMSCRIPTEN-AUTHORS.txt
+  ---
+  duration_ms: 1.7234
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed licenses/MUSL-COPYRIGHT.txt
+ok 367 - missing digest cannot authorize changed licenses/MUSL-COPYRIGHT.txt
+  ---
+  duration_ms: 2.051736
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed licenses/MUSL-COPYRIGHT.txt
+ok 368 - mismatched digest rejects changed licenses/MUSL-COPYRIGHT.txt
+  ---
+  duration_ms: 1.701843
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed licenses/COMPILER-RT-LICENSE.txt
+ok 369 - missing digest cannot authorize changed licenses/COMPILER-RT-LICENSE.txt
+  ---
+  duration_ms: 1.804832
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed licenses/COMPILER-RT-LICENSE.txt
+ok 370 - mismatched digest rejects changed licenses/COMPILER-RT-LICENSE.txt
+  ---
+  duration_ms: 2.466063
+  type: 'test'
+  ...
+# Subtest: missing digest cannot authorize changed licenses/LIBC-SOURCE-NOTICES.txt
+ok 371 - missing digest cannot authorize changed licenses/LIBC-SOURCE-NOTICES.txt
+  ---
+  duration_ms: 1.713594
+  type: 'test'
+  ...
+# Subtest: mismatched digest rejects changed licenses/LIBC-SOURCE-NOTICES.txt
+ok 372 - mismatched digest rejects changed licenses/LIBC-SOURCE-NOTICES.txt
+  ---
+  duration_ms: 1.70738
+  type: 'test'
+  ...
+# Subtest: malformed digest records are refused before output is created
+ok 373 - malformed digest records are refused before output is created
+  ---
+  duration_ms: 12.38809
+  type: 'test'
+  ...
+# Subtest: an absent licence record cannot authorize a changed licence
+ok 374 - an absent licence record cannot authorize a changed licence
+  ---
+  duration_ms: 2.197727
+  type: 'test'
+  ...
+# Subtest: a failed restaging preserves every previously staged byte
+ok 375 - a failed restaging preserves every previously staged byte
+  ---
+  duration_ms: 4.663795
+  type: 'test'
+  ...
+# (node:1031) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Windows native tool lookup resolves explicit SDK clang and linker .exe suffixes
+ok 376 - Windows native tool lookup resolves explicit SDK clang and linker .exe suffixes
+  ---
+  duration_ms: 2.485854
+  type: 'test'
+  ...
+# Subtest: Windows executable discovery respects native PATHEXT order and case-insensitive environment keys
+ok 377 - Windows executable discovery respects native PATHEXT order and case-insensitive environment keys
+  ---
+  duration_ms: 0.397947
+  type: 'test'
+  ...
+# Subtest: Windows native lookup keeps .exe available when PATHEXT contains only script handlers
+ok 378 - Windows native lookup keeps .exe available when PATHEXT contains only script handlers
+  ---
+  duration_ms: 0.228876
+  type: 'test'
+  ...
+# Subtest: quoted Windows PATH directories are paths and do not become shell command text
+ok 379 - quoted Windows PATH directories are paths and do not become shell command text
+  ---
+  duration_ms: 0.142157
+  type: 'test'
+  ...
+# Subtest: relative Windows tool paths resolve before the child changes into its staging directory
+ok 380 - relative Windows tool paths resolve before the child changes into its staging directory
+  ---
+  duration_ms: 0.226384
+  type: 'test'
+  ...
+# Subtest: Windows emcc.bat runs its sibling Python entry point without interpreting arguments
+ok 381 - Windows emcc.bat runs its sibling Python entry point without interpreting arguments
+  ---
+  duration_ms: 0.7135
+  type: 'test'
+  ...
+# Subtest: Windows embuilder SDK wrappers preserve paths and argv through native Python
+ok 382 - Windows embuilder SDK wrappers preserve paths and argv through native Python
+  ---
+  duration_ms: 0.976671
+  type: 'test'
+  ...
+# Subtest: Windows embuilder refuses a missing requested wrapper or Python entry point
+ok 383 - Windows embuilder refuses a missing requested wrapper or Python entry point
+  ---
+  duration_ms: 0.720645
+  type: 'test'
+  ...
+# Subtest: Windows em-config SDK wrappers preserve paths and argv through native Python
+ok 384 - Windows em-config SDK wrappers preserve paths and argv through native Python
+  ---
+  duration_ms: 1.212214
+  type: 'test'
+  ...
+# Subtest: Windows em-config refuses a missing requested wrapper or Python entry point
+ok 385 - Windows em-config refuses a missing requested wrapper or Python entry point
+  ---
+  duration_ms: 0.51309
+  type: 'test'
+  ...
+# Subtest: bare emcc searches PATH for the Python entry point on Windows
+ok 386 - bare emcc searches PATH for the Python entry point on Windows
+  ---
+  duration_ms: 0.233031
+  type: 'test'
+  ...
+# Subtest: explicit Windows emcc.py and configured PYTHON retain the complete paths
+ok 387 - explicit Windows emcc.py and configured PYTHON retain the complete paths
+  ---
+  duration_ms: 0.149973
+  type: 'test'
+  ...
+# Subtest: Windows emcc.cmd is only a locator for the sibling Python source
+ok 388 - Windows emcc.cmd is only a locator for the sibling Python source
+  ---
+  duration_ms: 0.248141
+  type: 'test'
+  ...
+# Subtest: Windows Python launcher fallback selects Python 3 explicitly
+ok 389 - Windows Python launcher fallback selects Python 3 explicitly
+  ---
+  duration_ms: 0.164508
+  type: 'test'
+  ...
+# Subtest: an explicit unavailable EMSDK_PYTHON is diagnosed instead of silently choosing another interpreter
+ok 390 - an explicit unavailable EMSDK_PYTHON is diagnosed instead of silently choosing another interpreter
+  ---
+  duration_ms: 0.130174
+  type: 'test'
+  ...
+# Subtest: missing Emscripten entry point or explicitly named wrapper is diagnosed before spawn
+ok 391 - missing Emscripten entry point or explicitly named wrapper is diagnosed before spawn
+  ---
+  duration_ms: 0.323274
+  type: 'test'
+  ...
+# Subtest: arbitrary Windows batch and Python tools never enable shell execution
+ok 392 - arbitrary Windows batch and Python tools never enable shell execution
+  ---
+  duration_ms: 0.293768
+  type: 'test'
+  ...
+# Subtest: explicit emcc.exe remains a native launcher while retaining Emscripten flag recognition
+ok 393 - explicit emcc.exe remains a native launcher while retaining Emscripten flag recognition
+  ---
+  duration_ms: 0.146879
+  type: 'test'
+  ...
+# Subtest: POSIX compiler commands preserve argv and normalize explicit relative paths
+ok 394 - POSIX compiler commands preserve argv and normalize explicit relative paths
+  ---
+  duration_ms: 0.208123
+  type: 'test'
+  ...
+# Subtest: POSIX linker lookup requires an executable file and returns its absolute path
+ok 395 - POSIX linker lookup requires an executable file and returns its absolute path
+  ---
+  duration_ms: 0.14618
+  type: 'test'
+  ...
+# Subtest: tool command contracts reject malformed executable and argument values
+ok 396 - tool command contracts reject malformed executable and argument values
+  ---
+  duration_ms: 0.260425
+  type: 'test'
+  ...
+# (node:1043) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: VDU replay snapshots all byte values and embeds its independent identity receipt
+ok 397 - VDU replay snapshots all byte values and embeds its independent identity receipt
+  ---
+  duration_ms: 47.78839
+  type: 'test'
+  ...
+# Subtest: empty and partial-command captures remain byte-exact resources
+ok 398 - empty and partial-command captures remain byte-exact resources
+  ---
+  duration_ms: 21.094468
+  type: 'test'
+  ...
+# Subtest: bounded byte-only input and explicit replay options reject unsuitable contracts
+ok 399 - bounded byte-only input and explicit replay options reject unsuitable contracts
+  ---
+  duration_ms: 2.157256
+  type: 'test'
+  ...
+# Subtest: replay refuses to replace its original capture or symlink and hard-link aliases
+ok 400 - replay refuses to replace its original capture or symlink and hard-link aliases
+  ---
+  duration_ms: 8.407348
+  type: 'test'
+  ...
+# Subtest: CLI packages raw files and emits a parseable replay receipt
+ok 401 - CLI packages raw files and emits a parseable replay receipt
+  ---
+  duration_ms: 36.786289
+  type: 'test'
+  ...
+# Subtest: CLI errors preserve inputs and reject oversized files before packaging
+ok 402 - CLI errors preserve inputs and reject oversized files before packaging
+  ---
+  duration_ms: 10.575066
+  type: 'test'
+  ...
+1..402
+# tests 402
+# suites 0
+# pass 389
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21460.388554

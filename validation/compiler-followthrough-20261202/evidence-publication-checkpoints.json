@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prior evidence checkpoints published by the coordinating agent; evidence source worktree remains based on a9ef366.",
+  "checkpoints": [
+    {
+      "local": "4e4fe196b740246ef1025e32a52e8b778792d913",
+      "published": "47cc5ee380331cd0c6f292d11614bbe8e8b61e4c",
+      "tree": "110179675a220925b1cda2a4ce2e254b516f4394",
+      "sameTreeVerified": true,
+      "sameTreeVerification": "Independent git object comparison after fetching the published evidence history."
+    },
+    {
+      "local": "a652677e1f0f76923cf7358b508bfcd7c72ecba5",
+      "published": "85b2fd6b82f113d722971af9507f34f8d96cfef3",
+      "tree": "54b709e6321cf278f8531bd2d645fd93099320c9",
+      "sameTreeVerified": true,
+      "sameTreeVerification": "Independent git object comparison after fetching the published evidence history."
+    },
+    {
+      "local": "6940fe436ab3c8bd180b44e167dbdbe13e962928",
+      "published": "00a0e0abf5cda5f1220c136fdc6b0671ee8b0ad4",
+      "tree": "ee7f98ef497075de354198c51eda3b7b23b41e93",
+      "sameTreeVerified": true,
+      "sameTreeVerification": "Independent git object comparison after fetching the published evidence history."
+    },
+    {
+      "local": "782bda5df3361c0eb8070e5f3c4aa6b67921bf20",
+      "published": "0a934c31aed07b7c2dddca55186d47715c5cb4db",
+      "tree": "bfddb366c6be3dbea0b8c986fd18f7fadc89e823",
+      "sameTreeVerified": true,
+      "sameTreeVerification": "Independent git object comparison after fetching the published evidence history."
+    }
+  ]
+}
