@@ -1,0 +1,57 @@
+{
+  "candidate": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+  "tree": "7bc3549188f83706fc3c9f66cc8a7cfe48356cdc",
+  "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+  "unchangedInputs": [
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35"
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef"
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "sha256": "b0055df9151a2f19614f3ce994ce18c33d76b42ff49ca1208f379933c91a8594"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "sha256": "9d6f5c2bb5c42333ea528e76bc8d3049189bdee8e560897a059d793b933b4d12"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c"
+    },
+    {
+      "path": "src/source.mjs",
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+    },
+    {
+      "path": "native/patch-upstream.mjs",
+      "sha256": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f"
+    },
+    {
+      "path": "wasm/patch-upstream.mjs",
+      "sha256": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e"
+    }
+  ],
+  "referenceArtifacts": [
+    {
+      "path": ".build/crispbasic-native",
+      "sha256": "e3215501bfe36c1817e0fbab8db6a3d1ae21f97d84c5bec618af33afb8285bcb"
+    },
+    {
+      "path": ".build/wasm/crispbasic.mjs",
+      "sha256": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92"
+    },
+    {
+      "path": ".build/wasm/crispbasic.wasm",
+      "sha256": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+    }
+  ]
+}

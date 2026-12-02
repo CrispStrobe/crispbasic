@@ -1,0 +1,1368 @@
+{
+  "results": [
+    {
+      "id": "sqrt-argument-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(\\\n70 \\-1)\n100 END\n",
+      "sha256": "2d9da1971d117ca3fef2f0c883e75075c40eaa01b82832f33f4fee5dcc07d14c",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:numeric overflow or domain error\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:numeric overflow or domain error\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-closing-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1\\\n70 \\)\n100 END\n",
+      "sha256": "6767f653d6cf0061997b3672f9342066de18c8c20a72a3baf5221e283124007a",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "21:70:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:numeric overflow or domain error\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:numeric overflow or domain error\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-complete-before-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1)\\\n70 \\+1\n100 END\n",
+      "sha256": "7fc73131e325bd2404699a6c479da096ede7531234e34526e1506bb172db0f1a",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "continued-dim-negative-bound",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(\\\n70 \\-1)\n100 END\n",
+      "sha256": "1084bdc626d94ae9e20b3fb853e1bf9b21d34d9cc2bd208b31a52f7036696870",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "10:70:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "10:70:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:bad array bound\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:bad array bound\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "read-data-builtin-error",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA SQR(-1)\n",
+      "sha256": "3e14be846b1a77e4fdc5ff6877e8a41bca454a829ccffd8f3213ba0c2069718f",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:200:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-before-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1,\\\n70 \\2\n100 END\n",
+      "sha256": "7a0c326750e30a2cad350cff7259b8508a8c62bf3b3c5b743042ae6da4b9045c",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "array-initializer-comma-after-continuation",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(0)\n20 a%()=1\\\n70 \\,2\n100 END\n",
+      "sha256": "6fb12a01e3bd9db7071996b73734b3eb4f1fd7396ba0e328735954587b0b9f1a",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:too many array initializers\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:too many array initializers\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "array-query-axis-later-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),\\\n70 \\2)\n100 END\n",
+      "sha256": "9f9ab5d767efc5cb3e3c9b970c730d926f563d3d9b34288d87f5ac102045ac5c",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:array dimension out of range\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:array dimension out of range\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "array-query-closing-record",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x%=DIM(a%(),2\\\n70 \\)\n100 END\n",
+      "sha256": "da82ccd696603026be002cd5d2cbb83250163a7d6b5fb597c45b467c8bca2a41",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "15:70:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:70:array dimension out of range\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:70:array dimension out of range\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-simple",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "11a72e26c7c03538fdec8851fcf28c49775bfe1755b478b24fbe8c72166614ee",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-negative-zero",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-0.0):PRINT ;x\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "3d4c9b0c3c10b84d807b4814a47960088ab8fe789d52b77fac09ada188f6e062",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "0\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "-0\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "0\r\nOK\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "-0\r\nOK\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-negative-tiny",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(-1E-100)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "c549c518474ca26acf516847b049546816d278cd45eb60e87872ddd951828a2b",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "21:20:Negative root\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:numeric overflow or domain error\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "sqrt-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SQR(\"x\")\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "770041a35dbb34272498cc48aaf046439807f391d96764a3d1552bd92356dbae",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-negative-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(-1,FNside)\n30 PRINT \"OK\"\n40 END\n100 DEF FNside:PRINT \"SIDE\":=0\n",
+      "sha256": "357aaa8fa103c8b38fa87700f094102821820af9f4483e3e41b99ade452a4f3e",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:bad array bound\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:bad array bound\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-negative-later",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(FNside,-1)\n30 PRINT \"OK\"\n40 END\n100 DEF FNside:PRINT \"SIDE\":=0\n",
+      "sha256": "68dd1c1601881992e0b300b199e1831d5aceb78b87402019ac5db808d0e72b48",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "SIDE\r\n10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "SIDE\r\n10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "SIDE\r\n255:20:bad array bound\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "SIDE\r\n255:20:bad array bound\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-negative-fraction",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(-0.5):PRINT ;DIM(a%(),1)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "4eb626e5533cd0568debbd91358417f81406e73d687d9e88483a078bf40071ad",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "0\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "0\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "0\r\nOK\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "0\r\nOK\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(\"x\")\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "ffd86da2e37efbdf4732f9eeb4d769decba1ff28c2777cfae81eaca4ac791e87",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:number required\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:number required\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-redim",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(0):DIM a%(1)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "a248abc0e52c738e01edd1fdf9d37eb8452ff8f01a9401faa7a844602c1b8e92",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "dim-negative-array-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a$(-1)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "843b17c4e1601bf064a0f158680f2ed996b670c720d1dc33bc10701a628b29ec",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:bad array bound\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:bad array bound\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-extra-side",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(0):a%()=1,FNside\n30 PRINT \"OK\"\n40 END\n100 DEF FNside:PRINT \"SIDE\":=0\n",
+      "sha256": "e5ca3633420d26260cca206acf3670514bad30a71573c649efb8d4c8448ef9a2",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-in-capacity-overflow",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(0):a%()=1E100,FNside\n30 PRINT \"OK\"\n40 END\n100 DEF FNside:PRINT \"SIDE\":=0\n",
+      "sha256": "794492251cb7d816933435616e406bd26bf7f75b7967377f26b983f54064bc66",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "20:20:Number too big\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "20:20:Number too big\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-in-capacity-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(0):a%()=\"x\",FNside\n30 PRINT \"OK\"\n40 END\n100 DEF FNside:PRINT \"SIDE\":=0\n",
+      "sha256": "25daf913115be217736d9d1805f75bad61a50c2348e9cf540fac0d1596b3b65e",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-string-extra",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a$(0):a$()=\"first\",\"extra\"\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "4fd022d53f4048c6c8c3ed06e727f4cbaef928a0a796d6632be7de945929248a",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:too many array initializers\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "axis-zero",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1):x=DIM(a%(),0)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "036e3e50eb90d0cd660636d9472f77af37ecf8e28cb7a4c2d6601d3ae33e91f3",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:array dimension out of range\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:array dimension out of range\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "axis-negative",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1):x=DIM(a%(),-1)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "224dff77892f94198b1516e6fdd3b3c128f83e35b75decb2c0de54613a6f8b88",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:array dimension out of range\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:array dimension out of range\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "axis-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1):x=DIM(a%(),\"x\")\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "ec8cadc5d063cf97d816390e821600912a08db61233640a26d144f85b136f6b8",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:20:number required\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:20:number required\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "axis-huge",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1):x=DIM(a%(),1E100)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "6b3302326eef584fd37ae88d36953ed45f044c3597e9037b84cadeab2d01985b",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "20:20:Number too big\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "20:20:Number too big\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "20:20:Number too big\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "axis-wrap",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(1):x=DIM(a%(),4294967297):PRINT ;x\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "11fb3d546e09aeb1cf8fb882c43b112cb457f57687dfee46f431409cb6f43f88",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "1\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "1\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "1\r\nOK\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "1\r\nOK\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "unknown-array-read",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=missing(0)\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "1a66f69688988d407f2ad506397387d365253dd7fee1a995dc3caaa1350d6526",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "unknown-array-write",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 missing(0)=1\n30 PRINT \"OK\"\n40 END\n",
+      "sha256": "efc7bca64924b244d426e73ff87b00b65bc4d7809629639c2c1ef78b6f7c8f79",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "local-array-read",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCfoo\n30 PRINT \"OK\"\n40 END\n100 DEF PROCfoo:LOCAL a():PRINT a(0):ENDPROC\n",
+      "sha256": "9637a89e29ed643795c760a9d78764e2d4034289ebfc461a51b00763b2cf75c7",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "14:100:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "14:100:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "passed-null-array-read",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCfoo(missing())\n30 PRINT \"OK\"\n40 END\n100 DEF PROCfoo(a()):PRINT a(0):ENDPROC\n",
+      "sha256": "cacde2260fc9937c50493c961a1a0ff7257fa93a62f6f6556d3cc2c50e2cca75",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:20:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "26:20:No such variable\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "26:20:No such variable\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-unknown-array",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA missing(0)\n",
+      "sha256": "b99cda32946dacba616ec1dde4c943b645bbc20a0a9f39728531efadb3abbcf6",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-unknown-sin",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA SIN(0)\n",
+      "sha256": "a518f9f9ee98489ba911e2bd8b9ec1237a9054f2758576105f001bfe598ca420",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-unknown-fn",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA FNvalue(0)\n200 DEF FNvalue(n)=n\n",
+      "sha256": "a7550c892a77806011dcadb4fa095d5ab32e488116b850e2e04e76f591f3f093",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-known-array",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM arr(0):arr(0)=23:READ x:PRINT ;x\n30 PRINT \"OK\"\n40 END\n100 DATA arr(0)\n",
+      "sha256": "17c16bd103bfca4333451c8cceb211f9d87475f3fd0b3ce38b6a2bb1974a5a90",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "23\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "23\r\nOK\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "23\r\nOK\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "23\r\nOK\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-known-array-negative",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM arr(0):READ x\n30 PRINT \"OK\"\n40 END\n100 DATA arr(-1)\n",
+      "sha256": "31ba062c3ff2e1b80510c74d71dbc62550d33355bea6362ee2d35da9fa5aa5e8",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-unknown-array-bad-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA missing(1/0)\n",
+      "sha256": "cb9cb28a2d4db6e81b4a7128160b2b987c579984a3cb4eeb75087162f1ef6018",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-unknown-array-string-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA missing(\"x\")\n",
+      "sha256": "725ff4162b264faa6189af34d66dbc932ee074df391f1a51d633bd88f2dd8cef",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "26:100:No such variable\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-local-array",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCfoo\n30 PRINT \"OK\"\n40 END\n100 DATA a(0)\n200 DEF PROCfoo:LOCAL a():READ x:ENDPROC\n",
+      "sha256": "546faac8f9ad068933f17d89a754213c177bfd7670f64f170b225442b869c798",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "14:100:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "14:100:Bad use of array\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "14:100:Bad use of array\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-empty",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA\n",
+      "sha256": "5992a4f8257d1917d7ce4886ae46d2983a46af16a84d1d1c6d3839b9c6aa394e",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:100:invalid numeric DATA expression\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:100:invalid numeric DATA expression\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "data-invalid",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ x\n30 PRINT \"OK\"\n40 END\n100 DATA )\n",
+      "sha256": "d73655d8fdde4e281812ee16107822157de7dcfe87ec504ca342497c2b0ed9c1",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:100:invalid numeric DATA expression\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:100:invalid numeric DATA expression\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-partial-numeric",
+      "source": "10 DIM a%(0):a%(0)=9\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";a%(0):END\n30 a%()=1,2\n40 END\n",
+      "sha256": "3d401e71d986548f12c1d071d346990811dd2f649aea7a3ee38c3a588f1ebcfb",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:30:Syntax error:1\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:30:Syntax error:1\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:30:too many array initializers:1\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:30:too many array initializers:1\r\n",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "initializer-partial-string",
+      "source": "10 DIM a$(0):a$(0)=\"old\"\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";a$(0):END\n30 a$()=\"new\",\"extra\"\n40 END\n",
+      "sha256": "00c24a3afe031d8da228b53855b389aa468b500549a050a0bbace2b10e1576b0",
+      "routes": [
+        {
+          "name": "native",
+          "status": "completed",
+          "output": "16:30:Syntax error:\u0013\u0001\r\n",
+          "error": null
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "output": "16:30:Syntax error:ô!\r\n",
+          "error": null
+        },
+        {
+          "name": "native-bbcsdl",
+          "status": 0,
+          "output": "255:30:too many array initializers:new\r\n",
+          "error": ""
+        },
+        {
+          "name": "binary64",
+          "status": 0,
+          "output": "255:30:too many array initializers:new\r\n",
+          "error": ""
+        }
+      ]
+    }
+  ]
+}

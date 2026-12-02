@@ -1,0 +1,981 @@
+{
+  "observedAt": "2026-12-02 21:40:18 UTC",
+  "candidate": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+  "selected": [
+    {
+      "key": ".github/workflows/ci.yml: source",
+      "runId": 46975889238,
+      "id": 143803097259,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: imported-history",
+      "runId": 46975889238,
+      "id": 143803098357,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: board-targets",
+      "runId": 46975889238,
+      "id": 143803097528,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native x64",
+      "runId": 46975889238,
+      "id": 143803097792,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native arm64",
+      "runId": 46975889238,
+      "id": 143803097777,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: wasm",
+      "runId": 46975889238,
+      "id": 143803097751,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "runId": 46975889238,
+      "status": "not-created",
+      "conclusion": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "runId": 46975889127,
+      "id": 143803097170,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "runId": 46975889127,
+      "id": 143803096080,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "runId": 46975889119,
+      "id": 143803097398,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "runId": 46975889119,
+      "id": 143803097441,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "runId": 46975889119,
+      "id": 143803096878,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "runId": 46975889119,
+      "id": 143803097715,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "runId": 46975889119,
+      "id": 143803097602,
+      "status": "in_progress",
+      "conclusion": null,
+      "runner": "GitHub Actions 1000540345",
+      "steps": 13
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "runId": 46975889119,
+      "id": 143803097271,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "runId": 46975889119,
+      "id": 143803097658,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "runId": 46975889119,
+      "id": 143803097479,
+      "status": "queued",
+      "conclusion": null,
+      "runner": null,
+      "steps": 0
+    },
+    {
+      "key": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "runId": 46975889267,
+      "id": 143803096389,
+      "status": "in_progress",
+      "conclusion": null,
+      "runner": "GitHub Actions 1000540340",
+      "steps": 20
+    }
+  ],
+  "runs": [
+    {
+      "name": "ci",
+      "runId": 46975889238,
+      "path": ".github/workflows/ci.yml",
+      "total": 6,
+      "jobs": [
+        {
+          "id": 143803097259,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Ugqw",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097259",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803097259",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "source",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097259",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097528,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UhuA",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097528",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803097528",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "board-targets",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097528",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097751,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Uilw",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097751",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803097751",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "wasm",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097751",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097777,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UisQ",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097777",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803097777",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Native arm64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097777",
+          "labels": [
+            "ubuntu-24.04-arm"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097792,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UiwA",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097792",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803097792",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Native x64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097792",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803098357,
+          "run_id": 46975889238,
+          "workflow_name": "CrispBASIC native and WASM runtimes",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889238",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Uk9Q",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803098357",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238/job/143803098357",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "imported-history",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803098357",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        }
+      ]
+    },
+    {
+      "name": "arm",
+      "runId": 46975889127,
+      "path": ".github/workflows/cpu-emulation.yml",
+      "total": 2,
+      "jobs": [
+        {
+          "id": 143803096080,
+          "run_id": 46975889127,
+          "workflow_name": "CrispBASIC ARM CPU emulation",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UcEA",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803096080",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889127/job/143803096080",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "linux-arm64 on cortex-a53",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803096080",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097170,
+          "run_id": 46975889127,
+          "workflow_name": "CrispBASIC ARM CPU emulation",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UgUg",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097170",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889127/job/143803097170",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "linux-armv7 on cortex-a7",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097170",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        }
+      ]
+    },
+    {
+      "name": "sdl",
+      "runId": 46975889119,
+      "path": ".github/workflows/sdl-bundles.yml",
+      "total": 8,
+      "jobs": [
+        {
+          "id": 143803096878,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UfLg",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803096878",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803096878",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full SDL ARMv7 CPU execution",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803096878",
+          "labels": [
+            "ubuntu-24.04-arm"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097271,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Ugtw",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097271",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097271",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full native SDL windows-x64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097271",
+          "labels": [
+            "windows-2025"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097398,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UhNg",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097398",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097398",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full SDL linux-x64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097398",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097441,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UhYQ",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097441",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097441",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full SDL linux-arm64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097441",
+          "labels": [
+            "ubuntu-24.04-arm"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097479,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Uhhw",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097479",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097479",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full SDL single offline HTML page",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097479",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097602,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UiAg",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097602",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097602",
+          "status": "in_progress",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:38:48Z",
+          "completed_at": null,
+          "name": "Full native SDL macos-x64",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-02T21:38:49Z",
+              "completed_at": "2026-12-02T21:38:52Z"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-02T21:38:52Z",
+              "completed_at": "2026-12-02T21:38:55Z"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-02T21:38:55Z",
+              "completed_at": "2026-12-02T21:39:00Z"
+            },
+            {
+              "name": "Install native macOS assembler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-02T21:39:00Z",
+              "completed_at": "2026-12-02T21:39:14Z"
+            },
+            {
+              "name": "Install pinned native Windows assembler",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-12-02T21:39:14Z",
+              "completed_at": "2026-12-02T21:39:14Z"
+            },
+            {
+              "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6,
+              "started_at": "2026-12-02T21:39:14Z",
+              "completed_at": "2026-12-02T21:39:14Z"
+            },
+            {
+              "name": "Build full native SDL and its complete pinned static dependencies",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 7,
+              "started_at": "2026-12-02T21:39:14Z",
+              "completed_at": null
+            },
+            {
+              "name": "Execute native source and relocated applications with exact graphics and audio checks",
+              "status": "pending",
+              "conclusion": null,
+              "number": 8,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Verify native packaging contracts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 9,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+              "status": "pending",
+              "conclusion": null,
+              "number": 10,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Retain native runtime packs and execution receipts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 11,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "pending",
+              "conclusion": null,
+              "number": 21,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "pending",
+              "conclusion": null,
+              "number": 22,
+              "started_at": null,
+              "completed_at": null
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097602",
+          "labels": [
+            "macos-15-intel"
+          ],
+          "runner_id": 1000540345,
+          "runner_name": "GitHub Actions 1000540345",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 143803097658,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UiOg",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097658",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097658",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full native SDL windows-arm64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097658",
+          "labels": [
+            "windows-11-arm"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        },
+        {
+          "id": 143803097715,
+          "run_id": 46975889119,
+          "workflow_name": "Full BBCSDL executable and offline page bundles",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889119",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1Uicw",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803097715",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119/job/143803097715",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:35:04Z",
+          "completed_at": null,
+          "name": "Full native SDL macos-arm64",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803097715",
+          "labels": [
+            "macos-15"
+          ],
+          "runner_id": null,
+          "runner_name": null,
+          "runner_group_id": null,
+          "runner_group_name": null
+        }
+      ]
+    },
+    {
+      "name": "windows",
+      "runId": 46975889267,
+      "path": ".github/workflows/windows-wasm.yml",
+      "total": 1,
+      "jobs": [
+        {
+          "id": 143803096389,
+          "run_id": 46975889267,
+          "workflow_name": "Windows WebAssembly toolchain qualification",
+          "head_branch": "fix/continuation-error-lines-20261202",
+          "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46975889267",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV_dKSc8AAAAhe1UdRQ",
+          "head_sha": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143803096389",
+          "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889267/job/143803096389",
+          "status": "in_progress",
+          "conclusion": null,
+          "created_at": "2026-12-02T21:35:04Z",
+          "started_at": "2026-12-02T21:38:18Z",
+          "completed_at": null,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-02T21:38:18Z",
+              "completed_at": "2026-12-02T21:38:20Z"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-02T21:38:20Z",
+              "completed_at": "2026-12-02T21:38:27Z"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-02T21:38:27Z",
+              "completed_at": "2026-12-02T21:38:33Z"
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-02T21:38:33Z",
+              "completed_at": "2026-12-02T21:38:33Z"
+            },
+            {
+              "name": "Check out the pinned SDK installer in a path containing spaces",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-02T21:38:33Z",
+              "completed_at": "2026-12-02T21:38:38Z"
+            },
+            {
+              "name": "Install the pinned Windows Emscripten SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-02T21:38:38Z",
+              "completed_at": "2026-12-02T21:39:03Z"
+            },
+            {
+              "name": "Build the restricted interpreter through the Windows batch entry point",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-02T21:39:03Z",
+              "completed_at": "2026-12-02T21:39:13Z"
+            },
+            {
+              "name": "Require all shell-free resolver contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-02T21:39:13Z",
+              "completed_at": "2026-12-02T21:39:13Z"
+            },
+            {
+              "name": "Require actual WASM toolchain tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-02T21:39:13Z",
+              "completed_at": "2026-12-02T21:39:18Z"
+            },
+            {
+              "name": "Execute the freshly built restricted interpreter and CLI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-02T21:39:18Z",
+              "completed_at": "2026-12-02T21:39:27Z"
+            },
+            {
+              "name": "Build both application routes and compare two executions with fixed bytes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-02T21:39:27Z",
+              "completed_at": "2026-12-02T21:39:34Z"
+            },
+            {
+              "name": "Require production compiled application host and worker contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-02T21:39:34Z",
+              "completed_at": "2026-12-02T21:39:39Z"
+            },
+            {
+              "name": "Execute production compiled application hosts and every logical board profile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-02T21:39:39Z",
+              "completed_at": "2026-12-02T21:40:06Z"
+            },
+            {
+              "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 14,
+              "started_at": "2026-12-02T21:40:06Z",
+              "completed_at": null
+            },
+            {
+              "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+              "status": "pending",
+              "conclusion": null,
+              "number": 15,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Preserve compiler commands, complete binaries and execution receipts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 16,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Check out the pinned SDK installer in a path containing spaces",
+              "status": "pending",
+              "conclusion": null,
+              "number": 29,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "pending",
+              "conclusion": null,
+              "number": 30,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "pending",
+              "conclusion": null,
+              "number": 31,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "pending",
+              "conclusion": null,
+              "number": 32,
+              "started_at": null,
+              "completed_at": null
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143803096389",
+          "labels": [
+            "windows-2025"
+          ],
+          "runner_id": 1000540340,
+          "runner_name": "GitHub Actions 1000540340",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    }
+  ]
+}

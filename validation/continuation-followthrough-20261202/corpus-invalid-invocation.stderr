@@ -1,0 +1,7 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Error: Unknown or incomplete argument: --json
+    at main (file:///workspace/scratch/85104f558d01/crispbasic/scripts/audit-corpus.mjs:314:53)
+    at file:///workspace/scratch/85104f558d01/crispbasic/scripts/audit-corpus.mjs:327:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)

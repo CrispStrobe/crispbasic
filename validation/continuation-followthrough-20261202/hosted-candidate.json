@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-02 21:35:21 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "pr": 65,
+  "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+  "main": "7d7134cddf2035773da888157ab07e2a674c33be",
+  "labels": [
+    "ci:compiler",
+    "hold"
+  ],
+  "state": "open",
+  "merge": {
+    "sha": "bf803e876133d7b11eaa98be2b10c0d33418086b",
+    "tree": "7bc3549188f83706fc3c9f66cc8a7cfe48356cdc",
+    "parents": [
+      "7d7134cddf2035773da888157ab07e2a674c33be",
+      "1f1702e0e491c56c9242714aa8c4b0e880895dbc"
+    ],
+    "orderedParentsMatch": true
+  },
+  "qualification": {
+    "selected": 26,
+    "passed": 0,
+    "queued": 17,
+    "notCreatedYet": 9,
+    "complete": false
+  },
+  "notes": [
+    "All currently materialized selected jobs were queued with no execution steps at collection time.",
+    "Nine CI jobs depend on the WASM build and had not been created yet.",
+    "Reported workflow PR/base associations are mutable metadata, not proof of executed checkout.",
+    "No job checkout logs or execution artifacts are claimed for this candidate snapshot.",
+    "PR remains held. No remote mutation or retry was performed by this audit."
+  ],
+  "requiredJobs": [
+    {
+      "key": ".github/workflows/ci.yml: source",
+      "status": "queued",
+      "jobId": 143803097259
+    },
+    {
+      "key": ".github/workflows/ci.yml: imported-history",
+      "status": "queued",
+      "jobId": 143803098357
+    },
+    {
+      "key": ".github/workflows/ci.yml: board-targets",
+      "status": "queued",
+      "jobId": 143803097528
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native x64",
+      "status": "queued",
+      "jobId": 143803097792
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native arm64",
+      "status": "queued",
+      "jobId": 143803097777
+    },
+    {
+      "key": ".github/workflows/ci.yml: wasm",
+      "status": "queued",
+      "jobId": 143803097751
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "status": "not-created",
+      "jobId": null
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "status": "queued",
+      "jobId": 143803097170
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "status": "queued",
+      "jobId": 143803096080
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "status": "queued",
+      "jobId": 143803097398
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "status": "queued",
+      "jobId": 143803097441
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "status": "queued",
+      "jobId": 143803096878
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "status": "queued",
+      "jobId": 143803097715
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "status": "queued",
+      "jobId": 143803097602
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "status": "queued",
+      "jobId": 143803097271
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "status": "queued",
+      "jobId": 143803097658
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "status": "queued",
+      "jobId": 143803097479
+    },
+    {
+      "key": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "status": "queued",
+      "jobId": 143803096389
+    }
+  ],
+  "workflows": [
+    {
+      "id": 46975889127,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889127",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "createdAt": "2026-12-02T21:35:03Z",
+      "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+      "reportedPullRequests": [
+        {
+          "number": 65,
+          "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+          "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc"
+        }
+      ],
+      "jobs": [
+        {
+          "id": 143803096080,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097170,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        }
+      ]
+    },
+    {
+      "id": 46975889238,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238",
+      "path": ".github/workflows/ci.yml",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "createdAt": "2026-12-02T21:35:03Z",
+      "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+      "reportedPullRequests": [
+        {
+          "number": 65,
+          "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+          "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc"
+        }
+      ],
+      "jobs": [
+        {
+          "id": 143803097259,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097528,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097751,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097777,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097792,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803098357,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        }
+      ]
+    },
+    {
+      "id": 46975889119,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "createdAt": "2026-12-02T21:35:03Z",
+      "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+      "reportedPullRequests": [
+        {
+          "number": 65,
+          "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+          "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc"
+        }
+      ],
+      "jobs": [
+        {
+          "id": 143803096878,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097271,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097398,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097441,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097479,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097602,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097658,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        },
+        {
+          "id": 143803097715,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        }
+      ]
+    },
+    {
+      "id": 46975889267,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46975889267",
+      "path": ".github/workflows/windows-wasm.yml",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "createdAt": "2026-12-02T21:35:03Z",
+      "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+      "reportedPullRequests": [
+        {
+          "number": 65,
+          "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+          "head": "1f1702e0e491c56c9242714aa8c4b0e880895dbc"
+        }
+      ],
+      "jobs": [
+        {
+          "id": 143803096389,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "attempt": 1,
+          "runner": null,
+          "steps": 0,
+          "executedCheckout": null
+        }
+      ]
+    }
+  ],
+  "excludedWorkflows": [
+    {
+      "id": 46975889186,
+      "path": ".github/workflows/compact-targets.yml",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 46975889146,
+      "path": ".github/workflows/direct-targets.yml",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "sources": [
+    "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs?head_sha=1f1702e0e491c56c9242714aa8c4b0e880895dbc&event=pull_request&per_page=100",
+    "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/65",
+    "https://api.github.com/repos/CrispStrobe/crispbasic/branches/main",
+    "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/bf803e876133d7b11eaa98be2b10c0d33418086b"
+  ],
+  "policyFileVerification": {
+    "candidate": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+    "testedLocalCommit": "7234a2ae3fef87f6088e95530ff083de097378c0",
+    "files": [
+      {
+        "path": ".github/scripts/auto-merge.mjs",
+        "sha": "8f9d5fd2bb4ad1009fa1961de142485bef506f2a",
+        "local": "8f9d5fd2bb4ad1009fa1961de142485bef506f2a",
+        "same": true
+      },
+      {
+        "path": ".github/tests/auto-merge.test.mjs",
+        "sha": "7624d12ea65c721247101e32da86fda4b69d7f1e",
+        "local": "7624d12ea65c721247101e32da86fda4b69d7f1e",
+        "same": true
+      },
+      {
+        "path": ".github/README.md",
+        "sha": "d02987f09ffdebe9036881a97190f8352433eccd",
+        "local": "d02987f09ffdebe9036881a97190f8352433eccd",
+        "same": true
+      }
+    ]
+  },
+  "armRecheck": {
+    "collectedAt": "2026-12-02 21:37:41 UTC",
+    "jobs": [
+      {
+        "id": 143803096080,
+        "name": "linux-arm64 on cortex-a53",
+        "status": "queued",
+        "conclusion": null,
+        "runner": null,
+        "steps": 0
+      },
+      {
+        "id": 143803097170,
+        "name": "linux-armv7 on cortex-a7",
+        "status": "queued",
+        "conclusion": null,
+        "runner": null,
+        "steps": 0
+      }
+    ],
+    "notes": "Both ARM jobs remained queued without a runner or execution steps; no actual guest qualification available yet."
+  }
+}

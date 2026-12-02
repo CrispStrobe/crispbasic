@@ -1,0 +1,39 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "base": "7d7134cddf2035773da888157ab07e2a674c33be",
+  "originalCandidate": "bec83d63090b60c7fcab1f57d5997c3a336fcbd5",
+  "candidate": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+  "tree": "7bc3549188f83706fc3c9f66cc8a7cfe48356cdc",
+  "checkpoints": [
+    {
+      "purpose": "ARMv7 reference expectations and observable stores",
+      "local": "6f2aa259f01ee23caa72aa9543d452397c88e7ac",
+      "remote": "0c0e770ed14f45587f4b1b3e1f8db0fde0abf340",
+      "tree": "307138f73a350fc5219405c101fbea49d251e79a"
+    },
+    {
+      "purpose": "Preserve actual merged main ancestry",
+      "local": "95db58584d58354027d9cf830bca2bb3061a62f8",
+      "remote": "ca7d035ee2dbf6605b40f7289a7d54edc7641eeb",
+      "tree": "307138f73a350fc5219405c101fbea49d251e79a"
+    },
+    {
+      "purpose": "Immutable executed-checkout qualification",
+      "local": "7234a2ae3fef87f6088e95530ff083de097378c0",
+      "remote": "989517c36d3f5519932241484fff5d8d71a5a5b6",
+      "tree": "e1238de643c4574a388e484acaa2084dc0db0532"
+    },
+    {
+      "purpose": "Compose independently reviewed policy and test repair",
+      "local": "40ef932bbb993cfc726990bbc0a444364872513c",
+      "remote": "349ea887edcf6e4a8240bd5f996c29c83733c9a0",
+      "tree": "1fed471f74193ba877dc6574d186d9487a660049"
+    },
+    {
+      "purpose": "Current plan and handoff",
+      "local": "11bbbcc",
+      "remote": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+      "tree": "7bc3549188f83706fc3c9f66cc8a7cfe48356cdc"
+    }
+  ]
+}

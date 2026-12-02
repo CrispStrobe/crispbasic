@@ -1,0 +1,204 @@
+{
+  "originalFixtures": 37,
+  "addedFixtures": 4,
+  "allOriginalSourcesAndDefaultOutputsUnchanged": true,
+  "records": [
+    {
+      "name": "source cursor: div-rhs-record",
+      "sourceSha256": "2f5b4cbb5b22687d37ab80a39335fe0676d54edb1f02d0a5850db62f0ba9ed96",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: div-lookahead-record",
+      "sourceSha256": "f163b5eda279c3b801f6213dc520ed663759f8663a3b4155871310c4c95f6cdd",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: exponent-before-lookahead",
+      "sourceSha256": "cfed3d9f91db3285c6a6d3e6c62c68eb1ec81d94eaf05b72c564b70698bef40a",
+      "defaultOutput": "18:20:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: parenthesis-before-lookahead",
+      "sourceSha256": "2c900deecd01463d3b2c8e6cc6bed051443c58f69581a798aa7dc0a1c7fc20dd",
+      "defaultOutput": "18:20:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: undefined-before-lookahead",
+      "sourceSha256": "402f08c95d613a4af3591ac7cd08175a7811f400bf6bd8e1c0a2e8fd0fc9c1b2",
+      "defaultOutput": "26:20:No such variable\r\n"
+    },
+    {
+      "name": "source cursor: undefined-after-lookahead",
+      "sourceSha256": "e2cffb72183cad1a50ac2ddb90286b86e3357a8e6ca756e528db3b9842567788",
+      "defaultOutput": "26:70:No such variable\r\n"
+    },
+    {
+      "name": "source cursor only: sqrt-argument-continuation",
+      "sourceSha256": "1f8d6244f02ac3d6e38f5d37062fda7b9101307fbc82cbf9eb366f7c73a96f75",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor only: sqrt-closing-continuation",
+      "sourceSha256": "da24073e23d27fa03779e35cb6e23768ec29d4ed0ea7a18759b2e171608d7a1c",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor only: sqrt-complete-before-continuation",
+      "sourceSha256": "b9dedc80914bf7ae2e11401d257e8b6ebd83307ae1a8d5d1c8a67fdef765f21a",
+      "defaultOutput": "20\r\n"
+    },
+    {
+      "name": "source cursor: three-record-div-lookahead",
+      "sourceSha256": "eeef687a743ab47007634f503333b042241844e4d8e0cd07f5c1b635271c3d01",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: after-return-caller-record",
+      "sourceSha256": "074b4296a194051127b7810447416b42ff7872ab56d11c0d412ac03105b37cd5",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: callee-error-record",
+      "sourceSha256": "cb95fdda18498c9eedb3a2b1e00a227f1ec134927314ec8ee36985766e1d63e8",
+      "defaultOutput": "18:200:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: first-argument-before-next",
+      "sourceSha256": "d821b7bc42b1ff9652ee4b399dd44def9f17a8e6c41f28c138255027f21af61b",
+      "defaultOutput": "26:20:No such variable\r\n"
+    },
+    {
+      "name": "source cursor: later-argument-record",
+      "sourceSha256": "c962f978286314dae6e0028bf94d0ad12a4948f7d44001c9701b2b53fc83e050",
+      "defaultOutput": "26:70:No such variable\r\n"
+    },
+    {
+      "name": "source cursor: mid-type-before-later-side-effect",
+      "sourceSha256": "655b757e89b790a7a3898e976bf55731feec22f3ad31ffc0afcd9167249723e3",
+      "defaultOutput": "6:20:Type mismatch\r\n"
+    },
+    {
+      "name": "source cursor: array-bound-before-later-side-effect",
+      "sourceSha256": "cb80f44e034eb135d4f466cc395e7f1e243c112805a588aaf58514ac1a2e1946",
+      "defaultOutput": "15:20:Bad subscript\r\n"
+    },
+    {
+      "name": "source cursor: assignment-overflow-after-continuation",
+      "sourceSha256": "557b8bbaaaffc1b7459396ecfa7bf47226ccc7f4619533e8884d100dceb64d33",
+      "defaultOutput": "20:70:Number too big\r\n"
+    },
+    {
+      "name": "source cursor only: continued-dim-negative-bound",
+      "sourceSha256": "eb1ea2ca1ac653009315c497ae3dc2ce445f2fa11e743f7dffacbc38ed2d643b",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor: colon-after-continuation",
+      "sourceSha256": "0c2e9eafbd2b0f289bf6911e034a8a09523e22eebfc5559f589aa655e2ea23b1",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: read-numeric-data-type",
+      "sourceSha256": "7a20329b6c32e779d07d4d7b935906f9ff02b131a879a85f7c55baed7a93688b",
+      "defaultOutput": "6:200:Type mismatch\r\n"
+    },
+    {
+      "name": "source cursor: read-data-undefined",
+      "sourceSha256": "2ccea0c037b5539bd6b186e40ed03b5f44c2afabc2deaad8d1b1973a4b20e21f",
+      "defaultOutput": "26:200:No such variable\r\n"
+    },
+    {
+      "name": "source cursor: read-data-overflow",
+      "sourceSha256": "b542ce74860aa720a813e172e3f75caba297df0df00d43feb8e491de55a9b8f2",
+      "defaultOutput": "20:200:Number too big\r\n"
+    },
+    {
+      "name": "source cursor: unnumbered-after-rhs",
+      "sourceSha256": "221bde747eb2ead964bdef03b1ffdb3276d44243a569a67ced6921940d9d6dc9",
+      "defaultOutput": "18:3:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: unnumbered-earlier-power",
+      "sourceSha256": "9982b241cc7b7a1fd654a2c01e8dd29d5ba7c5950141fa9c7148b1cccdb33008",
+      "defaultOutput": "18:2:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: read-success-restores-callsite",
+      "sourceSha256": "9f2f2b1fcb2c6c23bcfdac1a679978323636ece8fd2c4ef66f1bde5877fd81ec",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor: read-success-restores-callsite-named-data",
+      "sourceSha256": "05182f12ee81828c13c58971ba7304503025ed3ebf801f7c4f38c605299f11c4",
+      "defaultOutput": "18:70:Division by zero\r\n"
+    },
+    {
+      "name": "source cursor only: array-initializer-comma-before-continuation",
+      "sourceSha256": "f4918c5588245e972d474a09ab5ecdb696e131a91891ec41f3df82c201c66c24",
+      "defaultOutput": "20\r\n"
+    },
+    {
+      "name": "source cursor only: array-initializer-comma-after-continuation",
+      "sourceSha256": "681e96a470e6d29de6d15a7581b361bd0b35d1e45c371097c7d101121781b71f",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor: array-initializer-first-value-overflow",
+      "sourceSha256": "1f60829d981cd4e36b9401e4c7e80f5081be2391217bec6d6a5523430b895f06",
+      "defaultOutput": "20:20:Number too big\r\n"
+    },
+    {
+      "name": "source cursor: array-initializer-later-value-overflow",
+      "sourceSha256": "10f205e9de57a25e66c366913e8f3797fce831dd1ead59fc9c1ea3e0ff4e6514",
+      "defaultOutput": "20:70:Number too big\r\n"
+    },
+    {
+      "name": "source cursor only: array-query-axis-later-record",
+      "sourceSha256": "0ac125a2d9d10000c58db4b1d2c0cedcc6a8cf21e58d116931b5df547cfc1e09",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor only: array-query-closing-record",
+      "sourceSha256": "e1646f381b212651e46ecd1cb238d611ded8ba842d9b687dfdab0efd912a83b4",
+      "defaultOutput": "70\r\n"
+    },
+    {
+      "name": "source cursor: whole-array-shape-later-record",
+      "sourceSha256": "58e1a9f4f34d5c4cf965e6669dcb164750ab0a35569e7c4720729426be8c247c",
+      "defaultOutput": "6:70:Type mismatch\r\n"
+    },
+    {
+      "name": "source cursor: whole-array-type-later-record",
+      "sourceSha256": "15845b86fc55cd272dd6d5d8de22a0ac8207523d534921cd3c513e8514054788",
+      "defaultOutput": "6:70:Type mismatch\r\n"
+    },
+    {
+      "name": "source cursor: no-cont-data-type",
+      "sourceSha256": "ba0127a387e46fb39a3b6225ad4684446833e5e7e705020dcea23e1815c12fff",
+      "defaultOutput": "6:200:Type mismatch\r\n"
+    },
+    {
+      "name": "source cursor: read-exhaustion-restores",
+      "sourceSha256": "80806054aa8d2fb59b5f886eff0a13e428f882e76608eacce43c33d29a1e89b9",
+      "defaultOutput": "42:70:Out of data\r\n"
+    },
+    {
+      "name": "source cursor: read-success-second-target",
+      "sourceSha256": "872be6f83a1a33aa1d380b31f03a39c86c51ecf9f4af429592e3cddafcb80425",
+      "defaultOutput": "15:70:Bad subscript\r\n"
+    }
+  ],
+  "policy": [
+    {
+      "file": "debugger-stale-checkout.log",
+      "pr": 64,
+      "observed": "79297af116252e7a7ffd3606ed0925b9cb2379ac"
+    },
+    {
+      "file": "armv7-original-failure.log",
+      "pr": 65,
+      "observed": "baff550c96d2a052fe66b6cf3997caa31d6d73fa"
+    }
+  ]
+}

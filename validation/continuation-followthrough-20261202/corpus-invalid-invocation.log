@@ -1,0 +1,4 @@
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 audit:corpus
+> node scripts/audit-corpus.mjs --json
+
