@@ -314,6 +314,8 @@ test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () =
     const portable = jobBlock(workflow, 'portable-cli');
     const runners = portable.match(/^        runner: \[([^\]]+)\]\s*$/m)?.[1].split(',').map(value => value.trim());
     assert.deepEqual(runners, ['ubuntu-24.04-arm', 'macos-15', 'macos-15-intel', 'windows-2025', 'windows-11-arm']);
+    assert.match(portable, /^        run: node --test tests\/release-verify\.test\.mjs$/m,
+        'the actual host verifies npm inventory, lifecycle suppression and temporary paths');
     const macos = jobBlock(workflow, 'macos-compiler');
     assert.match(macos, /- \{runner: macos-15, arch: arm64\}/);
     assert.match(macos, /- \{runner: macos-15-intel, arch: x64\}/);
