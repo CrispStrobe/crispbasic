@@ -842,8 +842,8 @@ continues to apply.
   by default) to support the pinned native BBCSDL default on-disk `PRINT#` and
   `INPUT#` format: untagged five-byte numeric records and forward string bytes
   terminated by CR. File encoding is separate from the compiler's arithmetic
-  profile. Alternate tagged/64-bit record modes selected through unsupported
-  OS commands such as `*FLOAT64` remain outside this lane. Cross-read files
+  profile. Alternate 64-bit/80-bit numeric record modes selected through
+  unsupported OS commands such as `*FLOAT64` remain outside this lane. Cross-read files
   written by native BBCSDL and generated C in both directions.
 - **DoD**:
   - [ ] Differential byte-for-byte interoperability tests where BBCSDL writes
