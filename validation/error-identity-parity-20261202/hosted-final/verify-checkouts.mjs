@@ -3,7 +3,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 const root=dirname(fileURLToPath(import.meta.url));
-const sourceRoot=resolve(process.argv[2]||join(root,'../../crispbasic'));
+// Run from the saved evidence checkout, or pass an implementation checkout.
+const sourceRoot=resolve(process.argv[2]||join(root,'../../..'));
 const policyFile=join(sourceRoot,'.github/scripts/auto-merge.mjs');
 const gate=JSON.parse(readFileSync(join(root,'expected-gate.json')));
 if(createHash('sha256').update(readFileSync(policyFile)).digest('hex')!==gate.policySourceSha256)throw new Error('Merge policy source differs from the recorded qualification policy');
