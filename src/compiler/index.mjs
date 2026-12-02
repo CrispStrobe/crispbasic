@@ -2020,7 +2020,7 @@ class Generator {
             } else if (f.kind === 'array') {
                 const bnames = f.bounds.map(x => {
                     const v = this.expression(x), b = this.fresh('bound');
-                    this.emit(`int32_t ${b} = cb_dimension_bound(${v});`);
+                    this.emit(`int32_t ${b} = cb_struct_dimension_bound(${v});`);
                     return b;
                 });
                 const bArr = this.fresh('bounds');
@@ -2940,7 +2940,7 @@ class Generator {
                             this.emit(`${sa}.declared = 1;`);
                             const dims = v.indices.map(x => {
                                 const value = this.expression(x), bound = this.fresh('bound');
-                                this.emit(`int32_t ${bound} = cb_dimension_bound(${value});`);
+                                this.emit(`int32_t ${bound} = cb_struct_dimension_bound(${value});`);
                                 return bound;
                             });
                             const b = this.fresh('bounds');

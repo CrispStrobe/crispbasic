@@ -56,5 +56,46 @@ export const structDimCases = [
         'PRINT "bound"', 'ERROR 99,"bound"', '=1'), output: 'bound\r\n99:7:bound\r\n'},
     {name: 'repeated structure DIM evaluates member bounds before comparing array shapes', source: source(
         onError, 'DIM a{(1) x%(1)}', 'DIM a{(2) x%(FNfail)}', 'END', 'DEF FNfail',
-        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), output: 'bound\r\n99:7:bound\r\n'}
+        'PRINT "bound"', 'ERROR 99,"bound"', '=1'), output: 'bound\r\n99:7:bound\r\n'},
+    ...[
+        ['nested inline to another prototype', 'DIM p{x%}:DIM a{sub{x%}}', 'DIM a{sub{}=p{}}', false],
+        ['nested prototype to inline', 'DIM p{x%}:DIM a{sub{}=p{}}', 'DIM a{sub{x%}}', false],
+        ['nested inline to its own prototype', 'DIM a{sub{x%}}', 'DIM a{sub{}=a.sub{}}', true],
+        ['nested repeated prototype', 'DIM p{x%}:DIM a{sub{}=p{}}', 'DIM a{sub{}=p{}}', true],
+        ['nested different prototype', 'DIM p{x%},q{x%}:DIM a{sub{}=p{}}', 'DIM a{sub{}=q{}}', false],
+        ['scalar prototype to matching inline', 'DIM p{x%}:DIM a{}=p{}', 'DIM a{x%}', true],
+        ['array prototype to matching inline', 'DIM p{x%}:DIM a{(1)}=p{}', 'DIM a{(1) x%}', false],
+        ['scalar different prototype', 'DIM p{x%},q{x%}:DIM a{}=p{}', 'DIM a{}=q{}', false]
+    ].map(([label, first, second, accepted]) => ({
+        name: `repeated structure DIM distinguishes ${label}`,
+        source: source(onError, first, second, 'PRINT "accepted"', 'END'),
+        output: accepted ? 'accepted\r\n' : '10:3:Bad DIM statement\r\n'
+    })),
+    {name: 'repeated structure DIM resolves missing prototypes before shape comparison', source: source(
+        onError, 'DIM a{(1) x%}', 'DIM a{(2)}=missing{}', 'END'), output: '6:3:Type mismatch\r\n'},
+    ...['DIM a{(-1) x%}', 'DIM a{(1) x%(-1)}'].map(statement => ({
+        name: `repeated structure DIM rejects negative bounds in ${statement}`,
+        source: source(onError, 'DIM a{(1) x%}', statement, 'END'), output: '10:3:Bad DIM statement\r\n'
+    })),
+    {name: 'repeated structure DIM preserves an outer constructor across a handled bound-function error', source: source(
+        'DIM a{(FNbound) x%}', 'a{(1)}.x%=7', 'DIM a{(FNbound) x%}', 'PRINT ;a{(1)}.x%', 'END',
+        'DEF FNbound', 'ON ERROR LOCAL =1', 'ERROR 99,"bound"', '=0'), output: '7\r\n'}
+];
+
+export const structDimAllocationCases = [
+    ...[
+        ['completed mismatched nested layout', 'DIM a{text$,sub{label$},arr$(2)}'],
+        ['partial nested layout before a bound error', 'DIM a{text$,sub{label$,arr$(1)},bad%(1 DIV 0)}'],
+        ['partial nested layout before a prototype error', 'DIM a{text$,sub{label$,arr$(1)},bad{}=missing{}}']
+    ].map(([label, declaration]) => ({
+        name: `repeated structure DIM frees ${label}`, allocationProbe: true,
+        source: source('DIM a{text$}:a.text$="preserved"', 'FOR i%=1 TO 10', 'PROCtry', 'NEXT',
+            'IF a.text$<>"preserved" THEN ERROR 99,"lost original structure"', 'PRINT "clean"', 'END',
+            'DEF PROCtry', 'ON ERROR LOCAL ENDPROC', declaration, 'ENDPROC'), output: 'clean\r\n'
+    })),
+    {name: 'repeated structure DIM frees rejected array prototypes', allocationProbe: true,
+        source: source('DIM a{(1) text$}:a{(1)}.text$="preserved"', 'FOR i%=1 TO 10', 'PROCtry', 'NEXT',
+            'IF a{(1)}.text$<>"preserved" THEN ERROR 99,"lost original array"', 'PRINT "clean"', 'END',
+            'DEF PROCtry', 'ON ERROR LOCAL ENDPROC', 'DIM a{(2) text$,sub{label$},arr$(2)}', 'ENDPROC'),
+        output: 'clean\r\n'}
 ];

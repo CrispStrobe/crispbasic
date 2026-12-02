@@ -1099,6 +1099,13 @@ static void cb_local_struct(cb_scope_record **scope, cb_struct_var *slot) {
     slot->ptr = NULL;
 }
 static size_t cb_struct_format_identity;
+static int32_t cb_struct_dimension_bound(cb_value value) {
+    int32_t bound;
+    if (value.string) { cb_release(value); cb_fail("type mismatch: number required"); }
+    bound = cb_as_int32(value); cb_release(value);
+    if (bound < 0) cb_fail("Bad DIM statement");
+    return bound;
+}
 static cb_struct *cb_struct_new(size_t count) {
     cb_struct *s = cb_allocate(sizeof *s);
     if (cb_struct_format_identity == SIZE_MAX) cb_fail("too many structure formats");
