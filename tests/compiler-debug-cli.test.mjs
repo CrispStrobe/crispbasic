@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -93,3 +93,37 @@ test('debug CLI supports clean mid-session quit termination', {skip: isWindows},
     assert.equal(receipt.status, 'terminated');
     assert.equal(receipt.stdout, '');
 });
+
+test('debug CLI reports a BASIC runtime failure to scripts and the calling shell', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-error-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'error.bas'), 'ERROR 42, "expected failure"\nEND\n');
+    const result = run(['error.bas', '--commands', 'continue', '--json'], dir);
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.status, 'error');
+    assert.equal(receipt.exitCode, 1);
+    assert.match(receipt.stderr, /error 42: expected failure/);
+});
+
+test('debug CLI timeout closes an idle interactive prompt without another input byte',
+    {skip: isWindows, timeout: 10000}, async t => {
+        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-idle-'));
+        t.after(() => rm(dir, {recursive: true, force: true}));
+        await writeFile(join(dir, 'idle.bas'), 'a%=1\nEND\n');
+        const child = spawn(process.execPath, [cli, 'debug', 'idle.bas', '--timeout', '2000'],
+            {cwd: dir, stdio: ['pipe', 'pipe', 'pipe']});
+        t.after(() => { child.kill('SIGKILL'); child.stdin.destroy(); });
+        let stdout = '', stderr = '';
+        child.stdout.on('data', chunk => { stdout += chunk; });
+        child.stderr.on('data', chunk => { stderr += chunk; });
+        // Keep stdin open: timeout must release readline itself, not depend on EOF.
+        const code = await new Promise((resolve, reject) => {
+            child.once('error', reject);
+            child.once('close', resolve);
+        });
+        assert.equal(code, 1, stdout + stderr);
+        assert.match(stdout, /Stopped \(entry\)/);
+        assert.match(stdout, /\(cbdbg\)/);
+        assert.match(stderr, /timed out after 2000 ms/);
+    });
