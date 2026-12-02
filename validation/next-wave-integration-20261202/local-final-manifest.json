@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "stage": "local-final",
+  "archive": {
+    "path": "local-final-evidence.tar.xz",
+    "bytes": 122756,
+    "sha256": "b539c0ff3f596653c3c9c78999798265a0e0100c842a455e53cdcd214907b550"
+  },
+  "files": [
+    {
+      "path": "extensions/extensions-portable-anchor-oracles.log",
+      "bytes": 344,
+      "sha256": "0dbb8fc7a2adcc9a2eb607041702d34410b44b205304d6204c723dc8efe2ce18"
+    },
+    {
+      "path": "extensions/extensions-portable-checkpoint.log",
+      "bytes": 2685,
+      "sha256": "c0dcbb120a67e59ac3a6a6b707258f1e0c838199ecbe18a106aacaea0c8bbb48"
+    },
+    {
+      "path": "extensions/extensions-portable-core-final.log",
+      "bytes": 14740,
+      "sha256": "e1a778dc32dbe0f7ff99daea8db8188dad98e2a5be1636d027e8a5e891c4bc1e"
+    },
+    {
+      "path": "extensions/extensions-portable-core-first.log",
+      "bytes": 6130,
+      "sha256": "01c24a952c2ce3af72998fa7d7b7f83be2c8e71c718e1fdf20c333fa7547c3f6"
+    },
+    {
+      "path": "extensions/portable-review.json",
+      "bytes": 3088,
+      "sha256": "b0bcf8b57b8f9f7a6870583e9ef736edfa673d8bb50536e7605f3f3755fbe798"
+    },
+    {
+      "path": "review/crispbasic-debug-record-integration.log",
+      "bytes": 322,
+      "sha256": "f9a2ce8f7836cc2d87434e589608efdde0d4268ded822828851261da8e624c47"
+    },
+    {
+      "path": "review/crispbasic-extension-peer-error-results-0537.json",
+      "bytes": 1268,
+      "sha256": "c4147857c337a240365aa0ca507cd3cdf49398b812ca761ad60f786ce19c40fe"
+    },
+    {
+      "path": "review/crispbasic-extension-peer-review-0537.json",
+      "bytes": 1744,
+      "sha256": "9c11f85946a34d867fb712cf767accc51ef39097aa16dc8a9a62ae0287d24ac8"
+    },
+    {
+      "path": "review/crispbasic-extension-peer-tests-0537.log",
+      "bytes": 2683,
+      "sha256": "969bb49c5611d8f730bc1e35e53b2a97254895ce4619dbafa88e4bbc0bc93b4b"
+    },
+    {
+      "path": "review/crispbasic-final-inventory-review-0537.json",
+      "bytes": 10739,
+      "sha256": "fa79b5da666157c520a4cc6e45d12a948f428ce8508f99c65f8b189b3a7d4599"
+    },
+    {
+      "path": "review/crispbasic-final-inventory-review-0537.py",
+      "bytes": 8964,
+      "sha256": "a513fb7b6788ae58c39431c29d94029a12a6057afff2100e23c5ef314ebbe14c"
+    },
+    {
+      "path": "root/final-compiler-full-strength.log",
+      "bytes": 58916,
+      "sha256": "973841289f30b85d26fb32ced69302c4ce76a3c6af1db20bc0e84d5682cc6359"
+    },
+    {
+      "path": "root/final-corpus.json",
+      "bytes": 509653,
+      "sha256": "eb481d199940493ab03057b51fc71c59c57d0101b636048f5ccfa4e0d7264014"
+    },
+    {
+      "path": "root/final-corpus.log",
+      "bytes": 1268,
+      "sha256": "a029e0d99ce64d60b53653fadc701389666197360ca26f12ac13d546b7410994"
+    },
+    {
+      "path": "root/final-debug-address-ub-diagnostic.log",
+      "bytes": 1632,
+      "sha256": "9791071547f691e7a1c2aa9bfcbc554b4347e4348880db288a979646ae26aa6f"
+    },
+    {
+      "path": "root/final-export.log",
+      "bytes": 36749,
+      "sha256": "04d1c45491c732ca2c431c99cccd2306d80b5bcc21818cd1bf3cc28bb8708841"
+    },
+    {
+      "path": "root/final-native-parity.log",
+      "bytes": 103304,
+      "sha256": "3e32a17a676863d177a88b011ca3947e1eabe2cef0b78058e05b8c72f00bcf9b"
+    },
+    {
+      "path": "root/final-source.log",
+      "bytes": 36540,
+      "sha256": "732424f749b5a4808628de8db3d8d17627f0c290367db329fa2e1357c652ab39"
+    },
+    {
+      "path": "root/final-wasm-parity.log",
+      "bytes": 93659,
+      "sha256": "437ab6c5e0ca499bf183c63143858160c91be7a67683f0629cbbd202fb5d794a"
+    },
+    {
+      "path": "root/final-workflow.log",
+      "bytes": 7538,
+      "sha256": "4caa773712be46dc42c8fbf635640a993418f958b9bd2cf7a69ef9912a26867e"
+    },
+    {
+      "path": "source-identity.json",
+      "bytes": 34786,
+      "sha256": "e3293be7e323e4fb074bde917d34c26e7ecd7dde4c59dba62055567fc3ee6ffc"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 11874,
+      "sha256": "431fe2cbdea746c42949d479864f3e0e467b869fedd795f70a52f60c0450fc35"
+    }
+  ]
+}

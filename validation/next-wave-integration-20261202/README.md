@@ -4,6 +4,54 @@ This evidence branch preserves the work behind
 [integration PR #60](https://github.com/CrispStrobe/crispbasic/pull/60).
 It is a receipt branch, not an implementation branch to merge.
 
+## Complete local composition check
+
+Published code checkpoint `c5bae93af5549c96c738e5f3840a8e498cd19aa4`
+and tested local checkpoint `d2c101b5e8762bc2e0b931701944d6c26cd9f51a`
+have exactly tree `d22caea26dc292fd8f758d63b9903c69479e8947`.
+The independent final inventory verifies all five original PR heads as
+ancestors, all earlier test registrations, new package exports, both Windows
+selected lists, unchanged interpreter inputs and an unchanged merge policy.
+Component PRs are held for the one combined qualification in #60.
+
+| Local gate | Recorded result |
+| --- | --- |
+| Source suite | 382 passed; zero failures or skips |
+| Full compiler suite | 526 passed, 35 explicit toolchain/platform skips, one local LeakSanitizer/ptrace failure before debugger startup |
+| Native compiler parity | 927 passed; zero failures or skips |
+| WASM compiler parity | 818 passed; zero failures or skips |
+| Workflow contracts | 90 passed; zero failures or skips |
+| Exact consumer export | 870 Git files/modes verified; all 382 exported source tests passed |
+| Execution corpus | 97 unchanged programs, 170 compiled executions, 154 exact comparisons, zero unexpected failures |
+| Final debugger address/UB diagnostic | 16 passed; leak detection explicitly disabled for this diagnostic only |
+
+The full parity commands retain every package-listed test, assertion and
+budget; only Node test-file concurrency is limited to two. The execution
+corpus reports its 48 expected emission refusals and unavailable native pin
+references separately. Overlapping suite totals must not be added.
+
+The final composition also restores the caller's BASIC `ERL` after successful
+function return. Before-fix portable tests reproduced `ERL=140` instead of
+the caller's `60` in all three generated profiles. New native/WASM fixed
+fixtures distinguish caller line 20, continued caller line 90 and callee line
+200. Peer review independently reproduced all three against both oracles and
+all three generated profiles. Both Windows jobs require the new portable
+clock/condition artifact-execution tests and retain the file-record checks.
+
+The composed debugger/record test passes in both numeric profiles: it confirms
+that `PRINT#` remains buffered before `CLOSE#`, cooperative cancellation flushes
+the unchanged 22-byte native reference anchor, and debug-stepped `INPUT#`
+reads separately seeded reference bytes with exact snapshots. A bare function
+condition executes its side effect exactly once through step/step-out.
+
+`local-final-evidence.tar.xz` and its manifest preserve root suite logs, the
+complete corpus receipt, failed/corrected portable tests, source fingerprints,
+publication mappings and independent reviews. The full-strength sanitizer
+failure is preserved, and the required committed test was not relaxed.
+Successful hosted execution remains necessary before integration. A later
+documentation-only checkpoint may record these results; it must retain this
+code and test identity, and still pass the current-head/current-base gate.
+
 ## Interim checkpoint
 
 The reviewed base is `7039cfc71244b340274905fa7d93f06b7da0b8d7`. The integration
