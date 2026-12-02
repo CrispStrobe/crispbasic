@@ -638,9 +638,9 @@ static void cb_capture_array(cb_scope_record **scope,cb_array *array) {
 #endif
 static void cb_local_array(cb_scope_record **scope,cb_array *array) {
     cb_scope_record *record=cb_allocate(sizeof *record);
-#ifdef CB_ARRAY_REFERENCES
+    /* LOCAL creates a present null name even when no shared-array references
+     * are needed. Returning restores that name, not a never-seen binding. */
     if(!array->dimensions && array->kind>=0)array->kind=-2;
-#endif
     record->array=1;record->address=array;record->saved.vector=*array;record->next=*scope;*scope=record;
     memset(array,0,sizeof *array);
     /* Mark a present but undimensioned LOCAL binding without another field.
