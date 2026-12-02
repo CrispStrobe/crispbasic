@@ -48,11 +48,28 @@ LLVM-MinGW toolchain. Both launcher and runtime must be ARM64 PE executables.
 The host patch preserves Windows ARM64's separate integer and floating-point
 argument registers for native `SYS` calls. The execution gate runs the actual
 host, tests mixed integer/double SDL calls and inline ARM64 assembly, and
-executes each relocated application twice. These are execution requirements;
-the new gate must pass at the candidate revision before it establishes support.
+executes each relocated application twice. The native Windows ARM64 SDL job
+passed in the complete #49 qualification at candidate
+`fbb72e4112008d6fdbc405d85a16a6e5254924c2`, merged as
+`8353c95b4faad6765332f9aaf2a93e8ca8860235` with the same tested tree.
+The [immutable final receipts](https://github.com/CrispStrobe/crispbasic/tree/b578fdc2513b0a5959622d7169cbc6c41c53b256/validation/combined-qualification-20261202/hosted-final)
+also record successful native compiler and portable CLI ARM64 jobs. This
+qualifies those actual Windows ARM64 executions; Windows native compiled
+graphics pipes remain explicitly unsupported.
+
+These Windows ARM64 jobs also passed in the full 26-job qualification for
+[PR #53](https://github.com/CrispStrobe/crispbasic/pull/53), candidate
+`6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, merged as supplier
+`944b88cc20b0e32944dd66f010fce2d395cec4c1` with tree
+`ce9400d9578710b80895956d70e28199deff3509`. The
+[latest immutable evidence](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+records every job and its actual execution steps, including the two Linux
+setup retries that recovered from Ubuntu package-index mismatches.
+
 The [Windows ARM64 cross-build record](validation/desktop-arm64-signing-20261201/README.md#executed-windows-arm64-cross-build)
 documents a successful full LLVM-MinGW build, ARM64 PE/system-DLL inspection
-and exact package-resource checks; native execution is still required.
+and exact package-resource checks; it is historical cross-build evidence,
+superseded for native execution by the combined qualification above.
 
 SDL web qualification runs Chromium, Firefox and Linux WebKit. Android/iOS
 packaging, credentialed Developer ID/notarization qualification, and actual
@@ -243,18 +260,18 @@ also remains a separate consumer.
 
 ## Work still needed for broader parity
 
-- Complete native execution qualification of the new Windows ARM64 SDL pack
-  and credentialed qualification of optional Developer ID/notarized macOS
-  distributions. All four desktop packages have native execution gates;
-  use the qualification records to distinguish implemented gates from passes.
-- Qualify the composed native graphics route on every selected Linux/macOS
-  host, and implement/qualify a Windows transport before enabling it there.
+- Perform credentialed qualification of optional Developer ID/notarized macOS
+  distributions. The native SDL packages, including Windows ARM64, passed the
+  recorded #53 hosted gate; those executions do not establish a publicly
+  signed and notarized distribution.
+- Implement and qualify a Windows compiled-graphics transport before enabling
+  it there. The composed native graphics route passed its selected Linux
+  x64/ARM64 and macOS x64/ARM64 jobs in the same recorded qualification.
   Ordinary compiled `INPUT` still uses finite supplied input; graphical key
   requests remain a separate route.
-- Execution on further browser/device environments. Windows ARM64 now has a
-  separate native C compiler gate in addition to its portable CLI gate; neither
-  establishes SDL behavior; the new ARM64 SDL gate supplies its own evidence,
-  and physical desktop device behavior remains a separate qualification.
+- Execute on further browser/device environments. The recorded native,
+  portable and SDL jobs qualify their respective routes; physical desktop
+  displays, input peripherals and audio devices remain separate qualification.
 - Display/peripheral adapters for boards that have hardware beyond the
   documented digital-I/O/timing and console interfaces.
 - Physical-board and desktop-device qualification where only build or

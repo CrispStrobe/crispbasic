@@ -16,11 +16,7 @@
 #include <limits.h>
 static const unsigned char marker[16] = "CRISPSDLBNDL1";
 static volatile sig_atomic_t child_pid;
-static volatile sig_atomic_t pending_signal;
-static void forward_signal(int signo) {
-    if (child_pid > 0) kill((pid_t)child_pid, signo);
-    else pending_signal = signo;
-}
+static void forward_signal(int signo) { if (child_pid > 0) kill((pid_t)child_pid, signo); }
 static uint32_t u32(const unsigned char *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
@@ -154,12 +150,21 @@ int main(int argc, char **argv) {
     }
     arguments[offset] = runtime; arguments[offset + 1] = source;
     for (int i = 1; i < argc; ++i) arguments[offset + i + 1] = argv[i];
+    /* Keep forwarded signals blocked until the parent publishes the PID
+     * and the child restores the default handlers. */
+    sigset_t forwarded, original_mask;
+    sigemptyset(&forwarded);
+    sigaddset(&forwarded, SIGINT);
+    sigaddset(&forwarded, SIGTERM);
+    sigaddset(&forwarded, SIGHUP);
+    if (sigprocmask(SIG_BLOCK, &forwarded, &original_mask)) { free(arguments); goto fail; }
     struct sigaction action = {0};
     action.sa_handler = forward_signal; sigemptyset(&action.sa_mask);
     sigaction(SIGINT, &action, NULL); sigaction(SIGTERM, &action, NULL); sigaction(SIGHUP, &action, NULL);
     pid_t child = fork();
     if (!child) {
         signal(SIGINT, SIG_DFL); signal(SIGTERM, SIG_DFL); signal(SIGHUP, SIG_DFL);
+        sigprocmask(SIG_SETMASK, &original_mask, NULL);
         setenv("CRISP_BASIC_SOURCE", source, 1);
         setenv("CRISP_BASIC_PROGRAM_PATH", source, 1);
         setenv("CRISP_BASIC_BATCH", "1", 1);
@@ -169,9 +174,9 @@ int main(int argc, char **argv) {
         perror("CrispBASIC SDL runtime"); _exit(126);
     }
     free(arguments);
+    if (child > 0) child_pid = child;
+    sigprocmask(SIG_SETMASK, &original_mask, NULL);
     if (child < 0) goto fail;
-    child_pid = child;
-    if (pending_signal) kill(child, (int)pending_signal);
     int status;
     while (waitpid(child, &status, 0) < 0) if (errno != EINTR) goto fail;
     child_pid = 0;
