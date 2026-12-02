@@ -20,7 +20,7 @@ const REQUIRED_TARBALL_ENTRIES = [
     'bin/crispbasic.mjs',
     'src/compiler/index.mjs'
 ];
-const FORBIDDEN_TARBALL_PREFIXES = ['.build/', '.git/', 'node_modules/', '.env'];
+const FORBIDDEN_PATH_PARTS = new Set(['.build', '.git', 'node_modules']);
 
 async function fileExists(p) {
     try {
@@ -36,8 +36,26 @@ function collectExportTargets(value, out = []) {
         out.push(value);
     } else if (value && typeof value === 'object') {
         for (const v of Object.values(value)) collectExportTargets(v, out);
+    } else if (value !== null && value !== undefined) {
+        out.push(value); // Report invalid targets instead of silently ignoring them.
     }
     return out;
+}
+
+function packagePath(value) {
+    if (typeof value !== 'string' || !value || value.includes('\0') || /[\\:*?]/.test(value)) return null;
+    const clean = value.replace(/^\.\//, '');
+    if (clean.split('/').some(part => !part || part === '.' || part === '..')) return null;
+    return clean;
+}
+
+function forbiddenPackagePath(value) {
+    return value.split('/').some(part => FORBIDDEN_PATH_PARTS.has(part) || part === '.env' || part.startsWith('.env.'));
+}
+
+function gitStatus(root) {
+    return execFileSync('git', ['-C', root, 'status', '--porcelain=v1', '--untracked-files=all'],
+        {encoding: 'utf8', timeout: 10000}).trim();
 }
 
 export async function verifyRelease({
@@ -57,15 +75,21 @@ export async function verifyRelease({
     if (pkg.license !== 'BSD-3-Clause') errors.push(`expected license BSD-3-Clause, got ${pkg.license}`);
 
     const referencedPaths = new Set();
-    if (typeof pkg.main === 'string') referencedPaths.add(pkg.main);
+    if (pkg.main !== undefined) referencedPaths.add(pkg.main);
     if (typeof pkg.bin === 'string') referencedPaths.add(pkg.bin);
     else if (pkg.bin && typeof pkg.bin === 'object') {
         for (const v of Object.values(pkg.bin)) referencedPaths.add(v);
-    }
+    } else if (pkg.bin !== undefined) referencedPaths.add(pkg.bin);
     for (const target of collectExportTargets(pkg.exports)) referencedPaths.add(target);
 
+    const requiredEntries = new Set([...REQUIRED_TARBALL_ENTRIES, ...REQUIRED_DOCS]);
     for (const rel of referencedPaths) {
-        const clean = rel.replace(/^\.\//, '');
+        const clean = packagePath(rel);
+        if (!clean) {
+            errors.push(`package.json referenced path must be a literal package-relative file: ${JSON.stringify(rel)}`);
+            continue;
+        }
+        requiredEntries.add(clean);
         if (!(await fileExists(path.join(root, clean))))
             errors.push(`package.json referenced file missing or empty: ${rel}`);
     }
@@ -80,6 +104,7 @@ export async function verifyRelease({
     try {
         await access(changelogPath);
         changelogPresent = true;
+        requiredEntries.add('CHANGELOG.md');
         const changelog = await readFile(changelogPath, 'utf8');
         if (!changelog.trim()) errors.push('CHANGELOG.md is empty');
         if (expectedVersion && !changelog.includes(`## [${expectedVersion}]`) && !changelog.includes('## [Unreleased]'))
@@ -90,31 +115,42 @@ export async function verifyRelease({
 
     let gitClean = null;
     if (requireCleanGit) {
-        const status = execFileSync('git', ['-C', root, 'status', '--porcelain=v1'], {encoding: 'utf8'}).trim();
-        gitClean = status.length === 0;
-        if (!gitClean) errors.push(`git working tree is dirty:\n${status}`);
+        try {
+            const status = gitStatus(root);
+            gitClean = status.length === 0;
+            if (!gitClean) errors.push(`git working tree is dirty:\n${status}`);
+        } catch (error) {
+            gitClean = false;
+            errors.push(`cannot verify clean git working tree: ${error.message}`);
+        }
     }
 
     const cacheDir = await mkdtemp(path.join(tmpdir(), 'crispbasic-npm-cache-'));
     let packInfo = null;
     try {
-        const raw = execFileSync('npm', ['pack', '--dry-run', '--json', '--cache', cacheDir], {
+        const raw = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts', '--cache', cacheDir], {
             cwd: root,
             encoding: 'utf8',
             timeout: 60000
         });
         const parsed = JSON.parse(raw);
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        const files = (entry?.files || []).map(f => f.path);
+        if (!Array.isArray(parsed) || parsed.length !== 1 || !Array.isArray(parsed[0]?.files))
+            throw new Error('npm returned an invalid package inventory');
+        const entry = parsed[0];
+        if (entry.name !== pkg.name || entry.version !== pkg.version)
+            errors.push('npm package inventory metadata differs from package.json');
+        if (entry.files.some(file => !packagePath(file.path) || !Number.isSafeInteger(file.size) || file.size < 0))
+            throw new Error('npm returned an invalid file entry');
+        const files = entry.files.map(f => f.path);
         const fileSet = new Set(files);
-        for (const req of REQUIRED_TARBALL_ENTRIES) {
+        if (fileSet.size !== files.length) errors.push('npm package inventory contains duplicate paths');
+        for (const req of requiredEntries) {
             if (!fileSet.has(req)) errors.push(`npm pack tarball missing required entry: ${req}`);
+            else if (!entry.files.find(file => file.path === req).size)
+                errors.push(`npm pack tarball required entry is empty: ${req}`);
         }
         for (const f of files) {
-            for (const bad of FORBIDDEN_TARBALL_PREFIXES) {
-                if (f === bad || f.startsWith(bad))
-                    errors.push(`npm pack tarball includes forbidden path: ${f}`);
-            }
+            if (forbiddenPackagePath(f)) errors.push(`npm pack tarball includes forbidden path: ${f}`);
         }
         packInfo = {
             filename: entry?.filename ?? null,
@@ -127,9 +163,21 @@ export async function verifyRelease({
     } finally {
         await rm(cacheDir, {recursive: true, force: true});
     }
+    if (requireCleanGit && gitClean) {
+        try {
+            const status = gitStatus(root);
+            gitClean = status.length === 0;
+            if (!gitClean) errors.push(`git working tree became dirty during verification:\n${status}`);
+        } catch (error) {
+            gitClean = false;
+            errors.push(`cannot recheck clean git working tree: ${error.message}`);
+        }
+    }
 
     return {
         schemaVersion: 1,
+        scope: 'source-package-inventory',
+        lifecycleScripts: 'disabled',
         status: errors.length === 0 ? 'passed' : 'failed',
         name: pkg.name,
         version: pkg.version,
