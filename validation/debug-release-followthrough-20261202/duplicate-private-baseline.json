@@ -1,0 +1,71 @@
+{
+  "source": "s$=\"old\"\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nPRIVATE s$,s$\ns$+=\"x\"\nPRINT \"body:\";s$\nENDPROC\n",
+  "results": [
+    {
+      "kind": "native",
+      "status": "error",
+      "output": "",
+      "error": {
+        "kind": "basic",
+        "code": 31,
+        "message": "Incorrect arguments",
+        "basicLine": 6,
+        "line": 6,
+        "filename": "duplicate-private-baseline.bas"
+      }
+    },
+    {
+      "kind": "wasm",
+      "status": "error",
+      "output": "",
+      "error": {
+        "code": 31,
+        "message": "Incorrect arguments",
+        "basicLine": 6,
+        "kind": "basic",
+        "line": 6,
+        "filename": "duplicate-private-baseline.bas"
+      }
+    },
+    {
+      "kind": "compiled",
+      "revision": "82c1aaaa6aa6f1d3113369614bb6bf791fa7d987",
+      "numericProfile": "native-bbcsdl",
+      "build": 0,
+      "status": 0,
+      "signal": null,
+      "output": "body:x\r\nafter:old\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "compiled",
+      "revision": "82c1aaaa6aa6f1d3113369614bb6bf791fa7d987",
+      "numericProfile": "binary64",
+      "build": 0,
+      "status": 0,
+      "signal": null,
+      "output": "body:x\r\nafter:old\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "compiled",
+      "revision": "66f91b6a3846c623aa83a22cb5458b46a8cf888a",
+      "numericProfile": "native-bbcsdl",
+      "build": 0,
+      "status": 0,
+      "signal": null,
+      "output": "body:x\r\nafter:old\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "compiled",
+      "revision": "66f91b6a3846c623aa83a22cb5458b46a8cf888a",
+      "numericProfile": "binary64",
+      "build": 0,
+      "status": 0,
+      "signal": null,
+      "output": "body:x\r\nafter:old\r\n",
+      "stderr": ""
+    }
+  ]
+}
