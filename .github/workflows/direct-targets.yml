@@ -62,6 +62,7 @@ jobs:
           path: |
             .build/direct/riscv32
             .build/toolchains/riscv32/toolchain-provenance.json
+          include-hidden-files: true
           if-no-files-found: error
 
   sdk:
@@ -90,6 +91,7 @@ jobs:
         with:
           name: crispbasic-sdk-${{ matrix.target }}-${{ github.sha }}
           path: .build/direct
+          include-hidden-files: true
           if-no-files-found: error
 
   wasm:
@@ -132,6 +134,7 @@ jobs:
         with:
           name: crispbasic-wasm-${{ github.sha }}
           path: .build/direct
+          include-hidden-files: true
           if-no-files-found: error
 
   linux:
@@ -168,4 +171,5 @@ jobs:
         with:
           name: crispbasic-linux-${{ matrix.target }}-${{ github.sha }}
           path: .build/direct
+          include-hidden-files: true
           if-no-files-found: error

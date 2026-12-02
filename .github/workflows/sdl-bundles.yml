@@ -50,6 +50,13 @@ jobs:
           node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs
           node bin/crispbasic.mjs bundle examples/hello.bas --target ${{ matrix.target }} -o .build/hello-${{ matrix.target }} --json > .build/sdl-cli.json
           node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'${{ matrix.target }}');console.log(r.path,r.bytes)"
+      - name: Compare compiled native graphics with the pinned SDL renderer
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          SDL_VIDEODRIVER: x11
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: xvfb-run -a npm run test:compiler:sdl-native
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: crispbasic-full-sdl-${{ matrix.target }}-${{ github.sha }}
@@ -57,6 +64,7 @@ jobs:
             .build/sdl/native/${{ matrix.target }}/runtime/
             .build/hello-${{ matrix.target }}
             .build/sdl-cli.json
+            .build/native-sdl-qualification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -144,6 +152,13 @@ jobs:
         run: node .github/scripts/verify-desktop-sdl.mjs
       - name: Verify native packaging contracts
         run: node --test tests/sdl-desktop.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
+      - name: Compare compiled native graphics on macOS with the pinned SDL renderer
+        if: runner.os == 'macOS'
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: npm run test:compiler:sdl-native
       - name: Retain native runtime packs and execution receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -152,6 +167,7 @@ jobs:
           path: |
             .build/sdl/native/${{ matrix.target }}/runtime/
             .build/sdl-desktop-qualification/
+            .build/native-sdl-qualification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -234,6 +250,14 @@ jobs:
             assert.equal(interaction.expectedTests, 14);
             assert.equal(interaction.tests.length, 14);
             assert.ok(interaction.tests.every(test => test.status === 'passed'));
+            for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+              const readback = interaction.tests.find(test => test.name === `${target} readback matches actual full SDL source`);
+              assert.equal(readback.hostTextQueries.queryCount, 44);
+              assert.equal(readback.compiledTextQueries.queryCount, 44);
+              assert.equal(readback.compiledTextQueries.application.target, target);
+              assert.equal(readback.compiledTextQueries.application.sourceSha256, readback.hostTextQueries.sourceSha256);
+              assert.equal(readback.compiledTextQueries.outputSha256, readback.hostTextQueries.referenceOutputSha256);
+            }
             for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
               assert.equal(interaction.runtime[key], result.runtime[key], 'offline, live and interactive suites must execute the same graphical runtime');
           }
