@@ -53,6 +53,23 @@ and reserves 512 bytes for stack; that
 reservation is not proof that an arbitrary recursive or allocation-heavy
 program fits the board.
 
+## Source debugging
+
+`compileSource(source, {target: 'native', debug: true})` adds the version-1
+source debug protocol to C99 output. Use the public
+`@crispstrobe/crispbasic/compiled-native/debug` session host to run the compiled
+executable with physical-line breakpoints, step/next/step-out and read-only
+scalar snapshots. The protocol preserves full integer precision by returning
+numeric snapshot values as decimal strings. The option must be a boolean;
+omitted or false `debug` preserves ordinary generated C.
+
+The initial host requires POSIX descriptors. Compact/C89, cross-target and
+combined native graphics/debug configurations are explicitly refused.
+Managed native file I/O retains its separate `allowFileIO: true` opt-in and
+can be used with debugging; cooperative termination flushes its pending file
+records. The [debug protocol guide](docs/debug-protocol.md) specifies source
+mapping, call-depth, transport limits, cancellation and remaining capabilities.
+
 ## Supported language
 
 Source uses the same Latin-1 preparation and physical-line mapping as the

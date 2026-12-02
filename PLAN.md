@@ -912,7 +912,11 @@ continues to apply.
 - **Initial implementation**: #59 and its #60 reconciliation cover bare `IF`
   evaluation and the native C99 wall-clock string. Shared native/WASM condition
   fixtures and independently anchored native clock tests accompany the exact
-  target boundary. The ACK C89 profile and downstream corpus pin remain separate.
+  target boundary. The portable fixed-anchor tests are selected explicitly in
+  both Windows compiler jobs as well as `test:compiler`. Trapped errors after
+  successful function returns restore the caller's BASIC record; failures
+  inside the function retain the callee's record. The ACK C89 profile and
+  downstream corpus pin remain separate.
 - **DoD**:
   - [ ] Each added construct passes native + WASM differential parity suites
         and ASan/UBSan leak checks with zero regressions on existing refusal

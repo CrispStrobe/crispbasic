@@ -26,7 +26,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   evaluates once without making the following record conditional. Native C99
   `TIME$` returns the BBCSDL wall-clock format; compact and cross targets refuse
   it. A trapped string condition now releases its temporary and reports BASIC
-  error 6 (`Type mismatch`).
+  error 6 (`Type mismatch`). Errors after a successful function return restore
+  the caller's BASIC line, including continued records, while errors inside
+  the function retain the callee's line.
 - **SDL launcher signal handling**: forwarded signals remain blocked until the
   parent has installed the child PID and the child has restored its handlers.
   The deterministic fork-race regression is required in selected SDL jobs.
