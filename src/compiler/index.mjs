@@ -2751,6 +2751,10 @@ class Generator {
                     this.emit(`if (${array}.count < ${s.values.length + 1}u) {`);
                     this.indent++;
                     s.commas.forEach((comma, index) => this.sourceLine(comma.line, `${array}.count == ${index + 1}u`));
+                    // Finish has committed the in-capacity values and released
+                    // their staging buffer. Release the retained destination
+                    // before a caught capacity error abandons this C frame.
+                    this.emit(`cb_free_array(&${array});`);
                     this.emit('cb_fail("too many array initializers");');
                     this.indent--;
                     this.emit('}');

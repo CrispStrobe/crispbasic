@@ -95,3 +95,23 @@ test('caught square-root errors release owned arguments without accumulating all
         }
     }
 });
+
+test('caught initializer capacity errors release retained expression destinations', async t => {
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const counts = [];
+        for (const iterations of [1, 25]) {
+            // Preserve the original allocation counterexample, changing only
+            // the repetition count. The other full identity fixtures check
+            // ERR/ERL/REPORT$ and committed in-capacity values independently.
+            const source = `FOR i%=1 TO ${iterations}:PROCp:NEXT\nPRINT "done"\nEND\n` +
+                'DEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\n' +
+                'a%()=a%()+1,9\nENDPROC\n';
+            const run = await sanitized(t, source, numericProfile,
+                {preamble: allocationPreamble, harness: allocationHarness});
+            assert.equal(run.stdout.toString('latin1'), 'done\r\n');
+            assert.match(run.stderr.toString(), /^\d+\n$/);
+            counts.push(Number(run.stderr.toString()));
+        }
+        assert.equal(counts[1], counts[0], numericProfile + ' retains an abandoned initializer destination');
+    }
+});
