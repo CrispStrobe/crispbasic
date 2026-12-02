@@ -95,10 +95,55 @@ export async function collectPages(api, endpoint, field = null) {
 }
 
 function currentIntegration(run, pr, repo, baseSha) {
+    // GitHub updates these PR associations after a retarget/base advance.
+    // They select possible runs; only each job's immutable checkout log below
+    // can establish which test-merge actually executed.
     return run.event === 'pull_request' && run.head_sha === pr.head.sha &&
         run.head_repository?.full_name === repo && run.repository?.full_name === repo &&
         run.pull_requests?.some(item => item.number === pr.number &&
             item.head?.sha === pr.head.sha && item.base?.sha === baseSha && item.base?.ref === 'main');
+}
+
+const checkoutAction = 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262';
+
+export function checkoutShaFromLog(log, repo, prNumber) {
+    if (typeof log !== 'string' || Buffer.byteLength(log) > 32 * 1024 * 1024) {
+        throw new Error('Checkout log is unavailable or exceeds the 32 MiB limit');
+    }
+    const lines = log.replace(/^\uFEFF/, '').split(/\r?\n/)
+        .map(line => line.replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z /, ''));
+    const start = lines.findIndex(line => line.startsWith('##[group]Run '));
+    if (start < 0 || lines[start] !== `##[group]Run ${checkoutAction}`) {
+        throw new Error('First executed step is not the pinned checkout action');
+    }
+    // Restrict evidence to the initial checkout, before any candidate command
+    // or later SDK checkout can print a hash. All selected jobs start this way.
+    const next = lines.findIndex((line, index) => index > start && line.startsWith('##[group]Run '));
+    if (next < 0) throw new Error('Checkout log has no following step boundary');
+    const checkout = lines.slice(start, next);
+    if (!checkout.includes(`  repository: ${repo}`) || !checkout.includes(`Syncing repository: ${repo}`)) {
+        throw new Error('Checkout log does not identify the candidate repository');
+    }
+    const ref = `refs/remotes/pull/${prNumber}/merge`;
+    const fetched = [], checked = [], reported = [];
+    for (let index = 0; index < checkout.length; index++) {
+        // The pinned action uses an absolute git path; Windows quotes git.exe.
+        const command = checkout[index].match(/^\[command\](?:"[^"\r\n]*[\\/]git(?:\.exe)?"|[^\s\r\n]*[\\/]git(?:\.exe)?|git(?:\.exe)?) (.+)$/)?.[1];
+        if (!command) continue;
+        if (/^(?:-c protocol\.version=2 )?fetch /.test(command)) {
+            for (const match of command.matchAll(/(?:^| )\+([a-f0-9]{40}):(refs\/remotes\/pull\/\d+\/merge)(?= |$)/g)) {
+                if (match[2] !== ref) throw new Error('Checkout fetched a different pull request');
+                fetched.push(match[1]);
+            }
+        }
+        if (command.startsWith('checkout ')) checked.push(command);
+        if (command === 'log -1 --format=%H') reported.push(checkout[index + 1]);
+    }
+    if (!fetched.length || checked.length !== 1 || checked[0] !== `checkout --progress --force ${ref}` ||
+            reported.length !== 1 || !shaPattern.test(reported[0]) || fetched.some(sha => sha !== reported[0])) {
+        throw new Error('Checkout fetch, ref and final commit do not agree');
+    }
+    return reported[0];
 }
 
 function newest(a, b) {
@@ -179,6 +224,10 @@ export function evaluateEvidence({pr, repo, baseSha, files, runs, checks, status
     }
     for (const [name, {job}] of latest) {
         if (!successful(job)) reasons.push(`Qualification ${job.conclusion || job.status}: ${name}`);
+        else if (expected.has(name) && (!shaPattern.test(pr.merge_commit_sha || '') ||
+                job.checkoutSha !== pr.merge_commit_sha)) {
+            reasons.push(`Unverified current test-merge checkout: ${name}${job.checkoutError ? ` (${job.checkoutError})` : ''}`);
+        }
     }
     // An invalid workflow can fail before creating any jobs.
     for (const run of latestRun.values()) {
@@ -227,12 +276,13 @@ async function integrationIdentity(api, repo, pr, baseSha) {
         commit.parents[0].sha === baseSha && commit.parents[1].sha === pr.head.sha;
 }
 
-async function snapshot(api, repo, pr, baseSha, gateRunId) {
+async function snapshot(api, repo, pr, baseSha, gateRunId, checkoutCache) {
     const root = `repos/${repo}`;
     const files = await collectPages(api, `${root}/pulls/${pr.number}/files`);
     if (!Number.isInteger(pr.changed_files) || files.length !== pr.changed_files) throw new Error('Incomplete changed-file inventory');
     const runs = (await collectPages(api, `${root}/actions/runs?head_sha=${pr.head.sha}`, 'workflow_runs'))
         .filter(run => String(run.id) !== String(gateRunId));
+    const selected = expectedJobs(labelsOf(pr));
     // Run attempts and job pages must belong to the same snapshot. A retry or
     // concurrent qualification will be noticed by the second preflight below.
     for (const run of runs) {
@@ -248,7 +298,24 @@ async function snapshot(api, repo, pr, baseSha, gateRunId) {
             const jobs = await collectPages(api, `${root}/actions/runs/${run.id}/attempts/${attempt}/jobs`, 'jobs');
             for (const job of jobs) {
                 if (job.run_attempt !== undefined && job.run_attempt !== attempt) throw new Error('Job attempt identity changed');
-                run.jobs.push({...job, collectedAttempt: attempt});
+                const observed = {...job, collectedAttempt: attempt, checkoutSha: undefined, checkoutError: undefined};
+                if (successful(job) && selected.has(key(run.path, job.name))) {
+                    try {
+                        if (!Number.isSafeInteger(job.id) || job.id <= 0) throw new Error('Invalid job ID');
+                        const cacheKey = `${pr.number}/${job.id}`;
+                        if (!checkoutCache.has(cacheKey)) {
+                            const log = await api(`${root}/actions/jobs/${job.id}/logs`, {responseType: 'text'});
+                            checkoutCache.set(cacheKey, checkoutShaFromLog(log, repo, pr.number));
+                        }
+                        observed.checkoutSha = checkoutCache.get(cacheKey);
+                    } catch {
+                        // Missing/deleted logs, redirects/API failures and changed
+                        // action output are not qualification. Do not echo logs or
+                        // an API exception that might contain sensitive output.
+                        observed.checkoutError = 'checkout evidence unavailable or invalid';
+                    }
+                }
+                run.jobs.push(observed);
             }
         }
     }
@@ -263,6 +330,9 @@ export async function runAutoMerge({api, repo, policySha, targetSha = '', eventN
     if (eventName !== 'workflow_dispatch' && eventName !== 'workflow_run') throw new Error('Unsupported auto-merge event');
     if (eventName === 'workflow_run' && !shaPattern.test(targetSha)) throw new Error('Workflow completion lacks a head SHA');
     const root = `repos/${repo}`;
+    // Completed job IDs and their checkout logs are immutable. Reuse only parsed
+    // identities within this invocation; run/job status is still read twice.
+    const checkoutCache = new Map();
     const mainSha = async () => (await api(`${root}/git/ref/heads/main`)).object?.sha;
     if (await mainSha() !== policySha) { log('main advanced beyond the trusted policy checkout; waiting for a fresh invocation.'); return {merged: false}; }
     const prs = await collectPages(api, `${root}/pulls?state=open&base=main`);
@@ -278,7 +348,7 @@ export async function runAutoMerge({api, repo, policySha, targetSha = '', eventN
             log(`PR #${pr.number}: current clean test-merge identity is not available.`); continue;
         }
         const identity = fingerprint(pr, baseSha);
-        let reasons = evaluateEvidence(await snapshot(api, repo, pr, baseSha, gateRunId));
+        let reasons = evaluateEvidence(await snapshot(api, repo, pr, baseSha, gateRunId, checkoutCache));
         if (reasons.length) { log(`PR #${pr.number}: waiting\n${reasons.join('\n')}`); continue; }
 
         // Read everything again to catch head/base/label/draft changes, retries,
@@ -288,7 +358,7 @@ export async function runAutoMerge({api, repo, policySha, targetSha = '', eventN
             !await integrationIdentity(api, repo, pr, baseSha)) {
             log(`PR #${candidate.number}: eligibility or integration changed; waiting.`); continue;
         }
-        reasons = evaluateEvidence(await snapshot(api, repo, pr, baseSha, gateRunId));
+        reasons = evaluateEvidence(await snapshot(api, repo, pr, baseSha, gateRunId, checkoutCache));
         if (reasons.length) { log(`PR #${pr.number}: qualification changed; waiting\n${reasons.join('\n')}`); continue; }
         const finalPr = await api(`${root}/pulls/${pr.number}`);
         if (ineligibleReason(finalPr, repo) || fingerprint(finalPr, await mainSha()) !== identity ||
@@ -311,7 +381,7 @@ function githubApi(endpoint, options = {}) {
     if (options.body) args.push('--input', '-');
     const output = execFileSync('gh', args, {encoding: 'utf8',
         input: options.body ? JSON.stringify(options.body) : undefined, maxBuffer: 32 * 1024 * 1024});
-    return JSON.parse(output);
+    return options.responseType === 'text' ? output : JSON.parse(output);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
