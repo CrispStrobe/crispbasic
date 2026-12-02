@@ -380,7 +380,7 @@ entirely, so it shares the active value instead of reinitializing or replacing
 it. A different PRIVATE statement has separate persistent state. On return,
 body LOCALs restore first, all private results are staged and copied back in
 reverse order, and then the original caller bindings are restored. This also
-applies to early `ENDPROC` and function results, duplicate private names, and
+applies to early `ENDPROC` and function results, duplicate numeric/array private names, and
 PRIVATE declarations that shadow scalar RETURN formals. String and array
 references remain owned throughout these operations.
 
@@ -389,6 +389,14 @@ declaration active. Later calls therefore share its current binding, as a
 recursive call would. A PRIVATE declaration before a retained local handler
 checkpoint still saves its state and restores its caller on normal return.
 See [scoped error trapping](#scoped-error-trapping) for the checkpoint rule.
+
+Repeated scalar string names in one PRIVATE declaration retain an existing
+compatibility gap when the caller's string is nonempty: the references can
+raise `Incorrect arguments` during entry binding, while the compiler currently
+continues. Empty/undefined caller strings have different accepted behavior.
+The [recorded follow-up](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility)
+preserves the baseline and partial-binding evidence; error-scope qualification
+does not claim to repair that separate entry-binding rule.
 
 As in the pinned interpreter, declaring PRIVATE directly in an active FOR,
 WHILE or REPEAT frame produces a source-line runtime error. A nested procedure

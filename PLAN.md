@@ -985,6 +985,15 @@ continues to apply.
   [four-route counterexample](https://github.com/CrispStrobe/crispbasic/blob/452674c309abf0adca61b3596e07d6e3e4b7812a/validation/debug-release-followthrough-20261202/private-struct-repeat-dim.json)
   is retained. The error-scope structure fixture dimensions once to isolate
   scope behavior from this separate construction defect.
+- **Recorded follow-up: duplicate PRIVATE string entry binding**: a declaration
+  such as `PRIVATE s$,s$` with a nonempty caller binding can raise `Incorrect
+  arguments` (31) in both references before the body, while both pre-correction
+  and current compiled profiles continue. Empty/undefined caller strings are
+  accepted, so simply rejecting duplicate names would break valid behavior.
+  Reverse-order partial binding and cached PRIVATE state need separate staging
+  qualification. The [six-route baseline](https://github.com/CrispStrobe/crispbasic/blob/754c38edf618bb18e51674ab2edde5167883368d/validation/debug-release-followthrough-20261202/duplicate-private-baseline.json)
+  contains no error handler and proves this is an existing entry-binding issue.
+  Preserve the original caught-error observation alongside that reduction.
 - **Scope**:
   1. If an ACK C89 compiler target profile is adopted downstream, qualify an
      explicit C89/ACK profile in `src/compiler/` without weakening existing C99
