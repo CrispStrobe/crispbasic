@@ -2730,6 +2730,7 @@ class Generator {
                 break;
             }
             case 'array-expression-assign': {
+                this.markArrayName(this.name(s.variable));
                 const array = this.fresh('array'), values = this.fresh('array_values');
                 this.emit(`cb_array ${array} = cb_copy_array(&${this.name(s.variable)});`);
                 this.emit(`cb_var *${values} = cb_array_expression_start(&${array});`);
