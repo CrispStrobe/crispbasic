@@ -7,7 +7,21 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-02
 
-Reconciled against the qualified public supplier commit
+The latest qualified public supplier is
+[`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
+[PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
+dot-product destination storage: destination rank, shape and numeric type may
+differ when its element count matches, and conversion follows each completed
+sum. All **26 required hosted jobs passed** on candidate
+`6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc` against base `8353c95b`.
+The trusted repository bot merged exactly those parents with the tested tree
+`ce9400d9578710b80895956d70e28199deff3509`. Two Ubuntu mirror-index failures
+stopped setup before compilation; targeted retries passed without source,
+workflow, assertion or limit changes. The
+[complete proof and independent final replay](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+preserve the failed attempts, successful jobs and actual merge identity.
+
+The previous combined supplier was
 [`8353c95b4faad6765332f9aaf2a93e8ca8860235`](https://github.com/CrispStrobe/crispbasic/commit/8353c95b4faad6765332f9aaf2a93e8ca8860235).
 [PR #49](https://github.com/CrispStrobe/crispbasic/pull/49) merged after **all
 26 required current-head jobs passed** on candidate
@@ -35,20 +49,50 @@ remains undiagnosed; the retry passed without weakening assertions or limits.
 The saved final receipts verify artifact metadata and execution/upload logs;
 they do not claim independent downloads of those final artifact ZIP contents.
 
-The external corpus already has **34 required artifact-build routes and 68
-unchanged-original builds**, including Pico flash and all seven SDK boards.
-The refresh in [bbcbasic #9](https://github.com/CrispStrobe/bbcbasic/pull/9)
-merged as `898943fa52c4c70a57485ee5bd71574dad90acf6`, pinning supplier `8353c95b`,
-after all 14 jobs passed. The strict comparison preserved all 1,620 source
-identities, every previously accepted path/profile and all 156 existing
-execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
-684 native/binary64 builds passed. Details and immutable receipts are below.
+The external corpus now pins that same corrected supplier. The combined
+[bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) and
+[#11](https://github.com/CrispStrobe/bbcbasic/pull/11) integration merged as
+`b67b50688c08523987fca8b11ecacc2bbcd79d0c` after all **14 required jobs passed**.
+The strict comparison preserved all 1,620 source identities, all accepted
+path/profile pairs and all 156 earlier outcomes, then verified 26 additional
+comparisons: **91 execution originals, 86 fixed anchors and 182 exact outcomes**.
+All 684 native/binary64 builds, 68 artifact builds across 34 targets, and the
+Pico/Uno cold boots passed. Both contributing histories and every original
+program, expected byte and budget are preserved; immutable receipts are below.
+
+The consumer adoption [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073)
+merged as `342c7cc16af5b6f6e512388e77e27cbcfaddebbc`, with the exact qualified
+tree `1a04db1464d8c1f9577d832ee5892f78f705636d` and supplier `944b88cc` in both
+pins. It preserves the editor repairs in [#2078](https://github.com/CrispStrobe/brickwright/pull/2078)
+and the browser-server repair in [#2058](https://github.com/CrispStrobe/brickwright/pull/2058);
+both were marked merged through ancestry. Each selected eight-job hosted gate
+passed, including all 15 production browser scenarios and three Code route
+probes. Independent review verified the exact 853-file supplier export,
+compiler locks and shipped assets, preserving current ACK/Cowgol packages and
+all other supplier pins. [The hosted proof](https://github.com/CrispStrobe/brickwright/blob/3711390942807a027d67285b8ae929606b5de10c/docs/qualification/crispbasic-corrected-production-20261202/hosted/README.md)
+and [consumer integration record](ACK-INTEGRATION.md#current-adoption-and-browser-qualification)
+retain the complete scope and results. Neither source integration nor these
+checks establish a deployed-editor release.
+
+Both downstream locks name the qualified implementation merge `944b88cc`.
+The status and README follow-through in #55 changes only Markdown and does
+not require another compiler/runtime qualification or supplier repin.
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| Matrix dot-product destination parity | Follow-up execution exposed a valid 1D dot product assigned to a one-element 2D destination (`DIM result(0,0)`) that both BBCSDL references accept but both compiled profiles reject with a matrix type error. Derive and qualify the narrow runtime correction before advancing the final consumer pin. |
-| External corpus execution expansion | Seven of the 13 newly accepted complete originals passed two native/WASM observations and both compiled profiles with identical bytes; add them as fixed anchors in a separate qualified manifest update. Keep the newly exposed vector-product failure, the five-second WASM deadline case, and interactive/graphics originals explicit. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. Source, integration and focused Chromium gates pass locally; production/hosted qualification remains pending. Hold final adoption for the qualified matrix correction, then restage the new supplier and rerun affected gates. |
+| Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), head `b5b534335553e75d21e0d39730bb34e771e02f3b`, proposes forwarding signals received before the child PID is installed. It remains separate pending its own review and full current-base qualification. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
+
+The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
+is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
+with the Linux/macOS boundary explicit for native compiled SDL graphics.
+The later overlapping matrix proposal [#54](https://github.com/CrispStrobe/crispbasic/pull/54)
+was closed as superseded after review against qualified #53. Its fixture passes
+unchanged on both references and both generated profiles, while its narrower
+runtime would restore restrictions that #53 correctly removed. The source
+branch, exact diffs and useful fixture variants remain preserved in the
+[immutable reconciliation record](https://github.com/CrispStrobe/crispbasic/blob/06872328a9d819c3d9eaea1cac3b5dd0a94d1f93/validation/matrix-destinations-20261202/reconciliation/pr54-and-readme51/README.md).
+A future test-only extraction can retain that history without importing the
+superseded runtime.
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -57,6 +101,13 @@ See [.github/README.md](.github/README.md#automatic-integration). Evidence,
 qualification and validation branches preserve receipts; they are not extra
 implementation branches to merge. All 86 observed refs were preserved or
 restored after #49. Recheck remote heads before starting another lane.
+
+The [immutable proof for #53](https://github.com/CrispStrobe/crispbasic/blob/0b0259565094326597d8c99f7612d9b635db4324/validation/matrix-destinations-20261202/README.md)
+records 381 source passes, 441 compiler passes with 35 explicit local skips,
+893 native and 798 WASM compiler-parity passes without skips, and zero
+unexpected repository-corpus failures. All 21 C99 and 13 compact target
+boundaries remain explicit. The final hosted gate passed all 26 jobs; the
+separate evidence branch preserves logs without changing the candidate.
 
 ### Integrated contracts and remaining boundaries
 
@@ -176,66 +227,89 @@ cross-platform artifact validation).
 ### Definition of Done (DoD)
 - [x] External `compiler.lock.json` points to the verified compiler revision
       recorded below.
-- [x] All existing and newly added `expectedText` comparisons pass with 0
+- [x] All 156 comparisons in the initial 78-execution manifest pass with 0
       failures across both native and WASM references.
 - [x] External target-corpus emission (34 targets), multi-route artifact builds,
       and Pico/Uno cold-boot verifications pass in CI without relaxing flash,
       SRAM, or timeout budgets.
+- [x] Qualify and merge the combined #10/#11 manifest at supplier `944b88cc`,
+      preserving every earlier source identity, acceptance pair and exact
+      execution outcome; all 182 comparisons and 14 required jobs pass.
 
 ### Qualified Revision and Follow-up Execution Anchors
 
-The current external checkout is
-[`898943fa52c4c70a57485ee5bd71574dad90acf6`](https://github.com/CrispStrobe/bbcbasic/commit/898943fa52c4c70a57485ee5bd71574dad90acf6),
-pinning qualified CrispBASIC supplier
-[`8353c95b4faad6765332f9aaf2a93e8ca8860235`](https://github.com/CrispStrobe/crispbasic/commit/8353c95b4faad6765332f9aaf2a93e8ca8860235).
-[Qualification run 46816138206](https://github.com/CrispStrobe/bbcbasic/actions/runs/46816138206)
-passed all **14 jobs** on 2026-12-02. Candidate `e4a7862e`, actual tested
-merge `9ddfe504` and final main share tree
-`84b0884ba9289418dd4a25ee802a78aaa704cded`; the expected-head merge preserved
-the previous main and candidate as its two parents.
+The latest qualified external checkout is
+[`b67b50688c08523987fca8b11ecacc2bbcd79d0c`](https://github.com/CrispStrobe/bbcbasic/commit/b67b50688c08523987fca8b11ecacc2bbcd79d0c),
+pinning actual CrispBASIC implementation merge
+[`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
+[Qualification run 46829646053](https://github.com/CrispStrobe/bbcbasic/actions/runs/46829646053)
+passed all **14 jobs without retries**. Candidate
+`98b1d5af17d4e0f909de08233761fe37ec127c9e`, tested PR merge
+`27eba947ffc0bdcd803f6b9ab2250b1ef51e5f9c` and actual main have the same tree,
+`644178d622c31424a89729115cbbd75769af3851`. The guarded normal merge retains
+previous main `898943fa` and candidate `98b1d5af` as its parents.
 
-| Qualification | Result |
+| Qualification | Final result |
 | --- | --- |
 | Corpus source identities and format classifications | All 1,620 unchanged, including 1,040 UTF-8 text candidates |
-| Accepted originals per native/binary64/Pico/Uno profile | 329 → 342; no previously accepted path/profile lost |
-| Actual native/binary64 builds | 684 passed, up from 658 |
-| Existing reference/execution comparisons | All 156 output/exit/stderr outcomes preserved |
-| Curated manifest | 78 executions, 73 fixed output anchors, unchanged |
+| Accepted originals per native/binary64/Pico/Uno profile | 342; no earlier acceptance pair lost |
+| Actual native/binary64 builds | All 684 passed |
+| Exact reference/execution comparisons | All 156 earlier outcomes preserved, plus 26 new comparisons: 182 passed |
+| Curated manifest | 91 executions and 86 fixed output anchors |
 | Artifact-build routes | 68 actual builds across all 34 canonical targets |
-| MCU cold boots | Five Pico and four Uno originals, each booted twice |
+| MCU cold boots | Five Pico originals booted twice; four Uno originals booted twice |
+| Downloaded qualification artifacts | All 14 ZIP sizes, SHA-256 digests and CRCs verified |
+| Independent artifact/content review | All 2,782 ZIP members matched; 167 target binary companions and 136 target generated-C files verified |
 
-The [immutable private evidence and replay instructions](https://github.com/CrispStrobe/bbcbasic/blob/df2ed09cc472b8f9506e08e53f4696507750c3f3/qualification/results/compiler-refresh-20261202/README.md)
-retain complete old/new audit receipts, target/MCU receipts, job metadata,
-authenticated artifact identities and an independently reviewed comparator.
-All 14 current artifact ZIPs and the previous audit ZIP passed size/SHA-256
-and CRC checks; 167 binary companions matched their receipt sizes and hashes.
-The compact durable archive retains receipts; full generated binaries remain
-in the identified hosted archives. Detailed sources and derivatives remain
-private.
+The [immutable private final evidence and replay instructions](https://github.com/CrispStrobe/bbcbasic/blob/fbc41695b02667b09dda8e200571454da20a70c5/qualification/results/compiler-math-anchors-20261202/final-run-46829646053/README.md)
+preserve exact old/new audit receipts, manifests, independent observations,
+all target/MCU receipts, authenticated artifact identities and six root-review
+reports. Each audit archive's 1,368 generated-C/executable members were checked
+against its receipt; the strict comparison rejects lost acceptance even when
+the overall count is unchanged. The durable receipt package has 48 members and
+replays without executing archived binaries. Full generated binaries remain in
+the identified hosted archives. Original sources and derivatives remain private.
 
-The 13 additional accepted originals per profile are **build-qualified**;
-this lock refresh added no execution anchors. Follow-up anchors must establish
-finite deterministic behavior on both real references and generated profiles
-without changing originals, previous expected bytes or budgets. Future pin
-refreshes must also compare accepted path/profile sets against the preceding
-qualified audit: ordinary compiler refusals outside the curated execution
-list are census results, not automatic audit failures.
+This integration reconciles two overlapping recent PRs. The seven #10 anchors
+also appear byte-for-byte in #11, which contributes five additional originals.
+The final candidate preserves both exact heads, `ec676340` and `b3ba2fe3`, as
+parents, retains every earlier entry, deduplicates the shared seven and adds
+the corrected vector original. GitHub marked #11 merged through ancestry when
+#10 landed; both implementation source branches remain intact. The result is
+13 unique additions to the original 78-program execution set.
 
-Follow-up probes found a concrete gap beyond the selected 156 comparisons:
-a one-element 2D destination for a 1D dot product succeeds in both independent
-references but fails in both generated profiles with a matrix type error.
-This is a compiler correction prerequisite, not a successful execution anchor.
-Seven other finite text/math originals have matching reference/generated
-outputs and can be added separately. The Pythagorean-triples original reaches
-the unchanged five-second WASM deadline; two interactive unseeded-random games
-and two graphics programs are outside the fixed text-anchor selection.
+The vector original exposed the runtime defect fixed by #53: at supplier
+`8353c95b`, its one-element 2D destination succeeded in both references but
+failed in both generated profiles. The correction admits any numeric
+destination rank or shape with the matching element count and converts only
+completed sums. Two trials in each native/WASM reference and each generated
+profile pass on actual supplier `944b88cc`, matching the original 80-byte
+output under unchanged five-second and one-MiB limits. Source-type,
+operand-rank, inner-dimension and compact C89 boundaries remain explicit.
 
-The prior qualification was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
+One finite mathematical original reaches the unchanged five-second WASM
+deadline; two interactive unseeded-random games and two graphics programs
+remain outside the fixed text-anchor selection. No original, expected output,
+flash/SRAM limit, timeout or output budget was relaxed.
+
+The preceding [#9 refresh](https://github.com/CrispStrobe/bbcbasic/pull/9)
+merged as `898943fa52c4c70a57485ee5bd71574dad90acf6`, pinned `8353c95b`, and
+passed all 14 jobs in [run 46816138206](https://github.com/CrispStrobe/bbcbasic/actions/runs/46816138206).
+It raised accepted originals from 329 to 342 per profile and host builds from
+658 to 684, preserving the original 78 executions/73 fixed anchors and all
+156 outcomes. Its [immutable initial-refresh receipts](https://github.com/CrispStrobe/bbcbasic/blob/df2ed09cc472b8f9506e08e53f4696507750c3f3/qualification/results/compiler-refresh-20261202/README.md)
+remain the final comparison's authenticated baseline. The seven-anchor
+[interim #10 receipts](https://github.com/CrispStrobe/bbcbasic/blob/9bfdb036d3536a5ef90b22e6e3bb02f3d51d8fd9/qualification/results/compiler-math-anchors-20261202/interim-run-46818410996/README.md)
+and #11's separate qualification remain historical evidence, not substitute
+runs for the final combined candidate.
+
+The older baseline was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
 supplier `38117d7cfda90e2b782a88719858b7973ed9f134`, and
 [run 46700477170](https://github.com/CrispStrobe/bbcbasic/actions/runs/46700477170).
-That immutable baseline is retained in the comparison above. Filesystem or
-graphics execution still needs its applicable host qualification; corpus
-emission and firmware builds do not supply it.
+Future refreshes must continue comparing exact accepted path/profile sets;
+ordinary compiler refusals outside the curated list are census results rather
+than automatic audit failures. Filesystem, graphics and physical-board
+execution retain their separate host/device qualification requirements.
 
 ---
 
@@ -728,9 +802,11 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
 ### Definition of Done (DoD)
 - [x] All 34 registered targets have automated artifact-build coverage in CI,
       with build vs emulator vs hardware evidence reported separately
-      (compiler `8353c95b`, external run `46816138206`).
+      (compiler `944b88cc`, external run `46829646053`).
 - [x] `windows-arm64` SDL bundle passes PE validation and native execution on
       Windows ARM64 CI; PR #31 is merged. Optional macOS signing/notarization
       configuration is implemented, without claiming a public notarized release.
-- [ ] Downstream consumer pin updated with passing integration/browser suites,
-      and `ACK-INTEGRATION.md` checklist items verified and checked off.
+- [x] Downstream consumer pins updated to `944b88cc` through merged #2073,
+      with passing integration/browser suites, both selected hosted gates and
+      the verified `ACK-INTEGRATION.md` boundary checklist. Actual consumer
+      main `342c7cc1` retains the tested tree and preserved repair histories.
