@@ -16,12 +16,25 @@ BASIC-line breakpoints. The exact merge tree is the previously tested #64 tree
 `0ab6e786c44249daae665c6c61de29dda53ea1fd`. All ten source refs deleted by
 GitHub during these integrations were restored at their original heads.
 
+[PR #65](https://github.com/CrispStrobe/crispbasic/pull/65) has now merged as
+`c4a9d6aed5454428c9f341a3911ded52628bae3c` after all **26 selected hosted jobs
+passed**. Their immutable initial checkout logs all identify test merge
+`bf803e876133d7b11eaa98be2b10c0d33418086b`, with base `7d7134cd` and candidate
+`1f1702e0`. The tested and actual merge tree is
+`7bc3549188f83706fc3c9f66cc8a7cfe48356cdc`. The selected runs are
+[CI](https://github.com/CrispStrobe/crispbasic/actions/runs/46975889238),
+[ARM CPU](https://github.com/CrispStrobe/crispbasic/actions/runs/46975889127),
+[SDL](https://github.com/CrispStrobe/crispbasic/actions/runs/46975889119) and
+[Windows WASM](https://github.com/CrispStrobe/crispbasic/actions/runs/46975889267).
+Its source branch, deleted by GitHub at merge, has been restored to the exact
+original head. The similarly named `fix/error-parity-followthrough-20261202`
+branch is already included in this merge; it is not additional implementation.
+
 The #64 intake exposed a qualification-policy defect: GitHub's live Actions
 `run.pull_requests[].base` changed after retargeting, but the executed checkout
 remained the old stacked merge `79297af116252e7a7ffd3606ed0925b9cb2379ac`.
 Its green jobs therefore do not establish fresh qualification against actual
-main, despite the identical final source tree. The active
-[PR #65](https://github.com/CrispStrobe/crispbasic/pull/65) now includes a
+main, despite the identical final source tree. The merged #65 includes a
 reviewed correction: every selected successful job must identify the exact
 current test-merge in its initial pinned checkout log. Missing, stale or
 contradictory checkout evidence fails closed. Existing parent checks, holds,
@@ -39,15 +52,21 @@ stores are observable. The production compiler/runtime is unchanged by this
 repair, and all original error anchors remain active on the other profiles.
 The cancelled macOS ARM64 SDL job never acquired a runner or executed a step.
 
-The repaired candidate remains held for complete fresh current-head/main
-qualification, including real ARMv7 execution and the original full-strength
-sanitizer gate. Local qualification passes 402 source tests, 99 workflow-policy
+The fresh #65 qualification includes real ARMv7 execution and the original
+full-strength sanitizer gate. Its preserved local qualification passes 402
+source tests, 99 workflow-policy
 tests, 1,061 native and 952 WASM compiler-parity tests, with no skips in those
 suites. The complete compiler suite records 599 passes, 35 explicit local
 tool/platform skips and the unchanged LeakSanitizer/ptrace host failure.
 The separate 180-test error suite passes without skips. Counts overlap.
 No release or downstream repin is included; both downstream locks still name
 supplier `944b88cc` as described below.
+
+The next compiler continuation is the five Priority 14 error-identity classes
+preserved by #65's independent review. Start from qualified main `c4a9d6ae`,
+retain the original full `ERR`/`ERL`/`REPORT$` probes, and qualify corrections
+against both native and WASM references, including evaluation order and owned
+temporary cleanup. New code requires its own current-head/current-base gate.
 
 ### Preserved implementation and qualification history
 
@@ -75,7 +94,7 @@ preserved. These corrections extend #63; its earlier-head successes do not
 qualify the new tree. Complete current-head/current-base hosted execution,
 including the unchanged full-strength sanitizer gate, remains required.
 
-The latest qualified public supplier is
+The supplier currently qualified and adopted by both downstream repositories is
 [`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
 [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
 dot-product destination storage: destination rank, shape and numeric type may
@@ -1011,15 +1030,15 @@ continues to apply.
         strict source-number bounds, CLI/source-map support and independent
         execution checks. Physical commands and non-debug runtime exports
         remain byte-identical to #63; older executables reject the new command.
-  - [ ] Complete the combined current-head/current-base hosted gate, including
+  - [x] Complete the combined current-head/current-base hosted gate, including
         the unchanged full-strength sanitizer test on supported native hosts.
-  - [ ] Qualify the BASIC-line continuation on the required current-head/base
-        hosted gate, retaining physical-line compatibility and source mapping.
+  - [x] Qualify the BASIC-line continuation through #65's fresh 26-job gate,
+        retaining physical-line compatibility and source mapping.
   - [ ] Add and qualify the separate WASM/interpreter debugger boundary;
         do not infer those capabilities from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
-- **Candidate continuation error-line correction in #65**: independent review
+- **Merged continuation error-line correction in #65**: independent review
   of #64 preserved a numbered expression split after `DIV`, including a blank
   physical record. Both pinned interpreters report `ERR=18, ERL=70`; both
   original compiler profiles report `ERR=18, ERL=20`, with debugging disabled
@@ -1030,7 +1049,8 @@ continues to apply.
   DATA record; successful reads restore both cursor coordinates. Debugger
   hooks, ordinary runtime code, source preparation and compact C89 remain
   unchanged. Nontrapping continuation programs retain byte-identical C.
-  The complete current-head/current-main gate remains required before merging.
+  The complete current-head/current-main gate passed before the #65 merge
+  recorded in Current Status.
 - **Remaining error-identity follow-ups from #65 review**: full original probes
   exposed five existing classes whose `ERR`/`REPORT$` still differ in both
   generated profiles: `SQR(-1)` returns generic error 255 instead of 21;
