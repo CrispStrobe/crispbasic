@@ -21,7 +21,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   while preserving strict `definition-fallthrough` refusal for multiline `DEF`.
 - **Intra-frame line control flow**: `GOTO`, `GOSUB`/`RETURN`, and computed
   `ON expr GOTO` / `GOSUB` / `PROC` (with `ELSE` fallback and exact `ERR 38` /
-  `ERR 40` / `ERR 41` diagnostics) in C99 and static-target compact C89.
+  `ERR 40` / `ERR 41` diagnostics) in C99. Compact C89 supports static-target
+  `GOTO`, `GOSUB`/`RETURN`, and computed selection among static `ON ... GOTO` /
+  `GOSUB` targets within its checked-integer subset; `PROC` remains refused.
 - **User-defined structures and structure arrays**: `DIM s{...}`, prototype
   `DIM inst{} = Proto{}`, inline/prototype 1D/ND structure arrays `items{(i)}`,
   nested sub-structures, array members, whole-structure copy/`SWAP`, `LOCAL` and
@@ -33,8 +35,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   matrix dot product `C() = A() . B()` (with element-count destination storage
   and post-sum conversion matching BBCSDL), and `DEF PROCp(RETURN arr())`.
 - **Scoped error trapping**: `ON ERROR`, `ON ERROR LOCAL`, `ON ERROR OFF`,
-  `RESTORE ERROR`, `ERR`, `ERL`, `REPORT`, and `REPORT$` with leak-free dynamic
-  scope and `GOSUB` unwinding under ASan/UBSan.
+  `RESTORE ERROR`, `ERR`, `ERL`, `REPORT`, and `REPORT$` with dynamic scope and
+  `GOSUB` unwinding, including native ASan/UBSan regression coverage.
 - **Multi-segment `INPUT` prompts and continued `DIM` lines**: multiple embedded
   prompt strings and `'` newlines in `INPUT` / `INPUT LINE`, plus conventional
   paired backslash continuations (`\`) in `DIM` array and structure declarations.
@@ -61,9 +63,18 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   across selected CI tiers before merging to `main`.
 
 ### Qualification Milestone (`944b88cc` / `7039cfc`)
-- All Priorities 1–10 in [PLAN.md](PLAN.md) completed and verified across all
-  26 required hosted jobs (native x64/ARM64, WASM, Windows x64/ARM64, macOS
-  x64/ARM64, ARM CPU emulation, Chromium/Firefox/WebKit SDL graphics, and
-  portable/compact compiler suites).
-- All 34 registered compiler targets covered by automated artifact-build gates
-  (68 unchanged-original builds including Pico flash and all 7 SDK boards).
+- The implementation and qualification checklists for Priorities 1–10 in
+  [PLAN.md](PLAN.md) are complete within their recorded scopes. Supplier
+  `944b88cc` passed all 26 required hosted jobs, including native and WASM
+  execution, Windows/macOS compiler and portable CLI routes, ARM CPU emulation,
+  and Chromium/Firefox/WebKit SDL graphics. The Markdown-only follow-through
+  `7039cfc` does not identify a new compiler qualification.
+- The separate external corpus gate passed all 14 required jobs at
+  [bbcbasic `b67b5068`](https://github.com/CrispStrobe/bbcbasic/commit/b67b50688c08523987fca8b11ecacc2bbcd79d0c),
+  including 68 unchanged-original artifact builds across all 34 registered
+  targets, 182 exact outcomes, and the selected Pico/Uno cold boots.
+- The separate downstream adoption gate passed its eight selected hosted jobs
+  at [Brickwright `342c7cc1`](https://github.com/CrispStrobe/brickwright/commit/342c7cc16af5b6f6e512388e77e27cbcfaddebbc).
+  These records establish source integration and the stated executions; they
+  do not establish physical-board execution, Windows native compiled graphics
+  pipes, a public notarized distribution, or a deployed editor release.
