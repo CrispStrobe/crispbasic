@@ -164,10 +164,15 @@ renderer. It validates every operation, payload length and signed result;
 missing responses, truncated packets, stale transport versions and provider
 errors fail explicitly. All bytes, including NUL and high bytes, remain binary.
 
-The compiled runner defaults to 15 seconds, 1 MiB combined output and 100,000
-graphics requests; its options can raise these within documented validation
-bounds. The SDL provider defaults to a 10-second per-request timeout, 16 MiB
-output, 100,000 queries and a 1 MiB pending-byte budget. Startup, query,
+The compiled runner defaults to 15 seconds, 1 MiB combined output, 100,000
+graphics requests and 16 MiB of cumulative graphics request bytes. The
+`maxGraphicsBytes` option accepts 1 byte through 64 MiB and charges each
+28-byte request header plus its argument payload before provider invocation.
+This bounds retained WIDTH payloads independently of output and request count;
+empty-argument queries also consume header bytes. `maxGraphicsRequests` can
+range from 1 through 1,000,000. The SDL provider defaults to a 10-second
+per-request timeout, 16 MiB output, 100,000 queries and a 1 MiB pending-byte
+budget. Startup, query,
 cancellation and cleanup errors propagate to the caller. A blocking graphical
 `GET` is still bounded by the selected deadlines. Local native programs are
 trusted executables; these process controls are not a security sandbox.
@@ -335,9 +340,11 @@ receipts retain output already delivered before termination.
 Replay preserves display commands and their order. It does not preserve the
 original time between commands, input events, sound, file operations or query
 results. The interactive WASM route supplies the request services above while
-the original compiled application runs. `WIDTH(string$)`, screen-character
-`GET(x,y)` / `GET$(x,y)`, and file `GET$#` remain outside its compiled subset.
-Ordinary `INPUT` still reads the finite input supplied before execution.
+the original compiled application runs. Host revision 2 supports
+`WIDTH(string$)` and screen-character `GET(x,y)` / `GET$(x,y)` on both WASM
+targets and opted-in native applications. File `GET$#` remains outside this
+graphics protocol. Ordinary `INPUT` still reads the finite input supplied
+before execution.
 
 Display updates follow standard-I/O flushes and browser scheduling. Every
 interactive request flushes preceding C stdout and waits for earlier SDL

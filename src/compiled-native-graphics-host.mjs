@@ -12,6 +12,7 @@ const RESPONSE_MAGIC = 0x32524243; // little-endian "CBR2"
 const HEADER_BYTES = 28;
 const MAX_PACKET_BYTES = HEADER_BYTES + MAX_GRAPHICS_TEXT_BYTES;
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+const MAX_GRAPHICS_BYTES = 64 * 1024 * 1024;
 
 function integer(value, name, min, max) {
     if (!Number.isSafeInteger(value) || value < min || value > max)
@@ -40,6 +41,8 @@ function response(status, results) {
  * provider.request(operation, args, {signal, resultCount, rawPayload,
  * stdoutSoFar}) must return exact signed-i32 results (Array or Int32Array),
  * or {status, results}. WIDTH arguments are owned Uint8Array bytes.
+ * maxGraphicsBytes bounds cumulative request headers and payloads retained in
+ * the operation trace; maxGraphicsRequests independently bounds record count.
  *
  * Completion includes all output callbacks and reaping the child. Failure
  * aborts provider callbacks, kills the owned POSIX process group and reaps the
@@ -48,7 +51,7 @@ function response(status, results) {
 export async function runCompiledNativeGraphics(executable, {
     args = [], cwd, env = {}, input = '', provider, signal,
     timeoutMs = 15000, maxOutputBytes = 1 << 20,
-    maxGraphicsRequests = DEFAULT_GRAPHICS_REQUESTS
+    maxGraphicsRequests = DEFAULT_GRAPHICS_REQUESTS, maxGraphicsBytes = 16 * 1024 * 1024
 } = {}) {
     if (process.platform === 'win32')
         throw new Error('Native graphics pipe execution requires a POSIX host; Windows CRT descriptor inheritance is not qualified');
@@ -63,6 +66,7 @@ export async function runCompiledNativeGraphics(executable, {
     integer(timeoutMs, 'timeoutMs', 1, 0x7fffffff);
     integer(maxOutputBytes, 'maxOutputBytes', 0, MAX_OUTPUT_BYTES);
     integer(maxGraphicsRequests, 'maxGraphicsRequests', 1, MAX_GRAPHICS_REQUESTS);
+    integer(maxGraphicsBytes, 'maxGraphicsBytes', 1, MAX_GRAPHICS_BYTES);
     if (signal !== undefined && (typeof signal?.aborted !== 'boolean' ||
         typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function'))
         throw new TypeError('signal must be an AbortSignal');
@@ -80,7 +84,7 @@ export async function runCompiledNativeGraphics(executable, {
             env: {...process.env, ...env, CRISPBASIC_GFX_REQ_FD: '3', CRISPBASIC_GFX_RES_FD: '4'},
             stdio: ['pipe', 'pipe', 'pipe', 'pipe', 'pipe']});
         const stdoutChunks = [], stderrChunks = [], requests = [];
-        let stdoutBytes = 0, stderrBytes = 0, processedBytes = 0, lastWatermark = 0;
+        let stdoutBytes = 0, stderrBytes = 0, processedBytes = 0, lastWatermark = 0, graphicsBytes = 0;
         let outputQueue = Promise.resolve(), reqBuffer = Buffer.alloc(0), active = null;
         let outputWake = null, stdoutEnded = false, requestsEnded = false;
         let failure = null, closed = false, settled = false, exitCode = null, exitSignal = null;
@@ -210,6 +214,14 @@ export async function runCompiledNativeGraphics(executable, {
                 }
                 if (requests.length >= maxGraphicsRequests)
                     throw new Error(`Compiled native graphics exceeded ${maxGraphicsRequests} requests`);
+                // Queue bounds cover only outstanding work. Retaining every
+                // completed WIDTH payload must not grow to many GiB within a
+                // finite request count. Charge the header as well so empty
+                // queries cannot create uncharged trace records.
+                const packetBytes = HEADER_BYTES + payloadBytes;
+                if (packetBytes > maxGraphicsBytes - graphicsBytes)
+                    throw new Error(`Compiled native graphics exceeded ${maxGraphicsBytes} graphics request bytes`);
+                graphicsBytes += packetBytes;
                 const payload = Buffer.from(reqBuffer.subarray(HEADER_BYTES, HEADER_BYTES + payloadBytes));
                 reqBuffer = reqBuffer.subarray(HEADER_BYTES + payloadBytes);
                 if (reqBuffer.length) throw new Error('Overlapping native graphics requests are not allowed');
