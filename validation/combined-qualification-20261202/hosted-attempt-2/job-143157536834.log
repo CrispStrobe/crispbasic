@@ -1,0 +1,764 @@
+﻿2026-12-02T02:05:01.2480111Z Current runner version: '2.338.2'
+2026-12-02T02:05:01.2496957Z ##[group]Runner Image Provisioner
+2026-12-02T02:05:01.2497693Z Hosted Compute Agent
+2026-12-02T02:05:01.2498100Z Version: 20261111.635
+2026-12-02T02:05:01.2498552Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T02:05:01.2499333Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T02:05:01.2499814Z Worker ID: {c480da47-1f4b-4ee5-8df5-b622567a955a}
+2026-12-02T02:05:01.2500310Z Region: us-west-2
+2026-12-02T02:05:01.2500700Z Cloud: AWS
+2026-12-02T02:05:01.2501083Z ##[endgroup]
+2026-12-02T02:05:01.2502084Z ##[group]Operating System
+2026-12-02T02:05:01.2502508Z Ubuntu
+2026-12-02T02:05:01.2502866Z 24.04.5
+2026-12-02T02:05:01.2503226Z LTS
+2026-12-02T02:05:01.2503594Z ##[endgroup]
+2026-12-02T02:05:01.2503985Z ##[group]Runner Image
+2026-12-02T02:05:01.2504396Z Image: ubuntu-24.04
+2026-12-02T02:05:01.2504768Z Version: 20261129.29.1
+2026-12-02T02:05:01.2505682Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-02T02:05:01.2506773Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-02T02:05:01.2507439Z ##[endgroup]
+2026-12-02T02:05:01.2508268Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T02:05:01.2510168Z Contents: read
+2026-12-02T02:05:01.2510561Z Metadata: read
+2026-12-02T02:05:01.2511012Z ##[endgroup]
+2026-12-02T02:05:01.2512490Z Secret source: Actions
+2026-12-02T02:05:01.2513127Z Cache mode: write
+2026-12-02T02:05:01.2513609Z Prepare workflow directory
+2026-12-02T02:05:01.2741069Z Prepare all required actions
+2026-12-02T02:05:01.2792711Z Getting action download info
+2026-12-02T02:05:01.7325805Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-02T02:05:03.3897400Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-02T02:05:03.6651486Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-02T02:05:04.0198306Z Complete job name: wasm
+2026-12-02T02:05:04.0818170Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-02T02:05:04.0818706Z with:
+2026-12-02T02:05:04.0819228Z   repository: CrispStrobe/crispbasic
+2026-12-02T02:05:04.0821478Z   token: ***
+2026-12-02T02:05:04.0821739Z   ssh-strict: true
+2026-12-02T02:05:04.0822019Z   ssh-user: git
+2026-12-02T02:05:04.0822292Z   persist-credentials: true
+2026-12-02T02:05:04.0822562Z   clean: true
+2026-12-02T02:05:04.0822879Z   sparse-checkout-cone-mode: true
+2026-12-02T02:05:04.0823182Z   fetch-depth: 1
+2026-12-02T02:05:04.0823443Z   fetch-tags: false
+2026-12-02T02:05:04.0823715Z   show-progress: true
+2026-12-02T02:05:04.0823986Z   lfs: false
+2026-12-02T02:05:04.0824279Z   submodules: false
+2026-12-02T02:05:04.0824543Z   set-safe-directory: true
+2026-12-02T02:05:04.0824844Z   allow-unsafe-pr-checkout: false
+2026-12-02T02:05:04.0825307Z ##[endgroup]
+2026-12-02T02:05:07.7351125Z Syncing repository: CrispStrobe/crispbasic
+2026-12-02T02:05:07.7352464Z ##[group]Getting Git version info
+2026-12-02T02:05:07.7352840Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T02:05:07.7353370Z [command]/usr/bin/git version
+2026-12-02T02:05:08.1150462Z git version 2.56.1
+2026-12-02T02:05:08.1164395Z ##[endgroup]
+2026-12-02T02:05:08.1177177Z Temporarily overriding HOME='/home/runner/work/_temp/1be4dfd5-87e9-4c16-8942-05fcdb6af888' before making global git config changes
+2026-12-02T02:05:08.1178027Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T02:05:08.1182214Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-02T02:05:08.1560424Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T02:05:08.1563396Z ##[group]Initializing the repository
+2026-12-02T02:05:08.1567126Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-12-02T02:05:08.3197897Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T02:05:08.3198598Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T02:05:08.3199485Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T02:05:08.3199960Z hint: call:
+2026-12-02T02:05:08.3200243Z hint:
+2026-12-02T02:05:08.3200552Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T02:05:08.3200839Z hint:
+2026-12-02T02:05:08.3201168Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T02:05:08.3201596Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T02:05:08.3201936Z hint:
+2026-12-02T02:05:08.3202163Z hint: 	git branch -m <name>
+2026-12-02T02:05:08.3202417Z hint:
+2026-12-02T02:05:08.3202754Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T02:05:08.3210450Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-12-02T02:05:08.3221446Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-02T02:05:08.3275192Z ##[endgroup]
+2026-12-02T02:05:08.3275735Z ##[group]Disabling automatic garbage collection
+2026-12-02T02:05:08.3278593Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T02:05:08.3305100Z ##[endgroup]
+2026-12-02T02:05:08.3305440Z ##[group]Setting up auth
+2026-12-02T02:05:08.3312932Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T02:05:08.3344012Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T02:05:08.7826747Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T02:05:08.7854653Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T02:05:08.8010634Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T02:05:08.8037190Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T02:05:08.8187740Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T02:05:08.8215196Z ##[endgroup]
+2026-12-02T02:05:08.8225434Z ##[group]Fetching the repository
+2026-12-02T02:05:08.8226401Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +aafa8f4f760969f3e41e30e19a0c9251b54203b7:refs/remotes/pull/49/merge
+2026-12-02T02:05:09.5735100Z From https://github.com/CrispStrobe/crispbasic
+2026-12-02T02:05:09.5735902Z  * [new ref]         aafa8f4f760969f3e41e30e19a0c9251b54203b7 -> pull/49/merge
+2026-12-02T02:05:09.5739232Z ##[endgroup]
+2026-12-02T02:05:09.5739760Z ##[group]Determining the checkout info
+2026-12-02T02:05:09.5742157Z ##[endgroup]
+2026-12-02T02:05:09.5753516Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T02:05:09.5808372Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T02:05:09.5829367Z ##[group]Checking out the ref
+2026-12-02T02:05:09.5832945Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/49/merge
+2026-12-02T02:05:09.6337782Z Note: switching to 'refs/remotes/pull/49/merge'.
+2026-12-02T02:05:09.6338093Z 
+2026-12-02T02:05:09.6338346Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T02:05:09.6338877Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T02:05:09.6339456Z state without impacting any branches by switching back to a branch.
+2026-12-02T02:05:09.6339703Z 
+2026-12-02T02:05:09.6340175Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T02:05:09.6340626Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T02:05:09.6340893Z 
+2026-12-02T02:05:09.6340998Z   git switch -c <new-branch-name>
+2026-12-02T02:05:09.6341176Z 
+2026-12-02T02:05:09.6341302Z Or undo this operation with:
+2026-12-02T02:05:09.6341493Z 
+2026-12-02T02:05:09.6341606Z   git switch -
+2026-12-02T02:05:09.6341714Z 
+2026-12-02T02:05:09.6341902Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T02:05:09.6342183Z 
+2026-12-02T02:05:09.6342479Z HEAD is now at aafa8f4 Merge fbb72e4112008d6fdbc405d85a16a6e5254924c2 into ae996ea436a5882d36578718f61e5b86c68e9c1c
+2026-12-02T02:05:09.6347729Z ##[endgroup]
+2026-12-02T02:05:09.6382845Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T02:05:09.6401834Z aafa8f4f760969f3e41e30e19a0c9251b54203b7
+2026-12-02T02:05:09.6617215Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-02T02:05:09.6617573Z with:
+2026-12-02T02:05:09.6617778Z   node-version: 22
+2026-12-02T02:05:09.6618020Z   always-auth: false
+2026-12-02T02:05:09.6618242Z   check-latest: false
+2026-12-02T02:05:09.6620359Z   token: ***
+2026-12-02T02:05:09.6620585Z ##[endgroup]
+2026-12-02T02:05:09.9832801Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-02T02:05:09.9836946Z (node:2142) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T02:05:09.9837548Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T02:05:09.9838856Z ##[group]Environment details
+2026-12-02T02:05:15.1208163Z node: v22.23.5
+2026-12-02T02:05:15.1208536Z npm: 10.9.9
+2026-12-02T02:05:15.1208773Z yarn: 1.22.22
+2026-12-02T02:05:15.1210374Z ##[endgroup]
+2026-12-02T02:05:15.1348386Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-02T02:05:15.1349071Z with:
+2026-12-02T02:05:15.1349339Z   repository: emscripten-core/emsdk
+2026-12-02T02:05:15.1349671Z   ref: a7c808831a666cc903fedb906c171a718cd97341
+2026-12-02T02:05:15.1349994Z   path: .build/emsdk
+2026-12-02T02:05:15.1350244Z   persist-credentials: false
+2026-12-02T02:05:15.1352319Z   token: ***
+2026-12-02T02:05:15.1352530Z   ssh-strict: true
+2026-12-02T02:05:15.1352744Z   ssh-user: git
+2026-12-02T02:05:15.1352981Z   clean: true
+2026-12-02T02:05:15.1353204Z   sparse-checkout-cone-mode: true
+2026-12-02T02:05:15.1353492Z   fetch-depth: 1
+2026-12-02T02:05:15.1353703Z   fetch-tags: false
+2026-12-02T02:05:15.1353926Z   show-progress: true
+2026-12-02T02:05:15.1354166Z   lfs: false
+2026-12-02T02:05:15.1354416Z   submodules: false
+2026-12-02T02:05:15.1354646Z   set-safe-directory: true
+2026-12-02T02:05:15.1354900Z   allow-unsafe-pr-checkout: false
+2026-12-02T02:05:15.1355165Z ##[endgroup]
+2026-12-02T02:05:15.2021271Z Syncing repository: emscripten-core/emsdk
+2026-12-02T02:05:15.2025693Z ##[group]Getting Git version info
+2026-12-02T02:05:15.2026971Z Working directory is '/home/runner/work/crispbasic/crispbasic/.build/emsdk'
+2026-12-02T02:05:15.2035981Z [command]/usr/bin/git version
+2026-12-02T02:05:15.2067114Z git version 2.56.1
+2026-12-02T02:05:15.2079237Z ##[endgroup]
+2026-12-02T02:05:15.2087840Z Temporarily overriding HOME='/home/runner/work/_temp/90db5732-e8ac-4dec-a5e5-fe2c3592fd74' before making global git config changes
+2026-12-02T02:05:15.2089131Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T02:05:15.2091880Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic/.build/emsdk
+2026-12-02T02:05:15.2115346Z ##[group]Initializing the repository
+2026-12-02T02:05:15.2119589Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic/.build/emsdk
+2026-12-02T02:05:15.2143877Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T02:05:15.2146392Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T02:05:15.2147497Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T02:05:15.2148196Z hint: call:
+2026-12-02T02:05:15.2148576Z hint:
+2026-12-02T02:05:15.2150096Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T02:05:15.2150707Z hint:
+2026-12-02T02:05:15.2151279Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T02:05:15.2152126Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T02:05:15.2152717Z hint:
+2026-12-02T02:05:15.2153127Z hint: 	git branch -m <name>
+2026-12-02T02:05:15.2153613Z hint:
+2026-12-02T02:05:15.2154294Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T02:05:15.2155432Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.build/emsdk/.git/
+2026-12-02T02:05:15.2157037Z [command]/usr/bin/git remote add origin https://github.com/emscripten-core/emsdk
+2026-12-02T02:05:15.2171593Z ##[endgroup]
+2026-12-02T02:05:15.2172201Z ##[group]Disabling automatic garbage collection
+2026-12-02T02:05:15.2174273Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T02:05:15.2194439Z ##[endgroup]
+2026-12-02T02:05:15.2195068Z ##[group]Setting up auth
+2026-12-02T02:05:15.2200632Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T02:05:15.2221725Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T02:05:15.2410281Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T02:05:15.2441749Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T02:05:15.2626278Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T02:05:15.2651319Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T02:05:15.2810323Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T02:05:15.2842548Z ##[endgroup]
+2026-12-02T02:05:15.2843293Z ##[group]Fetching the repository
+2026-12-02T02:05:15.2848748Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin a7c808831a666cc903fedb906c171a718cd97341
+2026-12-02T02:05:15.7211485Z From https://github.com/emscripten-core/emsdk
+2026-12-02T02:05:15.7212233Z  * branch            a7c808831a666cc903fedb906c171a718cd97341 -> FETCH_HEAD
+2026-12-02T02:05:15.7215330Z ##[endgroup]
+2026-12-02T02:05:15.7215766Z ##[group]Determining the checkout info
+2026-12-02T02:05:15.7217147Z ##[endgroup]
+2026-12-02T02:05:15.7229135Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T02:05:15.7260104Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T02:05:15.7280786Z ##[group]Checking out the ref
+2026-12-02T02:05:15.7284869Z [command]/usr/bin/git checkout --progress --force a7c808831a666cc903fedb906c171a718cd97341
+2026-12-02T02:05:15.7352984Z Note: switching to 'a7c808831a666cc903fedb906c171a718cd97341'.
+2026-12-02T02:05:15.7353304Z 
+2026-12-02T02:05:15.7353700Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T02:05:15.7354328Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T02:05:15.7354917Z state without impacting any branches by switching back to a branch.
+2026-12-02T02:05:15.7355217Z 
+2026-12-02T02:05:15.7355549Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T02:05:15.7356152Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T02:05:15.7356439Z 
+2026-12-02T02:05:15.7356626Z   git switch -c <new-branch-name>
+2026-12-02T02:05:15.7357119Z 
+2026-12-02T02:05:15.7357292Z Or undo this operation with:
+2026-12-02T02:05:15.7357469Z 
+2026-12-02T02:05:15.7357602Z   git switch -
+2026-12-02T02:05:15.7357812Z 
+2026-12-02T02:05:15.7358034Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T02:05:15.7358293Z 
+2026-12-02T02:05:15.7358427Z HEAD is now at a7c8088 Release 7.0.1 (#1823)
+2026-12-02T02:05:15.7359678Z ##[endgroup]
+2026-12-02T02:05:15.7383283Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T02:05:15.7401892Z a7c808831a666cc903fedb906c171a718cd97341
+2026-12-02T02:05:15.7408765Z ##[group]Removing auth
+2026-12-02T02:05:15.7412914Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T02:05:15.7438796Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T02:05:15.7589664Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T02:05:15.7611200Z http.https://github.com/.extraheader
+2026-12-02T02:05:15.7615908Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T02:05:15.7638149Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T02:05:15.7785946Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T02:05:15.7807976Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T02:05:15.7952263Z ##[endgroup]
+2026-12-02T02:05:15.8051137Z ##[group]Run .build/emsdk/emsdk install 3.1.64
+2026-12-02T02:05:15.8051548Z [36;1m.build/emsdk/emsdk install 3.1.64[0m
+2026-12-02T02:05:15.8051867Z [36;1m.build/emsdk/emsdk activate 3.1.64[0m
+2026-12-02T02:05:16.7698416Z shell: /usr/bin/bash -e {0}
+2026-12-02T02:05:16.7698718Z ##[endgroup]
+2026-12-02T02:05:17.0101608Z Resolving SDK version '3.1.64' to 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'
+2026-12-02T02:05:17.0102387Z Installing SDK 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'..
+2026-12-02T02:05:17.0102844Z Installing tool 'node-24.19.0-64bit'..
+2026-12-02T02:05:17.0103940Z Downloading: /home/runner/work/crispbasic/crispbasic/.build/emsdk/downloads/node-v24.19.0-linux-x64.tar.xz from https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/node-v24.19.0-linux-x64.tar.xz, 31633904 Bytes
+2026-12-02T02:05:17.1727707Z  [----------------------------------------------------------------------------]
+2026-12-02T02:05:19.0030258Z Unpacking '/home/runner/work/crispbasic/crispbasic/.build/emsdk/downloads/node-v24.19.0-linux-x64.tar.xz' to '/home/runner/work/crispbasic/crispbasic/.build/emsdk/node/24.19.0_64bit'
+2026-12-02T02:05:19.0031441Z Done installing tool 'node-24.19.0-64bit'.
+2026-12-02T02:05:19.0031964Z Installing tool 'releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'..
+2026-12-02T02:05:19.0033329Z Downloading: /home/runner/work/crispbasic/crispbasic/.build/emsdk/downloads/fd61bacaf40131f74987e649a135f1dd559aff60-wasm-binaries.tar.xz from https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/fd61bacaf40131f74987e649a135f1dd559aff60/wasm-binaries.tar.xz, 301536980 Bytes
+2026-12-02T02:05:20.8139292Z  [----------------------------------------------------------------------------]
+2026-12-02T02:05:36.5774870Z Unpacking '/home/runner/work/crispbasic/crispbasic/.build/emsdk/downloads/fd61bacaf40131f74987e649a135f1dd559aff60-wasm-binaries.tar.xz' to '/home/runner/work/crispbasic/crispbasic/.build/emsdk/upstream'
+2026-12-02T02:05:36.5777004Z Done installing tool 'releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'.
+2026-12-02T02:05:36.5778515Z Done installing SDK 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'.
+2026-12-02T02:05:36.6623463Z Resolving SDK version '3.1.64' to 'sdk-releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit'
+2026-12-02T02:05:36.6624436Z Setting the following tools as active:
+2026-12-02T02:05:36.6624794Z    node-24.19.0-64bit
+2026-12-02T02:05:36.6625177Z    releases-fd61bacaf40131f74987e649a135f1dd559aff60-64bit
+2026-12-02T02:05:36.6625585Z 
+2026-12-02T02:05:36.6625731Z Next steps:
+2026-12-02T02:05:36.6626131Z - To conveniently access emsdk tools from the command line,
+2026-12-02T02:05:36.6626704Z   consider adding the following directories to your PATH:
+2026-12-02T02:05:36.6627207Z     /home/runner/work/crispbasic/crispbasic/.build/emsdk
+2026-12-02T02:05:36.6627768Z     /home/runner/work/crispbasic/crispbasic/.build/emsdk/upstream/emscripten
+2026-12-02T02:05:36.6628453Z - This can be done for the current shell by running:
+2026-12-02T02:05:36.6629303Z     source "/home/runner/work/crispbasic/crispbasic/.build/emsdk/emsdk_env.sh"
+2026-12-02T02:05:36.6629937Z - Configure emsdk in your shell startup scripts by running:
+2026-12-02T02:05:36.6630595Z     echo 'source "/home/runner/work/crispbasic/crispbasic/.build/emsdk/emsdk_env.sh"' >> $HOME/.bash_profile
+2026-12-02T02:05:36.6743415Z ##[group]Run sudo apt-get update
+2026-12-02T02:05:36.6743782Z [36;1msudo apt-get update[0m
+2026-12-02T02:05:36.6744142Z [36;1msudo apt-get install -y --no-install-recommends build-essential nasm[0m
+2026-12-02T02:05:36.6744564Z [36;1mnpm ci --ignore-scripts --no-audit --no-fund[0m
+2026-12-02T02:05:36.6744917Z [36;1mnpx playwright install --with-deps chromium firefox webkit[0m
+2026-12-02T02:05:36.6773088Z shell: /usr/bin/bash -e {0}
+2026-12-02T02:05:36.6773366Z ##[endgroup]
+2026-12-02T02:05:36.8238789Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T02:05:36.8495327Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-02T02:05:36.9322020Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-02T02:05:37.0441896Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-12-02T02:05:37.1361082Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-12-02T02:05:37.4742318Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-02T02:05:37.4891892Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-02T02:05:39.1930729Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-02T02:05:39.2669455Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1507 kB]
+2026-12-02T02:05:40.2689890Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [322 kB]
+2026-12-02T02:05:46.1050860Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1726 kB]
+2026-12-02T02:05:46.2987085Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [347 kB]
+2026-12-02T02:05:47.1223227Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1978 kB]
+2026-12-02T02:05:47.1621833Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-02T02:05:47.1667111Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1254 kB]
+2026-12-02T02:05:47.2093559Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [249 kB]
+2026-12-02T02:05:47.2284644Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1255 kB]
+2026-12-02T02:05:47.9443534Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [256 kB]
+2026-12-02T02:05:47.9529851Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1874 kB]
+2026-12-02T02:06:04.4894054Z Fetched 12.9 MB in 11s (1133 kB/s)
+2026-12-02T02:06:05.5298226Z Reading package lists...
+2026-12-02T02:06:05.5614082Z Reading package lists...
+2026-12-02T02:06:05.7873276Z Building dependency tree...
+2026-12-02T02:06:05.7878427Z Reading state information...
+2026-12-02T02:06:05.9776926Z The following NEW packages will be installed:
+2026-12-02T02:06:05.9783407Z   build-essential nasm
+2026-12-02T02:06:05.9942896Z 0 upgraded, 2 newly installed, 0 to remove and 32 not upgraded.
+2026-12-02T02:06:05.9943324Z Need to get 464 kB of archives.
+2026-12-02T02:06:05.9943781Z After this operation, 3424 kB of additional disk space will be used.
+2026-12-02T02:06:05.9944229Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T02:06:22.1807096Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 build-essential amd64 12.10ubuntu1 [4928 B]
+2026-12-02T02:06:23.4441136Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 nasm amd64 2.16.01-1build1 [459 kB]
+2026-12-02T02:06:30.6830610Z Fetched 464 kB in 23s (19.9 kB/s)
+2026-12-02T02:06:30.8072173Z Selecting previously unselected package build-essential.
+2026-12-02T02:06:31.3822725Z (Reading database ... 
+2026-12-02T02:06:31.3823579Z (Reading database ... 5%
+2026-12-02T02:06:31.3823902Z (Reading database ... 10%
+2026-12-02T02:06:31.3824196Z (Reading database ... 15%
+2026-12-02T02:06:31.3824444Z (Reading database ... 20%
+2026-12-02T02:06:31.3824723Z (Reading database ... 25%
+2026-12-02T02:06:31.3824963Z (Reading database ... 30%
+2026-12-02T02:06:31.3825207Z (Reading database ... 35%
+2026-12-02T02:06:31.3825472Z (Reading database ... 40%
+2026-12-02T02:06:31.3825722Z (Reading database ... 45%
+2026-12-02T02:06:31.3825973Z (Reading database ... 50%
+2026-12-02T02:06:31.5076617Z (Reading database ... 55%
+2026-12-02T02:06:32.0507465Z (Reading database ... 60%
+2026-12-02T02:06:32.2500100Z (Reading database ... 65%
+2026-12-02T02:06:32.4171338Z (Reading database ... 70%
+2026-12-02T02:06:32.4930885Z (Reading database ... 75%
+2026-12-02T02:06:33.3945436Z (Reading database ... 80%
+2026-12-02T02:06:34.8143423Z (Reading database ... 85%
+2026-12-02T02:06:36.8632761Z (Reading database ... 90%
+2026-12-02T02:06:38.5970146Z (Reading database ... 95%
+2026-12-02T02:06:38.5970808Z (Reading database ... 100%
+2026-12-02T02:06:38.5971827Z (Reading database ... 216822 files and directories currently installed.)
+2026-12-02T02:06:38.6018075Z Preparing to unpack .../build-essential_12.10ubuntu1_amd64.deb ...
+2026-12-02T02:06:38.6037834Z Unpacking build-essential (12.10ubuntu1) ...
+2026-12-02T02:06:38.6979810Z Selecting previously unselected package nasm.
+2026-12-02T02:06:38.7083352Z Preparing to unpack .../nasm_2.16.01-1build1_amd64.deb ...
+2026-12-02T02:06:38.7087857Z Unpacking nasm (2.16.01-1build1) ...
+2026-12-02T02:06:38.8003915Z Setting up nasm (2.16.01-1build1) ...
+2026-12-02T02:06:38.8013457Z Setting up build-essential (12.10ubuntu1) ...
+2026-12-02T02:06:38.8029827Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-02T02:06:38.8052814Z Not building database; man-db/auto-update is not 'true'.
+2026-12-02T02:06:39.8264302Z 
+2026-12-02T02:06:39.8265193Z Running kernel seems to be up-to-date.
+2026-12-02T02:06:39.8265529Z 
+2026-12-02T02:06:39.8265762Z No services need to be restarted.
+2026-12-02T02:06:39.8266172Z 
+2026-12-02T02:06:39.8266388Z No containers need to be restarted.
+2026-12-02T02:06:39.8266637Z 
+2026-12-02T02:06:39.8266841Z No user sessions are running outdated binaries.
+2026-12-02T02:06:39.8267221Z 
+2026-12-02T02:06:39.8267523Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-02T02:06:42.8893750Z 
+2026-12-02T02:06:42.8894680Z added 4 packages in 2s
+2026-12-02T02:06:43.5320644Z Installing dependencies...
+2026-12-02T02:06:43.5396894Z Switching to root user to install dependencies...
+2026-12-02T02:06:43.6031128Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T02:06:43.7004476Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-02T02:06:43.7181614Z Hit:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease
+2026-12-02T02:06:44.4763496Z Hit:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease
+2026-12-02T02:06:48.2457882Z Hit:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease
+2026-12-02T02:06:48.2803873Z Hit:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease
+2026-12-02T02:06:49.5007163Z Reading package lists...
+2026-12-02T02:06:49.5229324Z Reading package lists...
+2026-12-02T02:06:49.7776019Z Building dependency tree...
+2026-12-02T02:06:49.7780185Z Reading state information...
+2026-12-02T02:06:49.7952972Z libasound2t64 is already the newest version (1.2.11-1ubuntu0.5).
+2026-12-02T02:06:49.7953677Z libasound2t64 set to manually installed.
+2026-12-02T02:06:49.7954078Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-02T02:06:49.7954489Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-02T02:06:49.7954867Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-02T02:06:49.7955221Z libatk1.0-0t64 set to manually installed.
+2026-12-02T02:06:49.7955681Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-02T02:06:49.7956422Z libatspi2.0-0t64 set to manually installed.
+2026-12-02T02:06:49.7956790Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-02T02:06:49.7957152Z libcairo2 set to manually installed.
+2026-12-02T02:06:49.7957501Z libcups2t64 is already the newest version (2.4.7-1.2ubuntu7.14).
+2026-12-02T02:06:49.7957871Z libcups2t64 set to manually installed.
+2026-12-02T02:06:49.7958254Z libdbus-1-3 is already the newest version (1.14.10-4ubuntu4.1).
+2026-12-02T02:06:49.7958606Z libdbus-1-3 set to manually installed.
+2026-12-02T02:06:49.7959217Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-02T02:06:49.7959564Z libdrm2 set to manually installed.
+2026-12-02T02:06:49.7959939Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-02T02:06:49.7960311Z libgbm1 set to manually installed.
+2026-12-02T02:06:49.7960686Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-02T02:06:49.7961066Z libglib2.0-0t64 set to manually installed.
+2026-12-02T02:06:49.7961413Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-02T02:06:49.7961770Z libnspr4 set to manually installed.
+2026-12-02T02:06:49.7962101Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-02T02:06:49.7962457Z libnss3 set to manually installed.
+2026-12-02T02:06:49.7962814Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-12-02T02:06:49.7963150Z libpango-1.0-0 set to manually installed.
+2026-12-02T02:06:49.7963523Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-02T02:06:49.7963853Z libx11-6 set to manually installed.
+2026-12-02T02:06:49.7964212Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-02T02:06:49.7964539Z libxcb1 set to manually installed.
+2026-12-02T02:06:49.7964873Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-02T02:06:49.7965299Z libxcomposite1 set to manually installed.
+2026-12-02T02:06:49.7965650Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-02T02:06:49.7966044Z libxdamage1 set to manually installed.
+2026-12-02T02:06:49.7966384Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-02T02:06:49.7966692Z libxext6 set to manually installed.
+2026-12-02T02:06:49.7967052Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-02T02:06:49.7967387Z libxfixes3 set to manually installed.
+2026-12-02T02:06:49.7967728Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-02T02:06:49.7968116Z libxkbcommon0 set to manually installed.
+2026-12-02T02:06:49.7968447Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-02T02:06:49.7968798Z libxrandr2 set to manually installed.
+2026-12-02T02:06:49.7969375Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-02T02:06:49.7969821Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-02T02:06:49.7970445Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-02T02:06:49.7970782Z libfontconfig1 set to manually installed.
+2026-12-02T02:06:49.7971180Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-02T02:06:49.7971541Z libfreetype6 set to manually installed.
+2026-12-02T02:06:49.7972337Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-02T02:06:49.7972731Z fonts-liberation set to manually installed.
+2026-12-02T02:06:49.7973095Z libcairo-gobject2 is already the newest version (1.18.0-3build1).
+2026-12-02T02:06:49.7973483Z libcairo-gobject2 set to manually installed.
+2026-12-02T02:06:49.7973877Z libgdk-pixbuf-2.0-0 is already the newest version (2.42.10+dfsg-3ubuntu3.3).
+2026-12-02T02:06:49.7974292Z libgdk-pixbuf-2.0-0 set to manually installed.
+2026-12-02T02:06:49.7974675Z libgtk-3-0t64 is already the newest version (3.24.41-4ubuntu1.3).
+2026-12-02T02:06:49.7975031Z libgtk-3-0t64 set to manually installed.
+2026-12-02T02:06:49.7975429Z libpangocairo-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-12-02T02:06:49.7975810Z libpangocairo-1.0-0 set to manually installed.
+2026-12-02T02:06:49.7976251Z libx11-xcb1 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-02T02:06:49.7976603Z libx11-xcb1 set to manually installed.
+2026-12-02T02:06:49.7976952Z libxcb-shm0 is already the newest version (1.15-1ubuntu2).
+2026-12-02T02:06:49.7977337Z libxcb-shm0 set to manually installed.
+2026-12-02T02:06:49.7977692Z libxcursor1 is already the newest version (1:1.2.1-1build1).
+2026-12-02T02:06:49.7978019Z libxcursor1 set to manually installed.
+2026-12-02T02:06:49.7978385Z libxi6 is already the newest version (2:1.8.1-1ubuntu0.1).
+2026-12-02T02:06:49.7978693Z libxi6 set to manually installed.
+2026-12-02T02:06:49.7979200Z libxrender1 is already the newest version (1:0.9.10-1.1ubuntu0.1).
+2026-12-02T02:06:49.7979564Z libxrender1 set to manually installed.
+2026-12-02T02:06:49.7979921Z libatomic1 is already the newest version (14.2.0-4ubuntu2~24.04.1).
+2026-12-02T02:06:49.7980312Z libatomic1 set to manually installed.
+2026-12-02T02:06:49.7980644Z libenchant-2-2 is already the newest version (2.3.3-2build2).
+2026-12-02T02:06:49.7981006Z libenchant-2-2 set to manually installed.
+2026-12-02T02:06:49.7981359Z libepoxy0 is already the newest version (1.5.10-1build1).
+2026-12-02T02:06:49.7981689Z libepoxy0 set to manually installed.
+2026-12-02T02:06:49.7982054Z libgstreamer1.0-0 is already the newest version (1.24.2-1ubuntu0.2).
+2026-12-02T02:06:49.7982434Z libgstreamer1.0-0 set to manually installed.
+2026-12-02T02:06:49.7982805Z libharfbuzz0b is already the newest version (8.3.0-2build2).
+2026-12-02T02:06:49.7983157Z libharfbuzz0b set to manually installed.
+2026-12-02T02:06:49.9444355Z libjpeg-turbo8 is already the newest version (2.1.5-2ubuntu2).
+2026-12-02T02:06:49.9444994Z libjpeg-turbo8 set to manually installed.
+2026-12-02T02:06:49.9445482Z liblcms2-2 is already the newest version (2.14-2ubuntu0.1).
+2026-12-02T02:06:49.9445859Z liblcms2-2 set to manually installed.
+2026-12-02T02:06:49.9446264Z libpng16-16t64 is already the newest version (1.6.43-5ubuntu0.7).
+2026-12-02T02:06:49.9446632Z libpng16-16t64 set to manually installed.
+2026-12-02T02:06:49.9447041Z libwayland-client0 is already the newest version (1.22.0-2.1build1).
+2026-12-02T02:06:49.9447431Z libwayland-client0 set to manually installed.
+2026-12-02T02:06:49.9447868Z libwayland-egl1 is already the newest version (1.22.0-2.1build1).
+2026-12-02T02:06:49.9448306Z libwayland-egl1 set to manually installed.
+2026-12-02T02:06:49.9448736Z libwebp7 is already the newest version (1.3.2-0.4build3).
+2026-12-02T02:06:49.9449397Z libwebp7 set to manually installed.
+2026-12-02T02:06:49.9449816Z libwebpdemux2 is already the newest version (1.3.2-0.4build3).
+2026-12-02T02:06:49.9450200Z libwebpdemux2 set to manually installed.
+2026-12-02T02:06:49.9450569Z libxml2 is already the newest version (2.9.14+dfsg-1.3ubuntu3.10).
+2026-12-02T02:06:49.9450933Z libxml2 set to manually installed.
+2026-12-02T02:06:49.9451687Z libxslt1.1 is already the newest version (1.1.39-0exp1ubuntu0.24.04.3).
+2026-12-02T02:06:49.9452058Z libxslt1.1 set to manually installed.
+2026-12-02T02:06:49.9452539Z The following additional packages will be installed:
+2026-12-02T02:06:49.9453020Z   glib-networking glib-networking-common glib-networking-services
+2026-12-02T02:06:49.9453491Z   gsettings-desktop-schemas icu-devtools libaa1 libabsl20220623t64 libass9
+2026-12-02T02:06:49.9453966Z   libasyncns0 libavc1394-0 libavfilter9 libavformat60 libavtp0 libavutil58
+2026-12-02T02:06:49.9454415Z   libblas3 libbluray2 libbs2b0 libcaca0 libcairo-script-interpreter2
+2026-12-02T02:06:49.9454856Z   libcdparanoia0 libchromaprint1 libcjson1 libcodec2-1.2 libdav1d7
+2026-12-02T02:06:49.9455281Z   libdc1394-25 libdca0 libde265-0 libdecor-0-0 libdirectfb-1.7-7t64 libdv4t64
+2026-12-02T02:06:49.9455736Z   libdvdnav4 libdvdread8t64 libegl-mesa0 libegl1 libevent-core-2.1-7t64
+2026-12-02T02:06:49.9456194Z   libevent-pthreads-2.1-7t64 libfaad2 libflac12t64 libfluidsynth3 libfreeaptx0
+2026-12-02T02:06:49.9456636Z   libgav1-1 libgme0 libgraphene-1.0-0 libgsm1 libgssdp-1.6-0
+2026-12-02T02:06:49.9457197Z   libgstreamer-plugins-good1.0-0 libgtk-4-common libgupnp-1.6-0
+2026-12-02T02:06:49.9457633Z   libgupnp-igd-1.6-0 libhwy1t64 libicu-dev libiec61883-0 libimath-3-1-29t64
+2026-12-02T02:06:49.9458077Z   libinstpatch-1.0-2 libjack-jackd2-0 libjxl0.7 liblapack3 liblc3-1
+2026-12-02T02:06:49.9458537Z   libldacbt-enc2 liblilv-0-0 liblrdf0 libltc11 libmbedcrypto7t64 libmfx1
+2026-12-02T02:06:49.9459197Z   libmjpegutils-2.1-0t64 libmodplug1 libmp3lame0 libmpcdec6
+2026-12-02T02:06:49.9459657Z   libmpeg2encpp-2.1-0t64 libmpg123-0t64 libmplex2-2.1-0t64 libmysofa1
+2026-12-02T02:06:49.9460072Z   libneon27t64 libnice10 libopenal-data libopenal1 libopenexr-3-1-30
+2026-12-02T02:06:49.9460535Z   libopenh264-7 libopenmpt0t64 libopenni2-0 liborc-0.4-0t64
+2026-12-02T02:06:49.9460961Z   libpipewire-0.3-0t64 libplacebo338 libpocketsphinx3 libpostproc57
+2026-12-02T02:06:49.9461377Z   libproxy1v5 libpulse0 libqrencode4 libraptor2-0 librav1e0 libraw1394-11
+2026-12-02T02:06:49.9461840Z   librist4 librsvg2-2 librubberband2 libsamplerate0 libsbc1 libsdl2-2.0-0
+2026-12-02T02:06:49.9462298Z   libsecret-common libserd-0-0 libshine3 libshout3 libsndfile1 libsndio7.0
+2026-12-02T02:06:49.9462913Z   libsord-0-0 libsoundtouch1 libsoup-3.0-0 libsoup-3.0-common libsoxr0
+2026-12-02T02:06:49.9463404Z   libspa-0.2-modules libspandsp2t64 libspeex1 libsphinxbase3t64 libsratom-0-0
+2026-12-02T02:06:49.9463868Z   libsrt1.5-gnutls libsrtp2-1 libssh-gcrypt-4 libsvtav1enc1d1 libswresample4
+2026-12-02T02:06:49.9464327Z   libswscale7 libtag1v5 libtag1v5-vanilla libtheora0 libtwolame0 libudfread0
+2026-12-02T02:06:49.9464792Z   libunibreak5 libv4l-0t64 libv4lconvert0t64 libva-drm2 libva-x11-2 libva2
+2026-12-02T02:06:49.9465265Z   libvdpau1 libvidstab1.1 libvisual-0.4-0 libvo-aacenc0 libvo-amrwbenc0
+2026-12-02T02:06:49.9465706Z   libvorbisenc2 libvpl2 libwavpack1 libwebrtc-audio-processing1 libwildmidi2
+2026-12-02T02:06:49.9466170Z   libx265-199 libxcb-xkb1 libxkbcommon-x11-0 libxvidcore4 libyuv0 libzbar0t64
+2026-12-02T02:06:49.9466627Z   libzimg2 libzix-0-0 libzvbi-common libzvbi0t64 libzxing3 ocl-icd-libopencl1
+2026-12-02T02:06:49.9467095Z   session-migration timgm6mb-soundfont xfonts-encodings xfonts-utils
+2026-12-02T02:06:49.9467463Z Suggested packages:
+2026-12-02T02:06:49.9467795Z   frei0r-plugins gvfs libcuda1 libnvcuvid1 libnvidia-encode1 libbluray-bdj
+2026-12-02T02:06:49.9468232Z   libdirectfb-extra libdv-bin oss-compat libdvdcss2 libvisual-0.4-plugins
+2026-12-02T02:06:49.9468682Z   icu-doc jackd2 liblrdf0-dev libportaudio2 opus-tools pipewire pulseaudio
+2026-12-02T02:06:49.9469405Z   raptor2-utils libraw1394-doc librsvg2-bin serdi sndiod sordi speex
+2026-12-02T02:06:49.9469817Z   libwildmidi-config opencl-icd fluid-soundfont-gm
+2026-12-02T02:06:49.9470117Z Recommended packages:
+2026-12-02T02:06:49.9470430Z   fonts-ipafont-mincho fonts-tlwg-loma gstreamer1.0-x libaacs0
+2026-12-02T02:06:49.9470851Z   default-libdecor-0-plugin-1 | libdecor-0-plugin-1 gstreamer1.0-gl
+2026-12-02T02:06:49.9471728Z   libgtk-4-bin librsvg2-common libgtk-4-media-gstreamer libpipewire-0.3-common
+2026-12-02T02:06:49.9472233Z   pocketsphinx-en-us va-driver-all | va-driver vdpau-driver-all | vdpau-driver
+2026-12-02T02:06:49.9472591Z   libmagickcore-6.q16-7-extra
+2026-12-02T02:06:50.0793135Z The following NEW packages will be installed:
+2026-12-02T02:06:50.0793847Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-02T02:06:50.0794413Z   fonts-wqy-zenhei glib-networking glib-networking-common
+2026-12-02T02:06:50.0794955Z   glib-networking-services gsettings-desktop-schemas gstreamer1.0-libav
+2026-12-02T02:06:50.0795489Z   gstreamer1.0-plugins-bad gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+2026-12-02T02:06:50.0796009Z   libaa1 libabsl20220623t64 libass9 libasyncns0 libavc1394-0 libavcodec60
+2026-12-02T02:06:50.0796511Z   libavfilter9 libavformat60 libavif16 libavtp0 libavutil58 libblas3
+2026-12-02T02:06:50.0796935Z   libbluray2 libbs2b0 libcaca0 libcairo-script-interpreter2 libcdparanoia0
+2026-12-02T02:06:50.0797767Z   libchromaprint1 libcjson1 libcodec2-1.2 libdav1d7 libdc1394-25 libdca0
+2026-12-02T02:06:50.0798187Z   libde265-0 libdecor-0-0 libdirectfb-1.7-7t64 libdv4t64 libdvdnav4
+2026-12-02T02:06:50.0798682Z   libdvdread8t64 libegl-mesa0 libegl1 libevent-2.1-7t64 libfaad2 libflac12t64
+2026-12-02T02:06:50.0799331Z   libflite1 libfluidsynth3 libfreeaptx0 libgav1-1 libgles2 libgme0
+2026-12-02T02:06:50.0799726Z   libgraphene-1.0-0 libgsm1 libgssdp-1.6-0 libgstreamer-gl1.0-0
+2026-12-02T02:06:50.0800177Z   libgstreamer-plugins-bad1.0-0 libgstreamer-plugins-base1.0-0
+2026-12-02T02:06:50.0800866Z   libgstreamer-plugins-good1.0-0 libgtk-4-1 libgtk-4-common libgupnp-1.6-0
+2026-12-02T02:06:50.0801493Z   libgupnp-igd-1.6-0 libharfbuzz-icu0 libhwy1t64 libhyphen0 libiec61883-0
+2026-12-02T02:06:50.0802000Z   libimath-3-1-29t64 libinstpatch-1.0-2 libjack-jackd2-0 libjxl0.7 liblapack3
+2026-12-02T02:06:50.0802444Z   liblc3-1 libldacbt-enc2 liblilv-0-0 liblrdf0 libltc11 libmanette-0.2-0
+2026-12-02T02:06:50.0802897Z   libmbedcrypto7t64 libmfx1 libmjpegutils-2.1-0t64 libmodplug1 libmp3lame0
+2026-12-02T02:06:50.0803349Z   libmpcdec6 libmpeg2encpp-2.1-0t64 libmpg123-0t64 libmplex2-2.1-0t64
+2026-12-02T02:06:50.0803795Z   libmysofa1 libneon27t64 libnice10 libopenal-data libopenal1
+2026-12-02T02:06:50.0804289Z   libopenexr-3-1-30 libopenh264-7 libopenmpt0t64 libopenni2-0 libopus0
+2026-12-02T02:06:50.0804706Z   liborc-0.4-0t64 libpipewire-0.3-0t64 libplacebo338 libpocketsphinx3
+2026-12-02T02:06:50.0805162Z   libpostproc57 libproxy1v5 libpulse0 libqrencode4 libraptor2-0 librav1e0
+2026-12-02T02:06:50.0805637Z   libraw1394-11 librist4 librsvg2-2 librubberband2 libsamplerate0 libsbc1
+2026-12-02T02:06:50.0806131Z   libsdl2-2.0-0 libsecret-1-0 libsecret-common libserd-0-0 libshine3 libshout3
+2026-12-02T02:06:50.0806686Z   libsndfile1 libsndio7.0 libsord-0-0 libsoundtouch1 libsoup-3.0-0
+2026-12-02T02:06:50.0807176Z   libsoup-3.0-common libsoxr0 libspa-0.2-modules libspandsp2t64 libspeex1
+2026-12-02T02:06:50.0807656Z   libsphinxbase3t64 libsratom-0-0 libsrt1.5-gnutls libsrtp2-1 libssh-gcrypt-4
+2026-12-02T02:06:50.0808085Z   libsvtav1enc1d1 libswresample4 libswscale7 libtag1v5 libtag1v5-vanilla
+2026-12-02T02:06:50.0808539Z   libtheora0 libtwolame0 libudfread0 libunibreak5 libv4l-0t64
+2026-12-02T02:06:50.0809116Z   libv4lconvert0t64 libva-drm2 libva-x11-2 libva2 libvdpau1 libvidstab1.1
+2026-12-02T02:06:50.0809638Z   libvisual-0.4-0 libvo-aacenc0 libvo-amrwbenc0 libvorbisenc2 libvpl2 libvpx9
+2026-12-02T02:06:50.0810079Z   libwavpack1 libwayland-server0 libwebrtc-audio-processing1 libwildmidi2
+2026-12-02T02:06:50.0810527Z   libwoff1 libx264-164 libx265-199 libxcb-xkb1 libxkbcommon-x11-0 libxvidcore4
+2026-12-02T02:06:50.0811001Z   libyuv0 libzbar0t64 libzimg2 libzix-0-0 libzvbi-common libzvbi0t64 libzxing3
+2026-12-02T02:06:50.0811478Z   ocl-icd-libopencl1 session-migration timgm6mb-soundfont xfonts-cyrillic
+2026-12-02T02:06:50.0811883Z   xfonts-encodings xfonts-scalable xfonts-utils
+2026-12-02T02:06:50.0812459Z The following packages will be upgraded:
+2026-12-02T02:06:50.0813751Z   icu-devtools libevent-core-2.1-7t64 libevent-pthreads-2.1-7t64 libicu-dev
+2026-12-02T02:06:50.0819131Z   libicu74
+2026-12-02T02:06:50.0984212Z 5 upgraded, 181 newly installed, 0 to remove and 27 not upgraded.
+2026-12-02T02:06:50.0984790Z Need to get 137 MB of archives.
+2026-12-02T02:06:50.0985154Z After this operation, 364 MB of additional disk space will be used.
+2026-12-02T02:06:50.0985575Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T02:06:50.1886708Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-02T02:06:51.7586231Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu-dev amd64 74.2-1ubuntu3.2 [11.9 MB]
+2026-12-02T02:07:23.3461801Z Ign:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu-dev amd64 74.2-1ubuntu3.2
+2026-12-02T02:07:25.8085561Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 icu-devtools amd64 74.2-1ubuntu3.2 [212 kB]
+2026-12-02T02:07:29.1161318Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.2 [10.9 MB]
+2026-12-02T02:10:04.3971965Z Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-02T02:10:12.4318536Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-02T02:10:18.3015909Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-02T02:10:50.3070321Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-02T02:12:17.5550827Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libproxy1v5 amd64 0.5.4-4build1 [26.5 kB]
+2026-12-02T02:12:17.6411365Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-common all 2.80.0-1build1 [6702 B]
+2026-12-02T02:12:17.9493128Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-services amd64 2.80.0-1build1 [12.8 kB]
+2026-12-02T02:12:18.2001401Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 session-migration amd64 0.3.9build1 [9034 B]
+2026-12-02T02:12:18.5368077Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 gsettings-desktop-schemas all 46.1-0ubuntu1 [35.6 kB]
+2026-12-02T02:12:19.1189284Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking amd64 2.80.0-1build1 [64.1 kB]
+2026-12-02T02:12:19.5335273Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva2 amd64 2.20.0-2ubuntu0.2 [66.4 kB]
+2026-12-02T02:12:21.3315964Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva-drm2 amd64 2.20.0-2ubuntu0.2 [7124 B]
+2026-12-02T02:12:21.8636840Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libva-x11-2 amd64 2.20.0-2ubuntu0.2 [12.0 kB]
+2026-12-02T02:12:22.1561784Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvdpau1 amd64 1.5-2build1 [27.8 kB]
+2026-12-02T02:12:23.2188363Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libvpl2 amd64 2023.3.0-1build1 [99.8 kB]
+2026-12-02T02:12:25.5830931Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 ocl-icd-libopencl1 amd64 2.3.2-1build1 [38.5 kB]
+2026-12-02T02:12:26.4534982Z Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavutil58 amd64 7:6.1.1-3ubuntu5 [401 kB]
+2026-12-02T02:12:35.9052207Z Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libcodec2-1.2 amd64 1.2.0-2build1 [8998 kB]
+2026-12-02T02:12:37.0039484Z Get:24 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdav1d7 amd64 1.4.1-1build1 [604 kB]
+2026-12-02T02:12:37.2826944Z Get:25 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libgsm1 amd64 1.0.22-1build1 [27.8 kB]
+2026-12-02T02:12:51.1638828Z Get:26 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libhwy1t64 amd64 1.0.7-8.1build1 [584 kB]
+2026-12-02T02:12:59.7031921Z Get:27 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libjxl0.7 amd64 0.7.0-10.2ubuntu6.1 [1001 kB]
+2026-12-02T02:12:59.9865650Z Get:28 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+2026-12-02T02:13:01.1543661Z Get:29 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+2026-12-02T02:13:04.3933720Z Get:30 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 librav1e0 amd64 0.7.1-2 [1022 kB]
+2026-12-02T02:13:19.7954788Z Get:31 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-2 amd64 2.58.0+dfsg-1ubuntu0.1 [2141 kB]
+2026-12-02T02:13:21.5351834Z Get:32 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libshine3 amd64 3.1.1-2build1 [23.2 kB]
+2026-12-02T02:13:22.0223080Z Get:33 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspeex1 amd64 1.2.1-2ubuntu2.24.04.2 [59.8 kB]
+2026-12-02T02:13:22.7227951Z Get:34 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsvtav1enc1d1 amd64 1.7.0+dfsg-2build1 [2425 kB]
+2026-12-02T02:13:25.0958281Z Get:35 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsoxr0 amd64 0.1.3-4build3 [80.0 kB]
+2026-12-02T02:13:26.3607350Z Get:36 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libswresample4 amd64 7:6.1.1-3ubuntu5 [63.8 kB]
+2026-12-02T02:13:27.8227808Z Get:37 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libtheora0 amd64 1.1.1+dfsg.1-16.1build3 [211 kB]
+2026-12-02T02:13:30.7030951Z Get:38 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libtwolame0 amd64 0.4.0-2build3 [52.3 kB]
+2026-12-02T02:13:32.9122501Z Get:39 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+2026-12-02T02:13:33.9539854Z Get:40 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libvpx9 amd64 1.14.0-1ubuntu2.3 [1143 kB]
+2026-12-02T02:13:35.1892174Z Get:41 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libx264-164 amd64 2:0.164.3108+git31e19f9-1 [604 kB]
+2026-12-02T02:13:41.5671949Z Get:42 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libx265-199 amd64 3.5-2build1 [1226 kB]
+2026-12-02T02:13:41.8287340Z Get:43 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libxvidcore4 amd64 2:1.3.7-1build1 [219 kB]
+2026-12-02T02:13:42.8577458Z Get:44 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libzvbi-common all 0.2.42-2 [42.4 kB]
+2026-12-02T02:13:58.3186086Z Get:45 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libzvbi0t64 amd64 0.2.42-2 [261 kB]
+2026-12-02T02:14:03.0885410Z Get:46 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavcodec60 amd64 7:6.1.1-3ubuntu5 [5851 kB]
+2026-12-02T02:14:03.8586661Z Get:47 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libunibreak5 amd64 5.1-2build1 [25.0 kB]
+2026-12-02T02:14:04.8610385Z Get:48 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libass9 amd64 1:0.17.1-2build1 [104 kB]
+2026-12-02T02:14:06.1907503Z Get:49 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libudfread0 amd64 1.1.2-1build1 [19.0 kB]
+2026-12-02T02:14:06.8056049Z Get:50 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libbluray2 amd64 1:1.3.4-1build1 [159 kB]
+2026-12-02T02:14:09.2697566Z Get:51 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libchromaprint1 amd64 1.5.1-5 [30.5 kB]
+2026-12-02T02:14:09.7983817Z Get:52 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libgme0 amd64 0.6.3-7build1 [134 kB]
+2026-12-02T02:14:10.1686227Z Get:53 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+2026-12-02T02:14:12.9628241Z Get:54 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libopenmpt0t64 amd64 0.7.3-1.1build3 [647 kB]
+2026-12-02T02:14:13.1460441Z Get:55 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libcjson1 amd64 1.7.17-1 [24.8 kB]
+2026-12-02T02:14:20.7719424Z Get:56 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libmbedcrypto7t64 amd64 2.28.8-1 [209 kB]
+2026-12-02T02:14:23.0790342Z Get:57 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 librist4 amd64 0.2.10+dfsg-2 [74.9 kB]
+2026-12-02T02:14:23.9138378Z Get:58 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsrt1.5-gnutls amd64 1.5.3-1build2 [316 kB]
+2026-12-02T02:14:24.9809369Z Get:59 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libssh-gcrypt-4 amd64 0.10.6-2ubuntu0.6 [227 kB]
+2026-12-02T02:14:28.4264943Z Get:60 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavformat60 amd64 7:6.1.1-3ubuntu5 [1153 kB]
+2026-12-02T02:14:28.7732111Z Get:61 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libbs2b0 amd64 3.1.0+dfsg-7build1 [10.6 kB]
+2026-12-02T02:14:36.1801958Z Get:62 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libflite1 amd64 2.2-6build3 [13.6 MB]
+2026-12-02T02:17:23.8305507Z Get:63 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libserd-0-0 amd64 0.32.2-1 [43.6 kB]
+2026-12-02T02:17:24.6448121Z Get:64 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libzix-0-0 amd64 0.4.2-2build1 [23.6 kB]
+2026-12-02T02:17:25.2508669Z Get:65 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsord-0-0 amd64 0.16.16-2build1 [15.8 kB]
+2026-12-02T02:17:26.8947418Z Get:66 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsratom-0-0 amd64 0.6.16-1build1 [17.3 kB]
+2026-12-02T02:17:27.2975275Z Get:67 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 liblilv-0-0 amd64 0.24.22-1build1 [41.0 kB]
+2026-12-02T02:17:36.5809685Z Get:68 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libmysofa1 amd64 1.3.2+dfsg-2ubuntu2 [1158 kB]
+2026-12-02T02:17:54.9860848Z Get:69 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libplacebo338 amd64 6.338.2-2build1 [2654 kB]
+2026-12-02T02:18:34.1710302Z Get:70 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libblas3 amd64 3.12.0-3build1.1 [238 kB]
+2026-12-02T02:18:38.0031631Z Get:71 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 liblapack3 amd64 3.12.0-3build1.1 [2646 kB]
+2026-12-02T02:19:17.2687844Z Get:72 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+2026-12-02T02:19:17.6997976Z Get:73 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+2026-12-02T02:19:27.1099794Z Get:74 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.2 [209 kB]
+2026-12-02T02:19:30.1304834Z Get:75 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+2026-12-02T02:19:30.3274686Z Get:76 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libsphinxbase3t64 amd64 0.8+5prealpha+1-17build2 [126 kB]
+2026-12-02T02:19:31.4874354Z Get:77 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libpocketsphinx3 amd64 0.8.0+real5prealpha+1-15ubuntu5 [133 kB]
+2026-12-02T02:19:33.5006017Z Get:78 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libpostproc57 amd64 7:6.1.1-3ubuntu5 [49.9 kB]
+2026-12-02T02:19:34.2923215Z Get:79 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libsamplerate0 amd64 0.2.2-4build1 [1344 kB]
+2026-12-02T02:19:54.3198156Z Get:80 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 librubberband2 amd64 3.3.0+dfsg-2build1 [130 kB]
+2026-12-02T02:19:56.4282699Z Get:81 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libswscale7 amd64 7:6.1.1-3ubuntu5 [193 kB]
+2026-12-02T02:19:59.0893094Z Get:82 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libvidstab1.1 amd64 1.1.0-2build1 [38.5 kB]
+2026-12-02T02:19:59.1932669Z Get:83 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libzimg2 amd64 3.0.5+ds1-1build1 [254 kB]
+2026-12-02T02:19:59.6998144Z Get:84 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavfilter9 amd64 7:6.1.1-3ubuntu5 [4235 kB]
+2026-12-02T02:21:07.5128336Z Get:85 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 liborc-0.4-0t64 amd64 1:0.4.38-1ubuntu0.1 [207 kB]
+2026-12-02T02:21:13.5774761Z Get:86 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-plugins-base1.0-0 amd64 1.24.2-1ubuntu0.7 [863 kB]
+2026-12-02T02:21:27.0592057Z Get:87 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 gstreamer1.0-libav amd64 1.24.1-1build1 [103 kB]
+2026-12-02T02:21:27.2746374Z Get:88 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libcdparanoia0 amd64 3.10.2+debian-14build3 [48.5 kB]
+2026-12-02T02:21:27.3776271Z Get:89 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvisual-0.4-0 amd64 0.4.2-2build1 [115 kB]
+2026-12-02T02:21:27.5008356Z Get:90 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 gstreamer1.0-plugins-base amd64 1.24.2-1ubuntu0.7 [721 kB]
+2026-12-02T02:21:28.7276387Z Get:91 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libaa1 amd64 1.4p5-51.1 [49.9 kB]
+2026-12-02T02:21:29.4337464Z Get:92 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libraw1394-11 amd64 2.1.2-2build3 [26.2 kB]
+2026-12-02T02:21:44.5499602Z Get:93 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libavc1394-0 amd64 0.5.4-5build3 [15.4 kB]
+2026-12-02T02:21:44.6292981Z Get:94 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcaca0 amd64 0.99.beta20-4ubuntu0.2 [209 kB]
+2026-12-02T02:21:44.7139138Z Get:95 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libdv4t64 amd64 1.0.0-17.1build1 [63.2 kB]
+2026-12-02T02:21:44.8232785Z Get:96 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-plugins-good1.0-0 amd64 1.24.2-1ubuntu1.10 [34.7 kB]
+2026-12-02T02:21:45.5152889Z Get:97 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libiec61883-0 amd64 1.2.0-6build1 [24.5 kB]
+2026-12-02T02:21:45.8266466Z Get:98 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libshout3 amd64 2.4.6-1build2 [50.3 kB]
+2026-12-02T02:21:45.9043058Z Get:99 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libtag1v5-vanilla amd64 1.13.1-1build1 [326 kB]
+2026-12-02T02:21:46.8438554Z Get:100 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libtag1v5 amd64 1.13.1-1build1 [11.7 kB]
+2026-12-02T02:21:50.7107297Z Get:101 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libv4lconvert0t64 amd64 1.26.1-4build3 [87.6 kB]
+2026-12-02T02:21:57.5346554Z Get:102 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libv4l-0t64 amd64 1.26.1-4build3 [46.9 kB]
+2026-12-02T02:21:58.4360514Z Get:103 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwavpack1 amd64 5.6.0-1build1 [84.6 kB]
+2026-12-02T02:21:59.9000235Z Get:104 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-common all 3.4.4-5ubuntu0.11 [13.0 kB]
+2026-12-02T02:22:00.4164311Z Get:105 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-0 amd64 3.4.4-5ubuntu0.11 [292 kB]
+2026-12-02T02:22:06.2386241Z Get:106 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 gstreamer1.0-plugins-good amd64 1.24.2-1ubuntu1.10 [2237 kB]
+2026-12-02T02:22:36.0471279Z Get:107 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libabsl20220623t64 amd64 20220623.1-3.1ubuntu3.2 [423 kB]
+2026-12-02T02:22:36.4747345Z Get:108 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libgav1-1 amd64 0.18.0-1build3 [357 kB]
+2026-12-02T02:22:43.2783850Z Get:109 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libyuv0 amd64 0.0~git202401110.af6ac82-1 [178 kB]
+2026-12-02T02:22:45.6952167Z Get:110 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavif16 amd64 1.0.4-1ubuntu3 [91.2 kB]
+2026-12-02T02:22:46.9162926Z Get:111 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libavtp0 amd64 0.2.0-1build1 [6414 B]
+2026-12-02T02:22:47.8105191Z Get:112 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libcairo-script-interpreter2 amd64 1.18.0-3build1 [60.3 kB]
+2026-12-02T02:22:48.9949596Z Get:113 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdc1394-25 amd64 2.2.6-4build1 [90.1 kB]
+2026-12-02T02:22:50.4582927Z Get:114 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libde265-0 amd64 1.0.15-1ubuntu0.2 [167 kB]
+2026-12-02T02:22:51.1142561Z Get:115 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libdecor-0-0 amd64 0.2.2-1build2 [16.5 kB]
+2026-12-02T02:22:58.5483719Z Get:116 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libgles2 amd64 1.7.0-1build1 [17.1 kB]
+2026-12-02T02:22:58.8392138Z Get:117 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdirectfb-1.7-7t64 amd64 1.7.7-11.1ubuntu2 [1035 kB]
+2026-12-02T02:23:01.6567835Z Get:118 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdvdread8t64 amd64 6.1.3-1.1build1 [54.7 kB]
+2026-12-02T02:23:02.4099605Z Get:119 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdvdnav4 amd64 6.1.1-3build1 [39.5 kB]
+2026-12-02T02:23:02.4897558Z Get:120 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+2026-12-02T02:23:02.5761887Z Get:121 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libevent-2.1-7t64 amd64 2.1.12-stable-9ubuntu2.3 [145 kB]
+2026-12-02T02:23:02.6729386Z Get:122 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libevent-pthreads-2.1-7t64 amd64 2.1.12-stable-9ubuntu2.3 [7984 B]
+2026-12-02T02:23:04.5692170Z Get:123 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libevent-core-2.1-7t64 amd64 2.1.12-stable-9ubuntu2.3 [92.0 kB]
+2026-12-02T02:23:06.1808870Z Get:124 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libfaad2 amd64 2.11.1-1build1 [207 kB]
+2026-12-02T02:23:09.4026867Z Get:125 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libinstpatch-1.0-2 amd64 1.1.6-1build2 [251 kB]
+2026-12-02T02:23:12.8795767Z Get:126 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libjack-jackd2-0 amd64 1.9.21~dfsg-3ubuntu3 [289 kB]
+2026-12-02T02:23:12.9676666Z Get:127 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwebrtc-audio-processing1 amd64 0.3.1-0ubuntu6 [290 kB]
+2026-12-02T02:23:13.0628609Z Get:128 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspa-0.2-modules amd64 1.0.5-1ubuntu3.3 [628 kB]
+2026-12-02T02:23:13.2980763Z Get:129 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpipewire-0.3-0t64 amd64 1.0.5-1ubuntu3.3 [252 kB]
+2026-12-02T02:23:13.4626018Z Get:130 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsdl2-2.0-0 amd64 2.30.0+dfsg-1ubuntu3.1 [686 kB]
+2026-12-02T02:23:14.7993975Z Get:131 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 timgm6mb-soundfont all 1.3-5 [5427 kB]
+2026-12-02T02:24:42.4412612Z Get:132 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libfluidsynth3 amd64 2.3.4-1build3 [249 kB]
+2026-12-02T02:24:45.9029877Z Get:133 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libfreeaptx0 amd64 0.1.1-2build1 [13.5 kB]
+2026-12-02T02:24:46.8710723Z Get:134 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libgraphene-1.0-0 amd64 1.10.8-3build2 [46.2 kB]
+2026-12-02T02:24:47.7078536Z Get:135 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libgssdp-1.6-0 amd64 1.6.3-1build3 [40.4 kB]
+2026-12-02T02:24:47.7868855Z Get:136 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+2026-12-02T02:24:48.2098273Z Get:137 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-gl1.0-0 amd64 1.24.2-1ubuntu0.7 [214 kB]
+2026-12-02T02:24:50.7220829Z Get:138 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgtk-4-common all 4.14.5+ds-0ubuntu0.10 [1497 kB]
+2026-12-02T02:24:51.9406260Z Get:139 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgtk-4-1 amd64 4.14.5+ds-0ubuntu0.10 [3295 kB]
+2026-12-02T02:25:12.9556023Z ##[error]The operation was canceled.
+2026-12-02T02:25:12.9637310Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-02T02:25:12.9637670Z with:
+2026-12-02T02:25:12.9637992Z   name: crispbasic-compiled-applications-aafa8f4f760969f3e41e30e19a0c9251b54203b7
+2026-12-02T02:25:12.9638421Z   path: .build/compiled-wasm-applications
+2026-12-02T02:25:12.9638699Z   include-hidden-files: true
+2026-12-02T02:25:12.9639227Z   if-no-files-found: error
+2026-12-02T02:25:12.9639471Z   retention-days: 30
+2026-12-02T02:25:12.9639690Z   compression-level: 6
+2026-12-02T02:25:12.9639949Z   overwrite: false
+2026-12-02T02:25:12.9640158Z ##[endgroup]
+2026-12-02T02:25:13.1014928Z (node:3423) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T02:25:13.1016158Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T02:25:13.1209986Z ##[error]No files were found with the provided path: .build/compiled-wasm-applications. No artifacts will be uploaded.
+2026-12-02T02:25:13.1277951Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-02T02:25:13.1278671Z with:
+2026-12-02T02:25:13.1279319Z   name: crispbasic-repository-corpus-aafa8f4f760969f3e41e30e19a0c9251b54203b7
+2026-12-02T02:25:13.1279838Z   path: .build/repository-corpus-audit.json
+2026-12-02T02:25:13.1280169Z   include-hidden-files: true
+2026-12-02T02:25:13.1280450Z   if-no-files-found: error
+2026-12-02T02:25:13.1280682Z   retention-days: 30
+2026-12-02T02:25:13.1280906Z   compression-level: 6
+2026-12-02T02:25:13.1281117Z   overwrite: false
+2026-12-02T02:25:13.1281314Z ##[endgroup]
+2026-12-02T02:25:13.2635095Z (node:3435) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T02:25:13.2636062Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T02:25:13.2648391Z ##[error]No files were found with the provided path: .build/repository-corpus-audit.json. No artifacts will be uploaded.
+2026-12-02T02:25:13.2786236Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-02T02:25:13.2786704Z with:
+2026-12-02T02:25:13.2787109Z   name: crispbasic-compiled-browser-aafa8f4f760969f3e41e30e19a0c9251b54203b7
+2026-12-02T02:25:13.2787926Z   path: .build/compiled-wasm-applications/browser-results*.json
+.build/graphics-protocol-browser-*.json
+
+2026-12-02T02:25:13.2788543Z   include-hidden-files: true
+2026-12-02T02:25:13.2788828Z   if-no-files-found: error
+2026-12-02T02:25:13.2789333Z   retention-days: 30
+2026-12-02T02:25:13.2789599Z   compression-level: 6
+2026-12-02T02:25:13.2789881Z   overwrite: false
+2026-12-02T02:25:13.2790115Z ##[endgroup]
+2026-12-02T02:25:13.4225053Z (node:3447) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T02:25:13.4225673Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T02:25:13.4299970Z ##[error]No files were found with the provided path: .build/compiled-wasm-applications/browser-results*.json
+.build/graphics-protocol-browser-*.json. No artifacts will be uploaded.
+2026-12-02T02:25:13.4423260Z Post job cleanup.
+2026-12-02T02:25:13.5183033Z [command]/usr/bin/git version
+2026-12-02T02:25:13.5217817Z git version 2.56.1
+2026-12-02T02:25:13.5250377Z Temporarily overriding HOME='/home/runner/work/_temp/3e0c590a-fa33-4c01-9fb6-5e137ea98a42' before making global git config changes
+2026-12-02T02:25:13.5251036Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T02:25:13.5255234Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic/.build/emsdk
+2026-12-02T02:25:13.5290232Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T02:25:13.5316446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T02:25:13.5484108Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T02:25:13.5511822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T02:25:13.5683329Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T02:25:13.5716729Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T02:25:13.5984571Z Post job cleanup.
+2026-12-02T02:25:13.7798528Z [command]/usr/bin/git version
+2026-12-02T02:25:13.7799173Z git version 2.56.1
+2026-12-02T02:25:13.7801490Z Temporarily overriding HOME='/home/runner/work/_temp/9ba2d0c8-20f3-452e-8f69-c7b9dc1fabe8' before making global git config changes
+2026-12-02T02:25:13.7802087Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T02:25:13.7802585Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-02T02:25:13.7803376Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T02:25:13.7805034Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T02:25:13.7806693Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T02:25:13.7807199Z http.https://github.com/.extraheader
+2026-12-02T02:25:13.7808453Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T02:25:13.7810563Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T02:25:13.7812243Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T02:25:13.7813639Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T02:25:13.7887125Z Cleaning up orphan processes
+2026-12-02T02:25:13.8010449Z Terminate orphan process: pid (2854) (npm exec playwright install --with-deps chromium firefox webkit)
+2026-12-02T02:25:13.8029940Z Terminate orphan process: pid (2866) (sh)
+2026-12-02T02:25:13.8047053Z Terminate orphan process: pid (2867) (node)
+2026-12-02T02:25:13.8160572Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

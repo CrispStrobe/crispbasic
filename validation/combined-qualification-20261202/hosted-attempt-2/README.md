@@ -1,0 +1,3 @@
+# Repaired candidate, first hosted attempt
+
+Head `fbb72e4112008d6fdbc405d85a16a6e5254924c2`, current base `ae996ea436a5882d36578718f61e5b86c68e9c1c`. Fifteen of 26 required jobs succeeded, one failed, one was cancelled, nine dependent matrix jobs were not allocated. The Linux x64 SDL job succeeded. WASM was cancelled while apt downloaded browser dependencies; missing upload files are downstream consequences. ARMv7 SDL executed 17 passing tests and failed the default hold cancellation test (early exit, empty stderr); previous candidate passed this job. Preserve full logs, retry on identical source, and require the complete gate. No source fix is claimed and no limit or assertion is relaxed.
