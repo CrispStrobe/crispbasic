@@ -11,6 +11,19 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **Debugger CLI**: `crispbasic debug` adds interactive and scripted physical-line
+  debugging, exact scalar watches and JSON transcripts. Runtime failures retain
+  their exit status, terminal waits end with the child, and cancellation reaps
+  owned processes. Transcript accumulation has a separate bound.
+- **Source-package verification**: `npm run verify:release` checks the actual npm
+  inventory against advertised exports and required documents, rejects invalid
+  SemVer and unmatched release headings, and disables package lifecycle hooks.
+  The check is required by the ordinary source-test gate.
+- **MinGW x64 trapped-error repair**: native trapping builds request the C
+  runtime's supported non-SEH jump mode; BASIC scope and ownership cleanup is
+  unchanged. Global/local/rethrown errors and existing file-record anchors run
+  under three optimization levels in the actual Windows compiler gates.
+
 - **Native binary file records**: opt-in `PRINT#` and `INPUT#` use the pinned
   BBCSDL default five-byte numeric records and CR-terminated strings. The
   reconciled codec preserves binary64 narrowing, legacy integer decoding,
@@ -33,9 +46,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   parent has installed the child PID and the child has restored its handlers.
   The deterministic fork-race regression is required in selected SDL jobs.
 
-These proposals are reconciled with preserved histories in
-[PR #60](https://github.com/CrispStrobe/crispbasic/pull/60). Its current-head and
-current-base hosted gate governs integration; the earlier qualification
+The original next-wave proposals are preserved in
+[PR #60](https://github.com/CrispStrobe/crispbasic/pull/60). The later CLI and
+package-check proposals, their repairs and the Windows error-unwind follow-up
+are reconciled in [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63).
+Its current-head and current-base hosted gate governs integration; the earlier qualification
 milestone below does not qualify this new combined tree. Release publication
 and downstream supplier adoption remain separate work.
 

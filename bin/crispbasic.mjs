@@ -96,7 +96,9 @@ async function main() {
     }
     if (args[0] === 'debug') {
         const {runDebugCli} = await import('../src/debug-cli.mjs');
-        return runDebugCli(args.slice(1), {writeOut, writeError});
+        return runDebugCli(args.slice(1), {writeOut, writeError, onSession: session => {
+            activeSession = session;
+        }});
     }
     const {values, positionals, tokens} = parseArgs({
         options: {

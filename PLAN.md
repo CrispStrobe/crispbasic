@@ -7,6 +7,15 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-02
 
+The active follow-up is [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63).
+It preserves current #60 (`59f3079e`), the debugger CLI #61 (`07ef930b`) and
+release-package verifier #62 (`9d8b862b`) as ancestry. Review found reproducible
+CLI exit-status/lifecycle defects, package-inventory false passes and eight
+Windows x64 access violations in #60's earlier caught-error fixtures. Scoped
+repairs and regression tests are included in this follow-up; complete hosted
+qualification against current `main` remains required. The supplier and
+downstream pins described below have not advanced.
+
 The latest qualified public supplier is
 [`944b88cc20b0e32944dd66f010fce2d395cec4c1`](https://github.com/CrispStrobe/crispbasic/commit/944b88cc20b0e32944dd66f010fce2d395cec4c1).
 [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53) corrects matrix
@@ -87,10 +96,10 @@ not require another compiler/runtime qualification or supplier repin.
 | Bare `IF` and native `TIME$` | [#59](https://github.com/CrispStrobe/crispbasic/pull/59) is preserved with native/WASM condition comparisons, string-condition ownership/error regressions, controlled native clock anchors and explicit target refusals. Compact bare conditions execute as checked-integer C89; `TIME$` remains native C99 only. |
 
 [The combined integration #60](https://github.com/CrispStrobe/crispbasic/pull/60)
-preserves these five source histories and their subsequent repairs. Its
-current-head/current-base qualification is the next integration point; earlier
-component successes do not qualify the composed tree. Continue that candidate
-instead of recreating these features or merging a superseded proposal alone.
+preserves these five source histories and their subsequent repairs. Its latest
+clock-oracle and SDL pixel-settling follow-ups are preserved in #63 alongside
+the newer #61/#62 proposals. Continue #63 as the current integration point;
+earlier component successes do not qualify the composed tree.
 The checkpoint branches retain the reviewed source trees, and the separate
 `evidence/next-wave-integration-20261202` branch retains before/after failures,
 oracle provenance and qualification receipts. No release or downstream repin
@@ -862,6 +871,13 @@ discipline, lockfile immutability, and full differential qualification)
 continues to apply.
 
 ### Priority 11: Qualified Release Cut (`v0.2.0`)
+- **Preparation in #63**: `npm run verify:release` checks the actual npm dry-run
+  inventory against package exports, binary entry points and required legal/docs
+  files. It enforces valid SemVer and an explicit requested changelog version,
+  rejects build/cache/environment files and runs without npm lifecycle hooks.
+  The gate is registered in `npm test`; it does not establish a built, published
+  or signed release. Version bump, hosted asset staging and tag publication
+  remain unchecked below.
 - **Scope**: Bump `package.json` from `0.1.0-dev.8` to `0.2.0` (or the chosen
   pre-release/release version), finalize `CHANGELOG.md` release date and
   qualified commit/artifact references, verify `npm pack --dry-run` and all
@@ -912,6 +928,11 @@ continues to apply.
   ptrace incompatibility before debugging starts. Address/UB diagnostics and
   independent ownership checks are recorded separately; they do not replace
   the unchanged required hosted sanitizer execution.
+- **CLI follow-up in #63**: `crispbasic debug` adds scripted and interactive
+  commands, exact scalar watches and bounded JSON transcripts. Runtime failures
+  propagate their exit codes, an expired session releases the command prompt,
+  and cancellation cleans up build files and owned processes. The public CLI
+  path and its output-pipe cancellation share the existing session cleanup.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.
@@ -924,6 +945,15 @@ continues to apply.
         from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
+- **Windows qualification repair in #63**: the preceding #60 Windows x64 run
+  recorded eight real access violations in caught file-error fixtures. Native
+  MinGW x64 trapping programs now select the supported plain-C jump mode before
+  headers, retaining CrispBASIC's explicit scope/ownership cleanup. New native
+  execution regressions cover both numeric profiles at `-O0`, `-O1` and `-O2`
+  and are required in both Windows compiler jobs. The existing failing anchors
+  are unchanged. Nontrapping and non-native generated programs retain identical
+  C. The upstream MinGW saved-frame regression is a diagnosis lead; actual
+  Windows execution must confirm this candidate's repair.
 - **Scope**:
   1. If an ACK C89 compiler target profile is adopted downstream, qualify an
      explicit C89/ACK profile in `src/compiler/` without weakening existing C99

@@ -324,10 +324,14 @@ test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () =
     assert.match(jobBlock(workflow, 'windows-compiler'),
         /run: node --test tests\/compiler-windows\.test\.mjs tests\/compiler-native-artifacts\.test\.mjs/,
         'actual Windows compilation retains both behavior and binary-identity checks');
-    for (const job of ['windows-compiler', 'windows-arm64-compiler'])
+    for (const job of ['windows-compiler', 'windows-arm64-compiler']) {
         assert.match(jobBlock(workflow, job),
             /run: node --test[^\n]*tests\/compiler-bbc-extensions-core\.test\.mjs/,
             job + ' executes TIME$ and bare IF fixed anchors on its actual native CPU');
+        assert.match(jobBlock(workflow, job),
+            /run: node --test[^\n]*tests\/compiler-error-unwind\.test\.mjs/,
+            job + ' executes caught errors under optimized and unoptimized native ABI frame layouts');
+    }
 });
 
 test('emulated CPU parity uses the guest suite and direct native parity also runs the clock oracle', () => {

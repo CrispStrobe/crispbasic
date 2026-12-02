@@ -176,6 +176,27 @@ does not change repository protections, dispatch qualification, or publish a
 release. Its behavior and workflow-matrix inventory are covered by
 [mock API tests](tests/auto-merge.test.mjs).
 
+## Verify the source package before a release
+
+```sh
+npm run verify:release -- --json --require-clean-git
+npm run verify:release -- --version 0.2.0 --require-changelog --require-clean-git
+```
+
+The verifier checks package metadata, legal documents and every advertised
+entry point against npm's actual dry-run file inventory. It refuses omitted
+exports/documents, empty required files, invalid SemVer and leaked build/cache
+or environment files. An explicit `--version` requires that version in the
+changelog when present; `--require-changelog` also requires the document.
+`Unreleased` does not satisfy a requested version heading.
+
+The inventory runs with lifecycle scripts disabled and a temporary npm cache.
+It is a source-package check, not a build or a signed-artifact qualification.
+The ordinary `npm test` gate includes its regression tests, including fixtures
+whose `.npmignore` excludes advertised files. Successful inventory validation
+does not publish a version, tag, package or release. The hosted gates and asset
+staging below remain required for a release cut.
+
 ## Cutting a release
 
 1. Set `package.json` `version` to the release version (for example `0.1.0`)

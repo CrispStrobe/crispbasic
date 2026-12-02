@@ -15,6 +15,53 @@ are not qualified as CRT descriptors. Native graphics and debug mode cannot be
 combined until a controller supports both transports. Opted-in native file I/O
 can be combined with debugging.
 
+## Command-line debugger
+
+With Node 22+ and a native C99 compiler on Linux or macOS:
+
+```sh
+node bin/crispbasic.mjs debug program.bas --break 5
+node bin/crispbasic.mjs debug program.bas --commands 'step; vars; continue' --json
+node bin/crispbasic.mjs debug program.bas --input answers.txt --allow-file-io
+```
+
+The command compiles to a temporary directory, starts at the entry pause and
+removes its build files after the owned process is reaped. `--cc PATH` selects
+the C compiler without a shell. `--timeout MS` defaults to 30,000 milliseconds
+for compilation and for the debug session; paused time counts toward the
+session deadline. A completed or timed-out child closes an outstanding command
+prompt immediately.
+
+| Command | Result |
+| --- | --- |
+| `break LINE`, `clear [LINE]` | Add a physical-line breakpoint; remove one or all. |
+| `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
+| `vars`, `print NAME` | Inspect all defined scalar variables or one named scalar. |
+| `watch NAME`, `unwatch [NAME]` | Display a scalar at each later stop; remove one or all watches. |
+| `where`, `list` | Show the current source location or nearby physical source lines. |
+| `quit`, `help` | Terminate the owned program or display command help. |
+
+`--commands` supplies semicolon-separated debugger commands. Invalid scripted
+commands fail the invocation; interactive mistakes show a diagnostic and allow
+another command. When a script runs out of commands, execution continues.
+Without `--commands`, stdin carries debugger commands; `--input FILE` supplies
+the BASIC program's input separately. End-of-input cancels the paused program.
+
+`--json` returns one transcript containing stops, scalar snapshots, watch
+observations, exit information and captured program output. Numeric snapshot
+values remain decimal strings, and stdout uses a Latin-1 view that preserves
+all bytes. Accumulated transcript data is capped at 8 MiB in addition to the
+session's separate output and event limits. This CLI does not evaluate arbitrary
+BASIC expressions in `print` or `watch`.
+
+Successful execution reports `status: "completed"` and shell exit zero. A
+nonzero program exit reports `status: "error"`, retains its diagnostic output
+and propagates that exit code to the shell. Explicit `quit` reports
+`status: "terminated"` and exits zero. Ctrl-C and SIGTERM trigger bounded
+cancellation and exit 130 and 143 respectively. Invalid commands, compilation
+failures, session limits and timeouts exit one. Cancellation, output-pipe
+failure and exceptions all dispose the debug session and temporary files.
+
 ## Session API and state
 
 Await `session.waitForStop()` for the initial `entry` event before issuing

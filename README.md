@@ -133,6 +133,23 @@ node bin/crispbasic.mjs serve .build/graphics.html
 
 Replay displays captured bytes. The browser `createSDLStream` API also displays bytes from a running compiled WASM worker and answers interactive requests through the same SDL host. Both WASM compiler targets — and Linux/macOS `native` builds opting in via `--allow-native-graphics` — support pixel/cursor/character/width queries, keyboard/mouse input, waits and sound through the [typed graphics ABI](docs/compiled-graphics-abi.md). Consult [COMPILER.md](COMPILER.md) for the actual subset and numeric profiles, and [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) for native Windows/macOS and architecture qualification.
 
+### Debug a compiled program
+
+On Linux or macOS with a native C99 compiler, use the interactive debugger:
+
+```sh
+node bin/crispbasic.mjs debug examples/structured.bas --break 3
+node bin/crispbasic.mjs debug examples/structured.bas --commands 'step; vars; continue' --json
+```
+
+Breakpoints use physical source lines. `step`, `next` and `out` follow
+procedure/function calls; `vars`, `print` and `watch` inspect exact scalar
+values. Program input comes from `--input FILE`, leaving the terminal for
+debug commands. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+describes scripting, limits and process cleanup. This initial debugger covers
+compiled native POSIX programs; Windows, WASM and interpreter debugging remain
+outside its supported routes.
+
 ### Compile to microcontroller firmware
 
 ```sh
