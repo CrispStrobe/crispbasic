@@ -46,9 +46,9 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| Matrix dot-product destination parity | Follow-up execution exposed a valid 1D dot product assigned to a one-element 2D destination (`DIM result(0,0)`) that both BBCSDL references accept but both compiled profiles reject with a matrix type error. Derive and qualify the narrow runtime correction before advancing the final consumer pin. |
-| External corpus execution expansion | Seven of the 13 newly accepted complete originals passed two native/WASM observations and both compiled profiles with identical bytes; add them as fixed anchors in a separate qualified manifest update. Keep the newly exposed vector-product failure, the five-second WASM deadline case, and interactive/graphics originals explicit. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. Source, integration and focused Chromium gates pass locally; production/hosted qualification remains pending. Hold final adoption for the qualified matrix correction, then restage the new supplier and rerun affected gates. |
+| Matrix dot-product destination parity | [PR #53](https://github.com/CrispStrobe/crispbasic/pull/53), candidate `6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, corrects destination element-count validation and final numeric conversion. Local native/WASM differential suites and the original failing program pass; all 26 hosted jobs and the guarded merge remain required before downstream pins advance. |
+| External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) preserves seven independently observed new math anchors. The eighth, vector-products, now passes both generated profiles on #53 and is prepared separately. After the corrected supplier qualifies and merges, advance the exact pin, append that anchor and require the complete 14-job audit and strict old/new comparison. Keep the five-second WASM deadline case and interactive/graphics originals build-only. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. The production build completes, but actual browser checks exposed independent-draft retargeting and compilation-status defects, scoped in [#2075](https://github.com/CrispStrobe/brickwright/pull/2075). Complete those consumer fixes, restage the corrected qualified supplier and pass production/hosted gates before adoption. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -181,6 +181,9 @@ cross-platform artifact validation).
 - [x] External target-corpus emission (34 targets), multi-route artifact builds,
       and Pico/Uno cold-boot verifications pass in CI without relaxing flash,
       SRAM, or timeout budgets.
+- [ ] Qualify the follow-up eight execution anchors and corrected supplier pin
+      in #10, preserving every earlier source identity, acceptance pair and
+      exact execution outcome.
 
 ### Qualified Revision and Follow-up Execution Anchors
 
@@ -222,13 +225,27 @@ qualified audit: ordinary compiler refusals outside the curated execution
 list are census results, not automatic audit failures.
 
 Follow-up probes found a concrete gap beyond the selected 156 comparisons:
-a one-element 2D destination for a 1D dot product succeeds in both independent
-references but fails in both generated profiles with a matrix type error.
-This is a compiler correction prerequisite, not a successful execution anchor.
+at supplier `8353c95b`, a one-element 2D destination for a 1D dot product succeeds
+in both independent references but fails in both generated profiles with a
+matrix type error. The narrow runtime correction in #53 permits any numeric
+destination rank or shape with the correct element count, converting only the
+completed sums; source-type, operand-rank, inner-dimension and compact C89
+boundaries remain explicit.
+
+On candidate `6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc`, the unchanged original
+passes two fresh executions of each generated numeric profile and two of each
+native/WASM reference. All eight outcomes match the original 80-byte output
+under the unchanged five-second and one-MiB limits. The
+[immutable private candidate receipt](https://github.com/CrispStrobe/bbcbasic/blob/856927a1f61a49c574e1665358ef6c043b0e334d/qualification/results/compiler-math-anchors-20261202/vector-candidate-6c6b292/README.md)
+retains both generated programs, binaries and reference identities. This
+candidate proof does not replace full hosted supplier or corpus qualification.
+
 Seven other finite text/math originals have matching reference/generated
-outputs and can be added separately. The Pythagorean-triples original reaches
-the unchanged five-second WASM deadline; two interactive unseeded-random games
-and two graphics programs are outside the fixed text-anchor selection.
+outputs and are appended in held #10. The prepared eighth anchor would bring
+the manifest to 86 executions and 81 fixed output anchors. The
+Pythagorean-triples original reaches the unchanged five-second WASM deadline;
+two interactive unseeded-random games and two graphics programs remain outside
+the fixed text-anchor selection.
 
 The prior qualification was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
 supplier `38117d7cfda90e2b782a88719858b7973ed9f134`, and

@@ -128,9 +128,17 @@ preserves the existing #2058 repair after reproducing the missing validator
 HTTP routes. The adoption checkpoint passed 469 integration checks with seven
 explicit skips. The repaired continuation passed 254 source checks,
 25 HTTP/harness checks and 16 actual Chromium checks locally.
-Production and hosted qualification remain pending. A newly discovered upstream
-matrix dot-product destination error must be corrected and qualified before
-the final consumer supplier pin advances.
+The production build completes with the same minification configuration and
+fewer local workers. Fourteen of 15 production Chromium scenarios pass; the
+compiler scenario exposes a cleared completion status, and a separate actual
+Python route check exposes lost retargeting of an independent draft. These
+consumer state defects are scoped in
+[#2075](https://github.com/CrispStrobe/brickwright/pull/2075); they remain gates
+for adoption. The upstream matrix destination correction is implemented in
+[CrispBASIC #53](https://github.com/CrispStrobe/crispbasic/pull/53), with local
+native/WASM parity and the unchanged original program passing. Its complete
+hosted qualification and merge must precede the final consumer supplier pin,
+exact restaging and affected browser/hosted reruns.
 
 Reconciliation of #2042 against that main found that the editor-harness helper
 and runtime-packaging script are already byte-identical. Its remaining test
@@ -161,7 +169,7 @@ records all 20 source fingerprints and the exact implementation identity.
 
 That Firefox probe uses a minimal page. It does not mount React or the full
 production GUI, exercise SDL, or run a generated guest. The full Chromium
-worker/runtime and production workflow remains a separate gate; #2058 is
+worker/runtime and production workflow remains a separate gate; #2058
 still records its original draft qualification. Its claim
 [#2060](https://github.com/CrispStrobe/brickwright/pull/2060) is now merged;
 #2073 preserves the existing #2058 implementation as an ancestor and supplies
