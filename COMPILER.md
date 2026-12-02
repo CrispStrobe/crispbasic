@@ -77,7 +77,8 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
-| Input | `INPUT`, a leading literal prompt, comma-separated targets, numeric/string input and `INPUT LINE`. Quoted fields support doubled quotes. |
+| Structures | Scalar/string members, nested structures and array members, prototype and inline structure arrays, whole-structure copy and `SWAP`, structure and whole structure-array reference parameters, `LOCAL` bindings, and whole structure-array rank/bound queries on C99 targets. Raw addresses/layout are refused. |
+| Input | `INPUT` and `INPUT LINE` with multiple literal prompt segments, apostrophe newlines, comma/semicolon-separated destinations and numeric/string fields. Quoted fields support doubled quotes. |
 | Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
 | Maths | `ABS`, `ACS`, `ASN`, `ATN`, `COS`, `DEG`, `EXP`, `INT`, `LN`, `LOG`, `PI`, `RAD`, `SGN`, `SIN`, `SQR`, `TAN`, and `RND`. Seeded random sequences can be compared deterministically. |
@@ -139,9 +140,21 @@ spacing, tabulation and apostrophe newlines, permits string items, and is reset
 by a semicolon or comma. Spacing and tabulation retain the active numeric field
 width. Bare `TAB` without an adjacent `(` remains a scalar variable. `SPC` and
 `TAB(...)` are formatting items, not general expression functions; their use
-outside `PRINT`, including the interpreter's richer `INPUT` prompt grammar,
+outside `PRINT`, including `SPC` and `TAB(...)` in `INPUT` prompts,
 receives a mapped refusal. `STR$~` retains its separate numeric conversion
 rules. These forms are covered by native and WASM differential tests.
+
+`INPUT` can interleave literal prompts, apostrophe newlines and destinations:
+`INPUT "Width";w%," Height";h%`. A literal or newline suppresses the question
+mark until a comma or semicolon immediately after that item enables it again.
+A comma or semicolon after a destination preserves the current question mode:
+`INPUT "X"a%;b%` reads both values without inserting `? `, while
+`INPUT "X";a%;b%` enables it for each fresh input line. Comma-delimited fields
+already buffered from one input line remain available across later prompts;
+emitting another prompt does not discard them or force a new read.
+`INPUT LINE` uses the same prompt rules and requires string destinations.
+At least one destination is required. Prompt expressions, `SPC`, `TAB(...)`,
+and a trailing destination separator remain outside the implemented grammar.
 
 Byte variables and array elements ending in `&` first use the target's checked
 signed-32 assignment conversion, then retain the low eight bits. Values outside
@@ -422,6 +435,58 @@ name, and duplicate formals in the same scalar/array namespace are explicitly
 outside this subset. Compact C89 retains its existing exclusion of all user
 `PROC`/`FN` definitions; it does not claim array-reference parameter support.
 
+### Structure arrays and reference parameters
+
+C99 targets accept inline declarations such as `DIM points{(2) x%, tag$}` and
+prototype declarations such as `DIM points{(2)} = Point{}`. Bounds are inclusive;
+the last subscript varies fastest in multidimensional arrays. Individual
+members use `points{(i%)}.x%` and `points{(i%)}.tag$`. String members retain owned
+storage across copying, local scope and array release.
+
+A whole structure-array parameter is written `items{()}` in both a `PROC`/`FN`
+definition and its call. The actual must be a named, dimensioned structure
+array. It shares the resolved array's elements, so writes through the formal
+remain visible through other aliases. Scalar structure references (`item{}`)
+and whole structure-array references (`items{()}`) are separate bindings.
+
+```basic
+DIM points{(2) x%, tag$}
+PROCfill(points{()})
+PRINT ;DIM(points{()});":";DIM(points{()},1)
+PRINT ;points{(2)}.x%;":";points{(2)}.tag$
+END
+DEF PROCfill(items{()})
+LOCAL i%
+FOR i%=0 TO DIM(items{()},1)
+  items{(i%)}.x%=i%*10
+  items{(i%)}.tag$="p"+STR$(i%)
+NEXT
+ENDPROC
+```
+
+This prints `1:2` and `20:p2`. `DIM(items{()})` returns rank and
+`DIM(items{()},axis)` returns an inclusive upper bound. The axis comma must
+immediately follow `}`; whitespace after the comma is allowed. The compiler
+resolves the binding before evaluating the axis and preserves that array's
+shape across any axis-function side effects. An unknown binding raises
+`No such variable`; a known undimensioned binding raises `Bad use of array`.
+Invalid axes preserve the reference's integer conversion and `Bad subscript`
+error behavior.
+
+`LOCAL items{()}` saves the caller's binding and creates an undimensioned local
+binding. A subsequent `DIM` can allocate a different shape; returning restores
+the saved binding. Calls evaluate actuals from left to right and bind formals
+in reverse order. A trapped failure during argument evaluation or binding
+releases staged ownership while retaining the side effects and partial
+bindings that BBCSDL exposes. Successfully bound calls restore their saved
+formal bindings on return or scoped error unwinding.
+
+`PRIVATE items{()}`, `RETURN items{()}`, whole structure-array expressions and
+an empty subscript used as a member base are explicitly refused. `DIM(item{})`
+raw layout queries and pointer/indirection operations remain outside the
+compiler boundary. Compact C89 refuses structures with a source diagnostic;
+support on C99 targets does not imply that every array size fits each MCU.
+
 ### Whole-array RETURN parameters
 
 C99 `PROC` and `FN` definitions accept `RETURN array%()` formals with named
@@ -645,18 +710,20 @@ Other syntax outside the table also receives a source diagnostic. Current
 examples include file operations, unsupported graphics forms,
 and interpreter formatting-system variables. `STOP` is refused because its interpreter
 diagnostic behavior differs from plain program termination; use `END` where
-normal termination is intended. `INPUT` forms with multiple embedded prompt
-segments or `SPC` / `TAB(...)` formatting are outside the supported input grammar.
+normal termination is intended. `SPC` / `TAB(...)` formatting in `INPUT`
+remains outside the supported input grammar.
 
 Conventional paired backslash continuations are supported in assignments,
-`PRINT` and `PROC` calls. The outgoing backslash must be the final character of
-its physical line, and the next source record must begin with a backslash
+`PRINT`, `DIM` declarations and `PROC` calls. The outgoing backslash must be
+the final character of its physical line, and the next source record must begin with a backslash
 (indentation before that marker is allowed). Operands, parenthesized
 expressions, array indices and call arguments can span these records:
 
 ```basic
 message$ = "first part " + \
   \ "second part"
+DIM values%(2), \
+  \ other%(3)
 PRINT message$; \
   \ "!"
 END
@@ -672,12 +739,12 @@ after their arguments.
 
 Continuation support remains deliberately bounded. Control statements and
 definitions (`IF`/`ELSE`, loops, `CASE`, `DEF`, and related forms), `INPUT`,
-`DIM`, `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
+`LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside
 otherwise uncontinued loop, conditional and procedure bodies. Trailing spaces
 or text after an active backslash, unpaired markers, split compound operators,
-incomplete decimal exponents, a name separated from its opening parenthesis,
-and `LET` separated from its target receive source-position
+incomplete decimal exponents, a name separated from its opening parenthesis
+or brace, and `LET` separated from its target receive source-position
 diagnostics. These forms can have different physical-record behavior in the
 interpreter; in particular, a skipped IF branch does not see an ELSE on a
 continuation record. Backslashes inside strings, comments and literal DATA
