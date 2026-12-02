@@ -1,0 +1,496 @@
+{
+  "upstream": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+  "binarySha256": "11f95e1e52b8067ba3596ddfa2b576aff89d9879d7b4aea7d7dffca27f3ca38e",
+  "results": [
+    {
+      "name": "mixed records have fixed default file bytes and cross-read values",
+      "status": "passed",
+      "sourceSha256": "1a1e9d5f9cf0a98eba881bf37b6515e803c72677fbefb74ce20091b91cd4438c",
+      "output": "hello:123:0.333333333:-1:0:22:-1\r\n",
+      "fileBytes": 22,
+      "fileSha256": "2e2e7f8f41b01a1e96d2804d0ed74ee5f8cfc2835ec3f1291120199d3803fa0a"
+    },
+    {
+      "name": "string records preserve binary bytes and split only at CR",
+      "status": "passed",
+      "sourceSha256": "111df3452fc4597025e4e8e8196cefdfc4bf02b5a30fb8235bdfae933778dd1e",
+      "output": "0:3:0:10:255\r\nleft:right:16:-1\r\n",
+      "fileBytes": 16,
+      "fileSha256": "9fb68cea054ea0c7e56c5db9bde8336ed2189a17f6b64a323eda935300e53faf"
+    },
+    {
+      "name": "legacy signed integer and truncated records zero-fill without moving beyond EOF",
+      "status": "passed",
+      "sourceSha256": "fe6fa9e8213789daf0f9918ac6665719f076a606498652e5987e9f9c8e415e75",
+      "output": "1:-1:-2.14748365E9:123:0:0:16:-1\r\n",
+      "fileBytes": 16,
+      "fileSha256": "8b0861e648d86203df8e4d13d78ac16a15160143875c9981e0940b5b4a76a1b5"
+    },
+    {
+      "name": "string reads retain LF and unterminated binary tails",
+      "status": "passed",
+      "sourceSha256": "2fe395c2fb8057542a2bee40b4a177599fe7b669970d320aebbb9bd536483565",
+      "output": "A:3:10:0:255:0\r\n5:-1:0\r\n",
+      "fileBytes": 5,
+      "fileSha256": "1386acc7fda611cb4c325e3e14f53d06899e12e6c4fcdf3a0ef6b069c2eaa3d5"
+    },
+    {
+      "name": "typed numeric destinations convert only after consuming the record",
+      "status": "passed",
+      "sourceSha256": "c5f6fe8d71f7eb341990323289b0f6cbe015eefe8c0c82ddf5f6a7ac58ef0e8f",
+      "output": "20:Number too big:5\r\n",
+      "fileBytes": 5,
+      "fileSha256": "c35b069e886549fac1371a5f7604cf9755682f376ddb6b2dd056789c1b8f3e2c"
+    },
+    {
+      "name": "INPUT index side effects run before the first read",
+      "status": "passed",
+      "sourceSha256": "019b29e0b179dfa17f5d89c143a5fd2b110f05c78c3ba88003c2ac52138ed149",
+      "output": "0\r\n1:5\r\n",
+      "fileBytes": 15,
+      "fileSha256": "44e1b7e044f3922eae849e485a7b5a8dd5108d4465fe5621c53c4f214827a69d"
+    },
+    {
+      "name": "nested INPUT in an index reads before the outer destination",
+      "status": "passed",
+      "sourceSha256": "cc089ba3d499b50320a1e5a2052f7ffa2dacfe5b69eca14c583b18b4443aafbe",
+      "output": "2:1:10\r\n",
+      "fileBytes": 15,
+      "fileSha256": "44e1b7e044f3922eae849e485a7b5a8dd5108d4465fe5621c53c4f214827a69d"
+    },
+    {
+      "name": "INPUT captures its channel once despite index mutations",
+      "status": "passed",
+      "sourceSha256": "9031fc54fa2c5fff61e391bbe7e19e7d03abb8e1ff6756dcc12afd7a1742a9f5",
+      "output": "1:2:10\r\n",
+      "fileBytes": 15,
+      "fileSha256": "44e1b7e044f3922eae849e485a7b5a8dd5108d4465fe5621c53c4f214827a69d"
+    },
+    {
+      "name": "PRINT captures its channel once despite expression mutations",
+      "status": "passed",
+      "sourceSha256": "b67dfc47a5f1f0b14f7bab06c66ba385197511becde5b1713513c0cd3c14e2a8",
+      "output": "",
+      "fileBytes": 10,
+      "fileSha256": "78a6b1bdd27be1320add9fbd2e0fc1c543f8e597b11481352987335d97bb97d4"
+    },
+    {
+      "name": "nested PRINT executes before its outer expression result",
+      "status": "passed",
+      "sourceSha256": "3e5c4ffaf5a78b2bf0a43b32cbb12e234c8afbf309dd1bfcbf08d716d38758fb",
+      "output": "",
+      "fileBytes": 15,
+      "fileSha256": "44e1b7e044f3922eae849e485a7b5a8dd5108d4465fe5621c53c4f214827a69d"
+    },
+    {
+      "name": "empty item lists perform no numeric channel lookup",
+      "status": "passed",
+      "sourceSha256": "8e8d25fa7b7e2087b94e13741fea9f00c57f161a4bf556b9d5e23acced9193e2",
+      "output": "empty\r\n"
+    },
+    {
+      "name": "PRINT channel type conversion precedes expression effects",
+      "status": "passed",
+      "sourceSha256": "2788aa70e660e38050d542e7a71a75647e22e543ee4dc795389a98b621b3f0fb",
+      "output": "6:Type mismatch\r\n"
+    },
+    {
+      "name": "PRINT expression effects precede numeric channel lookup",
+      "status": "passed",
+      "sourceSha256": "09182097371595700de2452a5cd7facb287d679d8ef935b60607ade2967773ca",
+      "output": "effect\r\n222:Invalid channel\r\n"
+    },
+    {
+      "name": "empty PRINT string still writes its CR and validates the channel",
+      "status": "passed",
+      "sourceSha256": "6a0d8049b9d7bc34c62ef6094c3313bd552498e13b5861a7b80452f23cff738b",
+      "output": "222:Invalid channel\r\n"
+    },
+    {
+      "name": "INPUT channel type conversion precedes index effects",
+      "status": "passed",
+      "sourceSha256": "5bd55a7847cc55890f816f5a643baf1134683d55a578b2f50a2606ab7349e002",
+      "output": "6:Type mismatch\r\n"
+    },
+    {
+      "name": "INPUT index effects precede numeric channel lookup",
+      "status": "passed",
+      "sourceSha256": "ed0af669887170a1b1ee7593f7ba7480c0b2c0a383a16b7eade096c2e328df15",
+      "output": "effect\r\n222:Invalid channel\r\n"
+    },
+    {
+      "name": "INPUT rejects bad destination bounds before channel lookup",
+      "status": "passed",
+      "sourceSha256": "1e0ffd91ce5eae7b926bcb23cebfd8746a9f091c8ee0c04dce8ba6ae56bcc221",
+      "output": "15:Bad subscript\r\n"
+    },
+    {
+      "name": "INPUT validates the channel after an index closes it",
+      "status": "passed",
+      "sourceSha256": "7f5bddaa639e52ef12d3c90bc59f536be6fcac4dcd3021df1603bf4921a71de4",
+      "output": "222:Invalid channel\r\n",
+      "fileBytes": 15,
+      "fileSha256": "44e1b7e044f3922eae849e485a7b5a8dd5108d4465fe5621c53c4f214827a69d"
+    },
+    {
+      "name": "PRINT validates the channel after an expression closes it",
+      "status": "passed",
+      "sourceSha256": "fc289171883b8021aaf83d013c24192ebd70b436b9f7e24e358e046bc723a422",
+      "output": "222:Invalid channel\r\n",
+      "fileBytes": 0,
+      "fileSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "empty item lists still convert their channel type",
+      "status": "passed",
+      "sourceSha256": "0af23d0d1d19d7fd9d431eab79c7bccf29fedb8939a87b8bc61535e9c601265e",
+      "output": "6:Type mismatch\r\n"
+    },
+    {
+      "name": "PRINT performs numeric encoding before nonexistent-channel lookup",
+      "status": "passed",
+      "sourceSha256": "8956dea517563b0fc49cd56bd5a04676b53a682b1221096ca8b948ebd010ba3c",
+      "output": "20:Number too big\r\n"
+    },
+    {
+      "name": "PRINT converts a large numeric expression before nonexistent-channel lookup",
+      "status": "passed",
+      "sourceSha256": "d7468756570878bd0d4eb1925da63e22b70e757f9843cc9b5a29785212d1b545",
+      "output": "20:Number too big\r\n"
+    },
+    {
+      "name": "PRINT preserves earlier expression errors before channel lookup",
+      "status": "passed",
+      "sourceSha256": "6945089f608afba7a357411bf5ab5dc59302704c3df43148755970e5a1817770",
+      "output": "18:Division by zero\r\n"
+    },
+    {
+      "name": "record overflow on a read-only channel writes no pending bytes",
+      "status": "passed",
+      "sourceSha256": "0184af4ecbfa5889866c92af9e6e28a18298250cc51aaf07a2da691743ac520e",
+      "output": "20:Number too big\r\n",
+      "fileBytes": 3,
+      "fileSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "empty string writes on a read-only channel defer failure until close",
+      "status": "passed",
+      "sourceSha256": "32a21773a7b90f02395f5d2c75aac091f6f215b67c5f7337c9ad3f4c8fe6cb6d",
+      "output": "after write\r\n189:Couldn't close file\r\n",
+      "fileBytes": 3,
+      "fileSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "default numeric record bytes: 0",
+      "status": "passed",
+      "sourceSha256": "abbefdd4e7462c79fb1046a1a71931380d60a7d83cd69683cb3834a3ac62f16a",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "name": "default numeric record bytes: -0.0",
+      "status": "passed",
+      "sourceSha256": "07cb362e8ccd5bbf39c7816878224976c405f7cdfafa3db91bbd08aed3fdc93f",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "name": "default numeric record bytes: 1",
+      "status": "passed",
+      "sourceSha256": "ca7c1d290fd03d409c3b8c3e4699bb3ab8c4e2ae97da441e577a46fac2b63945",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "b7c15d66d9c9c0459cbf7809c0b9ccf92bcd48bfa1749ce56f611f7f7b68b045"
+    },
+    {
+      "name": "default numeric record bytes: -1",
+      "status": "passed",
+      "sourceSha256": "7907cd1ae5036b5e7b62adbafc4daaeca5f43beb452f130096e961f378f4f175",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "0afad940ea73275026b0caa685b1a2f1e3b7364fa30e23820cafdeb300c135a2"
+    },
+    {
+      "name": "default numeric record bytes: 1/3",
+      "status": "passed",
+      "sourceSha256": "a9e1e5fcb520fb756ad5f4cbeeafc25dc32dd1d2f77ae5a03ca9f5d42511b872",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "d5e4409d853ba31b7740efbac337f52c3065cfebd1714236ebdf81fb67a5a97c"
+    },
+    {
+      "name": "default numeric record bytes: PI",
+      "status": "passed",
+      "sourceSha256": "649b487661722b5dfa6e9f91935eb9a5e3114593f50a642007f3e62815361e30",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "0f429c27cc6bb434c2703658f34b3172a9b23f20948d27d9eea2e89a42df0c1a"
+    },
+    {
+      "name": "default numeric record bytes: 2147483647",
+      "status": "passed",
+      "sourceSha256": "59a75b0f9e28648e1a55caba1aae4ccf9132e78bcb2d98813851d67fc0512df5",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "c2b845b753695171995ea13a3c33944bd067e70e689d61c7c4858bc2e93b9e14"
+    },
+    {
+      "name": "default numeric record bytes: -2147483648",
+      "status": "passed",
+      "sourceSha256": "6b55dc2db11ccfcc08f47e89d6a84ce0d81ddce7adcafd57679b23aec31afe21",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "c1ba55e22dbcba7fe8049faef45cdf6453b0312a58a5d78f37c0f1aaea432716"
+    },
+    {
+      "name": "default numeric record bytes: 4294967295",
+      "status": "passed",
+      "sourceSha256": "a30bdc12350fc645048a20d697f39f5f5ca684b74f2418f82e5213583071d5b1",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "f5b38fa387d4fbd7082c684043a30566955622bdff9d9427bbc510b417ea3106"
+    },
+    {
+      "name": "default numeric record bytes: 4294967296",
+      "status": "passed",
+      "sourceSha256": "9ac367b59a2cf32f724395df9f383cc65907e35f1b563165bee27b90d7477fb2",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "af99c1cd080c9d06e57924847f9b22a94ee0718232299235c76871e281d3c7e5"
+    },
+    {
+      "name": "default numeric record bytes: 1+2^-32-2^-52",
+      "status": "passed",
+      "sourceSha256": "4b02fe1bd8361b50f3d18c4b38e38f77cd6fe104d1d4e68dce1573575f46ae59",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "b7c15d66d9c9c0459cbf7809c0b9ccf92bcd48bfa1749ce56f611f7f7b68b045"
+    },
+    {
+      "name": "default numeric record bytes: 1+2^-32",
+      "status": "passed",
+      "sourceSha256": "d5c3edcf6212f2b9c00ca199333495620ef36d416322c0c1ede3d1eb6d0749ae",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "c724b20a4e5a15044ff1fb4ab48c3ee29dc9299745980868573113bbea344b45"
+    },
+    {
+      "name": "default numeric record bytes: 1+2^-32+2^-52",
+      "status": "passed",
+      "sourceSha256": "2899d2a9435df412590f43b48f3aa8b3fd9e48156b8dffa5abff46fca28a785e",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "c724b20a4e5a15044ff1fb4ab48c3ee29dc9299745980868573113bbea344b45"
+    },
+    {
+      "name": "default numeric record bytes: 2^-127",
+      "status": "passed",
+      "sourceSha256": "c3d84624c25befbe982932c89f3b5188fbcd78518e8142868692830909051341",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4"
+    },
+    {
+      "name": "default numeric record bytes: 2^-128",
+      "status": "passed",
+      "sourceSha256": "0066cfa6ecb66e43ff514f1736199ffcec3ee4bb93ef530429dea2763d6acb7a",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "name": "default numeric record bytes: -2^-128",
+      "status": "passed",
+      "sourceSha256": "203b062ca42f7367aff9ce8cd5bfd0da57468fb108babb6ffa6c430add70a5be",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "name": "default numeric record bytes: 2^128-2^96",
+      "status": "passed",
+      "sourceSha256": "3fc98c6a87064adae5e3a08e6ce9fb5a4a693f9e773e2522677543b9981d27c2",
+      "output": "",
+      "fileBytes": 5,
+      "fileSha256": "5de3b83d346f600472843f206a5c46de169a91969f667505b75bffc621dcf1b2"
+    },
+    {
+      "name": "string record supports 65535 bytes across the old 16-bit boundary",
+      "status": "passed",
+      "sourceSha256": "7ff3c577ae03621a4b5aa0a3a1bf37b08c0caae5ebd91028f5d72ce8c7c364b6",
+      "output": "65535:65536:-1\r\n",
+      "fileBytes": 65536,
+      "fileSha256": "15512b92a63d51f3d13e085e74150413c4344af4076c00e6b71f55263ad7076b"
+    },
+    {
+      "name": "string record supports 65536 bytes across the old 16-bit boundary",
+      "status": "passed",
+      "sourceSha256": "a3abd856ef583410f18a2ff3921e431399503094a6003022da7766e379b3b7cb",
+      "output": "65536:65537:-1\r\n",
+      "fileBytes": 65537,
+      "fileSha256": "d2764ddb1cdc1052d77ad1940df48b9665c3004262502569d76c960330bb6fc6"
+    },
+    {
+      "name": "string record supports 65537 bytes across the old 16-bit boundary",
+      "status": "passed",
+      "sourceSha256": "de845cb013a3aa672f71b2e87d2ad590f8b0630471f0df24dc367dbc567e8721",
+      "output": "65537:65538:-1\r\n",
+      "fileBytes": 65538,
+      "fileSha256": "31596403e03844f7772c8b8e013cb2af0a28deef14839335356454c33f3cb978"
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 254 string bytes",
+      "status": "passed",
+      "sourceSha256": "206ee41f33db5271ba1276173d61b37f7a2a990db2f4c68df9c343139b78abed",
+      "output": "",
+      "fileBytes": 0,
+      "fileSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 255 string bytes",
+      "status": "passed",
+      "sourceSha256": "8c5d725065cc26d7a87fd3ceb31bf87b6fc08df31cec9ab6a3bbc0090380def0",
+      "output": "",
+      "fileBytes": 0,
+      "fileSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 256 string bytes",
+      "status": "passed",
+      "sourceSha256": "28ebbf29f0f0d574c510ad2a3113c8f55c3df62c8659c82984db63dba5698059",
+      "output": "",
+      "fileBytes": 256,
+      "fileSha256": "85e62acd750c4eb56b7b6a1d66dca5bfaac5f062608a1a893410d0288936c09a",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 257 string bytes",
+      "status": "passed",
+      "sourceSha256": "6e6200220100ac3b6755fed6df76965c3481a60d945ac8bb0245203f8d17c3bc",
+      "output": "",
+      "fileBytes": 256,
+      "fileSha256": "85e62acd750c4eb56b7b6a1d66dca5bfaac5f062608a1a893410d0288936c09a",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 510 string bytes",
+      "status": "passed",
+      "sourceSha256": "466b2e22506b6831fa2c43a4b61433411bb20a3670478f238e0ab009a952fc7a",
+      "output": "",
+      "fileBytes": 256,
+      "fileSha256": "85e62acd750c4eb56b7b6a1d66dca5bfaac5f062608a1a893410d0288936c09a",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 511 string bytes",
+      "status": "passed",
+      "sourceSha256": "2c0f8845778b60ea38aa109a9bae9097236b5f8e9dd3abcb2db1b1cb50f76eb8",
+      "output": "",
+      "fileBytes": 256,
+      "fileSha256": "85e62acd750c4eb56b7b6a1d66dca5bfaac5f062608a1a893410d0288936c09a",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 512 string bytes",
+      "status": "passed",
+      "sourceSha256": "c9e193647502113210fa43908147647d19181629da4bbe6c82c5dc8d43b3ff0f",
+      "output": "",
+      "fileBytes": 512,
+      "fileSha256": "64164443bb63e338ef1cfdb12a57117cd1212270cc935a798f6e8a665cdf4659",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "unhandled record overflow preserves only completed windows after 513 string bytes",
+      "status": "passed",
+      "sourceSha256": "fc0dde65612b89da1d6fa07576807e2f3ef5be0fd14ffa97b11594336b92b6a1",
+      "output": "",
+      "fileBytes": 512,
+      "fileSha256": "64164443bb63e338ef1cfdb12a57117cd1212270cc935a798f6e8a665cdf4659",
+      "error": {
+        "kind": "basic",
+        "code": 20,
+        "message": "Number too big",
+        "basicLine": 2,
+        "line": 2,
+        "filename": "records.bas"
+      }
+    },
+    {
+      "name": "caught record overflow flushes the earlier item on END: 2^128",
+      "status": "passed",
+      "sourceSha256": "bccba726ac3856844789821edcda006906f7ca87a51f50afba5fdd37196491f1",
+      "output": "20:Number too big\r\n",
+      "fileBytes": 7,
+      "fileSha256": "5bccee793ca2346929dd8c57d79f8d22132a4e2d8c9ab35525d206f1cc04fdd5"
+    },
+    {
+      "name": "caught record overflow flushes the earlier item on END: -2^128",
+      "status": "passed",
+      "sourceSha256": "6862764418782c08199676af366b6d5ed528e07b4844c1630586ac3205c8d80f",
+      "output": "20:Number too big\r\n",
+      "fileBytes": 7,
+      "fileSha256": "5bccee793ca2346929dd8c57d79f8d22132a4e2d8c9ab35525d206f1cc04fdd5"
+    },
+    {
+      "name": "caught record overflow flushes the earlier item on END: 2^128-2^95",
+      "status": "passed",
+      "sourceSha256": "8e2a051224d3a9de622bb59b426ffdecd5fa025524d619a62ac633809c5bca9d",
+      "output": "20:Number too big\r\n",
+      "fileBytes": 7,
+      "fileSha256": "5bccee793ca2346929dd8c57d79f8d22132a4e2d8c9ab35525d206f1cc04fdd5"
+    }
+  ]
+}
