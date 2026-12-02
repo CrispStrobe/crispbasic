@@ -247,8 +247,8 @@ or `bw-board`. [PORTABILITY.md](PORTABILITY.md) gives the exact support inventor
 
 The independent C99 compiler has an explicit `debug: true` native process
 protocol. Generated statement hooks report physical and BASIC source lines,
-stop on selected physical or BASIC lines, and implement step, next and step-out using
-PROC/FN depth. The depth is restored after scoped error unwinding. Scalar
+stop on selected physical or BASIC lines, and implement step, next and step-out
+using PROC/FN depth. The depth is restored after scoped error unwinding. Scalar
 snapshots retain BASIC byte strings and represent integer/real values as
 decimal strings, avoiding JavaScript number rounding during inspection.
 Physical lines remain the default. The session's `lineKind` selector replaces

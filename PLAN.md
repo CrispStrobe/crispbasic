@@ -16,7 +16,7 @@ repairs and regression tests are included in this follow-up; complete hosted
 qualification against current `main` remains required. The supplier and
 downstream pins described below have not advanced.
 
-A separate continuation, `feat/debug-basic-lines-20261202`, starts from #63
+A separate continuation, [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), starts from #63
 head `a14829f56f073ea9e76ab1f2ed212e97365e050c` and implements the next
 Priority 13 slice: BASIC-line breakpoint selection for the native debugger.
 It preserves #63's frozen qualification candidate and all contributing source
@@ -981,6 +981,10 @@ continues to apply.
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.
   - [x] Register native host/compiled regressions for breakpoints, stepping,
         scalar snapshots, malformed transport and clean cancel/dispose.
+  - [x] Implement native BASIC-line selection in #64 with shared-set replacement,
+        strict source-number bounds, CLI/source-map support and independent
+        execution checks. Physical commands and non-debug runtime exports
+        remain byte-identical to #63; older executables reject the new command.
   - [ ] Complete the combined current-head/current-base hosted gate, including
         the unchanged full-strength sanitizer test on supported native hosts.
   - [ ] Qualify the BASIC-line continuation on the required current-head/base
@@ -989,6 +993,16 @@ continues to apply.
         do not infer those capabilities from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
+- **Recorded continuation error-line follow-up**: independent review of #64
+  preserved a separate preexisting mismatch in a numbered expression split
+  after `DIV`: `20 x%=1 DIV` continued by `70` with a zero divisor reports
+  `ERR=18, ERL=70` in the pinned native interpreter but `ERR=18, ERL=20`
+  in the original #63 compiler, with debugging both disabled and enabled.
+  The new selector preserves that baseline and correctly stops at the handler's
+  BASIC line 80; it does not change arithmetic error-line tracking. Retain the
+  exact source and all observed routes in #64's qualification evidence. A
+  separate compiler correction must qualify error location/order on both
+  interpreter profiles rather than altering the breakpoint hooks.
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
   recorded eight real access violations in caught file-error fixtures. Native
   MinGW x64 trapping programs now select the supported plain-C jump mode before

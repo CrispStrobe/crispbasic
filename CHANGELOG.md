@@ -63,7 +63,10 @@ The original next-wave proposals are preserved in
 [PR #60](https://github.com/CrispStrobe/crispbasic/pull/60). The later CLI and
 package-check proposals, their repairs and the Windows error-unwind follow-up
 are reconciled in [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63).
-Its current-head and current-base hosted gate governs integration; the earlier qualification
+The BASIC-line debugger continuation is stacked on that candidate in
+[PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), preserving #63's
+frozen head. Each current-head and current-base hosted gate governs its
+integration; the earlier qualification
 milestone below does not qualify this new combined tree. Release publication
 and downstream supplier adoption remain separate work.
 
