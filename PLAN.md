@@ -16,6 +16,15 @@ repairs and regression tests are included in this follow-up; complete hosted
 qualification against current `main` remains required. The supplier and
 downstream pins described below have not advanced.
 
+A separate continuation, `feat/debug-basic-lines-20261202`, starts from #63
+head `a14829f56f073ea9e76ab1f2ed212e97365e050c` and implements the next
+Priority 13 slice: BASIC-line breakpoint selection for the native debugger.
+It preserves #63's frozen qualification candidate and all contributing source
+histories. The session API and CLI keep physical lines as their default; the
+new selector uses the same statement hooks and bounded breakpoint set.
+Current-head hosted qualification remains required for this continuation as
+well as for #63; no earlier job result qualifies the added debugger code.
+
 Independent native/WASM review also exposed an older error-scope defect: the
 compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
 retains their current values. #63 now discards the saved ownership at the
@@ -961,6 +970,12 @@ continues to apply.
   propagate their exit codes, an expired session releases the command prompt,
   and cancellation cleans up build files and owned processes. The public CLI
   path and its output-pipe cancellation share the existing session cleanup.
+- **BASIC-line continuation**: `setBreakpoints(lines, {lineKind: 'basic'})`
+  and CLI `--line-kind basic` select BASIC source numbers in `1..65279`.
+  The existing physical-line default and wire command remain unchanged.
+  Both modes replace the same 64-slot set and use the existing hook locations;
+  the events retain both source coordinates. This is native compiler debugging;
+  the WASM/interpreter debugger boundary remains separate.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.
@@ -968,9 +983,10 @@ continues to apply.
         scalar snapshots, malformed transport and clean cancel/dispose.
   - [ ] Complete the combined current-head/current-base hosted gate, including
         the unchanged full-strength sanitizer test on supported native hosts.
-  - [ ] Add and qualify BASIC-line breakpoint selection and the separate
-        WASM/interpreter debugger boundary; do not infer those capabilities
-        from the native compiler implementation.
+  - [ ] Qualify the BASIC-line continuation on the required current-head/base
+        hosted gate, retaining physical-line compatibility and source mapping.
+  - [ ] Add and qualify the separate WASM/interpreter debugger boundary;
+        do not infer those capabilities from the native compiler implementation.
 
 ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run

@@ -11,6 +11,12 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **BASIC-line debugger breakpoints**: the native session API accepts
+  `setBreakpoints(lines, {lineKind: 'basic'})`, and the CLI accepts
+  `--line-kind basic`. Both select BASIC source numbers while preserving
+  physical-line defaults, statement hook locations, stepping and the shared
+  64-breakpoint limit. Source-number validation uses the compiler's `1..65279`
+  range; stop events continue to report both coordinates.
 - **Debugger CLI**: `crispbasic debug` adds interactive and scripted physical-line
   debugging, exact scalar watches and JSON transcripts. Runtime failures retain
   their exit status, terminal waits end with the child, and cancellation reaps
