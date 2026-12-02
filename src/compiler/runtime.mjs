@@ -661,6 +661,7 @@ static void cb_private_record(cb_scope_record **scope,cb_private_site *site,int 
 }
 static void cb_private_enter(cb_scope_record **scope,cb_private_site *site) {
     size_t i;
+    cb_scope_record *record;
     /* A declaration owns one persistent state and one reentry guard. Nested
      * calls that reach the same declaration keep the currently visible names. */
     if(site->active)return;
@@ -677,6 +678,22 @@ static void cb_private_enter(cb_scope_record **scope,cb_private_site *site) {
         else {
             cb_ensure(slot->address);cb_ensure(&slot->value.scalar);
             cb_capture(scope,slot->address);
+        }
+    }
+    /* Entry first stages caller strings in reverse declaration order, before
+     * installing any cached PRIVATE values. A repeated nonempty string has
+     * already lost its entry binding when its earlier occurrence is reached.
+     * Empty strings remain valid duplicates, as do numeric/array bindings.
+     * Walk the captures just made so a failure preserves the exact partial
+     * string state and lets ordinary error-scope cleanup release the saves. */
+    record=*scope;
+    for(i=site->count;i>0;i--,record=record->next) {
+        cb_private_slot *slot=&site->slots[i-1];
+        if(!slot->array && ((cb_var *)slot->address)->kind==2) {
+            cb_var *variable=slot->address;
+            cb_string *saved=record->saved.scalar.value.text;
+            if(saved->length && saved!=variable->value.text)cb_fail("Incorrect arguments");
+            cb_set(variable,cb_zero(2));
         }
     }
     for(i=site->count;i>0;i--) {
@@ -1750,6 +1767,7 @@ static void cb_try_trap_fail(const char *message) {
     else if (!strcmp(message, "ON range")) { code = 40; text = "ON range"; }
     else if (!strcmp(message, "No such line") || !strcmp(message, "no such line")) { code = 41; text = "No such line"; }
     else if (!strcmp(message, "string too long")) { code = 19; text = "String too long"; }
+    else if (!strcmp(message, "Incorrect arguments")) { code = 31; }
     else if (!strcmp(message, "unknown logical pin (expected 0..255)") || !strcmp(message, "portable pin arguments must be nonnegative integers")) { code = 201; text = "Simulation invalid-pin: unknown or invalid logical pin"; }
     else if (!strcmp(message, "invalid pin mode")) { code = 202; text = "Simulation invalid-mode: expected input, output or input-pullup"; }
     else if (!strcmp(message, "digital level must be 0 or 1")) { code = 203; text = "Simulation invalid-level: expected numeric 0 or 1"; }
