@@ -1,0 +1,82 @@
+{
+  "archive": {
+    "path": "historical-polls.tar.xz",
+    "bytes": 74124,
+    "sha256": "b5cc90724eeb8ca49b888fd26fa016f977b626ba2285dd8fb98f6ef56fcb4896"
+  },
+  "members": {
+    "polls/20261202074212Z.snapshot.json": {
+      "bytes": 1898572,
+      "sha256": "02c8b513e0884f70121b03e87a6757986958fc306fef34e5133c29329acbf40c"
+    },
+    "polls/20261202074212Z.summary.json": {
+      "bytes": 6285,
+      "sha256": "75603ad76f3ea9a2449772a422a9658225b849f4b21f5d63c795bc504e6e861d"
+    },
+    "polls/20261202074329Z.snapshot.json": {
+      "bytes": 2908886,
+      "sha256": "6d11f86d5d80d9a96af4e78462e4517321f59261197a50999882d204af745da5"
+    },
+    "polls/20261202074329Z.summary.json": {
+      "bytes": 4604,
+      "sha256": "1b7fc429828d349144df13a7d864b5beba87e1513d632ef28626077d3028510a"
+    },
+    "polls/20261202074440Z.snapshot.json": {
+      "bytes": 2908886,
+      "sha256": "174dd92801d07cde03edfbf94b069060f8c2e91c9529eae7681429495d121cc5"
+    },
+    "polls/20261202074440Z.summary.json": {
+      "bytes": 4604,
+      "sha256": "b0d03eaaadb2e54cffba5ec1e93e431ff40a10dc932b00824251b594014b4882"
+    },
+    "polls/20261202074546Z.snapshot.json": {
+      "bytes": 2908886,
+      "sha256": "12332ffa762904a9626d2460b12fd859d8f6b05a038fbecc6337ad1026a4210f"
+    },
+    "polls/20261202074546Z.summary.json": {
+      "bytes": 4604,
+      "sha256": "20e1bb48eb6565db01e1876f4da5f378f7d9bbd5da6260f86854814a5032b75e"
+    },
+    "polls/20261202074738Z.snapshot.json": {
+      "bytes": 2923751,
+      "sha256": "5a5e648e6451658f3b6cf7143a2acc5699c722611488859c3af9cc33222774df"
+    },
+    "polls/20261202074738Z.summary.json": {
+      "bytes": 8294,
+      "sha256": "0f6b337767aaecbe1f3620df9ee4650653c720eb4ba0853f49a709b229e6f475"
+    },
+    "polls/20261202074946Z.snapshot.json": {
+      "bytes": 1843262,
+      "sha256": "33ef4cf67effc6925c591f5fd30a7a736ce0fafa11797f2c3236d06e8f317b6d"
+    },
+    "polls/20261202074946Z.summary.json": {
+      "bytes": 2348,
+      "sha256": "c7add03d5a41421e1feef16db12e911a365e923cad80d9b7bfef3ad486dd156d"
+    },
+    "polls/20261202075059Z.snapshot.json": {
+      "bytes": 1843112,
+      "sha256": "12a017eaac36a9f78abbaa483322e465f0e6963152eea48df6b55e94fed79e4b"
+    },
+    "polls/20261202075059Z.summary.json": {
+      "bytes": 2348,
+      "sha256": "e7052252e60461f43a012a648a6007a7c1043313dc054ae70e07702726edcd59"
+    },
+    "polls/20261202075222Z.snapshot.json": {
+      "bytes": 1937955,
+      "sha256": "f2ef29e72d57ab075b02c912cef248d7df852afee2f26a2c650ff3312b97f725"
+    },
+    "polls/20261202075222Z.summary.json": {
+      "bytes": 8226,
+      "sha256": "05b8839dcccc60728db21181d721383ebea588674555900d202ec8fda2049229"
+    },
+    "polls/20261202075347Z.snapshot.json": {
+      "bytes": 1770981,
+      "sha256": "abbf2dd12b97618cc540e8c719be6100903abddbac7b88db01db4411df963d9a"
+    },
+    "polls/20261202075347Z.summary.json": {
+      "bytes": 1608,
+      "sha256": "808beb7a54cd752f461b849b7527acf0bc1144a29165994013d961b812c4002b"
+    }
+  },
+  "scope": "Every retained raw poll snapshot and its unchanged-policy summary, including draft/readiness cancellation, fresh same-tree candidate, the actual pre-merge green observation and unmodified post-merge metadata."
+}

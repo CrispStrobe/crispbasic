@@ -1,0 +1,4 @@
+{
+  "findings": [],
+  "scope": "Supplementary scan of collected public API/log text for actual GitHub token shapes and signed URL query parameters. No private corpus originals or derived program content were copied."
+}

@@ -518,8 +518,136 @@
   "qualificationLimit": "Final actual job metadata was collected after the existing trusted bot merged PR53. The historical replay explicitly restores only removed PR/run associations from the same pre-merge run IDs; it is not a fabricated pre-merge green snapshot. Failed attempts and local environment limits remain recorded. This evidence branch changes no downstream pin.",
   "artifacts": {
     "README.md": {
-      "bytes": 13970,
-      "sha256": "67585e438f7fc0308281364fd453cb2485861f5708e368c47f7b0a1ff033c4ca"
+      "bytes": 14702,
+      "sha256": "efe3c1faae1aa6200727f13171ff3957525bc6aa019918638b0c2e7bed48cdd8"
+    },
+    "documentation-followthrough/README.md": {
+      "bytes": 6358,
+      "sha256": "e5c66edec90648c45fdfda425cca016510fe0addf608a908e49a45a01f9d3a50"
+    },
+    "documentation-followthrough/bot-46835414801.json": {
+      "bytes": 17905,
+      "sha256": "3349b80d72da0fab274397fc98f8b2383ad6653d2f0f1db3c6cce74a5e8c17f8"
+    },
+    "documentation-followthrough/bot-merge.json": {
+      "bytes": 21856,
+      "sha256": "5ac6fa7b85a0b91070f65b316e91e4405343985705bdf2390e7517d2832840c5"
+    },
+    "documentation-followthrough/documentation-review.json": {
+      "bytes": 2640,
+      "sha256": "18f9301093b82444dcff0e1c4adc66ece350214d31ed08fa330232a392c05f49"
+    },
+    "documentation-followthrough/final-verification.json": {
+      "bytes": 4503,
+      "sha256": "5dc7a4d914d0ccc61e925f3642a998a97e8bc06418f1dad2363b3df723eca9a5"
+    },
+    "documentation-followthrough/historical-polls-manifest.json": {
+      "bytes": 3231,
+      "sha256": "e8e97f1289e0446dfb67925193cd9dac5bf5fc007a081b3b95debeaed5a34504"
+    },
+    "documentation-followthrough/historical-polls.tar.xz": {
+      "bytes": 74124,
+      "sha256": "b5cc90724eeb8ca49b888fd26fa016f977b626ba2285dd8fb98f6ef56fcb4896"
+    },
+    "documentation-followthrough/job-checkout-verification.json": {
+      "bytes": 5324,
+      "sha256": "f52a21510cdb917b972a0da58b864c3f887ea7bb500e5a952167c13f55337b71"
+    },
+    "documentation-followthrough/log-digests.json": {
+      "bytes": 2394,
+      "sha256": "6b2e3a382830e0cfe2cccb9f9cfb2c448013516a14cf293c9091b60f7af1eafe"
+    },
+    "documentation-followthrough/logs/job-143299359222.log.gz": {
+      "bytes": 65428,
+      "sha256": "6c96be46eab2be2884521f96ea4d68be4d275820a10f45b7880fb5682fbf7d1e"
+    },
+    "documentation-followthrough/logs/job-143300285986.log.gz": {
+      "bytes": 64850,
+      "sha256": "613dbc0171e6136c27d3e381ee5d131b6bb938da58b86120657f678e20cbb580"
+    },
+    "documentation-followthrough/logs/job-143300286239.log.gz": {
+      "bytes": 3904,
+      "sha256": "2853fc3a00be8c998e39ea0950642786f05f1b00b6928c4b5a0f9c5db64a8c0f"
+    },
+    "documentation-followthrough/logs/job-143300286515.log.gz": {
+      "bytes": 5283,
+      "sha256": "68bb2bbf5b967d7accc82d5260f33fedc20cc06e969928b9d29cd7a1a13705d4"
+    },
+    "documentation-followthrough/logs/job-143302510190.log.gz": {
+      "bytes": 3884,
+      "sha256": "0cdafd7db14762749d3269ca2b6f471190ea093421d1994c7a115484d0efa47a"
+    },
+    "documentation-followthrough/logs/job-143303732461.log.gz": {
+      "bytes": 3907,
+      "sha256": "b5fb8fe3fa1c20d3a5929cfd774ef331dab5d39d6f8c15f4761ec90e490eeb2c"
+    },
+    "documentation-followthrough/logs/job-143303732907.log.gz": {
+      "bytes": 64752,
+      "sha256": "44fcc12831670642b7926e580836073ecbed9c81e924ad7ce30cb409d76aff0a"
+    },
+    "documentation-followthrough/logs/job-143303733003.log.gz": {
+      "bytes": 5291,
+      "sha256": "c142d11a132ebd94166552185defec66e4a2d2765949937606a6851bc8c1a44e"
+    },
+    "documentation-followthrough/logs/job-143305160769.log.gz": {
+      "bytes": 3907,
+      "sha256": "935d31d1d3cce9556818554c2bfaf04d2cbfaac3f6444b2f56236ec16a93a96b"
+    },
+    "documentation-followthrough/postmerge-identity.json": {
+      "bytes": 29738,
+      "sha256": "f7264d25854d3e9fbf7edfdda13cf670dc812b3b3fd4071fb6b78d29b877e220"
+    },
+    "documentation-followthrough/premerge-green.sha256.json": {
+      "bytes": 216,
+      "sha256": "7a361e9f7dcc3346c03764af3efeeca994cb647f060cb5dede6a5b637a27d449"
+    },
+    "documentation-followthrough/premerge-green.snapshot.json.gz": {
+      "bytes": 115371,
+      "sha256": "4ce5ea25d26db2817ff62a73103c83f26f91b682e5df36a5cd72ec3c92a06450"
+    },
+    "documentation-followthrough/premerge-green.summary.json": {
+      "bytes": 8226,
+      "sha256": "05b8839dcccc60728db21181d721383ebea588674555900d202ec8fda2049229"
+    },
+    "documentation-followthrough/preserved-refs.json": {
+      "bytes": 72521,
+      "sha256": "c7789788b64ed52876023a598e2c438a879cf50855463c98c40e2f47c5e7866d"
+    },
+    "documentation-followthrough/public-evidence-scan.json": {
+      "bytes": 219,
+      "sha256": "e94121421d191d072670f36d904f37e76539d0d37790086ac7dda97471ac0b46"
+    },
+    "documentation-followthrough/readiness-cancellation.json": {
+      "bytes": 1696,
+      "sha256": "a35f854ed72db03b91a6b310b57b58a8bd617f46846626f02167def50c4c0608"
+    },
+    "documentation-followthrough/replay.mjs": {
+      "bytes": 2541,
+      "sha256": "f59f3da43e8613f35132b07fc0658b201f468c307da9c9db83f0e14f3c2321e3"
+    },
+    "documentation-followthrough/root-final-verification.json": {
+      "bytes": 1155,
+      "sha256": "3e41d89f8c9697d23ff3f69a6b175d7e29f2be6ef438ee3cf969c7f834c4cbf8"
+    },
+    "documentation-followthrough/root-postmerge.json": {
+      "bytes": 32305,
+      "sha256": "6406b60fbad8c18e91450afb502521fa8287a21f4957eb061d927694703fb4e5"
+    },
+    "documentation-followthrough/root-preserved-source-refs.json": {
+      "bytes": 858,
+      "sha256": "41280d5156d37cf3e613e598160dbcecbc70a0bd05b219a6273f53595aa0cd72"
+    },
+    "documentation-followthrough/sha256.json": {
+      "bytes": 4273,
+      "sha256": "fd88364e48c1dc5f67f7d87b613b20726d46599ef17cc31fa43a6fc71a95c469"
+    },
+    "documentation-followthrough/trusted-auto-merge.mjs": {
+      "bytes": 18772,
+      "sha256": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1"
+    },
+    "documentation-followthrough/verification-checkpoint.json": {
+      "bytes": 2809,
+      "sha256": "a0a9723aaa1a6baeae0dea65fb8f13cb5d79c2d998360387e0b480b77d215cc8"
     },
     "hosted/artifacts/wasm-artifact-metadata.json": {
       "bytes": 793,
@@ -878,6 +1006,17 @@
     "pr51Recommendation": "Preserve exact README history and clarify Linux/macOS native compiled graphics, including Windows pipe refusal.",
     "targetedPr54FixtureReferenceExecutions": 2,
     "targetedPr54FixtureCompiledExecutions": 2,
+    "implementationChanged": false
+  },
+  "documentationFollowthrough": {
+    "artifact": "documentation-followthrough/README.md",
+    "reviewedHead": "346dd2920768c8043db72664916e43b247c4cf99",
+    "qualifiedHead": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+    "actualMerge": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+    "tree": "230187bd60b8b875e19bd81aa60c667679c4ff6d",
+    "requiredSuccessfulJobs": 3,
+    "premergePolicyReasons": [],
+    "independentRootReview": "documentation-followthrough/root-final-verification.json",
     "implementationChanged": false
   }
 }

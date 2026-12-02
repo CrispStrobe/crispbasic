@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "main": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "branches": [
+    {
+      "branch": "docs/matrix-qualification-followthrough-20261202",
+      "sha": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95"
+    },
+    {
+      "branch": "docs/readme-refresh-20261202",
+      "sha": "ffaa07d4f56bb76da5e69d66860c73389288ea07"
+    },
+    {
+      "branch": "docs/qualified-main-followthrough-20261202",
+      "sha": "d4a2e44161ebac5f0f8b7ded6ab9b65a0d968852"
+    },
+    {
+      "branch": "fix/compiler-vector-return-20261202",
+      "sha": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc"
+    },
+    {
+      "branch": "fix/matrix-dot-dest-shapes-20261202",
+      "sha": "7f17d77ed3ca408f5659eaaa794edfdb292cbe47"
+    },
+    {
+      "branch": "fix/sdl-launcher-signal-race-20261202",
+      "sha": "b5b534335553e75d21e0d39730bb34e771e02f3b"
+    }
+  ]
+}

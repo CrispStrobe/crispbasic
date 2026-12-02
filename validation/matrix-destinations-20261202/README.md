@@ -224,3 +224,15 @@ profiles on the unchanged main tree. Its useful explicit singleton-axis
 variant remains preserved in its source branch. PR #51 needs the stated
 Linux/macOS scope for native compiled SDL graphics. This evidence checkpoint
 does not merge either independent branch or extract a new implementation.
+
+## Completed documentation integration
+
+The [final PR #55 record](documentation-followthrough/README.md) preserves the
+reviewed four-Markdown-file update, fresh three-job current-head baseline,
+complete untouched pre-merge green snapshot, actual trusted-bot merge and
+independent root replay. Main `7039cfc71244b340274905fa7d93f06b7da0b8d7` retains
+the tested documentation tree `230187bd60b8b875e19bd81aa60c667679c4ff6d`; the
+implementation supplier remains qualified merge `944b88cc`. The README #51
+history is now integrated, and all six checked source branches remain intact.
+The prior readiness cancellation, sole policy veto and transparent identical-tree
+verification checkpoint are preserved with their own exact outcomes.

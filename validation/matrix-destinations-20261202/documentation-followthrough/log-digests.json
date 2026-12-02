@@ -1,0 +1,56 @@
+{
+  "logs/job-143299359222.log.gz": {
+    "decodedBytes": 351692,
+    "decodedSha256": "d537ed03159e8da6307ea888f90e45b0b649e3443a882218dbe63419ec52cc77",
+    "gzipBytes": 65428,
+    "gzipSha256": "6c96be46eab2be2884521f96ea4d68be4d275820a10f45b7880fb5682fbf7d1e"
+  },
+  "logs/job-143300285986.log.gz": {
+    "decodedBytes": 351656,
+    "decodedSha256": "18f61b2689e76c7c63f6361341259c60187ac89b84dbf761f42bf8d8312705bf",
+    "gzipBytes": 64850,
+    "gzipSha256": "613dbc0171e6136c27d3e381ee5d131b6bb938da58b86120657f678e20cbb580"
+  },
+  "logs/job-143300286239.log.gz": {
+    "decodedBytes": 13614,
+    "decodedSha256": "4c25128d7faf3d55a720cf65f468335cff4041939162b6c0a233f1a19fc328d9",
+    "gzipBytes": 3904,
+    "gzipSha256": "2853fc3a00be8c998e39ea0950642786f05f1b00b6928c4b5a0f9c5db64a8c0f"
+  },
+  "logs/job-143300286515.log.gz": {
+    "decodedBytes": 24161,
+    "decodedSha256": "f0d73d6eab451120f1d4a67ccd22a6ab4ad970c29dbc56cbc8a896d774f7e530",
+    "gzipBytes": 5283,
+    "gzipSha256": "68bb2bbf5b967d7accc82d5260f33fedc20cc06e969928b9d29cd7a1a13705d4"
+  },
+  "logs/job-143302510190.log.gz": {
+    "decodedBytes": 14488,
+    "decodedSha256": "072295b556c13abcbda8ebc8012ed218717e65ea63b8abf27c0d23a7a1f8136e",
+    "gzipBytes": 3884,
+    "gzipSha256": "0cdafd7db14762749d3269ca2b6f471190ea093421d1994c7a115484d0efa47a"
+  },
+  "logs/job-143303732461.log.gz": {
+    "decodedBytes": 13606,
+    "decodedSha256": "b63cc7c2714ae6bbb8efa86f0756966b2503271e28ce65e98483aed936ee9e80",
+    "gzipBytes": 3907,
+    "gzipSha256": "b5fb8fe3fa1c20d3a5929cfd774ef331dab5d39d6f8c15f4761ec90e490eeb2c"
+  },
+  "logs/job-143303732907.log.gz": {
+    "decodedBytes": 351623,
+    "decodedSha256": "5200bcb9714c13a85b822d2f14d7249685de7344315997a65f766bec6875b70c",
+    "gzipBytes": 64752,
+    "gzipSha256": "44fcc12831670642b7926e580836073ecbed9c81e924ad7ce30cb409d76aff0a"
+  },
+  "logs/job-143303733003.log.gz": {
+    "decodedBytes": 24161,
+    "decodedSha256": "ca3d22915d8c513bd8cdda2fbfbe087e48b8b744b4380cb252abeda77b909795",
+    "gzipBytes": 5291,
+    "gzipSha256": "c142d11a132ebd94166552185defec66e4a2d2765949937606a6851bc8c1a44e"
+  },
+  "logs/job-143305160769.log.gz": {
+    "decodedBytes": 14442,
+    "decodedSha256": "08d2b974c090aabbe4b1b3702e5c739e547a144a5aabcf73bc0c47a5c59e992b",
+    "gzipBytes": 3907,
+    "gzipSha256": "935d31d1d3cce9556818554c2bfaf04d2cbfaac3f6444b2f56236ec16a93a96b"
+  }
+}

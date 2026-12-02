@@ -1,0 +1,158 @@
+{
+  "scope": "Full raw successful baseline and trusted-policy logs across both documented heads; final required head is c8bd5e9e.",
+  "jobs": [
+    {
+      "jobId": 143300286239,
+      "name": "board-targets",
+      "runId": 46834733594,
+      "head": "346dd2920768c8043db72664916e43b247c4cf99",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 121,
+          "command": "2026-12-02T07:43:14.4145286Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:43:14.4173156Z a05de15eb562701bd3999bdd8a83c63455792ad3",
+          "sha": "a05de15eb562701bd3999bdd8a83c63455792ad3"
+        }
+      ],
+      "decodedCharacters": 13612,
+      "log": "logs/job-143300286239.log.gz"
+    },
+    {
+      "jobId": 143299359222,
+      "name": "source",
+      "runId": 46834461993,
+      "head": "346dd2920768c8043db72664916e43b247c4cf99",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 121,
+          "command": "2026-12-02T07:40:14.8417998Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:40:14.8447274Z a05de15eb562701bd3999bdd8a83c63455792ad3",
+          "sha": "a05de15eb562701bd3999bdd8a83c63455792ad3"
+        }
+      ],
+      "decodedCharacters": 351690,
+      "log": "logs/job-143299359222.log.gz"
+    },
+    {
+      "jobId": 143300286515,
+      "name": "imported-history",
+      "runId": 46834733594,
+      "head": "346dd2920768c8043db72664916e43b247c4cf99",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 213,
+          "command": "2026-12-02T07:46:13.4224520Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:46:13.4243752Z a05de15eb562701bd3999bdd8a83c63455792ad3",
+          "sha": "a05de15eb562701bd3999bdd8a83c63455792ad3"
+        }
+      ],
+      "decodedCharacters": 24159,
+      "log": "logs/job-143300286515.log.gz"
+    },
+    {
+      "jobId": 143300285986,
+      "name": "source",
+      "runId": 46834733594,
+      "head": "346dd2920768c8043db72664916e43b247c4cf99",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 121,
+          "command": "2026-12-02T07:45:58.4645459Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:45:58.4663411Z a05de15eb562701bd3999bdd8a83c63455792ad3",
+          "sha": "a05de15eb562701bd3999bdd8a83c63455792ad3"
+        }
+      ],
+      "decodedCharacters": 351654,
+      "log": "logs/job-143300285986.log.gz"
+    },
+    {
+      "jobId": 143302510190,
+      "name": "auto-merge",
+      "runId": 46835414801,
+      "head": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 126,
+          "command": "2026-12-02T07:48:26.4787867Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:48:26.4803945Z 944b88cc20b0e32944dd66f010fce2d395cec4c1",
+          "sha": "944b88cc20b0e32944dd66f010fce2d395cec4c1"
+        }
+      ],
+      "decodedCharacters": 14486,
+      "log": "logs/job-143302510190.log.gz"
+    },
+    {
+      "jobId": 143303733003,
+      "name": "imported-history",
+      "runId": 46835775523,
+      "head": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 213,
+          "command": "2026-12-02T07:51:58.8876889Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:51:58.8895686Z e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+          "sha": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb"
+        }
+      ],
+      "decodedCharacters": 24159,
+      "log": "logs/job-143303733003.log.gz"
+    },
+    {
+      "jobId": 143303732461,
+      "name": "board-targets",
+      "runId": 46835775523,
+      "head": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 121,
+          "command": "2026-12-02T07:51:12.9884548Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:51:12.9922388Z e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+          "sha": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb"
+        }
+      ],
+      "decodedCharacters": 13604,
+      "log": "logs/job-143303732461.log.gz"
+    },
+    {
+      "jobId": 143303732907,
+      "name": "source",
+      "runId": 46835775523,
+      "head": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 121,
+          "command": "2026-12-02T07:51:37.9112493Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:51:37.9142861Z e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+          "sha": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb"
+        }
+      ],
+      "decodedCharacters": 351621,
+      "log": "logs/job-143303732907.log.gz"
+    },
+    {
+      "jobId": 143305160769,
+      "name": "auto-merge",
+      "runId": 46836206163,
+      "head": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+      "attempt": 1,
+      "checkouts": [
+        {
+          "line": 126,
+          "command": "2026-12-02T07:52:18.5710057Z [command]/usr/bin/git log -1 --format=%H",
+          "output": "2026-12-02T07:52:18.5738894Z 944b88cc20b0e32944dd66f010fce2d395cec4c1",
+          "sha": "944b88cc20b0e32944dd66f010fce2d395cec4c1"
+        }
+      ],
+      "decodedCharacters": 14440,
+      "log": "logs/job-143305160769.log.gz"
+    }
+  ]
+}

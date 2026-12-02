@@ -1,0 +1,515 @@
+{
+  "docs55": {
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/matrix-qualification-followthrough-20261202",
+    "raw": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "{\"ref\":\"refs/heads/docs/matrix-qualification-followthrough-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAO3JlZnMvaGVhZHMvZG9jcy9tYXRyaXgtcXVhbGlmaWNhdGlvbi1mb2xsb3d0aHJvdWdoLTIwMjYxMjAy\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/matrix-qualification-followthrough-20261202\",\"object\":{\"sha\":\"c8bd5e9e5b8313a0b134a1643b782de760d1ce95\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/c8bd5e9e5b8313a0b134a1643b782de760d1ce95\"}}",
+        "title": "matrix-qualification-followthrough-20261202",
+        "modified_date": null,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/matrix-qualification-followthrough-20261202",
+        "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/matrix-qualification-followthrough-20261202",
+        "display_title": "matrix-qualification-followthrough-20261202",
+        "structuredContent": {
+          "title": "matrix-qualification-followthrough-20261202",
+          "content": "{\"ref\":\"refs/heads/docs/matrix-qualification-followthrough-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAO3JlZnMvaGVhZHMvZG9jcy9tYXRyaXgtcXVhbGlmaWNhdGlvbi1mb2xsb3d0aHJvdWdoLTIwMjYxMjAy\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/matrix-qualification-followthrough-20261202\",\"object\":{\"sha\":\"c8bd5e9e5b8313a0b134a1643b782de760d1ce95\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/c8bd5e9e5b8313a0b134a1643b782de760d1ce95\"}}",
+          "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/matrix-qualification-followthrough-20261202"
+        }
+      },
+      "isError": false
+    },
+    "data": {
+      "ref": "refs/heads/docs/matrix-qualification-followthrough-20261202",
+      "node_id": "REF_kwDOV_dKSdoAO3JlZnMvaGVhZHMvZG9jcy9tYXRyaXgtcXVhbGlmaWNhdGlvbi1mb2xsb3d0aHJvdWdoLTIwMjYxMjAy",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/matrix-qualification-followthrough-20261202",
+      "object": {
+        "sha": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/c8bd5e9e5b8313a0b134a1643b782de760d1ce95"
+      }
+    }
+  },
+  "readme51": {
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/readme-refresh-20261202",
+    "raw": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "{\"ref\":\"refs/heads/docs/readme-refresh-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAJ3JlZnMvaGVhZHMvZG9jcy9yZWFkbWUtcmVmcmVzaC0yMDI2MTIwMg\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/readme-refresh-20261202\",\"object\":{\"sha\":\"ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/ffaa07d4f56bb76da5e69d66860c73389288ea07\"}}",
+        "title": "readme-refresh-20261202",
+        "modified_date": null,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/readme-refresh-20261202",
+        "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/readme-refresh-20261202",
+        "display_title": "readme-refresh-20261202",
+        "structuredContent": {
+          "title": "readme-refresh-20261202",
+          "content": "{\"ref\":\"refs/heads/docs/readme-refresh-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAJ3JlZnMvaGVhZHMvZG9jcy9yZWFkbWUtcmVmcmVzaC0yMDI2MTIwMg\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/readme-refresh-20261202\",\"object\":{\"sha\":\"ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/ffaa07d4f56bb76da5e69d66860c73389288ea07\"}}",
+          "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/docs/readme-refresh-20261202"
+        }
+      },
+      "isError": false
+    },
+    "data": {
+      "ref": "refs/heads/docs/readme-refresh-20261202",
+      "node_id": "REF_kwDOV_dKSdoAJ3JlZnMvaGVhZHMvZG9jcy9yZWFkbWUtcmVmcmVzaC0yMDI2MTIwMg",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/docs/readme-refresh-20261202",
+      "object": {
+        "sha": "ffaa07d4f56bb76da5e69d66860c73389288ea07",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/ffaa07d4f56bb76da5e69d66860c73389288ea07"
+      }
+    }
+  },
+  "matrixEvidence": {
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/evidence/matrix-destinations-20261202",
+    "raw": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "{\"ref\":\"refs/heads/evidence/matrix-destinations-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAMHJlZnMvaGVhZHMvZXZpZGVuY2UvbWF0cml4LWRlc3RpbmF0aW9ucy0yMDI2MTIwMg\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/evidence/matrix-destinations-20261202\",\"object\":{\"sha\":\"06872328a9d819c3d9eaea1cac3b5dd0a94d1f93\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/06872328a9d819c3d9eaea1cac3b5dd0a94d1f93\"}}",
+        "title": "matrix-destinations-20261202",
+        "modified_date": null,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/evidence/matrix-destinations-20261202",
+        "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/evidence/matrix-destinations-20261202",
+        "display_title": "matrix-destinations-20261202",
+        "structuredContent": {
+          "title": "matrix-destinations-20261202",
+          "content": "{\"ref\":\"refs/heads/evidence/matrix-destinations-20261202\",\"node_id\":\"REF_kwDOV_dKSdoAMHJlZnMvaGVhZHMvZXZpZGVuY2UvbWF0cml4LWRlc3RpbmF0aW9ucy0yMDI2MTIwMg\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/evidence/matrix-destinations-20261202\",\"object\":{\"sha\":\"06872328a9d819c3d9eaea1cac3b5dd0a94d1f93\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/06872328a9d819c3d9eaea1cac3b5dd0a94d1f93\"}}",
+          "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/ref/heads/evidence/matrix-destinations-20261202"
+        }
+      },
+      "isError": false
+    },
+    "data": {
+      "ref": "refs/heads/evidence/matrix-destinations-20261202",
+      "node_id": "REF_kwDOV_dKSdoAMHJlZnMvaGVhZHMvZXZpZGVuY2UvbWF0cml4LWRlc3RpbmF0aW9ucy0yMDI2MTIwMg",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs/heads/evidence/matrix-destinations-20261202",
+      "object": {
+        "sha": "06872328a9d819c3d9eaea1cac3b5dd0a94d1f93",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/06872328a9d819c3d9eaea1cac3b5dd0a94d1f93"
+      }
+    }
+  },
+  "readmePr51": {
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51",
+    "raw": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "{\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51\",\"id\":5600542581,\"node_id\":\"PR_kwDOV_dKSc8AAAABTdF_dQ\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51\",\"diff_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51.diff\",\"patch_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51.patch\",\"issue_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits\",\"review_comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments\",\"review_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"number\":51,\"state\":\"closed\",\"locked\":false,\"title\":\"docs: refresh README.md for qualified compiler, graphics ABI, and desktop targets\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"body\":\"Updates `README.md` to match the qualified `8353c95b` supplier surface without overlapping PR #50 (`PLAN.md`, `PLATFORM-SUPPORT.md`, `ACK-INTEGRATION.md`, `BRICKWRIGHT.md`):\\n\\n- Reflects Windows x64/ARM64 SDL executables and optional macOS Developer ID signing configuration hooks.\\n- Reflects the qualified compiler language surface (structures & structure-array parameters `s{()}`/`DIM(s{()})`, whole-array expressions & matrix dot product `.`, `RETURN` arrays, `PRIVATE`, single-line `DEF FN`, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR`/`ON ERROR LOCAL`/`ERR`/`ERL`/`REPORT$`, `PRINT` `TAB`/`SPC`, multi-segment `INPUT`).\\n- Documents opt-in native byte-stream file I/O (`--allow-file-io`, leaving `PRINT#`/`INPUT#` refused) and opt-in native compiled SDL graphics (`--allow-native-graphics`), plus ABI revision-2 queries (`POS`, `VPOS`, `GET(x,y)`, `WIDTH(string$)`).\\n\\n## Integration\\nThe reviewed source history is now preserved as the second parent of documentation follow-through [PR #55](https://github.com/CrispStrobe/crispbasic/pull/55), checkpoint `5436dd29583c6fb671f0a60f1428d0dd45caac33`. That combined documentation candidate retains this README update and clarifies Linux/macOS at all three native compiled SDL graphics mentions, matching the current platform contract. This source branch remains unchanged at `ffaa07d4f56bb76da5e69d66860c73389288ea07`.\\n\\nThis PR is draft to avoid separate integration while #55 records the final downstream results and completes the ordinary current-head documentation baseline gate. It can be marked merged through preserved ancestry when #55 lands.\",\"labels\":[],\"milestone\":null,\"active_lock_reason\":null,\"created_at\":\"2026-12-02T05:34:55Z\",\"updated_at\":\"2026-12-02T07:52:36Z\",\"closed_at\":\"2026-12-02T07:52:36Z\",\"merged_at\":\"2026-12-02T07:52:36Z\",\"merge_commit_sha\":\"5436dd29583c6fb671f0a60f1428d0dd45caac33\",\"assignee\":null,\"assignees\":[],\"requested_reviewers\":[],\"requested_teams\":[],\"head\":{\"label\":\"CrispStrobe:docs/readme-refresh-20261202\",\"ref\":\"docs/readme-refresh-20261202\",\"repo\":{\"id\":1475824201,\"node_id\":\"R_kgDOV_dKSQ\",\"name\":\"crispbasic\",\"full_name\":\"CrispStrobe/crispbasic\",\"owner\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"private\":false,\"fork\":false,\"archived\":false,\"disabled\":false,\"description\":\"CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation\",\"homepage\":\"\",\"language\":\"JavaScript\",\"visibility\":\"public\",\"is_template\":false,\"topics\":[],\"forks_count\":0,\"forks\":0,\"stargazers_count\":0,\"watchers_count\":0,\"watchers\":0,\"open_issues_count\":1,\"open_issues\":1,\"size\":90994,\"default_branch\":\"main\",\"has_issues\":true,\"has_projects\":true,\"has_wiki\":true,\"has_pages\":false,\"has_downloads\":false,\"has_discussions\":false,\"has_pull_requests\":true,\"pushed_at\":\"2026-12-02T07:52:34Z\",\"created_at\":\"2026-11-28T17:21:33Z\",\"updated_at\":\"2026-11-28T17:39:05Z\",\"allow_forking\":true,\"web_commit_signoff_required\":false,\"pull_request_creation_policy\":\"all\",\"license\":{\"key\":\"bsd-3-clause\",\"name\":\"BSD 3-Clause \\\"New\\\" or \\\"Revised\\\" License\",\"url\":\"https://api.github.com/licenses/bsd-3-clause\",\"spdx_id\":\"BSD-3-Clause\",\"node_id\":\"MDc6TGljZW5zZTU=\"},\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic\",\"archive_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}\",\"assignees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}\",\"blobs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}\",\"branches_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}\",\"collaborators_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}\",\"compare_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}\",\"contents_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}\",\"contributors_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contributors\",\"deployments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/deployments\",\"downloads_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/downloads\",\"events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/events\",\"forks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/forks\",\"git_commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}\",\"git_url\":\"git://github.com/CrispStrobe/crispbasic.git\",\"issue_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}\",\"issue_events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}\",\"issues_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}\",\"keys_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}\",\"labels_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}\",\"languages_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/languages\",\"merges_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/merges\",\"milestones_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}\",\"pulls_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}\",\"releases_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}\",\"ssh_url\":\"git@github.com:CrispStrobe/crispbasic.git\",\"stargazers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/stargazers\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}\",\"subscribers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscribers\",\"subscription_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscription\",\"tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/tags\",\"teams_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/teams\",\"trees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}\",\"clone_url\":\"https://github.com/CrispStrobe/crispbasic.git\",\"mirror_url\":null,\"hooks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/hooks\",\"svn_url\":\"https://github.com/CrispStrobe/crispbasic\"},\"sha\":\"ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false}},\"base\":{\"label\":\"CrispStrobe:main\",\"ref\":\"main\",\"repo\":{\"id\":1475824201,\"node_id\":\"R_kgDOV_dKSQ\",\"name\":\"crispbasic\",\"full_name\":\"CrispStrobe/crispbasic\",\"owner\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"private\":false,\"fork\":false,\"archived\":false,\"disabled\":false,\"description\":\"CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation\",\"homepage\":\"\",\"language\":\"JavaScript\",\"visibility\":\"public\",\"is_template\":false,\"topics\":[],\"forks_count\":0,\"forks\":0,\"stargazers_count\":0,\"watchers_count\":0,\"watchers\":0,\"open_issues_count\":1,\"open_issues\":1,\"size\":90994,\"default_branch\":\"main\",\"has_issues\":true,\"has_projects\":true,\"has_wiki\":true,\"has_pages\":false,\"has_downloads\":false,\"has_discussions\":false,\"has_pull_requests\":true,\"pushed_at\":\"2026-12-02T07:52:34Z\",\"created_at\":\"2026-11-28T17:21:33Z\",\"updated_at\":\"2026-11-28T17:39:05Z\",\"allow_forking\":true,\"web_commit_signoff_required\":false,\"pull_request_creation_policy\":\"all\",\"license\":{\"key\":\"bsd-3-clause\",\"name\":\"BSD 3-Clause \\\"New\\\" or \\\"Revised\\\" License\",\"url\":\"https://api.github.com/licenses/bsd-3-clause\",\"spdx_id\":\"BSD-3-Clause\",\"node_id\":\"MDc6TGljZW5zZTU=\"},\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic\",\"archive_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}\",\"assignees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}\",\"blobs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}\",\"branches_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}\",\"collaborators_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}\",\"compare_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}\",\"contents_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}\",\"contributors_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contributors\",\"deployments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/deployments\",\"downloads_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/downloads\",\"events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/events\",\"forks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/forks\",\"git_commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}\",\"git_url\":\"git://github.com/CrispStrobe/crispbasic.git\",\"issue_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}\",\"issue_events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}\",\"issues_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}\",\"keys_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}\",\"labels_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}\",\"languages_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/languages\",\"merges_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/merges\",\"milestones_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}\",\"pulls_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}\",\"releases_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}\",\"ssh_url\":\"git@github.com:CrispStrobe/crispbasic.git\",\"stargazers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/stargazers\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}\",\"subscribers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscribers\",\"subscription_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscription\",\"tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/tags\",\"teams_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/teams\",\"trees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}\",\"clone_url\":\"https://github.com/CrispStrobe/crispbasic.git\",\"mirror_url\":null,\"hooks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/hooks\",\"svn_url\":\"https://github.com/CrispStrobe/crispbasic\"},\"sha\":\"8353c95b4faad6765332f9aaf2a93e8ca8860235\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false}},\"_links\":{\"comments\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments\"},\"commits\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits\"},\"statuses\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07\"},\"html\":{\"href\":\"https://github.com/CrispStrobe/crispbasic/pull/51\"},\"issue\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51\"},\"review_comments\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments\"},\"review_comment\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}\"},\"self\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51\"}},\"author_association\":\"OWNER\",\"auto_merge\":null,\"draft\":true,\"merged\":true,\"mergeable\":null,\"rebaseable\":null,\"mergeable_state\":\"unknown\",\"merged_by\":{\"login\":\"github-actions[bot]\",\"id\":41898282,\"node_id\":\"MDM6Qm90NDE4OTgyODI=\",\"avatar_url\":\"https://avatars.githubusercontent.com/in/15368?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/github-actions%5Bbot%5D\",\"html_url\":\"https://github.com/apps/github-actions\",\"followers_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/followers\",\"following_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/subscriptions\",\"organizations_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/orgs\",\"repos_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/repos\",\"events_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/received_events\",\"type\":\"Bot\",\"user_view_type\":\"public\",\"site_admin\":false},\"comments\":0,\"review_comments\":0,\"maintainer_can_modify\":false,\"commits\":1,\"additions\":6,\"deletions\":5,\"changed_files\":1}",
+        "title": "51",
+        "modified_date": null,
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51",
+        "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51",
+        "display_title": "51",
+        "structuredContent": {
+          "title": "51",
+          "content": "{\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51\",\"id\":5600542581,\"node_id\":\"PR_kwDOV_dKSc8AAAABTdF_dQ\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51\",\"diff_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51.diff\",\"patch_url\":\"https://github.com/CrispStrobe/crispbasic/pull/51.patch\",\"issue_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits\",\"review_comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments\",\"review_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"number\":51,\"state\":\"closed\",\"locked\":false,\"title\":\"docs: refresh README.md for qualified compiler, graphics ABI, and desktop targets\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"body\":\"Updates `README.md` to match the qualified `8353c95b` supplier surface without overlapping PR #50 (`PLAN.md`, `PLATFORM-SUPPORT.md`, `ACK-INTEGRATION.md`, `BRICKWRIGHT.md`):\\n\\n- Reflects Windows x64/ARM64 SDL executables and optional macOS Developer ID signing configuration hooks.\\n- Reflects the qualified compiler language surface (structures & structure-array parameters `s{()}`/`DIM(s{()})`, whole-array expressions & matrix dot product `.`, `RETURN` arrays, `PRIVATE`, single-line `DEF FN`, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR`/`ON ERROR LOCAL`/`ERR`/`ERL`/`REPORT$`, `PRINT` `TAB`/`SPC`, multi-segment `INPUT`).\\n- Documents opt-in native byte-stream file I/O (`--allow-file-io`, leaving `PRINT#`/`INPUT#` refused) and opt-in native compiled SDL graphics (`--allow-native-graphics`), plus ABI revision-2 queries (`POS`, `VPOS`, `GET(x,y)`, `WIDTH(string$)`).\\n\\n## Integration\\nThe reviewed source history is now preserved as the second parent of documentation follow-through [PR #55](https://github.com/CrispStrobe/crispbasic/pull/55), checkpoint `5436dd29583c6fb671f0a60f1428d0dd45caac33`. That combined documentation candidate retains this README update and clarifies Linux/macOS at all three native compiled SDL graphics mentions, matching the current platform contract. This source branch remains unchanged at `ffaa07d4f56bb76da5e69d66860c73389288ea07`.\\n\\nThis PR is draft to avoid separate integration while #55 records the final downstream results and completes the ordinary current-head documentation baseline gate. It can be marked merged through preserved ancestry when #55 lands.\",\"labels\":[],\"milestone\":null,\"active_lock_reason\":null,\"created_at\":\"2026-12-02T05:34:55Z\",\"updated_at\":\"2026-12-02T07:52:36Z\",\"closed_at\":\"2026-12-02T07:52:36Z\",\"merged_at\":\"2026-12-02T07:52:36Z\",\"merge_commit_sha\":\"5436dd29583c6fb671f0a60f1428d0dd45caac33\",\"assignee\":null,\"assignees\":[],\"requested_reviewers\":[],\"requested_teams\":[],\"head\":{\"label\":\"CrispStrobe:docs/readme-refresh-20261202\",\"ref\":\"docs/readme-refresh-20261202\",\"repo\":{\"id\":1475824201,\"node_id\":\"R_kgDOV_dKSQ\",\"name\":\"crispbasic\",\"full_name\":\"CrispStrobe/crispbasic\",\"owner\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"private\":false,\"fork\":false,\"archived\":false,\"disabled\":false,\"description\":\"CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation\",\"homepage\":\"\",\"language\":\"JavaScript\",\"visibility\":\"public\",\"is_template\":false,\"topics\":[],\"forks_count\":0,\"forks\":0,\"stargazers_count\":0,\"watchers_count\":0,\"watchers\":0,\"open_issues_count\":1,\"open_issues\":1,\"size\":90994,\"default_branch\":\"main\",\"has_issues\":true,\"has_projects\":true,\"has_wiki\":true,\"has_pages\":false,\"has_downloads\":false,\"has_discussions\":false,\"has_pull_requests\":true,\"pushed_at\":\"2026-12-02T07:52:34Z\",\"created_at\":\"2026-11-28T17:21:33Z\",\"updated_at\":\"2026-11-28T17:39:05Z\",\"allow_forking\":true,\"web_commit_signoff_required\":false,\"pull_request_creation_policy\":\"all\",\"license\":{\"key\":\"bsd-3-clause\",\"name\":\"BSD 3-Clause \\\"New\\\" or \\\"Revised\\\" License\",\"url\":\"https://api.github.com/licenses/bsd-3-clause\",\"spdx_id\":\"BSD-3-Clause\",\"node_id\":\"MDc6TGljZW5zZTU=\"},\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic\",\"archive_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}\",\"assignees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}\",\"blobs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}\",\"branches_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}\",\"collaborators_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}\",\"compare_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}\",\"contents_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}\",\"contributors_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contributors\",\"deployments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/deployments\",\"downloads_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/downloads\",\"events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/events\",\"forks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/forks\",\"git_commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}\",\"git_url\":\"git://github.com/CrispStrobe/crispbasic.git\",\"issue_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}\",\"issue_events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}\",\"issues_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}\",\"keys_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}\",\"labels_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}\",\"languages_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/languages\",\"merges_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/merges\",\"milestones_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}\",\"pulls_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}\",\"releases_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}\",\"ssh_url\":\"git@github.com:CrispStrobe/crispbasic.git\",\"stargazers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/stargazers\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}\",\"subscribers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscribers\",\"subscription_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscription\",\"tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/tags\",\"teams_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/teams\",\"trees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}\",\"clone_url\":\"https://github.com/CrispStrobe/crispbasic.git\",\"mirror_url\":null,\"hooks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/hooks\",\"svn_url\":\"https://github.com/CrispStrobe/crispbasic\"},\"sha\":\"ffaa07d4f56bb76da5e69d66860c73389288ea07\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false}},\"base\":{\"label\":\"CrispStrobe:main\",\"ref\":\"main\",\"repo\":{\"id\":1475824201,\"node_id\":\"R_kgDOV_dKSQ\",\"name\":\"crispbasic\",\"full_name\":\"CrispStrobe/crispbasic\",\"owner\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"private\":false,\"fork\":false,\"archived\":false,\"disabled\":false,\"description\":\"CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation\",\"homepage\":\"\",\"language\":\"JavaScript\",\"visibility\":\"public\",\"is_template\":false,\"topics\":[],\"forks_count\":0,\"forks\":0,\"stargazers_count\":0,\"watchers_count\":0,\"watchers\":0,\"open_issues_count\":1,\"open_issues\":1,\"size\":90994,\"default_branch\":\"main\",\"has_issues\":true,\"has_projects\":true,\"has_wiki\":true,\"has_pages\":false,\"has_downloads\":false,\"has_discussions\":false,\"has_pull_requests\":true,\"pushed_at\":\"2026-12-02T07:52:34Z\",\"created_at\":\"2026-11-28T17:21:33Z\",\"updated_at\":\"2026-11-28T17:39:05Z\",\"allow_forking\":true,\"web_commit_signoff_required\":false,\"pull_request_creation_policy\":\"all\",\"license\":{\"key\":\"bsd-3-clause\",\"name\":\"BSD 3-Clause \\\"New\\\" or \\\"Revised\\\" License\",\"url\":\"https://api.github.com/licenses/bsd-3-clause\",\"spdx_id\":\"BSD-3-Clause\",\"node_id\":\"MDc6TGljZW5zZTU=\"},\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic\",\"archive_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}\",\"assignees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}\",\"blobs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}\",\"branches_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}\",\"collaborators_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}\",\"comments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}\",\"commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}\",\"compare_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}\",\"contents_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}\",\"contributors_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/contributors\",\"deployments_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/deployments\",\"downloads_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/downloads\",\"events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/events\",\"forks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/forks\",\"git_commits_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}\",\"git_url\":\"git://github.com/CrispStrobe/crispbasic.git\",\"issue_comment_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}\",\"issue_events_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}\",\"issues_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}\",\"keys_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}\",\"labels_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}\",\"languages_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/languages\",\"merges_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/merges\",\"milestones_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}\",\"pulls_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}\",\"releases_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}\",\"ssh_url\":\"git@github.com:CrispStrobe/crispbasic.git\",\"stargazers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/stargazers\",\"statuses_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}\",\"subscribers_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscribers\",\"subscription_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/subscription\",\"tags_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/tags\",\"teams_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/teams\",\"trees_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}\",\"clone_url\":\"https://github.com/CrispStrobe/crispbasic.git\",\"mirror_url\":null,\"hooks_url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/hooks\",\"svn_url\":\"https://github.com/CrispStrobe/crispbasic\"},\"sha\":\"8353c95b4faad6765332f9aaf2a93e8ca8860235\",\"user\":{\"login\":\"CrispStrobe\",\"id\":154636388,\"node_id\":\"U_kgDOCTeQZA\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/154636388?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/CrispStrobe\",\"html_url\":\"https://github.com/CrispStrobe\",\"followers_url\":\"https://api.github.com/users/CrispStrobe/followers\",\"following_url\":\"https://api.github.com/users/CrispStrobe/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/CrispStrobe/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/CrispStrobe/subscriptions\",\"organizations_url\":\"https://api.github.com/users/CrispStrobe/orgs\",\"repos_url\":\"https://api.github.com/users/CrispStrobe/repos\",\"events_url\":\"https://api.github.com/users/CrispStrobe/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/CrispStrobe/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false}},\"_links\":{\"comments\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments\"},\"commits\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits\"},\"statuses\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07\"},\"html\":{\"href\":\"https://github.com/CrispStrobe/crispbasic/pull/51\"},\"issue\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/issues/51\"},\"review_comments\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments\"},\"review_comment\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}\"},\"self\":{\"href\":\"https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51\"}},\"author_association\":\"OWNER\",\"auto_merge\":null,\"draft\":true,\"merged\":true,\"mergeable\":null,\"rebaseable\":null,\"mergeable_state\":\"unknown\",\"merged_by\":{\"login\":\"github-actions[bot]\",\"id\":41898282,\"node_id\":\"MDM6Qm90NDE4OTgyODI=\",\"avatar_url\":\"https://avatars.githubusercontent.com/in/15368?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/github-actions%5Bbot%5D\",\"html_url\":\"https://github.com/apps/github-actions\",\"followers_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/followers\",\"following_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/subscriptions\",\"organizations_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/orgs\",\"repos_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/repos\",\"events_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/github-actions%5Bbot%5D/received_events\",\"type\":\"Bot\",\"user_view_type\":\"public\",\"site_admin\":false},\"comments\":0,\"review_comments\":0,\"maintainer_can_modify\":false,\"commits\":1,\"additions\":6,\"deletions\":5,\"changed_files\":1}",
+          "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51"
+        }
+      },
+      "isError": false
+    },
+    "data": {
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51",
+      "id": 5600542581,
+      "node_id": "PR_kwDOV_dKSc8AAAABTdF_dQ",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/pull/51",
+      "diff_url": "https://github.com/CrispStrobe/crispbasic/pull/51.diff",
+      "patch_url": "https://github.com/CrispStrobe/crispbasic/pull/51.patch",
+      "issue_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/51",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits",
+      "review_comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments",
+      "review_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07",
+      "number": 51,
+      "state": "closed",
+      "locked": false,
+      "title": "docs: refresh README.md for qualified compiler, graphics ABI, and desktop targets",
+      "user": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "body": "Updates `README.md` to match the qualified `8353c95b` supplier surface without overlapping PR #50 (`PLAN.md`, `PLATFORM-SUPPORT.md`, `ACK-INTEGRATION.md`, `BRICKWRIGHT.md`):\n\n- Reflects Windows x64/ARM64 SDL executables and optional macOS Developer ID signing configuration hooks.\n- Reflects the qualified compiler language surface (structures & structure-array parameters `s{()}`/`DIM(s{()})`, whole-array expressions & matrix dot product `.`, `RETURN` arrays, `PRIVATE`, single-line `DEF FN`, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR`/`ON ERROR LOCAL`/`ERR`/`ERL`/`REPORT$`, `PRINT` `TAB`/`SPC`, multi-segment `INPUT`).\n- Documents opt-in native byte-stream file I/O (`--allow-file-io`, leaving `PRINT#`/`INPUT#` refused) and opt-in native compiled SDL graphics (`--allow-native-graphics`), plus ABI revision-2 queries (`POS`, `VPOS`, `GET(x,y)`, `WIDTH(string$)`).\n\n## Integration\nThe reviewed source history is now preserved as the second parent of documentation follow-through [PR #55](https://github.com/CrispStrobe/crispbasic/pull/55), checkpoint `5436dd29583c6fb671f0a60f1428d0dd45caac33`. That combined documentation candidate retains this README update and clarifies Linux/macOS at all three native compiled SDL graphics mentions, matching the current platform contract. This source branch remains unchanged at `ffaa07d4f56bb76da5e69d66860c73389288ea07`.\n\nThis PR is draft to avoid separate integration while #55 records the final downstream results and completes the ordinary current-head documentation baseline gate. It can be marked merged through preserved ancestry when #55 lands.",
+      "labels": [],
+      "milestone": null,
+      "active_lock_reason": null,
+      "created_at": "2026-12-02T05:34:55Z",
+      "updated_at": "2026-12-02T07:52:36Z",
+      "closed_at": "2026-12-02T07:52:36Z",
+      "merged_at": "2026-12-02T07:52:36Z",
+      "merge_commit_sha": "5436dd29583c6fb671f0a60f1428d0dd45caac33",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "head": {
+        "label": "CrispStrobe:docs/readme-refresh-20261202",
+        "ref": "docs/readme-refresh-20261202",
+        "repo": {
+          "id": 1475824201,
+          "node_id": "R_kgDOV_dKSQ",
+          "name": "crispbasic",
+          "full_name": "CrispStrobe/crispbasic",
+          "owner": {
+            "login": "CrispStrobe",
+            "id": 154636388,
+            "node_id": "U_kgDOCTeQZA",
+            "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/CrispStrobe",
+            "html_url": "https://github.com/CrispStrobe",
+            "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+            "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+            "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+            "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+            "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+            "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "private": false,
+          "fork": false,
+          "archived": false,
+          "disabled": false,
+          "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+          "homepage": "",
+          "language": "JavaScript",
+          "visibility": "public",
+          "is_template": false,
+          "topics": [],
+          "forks_count": 0,
+          "forks": 0,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "watchers": 0,
+          "open_issues_count": 1,
+          "open_issues": 1,
+          "size": 90994,
+          "default_branch": "main",
+          "has_issues": true,
+          "has_projects": true,
+          "has_wiki": true,
+          "has_pages": false,
+          "has_downloads": false,
+          "has_discussions": false,
+          "has_pull_requests": true,
+          "pushed_at": "2026-12-02T07:52:34Z",
+          "created_at": "2026-11-28T17:21:33Z",
+          "updated_at": "2026-11-28T17:39:05Z",
+          "allow_forking": true,
+          "web_commit_signoff_required": false,
+          "pull_request_creation_policy": "all",
+          "license": {
+            "key": "bsd-3-clause",
+            "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+            "url": "https://api.github.com/licenses/bsd-3-clause",
+            "spdx_id": "BSD-3-Clause",
+            "node_id": "MDc6TGljZW5zZTU="
+          },
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+          "html_url": "https://github.com/CrispStrobe/crispbasic",
+          "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+          "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+          "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments",
+          "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+          "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+          "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+          "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+          "git_url": "git://github.com/CrispStrobe/crispbasic.git",
+          "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+          "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+          "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+          "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+          "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+          "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+          "ssh_url": "git@github.com:CrispStrobe/crispbasic.git",
+          "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+          "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+          "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+          "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+          "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+          "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+          "clone_url": "https://github.com/CrispStrobe/crispbasic.git",
+          "mirror_url": null,
+          "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+          "svn_url": "https://github.com/CrispStrobe/crispbasic"
+        },
+        "sha": "ffaa07d4f56bb76da5e69d66860c73389288ea07",
+        "user": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        }
+      },
+      "base": {
+        "label": "CrispStrobe:main",
+        "ref": "main",
+        "repo": {
+          "id": 1475824201,
+          "node_id": "R_kgDOV_dKSQ",
+          "name": "crispbasic",
+          "full_name": "CrispStrobe/crispbasic",
+          "owner": {
+            "login": "CrispStrobe",
+            "id": 154636388,
+            "node_id": "U_kgDOCTeQZA",
+            "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/CrispStrobe",
+            "html_url": "https://github.com/CrispStrobe",
+            "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+            "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+            "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+            "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+            "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+            "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "private": false,
+          "fork": false,
+          "archived": false,
+          "disabled": false,
+          "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+          "homepage": "",
+          "language": "JavaScript",
+          "visibility": "public",
+          "is_template": false,
+          "topics": [],
+          "forks_count": 0,
+          "forks": 0,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "watchers": 0,
+          "open_issues_count": 1,
+          "open_issues": 1,
+          "size": 90994,
+          "default_branch": "main",
+          "has_issues": true,
+          "has_projects": true,
+          "has_wiki": true,
+          "has_pages": false,
+          "has_downloads": false,
+          "has_discussions": false,
+          "has_pull_requests": true,
+          "pushed_at": "2026-12-02T07:52:34Z",
+          "created_at": "2026-11-28T17:21:33Z",
+          "updated_at": "2026-11-28T17:39:05Z",
+          "allow_forking": true,
+          "web_commit_signoff_required": false,
+          "pull_request_creation_policy": "all",
+          "license": {
+            "key": "bsd-3-clause",
+            "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+            "url": "https://api.github.com/licenses/bsd-3-clause",
+            "spdx_id": "BSD-3-Clause",
+            "node_id": "MDc6TGljZW5zZTU="
+          },
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+          "html_url": "https://github.com/CrispStrobe/crispbasic",
+          "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+          "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+          "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments",
+          "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+          "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+          "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+          "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+          "git_url": "git://github.com/CrispStrobe/crispbasic.git",
+          "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+          "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+          "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+          "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+          "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+          "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+          "ssh_url": "git@github.com:CrispStrobe/crispbasic.git",
+          "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+          "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+          "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+          "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+          "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+          "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+          "clone_url": "https://github.com/CrispStrobe/crispbasic.git",
+          "mirror_url": null,
+          "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+          "svn_url": "https://github.com/CrispStrobe/crispbasic"
+        },
+        "sha": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+        "user": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        }
+      },
+      "_links": {
+        "comments": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/51/comments"
+        },
+        "commits": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/commits"
+        },
+        "statuses": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/ffaa07d4f56bb76da5e69d66860c73389288ea07"
+        },
+        "html": {
+          "href": "https://github.com/CrispStrobe/crispbasic/pull/51"
+        },
+        "issue": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/51"
+        },
+        "review_comments": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51/comments"
+        },
+        "review_comment": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/comments{/number}"
+        },
+        "self": {
+          "href": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/51"
+        }
+      },
+      "author_association": "OWNER",
+      "auto_merge": null,
+      "draft": true,
+      "merged": true,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": {
+        "login": "github-actions[bot]",
+        "id": 41898282,
+        "node_id": "MDM6Qm90NDE4OTgyODI=",
+        "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+        "html_url": "https://github.com/apps/github-actions",
+        "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+        "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+        "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+        "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+        "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+        "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+        "type": "Bot",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 1,
+      "additions": 6,
+      "deletions": 5,
+      "changed_files": 1
+    }
+  }
+}

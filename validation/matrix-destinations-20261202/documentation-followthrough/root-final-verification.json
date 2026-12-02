@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "trustedPolicyCommit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "trustedPolicySha256": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1",
+  "premergeCapturedAt": "2026-12-02 07:52:22 UTC",
+  "head": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+  "base": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "tree": "230187bd60b8b875e19bd81aa60c667679c4ff6d",
+  "requiredJobs": [
+    {
+      "name": "source",
+      "id": 143303732907,
+      "completedAt": "2026-12-02T07:51:58Z"
+    },
+    {
+      "name": "imported-history",
+      "id": 143303733003,
+      "completedAt": "2026-12-02T07:52:02Z"
+    },
+    {
+      "name": "board-targets",
+      "id": 143303732461,
+      "completedAt": "2026-12-02T07:51:21Z"
+    }
+  ],
+  "reasons": [],
+  "eligibility": null,
+  "actualMerge": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "actualMergeAt": "2026-12-02T07:52:34Z",
+  "mergedBy": "github-actions[bot]",
+  "sourceHistoryPreserved": true,
+  "verificationScope": "Independent root replay of the captured unchanged policy and direct postmerge GitHub identities; no jobs rerun or source changed."
+}

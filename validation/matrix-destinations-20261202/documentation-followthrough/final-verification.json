@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "result": "Qualified documentation-only integration merged by the unchanged trusted bot",
+  "reviewedHead": "346dd2920768c8043db72664916e43b247c4cf99",
+  "qualifiedHead": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+  "base": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "sourceAndMergeTree": "230187bd60b8b875e19bd81aa60c667679c4ff6d",
+  "testedSyntheticMerge": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+  "actualMerge": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "actualParents": [
+    "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "c8bd5e9e5b8313a0b134a1643b782de760d1ce95"
+  ],
+  "mergedBy": "github-actions[bot]",
+  "mergedAt": "2026-12-02T07:52:34Z",
+  "premergeGreenCapturedAt": "2026-12-02 07:52:22 UTC",
+  "postmergeCapturedAt": "2026-12-02 07:53:47 UTC",
+  "expectedJobs": 3,
+  "successfulRequiredJobs": 3,
+  "policyReasons": [],
+  "trustedPolicy": {
+    "commit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "identicalTo": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+    "path": ".github/scripts/auto-merge.mjs",
+    "sha256": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1"
+  },
+  "selectedRun": 46835775523,
+  "selectedAttempt": 1,
+  "requiredJobs": [
+    {
+      "id": 143303732461,
+      "name": "board-targets",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T07:51:21Z",
+      "completedBeforeMerge": true,
+      "checkout": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+      "rawLog": "logs/job-143303732461.log.gz",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46835775523/job/143303732461"
+    },
+    {
+      "id": 143303732907,
+      "name": "source",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T07:51:58Z",
+      "completedBeforeMerge": true,
+      "checkout": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+      "rawLog": "logs/job-143303732907.log.gz",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46835775523/job/143303732907"
+    },
+    {
+      "id": 143303733003,
+      "name": "imported-history",
+      "conclusion": "success",
+      "completedAt": "2026-12-02T07:52:02Z",
+      "completedBeforeMerge": true,
+      "checkout": "e555d2b2df7f25aff64a83a29dee9228e8ffdffb",
+      "rawLog": "logs/job-143303733003.log.gz",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46835775523/job/143303733003"
+    }
+  ],
+  "files": [
+    {
+      "path": "ACK-INTEGRATION.md",
+      "blob": "ae4dfee47bacbbe6b02346469c03b209e1667fc4"
+    },
+    {
+      "path": "PLAN.md",
+      "blob": "343ebef560bfde967a36d3a35d20333161ea0829"
+    },
+    {
+      "path": "PLATFORM-SUPPORT.md",
+      "blob": "9de6c8ef40bc981e65c081a8ca83dc4b973e34b7"
+    },
+    {
+      "path": "README.md",
+      "blob": "0eae88971d850fa92e298ee8b35c9bda42598780"
+    }
+  ],
+  "collectionCounts": {
+    "files": 4,
+    "runs": 9,
+    "attempts": 9,
+    "checks": 38,
+    "statuses": 0,
+    "reviews": 0
+  },
+  "bot": {
+    "run": 46836206163,
+    "job": 143305160769,
+    "policyCheckout": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "log": "logs/job-143305160769.log.gz",
+    "loggedMergeAt": "2026-12-02T07:52:35.8198278Z"
+  },
+  "preservedBranches": {
+    "docs55": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+    "readme51": "ffaa07d4f56bb76da5e69d66860c73389288ea07",
+    "matrixEvidence": "06872328a9d819c3d9eaea1cac3b5dd0a94d1f93"
+  },
+  "readme51": {
+    "head": "ffaa07d4f56bb76da5e69d66860c73389288ea07",
+    "markedMergedThroughAncestry": true,
+    "merge": "5436dd29583c6fb671f0a60f1428d0dd45caac33"
+  },
+  "priorCancellation": {
+    "head": "346dd2920768c8043db72664916e43b247c4cf99",
+    "run": 46834461993,
+    "job": 143300270639,
+    "execution": "No runner and no steps; unselected release placeholder cancelled by readiness concurrency",
+    "laterBaselineRun": 46834733594,
+    "laterRequiredJobsPassed": 3,
+    "oldBotRun": 46835414801,
+    "oldBotJob": 143302510190,
+    "oldPolicyVeto": "Qualification cancelled: .github/workflows/ci.yml: release",
+    "resolution": "A transparent same-tree child checkpoint preserved all history and required fresh current-head automatic baselines under unchanged policy."
+  },
+  "scope": "Documentation and unchanged-policy qualification only. No compiler/runtime, workflow, label, test or budget changes. Reviewer did not dispatch, retry or manually merge. No post-merge metadata restoration is needed: the complete zero-reason raw pre-merge snapshot was captured before actual bot integration."
+}

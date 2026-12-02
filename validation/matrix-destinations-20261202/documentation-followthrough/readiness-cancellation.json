@@ -1,0 +1,32 @@
+{
+  "candidate": "346dd2920768c8043db72664916e43b247c4cf99",
+  "base": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "olderPrRun": 46834461993,
+  "newReadyForReviewPrRun": 46834733594,
+  "cancelledRelease": {
+    "id": 143300270639,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "startedAt": "2026-12-02T07:41:34Z",
+    "completedAt": "2026-12-02T07:41:33Z",
+    "steps": [],
+    "runnerId": null
+  },
+  "newRelease": {
+    "id": 143301064452,
+    "status": "completed",
+    "conclusion": "skipped"
+  },
+  "workflow": {
+    "commit": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+    "path": ".github/workflows/ci.yml",
+    "releaseCondition": "(github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run)"
+  },
+  "observation": "The readiness-triggered run replaced the older PR workflow through normal concurrency. The old release placeholder was cancelled without a runner or steps; its condition never selects ordinary PR events. The newer release placeholder is correctly skipped. Raw timestamps are retained as returned even though the cancelled placeholder's started_at is one second after completed_at.",
+  "unchangedPolicy": {
+    "sha256": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1",
+    "observedVeto": "Qualification cancelled: .github/workflows/ci.yml: release",
+    "scope": "An older non-skipped cancelled optional job remains a veto despite a newer skip. Required source/history jobs are still pending at this observation; no full green result is asserted."
+  },
+  "action": "No retry, dispatch, head movement, policy modification or manual merge performed by reviewer."
+}

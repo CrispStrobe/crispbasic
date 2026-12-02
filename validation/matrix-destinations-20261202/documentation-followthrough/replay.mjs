@@ -1,0 +1,30 @@
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {evaluateEvidence,expectedJobs,ineligibleReason} from './trusted-auto-merge.mjs';
+const read = name => readFile(new URL(name, import.meta.url));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const check = (ok, reason) => {if (!ok) throw new Error(reason);};
+const inventory = JSON.parse(await read('sha256.json'));
+for (const [name, expected] of Object.entries(inventory)) {
+    check(!name.startsWith('/') && !name.split('/').includes('..'), 'Invalid evidence path');
+    const bytes = await read(name);
+    check(bytes.length === expected.bytes && sha(bytes) === expected.sha256, 'Evidence digest mismatch: ' + name);
+}
+const compressed = await read('premerge-green.snapshot.json.gz');
+const bytes = gunzipSync(compressed);
+const digest = JSON.parse(await read('premerge-green.sha256.json'));
+check(sha(compressed) === digest.gzipSha256 && sha(bytes) === digest.rawSha256, 'Raw snapshot identity mismatch');
+const snapshot = JSON.parse(bytes), result = JSON.parse(await read('final-verification.json'));
+check(sha(await read('trusted-auto-merge.mjs')) === result.trustedPolicy.sha256, 'Trusted policy bytes changed');
+check(snapshot.policyInput.pr.head.sha === result.qualifiedHead && snapshot.policyInput.baseSha === result.base, 'Qualified identity mismatch');
+check(ineligibleReason(snapshot.policyInput.pr, snapshot.policyInput.repo) === null, 'Pre-merge PR was not eligible');
+const reasons = evaluateEvidence(snapshot.policyInput);
+check(reasons.length === 0, 'Policy veto: ' + reasons.join('; '));
+check(expectedJobs(snapshot.policyInput.pr.labels.map(x => x.name)).size === 3, 'Expected gate changed');
+const post = JSON.parse(await read('postmerge-identity.json'));
+check(post.pr.merged && post.pr.merged_by.login === 'github-actions[bot]', 'No actual trusted-bot merge');
+check(post.actualMerge.sha === result.actualMerge && post.actualMerge.tree.sha === result.sourceAndMergeTree, 'Actual merge identity mismatch');
+check(JSON.stringify(post.actualMerge.parents.map(x => x.sha)) === JSON.stringify([result.base,result.qualifiedHead]), 'Merge ancestry mismatch');
+check(result.requiredJobs.every(x => x.conclusion === 'success' && Date.parse(x.completedAt) < Date.parse(result.mergedAt)), 'Qualification did not precede merge');
+console.log(JSON.stringify({status:'passed',requiredJobs:3,policyReasons:reasons,actualMerge:result.actualMerge,tree:result.sourceAndMergeTree}));

@@ -1,0 +1,50 @@
+{
+  "result": "PASS: final documentation delta has no factual, source-scope or link blocker",
+  "candidate": "346dd2920768c8043db72664916e43b247c4cf99",
+  "candidateTree": "230187bd60b8b875e19bd81aa60c667679c4ff6d",
+  "base": "944b88cc20b0e32944dd66f010fce2d395cec4c1",
+  "precedingReviewedCheckpoint": "5436dd29583c6fb671f0a60f1428d0dd45caac33",
+  "finalDeltaPaths": [
+    "PLAN.md",
+    "ACK-INTEGRATION.md"
+  ],
+  "fullPrPaths": [
+    {
+      "path": "ACK-INTEGRATION.md",
+      "blob": "ae4dfee47bacbbe6b02346469c03b209e1667fc4"
+    },
+    {
+      "path": "PLAN.md",
+      "blob": "343ebef560bfde967a36d3a35d20333161ea0829"
+    },
+    {
+      "path": "PLATFORM-SUPPORT.md",
+      "blob": "9de6c8ef40bc981e65c081a8ca83dc4b973e34b7"
+    },
+    {
+      "path": "README.md",
+      "blob": "0eae88971d850fa92e298ee8b35c9bda42598780"
+    }
+  ],
+  "localFileLinks": {
+    "references": 88,
+    "distinctTargets": 44,
+    "missing": []
+  },
+  "diffCheck": "passed",
+  "preservedReadmeHistory": "ffaa07d4f56bb76da5e69d66860c73389288ea07 is an ancestor",
+  "reviewedFacts": [
+    "Consumer actual merge342c7cc has parents88094+365 and tested tree1a04; live remote Git object independently checked.",
+    "Corpus final canonical receipt matches91 execution originals,86 fixed anchors,182 comparisons,156 preserved+26 new,684 builds,68 artifact builds/34 routes,14 authenticated ZIPs and2782 members,167 binary companions,136 target generated-C files and1368 members per old/new audit.",
+    "Published hosted consumer37113909 README matches both8-job gates,34 captured successful selected job logs,15 browser scenarios and3 routes at each selected candidate.",
+    "Current-versus-historical evidence, deployment limits, Windows native compiled-SDL refusal, compact boundaries, separate artifact/emulator/hardware scope and private-source boundary remain explicit.",
+    "Independent launcher PR52 remains pending its own review/current-base qualification; superseded54 fixture/source evidence remains linked.",
+    "No compiler, runtime, test, workflow or other executable source changes."
+  ],
+  "canonicalReferences": [
+    "https://github.com/CrispStrobe/bbcbasic/blob/fbc41695b02667b09dda8e200571454da20a70c5/qualification/results/compiler-math-anchors-20261202/final-run-46829646053/README.md",
+    "https://github.com/CrispStrobe/brickwright/blob/3711390942807a027d67285b8ae929606b5de10c/docs/qualification/crispbasic-corrected-production-20261202/hosted/README.md",
+    "https://github.com/CrispStrobe/brickwright/commit/342c7cc16af5b6f6e512388e77e27cbcfaddebbc"
+  ],
+  "scope": "Read-only review; no source or PR mutation by reviewer."
+}

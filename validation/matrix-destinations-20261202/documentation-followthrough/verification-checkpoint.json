@@ -1,0 +1,48 @@
+{
+  "commit": {
+    "sha": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+    "node_id": "C_kwDOV_dKSdoAKGM4YmQ1ZTllNWI4MzEzYTBiMTM0YTE2NDNiNzgyZGU3NjBkMWNlOTU",
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+    "html_url": "https://github.com/CrispStrobe/crispbasic/commit/c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+    "author": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-12-02T07:48:55Z"
+    },
+    "committer": {
+      "name": "CrispStrobe",
+      "email": "154636388+CrispStrobe@users.noreply.github.com",
+      "date": "2026-12-02T07:48:55Z"
+    },
+    "tree": {
+      "sha": "230187bd60b8b875e19bd81aa60c667679c4ff6d",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/230187bd60b8b875e19bd81aa60c667679c4ff6d"
+    },
+    "message": "docs: requalify unchanged result after readiness cancellation\n\nPreserve the exact reviewed documentation tree and prior head 346dd292.\nAll three baseline jobs passed in run 46834733594. The trusted policy\nstill retains the older cancelled release placeholder 143300270639,\nwhich had no runner or steps and is ineligible on pull-request events.\n\nThis explicit same-tree checkpoint keeps that history and its evidence.\nThe already-ready PR must pass all three fresh current-head baseline\njobs and the unchanged trusted integration policy. No files, workflows,\nchecks, review holds, or qualification requirements are changed.",
+    "parents": [
+      {
+        "sha": "346dd2920768c8043db72664916e43b247c4cf99",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/346dd2920768c8043db72664916e43b247c4cf99",
+        "html_url": "https://github.com/CrispStrobe/crispbasic/commit/346dd2920768c8043db72664916e43b247c4cf99"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "verifiedSameTree": true,
+  "reviewedDocumentationHead": "346dd2920768c8043db72664916e43b247c4cf99",
+  "requiredFreshHead": "c8bd5e9e5b8313a0b134a1643b782de760d1ce95",
+  "priorBot": {
+    "run": 46835414801,
+    "job": 143302510190,
+    "log": "logs/job-143302510190.log.gz",
+    "decisionAt": "2026-12-02T07:48:39Z",
+    "decision": "PR #55 waiting; Qualification cancelled: .github/workflows/ci.yml: release"
+  },
+  "scope": "Root authored a transparent same-tree child checkpoint after all prior three baselines passed and the normal bot retained a cancelled runnerless, unselected release placeholder. No source, policy, workflow, label or test change. This new head requires all fresh automatic current-head baselines and an unchanged trusted-policy decision."
+}
