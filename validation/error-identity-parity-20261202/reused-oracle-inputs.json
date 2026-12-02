@@ -1,0 +1,44 @@
+{
+  "source": "/workspace/scratch/85104f558d01/crispbasic",
+  "files": [
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35"
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef"
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e"
+    },
+    {
+      "path": "native/patch-upstream.mjs",
+      "sha256": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f"
+    },
+    {
+      "path": "native/crispbasic.c",
+      "sha256": "12b8bfa119424d01ea8c922039bae80bee1e20fbb25911328390c92c1276ccbe"
+    },
+    {
+      "path": "native/libraries.lock.json",
+      "sha256": "69bb2695748fcfb8b724dafa2ec8016427c371f4aacaac3f72d73d987f97d631"
+    },
+    {
+      "path": "scripts/build-native.mjs",
+      "sha256": "f2959dd1d53043b49cf6fb85099caebe2a55f4f42ba7ea325f85662f6ee41e56"
+    },
+    {
+      "path": "wasm/patch-upstream.mjs",
+      "sha256": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e"
+    },
+    {
+      "path": "scripts/build-wasm.mjs",
+      "sha256": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851"
+    }
+  ],
+  "artifacts": {
+    ".build/crispbasic-native": "e3215501bfe36c1817e0fbab8db6a3d1ae21f97d84c5bec618af33afb8285bcb"
+  }
+}

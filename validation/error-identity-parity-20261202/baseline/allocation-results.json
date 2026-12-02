@@ -1,0 +1,254 @@
+[
+  {
+    "id": "initializer-literal",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=4,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-literal",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=4,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-literal",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=4,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-literal",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=4,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-expression",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=a%()+1,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "3\n"
+  },
+  {
+    "id": "initializer-expression",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=a%()+1,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "51\n"
+  },
+  {
+    "id": "initializer-expression",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=a%()+1,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "3\n"
+  },
+  {
+    "id": "initializer-expression",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\na%()=a%()+1,9\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "51\n"
+  },
+  {
+    "id": "initializer-string",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a$()\nDIM a$(0)\nON ERROR LOCAL ENDPROC\na$()=STRING$(8,\"x\"),\"y\"\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-string",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a$()\nDIM a$(0)\nON ERROR LOCAL ENDPROC\na$()=STRING$(8,\"x\"),\"y\"\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-string",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a$()\nDIM a$(0)\nON ERROR LOCAL ENDPROC\na$()=STRING$(8,\"x\"),\"y\"\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "initializer-string",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a$()\nDIM a$(0)\nON ERROR LOCAL ENDPROC\na$()=STRING$(8,\"x\"),\"y\"\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "sqrt-negative",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "sqrt-negative",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "sqrt-negative",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "sqrt-negative",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "sqrt-string",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(STRING$(8,\"x\"))\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "2\n"
+  },
+  {
+    "id": "sqrt-string",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(STRING$(8,\"x\"))\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "26\n"
+  },
+  {
+    "id": "sqrt-string",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(STRING$(8,\"x\"))\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "2\n"
+  },
+  {
+    "id": "sqrt-string",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nON ERROR LOCAL ENDPROC\nx=SQR(STRING$(8,\"x\"))\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "26\n"
+  },
+  {
+    "id": "dim-negative",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nON ERROR LOCAL ENDPROC\nDIM a%(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "dim-negative",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nON ERROR LOCAL ENDPROC\nDIM a%(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "dim-negative",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nON ERROR LOCAL ENDPROC\nDIM a%(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "dim-negative",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nON ERROR LOCAL ENDPROC\nDIM a%(-1)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "axis-invalid",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\nx=DIM(a%(),0)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "axis-invalid",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\nx=DIM(a%(),0)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "axis-invalid",
+    "profile": "binary64",
+    "count": 1,
+    "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\nx=DIM(a%(),0)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  },
+  {
+    "id": "axis-invalid",
+    "profile": "binary64",
+    "count": 25,
+    "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL a%()\nDIM a%(0)\nON ERROR LOCAL ENDPROC\nx=DIM(a%(),0)\nENDPROC\n",
+    "status": 0,
+    "stdout": "done\r\n",
+    "stderr": "1\n"
+  }
+]
