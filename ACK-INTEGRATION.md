@@ -114,6 +114,17 @@ agree on `7385f4664c41188f6f75a7dbfca40a691c21ccfc`. This adoption is already
 on main; the older stacked [#2042](https://github.com/CrispStrobe/brickwright/pull/2042)
 is not a prerequisite for it.
 
+The next adoption is [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073),
+following merged claim [#2072](https://github.com/CrispStrobe/brickwright/pull/2072).
+Its candidate `0b562b15a7a13a5fefdb67a4b00907fc829fb42c` selects qualified
+supplier `8353c95b` in both pins. Independent review verified all 853 exported
+supplier files and modes, all 11 compiler-lock entries, and the staged 40
+runtime/11 compiler assets. The new actual compiled-execution regression
+combines continued `DIM`, whole structure-array parameters and multi-segment
+`INPUT` through the production compiler adapter. Editor/circuit/CAD/browser
+qualification and integration remain that candidate's own gates; this is not
+a merged consumer or deployment claim.
+
 Reconciliation of #2042 against that main found that the editor-harness helper
 and runtime-packaging script are already byte-identical. Its remaining test
 assertions describe the older adoption branch's Run label and SDL behavior;

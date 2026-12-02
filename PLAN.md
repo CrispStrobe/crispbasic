@@ -37,13 +37,17 @@ they do not claim independent downloads of those final artifact ZIP contents.
 
 The external corpus already has **34 required artifact-build routes and 68
 unchanged-original builds**, including Pico flash and all seven SDK boards.
-Priority 10.1 is complete at compiler `38117d7`; its successful 14-job run is
-recorded below. Its supplier refresh is separate from upstream qualification.
+The refresh in [bbcbasic #9](https://github.com/CrispStrobe/bbcbasic/pull/9)
+merged as `898943fa52c4c70a57485ee5bd71574dad90acf6`, pinning supplier `8353c95b`,
+after all 14 jobs passed. The strict comparison preserved all 1,620 source
+identities, every previously accepted path/profile and all 156 existing
+execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
+684 native/binary64 builds passed. Details and immutable receipts are below.
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| External corpus supplier-pin refresh | [bbcbasic #9](https://github.com/CrispStrobe/bbcbasic/pull/9) advances the lock to qualified supplier `8353c95b`. Require its existing 14-job gate, including 34-target/68-build coverage and all 78 execution entries with 73 fixed output anchors. Compare every previously accepted path/profile and unchanged source digest with the prior audit; passing curated executions alone does not detect build-only acceptance regressions. |
-| Consumer supplier-pin refresh | Reconcile downstream main and active PRs before advancing its supplier to `8353c95b`, restaging assets and rerunning editor/circuit/CAD/browser integration gates. The #38 consumer snapshot is historical. |
+| External corpus execution expansion | The 13 newly accepted complete originals per profile are build-qualified. Inspect their determinism and termination before adding applicable fixed output anchors, using actual native and WASM references within the existing budgets. Preserve all prior anchors. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export, matching pins and focused actual compiled-language regressions. Require its editor/circuit/CAD/browser gates before integration. The #38 consumer snapshot is historical. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -177,26 +181,51 @@ cross-platform artifact validation).
       and Pico/Uno cold-boot verifications pass in CI without relaxing flash,
       SRAM, or timeout budgets.
 
-### Qualified Revision and Next Refresh
+### Qualified Revision and Follow-up Execution Anchors
 
-The current external checkout is `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
-pinning CrispBASIC
-[`38117d7cfda90e2b782a88719858b7973ed9f134`](https://github.com/CrispStrobe/crispbasic/commit/38117d7cfda90e2b782a88719858b7973ed9f134).
-[Qualification run 46700477170](https://github.com/CrispStrobe/bbcbasic/actions/runs/46700477170)
-passed all **14 jobs** on 2026-12-01, including the full corpus audit,
-34-target gate, seven SDK jobs, and Pico/Uno firmware qualification.
+The current external checkout is
+[`898943fa52c4c70a57485ee5bd71574dad90acf6`](https://github.com/CrispStrobe/bbcbasic/commit/898943fa52c4c70a57485ee5bd71574dad90acf6),
+pinning qualified CrispBASIC supplier
+[`8353c95b4faad6765332f9aaf2a93e8ca8860235`](https://github.com/CrispStrobe/crispbasic/commit/8353c95b4faad6765332f9aaf2a93e8ca8860235).
+[Qualification run 46816138206](https://github.com/CrispStrobe/bbcbasic/actions/runs/46816138206)
+passed all **14 jobs** on 2026-12-02. Candidate `e4a7862e`, actual tested
+merge `9ddfe504` and final main share tree
+`84b0884ba9289418dd4a25ee802a78aaa704cded`; the expected-head merge preserved
+the previous main and candidate as its two parents.
 
-These completed checkboxes refer to that pinned revision. The subsequently
-merged graphics emitter, matrix dot product and opt-in hosted file I/O are
-outside this run's source identity. The current refresh in
-[bbcbasic #9](https://github.com/CrispStrobe/bbcbasic/pull/9) selects qualified
-supplier `8353c95b4faad6765332f9aaf2a93e8ca8860235`. It must rerun the existing
-full gate, preserving every original source, previous output anchor, resource
-limit and timeout, and compare the old/new accepted path-and-profile sets
-using unchanged source hashes. Ordinary compiler refusals outside the curated
-execution list are census results, not automatic audit failures.
-New filesystem or graphics execution claims need their own applicable host
-qualification; corpus C emission and firmware builds do not supply it.
+| Qualification | Result |
+| --- | --- |
+| Corpus source identities and format classifications | All 1,620 unchanged, including 1,040 UTF-8 text candidates |
+| Accepted originals per native/binary64/Pico/Uno profile | 329 → 342; no previously accepted path/profile lost |
+| Actual native/binary64 builds | 684 passed, up from 658 |
+| Existing reference/execution comparisons | All 156 output/exit/stderr outcomes preserved |
+| Curated manifest | 78 executions, 73 fixed output anchors, unchanged |
+| Artifact-build routes | 68 actual builds across all 34 canonical targets |
+| MCU cold boots | Five Pico and four Uno originals, each booted twice |
+
+The [immutable private evidence and replay instructions](https://github.com/CrispStrobe/bbcbasic/blob/df2ed09cc472b8f9506e08e53f4696507750c3f3/qualification/results/compiler-refresh-20261202/README.md)
+retain complete old/new audit receipts, target/MCU receipts, job metadata,
+authenticated artifact identities and an independently reviewed comparator.
+All 14 current artifact ZIPs and the previous audit ZIP passed size/SHA-256
+and CRC checks; 167 binary companions matched their receipt sizes and hashes.
+The compact durable archive retains receipts; full generated binaries remain
+in the identified hosted archives. Detailed sources and derivatives remain
+private.
+
+The 13 additional accepted originals per profile are **build-qualified**;
+this lock refresh added no execution anchors. Follow-up anchors must establish
+finite deterministic behavior on both real references and generated profiles
+without changing originals, previous expected bytes or budgets. Future pin
+refreshes must also compare accepted path/profile sets against the preceding
+qualified audit: ordinary compiler refusals outside the curated execution
+list are census results, not automatic audit failures.
+
+The prior qualification was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
+supplier `38117d7cfda90e2b782a88719858b7973ed9f134`, and
+[run 46700477170](https://github.com/CrispStrobe/bbcbasic/actions/runs/46700477170).
+That immutable baseline is retained in the comparison above. Filesystem or
+graphics execution still needs its applicable host qualification; corpus
+emission and firmware builds do not supply it.
 
 ---
 
@@ -689,7 +718,7 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
 ### Definition of Done (DoD)
 - [x] All 34 registered targets have automated artifact-build coverage in CI,
       with build vs emulator vs hardware evidence reported separately
-      (compiler `38117d7`, external run `46700477170`).
+      (compiler `8353c95b`, external run `46816138206`).
 - [x] `windows-arm64` SDL bundle passes PE validation and native execution on
       Windows ARM64 CI; PR #31 is merged. Optional macOS signing/notarization
       configuration is implemented, without claiming a public notarized release.
