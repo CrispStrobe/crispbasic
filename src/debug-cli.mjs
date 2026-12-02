@@ -32,6 +32,10 @@ Interactive commands:
   n, next             Step over PROC/FN calls
   o, out, stepout     Step out of the current PROC/FN
   v, vars, inspect    Inspect live defined scalar variables
+  p, print VAR        Print one scalar variable's current value
+  w, watch VAR        Auto-display VAR at every subsequent stop
+  unwatch [VAR]       Remove one watch or all watches
+  where, bt           Show current source file, line, call depth, and text
   l, list             Show source lines around the current stop
   q, quit             Terminate the debugged program
   h, help             Show command help
@@ -132,6 +136,23 @@ export async function runDebugCli(
         session = createCompiledDebugSession(exePath, {input: programInput, timeoutMs});
         const stops = [];
         const snapshots = [];
+        const watchNames = new Set();
+        const watchHistory = [];
+
+        const emitWatches = async stop => {
+            if (!watchNames.size) return;
+            const vars = await session.inspect();
+            const byName = new Map(vars.map(v => [v.name, v]));
+            const entry = {line: stop.line, depth: stop.depth, values: {}};
+            for (const name of watchNames) {
+                const hit = byName.get(name);
+                entry.values[name] = hit ? {kind: hit.kind, value: hit.value} : null;
+                if (!json) {
+                    writeOut(`  watch ${name} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
+                }
+            }
+            watchHistory.push(entry);
+        };
 
         let currentStop = await session.waitForStop();
         stops.push(currentStop);
@@ -192,6 +213,35 @@ export async function runDebugCli(
                         if (!vars.length) writeOut('(no defined scalar variables)\n');
                         for (const v of vars) writeOut(`  ${v.name} = ${JSON.stringify(v.value)} (${v.kind})\n`);
                     }
+                } else if (verb === 'p' || verb === 'print') {
+                    const target = rest[0];
+                    if (!target) {
+                        if (!json) writeOut('Usage: print <variable-name>\n');
+                        continue;
+                    }
+                    const vars = await session.inspect();
+                    const hit = vars.find(v => v.name === target);
+                    snapshots.push({line: currentStop.line, depth: currentStop.depth, query: target, variable: hit ?? null});
+                    if (!json) {
+                        writeOut(`  ${target} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
+                    }
+                } else if (verb === 'w' || verb === 'watch') {
+                    const target = rest[0];
+                    if (!target) {
+                        if (!json) writeOut('Usage: watch <variable-name>\n');
+                        continue;
+                    }
+                    watchNames.add(target);
+                    if (!json) writeOut(`Watching ${target}\n`);
+                } else if (verb === 'unwatch') {
+                    if (rest[0]) watchNames.delete(rest[0]);
+                    else watchNames.clear();
+                    if (!json) writeOut('Watches updated\n');
+                } else if (verb === 'where' || verb === 'bt') {
+                    const text = sourceLines[currentStop.line - 1] ?? '';
+                    if (!json) {
+                        writeOut(`${filename}:${currentStop.line} (BASIC line ${currentStop.basicLine}, depth ${currentStop.depth}): ${text}\n`);
+                    }
                 } else if (verb === 'l' || verb === 'list') {
                     if (!json) writeOut(formatListing(sourceLines, currentStop.line, breakpoints));
                 } else if (verb === 's' || verb === 'step' || verb === 'n' || verb === 'next' || verb === 'o' || verb === 'out' || verb === 'stepout') {
@@ -204,6 +254,7 @@ export async function runDebugCli(
                         currentStop = await action();
                         stops.push(currentStop);
                         if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
+                        await emitWatches(currentStop);
                     } catch {
                         running = false;
                     }
@@ -213,6 +264,7 @@ export async function runDebugCli(
                         currentStop = await session.waitForStop();
                         stops.push(currentStop);
                         if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
+                        await emitWatches(currentStop);
                     } catch {
                         running = false;
                     }
@@ -234,6 +286,7 @@ export async function runDebugCli(
             filename,
             stops,
             snapshots,
+            watches: watchHistory,
             exitCode: exitInfo.exitCode,
             signal: exitInfo.signal,
             stdout: exitInfo.stdout.toString('latin1'),

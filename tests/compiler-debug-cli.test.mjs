@@ -62,6 +62,27 @@ test('debug CLI runs scripted breakpoints, stepping, variable inspection, and cl
     assert.equal(vars['i%'], '1');
 });
 
+test('debug CLI supports watch, unwatch, print, and where commands', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-watch-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'sum.bas'), 'a% = 10\na% += 5\nPRINT ;a%\nEND\n');
+    const result = run([
+        'sum.bas',
+        '--commands', 'watch a%; step; print a%; where; step; unwatch a%; continue',
+        '--json'
+    ], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.status, 'completed');
+    assert.equal(receipt.stdout, '15\r\n');
+    assert.equal(receipt.watches.length, 2);
+    assert.equal(receipt.watches[0].values['a%'].value, '10');
+    assert.equal(receipt.watches[1].values['a%'].value, '15');
+    assert.equal(receipt.snapshots.length, 1);
+    assert.equal(receipt.snapshots[0].query, 'a%');
+    assert.equal(receipt.snapshots[0].variable.value, '10');
+});
+
 test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
