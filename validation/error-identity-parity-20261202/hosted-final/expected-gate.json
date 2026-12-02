@@ -1,0 +1,34 @@
+{
+  "policySourceSha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3",
+  "labels": [
+    "ci:compiler"
+  ],
+  "expected": [
+    ".github/workflows/ci.yml: source",
+    ".github/workflows/ci.yml: imported-history",
+    ".github/workflows/ci.yml: board-targets",
+    ".github/workflows/ci.yml: Native x64",
+    ".github/workflows/ci.yml: Native arm64",
+    ".github/workflows/ci.yml: wasm",
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+    ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+    ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+    ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly"
+  ]
+}

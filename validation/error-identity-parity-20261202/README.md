@@ -153,3 +153,7 @@ This evidence branch does not alter the implementation candidate. Its complete
 hosted sanitizer, Windows, macOS, ARM CPU and SDL gates remain required before
 integration. Source checkpoint branches and all earlier failure receipts should
 remain reachable.
+
+### Final saved hosted snapshot
+
+At 2026-12-02 22:55:40 UTC, the unchanged candidate had 1 successful selected job, 1 running, 15 queued and 9 awaiting creation; there were no failed selected jobs. The successful Full SDL linux-arm64 job checks out the exact synthetic merge. See `hosted-final/README.md`, `hosted-final/summary.json` and the saved checkout verifier. Qualification is incomplete; the PR remains held and unmerged.

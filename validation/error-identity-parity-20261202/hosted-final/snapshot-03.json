@@ -1,0 +1,373 @@
+{
+  "observedAt": "2026-12-02 22:55:10 UTC",
+  "repo": "CrispStrobe/crispbasic",
+  "pr": 66,
+  "head": "7a369686e543efa925f0a9147a6b313cd18fe38e",
+  "base": "c4a9d6aed5454428c9f341a3911ded52628bae3c",
+  "syntheticMerge": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec",
+  "expectedTree": "3ae95815a12b6f384e51431b992cd7fefa95ec54",
+  "runs": [
+    {
+      "runId": 46988856003,
+      "jobs": [
+        {
+          "id": 143850003579,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004019,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004066,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004095,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004112,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004270,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855923,
+      "jobs": [
+        {
+          "id": 143849984894,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855923,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985459,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855923,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855875,
+      "jobs": [
+        {
+          "id": 143849985029,
+          "name": "Full SDL linux-arm64",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install the SDL host and software display dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build the pinned full host and launcher",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Compare real SDL source and embedded application bytes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Exercise the default CLI profile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Compare compiled native graphics with the pinned SDL renderer",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 8
+            },
+            {
+              "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "status": "pending",
+              "conclusion": null,
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "pending",
+              "conclusion": null,
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "pending",
+              "conclusion": null,
+              "number": 18
+            }
+          ]
+        },
+        {
+          "id": 143849985450,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985457,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985482,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985499,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985575,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985610,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985619,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855909,
+      "jobs": [
+        {
+          "id": 143849985275,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_id": 46988855909,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check out the pinned SDK installer in a path containing spaces",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Install the pinned Windows Emscripten SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Build the restricted interpreter through the Windows batch entry point",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Require all shell-free resolver contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Require actual WASM toolchain tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Execute the freshly built restricted interpreter and CLI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Build both application routes and compare two executions with fixed bytes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Require production compiled application host and worker contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Execute production compiled application hosts and every logical board profile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 14
+            },
+            {
+              "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+              "status": "pending",
+              "conclusion": null,
+              "number": 15
+            },
+            {
+              "name": "Preserve compiler commands, complete binaries and execution receipts",
+              "status": "pending",
+              "conclusion": null,
+              "number": 16
+            },
+            {
+              "name": "Post Check out the pinned SDK installer in a path containing spaces",
+              "status": "pending",
+              "conclusion": null,
+              "number": 29
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "pending",
+              "conclusion": null,
+              "number": 30
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "pending",
+              "conclusion": null,
+              "number": 31
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "pending",
+              "conclusion": null,
+              "number": 32
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedSelected": 26
+}

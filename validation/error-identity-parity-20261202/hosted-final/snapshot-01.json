@@ -1,0 +1,188 @@
+{
+  "observedAt": "2026-12-02 22:51:52 UTC",
+  "repo": "CrispStrobe/crispbasic",
+  "pr": 66,
+  "head": "7a369686e543efa925f0a9147a6b313cd18fe38e",
+  "base": "c4a9d6aed5454428c9f341a3911ded52628bae3c",
+  "syntheticMerge": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec",
+  "expectedTree": "3ae95815a12b6f384e51431b992cd7fefa95ec54",
+  "runs": [
+    {
+      "runId": 46988856003,
+      "jobs": [
+        {
+          "id": 143850003579,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004019,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004066,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004095,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004112,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143850004270,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988856003,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855923,
+      "jobs": [
+        {
+          "id": 143849984894,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855923,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985459,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855923,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855875,
+      "jobs": [
+        {
+          "id": 143849985029,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985450,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985457,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985482,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985499,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985575,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985610,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 143849985619,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855875,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "runId": 46988855909,
+      "jobs": [
+        {
+          "id": 143849985275,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 46988855909,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    }
+  ],
+  "successVerified": [],
+  "expectedSelected": 26,
+  "selectedQueued": 17,
+  "selectedMissing": 9
+}

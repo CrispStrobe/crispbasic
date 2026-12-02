@@ -1,0 +1,36 @@
+{
+  "observedAt": "2026-12-02 22:55:40 UTC",
+  "sourceSnapshot": "snapshot-04.json",
+  "head": "7a369686e543efa925f0a9147a6b313cd18fe38e",
+  "base": "c4a9d6aed5454428c9f341a3911ded52628bae3c",
+  "syntheticMerge": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec",
+  "expectedTree": "3ae95815a12b6f384e51431b992cd7fefa95ec54",
+  "expectedCount": 26,
+  "queued": 15,
+  "running": 1,
+  "success": 1,
+  "failed": [],
+  "notCreated": [
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64"
+  ],
+  "unselected": [],
+  "verified": [
+    {
+      "id": 143849985029,
+      "name": "Full SDL linux-arm64",
+      "runId": 46988855875,
+      "checkout": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec",
+      "excerptSha256": "cfa5ececcf9baee80f27ff76821e72d994e683a5e4e6f3346ae9ebfd6039eda2"
+    }
+  ],
+  "checkoutErrors": [],
+  "qualified": false
+}

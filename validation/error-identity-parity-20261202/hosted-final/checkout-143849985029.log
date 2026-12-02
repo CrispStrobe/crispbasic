@@ -1,0 +1,91 @@
+2026-12-02T22:53:53.9473267Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-02T22:53:53.9475570Z with:
+2026-12-02T22:53:53.9476578Z   repository: CrispStrobe/crispbasic
+2026-12-02T22:53:53.9483334Z   token: ***
+2026-12-02T22:53:53.9484087Z   ssh-strict: true
+2026-12-02T22:53:53.9485466Z   ssh-user: git
+2026-12-02T22:53:53.9486272Z   persist-credentials: true
+2026-12-02T22:53:53.9487176Z   clean: true
+2026-12-02T22:53:53.9488332Z   sparse-checkout-cone-mode: true
+2026-12-02T22:53:53.9489247Z   fetch-depth: 1
+2026-12-02T22:53:53.9490115Z   fetch-tags: false
+2026-12-02T22:53:53.9490905Z   show-progress: true
+2026-12-02T22:53:53.9491755Z   lfs: false
+2026-12-02T22:53:53.9492630Z   submodules: false
+2026-12-02T22:53:53.9493479Z   set-safe-directory: true
+2026-12-02T22:53:53.9494413Z   allow-unsafe-pr-checkout: false
+2026-12-02T22:53:53.9496072Z ##[endgroup]
+2026-12-02T22:53:54.0447945Z Syncing repository: CrispStrobe/crispbasic
+2026-12-02T22:53:54.0451197Z ##[group]Getting Git version info
+2026-12-02T22:53:54.0452520Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T22:53:54.0454439Z [command]/usr/bin/git version
+2026-12-02T22:53:54.0479999Z git version 2.56.1
+2026-12-02T22:53:54.0496894Z ##[endgroup]
+2026-12-02T22:53:54.0515307Z Temporarily overriding HOME='/home/runner/work/_temp/1fe155ae-ea89-4da4-9422-d05153c0548e' before making global git config changes
+2026-12-02T22:53:54.0518270Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T22:53:54.0522373Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-02T22:53:54.0561801Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T22:53:54.0567064Z ##[group]Initializing the repository
+2026-12-02T22:53:54.0571618Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-12-02T22:53:54.0667491Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T22:53:54.0670375Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T22:53:54.0672363Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T22:53:54.0673931Z hint: call:
+2026-12-02T22:53:54.0675127Z hint:
+2026-12-02T22:53:54.0676418Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T22:53:54.0678225Z hint:
+2026-12-02T22:53:54.0679698Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T22:53:54.0681623Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T22:53:54.0683302Z hint:
+2026-12-02T22:53:54.0684742Z hint: 	git branch -m <name>
+2026-12-02T22:53:54.0686097Z hint:
+2026-12-02T22:53:54.0687538Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T22:53:54.0690030Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-12-02T22:53:54.0703784Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-02T22:53:54.0762659Z ##[endgroup]
+2026-12-02T22:53:54.0765102Z ##[group]Disabling automatic garbage collection
+2026-12-02T22:53:54.0766288Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T22:53:54.0787043Z ##[endgroup]
+2026-12-02T22:53:54.0788732Z ##[group]Setting up auth
+2026-12-02T22:53:54.0793532Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T22:53:54.0829571Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T22:53:54.1140107Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T22:53:54.1173195Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T22:53:54.1404971Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T22:53:54.1441332Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T22:53:54.1674693Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T22:53:54.1720468Z ##[endgroup]
+2026-12-02T22:53:54.1722032Z ##[group]Fetching the repository
+2026-12-02T22:53:54.1729618Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec:refs/remotes/pull/66/merge
+2026-12-02T22:53:54.9883673Z From https://github.com/CrispStrobe/crispbasic
+2026-12-02T22:53:54.9885291Z  * [new ref]         1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec -> pull/66/merge
+2026-12-02T22:53:54.9888928Z ##[endgroup]
+2026-12-02T22:53:54.9890241Z ##[group]Determining the checkout info
+2026-12-02T22:53:54.9891643Z ##[endgroup]
+2026-12-02T22:53:54.9896381Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T22:53:54.9940947Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T22:53:54.9971333Z ##[group]Checking out the ref
+2026-12-02T22:53:54.9974846Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/66/merge
+2026-12-02T22:53:55.0488398Z Note: switching to 'refs/remotes/pull/66/merge'.
+2026-12-02T22:53:55.0489228Z 
+2026-12-02T22:53:55.0489812Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T22:53:55.0491556Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T22:53:55.0492960Z state without impacting any branches by switching back to a branch.
+2026-12-02T22:53:55.0494429Z 
+2026-12-02T22:53:55.0495156Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T22:53:55.0496546Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T22:53:55.0497333Z 
+2026-12-02T22:53:55.0497695Z   git switch -c <new-branch-name>
+2026-12-02T22:53:55.0498541Z 
+2026-12-02T22:53:55.0498935Z Or undo this operation with:
+2026-12-02T22:53:55.0499452Z 
+2026-12-02T22:53:55.0499783Z   git switch -
+2026-12-02T22:53:55.0500263Z 
+2026-12-02T22:53:55.0500939Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T22:53:55.0501843Z 
+2026-12-02T22:53:55.0502846Z HEAD is now at 1bdfaff Merge 7a369686e543efa925f0a9147a6b313cd18fe38e into c4a9d6aed5454428c9f341a3911ded52628bae3c
+2026-12-02T22:53:55.0506020Z ##[endgroup]
+2026-12-02T22:53:55.0538545Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T22:53:55.0563426Z 1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec
+2026-12-02T22:53:55.0920666Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+
