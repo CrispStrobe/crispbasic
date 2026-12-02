@@ -512,8 +512,32 @@
   "qualificationLimit": "Full hosted 26-job qualification against the current main base is still required. This branch is evidence only and does not change candidate53 or the consumer/corpus pins.",
   "artifacts": {
     "README.md": {
-      "bytes": 7769,
-      "sha256": "128e7b7c3927c95fd4829a3a9e9d39099330c52a472f875965d2b9863cfd3f37"
+      "bytes": 8878,
+      "sha256": "94a89e2679b908c84ec40adb2d63b263c0d4a0a0ebc249343564ebbaadc5a02a"
+    },
+    "hosted/infra-failures.json": {
+      "bytes": 1980,
+      "sha256": "f64830761ecb84ef35ec875b2074b812a366b836a5e0a483cec9fff033a4a667"
+    },
+    "hosted/latest-gate.json": {
+      "bytes": 56992,
+      "sha256": "a96f07c5409bff5085271f772785b6128a9a190e15ab4ad8d8f99f6684b7f1cb"
+    },
+    "hosted/polls/20261202060520Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "426aa08171438aefa480e370443307ac3b40bf567459f38e9730286c05086f6f"
+    },
+    "hosted/polls/20261202060520Z.snapshot.json.gz": {
+      "bytes": 75807,
+      "sha256": "d7a955050f361d1e589dad5ac1cc6365a70a7969f3c640396bdc03de2309b01b"
+    },
+    "hosted/polls/20261202061026Z.sha256.json": {
+      "bytes": 245,
+      "sha256": "07537eaf81ad792335a78de3ea9cd10641d3bd85b43111b6fb1b88ba7032fa6d"
+    },
+    "hosted/polls/20261202061026Z.snapshot.json.gz": {
+      "bytes": 75981,
+      "sha256": "f10c0750d5bec364815e5c599264d5dbc029dc0826710eb13a599cfd91ec401b"
     },
     "hosted-observations.json": {
       "bytes": 930,
@@ -555,6 +579,10 @@
       "bytes": 19528,
       "sha256": "d3a9357c47936b435fc06d8aa5163b362fbcf5367af9b2ea5b9c41ed7a10cafc"
     },
+    "logs/hosted-native-arm64-attempt1.log": {
+      "bytes": 16940,
+      "sha256": "2c071afe2c12a970ff22928524f5de060cae48f263a786007010735823a68609"
+    },
     "logs/reproducer-af03762.log": {
       "bytes": 23537,
       "sha256": "47ad218dd9f9912245a9a56ddb8e27c35fa7820aa325b29c182a01c19952869b"
@@ -584,5 +612,11 @@
       "sha256": "dc751fbb4ae7ff9894050f05cc0d2b48304b3492ecf4bf2c7b2777caeababce0"
     }
   },
-  "hostedObservations": "hosted-observations.json"
+  "hostedObservations": "hosted-observations.json",
+  "hostedSnapshots": {
+    "directory": "hosted/polls",
+    "latestGate": "hosted/latest-gate.json",
+    "failureInventory": "hosted/infra-failures.json",
+    "policy": "unchanged8353 .github/scripts/auto-merge.mjs; snapshot policyInput is directly evaluable"
+  }
 }

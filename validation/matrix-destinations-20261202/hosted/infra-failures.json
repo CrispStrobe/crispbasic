@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "failures": [
+    {
+      "schemaVersion": 1,
+      "capturedAt": "2026-12-02T06:01:22.723515+00:00",
+      "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "jobId": 143250841027,
+      "job": "SDL ARMv7",
+      "attempt": 1,
+      "status": "failure",
+      "failureStage": "apt-get update before source build",
+      "cause": "ports.ubuntu.com noble-security armhf Packages.xz size mismatch; apt reports possible mirror sync",
+      "observedBytes": 530284,
+      "expectedBytes": 531980,
+      "exitCode": 100,
+      "errorTime": "2026-12-02T05:58:17.1493097Z",
+      "log": "logs/hosted-armv7-sdl-attempt1.log",
+      "retry": "pending; targeted job retry cannot start until parent workflow finishes",
+      "sourceOrWorkflowChanged": false,
+      "qualificationClaim": "not passed; a successful same-candidate retry and all other required gates are still necessary",
+      "checkoutMergeCommit": "19a33f95ffc060e7b9a89c3d116445dbd07ce71c",
+      "baseCommit": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+      "runId": 46819929656
+    },
+    {
+      "schemaVersion": 1,
+      "capturedAt": "2026-12-02T06:08:08.983024+00:00",
+      "candidate": "6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc",
+      "baseCommit": "8353c95b4faad6765332f9aaf2a93e8ca8860235",
+      "checkoutMergeCommit": "19a33f95ffc060e7b9a89c3d116445dbd07ce71c",
+      "jobId": 143250840427,
+      "runId": 46819929451,
+      "job": "Native arm64",
+      "attempt": 1,
+      "status": "failure",
+      "failureStage": "apt-get update before source build",
+      "cause": "ports.ubuntu.com noble-security universe arm64 Packages.xz size mismatch; apt reports possible mirror sync",
+      "observedBytes": 1345296,
+      "expectedBytes": 1345984,
+      "exitCode": 100,
+      "log": "logs/hosted-native-arm64-attempt1.log",
+      "retry": "pending until parent workflow finishes",
+      "sourceOrWorkflowChanged": false,
+      "qualificationClaim": "not passed"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ The full hosted 26-job qualification against the current main base remains a
 separate merge requirement. Consumer and external-corpus pin advances remain
 subject to that qualification.
 
-## First hosted infrastructure failure
+## Initial hosted infrastructure failures
 
 SDL ARMv7 job `143250841027` failed before building source: `apt-get update`
 received a `noble-security` armhf package index of 530284 bytes where the
@@ -18,6 +18,23 @@ Ubuntu mirror metadata expected 531980 bytes, and exited 100. The original
 reported a possible sync in progress. No source or workflow change was made.
 A targeted retry was still pending when this observation was archived; this
 attempt does not qualify as a passed gate.
+
+Native ARM64 job `143250840427` in the CI workflow subsequently hit the same
+package-index failure: 1345296 received bytes versus 1345984 expected bytes,
+also exiting 100 before source build. Its [original log](logs/hosted-native-arm64-attempt1.log)
+and the [combined failure inventory](hosted/infra-failures.json) preserve the
+non-passing result. Only these diagnosed infrastructure failures are eligible
+for targeted retry once their parent workflows finish.
+
+Full hosted snapshots are preserved under [hosted/polls](hosted/polls) as
+compressed JSON with separate uncompressed/compressed SHA256 records. Each
+contains raw PR/head/base/labels, changed files, all workflow runs, every
+eligible attempt's jobs and steps, check runs, statuses, reviews and the
+synthetic merge commit. The `policyInput` member can be passed directly to
+`evaluateEvidence` from the unchanged trusted base's
+`.github/scripts/auto-merge.mjs`. [latest-gate.json](hosted/latest-gate.json)
+records that evaluator's current reasons and the 26 required job identities;
+it is an observed qualification state, not permission to merge.
 
 ## Observed contract and narrow change
 

@@ -1,0 +1,202 @@
+﻿2026-12-02T06:01:35.8510337Z Current runner version: '2.338.2'
+2026-12-02T06:01:35.8542904Z ##[group]Runner Image Provisioner
+2026-12-02T06:01:35.8543881Z Hosted Compute Agent
+2026-12-02T06:01:35.8544482Z Version: 20261111.635
+2026-12-02T06:01:35.8545380Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T06:01:35.8546192Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T06:01:35.8546977Z Worker ID: {e28cbedb-bcaf-4323-bd80-f23081ca3c74}
+2026-12-02T06:01:35.8548132Z Region: westus2
+2026-12-02T06:01:35.8548720Z Cloud: Azure
+2026-12-02T06:01:35.8549438Z ##[endgroup]
+2026-12-02T06:01:35.8551794Z ##[group]Operating System
+2026-12-02T06:01:35.8552597Z Ubuntu
+2026-12-02T06:01:35.8553153Z 24.04.5
+2026-12-02T06:01:35.8553683Z LTS
+2026-12-02T06:01:35.8554335Z ##[endgroup]
+2026-12-02T06:01:35.8554979Z ##[group]Runner Image
+2026-12-02T06:01:35.8555716Z Image: ubuntu-24.04-arm
+2026-12-02T06:01:35.8556361Z Version: 20261129.199.1
+2026-12-02T06:01:35.8558275Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261129.199/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+2026-12-02T06:01:35.8559933Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261129.199
+2026-12-02T06:01:35.8560962Z ##[endgroup]
+2026-12-02T06:01:35.8562104Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T06:01:35.8565288Z Contents: read
+2026-12-02T06:01:35.8565955Z Metadata: read
+2026-12-02T06:01:35.8566519Z ##[endgroup]
+2026-12-02T06:01:35.8570241Z Secret source: Actions
+2026-12-02T06:01:35.8571294Z Cache mode: write
+2026-12-02T06:01:35.8572239Z Prepare workflow directory
+2026-12-02T06:01:35.8982409Z Prepare all required actions
+2026-12-02T06:01:35.9057179Z Getting action download info
+2026-12-02T06:01:36.3424523Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-02T06:01:36.4519312Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-02T06:01:36.6715955Z Complete job name: Native arm64
+2026-12-02T06:01:36.7724633Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-02T06:01:36.7726175Z with:
+2026-12-02T06:01:36.7726949Z   repository: CrispStrobe/crispbasic
+2026-12-02T06:01:36.7731403Z   token: ***
+2026-12-02T06:01:36.7732071Z   ssh-strict: true
+2026-12-02T06:01:36.7732659Z   ssh-user: git
+2026-12-02T06:01:36.7733416Z   persist-credentials: true
+2026-12-02T06:01:36.7734066Z   clean: true
+2026-12-02T06:01:36.7734698Z   sparse-checkout-cone-mode: true
+2026-12-02T06:01:36.7735441Z   fetch-depth: 1
+2026-12-02T06:01:36.7736014Z   fetch-tags: false
+2026-12-02T06:01:36.7736659Z   show-progress: true
+2026-12-02T06:01:36.7737257Z   lfs: false
+2026-12-02T06:01:36.7738115Z   submodules: false
+2026-12-02T06:01:36.7738810Z   set-safe-directory: true
+2026-12-02T06:01:36.7739471Z   allow-unsafe-pr-checkout: false
+2026-12-02T06:01:36.7740653Z ##[endgroup]
+2026-12-02T06:01:36.8680678Z Syncing repository: CrispStrobe/crispbasic
+2026-12-02T06:01:36.8683452Z ##[group]Getting Git version info
+2026-12-02T06:01:36.8684515Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T06:01:36.8685803Z [command]/usr/bin/git version
+2026-12-02T06:01:36.8758522Z git version 2.56.1
+2026-12-02T06:01:36.8777771Z ##[endgroup]
+2026-12-02T06:01:36.8800290Z Temporarily overriding HOME='/home/runner/work/_temp/31fe4d70-34d1-47b2-a4b7-871fb84a307a' before making global git config changes
+2026-12-02T06:01:36.8801746Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T06:01:36.8804624Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-02T06:01:36.8842314Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-12-02T06:01:36.8847899Z ##[group]Initializing the repository
+2026-12-02T06:01:36.8852212Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-12-02T06:01:36.8946774Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T06:01:36.8949203Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T06:01:36.8950486Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T06:01:36.8951763Z hint: call:
+2026-12-02T06:01:36.8952994Z hint:
+2026-12-02T06:01:36.8954014Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T06:01:36.8989422Z hint:
+2026-12-02T06:01:36.8990891Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T06:01:36.8992371Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T06:01:36.8993406Z hint:
+2026-12-02T06:01:36.8994737Z hint: 	git branch -m <name>
+2026-12-02T06:01:36.8995614Z hint:
+2026-12-02T06:01:36.8996602Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T06:01:36.8998377Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-12-02T06:01:36.9001128Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-02T06:01:36.9025637Z ##[endgroup]
+2026-12-02T06:01:36.9026703Z ##[group]Disabling automatic garbage collection
+2026-12-02T06:01:36.9027869Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T06:01:36.9083774Z ##[endgroup]
+2026-12-02T06:01:36.9084995Z ##[group]Setting up auth
+2026-12-02T06:01:36.9090765Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T06:01:36.9131466Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T06:01:36.9527210Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T06:01:36.9560938Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T06:01:36.9782407Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T06:01:36.9817826Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T06:01:37.0056029Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T06:01:37.0099643Z ##[endgroup]
+2026-12-02T06:01:37.0100926Z ##[group]Fetching the repository
+2026-12-02T06:01:37.0108491Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a33f95ffc060e7b9a89c3d116445dbd07ce71c:refs/remotes/pull/53/merge
+2026-12-02T06:01:38.1183006Z From https://github.com/CrispStrobe/crispbasic
+2026-12-02T06:01:38.1184394Z  * [new ref]         19a33f95ffc060e7b9a89c3d116445dbd07ce71c -> pull/53/merge
+2026-12-02T06:01:38.1188533Z ##[endgroup]
+2026-12-02T06:01:38.1190309Z ##[group]Determining the checkout info
+2026-12-02T06:01:38.1191903Z ##[endgroup]
+2026-12-02T06:01:38.1193657Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T06:01:38.1239487Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T06:01:38.1273684Z ##[group]Checking out the ref
+2026-12-02T06:01:38.1276585Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/53/merge
+2026-12-02T06:01:38.1792274Z Note: switching to 'refs/remotes/pull/53/merge'.
+2026-12-02T06:01:38.1794087Z 
+2026-12-02T06:01:38.1795165Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T06:01:38.1797111Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T06:01:38.1799174Z state without impacting any branches by switching back to a branch.
+2026-12-02T06:01:38.1800215Z 
+2026-12-02T06:01:38.1800991Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T06:01:38.1802747Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T06:01:38.1804152Z 
+2026-12-02T06:01:38.1804630Z   git switch -c <new-branch-name>
+2026-12-02T06:01:38.1805320Z 
+2026-12-02T06:01:38.1805874Z Or undo this operation with:
+2026-12-02T06:01:38.1806677Z 
+2026-12-02T06:01:38.1807080Z   git switch -
+2026-12-02T06:01:38.1807746Z 
+2026-12-02T06:01:38.1808524Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T06:01:38.1809720Z 
+2026-12-02T06:01:38.1810934Z HEAD is now at 19a33f9 Merge 6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc into 8353c95b4faad6765332f9aaf2a93e8ca8860235
+2026-12-02T06:01:38.1815103Z ##[endgroup]
+2026-12-02T06:01:38.1847336Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T06:01:38.1873352Z 19a33f95ffc060e7b9a89c3d116445dbd07ce71c
+2026-12-02T06:01:38.2276228Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-02T06:01:38.2277981Z with:
+2026-12-02T06:01:38.2278931Z   node-version: 22
+2026-12-02T06:01:38.2279833Z   always-auth: false
+2026-12-02T06:01:38.2280679Z   check-latest: false
+2026-12-02T06:01:38.2287201Z   token: ***
+2026-12-02T06:01:38.2288261Z ##[endgroup]
+2026-12-02T06:01:38.3589547Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/arm64
+2026-12-02T06:01:38.3592211Z (node:2831) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T06:01:38.3594400Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T06:01:38.3596528Z ##[group]Environment details
+2026-12-02T06:01:40.6905287Z node: v22.23.5
+2026-12-02T06:01:40.6905760Z npm: 10.9.9
+2026-12-02T06:01:40.6906261Z yarn: 1.22.22
+2026-12-02T06:01:40.6908140Z ##[endgroup]
+2026-12-02T06:01:40.7072705Z ##[group]Run sudo apt-get update
+2026-12-02T06:01:40.7073531Z [36;1msudo apt-get update[0m
+2026-12-02T06:01:40.7074040Z [36;1msudo apt-get install -y --no-install-recommends build-essential nasm[0m
+2026-12-02T06:01:40.7125888Z shell: /usr/bin/bash -e {0}
+2026-12-02T06:01:40.7126402Z ##[endgroup]
+2026-12-02T06:01:40.8184778Z Get:1 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-02T06:01:40.8806342Z Get:2 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-12-02T06:01:40.9003073Z Get:3 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-12-02T06:01:40.9536565Z Hit:4 http://ports.ubuntu.com/ubuntu-ports noble InRelease
+2026-12-02T06:01:40.9676016Z Get:5 http://ports.ubuntu.com/ubuntu-ports noble-updates InRelease [126 kB]
+2026-12-02T06:01:40.9833025Z Get:6 http://ports.ubuntu.com/ubuntu-ports noble-backports InRelease [126 kB]
+2026-12-02T06:01:40.9972935Z Get:7 http://ports.ubuntu.com/ubuntu-ports noble-security InRelease [126 kB]
+2026-12-02T06:01:41.0702882Z Get:8 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 Packages [1572 kB]
+2026-12-02T06:01:41.1016389Z Get:9 http://ports.ubuntu.com/ubuntu-ports noble-updates/main Translation-en [322 kB]
+2026-12-02T06:01:41.1148708Z Get:10 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe arm64 Packages [1785 kB]
+2026-12-02T06:01:41.1326263Z Get:11 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe Translation-en [347 kB]
+2026-12-02T06:01:41.1460429Z Get:12 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted arm64 Packages [3005 kB]
+2026-12-02T06:01:41.1731984Z Get:13 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted Translation-en [455 kB]
+2026-12-02T06:01:41.1855059Z Get:14 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse arm64 Packages [101 kB]
+2026-12-02T06:01:41.1988727Z Get:15 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse Translation-en [15.1 kB]
+2026-12-02T06:01:41.2122087Z Ign:16 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 Packages
+2026-12-02T06:01:41.2222025Z Ign:17 http://ports.ubuntu.com/ubuntu-ports noble-security/main Translation-en
+2026-12-02T06:01:41.2787081Z Ign:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages
+2026-12-02T06:01:41.2920492Z Ign:19 http://ports.ubuntu.com/ubuntu-ports noble-security/universe Translation-en
+2026-12-02T06:01:41.3022987Z Get:20 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted arm64 Packages [2854 kB]
+2026-12-02T06:01:41.3257317Z Get:16 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 Packages [1332 kB]
+2026-12-02T06:01:41.3470811Z Get:17 http://ports.ubuntu.com/ubuntu-ports noble-security/main Translation-en [249 kB]
+2026-12-02T06:01:41.3578299Z Get:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages [1346 kB]
+2026-12-02T06:01:41.3579629Z Err:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages
+2026-12-02T06:01:41.3580434Z   File has unexpected size (1345296 != 1345984). Mirror sync in progress? [IP: 104.20.28.246 80]
+2026-12-02T06:01:41.3581043Z   Hashes of expected file:
+2026-12-02T06:01:41.3581544Z    - Filesize:1345984 [weak]
+2026-12-02T06:01:41.3582084Z    - SHA256:6c3c6df13fb972a496b975eb762967add74fd3982530794a2a1a3e248c75ed7d
+2026-12-02T06:01:41.3582754Z    - SHA1:a2e3f3b1d9950fd5e17c00e03b6d96367e20b393 [weak]
+2026-12-02T06:01:41.3583262Z    - MD5Sum:a49d376633ff46fddf8a55754b1d44c6 [weak]
+2026-12-02T06:01:41.3583748Z   Release file created at: Wed, 02 Dec 2026 04:41:35 +0000
+2026-12-02T06:01:41.3755949Z Get:19 http://ports.ubuntu.com/ubuntu-ports noble-security/universe Translation-en [256 kB]
+2026-12-02T06:01:45.7011003Z Fetched 14.4 MB in 1s (16.3 MB/s)
+2026-12-02T06:01:47.5165039Z Reading package lists...
+2026-12-02T06:01:47.5313362Z E: Failed to fetch http://ports.ubuntu.com/ubuntu-ports/dists/noble-security/universe/binary-arm64/Packages.xz  File has unexpected size (1345296 != 1345984). Mirror sync in progress? [IP: 104.20.28.246 80]
+2026-12-02T06:01:47.5314423Z    Hashes of expected file:
+2026-12-02T06:01:47.5314886Z     - Filesize:1345984 [weak]
+2026-12-02T06:01:47.5315410Z     - SHA256:6c3c6df13fb972a496b975eb762967add74fd3982530794a2a1a3e248c75ed7d
+2026-12-02T06:01:47.5315931Z     - SHA1:a2e3f3b1d9950fd5e17c00e03b6d96367e20b393 [weak]
+2026-12-02T06:01:47.5316519Z     - MD5Sum:a49d376633ff46fddf8a55754b1d44c6 [weak]
+2026-12-02T06:01:47.5316957Z    Release file created at: Wed, 02 Dec 2026 04:41:35 +0000
+2026-12-02T06:01:47.5317882Z E: Some index files failed to download. They have been ignored, or old ones used instead.
+2026-12-02T06:01:47.5345443Z ##[error]Process completed with exit code 100.
+2026-12-02T06:01:47.5556587Z Post job cleanup.
+2026-12-02T06:01:47.6369115Z [command]/usr/bin/git version
+2026-12-02T06:01:47.6388969Z git version 2.56.1
+2026-12-02T06:01:47.6423534Z Temporarily overriding HOME='/home/runner/work/_temp/ed38451f-248d-41b7-a5ca-1165bb2959dd' before making global git config changes
+2026-12-02T06:01:47.6424967Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T06:01:47.6430672Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-02T06:01:47.6472377Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T06:01:47.6511504Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T06:01:47.6775138Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T06:01:47.6789324Z http.https://github.com/.extraheader
+2026-12-02T06:01:47.6795197Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T06:01:47.6831873Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T06:01:47.7100446Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T06:01:47.7133394Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T06:01:47.7523235Z Cleaning up orphan processes
+2026-12-02T06:01:47.7984557Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
