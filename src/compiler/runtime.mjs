@@ -1665,14 +1665,6 @@ static void cb_err_off(void) {
         old->active = 0;
     }
 }
-static void cb_err_restore(void) {
-    if (cb_err_top) {
-        cb_err_frame *old = cb_err_top;
-        cb_err_top = old->prev;
-        old->prev = NULL;
-        old->active = 0;
-    }
-}
 static void cb_err_exit_call(cb_call_frame *frame) {
     while (cb_err_top && cb_err_top->owner_call == frame) {
         cb_err_frame *old = cb_err_top;
@@ -1721,6 +1713,24 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
         target->gosub_slot->depth = target->saved_gosub_depth;
 #endif
     longjmp(target->env, 1);
+}
+static void cb_err_restore(void) {
+    cb_err_frame *old = cb_err_top;
+    if (!old || !old->is_local) {
+        /* A global handler cannot restore a previous LOCAL checkpoint: an
+         * earlier error may already have discarded the saved scope it names.
+         * Native BBCSDL makes this fatal; its binary64 build reports a
+         * catchable 255. Leave the handler chain intact in either case. */
+#ifdef CB_REAL_BINARY64
+        static const unsigned char message[] = "ON ERROR not LOCAL";
+        cb_raise_error(255, message, sizeof message - 1);
+#endif
+        fprintf(stderr, "BASIC line %lu: error %d: ON ERROR not LOCAL\n", cb_line, CB_FATAL_ERROR_CODE);
+        exit(1);
+    }
+    cb_err_top = old->prev;
+    old->prev = NULL;
+    old->active = 0;
 }
 static void cb_try_trap_fail(const char *message) {
     int32_t code = 0;

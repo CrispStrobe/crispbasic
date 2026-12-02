@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
-import {onErrorScopeCases} from './compiler-on-error-cases.mjs';
+import {onErrorRestoreCases, onErrorScopeCases} from './compiler-on-error-cases.mjs';
 
 const smoke = '10 ON ERROR PRINT ERR;" ";REPORT$ : END\n20 ERROR 100, "ok"\n';
 
@@ -117,6 +117,33 @@ int main(void) { atexit(report_allocations); return cb_example_main(); }
                 counts.push(Number(run.stderr.toString()));
             }
             assert.equal(counts[1], counts[0], numericProfile + ' retains abandoned snapshots: ' + id);
+        }
+    }
+});
+
+test('ASan/UBSan rejects invalid RESTORE ERROR before revisiting discarded LOCAL checkpoints', async t => {
+    const fixture = onErrorRestoreCases.find(item => item.id === 'mixed-local-global-rethrow');
+    assert.ok(fixture);
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const dir = await workspace(t), file = join(dir, 'restore.c'), bin = join(dir, 'restore');
+        await writeFile(file, compileSource(fixture.source, {numericProfile}).c);
+        const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+            ['-std=c99', '-pedantic-errors', '-O1', '-g', '-fsanitize=address,undefined',
+                '-fno-sanitize-recover=all', file, '-lm', '-o', bin], {encoding: 'utf8', timeout: 30000});
+        assert.ifError(built.error);
+        assert.equal(built.status, 0, built.stderr);
+        const run = spawnSync(bin, [], {timeout: 1000,
+            env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}});
+        assert.equal(run.stdout.length, 0);
+        if (numericProfile === 'binary64') {
+            assert.equal(run.error?.code, 'ETIMEDOUT');
+            assert.equal(run.status, null);
+            assert.equal(run.stderr.length, 0, run.stderr.toString());
+        } else {
+            assert.ifError(run.error);
+            assert.equal(run.signal, null);
+            assert.equal(run.status, 1);
+            assert.equal(run.stderr.toString('latin1'), 'BASIC line 9: error 512: ON ERROR not LOCAL\n');
         }
     }
 });
