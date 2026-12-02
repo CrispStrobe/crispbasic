@@ -1,0 +1,27 @@
+✔ debug host validates options before spawning (2.339658ms)
+✔ debug host handles spawn failure without an unhandled completion rejection (18.323849ms)
+✔ debug host rejects malformed, unsolicited and truncated events without crashing (682.117042ms)
+✔ debug host bounds output and individual event packets (214.293955ms)
+✔ debug host handles fragmented events and rejects concurrent control requests (209.42807ms)
+✔ debug host validates breakpoint coordinates and preserves canonical physical wire bytes (105.732088ms)
+✔ debug host timeout kills inherited-pipe descendants and reaps completion (156.188332ms)
+✔ normal debug completion also cleans up descendants with independent stdio (592.749611ms)
+✔ debug protocol validators and default non-debug invariance (15.627105ms)
+✔ compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (1014.802098ms)
+✔ BASIC breakpoints select numbered statements and preserve PROC step/next/out depth (674.53081ms)
+✔ replacing physical and BASIC breakpoint sets never retains the other coordinate kind (377.345177ms)
+✔ BASIC breakpoints follow original continuation token locations and accepted upper bound (970.98438ms)
+✔ BASIC breakpoints use automatically assigned lines and ignore non-statement locations (256.355615ms)
+✔ debug step-over and global/local error unwinding retain the actual PROC frame depth (601.768118ms)
+✔ debug snapshots preserve exact int64, real precision and all BASIC string bytes (821.35287ms)
+✔ terminate cancels running code and empty loops, while dispose absorbs pipe closure (888.331523ms)
+✔ cooperative debugger termination flushes the existing managed file cache (383.489625ms)
+✔ compiled command parser refuses lookalikes, oversized and truncated JSON commands (253.530909ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6403.213332

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-02T18:06:33.132031+00:00",
+  "phase": "BASIC-line feature before separate ARM64 base repair",
+  "base": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "codeCandidate": "6196591a359baf0f6bcb19517a852b800a8124af",
+  "codeTree": "1b9cf59abb66d8d4f0e563d36d4e76a755246f37",
+  "documentationCandidate": "e3e550f85bba1bc49763fa76ca6f64dfc993315c",
+  "documentationTree": "513761fe50e07de5ac52b6215d6582591b1399ff",
+  "docsOnlyAfterCode": [
+    "ARCHITECTURE.md",
+    "CHANGELOG.md",
+    "COMPILER.md",
+    "PLAN.md",
+    "README.md"
+  ],
+  "gates": {
+    "final-source.log": {
+      "tests": 402,
+      "pass": 402,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "final-compiler.log": {
+      "tests": 625,
+      "pass": 589,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 35,
+      "todo": 0
+    },
+    "final-native-parity.log": {
+      "tests": 1019,
+      "pass": 1019,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "final-wasm-parity.log": {
+      "tests": 910,
+      "pass": 910,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "final-workflows.log": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "debug-address-ub-diagnostic.log": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "debug-cli.log": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "requiredLocalFailure": "Full compiler test encounters the existing LeakSanitizer/ptrace host error. The unchanged-strength test remains required; diagnostic disables leaks only and does not qualify them.",
+  "initialCommandError": "compiler-invalid-node-options.log records a harness invocation rejected before tests because --test-concurrency cannot be in NODE_OPTIONS; run-gate.mjs passes it directly and preserves package file lists.",
+  "independentReview": {
+    "adversarial": 17,
+    "hostCliSummary": 24,
+    "newFeatureBlockers": 0
+  },
+  "hosted": {
+    "qualified": false,
+    "basePR": 63,
+    "featurePR": 64,
+    "currentMain": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+    "newBaseFailure": "Workflow-dispatch run46934486801 Native arm64 job143652242968 fails the invalid RESTORE ERROR sanitizer fixture; storage/profile branch mismatch is reproduced locally and recorded for a separate repair."
+  }
+}

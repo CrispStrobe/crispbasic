@@ -1,0 +1,33 @@
+{
+  "source": "10 ON ERROR GOTO 80\n20 x%=1 DIV\\\n\n70 \\0\n80 PRINT ;ERR;\":\";ERL\n90 END\n",
+  "previousExpectation": "18:70\r\n",
+  "initialFailure": "Review harness expected 18:70 but candidate returned 18:20. Breakpoint itself had correctly stopped at physical 5 / BASIC 80.",
+  "results": [
+    {
+      "label": "baseline-a14829f",
+      "debug": false,
+      "stdout": "18:20\r\n"
+    },
+    {
+      "label": "baseline-a14829f",
+      "debug": true,
+      "stdout": "18:20\r\n"
+    },
+    {
+      "label": "combined-518ff22-9243c96",
+      "debug": false,
+      "stdout": "18:20\r\n"
+    },
+    {
+      "label": "combined-518ff22-9243c96",
+      "debug": true,
+      "stdout": "18:20\r\n"
+    },
+    {
+      "label": "fresh-pinned-native-BBCSDL",
+      "status": "completed",
+      "stdout": "18:70\r\n"
+    }
+  ],
+  "scope": "No implementation change is proposed from this provisional expectation. The independent BASIC breakpoint review uses a separate continued-FN fixture whose ERL70 contract is already qualified."
+}

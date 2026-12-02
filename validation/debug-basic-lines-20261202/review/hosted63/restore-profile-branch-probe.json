@@ -1,0 +1,60 @@
+{
+  "status": "branch-mismatch-reproduced",
+  "fixture": {
+    "id": "mixed-local-global-rethrow",
+    "source": "s$=\"global\"\nON ERROR PRINT \"outer:\";ERR;\":\";s$:END\nPROCp\nPRINT \"after:\";s$\nEND\nDEF PROCp\nLOCAL s$:s$=\"local\"\nON ERROR LOCAL PRINT \"local:\";ERR;\":\";s$:ENDPROC\nON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"\nERROR 99,\"first\"\nENDPROC\n",
+    "native": {
+      "status": "error",
+      "output": "",
+      "code": 512,
+      "line": 9,
+      "message": "ON ERROR not LOCAL"
+    },
+    "wasm": {
+      "status": "timeout",
+      "output": ""
+    }
+  },
+  "results": [
+    {
+      "label": "native-x64-default",
+      "numericProfile": "native-bbcsdl",
+      "defines": [],
+      "elapsedMs": 8.689175999999975,
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": "",
+      "stderr": "BASIC line 9: error 512: ON ERROR not LOCAL\n",
+      "fatalMacro": "#define CB_FATAL_ERROR_CODE 512"
+    },
+    {
+      "label": "native-profile-with-binary64-numeric-branch",
+      "numericProfile": "native-bbcsdl",
+      "defines": [
+        "-DCB_REAL_BINARY64=1"
+      ],
+      "elapsedMs": 1008.3136210000002,
+      "status": null,
+      "signal": "SIGTERM",
+      "error": "ETIMEDOUT",
+      "stdout": "",
+      "stderr": "",
+      "fatalMacro": "#define CB_FATAL_ERROR_CODE 512"
+    },
+    {
+      "label": "explicit-binary64-profile",
+      "numericProfile": "binary64",
+      "defines": [],
+      "elapsedMs": 1008.865417,
+      "status": null,
+      "signal": "SIGTERM",
+      "error": "ETIMEDOUT",
+      "stdout": "",
+      "stderr": "",
+      "fatalMacro": "#define CB_FATAL_ERROR_CODE 255"
+    }
+  ],
+  "sourceIdentity": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "limitations": "Linux x64 execution. -DCB_REAL_BINARY64 isolates the numeric preprocessor branch selected automatically on native ARM/ARM64; this is not ARM CPU execution or an ARM native-interpreter oracle. The original source, 1000ms budget, sanitizer flags and assertions remain unchanged."
+}

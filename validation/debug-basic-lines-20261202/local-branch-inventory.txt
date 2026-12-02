@@ -1,0 +1,123 @@
+origin/evidence/compiler-followthrough-20261202 fcc8b8e9818de3998e88cb6325267a7a5cfc10f9 2026-12-02T18:39:30+01:00 Preserve final hosted scheduling events and retain the complete merge gate
+origin/work/compiler-followthrough-20261202 a14829f56f073ea9e76ab1f2ed212e97365e050c 2026-12-02T18:24:21+01:00 Close structure construction boundaries and document qualified binding contracts
+origin/work/debug-release-followthrough-20261202 a14829f56f073ea9e76ab1f2ed212e97365e050c 2026-12-02T18:24:21+01:00 Close structure construction boundaries and document qualified binding contracts
+origin/fix/structure-redim-20261202 4d8771eb4f4b39c4e86817246d6b02fc9053ccae 2026-12-02T18:23:16+01:00 Refuse unsafe function calls during structure member layout construction
+origin/fix/release-lifecycle-npm10-20261202 38b29ef2d5979eda75f607c4b33548fcaa11aef3 2026-12-02T18:16:25+01:00 Qualify package lifecycle suppression on Windows and macOS
+origin/fix/private-string-bindings-20261202 583a8bf9d545ba3ad47086e393ffe290ab3f2c4a 2026-12-02T18:13:14+01:00 Fix PRIVATE duplicate string entry staging and preserve partial binding errors
+origin/evidence/debug-release-followthrough-20261202 67836831557eaa374d3ed0ed92c0177bc0f7e726 2026-12-02T17:18:18+01:00 Review concurrent Windows diagnostic branch without duplicating implementation
+origin/diagnostic/crisp-win-record f1a0ca7411bdfe7e2e6e1a3a6fb0835a94c66668 2026-12-02T17:07:30+01:00 Add an opt-in Windows native file-record diagnostic
+origin/fix/error-scope-discard-20261202 6799a8c2acca995268dff7f49e50016e3484897b 2026-12-02T16:58:40+01:00 Reject invalid RESTORE ERROR before revisiting discarded scopes
+origin/fix/release-package-verification-20261202 3868d44b835d771ad22f675e0e7033166d5b6caf 2026-12-02T16:40:08+01:00 release: reject invalid export maps and ambiguous literal targets
+origin/fix/debug-cli-lifecycle-20261202 4e1c89435a477e12f9fe6ac3e95550362e714079 2026-12-02T16:35:04+01:00 debug CLI: preserve successful completion before the first source stop
+origin/fix/mingw-error-unwind-20261202 4429b13072b8e41dbf72274b72d0564f92723469 2026-12-02T16:27:12+01:00 Keep non-native generated C unchanged by the MinGW jump policy
+origin/work/next-wave-integration-20261202 59f3079e7ed185534362fc4d0422b1f7f918d83b 2026-12-02T16:14:04+01:00 Wait for SDL final pixels before checking exact browser readback
+origin/work/cli-debugger-20261202 07ef930ba158c5aae132ef399413fe104313b700 2026-12-02T11:43:42Z cli(debug): sync with PR #60 and add watch, unwatch, print, and where commands
+origin/work/release-verify-script-20261202 9d8b862bb999957ab898149518bbc7630ccd59a2 2026-12-02T11:41:56Z release: add deterministic verify-release.mjs package gate (Priority 11)
+origin/evidence/next-wave-integration-20261202 08c2c640e59de51bfa3cdee94f951d0ecc856413 2026-12-02T11:13:12+01:00 Preserve frozen candidate, remote readback and queued full hosted gate
+origin/fix/bbc-extension-parity-20261202 9bda2a03c98bfbb947b8e067ea864e63f3e44b49 2026-12-02T10:48:51+01:00 Qualify hosted extensions on Windows and restore caller ERL
+origin/test/debug-record-integration-20261202 ea7bd5924090d08c058a0215663a3079bbb75743 2026-12-02T10:48:40+01:00 test: compose native debugging, binary records and bare IF execution
+origin/fix/debug-session-contract-20261202 14321d8442c66c4740c406d0d06d6901c4521cac 2026-12-02T10:42:06+01:00 debug: reject embedded carriage returns in command tokens
+origin/work/compiler-bare-if-and-time-str-20261202 d0698736862b2e43cfea0b810359ad05b58d07bc 2026-12-02T09:18:29Z compiler: support bare IF expr discard and hosted TIME$ wall-clock string
+origin/evidence/file-record-reconciliation-20261202 4ccf7eccdcef1b7bec20e507790ff9654aa5dc6a 2026-12-02T09:58:54+01:00 Preserve full file-record qualification and independent reconciliation evidence
+origin/work/compiler-file-record-reconciliation-20261202 b8f4ca4c7aade946400fafe45c7df54ed9520ad4 2026-12-02T09:50:06+01:00 Reconcile concurrent file-record implementations and qualify exact BBCSDL semantics
+origin/work/compiler-file-records-20261202 b8f4ca4c7aade946400fafe45c7df54ed9520ad4 2026-12-02T09:50:06+01:00 Reconcile concurrent file-record implementations and qualify exact BBCSDL semantics
+origin/docs/changelog-and-v2-roadmap-20261202 1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7 2026-12-02T09:47:21+01:00 docs: describe alternate untagged numeric record sizes precisely
+origin/docs/roadmap-record-qualification-review-20261202 1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7 2026-12-02T09:47:21+01:00 docs: describe alternate untagged numeric record sizes precisely
+origin/work/debug-protocol-20261202 83a548a4cb56bceddf262835963df07a4d6a6072 2026-12-02T08:45:22Z debug: add source-level debugging and stepping protocol (v1) for native C99
+origin/evidence/file-record-oracle-20261202 1514268f56a7ea6e05084596d856e725fe5e4f5f 2026-12-02T09:44:20+01:00 evidence: preserve pinned default file-record oracle observations and replay
+origin/tests/file-record-oracle-20261202 5ea2a00e45005ca5ed74e04bce607c7387cf94e0 2026-12-02T09:42:48+01:00 test: preserve independent native file-record byte and ordering anchors
+origin/fix/sdl-launcher-portable-tests-20261202 e0bae415a26419ab31f455ba0363a81955d9cb2c 2026-12-02T09:42:18+01:00 Require launcher race execution in native SDL qualification
+origin/fix/sdl-launcher-signal-race-20261202 e0bae415a26419ab31f455ba0363a81955d9cb2c 2026-12-02T09:42:18+01:00 Require launcher race execution in native SDL qualification
+origin/evidence/matrix-destinations-20261202 b7e6da3835f0b6d1e04b16ed6a0865ccae4cb1f7 2026-12-02T09:00:10+01:00 evidence: preserve final documentation qualification and bot merge
+origin 7039cfc71244b340274905fa7d93f06b7da0b8d7 2026-12-02T07:52:33Z Merge pull request #55 from CrispStrobe/docs/matrix-qualification-followthrough-20261202
+origin/main 7039cfc71244b340274905fa7d93f06b7da0b8d7 2026-12-02T07:52:33Z Merge pull request #55 from CrispStrobe/docs/matrix-qualification-followthrough-20261202
+origin/docs/matrix-qualification-followthrough-20261202 c8bd5e9e5b8313a0b134a1643b782de760d1ce95 2026-12-02T08:48:55+01:00 docs: requalify unchanged result after readiness cancellation
+origin/fix/matrix-dot-dest-shapes-20261202 7f17d77ed3ca408f5659eaaa794edfdb292cbe47 2026-12-02T05:53:31Z compiler: accept 1D and 2D singleton-axis destination shapes in matrix dot product
+origin/fix/compiler-vector-return-20261202 6c6b2921d5e7175fd5ea1d3d6cf42bb0fb9442fc 2026-12-02T06:48:44+01:00 Merge qualification follow-through docs into compiler candidate
+origin/docs/qualified-main-followthrough-20261202 d4a2e44161ebac5f0f8b7ded6ab9b65a0d968852 2026-12-02T06:37:38+01:00 Record real corpus execution gap and hold final consumer adoption for correction
+origin/docs/readme-refresh-20261202 ffaa07d4f56bb76da5e69d66860c73389288ea07 2026-12-02T05:34:51Z docs: refresh README.md for qualified compiler, graphics ABI, and desktop targets
+origin/evidence/combined-qualification-20261202 b578fdc2513b0a5959622d7169cbc6c41c53b256 2026-12-02T05:15:56+01:00 Record verified PR 49 merge, hosted execution receipts and restored source refs
+origin/work/combined-qualification-20261202 fbb72e4112008d6fdbc405d85a16a6e5254924c2 2026-12-02T03:04:48+01:00 Preserve MinGW stdio prologue in file-I/O ownership test; expose SDL failure output
+origin/work/compiler-language-integration-20261202 60ce2ebf921354d40ce530dedaf558dcd259cc8d 2026-12-02T01:47:00+01:00 Record language integration refusal and differential qualification
+origin/work/native-sdl-compiled-20261201 fef3ddb955a2418b7f9690b15b83762204506284 2026-12-02T01:44:53+01:00 Record native graphics request-budget qualification
+origin/work/compiler-lang-enhancements-20261201 f663a88a675f2562d0046039a56cc713df053268 2026-12-01T23:36:23+01:00 Record structure-array error ownership and partial-binding qualification
+origin/work/compiler-multi-input-20261201 33983d66d7968209b8804cc6866141807c611ba8 2026-12-01T23:31:42+01:00 Record native and WASM INPUT prompt-state qualification
+origin/fix/host-file-io-contract-20261201 897f3d28b3259edca33eecfcd2d0b39a5ecb9a1f 2026-12-01T23:30:34+01:00 Record exact AArch64 sanitizer diagnosis and repaired file-I/O execution
+origin/fix/auto-merge-qualification-20261201 e2f21d0bf6c64d9d41ac58524d8b6902721eebd1 2026-12-01T23:26:11+01:00 Reconcile merge policy with repaired ARM CPU file-I/O qualification
+origin/work/compiler-continued-dim-20261201 0ec1c868b0b83eb56821893c711b06ffbe6f5b9b 2026-12-01T23:05:33+01:00 Record continued structure delimiter qualification
+origin/docs/qualified-target-gates-20261201 9db56cc7d748187afd5429913c0d68d8993cb4b3 2026-12-01T22:28:39+01:00 Record current PR ownership, qualified evidence and integration dependencies
+origin/work/cli-opt-in-flags-20261201 c8643561b395347fe035d76d32a32bf6a45bbf51 2026-12-01T21:28:31Z cli: add --allow-file-io and --allow-native-graphics opt-in flags to compile
+origin/validation/graphics-query-audit-20261201 4501aaa1d15a5dd997003df7fd77dee69f2573c8 2026-12-01T22:22:23+01:00 Retain verified graphics query receipts and current integration boundaries
+origin/work/native-graphics-host-20261201 bbeac1f34b02f36e09de0e61fba028e20dcc4291 2026-12-01T21:11:00Z graphics: add opt-in native compiled graphics pipe host bridge (allowNativeGraphics)
+origin/validation/desktop-graphics-closure-20261201 15515e18d93afea198285a5999b88144a071f35d 2026-12-01T20:01:23+01:00 Record complete desktop SDL qualification and final hosted status
+origin/qualification/desktop-native-20261201 ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf 2026-12-01T19:58:09+01:00 Complete hosted desktop SDL evidence with macOS ARM64 execution
+origin/work/graphics-queries-20261201 b8458b77f98d3f033d7e4c0129416323c2a45b36 2026-12-01T19:44:44+01:00 Include SDL test teardown and browser cleanup in qualification receipts
+origin/fix/portable-compiler-allocation-test 33698b435be1a90b58424414baa433ee308657bf 2026-12-01T18:22:58+01:00 Make compiler allocation tests portable across host linkers
+origin/work/consumer-adoption-notes-20261201 72f2aabf8c838846c5cf43d4b2be74bf53b516e4 2026-12-01T17:45:01+01:00 Record corrected ACK admission and exact downstream composition qualification
+origin/validation/desktop-graphics-integration-20261201 81bd3765cc8b4a667f6c8734a9cd427523e6819c 2026-12-01T17:38:31+01:00 Clarify the deferred graphics emitter prerequisite in qualification notes
+origin/work/compiler-qualification-20261201 739f937274c9c57b627a1b666f70119e108858a9 2026-12-01T15:19:12Z feat(compiler): compile user-defined structures, structure arrays, copy/SWAP, and LOCAL/PRIVATE/PROC bindings
+origin/work/whole-array-expressions-20261201 b86afc9a5ca45fd756d9bcd9e4c5f11f5fe4f1a8 2026-12-01T12:17:19+01:00 Clarify shared storage ownership for array expressions
+origin/work/on-proc-20261201 f246b84358d024c13e0bbd61c6c53ce89db02b3b 2026-12-01T12:14:35+01:00 Compile computed ON PROC dispatch with physical-line fallback semantics
+origin/work/private-def-20261201 323556346de35e72f4527116feca17634bb482f1 2026-12-01T12:13:34+01:00 Exercise PRIVATE persistence and array descriptor returns in target fixtures
+origin/work/print-tabulation-20261201 c454bd4047bb18dca2858937795e4f7ab7f59868 2026-12-01T12:05:39+01:00 Exercise tabulation in existing compact CPU and MCU fixtures
+origin/evidence/compiled-sdl-interaction-20261130 c931259de5361698117beeefed6e98d8d2708ba5 2026-12-01T04:53:23+01:00 Record fully qualified PR29 merge and superseded PR28 closure
+origin/work/compiled-sdl-interaction-20261130 d2af4d294496a5ed083b7bbf5690d61543eae0f7 2026-12-01T02:51:00+01:00 Seal complete macOS app resources and require final glyph in browser parity
+origin/work/desktop-sdl-20261130 33fce0cff67c34d1b78bb68ff672fbd196f502c7 2026-11-30T23:53:57+01:00 Keep complete native assembler addresses on every desktop CPU
+origin/work/compiler-graphics-20261130 7e87f83771f06255552880b1276aab94787cd01d 2026-11-30T23:21:24+01:00 Qualify graphics requests with real WASM and independent WASI ordering
+origin/brickwright-macos-intake 824a04adb6599c670b0bf6c00784b1bc933d5dcc 2026-11-30T23:16:49+01:00 Exercise SDL bundle validation independently of the test host
+origin/evidence/sdl-live-platforms-20261130 10c0ef052a64626a269dfd4df034514e7f7b9f8f 2026-11-30T22:43:20+01:00 Preserve complete three-engine SDL, live-stream and platform qualification evidence
+origin/work/sdl-platform-continuation-20261130 9e32d22ee2f118b744b0e7e77885d4be3579e6ba 2026-11-30T22:38:35+01:00 Record shared SDL qualification and require matching browser runtime identities
+origin/work/wasm-platforms-20261130 ce539981c69a147c348d8301bbdaee75f105b8b9 2026-11-30T21:37:14+01:00 validation: preserve complete compiled WASM platform qualification
+origin/work/all-platforms-20261130 9aee1da5a16a90a529a41c0752e44c011ae41474 2026-11-30T20:49:38+01:00 Preserve SHA-256-pinned WASM notice bytes on Windows checkouts
+origin/work/platform-ci-20261130 c3b6a79a520515d81d9030f4c985c5e8d2ece4e1 2026-11-30T20:24:46+01:00 Require the RP2040 SRAM route and retain its actual execution evidence
+origin/work/native-artifact-validation-20261130 c290087de220594ed1050e2b5025daacf7da904a 2026-11-30T20:09:35+01:00 Retain ARM hard-float ABI checks and qualify both native Darwin architectures
+origin/work/windows-wasm-tools-20261130 c51e7ca43164ae709693b792d26ec033d16fbeaa 2026-11-30T20:06:42+01:00 Use shell-free Windows WASM launches and retain resolved compiler provenance
+origin/feat/shared-graphics-platforms-20261130 05e8d32d55f84fbad58452584644c17b00befb4b 2026-11-30T19:42:13+01:00 Record shared SDL and platform qualification with exact runtime provenance
+origin/pin/qualified-board-ata-cpm 14ed0be4345035d28ebdea5c37419065a224f3f0 2026-11-30T19:33:05+01:00 Use the qualified board revision for the GPIO catalog
+origin/pin/board-ata-revision f0ec0a05cee0921373c14d7aa7228fb1be0930ac 2026-11-30T18:23:40+01:00 Advance the shared bw-board revision for the GPIO catalog
+origin/qualification/compiler-return-parameters-evidence-20261130 cc03baf61a60d30a6771e1c0a1b523e7dac52f0a 2026-11-30T18:12:26+01:00 Archive verified scalar RETURN compiler, firmware and WASM qualification
+origin/feat/compiler-return-parameters-20261130 2de9f164755f9e283a6bef4bc0dbaef3fdca2905 2026-11-30T18:00:20+01:00 Preserve the exact existing scope-restoration path for programs without RETURN
+origin/qualification/compiler-array-parameters-evidence-20261130 fa05f3f2f95d33e6b4c61d9854be41ef6ba5532a 2026-11-30T13:53:35+01:00 Verify recovered public evidence with complete remote readback
+origin/feat/compiler-array-parameters-20261130 a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd 2026-11-30T10:42:58+01:00 Make decimal packing and continued-call checks portable across hosts
+origin/validation/compiler-array-reductions-20261130 c40860cab987ffd6f0598a8c1f522cc05ccf69e7 2026-11-30T09:58:28+01:00 Record exact readback of all public qualification files [skip ci]
+origin/feat/compiler-array-initializers-20261130 8ce972a63b125c175e66ca22aa83a2cbced7300a 2026-11-30T09:31:11+01:00 Merge remote-tracking branch 'origin/feat/compiler-array-reductions-20261130' into integration/brickwright-compiler-20261130
+origin/feat/compiler-array-reductions-20261130 6fe615c0269d7f1c3ed19d56efa94bbcadbf678f 2026-11-30T09:23:17+01:00 Compile array metadata and reductions; qualify generic RV32 images
+origin/validation/compiler-array-initializers-20261130 f7fb8b5d69bbddcf9755477f877bf8a5ea32c7b1 2026-11-30T08:48:34+01:00 Preserve completed array initializer and full firmware qualification evidence
+origin/validation/compiler-array-firmware-20261130 f17f5645c57c8fcabb6987e6d2779f96d55c3cba 2026-11-30T08:43:23+01:00 validation: preserve array firmware and direct-target qualification
+origin/integration/brickwright-compiler-20261130 5a0019894b58a4c3b9b9195e767033fd116c77b1 2026-11-30T08:43:12+01:00 Make the independent compiler oracles portable to Darwin
+origin/validation/compiler-array-cpus-20261130 fa59e466915ff3e27f5d04b3d9515ba1f7ddbe66 2026-11-30T08:41:18+01:00 Preserve final array fixture revision CPU and SDL qualification
+origin/feat/compiler-continuations-20261130 48c8a0e5117b7349697ed3213b51f3cfe17cc398 2026-11-30T08:25:52+01:00 Qualify array firmware separately within the Uno memory budget
+origin/validation/compiler-sdk-20261130 7f4186708b66e73c9477a31fa7418772265fac82 2026-11-30T07:50:28+01:00 Preserve seven-board SDK firmware qualification at 4fce04b
+origin/validation/compiler-continuations-20261130 72d28ffcc24fdae71ef7147b9d45c46586b959b0 2026-11-30T06:38:21+01:00 Preserve paired-continuation qualification and hosted CPU receipts
+origin/feat/cowgol-target-parity-20261129 4fce04bf55990ac15da949f78adba841b0375fc4 2026-11-30T06:22:11+01:00 Support bounded paired continuations and preserve compact error ordering
+origin/evidence/independent-targets-20261129-344c1b4 7e300428efef5d153f16c168a5e1f4c97b9a863b 2026-11-29T23:33:23+01:00 Preserve final passing native, WASM, browser and portable CLI qualification
+origin/evidence/compiler-target-qualification-20261129-39c727fe 843cd8f7840791393c1c7c6afd8008aa814f4d93 2026-11-29T21:29:19+01:00 Preserve verified final compiler, ARM CPU and MCU target evidence
+origin/fix/corpus-target-qualification-20261129 39c727fef05f12e9497b38795a425fc0e914400a 2026-11-29T21:03:29+01:00 Preserve QUIT signed32 error controls on native ARM and binary64 targets
+origin/fix/hardware-wasm-selection-20261129 9d9a91b5a16a72de6f117ea69997d0b2c3d0ecb0 2026-11-29T14:14:23+01:00 Select the WASM prerequisite for hardware-only qualification
+origin/ci/scoped-qualification-20261129 4a9fbe633588674231cc4a426f68d11556d37573 2026-11-29T14:06:45+01:00 Make expanded CI qualification opt-in
+origin/integration/all-worktrees-picobb-20261129 5e76e5ee270f289d3b4e18673747c857b7df7f00 2026-11-29T12:58:31+01:00 Use the physical line of the unstimulated latch read
+origin/feat/standalone-board-target-pins 16351f740afdac21516bb06352169a7aafff1213 2026-11-29T11:52:39+01:00 Keep release workflow checks outside the portable vendor package
+origin/integration/crispbasic-20261129 ae0c05a32fbe88a1be00ed4a18e48f7107fee481 2026-11-29T11:36:29+01:00 Integrate release corrections with actual-artifact and supplier qualification
+origin/fix/release-integrity-20261129 a652223da76de5da4f542fe45f6333c541eb9b45 2026-11-29T11:32:37+01:00 Require release digests and keep tag dispatches staging-only
+origin/fix/compiler-function-result-types-20261129 63bef32214e8061e7cbd7dbfeb371921c753bcb7 2026-11-29T08:07:10+01:00 Infer FN result types from definitions and reject ambiguous boundaries
+origin/fix/corpus-parity-and-bbc-extensions d7b4daf030eeb981832c8e5e6fa4f2eef1aa0c31 2026-11-29T06:10:57Z fix(compiler): align BBC expression, control-flow, assignment and VDU parity
+origin/codex/ack-language-plan-20261129 86abfbbac0aa38324ac2e39bb36c035abbab1d64 2026-11-29T06:57:58+01:00 docs: define CrispBASIC boundaries for ACK integration
+origin/fix/compiler-string-semantics-20261129 4470081f2718c574b9d4d6b65568baabd822e59e 2026-11-29T06:41:21+01:00 fix: preserve BBC string counts, conversions and argument order
+origin/fix/cli-text-binary-routing-20261128 90203121bb9c120a2ba396a73839d59044db95e0 2026-11-29T00:46:00+01:00 Resolve locked library fixture from shared native build directory
+origin/audit/bbcsdl-compatibility-20261128 b5870fb0e5afaa18d310e25f5d5c0b42882d21a7 2026-11-28T23:44:21+01:00 Qualify composed BBCSDL audit with 904 checks and every repository program
+origin/audit/compiler-semantics-20261128 218ae611d7881d52b4e943485370eeb477cd393b 2026-11-28T23:38:24+01:00 evidence: qualify slice correction with 433 compiler checks and independent review
+origin/audit/repository-corpus-20261128 d83a1e55e55b9dd9e652e544f9260d579bc28248 2026-11-28T23:29:05+01:00 Qualify independent compiler output on both ARM CPU matrix targets
+origin/audit/parser-syntax-20261128 434f05dcd1c3b58b727eb3d097ad9290566d6af1 2026-11-28T23:28:08+01:00 Check decoded binaries against the original BBCSDL binary loader
+origin/fix/ci-five-board-fixtures-20261128 46d2ce8813b85a3cf68b9680813213e62f452075 2026-11-28T23:00:45+01:00 test: preserve hosted board receipts and fixture census regression proof
+origin/fix/compiler-main-parity-20261128 0de5d73f3228f319d5ab23d0efbb0ce5cc7fc951 2026-11-28T22:16:06+01:00 evidence: qualify corrected compiler in 20 MCU simulator runs and retain firmware
+origin/evidence/compiler-main-boards-20261128 4faf7539acec5d96bc30ba8c4649cb0b58a28f5c 2026-11-28T22:14:33+01:00 evidence: preserve final-source MCU firmware, generated C and complete receipts
+origin/fix/thorough-audit-remediation 89695da25f0cf565ac0ea039772c708641dbcf11 2026-11-28T20:57:04Z fix: remediate compiler parity, clean-room detokenizer, and library lock
+origin/fix/byte-swap-slice-20261128 2eecf2e3d0597d7d765d23ae17346dc01037ff7f 2026-11-28T21:56:05+01:00 Preserve storage-extension audit and independent correction evidence
+origin/test/compiler-extension-boards-20261128 299f962f317c75c651e15215fa0a352d18d8f1c4 2026-11-28T21:46:47+01:00 Exercise DATA and numeric formatting in compiled MCU qualification
+origin/fix/refuse-native-file-io-20261128 193495250f5a49d16c73eba15a71dde75ec970af 2026-11-28T21:38:59+01:00 Record independent evidence for native file-I/O compiler refusals
+origin/wip/native-file-records-20261128 48bb900f9379241d833dd0f4a91d1dcb4f263552 2026-11-28T21:33:51+01:00 WIP: preserve native file codec and observed fatal-buffer incompatibility
+origin/fix/compiler-format-control-20261128 90b568b0aa9078154848ce6292178f0b3eef4ee0 2026-11-28T21:31:42+01:00 fix(compiler): honor BBC numeric formatting control
+origin/feat/bundle-c99-compiler 550f8396fdb652a1a14e3635681244d2d21e59dc 2026-11-28T21:00:26+01:00 Reconcile compiler target semantics and preserve fresh execution evidence
+origin/fix/compiler-validation-20261128 eff597d992898d5d604bb95486c1b10e13d5c4ce 2026-11-28T20:53:37+01:00 Preserve fresh compiler qualification across x64 ARM64 ARMv7 and WASM
+origin/switchover 9b81f4e188137ca1b3d5f0574f37f43416928c29 2026-11-28T18:46:46+01:00 Switchover: make this repository the source of truth (prepared, not merged)
+origin/brickwright-mirror a297da88e0bf7046103ba4c1f0732b83a6fcfbcb 2026-11-28T18:32:19+01:00 Merge feature/crispbasic-board-targets-20261128 (f21c42437): CrispBASIC named board targets

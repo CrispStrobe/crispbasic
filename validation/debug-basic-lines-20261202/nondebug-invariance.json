@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "base": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+  "candidate": "6196591a359baf0f6bcb19517a852b800a8124af",
+  "exports": {
+    "debugRuntime": {
+      "unchanged": false,
+      "sha256": "460be64a8cb1a8833adbdc3cb489919156a471ba6de11c48b51149aa9b0cd6ba"
+    },
+    "default": {
+      "unchanged": true,
+      "sha256": "9449081ac8e3fa907bf3c1e82af9c89020f0288e198957136639fe30f7728046"
+    },
+    "fileIORuntime": {
+      "unchanged": true,
+      "sha256": "45d9fa36ba1908365b4e5b66eac846653aa6a8247ce2e208c62bcc0ff95ea598"
+    }
+  },
+  "files": [
+    {
+      "path": "src/compiler/index.mjs",
+      "sha256": "1da593d7f9f6ab75942478ccfb8382a2793960f508e3a9ad8d195b3e71f459aa"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c"
+    },
+    {
+      "path": "src/source.mjs",
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+    },
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35"
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef"
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e"
+    },
+    {
+      "path": "native/libraries.lock.json",
+      "sha256": "69bb2695748fcfb8b724dafa2ec8016427c371f4aacaac3f72d73d987f97d631"
+    },
+    {
+      "path": "pins.json",
+      "sha256": "9a28ba970e996255393b9b4929d32011563ea85dd25bc310cedd3983841b7e12"
+    }
+  ]
+}

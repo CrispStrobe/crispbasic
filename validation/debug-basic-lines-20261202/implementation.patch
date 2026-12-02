@@ -1,0 +1,939 @@
+diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
+index 456c552..fcee732 100644
+--- a/ARCHITECTURE.md
++++ b/ARCHITECTURE.md
+@@ -247,10 +247,14 @@ or `bw-board`. [PORTABILITY.md](PORTABILITY.md) gives the exact support inventor
+ 
+ The independent C99 compiler has an explicit `debug: true` native process
+ protocol. Generated statement hooks report physical and BASIC source lines,
+-stop on selected physical lines, and implement step, next and step-out using
+-PROC/FN depth. The depth is restored after scoped error unwinding. Scalar
++stop on selected physical or BASIC lines, and implement step, next and step-out
++using PROC/FN depth. The depth is restored after scoped error unwinding. Scalar
+ snapshots retain BASIC byte strings and represent integer/real values as
+ decimal strings, avoiding JavaScript number rounding during inspection.
++Physical lines remain the default. The session's `lineKind` selector replaces
++one bounded breakpoint set in either coordinate system; it does not change
++statement hooks or the source map. The CLI exposes the same choice through
++`--line-kind physical|basic`.
+ 
+ The host owns its POSIX process group and uses bounded command/event pipes,
+ input and output. It reaps processes on ordinary completion, protocol errors,
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 3cb5435..6ede077 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -11,6 +11,12 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
+ 
+ ### Next-wave compiler and host changes
+ 
++- **BASIC-line debugger breakpoints**: the native session API accepts
++  `setBreakpoints(lines, {lineKind: 'basic'})`, and the CLI accepts
++  `--line-kind basic`. Both select BASIC source numbers while preserving
++  physical-line defaults, statement hook locations, stepping and the shared
++  64-breakpoint limit. Source-number validation uses the compiler's `1..65279`
++  range; stop events continue to report both coordinates.
+ - **Debugger CLI**: `crispbasic debug` adds interactive and scripted physical-line
+   debugging, exact scalar watches and JSON transcripts. Runtime failures retain
+   their exit status, terminal waits end with the child, and cancellation reaps
+@@ -57,7 +63,10 @@ The original next-wave proposals are preserved in
+ [PR #60](https://github.com/CrispStrobe/crispbasic/pull/60). The later CLI and
+ package-check proposals, their repairs and the Windows error-unwind follow-up
+ are reconciled in [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63).
+-Its current-head and current-base hosted gate governs integration; the earlier qualification
++The BASIC-line debugger continuation is stacked on that candidate in
++[PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), preserving #63's
++frozen head. Each current-head and current-base hosted gate governs its
++integration; the earlier qualification
+ milestone below does not qualify this new combined tree. Release publication
+ and downstream supplier adoption remain separate work.
+ 
+diff --git a/COMPILER.md b/COMPILER.md
+index 490c232..7ddc5e8 100644
+--- a/COMPILER.md
++++ b/COMPILER.md
+@@ -58,10 +58,13 @@ program fits the board.
+ `compileSource(source, {target: 'native', debug: true})` adds the version-1
+ source debug protocol to C99 output. Use the public
+ `@crispstrobe/crispbasic/compiled-native/debug` session host to run the compiled
+-executable with physical-line breakpoints, step/next/step-out and read-only
+-scalar snapshots. The protocol preserves full integer precision by returning
++executable with physical or BASIC-line breakpoints, step/next/step-out and
++read-only scalar snapshots. The protocol preserves full integer precision by returning
+ numeric snapshot values as decimal strings. The option must be a boolean;
+ omitted or false `debug` preserves ordinary generated C.
++Physical lines remain the default; `session.setBreakpoints([200],
++{lineKind: 'basic'})` selects a BASIC source number. The CLI equivalent is
++`crispbasic debug program.bas --line-kind basic --break 200`.
+ 
+ The initial host requires POSIX descriptors. Compact/C89, cross-target and
+ combined native graphics/debug configurations are explicitly refused.
+diff --git a/PLAN.md b/PLAN.md
+index 0e26291..d8732f3 100644
+--- a/PLAN.md
++++ b/PLAN.md
+@@ -16,6 +16,15 @@ repairs and regression tests are included in this follow-up; complete hosted
+ qualification against current `main` remains required. The supplier and
+ downstream pins described below have not advanced.
+ 
++A separate continuation, [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), starts from #63
++head `a14829f56f073ea9e76ab1f2ed212e97365e050c` and implements the next
++Priority 13 slice: BASIC-line breakpoint selection for the native debugger.
++It preserves #63's frozen qualification candidate and all contributing source
++histories. The session API and CLI keep physical lines as their default; the
++new selector uses the same statement hooks and bounded breakpoint set.
++Current-head hosted qualification remains required for this continuation as
++well as for #63; no earlier job result qualifies the added debugger code.
++
+ Independent native/WASM review also exposed an older error-scope defect: the
+ compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
+ retains their current values. #63 now discards the saved ownership at the
+@@ -961,18 +970,39 @@ continues to apply.
+   propagate their exit codes, an expired session releases the command prompt,
+   and cancellation cleans up build files and owned processes. The public CLI
+   path and its output-pipe cancellation share the existing session cleanup.
++- **BASIC-line continuation**: `setBreakpoints(lines, {lineKind: 'basic'})`
++  and CLI `--line-kind basic` select BASIC source numbers in `1..65279`.
++  The existing physical-line default and wire command remain unchanged.
++  Both modes replace the same 64-slot set and use the existing hook locations;
++  the events retain both source coordinates. This is native compiler debugging;
++  the WASM/interpreter debugger boundary remains separate.
+ - **DoD**:
+   - [x] Document the native protocol, public API and exact capability limits in
+         `ARCHITECTURE.md` and `docs/debug-protocol.md`.
+   - [x] Register native host/compiled regressions for breakpoints, stepping,
+         scalar snapshots, malformed transport and clean cancel/dispose.
++  - [x] Implement native BASIC-line selection in #64 with shared-set replacement,
++        strict source-number bounds, CLI/source-map support and independent
++        execution checks. Physical commands and non-debug runtime exports
++        remain byte-identical to #63; older executables reject the new command.
+   - [ ] Complete the combined current-head/current-base hosted gate, including
+         the unchanged full-strength sanitizer test on supported native hosts.
+-  - [ ] Add and qualify BASIC-line breakpoint selection and the separate
+-        WASM/interpreter debugger boundary; do not infer those capabilities
+-        from the native compiler implementation.
++  - [ ] Qualify the BASIC-line continuation on the required current-head/base
++        hosted gate, retaining physical-line compatibility and source mapping.
++  - [ ] Add and qualify the separate WASM/interpreter debugger boundary;
++        do not infer those capabilities from the native compiler implementation.
+ 
+ ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
++- **Recorded continuation error-line follow-up**: independent review of #64
++  preserved a separate preexisting mismatch in a numbered expression split
++  after `DIV`: `20 x%=1 DIV` continued by `70` with a zero divisor reports
++  `ERR=18, ERL=70` in the pinned native interpreter but `ERR=18, ERL=20`
++  in the original #63 compiler, with debugging both disabled and enabled.
++  The new selector preserves that baseline and correctly stops at the handler's
++  BASIC line 80; it does not change arithmetic error-line tracking. Retain the
++  exact source and all observed routes in #64's qualification evidence. A
++  separate compiler correction must qualify error location/order on both
++  interpreter profiles rather than altering the breakpoint hooks.
+ - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
+   recorded eight real access violations in caught file-error fixtures. Native
+   MinGW x64 trapping programs now select the supported plain-C jump mode before
+diff --git a/README.md b/README.md
+index 1f87d18..54ae8fa 100644
+--- a/README.md
++++ b/README.md
+@@ -142,8 +142,9 @@ node bin/crispbasic.mjs debug examples/structured.bas --break 3
+ node bin/crispbasic.mjs debug examples/structured.bas --commands 'step; vars; continue' --json
+ ```
+ 
+-Breakpoints use physical source lines. `step`, `next` and `out` follow
+-procedure/function calls; `vars`, `print` and `watch` inspect exact scalar
++Breakpoints use physical source lines by default. For numbered BASIC source,
++`--line-kind basic --break 200` stops at BASIC line 200. `step`, `next` and `out`
++follow procedure/function calls; `vars`, `print` and `watch` inspect exact scalar
+ values. Program input comes from `--input FILE`, leaving the terminal for
+ debug commands. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+ describes scripting, limits and process cleanup. This initial debugger covers
+diff --git a/docs/debug-protocol.md b/docs/debug-protocol.md
+index e7b43af..0155958 100644
+--- a/docs/debug-protocol.md
++++ b/docs/debug-protocol.md
+@@ -21,6 +21,7 @@ With Node 22+ and a native C99 compiler on Linux or macOS:
+ 
+ ```sh
+ node bin/crispbasic.mjs debug program.bas --break 5
++node bin/crispbasic.mjs debug numbered.bas --line-kind basic --break 200
+ node bin/crispbasic.mjs debug program.bas --commands 'step; vars; continue' --json
+ node bin/crispbasic.mjs debug program.bas --input answers.txt --allow-file-io
+ ```
+@@ -32,9 +33,18 @@ for compilation and for the debug session; paused time counts toward the
+ session deadline. A completed or timed-out child closes an outstanding command
+ prompt immediately.
+ 
++Breakpoints use physical editor lines by default. `--line-kind basic` selects
++BASIC source numbers for every `--break`, `break` and `clear` in that session;
++`--line-kind physical` explicitly selects the default. BASIC numbers must be
++in `1..65279`, matching source preparation. Unnumbered programs use their
++implicit BASIC numbers, including blank physical lines. A selected number with
++no emitted statement hook does not produce a stop or move to a nearby line.
++Listings continue to show physical source positions and mark the selected
++BASIC numbers through the compiler's source map.
++
+ | Command | Result |
+ | --- | --- |
+-| `break LINE`, `clear [LINE]` | Add a physical-line breakpoint; remove one or all. |
++| `break LINE`, `clear [LINE]` | Add a breakpoint in the selected line namespace; remove one or all. |
+ | `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
+ | `vars`, `print NAME` | Inspect all defined scalar variables or one named scalar. |
+ | `watch NAME`, `unwatch [NAME]` | Display a scalar at each later stop; remove one or all watches. |
+@@ -50,7 +60,9 @@ the BASIC program's input separately. End-of-input cancels the paused program.
+ `--json` returns one transcript containing stops, scalar snapshots, watch
+ observations, exit information and captured program output. Numeric snapshot
+ values remain decimal strings, and stdout uses a Latin-1 view that preserves
+-all bytes. Accumulated serialized stop, snapshot and watch payloads are capped
++all bytes. `breakpointLineKind` records the selected `physical` or `basic`
++namespace; each stop retains both `line` and `basicLine`. Accumulated serialized
++stop, snapshot and watch payloads are capped
+ at 8 MiB in addition to the session's separate output and event limits. At most
+ 64 watches may be registered, and each command must be shorter than 2,048
+ UTF-8 bytes. This CLI does not evaluate arbitrary
+@@ -67,13 +79,22 @@ failure and exceptions all dispose the debug session and temporary files.
+ ## Session API and state
+ 
+ Await `session.waitForStop()` for the initial `entry` event before issuing
+-paused commands. `setBreakpoints(lines)`, `inspect()`, `step()`, `next()`,
++paused commands. `setBreakpoints(lines, options)`, `inspect()`, `step()`, `next()`,
+ `stepOut()` and `continue()` require a stopped session. A pending inspection
+ must finish before another control command; duplicate inspections and duplicate
+ stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
+ `continue` resumes immediately; await `waitForStop` for a breakpoint or
+ `waitForExit` for completion. An event wait rejects when the process exits.
+ 
++`setBreakpoints([3, 5])` keeps the original physical-line behavior and wire
++format. `setBreakpoints([200, 300], {lineKind: 'basic'})` selects BASIC source
++numbers instead. Either call replaces the entire set of at most 64 breakpoints
++and its namespace; the two namespaces are not combined. An omitted
++`lineKind` or `{lineKind: 'physical'}` switches back to physical lines.
++An empty list clears the set. Unknown options, invalid namespaces and invalid
++line numbers fail before a command is written. Physical numbers retain the
++range `1..2147483647`; BASIC numbers use `1..65279`.
++
+ `terminate()` works both while stopped and while running. The debug runtime
+ processes cooperative termination at a pause or the next statement hook,
+ flushing the managed file cache before exit. A 100 ms fallback kills the owned
+@@ -113,7 +134,8 @@ strings escaped as needed. The controller validates every event before delivery.
+ 
+ | Command | Fields | Behavior |
+ | --- | --- | --- |
+-| `setBreakpoints` | `lines: number[]` | Replaces physical source-line breakpoints; at most 64 positive signed-32 line numbers. |
++| `setBreakpoints` | `lines: number[]` | Replaces the set with physical source-line breakpoints; at most 64 numbers in `1..2147483647`. |
++| `setBasicBreakpoints` | `lines: number[]` | Replaces the same set with BASIC source-number breakpoints; at most 64 numbers in `1..65279`. |
+ | `continue` | — | Resumes until a breakpoint or exit. |
+ | `step` | — | Stops at the next emitted statement hook, entering `PROC`/`FN`. |
+ | `next` | — | Stops at the next hook at the current or shallower `PROC`/`FN` depth. |
+@@ -127,9 +149,18 @@ separate stop locations. Loop-entry hooks execute on entry, while body hooks
+ execute on each iteration. Multiple statements on one physical line may stop
+ on that same line more than once. Call depth tracks `PROC`/`FN`, including
+ recursion and caught-error unwinding; `GOSUB` stays within its current frame.
+-The event includes BASIC line numbers for display, but v1 breakpoint selection
+-uses physical lines only. Arrays, structures and caller-frame browsing are
+-outside the v1 scalar inspection surface.
++Both selectors compare the coordinates reported by these existing statement
++hooks; they do not add hooks, change stepping granularity or alter program
++control flow. A continued expression alone has no separate hook; a statement
++starting after a colon on a continuation record uses that record's BASIC
++number. Arrays, structures and caller-frame browsing are outside the v1 scalar
++inspection surface.
++
++`setBasicBreakpoints` is an additive v1 command. Existing physical-line
++commands and event shapes are unchanged. Use a controller and generated
++executable from the same package revision for the new selector: an older v1
++executable rejects the new command instead of interpreting BASIC numbers as
++physical positions.
+ 
+ ## Events and exact values
+ 
+diff --git a/src/compiled-debug-session.mjs b/src/compiled-debug-session.mjs
+index 327d7fb..9322703 100644
+--- a/src/compiled-debug-session.mjs
++++ b/src/compiled-debug-session.mjs
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: BSD-3-Clause
+ // Owned, bounded POSIX process transport for compiled debug protocol v1.
+ import {spawn} from 'node:child_process';
+-import {encodeDebugCommand, parseDebugEvent, MAX_DEBUG_COMMAND_BYTES} from './debug-protocol.mjs';
++import {encodeDebugCommand, parseDebugEvent, validateBreakpoints, MAX_DEBUG_COMMAND_BYTES} from './debug-protocol.mjs';
+ 
+ const MAX_BYTES = 64 * 1024 * 1024;
+ function integer(value, name, min, max) {
+@@ -161,7 +161,11 @@ export function createCompiledDebugSession(executable, {
+ 
+     return {
+         waitForStop,
+-        setBreakpoints(lines) { stopped(); send('setBreakpoints', {lines}); },
++        setBreakpoints(lines, options = {}) {
++            stopped();
++            const selected = validateBreakpoints(lines, options);
++            send(options.lineKind === 'basic' ? 'setBasicBreakpoints' : 'setBreakpoints', {lines: selected});
++        },
+         step() { resume('step'); return waitForStop(); },
+         next() { resume('next'); return waitForStop(); },
+         stepOut() { resume('stepOut'); return waitForStop(); },
+diff --git a/src/compiler/runtime.mjs b/src/compiler/runtime.mjs
+index 8ca5eb2..3c4ff42 100644
+--- a/src/compiler/runtime.mjs
++++ b/src/compiler/runtime.mjs
+@@ -2293,6 +2293,7 @@ static int cb_debug_depth = 0;
+ static int cb_dbg_entered = 0;
+ static unsigned long cb_dbg_bps[64];
+ static size_t cb_dbg_bp_count = 0;
++static int cb_dbg_bp_basic = 0;
+ static void cb_dbg_finish(int status) {
+ #ifdef CB_HAS_FILE_IO
+     cb_file_finish();
+@@ -2404,14 +2405,14 @@ static int cb_dbg_token(const char **p, const char *token) {
+ }
+ static int cb_dbg_command(const char *line) {
+     const char *p = line;
+-    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\""};
++    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\""};
+     unsigned long pending[64];
+     size_t count = 0;
+     int command;
+     if (!cb_dbg_token(&p, "{") || !cb_dbg_token(&p, "\"cmd\"") || !cb_dbg_token(&p, ":")) return 0;
+-    for (command = 1; command <= 7; command++) if (cb_dbg_token(&p, names[command - 1])) break;
+-    if (command > 7) return 0;
+-    if (command == 1) {
++    for (command = 1; command <= 8; command++) if (cb_dbg_token(&p, names[command - 1])) break;
++    if (command > 8) return 0;
++    if (command == 1 || command == 8) {
+         if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"lines\"") ||
+             !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "[")) return 0;
+         p = cb_dbg_space(p);
+@@ -2421,7 +2422,9 @@ static int cb_dbg_command(const char *line) {
+             p = cb_dbg_space(p);
+             if (*p < '1' || *p > '9' || count == 64) return 0;
+             errno = 0; number = strtoul(p, &end, 10);
+-            if (errno || number > 2147483647UL) return 0;
++            /* BASIC coordinates follow prepareSource's accepted 1..65279
++             * range; physical coordinates preserve the v1 signed-32 limit. */
++            if (errno || number > (command == 8 ? 65279UL : 2147483647UL)) return 0;
+             pending[count++] = number; p = cb_dbg_space(end);
+             if (*p != ',') break;
+             p++;
+@@ -2429,7 +2432,11 @@ static int cb_dbg_command(const char *line) {
+         if (!cb_dbg_token(&p, "]")) return 0;
+     }
+     if (!cb_dbg_token(&p, "}") || *cb_dbg_space(p)) return 0;
+-    if (command == 1) { memcpy(cb_dbg_bps, pending, count * sizeof *pending); cb_dbg_bp_count = count; }
++    if (command == 1 || command == 8) {
++        memcpy(cb_dbg_bps, pending, count * sizeof *pending);
++        cb_dbg_bp_count = count;
++        cb_dbg_bp_basic = command == 8;
++    }
+     return command;
+ }
+ static int cb_dbg_read_command(void) {
+@@ -2473,7 +2480,8 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
+      * longjmp past any number of ordinary return hooks. */
+     cb_debug_depth = frame_depth;
+     if (!cb_dbg_active) return;
+-    for (i = 0; i < cb_dbg_bp_count; i++) if (cb_dbg_bps[i] == line) { hit_bp = 1; break; }
++    for (i = 0; i < cb_dbg_bp_count; i++)
++        if (cb_dbg_bps[i] == (cb_dbg_bp_basic ? (unsigned long)basic_line : line)) { hit_bp = 1; break; }
+     if (!cb_dbg_entered) { reason = "entry"; cb_dbg_entered = 1; }
+     else if (cb_dbg_mode == 1) reason = "step";
+     else if (cb_dbg_mode == 2 && cb_debug_depth <= cb_dbg_target_depth) reason = "step";
+@@ -2490,6 +2498,7 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
+     for (;;) {
+         switch (cb_dbg_read_command()) {
+             case 1: break;
++            case 8: break;
+             case 2: cb_dbg_mode = 0; return;
+             case 3: cb_dbg_mode = 1; return;
+             case 4: cb_dbg_mode = 2; cb_dbg_target_depth = cb_debug_depth; return;
+diff --git a/src/debug-cli.mjs b/src/debug-cli.mjs
+index 9d19adb..89ec988 100644
+--- a/src/debug-cli.mjs
++++ b/src/debug-cli.mjs
+@@ -10,6 +10,7 @@ import {buildCompiledC} from './compiler-targets.mjs';
+ import {createCompiledDebugSession} from './compiled-debug-session.mjs';
+ import {MAX_DEBUG_COMMAND_BYTES, MAX_DEBUG_LINE, validateBreakpoints} from './debug-protocol.mjs';
+ import {sourceFromFileBytes} from './file-source.mjs';
++import {SOURCE_LIMITS} from './source.mjs';
+ 
+ const MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024;
+ const MAX_WATCHES = 64;
+@@ -26,7 +27,7 @@ function commandError(message) {
+     return Object.assign(new Error(message), {code: 'debug-command'});
+ }
+ 
+-function parseCommand(raw) {
++function parseCommand(raw, lineKind = 'physical') {
+     if (Buffer.byteLength(raw) >= MAX_DEBUG_COMMAND_BYTES)
+         throw commandError(`Debug command must be shorter than ${MAX_DEBUG_COMMAND_BYTES} bytes`);
+     const [name, ...rest] = raw.trim().split(/\s+/);
+@@ -37,10 +38,11 @@ function parseCommand(raw) {
+     const optional = ['clear', 'unwatch'].includes(verb);
+     if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
+         throw commandError(`Invalid arguments for debug command "${name}"`);
++    const maxLine = lineKind === 'basic' ? SOURCE_LIMITS.maxBasicLine : MAX_DEBUG_LINE;
+     if (['break', 'clear'].includes(verb) && rest.length &&
+         (!/^[0-9]+$/.test(rest[0]) || !Number.isSafeInteger(Number(rest[0])) ||
+-            Number(rest[0]) < 1 || Number(rest[0]) > MAX_DEBUG_LINE))
+-        throw commandError(`Breakpoint line must be an integer from 1 to ${MAX_DEBUG_LINE}`);
++            Number(rest[0]) < 1 || Number(rest[0]) > maxLine))
++        throw commandError(`${lineKind === 'basic' ? 'BASIC breakpoint' : 'Breakpoint'} line must be an integer from 1 to ${maxLine}`);
+     return {verb, rest};
+ }
+ 
+@@ -49,7 +51,8 @@ const HELP = `Usage: crispbasic debug program.bas [options]
+ Compile a BBC BASIC program with source-level debug hooks (native POSIX C99)
+ and run an interactive or scripted debugging session.
+ 
+-  --break LINE        Set an initial physical-line breakpoint (repeatable)
++  --break LINE        Set an initial breakpoint in the selected kind (repeatable)
++  --line-kind KIND    Break/clear use physical (default) or basic line numbers
+   --commands LIST     Semicolon-separated debug commands (non-interactive)
+   --input FILE        Supply program stdin bytes from a file
+   --allow-file-io     Opt in to native managed file I/O
+@@ -59,7 +62,7 @@ and run an interactive or scripted debugging session.
+   --help              Show this help
+ 
+ Interactive commands:
+-  b, break LINE       Add a breakpoint at physical line LINE
++  b, break LINE       Add a breakpoint in the selected line-number kind
+   clear [LINE]        Remove one breakpoint or all breakpoints
+   c, continue         Resume execution until next breakpoint or exit
+   s, step             Step into the next statement
+@@ -76,6 +79,8 @@ Interactive commands:
+ 
+ Limits: 64 breakpoints, 64 watches, commands below 2048 UTF-8 bytes,
+ and 8 MiB of accumulated stop, snapshot and watch payloads.
++BASIC lines range from 1 to ${SOURCE_LIMITS.maxBasicLine}; unnumbered source uses
++its automatically assigned BASIC numbers. Source listings retain physical rows.
+ Malformed scripts fail before compilation. SIGINT/SIGTERM clean up the session.
+ `;
+ 
+@@ -119,6 +124,7 @@ export async function runDebugCli(
+             allowPositionals: true,
+             options: {
+                 break: {type: 'string', multiple: true},
++                'line-kind': {type: 'string'},
+                 commands: {type: 'string'},
+                 input: {type: 'string'},
+                 'allow-file-io': {type: 'boolean'},
+@@ -140,6 +146,11 @@ export async function runDebugCli(
+         if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000)
+             throw new Error('--timeout must be an integer from 1 to 3600000');
+ 
++        const lineKind = values['line-kind'] ?? 'physical';
++        if (!['physical', 'basic'].includes(lineKind))
++            throw new Error('--line-kind must be physical or basic');
++        const breakpointOptions = {lineKind};
++
+         const breakpoints = new Set();
+         for (const raw of values.break || []) {
+             const ln = Number(raw);
+@@ -147,12 +158,12 @@ export async function runDebugCli(
+                 throw new Error(`--break must be a positive integer line number, got "${raw}"`);
+             breakpoints.add(ln);
+         }
+-        validateBreakpoints([...breakpoints]);
++        validateBreakpoints([...breakpoints], breakpointOptions);
+         const scripted = values.commands !== undefined
+             ? values.commands.split(';').map(s => s.trim()).filter(Boolean)
+             : null;
+         // Refuse malformed scripts before compiling or running user code.
+-        scripted?.forEach(parseCommand);
++        scripted?.forEach(command => parseCommand(command, lineKind));
+ 
+         process.on('SIGINT', onInterrupt);
+         process.on('SIGTERM', onTerminate);
+@@ -179,6 +190,14 @@ export async function runDebugCli(
+             debug: true,
+             allowFileIO: !!values['allow-file-io']
+         });
++        // The compiler owns BASIC-to-editor mapping, including numbered blank
++        // separators. Listings always show physical rows, even in BASIC mode.
++        const listingBreakpoints = () => lineKind === 'basic'
++            ? new Set([...breakpoints].map(line => compiled.sourceMap[line]))
++            : breakpoints;
++        const stopMessage = stop => lineKind === 'basic'
++            ? `Stopped (${stop.reason}) at BASIC line ${stop.basicLine} (physical line ${stop.line}, depth ${stop.depth})\n`
++            : `Stopped (${stop.reason}) at line ${stop.line} (depth ${stop.depth})\n`;
+ 
+         dir = await mkdtemp(join(tmpdir(), 'crispbasic-debug-cli-'));
+         const cPath = join(dir, 'program.c');
+@@ -242,9 +261,9 @@ export async function runDebugCli(
+         }
+         if (currentStop) {
+             record(stops, currentStop);
+-            if (breakpoints.size) session.setBreakpoints([...breakpoints]);
++            if (breakpoints.size) session.setBreakpoints([...breakpoints], breakpointOptions);
+             if (!json) {
+-                writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
++                writeOut(stopMessage(currentStop));
+             }
+         }
+         if (currentStop && !scripted) {
+@@ -267,7 +286,7 @@ export async function runDebugCli(
+                 if (rawCmd === null) break;
+                 if (!rawCmd) continue;
+                 let verb, rest;
+-                try { ({verb, rest} = parseCommand(rawCmd)); }
++                try { ({verb, rest} = parseCommand(rawCmd, lineKind)); }
+                 catch (error) {
+                     if (scripted) throw error;
+                     writeError(`${error.message}\n`);
+@@ -282,10 +301,10 @@ export async function runDebugCli(
+                         if (!json) writeOut('Usage: break <positive-line-number>\n');
+                         continue;
+                     }
+-                    const selected = validateBreakpoints([...new Set([...breakpoints, ln])]);
+-                    session.setBreakpoints(selected);
++                    const selected = validateBreakpoints([...new Set([...breakpoints, ln])], breakpointOptions);
++                    session.setBreakpoints(selected, breakpointOptions);
+                     breakpoints.add(ln);
+-                    if (!json) writeOut(`Breakpoint set at line ${ln}\n`);
++                    if (!json) writeOut(`Breakpoint set at ${lineKind === 'basic' ? 'BASIC ' : ''}line ${ln}\n`);
+                 } else if (verb === 'clear' || verb === 'del') {
+                     if (rest[0]) {
+                         const ln = Number(rest[0]);
+@@ -293,8 +312,8 @@ export async function runDebugCli(
+                     } else {
+                         breakpoints.clear();
+                     }
+-                    session.setBreakpoints([...breakpoints]);
+-                    if (!json) writeOut('Breakpoints updated\n');
++                    session.setBreakpoints([...breakpoints], breakpointOptions);
++                    if (!json) writeOut(`${lineKind === 'basic' ? 'BASIC breakpoints' : 'Breakpoints'} updated\n`);
+                 } else if (verb === 'v' || verb === 'vars' || verb === 'inspect') {
+                     const vars = await session.inspect();
+                     record(snapshots, {line: currentStop.line, depth: currentStop.depth, variables: vars});
+@@ -334,7 +353,7 @@ export async function runDebugCli(
+                         writeOut(`${filename}:${currentStop.line} (BASIC line ${currentStop.basicLine}, depth ${currentStop.depth}): ${text}\n`);
+                     }
+                 } else if (verb === 'l' || verb === 'list') {
+-                    if (!json) writeOut(formatListing(sourceLines, currentStop.line, breakpoints));
++                    if (!json) writeOut(formatListing(sourceLines, currentStop.line, listingBreakpoints()));
+                 } else if (verb === 's' || verb === 'step' || verb === 'n' || verb === 'next' || verb === 'o' || verb === 'out' || verb === 'stepout') {
+                     const action = verb === 's' || verb === 'step'
+                         ? () => session.step()
+@@ -349,7 +368,7 @@ export async function runDebugCli(
+                         continue;
+                     }
+                     record(stops, currentStop);
+-                    if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
++                    if (!json) writeOut(stopMessage(currentStop));
+                     await emitWatches(currentStop);
+                 } else if (verb === 'c' || verb === 'continue') {
+                     session.continue();
+@@ -361,7 +380,7 @@ export async function runDebugCli(
+                         continue;
+                     }
+                     record(stops, currentStop);
+-                    if (!json) writeOut(`Stopped (${currentStop.reason}) at line ${currentStop.line} (depth ${currentStop.depth})\n`);
++                    if (!json) writeOut(stopMessage(currentStop));
+                     await emitWatches(currentStop);
+                 } else if (verb === 'q' || verb === 'quit') {
+                     await session.terminate();
+@@ -378,6 +397,7 @@ export async function runDebugCli(
+             status: exitInfo.terminated ? 'terminated' :
+                 (exitInfo.exitCode === 0 && exitInfo.signal === null ? 'completed' : 'error'),
+             filename,
++            breakpointLineKind: lineKind,
+             stops,
+             snapshots,
+             watches: watchHistory,
+diff --git a/src/debug-protocol.mjs b/src/debug-protocol.mjs
+index 3f001c9..22ada9b 100644
+--- a/src/debug-protocol.mjs
++++ b/src/debug-protocol.mjs
+@@ -1,29 +1,40 @@
+ // SPDX-License-Identifier: BSD-3-Clause
+ // Shared, bounded protocol for compiled POSIX debug sessions.
++import {SOURCE_LIMITS} from './source.mjs';
++
+ export const DEBUG_PROTOCOL_VERSION = 1;
+ export const MAX_DEBUG_BREAKPOINTS = 64;
+ export const MAX_DEBUG_LINE = 0x7fffffff;
+ export const MAX_DEBUG_COMMAND_BYTES = 2048;
+ export const DEBUG_COMMANDS = Object.freeze([
+-    'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate'
++    'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints'
+ ]);
+ 
+-export function validateBreakpoints(lines) {
++export function validateBreakpoints(lines, options = {}) {
++    if (!options || typeof options !== 'object' || Array.isArray(options) ||
++        Object.keys(options).some(key => key !== 'lineKind'))
++        throw new TypeError('breakpoint options must contain only lineKind');
++    const {lineKind = 'physical'} = options;
++    if (lineKind !== 'physical' && lineKind !== 'basic')
++        throw new TypeError('breakpoint lineKind must be physical or basic');
++    const max = lineKind === 'basic' ? SOURCE_LIMITS.maxBasicLine : MAX_DEBUG_LINE;
+     if (!Array.isArray(lines)) throw new TypeError('breakpoints must be an array of positive line numbers');
+     if (lines.length > MAX_DEBUG_BREAKPOINTS)
+         throw new RangeError(`at most ${MAX_DEBUG_BREAKPOINTS} breakpoints are supported`);
+     for (const line of lines)
+-        if (!Number.isSafeInteger(line) || line < 1 || line > MAX_DEBUG_LINE)
++        if (!Number.isSafeInteger(line) || line < 1 || line > max)
+             throw new TypeError(`invalid breakpoint line: ${line}`);
+     return [...new Set(lines)];
+ }
+ 
+ export function encodeDebugCommand(cmd, payload = {}) {
+     if (!DEBUG_COMMANDS.includes(cmd)) throw new TypeError(`unknown debug command: ${cmd}`);
++    const breakpoints = cmd === 'setBreakpoints' || cmd === 'setBasicBreakpoints';
+     if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+-        Object.keys(payload).some(key => cmd !== 'setBreakpoints' || key !== 'lines'))
++        Object.keys(payload).some(key => !breakpoints || key !== 'lines'))
+         throw new TypeError('unexpected debug command payload');
+-    const command = cmd === 'setBreakpoints' ? {cmd, lines: validateBreakpoints(payload.lines)} : {cmd};
++    const command = breakpoints ? {cmd, lines: validateBreakpoints(payload.lines,
++        {lineKind: cmd === 'setBasicBreakpoints' ? 'basic' : 'physical'})} : {cmd};
+     return JSON.stringify(command) + '\n';
+ }
+ 
+diff --git a/tests/compiler-debug-cli.test.mjs b/tests/compiler-debug-cli.test.mjs
+index faa26d7..6207619 100644
+--- a/tests/compiler-debug-cli.test.mjs
++++ b/tests/compiler-debug-cli.test.mjs
+@@ -19,6 +19,8 @@ test('debug CLI --help prints usage and interactive commands', () => {
+     assert.equal(result.status, 0, result.stderr);
+     assert.match(result.stdout, /Usage: crispbasic debug program\.bas/);
+     assert.match(result.stdout, /--commands LIST/);
++    assert.match(result.stdout, /--line-kind KIND/);
++    assert.match(result.stdout, /physical \(default\) or basic/);
+ });
+ 
+ test('debug CLI runs scripted breakpoints, stepping, variable inspection, and clean exit as JSON', {skip: isWindows}, async t => {
+@@ -47,6 +49,7 @@ test('debug CLI runs scripted breakpoints, stepping, variable inspection, and cl
+     assert.equal(result.status, 0, result.stderr || result.stdout);
+     const receipt = JSON.parse(result.stdout);
+     assert.equal(receipt.status, 'completed');
++    assert.equal(receipt.breakpointLineKind, 'physical');
+     assert.equal(receipt.exitCode, 0);
+     assert.equal(receipt.stdout, 'dbg:6\r\n');
+     assert.equal(receipt.stops[0].line, 1);
+@@ -62,6 +65,120 @@ test('debug CLI runs scripted breakpoints, stepping, variable inspection, and cl
+     assert.equal(vars['i%'], '1');
+ });
+ 
++test('debug CLI distinguishes BASIC breakpoints from physical rows and keeps the physical default',
++    {skip: isWindows}, async t => {
++        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-line-kind-'));
++        t.after(() => rm(dir, {recursive: true, force: true}));
++        await writeFile(join(dir, 'numbered.bas'),
++            '10 total%=1\n\n200 total%+=2\n300 PRINT ;total%\n400 END\n');
++        const fixtures = [
++            {args: ['--break', '3'], kind: 'physical', stops: [1, 3]},
++            {args: ['--line-kind', 'physical', '--break', '3'], kind: 'physical', stops: [1, 3]},
++            {args: ['--line-kind', 'basic', '--break', '200'], kind: 'basic', stops: [1, 3]},
++            {args: ['--break', '200'], kind: 'physical', stops: [1]}
++        ];
++        for (const fixture of fixtures) {
++            const result = run(['numbered.bas', ...fixture.args,
++                '--commands', 'continue; vars; clear; continue', '--json'], dir);
++            assert.equal(result.status, 0, result.stderr || result.stdout);
++            const receipt = JSON.parse(result.stdout);
++            assert.equal(receipt.status, 'completed');
++            assert.equal(receipt.breakpointLineKind, fixture.kind);
++            assert.equal(receipt.stdout, '3\r\n');
++            assert.deepEqual(receipt.stops.map(stop => stop.line), fixture.stops);
++            if (fixture.stops.length > 1) {
++                assert.equal(receipt.stops[1].reason, 'breakpoint');
++                assert.equal(receipt.stops[1].basicLine, 200);
++                assert.equal(receipt.snapshots[0].variables.find(v => v.name === 'total%').value, '1');
++            } else assert.deepEqual(receipt.snapshots, []);
++        }
++    });
++
++test('debug CLI adds and clears BASIC breakpoints and maps listing markers through numbered blank lines',
++    {skip: isWindows}, async t => {
++        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-basic-list-'));
++        t.after(() => rm(dir, {recursive: true, force: true}));
++        await writeFile(join(dir, 'numbered.bas'),
++            '10 total%=1\n\n200 total%+=2\n300 PRINT ;total%\n400 END\n');
++        const result = run(['numbered.bas', '--line-kind', 'basic', '--break', '200',
++            '--commands', 'list;continue;list;break 300;clear 200;list;continue;clear;continue'], dir);
++        assert.equal(result.status, 0, result.stderr || result.stdout);
++        assert.match(result.stdout, /^  \* +3 \| 200 total%\+=2$/m);
++        assert.match(result.stdout, /^->\* +3 \| 200 total%\+=2$/m);
++        assert.match(result.stdout, /^-> +3 \| 200 total%\+=2$/m);
++        assert.match(result.stdout, /^  \* +4 \| 300 PRINT ;total%$/m);
++        assert.match(result.stdout, /Breakpoint set at BASIC line 300/);
++        assert.match(result.stdout, /Stopped \(breakpoint\) at BASIC line 200 \(physical line 3, depth 0\)/);
++        assert.match(result.stdout, /Stopped \(breakpoint\) at BASIC line 300 \(physical line 4, depth 0\)/);
++        assert.equal((result.stdout.match(/Stopped \(breakpoint\)/g) || []).length, 2);
++        assert.match(result.stdout, /BASIC breakpoints updated/);
++        assert.match(result.stdout, /--- Program Output ---\n3\r\n/);
++    });
++
++test('debug CLI BASIC mode accepts auto-numbered source and the highest supported BASIC line',
++    {skip: isWindows}, async t => {
++        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-basic-range-'));
++        t.after(() => rm(dir, {recursive: true, force: true}));
++        const fixtures = [
++            {source: 'REM auto numbers\n\nx%=4\nPRINT ;x%\nEND\n', basicLine: 4, physicalLine: 4},
++            {source: '1 x%=4\n65279 PRINT ;x%\n', basicLine: 65279, physicalLine: 2}
++        ];
++        for (const fixture of fixtures) {
++            await writeFile(join(dir, 'range.bas'), fixture.source);
++            const result = run(['range.bas', '--line-kind', 'basic', '--break', String(fixture.basicLine),
++                '--commands', 'continue;clear;continue', '--json'], dir);
++            assert.equal(result.status, 0, result.stderr || result.stdout);
++            const receipt = JSON.parse(result.stdout);
++            assert.equal(receipt.breakpointLineKind, 'basic');
++            assert.equal(receipt.stdout, '4\r\n');
++            assert.equal(receipt.stops.length, 2);
++            assert.equal(receipt.stops[1].reason, 'breakpoint');
++            assert.equal(receipt.stops[1].basicLine, fixture.basicLine);
++            assert.equal(receipt.stops[1].line, fixture.physicalLine);
++        }
++    });
++
++test('debug CLI rejects invalid line kinds and BASIC breakpoint ranges before opening the source',
++    {skip: isWindows}, () => {
++        const fixtures = [
++            ['--line-kind', 'Basic'], ['--line-kind', ''],
++            ['--line-kind', 'basic', '--break', '0'],
++            ['--line-kind', 'basic', '--break', '65280'],
++            ['--line-kind', 'basic', '--break', '1e2'],
++            ['--line-kind', 'basic', '--commands', 'break 65280;continue'],
++            ['--line-kind', 'basic', '--commands', 'clear 65280;continue'],
++            ['--line-kind', 'basic', '--commands', 'break 0;continue']
++        ];
++        for (const args of fixtures) {
++            const result = run(['missing-source.bas', ...args, '--json'], process.cwd());
++            assert.equal(result.status, 1, result.stdout || result.stderr);
++            const receipt = JSON.parse(result.stdout);
++            assert.equal(receipt.status, 'error');
++            assert.match(receipt.error.message, /line-kind|break|line number/i);
++            assert.doesNotMatch(receipt.error.message, /ENOENT/);
++            if (args.includes('--commands')) assert.equal(receipt.error.code, 'debug-command');
++        }
++    });
++
++test('debug CLI keeps an interactive BASIC-line session usable after an invalid breakpoint command',
++    {skip: isWindows}, async t => {
++        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-basic-interactive-'));
++        t.after(() => rm(dir, {recursive: true, force: true}));
++        await writeFile(join(dir, 'numbered.bas'), '10 x%=1\n200 x%+=2\n300 PRINT ;x%\n400 END\n');
++        const result = spawnSync(process.execPath,
++            [cli, 'debug', 'numbered.bas', '--line-kind', 'basic', '--json'], {
++                cwd: dir, encoding: 'utf8', timeout: 30000,
++                input: 'break 65280\nclear 0\nbreak 200\ncontinue\nclear\ncontinue\n'
++            });
++        assert.equal(result.status, 0, result.stderr || result.stdout);
++        assert.match(result.stderr, /BASIC breakpoint line must be an integer from 1 to 65279/);
++        const receipt = JSON.parse(result.stdout);
++        assert.equal(receipt.status, 'completed');
++        assert.equal(receipt.breakpointLineKind, 'basic');
++        assert.equal(receipt.stdout, '3\r\n');
++        assert.deepEqual(receipt.stops.map(stop => stop.basicLine), [10, 200]);
++    });
++
+ test('debug CLI supports watch, unwatch, print, and where commands', {skip: isWindows}, async t => {
+     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-watch-'));
+     t.after(() => rm(dir, {recursive: true, force: true}));
+diff --git a/tests/compiler-debug-host.test.mjs b/tests/compiler-debug-host.test.mjs
+index 3be9858..66854d3 100644
+--- a/tests/compiler-debug-host.test.mjs
++++ b/tests/compiler-debug-host.test.mjs
+@@ -58,6 +58,36 @@ test('debug host handles fragmented events and rejects concurrent control reques
+     assert.equal(done.signal, 'SIGKILL');
+ });
+ 
++test('debug host validates breakpoint coordinates and preserves canonical physical wire bytes', posix, async t => {
++    const session = fake(t, `const fs=require('node:fs');fs.writeSync(3,${JSON.stringify(entry)});
++        let pending='';fs.createReadStream(null,{fd:4}).on('data',chunk=>{
++            pending+=chunk.toString();let end;
++            while((end=pending.indexOf('\\n'))>=0){
++                const line=pending.slice(0,end+1);pending=pending.slice(end+1);
++                fs.writeSync(1,line);
++                if(JSON.parse(line).cmd==='continue')process.exit(0);
++            }
++        });`);
++    await session.waitForStop();
++    for (const options of [null, [], 'basic', {lineKind: 'BASIC'}, {lineKind: null}, {kind: 'basic'}])
++        assert.throws(() => session.setBreakpoints([], options), TypeError);
++    assert.throws(() => session.setBreakpoints([65280], {lineKind: 'basic'}), TypeError);
++    assert.throws(() => session.setBreakpoints([0], {lineKind: 'basic'}), TypeError);
++    session.setBreakpoints([5, 2, 5]);
++    session.setBreakpoints([30, 65279], {lineKind: 'basic'});
++    session.setBreakpoints([], {lineKind: 'basic'});
++    session.setBreakpoints([0x7fffffff], {lineKind: 'physical'});
++    session.continue();
++    const done = await session.waitForExit();
++    assert.equal(done.exitCode, 0);
++    assert.equal(done.stdout.toString(),
++        '{"cmd":"setBreakpoints","lines":[5,2]}\n'+
++        '{"cmd":"setBasicBreakpoints","lines":[30,65279]}\n'+
++        '{"cmd":"setBasicBreakpoints","lines":[]}\n'+
++        '{"cmd":"setBreakpoints","lines":[2147483647]}\n'+
++        '{"cmd":"continue"}\n');
++});
++
+ test('debug host timeout kills inherited-pipe descendants and reaps completion', {...posix, timeout: 5000}, async t => {
+     const session = fake(t, `const {spawn}=require('node:child_process');
+         spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore',1,2,3,4]}).unref();
+diff --git a/tests/compiler-debug-session.test.mjs b/tests/compiler-debug-session.test.mjs
+index 7ddd31e..6f87abb 100644
+--- a/tests/compiler-debug-session.test.mjs
++++ b/tests/compiler-debug-session.test.mjs
+@@ -19,6 +19,20 @@ test('debug protocol validators and default non-debug invariance', () => {
+     assert.throws(() => parseDebugEvent('{"event":"stopped","line":3}'));
+     assert.throws(() => encodeDebugCommand('continue', {cmd: 'terminate'}), TypeError);
+     assert.throws(() => validateBreakpoints([0x80000000]), TypeError);
++    assert.equal(encodeDebugCommand('setBreakpoints', {lines: [5, 2, 5]}),
++        '{"cmd":"setBreakpoints","lines":[5,2]}\n');
++    assert.equal(encodeDebugCommand('setBasicBreakpoints', {lines: [10, 65279, 10]}),
++        '{"cmd":"setBasicBreakpoints","lines":[10,65279]}\n');
++    assert.deepEqual(validateBreakpoints([65279], {lineKind: 'basic'}), [65279]);
++    assert.deepEqual(validateBreakpoints([0x7fffffff], {lineKind: 'physical'}), [0x7fffffff]);
++    for (const line of [0, -1, 65280, 0x7fffffff, NaN, 1.5, '10']) {
++        assert.throws(() => validateBreakpoints([line], {lineKind: 'basic'}), TypeError);
++        assert.throws(() => encodeDebugCommand('setBasicBreakpoints', {lines: [line]}), TypeError);
++    }
++    for (const options of [null, [], 'basic', {lineKind: 'BASIC'}, {lineKind: null}, {kind: 'basic'}])
++        assert.throws(() => validateBreakpoints([], options), TypeError);
++    assert.throws(() => validateBreakpoints(Array(65).fill(10), {lineKind: 'basic'}), RangeError);
++    assert.throws(() => encodeDebugCommand('setBasicBreakpoints', {lines: [10], lineKind: 'basic'}), TypeError);
+ 
+     const sample = 'x% = 1\nPRINT ;x%\nEND\n';
+     assert.equal(compileSource(sample).c, compileSource(sample, {debug: false}).c);
+@@ -117,6 +131,23 @@ test('compiled debug session supports breakpoints, step, next, stepOut, inspect,
+     await termSession.waitForStop();
+     const terminated = await termSession.terminate();
+     assert.equal(terminated.exitCode, 0);
++
++    // The same sanitized binary supports BASIC coordinates for automatically
++    // numbered source, and replacing that list restores physical selection.
++    const basicSession = createCompiledDebugSession(exePath);
++    t.after(() => basicSession.dispose());
++    await basicSession.waitForStop();
++    basicSession.setBreakpoints([4], {lineKind: 'basic'});
++    basicSession.continue();
++    assert.equal((await basicSession.waitForStop()).basicLine, 4);
++    basicSession.setBreakpoints([9]);
++    basicSession.continue();
++    assert.equal((await basicSession.waitForStop()).line, 9);
++    basicSession.setBreakpoints([], {lineKind: 'basic'});
++    basicSession.continue();
++    const basicDone = await basicSession.waitForExit();
++    assert.equal(basicDone.exitCode, 0, basicDone.stderr.toString('utf8'));
++    assert.equal(basicDone.stdout.toString('latin1'), 'run:6\r\n');
+ });
+ 
+ async function build(t, source, options = {}) {
+@@ -133,6 +164,99 @@ function session(t, executable, options) {
+     return result;
+ }
+ 
++test('BASIC breakpoints select numbered statements and preserve PROC step/next/out depth', posix, async t => {
++    const source = '10 total%=0\n\n20 FOR i%=1 TO 2\n30 PROCadd(i%)\n40 NEXT\n50 PRINT ;total%\n60 END\n\n100 DEF PROCadd(n%)\n110 total%+=n%\n120 ENDPROC\n';
++    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
++        const {executable} = await build(t, source, {numericProfile});
++        const debug = session(t, executable);
++        assert.deepEqual(await debug.waitForStop(),
++            {event: 'stopped', reason: 'entry', line: 1, basicLine: 10, depth: 0});
++        // BASIC 3 is absent even though physical line 3 has an executable FOR.
++        debug.setBreakpoints([3, 30], {lineKind: 'basic'});
++        debug.continue();
++        assert.deepEqual(await debug.waitForStop(),
++            {event: 'stopped', reason: 'breakpoint', line: 4, basicLine: 30, depth: 0});
++        assert.deepEqual(await debug.step(),
++            {event: 'stopped', reason: 'step', line: 10, basicLine: 110, depth: 1});
++        debug.setBreakpoints([50], {lineKind: 'basic'});
++        assert.deepEqual(await debug.stepOut(),
++            {event: 'stopped', reason: 'step', line: 4, basicLine: 30, depth: 0});
++        assert.deepEqual(await debug.next(),
++            {event: 'stopped', reason: 'step', line: 6, basicLine: 50, depth: 0});
++        debug.setBreakpoints([7]);
++        debug.continue();
++        assert.deepEqual(await debug.waitForStop(),
++            {event: 'stopped', reason: 'breakpoint', line: 7, basicLine: 60, depth: 0});
++        debug.setBreakpoints([], {lineKind: 'basic'});
++        debug.continue();
++        const done = await debug.waitForExit();
++        assert.equal(done.exitCode, 0, done.stderr.toString('utf8'));
++        assert.equal(done.stdout.toString('latin1'), '3\r\n');
++    }
++});
++
++test('replacing physical and BASIC breakpoint sets never retains the other coordinate kind', posix, async t => {
++    const source = '10 n%=0\n20 n%+=1\n30 n%+=2\n40 n%+=3\n50 PRINT ;n%\n60 END\n';
++    const {executable} = await build(t, source);
++    const debug = session(t, executable);
++    await debug.waitForStop();
++    debug.setBreakpoints([2]);
++    debug.setBreakpoints([30], {lineKind: 'basic'});
++    debug.continue();
++    assert.equal((await debug.waitForStop()).basicLine, 30);
++    debug.setBreakpoints([40], {lineKind: 'basic'});
++    debug.setBreakpoints([5]);
++    debug.continue();
++    assert.equal((await debug.waitForStop()).line, 5);
++    debug.setBreakpoints([60], {lineKind: 'basic'});
++    debug.setBreakpoints([]);
++    debug.continue();
++    const done = await debug.waitForExit();
++    assert.equal(done.exitCode, 0);
++    assert.equal(done.stdout.toString('latin1'), '6\r\n');
++});
++
++test('BASIC breakpoints follow original continuation token locations and accepted upper bound', posix, async t => {
++    for (const fixture of [
++        {source: '10 x%=1+\\\n\n90 \\2\n100 PRINT ;x%\n65279 END\n',
++            breakpoints: [90, 100], stop: {line: 4, basicLine: 100}, endLine: 5},
++        {source: '10 x%=1+\\\n90 \\2:PRINT ;x%\n65279 END\n',
++            breakpoints: [90], stop: {line: 2, basicLine: 90}, endLine: 3}
++    ]) {
++        const {executable} = await build(t, fixture.source);
++        const debug = session(t, executable);
++        await debug.waitForStop();
++        debug.setBreakpoints(fixture.breakpoints, {lineKind: 'basic'});
++        debug.continue();
++        assert.deepEqual(await debug.waitForStop(),
++            {event: 'stopped', reason: 'breakpoint', ...fixture.stop, depth: 0});
++        assert.equal((await debug.inspect()).find(variable => variable.name === 'x%').value, '3');
++        debug.setBreakpoints([65279], {lineKind: 'basic'});
++        debug.continue();
++        assert.deepEqual(await debug.waitForStop(),
++            {event: 'stopped', reason: 'breakpoint', line: fixture.endLine, basicLine: 65279, depth: 0});
++        debug.continue();
++        const done = await debug.waitForExit();
++        assert.equal(done.exitCode, 0);
++        assert.equal(done.stdout.toString('latin1'), '3\r\n');
++    }
++});
++
++test('BASIC breakpoints use automatically assigned lines and ignore non-statement locations', posix, async t => {
++    const {executable} = await build(t, 'REM comment\nx%=1\n\nx%+=2\nPRINT ;x%\nEND\n');
++    const debug = session(t, executable);
++    assert.equal((await debug.waitForStop()).basicLine, 2);
++    debug.setBreakpoints([1, 3, 4], {lineKind: 'basic'});
++    debug.continue();
++    assert.deepEqual(await debug.waitForStop(),
++        {event: 'stopped', reason: 'breakpoint', line: 4, basicLine: 4, depth: 0});
++    debug.setBreakpoints([99], {lineKind: 'basic'});
++    debug.continue();
++    const done = await debug.waitForExit();
++    assert.equal(done.exitCode, 0);
++    assert.equal(done.stdout.toString('latin1'), '3\r\n');
++});
++
+ test('debug step-over and global/local error unwinding retain the actual PROC frame depth', posix, async t => {
+     const fixtures = [
+         {source: '10 ON ERROR GOTO 40\n20 PROCfail\n30 END\n40 PRINT "caught"\n50 END\n60 DEF PROCfail\n70 ERROR 100,"failure"\n80 ENDPROC\n', line: 4, basicLine: 40},
+@@ -207,7 +331,14 @@ test('cooperative debugger termination flushes the existing managed file cache',
+ test('compiled command parser refuses lookalikes, oversized and truncated JSON commands', posix, async t => {
+     const {executable} = await build(t, 'PRINT "must not run"\nEND\n');
+     for (const command of ['{"wrong":"continue"}\n', '{"cmd":"con\rti\rnue"}\n',
+-        '{"cmd":"continue"', 'x'.repeat(2048)+'\n']) {
++        '{"cmd":"continue"', 'x'.repeat(2048)+'\n',
++        '{"cmd":"setBasicBreakpoints","lines":[0]}\n',
++        '{"cmd":"setBasicBreakpoints","lines":[65280]}\n',
++        '{"cmd":"setBasicBreakpoints","lines":[10.5]}\n',
++        '{"cmd":"setBasicBreakpoints","lines":[1e1]}\n',
++        '{"cmd":"setBasicBreakpoints","lines":[10],"kind":"basic"}\n',
++        '{"cmd":"setBasicBreakpoints","lines":[10]',
++        JSON.stringify({cmd: 'setBasicBreakpoints', lines: Array(65).fill(10)})+'\n']) {
+         const child = spawn(executable, [], {env: {...process.env, CRISPBASIC_DBG_EVT_FD: '3', CRISPBASIC_DBG_CMD_FD: '4'},
+             stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe']});
+         for (const stream of child.stdio.filter(Boolean)) stream.on('error', () => {});

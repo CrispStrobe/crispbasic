@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "total": 17,
+  "checks": [
+    {
+      "name": "single-line FN BASIC breakpoint, stepOut and next",
+      "profile": "native-bbcsdl",
+      "result": "pass"
+    },
+    {
+      "name": "single-line FN BASIC breakpoint, stepOut and next",
+      "profile": "binary64",
+      "result": "pass"
+    },
+    {
+      "name": "leading single-line FN definition stops only when called",
+      "result": "pass"
+    },
+    {
+      "name": "caught continuation error preserves ERL while handler BASIC breakpoint uses statement hook",
+      "profile": "native-bbcsdl",
+      "result": "pass"
+    },
+    {
+      "name": "caught continuation error preserves ERL while handler BASIC breakpoint uses statement hook",
+      "profile": "binary64",
+      "result": "pass"
+    },
+    {
+      "name": "global error handler breakpoint restores depth after PROC longjmp",
+      "result": "pass"
+    },
+    {
+      "name": "same BASIC line stops separately for each statement",
+      "result": "pass"
+    },
+    {
+      "name": "physical source line above 65535 is addressable",
+      "kind": "physical",
+      "result": "pass"
+    },
+    {
+      "name": "physical source line above 65535 is addressable",
+      "kind": "basic",
+      "result": "pass"
+    },
+    {
+      "name": "raw noncanonical BASIC command fails closed",
+      "command": "{\"lines\":[20],\"cmd\":\"setBasicBreakpoints\"}",
+      "result": "pass"
+    },
+    {
+      "name": "raw noncanonical BASIC command fails closed",
+      "command": "{\"cmd\":\"setBasic\\u0042reakpoints\",\"lines\":[20]}",
+      "result": "pass"
+    },
+    {
+      "name": "raw noncanonical BASIC command fails closed",
+      "command": "{\"cmd\":\"setBasicBreakpoints\",\"lines\":[\"20\"]}",
+      "result": "pass"
+    },
+    {
+      "name": "raw noncanonical BASIC command fails closed",
+      "command": "{\"cmd\":\"setBasicBreakpoints\",\"lines\":[020]}",
+      "result": "pass"
+    },
+    {
+      "name": "BASIC command rejected while running; terminate-only rule preserved",
+      "result": "pass"
+    },
+    {
+      "name": "64 BASIC slots accepted and original terminate command ID remains valid",
+      "result": "pass"
+    },
+    {
+      "name": "new controller preserves physical breakpoints with original a148 debug executable",
+      "result": "pass"
+    },
+    {
+      "name": "old executable fails closed on new BASIC command without silent physical fallback",
+      "result": "pass"
+    }
+  ]
+}

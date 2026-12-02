@@ -1,0 +1,80 @@
+{
+  "status": "confirmed-pre-existing-divergence",
+  "identities": {
+    "baseline": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+    "candidate": "6196591a359baf0f6bcb19517a852b800a8124af"
+  },
+  "source": "10 ON ERROR GOTO 80\n20 x%=1 DIV\\\n\n70 \\0\n80 PRINT ;ERR;\":\";ERL\n90 END\n",
+  "previousExpectation": "18:70\r\n",
+  "initialFailure": "Initial debugger review expected 18:70, but candidate produced 18:20. The debugger itself correctly stopped at physical 5 / BASIC 80, depth 0.",
+  "interpretation": "Both pinned interpreters confirm the initial ERL70 expectation. Baseline a14829f and the candidate both return ERL20 with and without debugger hooks, in both C numeric profiles. This is a pre-existing compiler continuation/error-reporting divergence, not a new breakpoint regression.",
+  "results": [
+    {
+      "label": "baseline",
+      "numericProfile": "native-bbcsdl",
+      "debug": false,
+      "stdout": "18:20\r\n",
+      "cSha256": "e54dfefe453212ef37a7baaf95ca2e8f044e659107ab8e7d0ea7d64c0e9adc8d"
+    },
+    {
+      "label": "baseline",
+      "numericProfile": "native-bbcsdl",
+      "debug": true,
+      "stdout": "18:20\r\n",
+      "cSha256": "e86ac9526032b20f49aa51ee99ffbfdffd83b078a11664360bfcce662e382388"
+    },
+    {
+      "label": "baseline",
+      "numericProfile": "binary64",
+      "debug": false,
+      "stdout": "18:20\r\n",
+      "cSha256": "bc77aab6675190ef4207818b20484fbeaeaf777c131866d36074534a1a1a4ff2"
+    },
+    {
+      "label": "baseline",
+      "numericProfile": "binary64",
+      "debug": true,
+      "stdout": "18:20\r\n",
+      "cSha256": "8d4c6c4a2edd69cd7878ad79bbbe2b2949018a3da1a9b4a7e40c7440071ba44c"
+    },
+    {
+      "label": "candidate",
+      "numericProfile": "native-bbcsdl",
+      "debug": false,
+      "stdout": "18:20\r\n",
+      "cSha256": "e54dfefe453212ef37a7baaf95ca2e8f044e659107ab8e7d0ea7d64c0e9adc8d"
+    },
+    {
+      "label": "candidate",
+      "numericProfile": "native-bbcsdl",
+      "debug": true,
+      "stdout": "18:20\r\n",
+      "cSha256": "29017981b2a644159713436569c640f29ba7d1bf0959082b96ac2bfdbbd2d404"
+    },
+    {
+      "label": "candidate",
+      "numericProfile": "binary64",
+      "debug": false,
+      "stdout": "18:20\r\n",
+      "cSha256": "bc77aab6675190ef4207818b20484fbeaeaf777c131866d36074534a1a1a4ff2"
+    },
+    {
+      "label": "candidate",
+      "numericProfile": "binary64",
+      "debug": true,
+      "stdout": "18:20\r\n",
+      "cSha256": "1be5692e9259632270075a6af71fb61ef33d55e1d24d2e67cf2f364ee137bafe"
+    },
+    {
+      "label": "pinned-native-BBCSDL",
+      "status": "completed",
+      "stdout": "18:70\r\n"
+    },
+    {
+      "label": "pinned-wasm-BBCSDL",
+      "status": "completed",
+      "stdout": "18:70\r\n"
+    }
+  ],
+  "limits": "Linux x64 compiler execution and the locally available pinned native/WASM interpreters only. No compiler error-line fix is included in this debugger feature. The independent handler-breakpoint probe uses the separately qualified continued-FN/ERL fixture."
+}

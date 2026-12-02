@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "command": "node --test tests/compiler-debug-host.test.mjs tests/compiler-debug-cli.test.mjs",
+  "testedCheckout": "/workspace/scratch/7ae8544a6a06/review-basic-lines",
+  "testedCommit": "b2f7291",
+  "composition": ["a14829f56f073ea9e76ab1f2ed212e97365e050c", "518ff224d19c0f1ddffd32f220fa26479bc3a16f", "9243c96a58d7666ca95dfac3d35bb0e3aa5859e8"],
+  "implementationIdentity": "git diff --stat HEAD 6196591 -- src/compiled-debug-session.mjs src/debug-protocol.mjs src/compiler/runtime.mjs src/debug-cli.mjs tests/compiler-debug-host.test.mjs tests/compiler-debug-session.test.mjs tests/compiler-debug-cli.test.mjs returned empty",
+  "tests": 24,
+  "passed": 24,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "durationMs": 20679.547072,
+  "receiptType": "Summary of observed tool output; not a verbatim captured test log."
+}

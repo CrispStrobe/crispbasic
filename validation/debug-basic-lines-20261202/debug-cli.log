@@ -1,0 +1,24 @@
+✔ debug CLI --help prints usage and interactive commands (141.936559ms)
+✔ debug CLI runs scripted breakpoints, stepping, variable inspection, and clean exit as JSON (662.067943ms)
+✔ debug CLI distinguishes BASIC breakpoints from physical rows and keeps the physical default (2458.206463ms)
+✔ debug CLI adds and clears BASIC breakpoints and maps listing markers through numbered blank lines (499.137963ms)
+✔ debug CLI BASIC mode accepts auto-numbered source and the highest supported BASIC line (846.042502ms)
+✔ debug CLI rejects invalid line kinds and BASIC breakpoint ranges before opening the source (960.545741ms)
+✔ debug CLI keeps an interactive BASIC-line session usable after an invalid breakpoint command (463.316246ms)
+✔ debug CLI supports watch, unwatch, print, and where commands (514.698435ms)
+✔ debug CLI supports clean mid-session quit termination (490.860669ms)
+✔ debug CLI reports a BASIC runtime failure to scripts and the calling shell (321.66691ms)
+✔ debug CLI timeout closes an idle interactive prompt without another input byte (2354.156277ms)
+✔ debug CLI refuses mistyped and malformed scripts before opening the source (523.899767ms)
+✔ debug CLI treats interactive EOF as a clean quit (366.56274ms)
+✔ debug CLI accepts successful empty and comment-only programs without an entry stop (465.378711ms)
+✔ debug CLI reaps and removes its owned build on SIGINT and SIGTERM (865.56915ms)
+✔ debug CLI bounds cumulative scalar transcripts independently of per-event limits (8286.5643ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20347.453258
