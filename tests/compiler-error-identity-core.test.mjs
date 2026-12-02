@@ -45,8 +45,9 @@ test('runtime error identity corrections retain C99 and compact target boundarie
         for (const target of listCompilerTargets()) {
             if (target.numericProfile === 'portable-integer') {
                 const line = fixture.id === 'continued-dim-negative-bound' ? 3 : 1;
+                const code = line === 3 ? 'target-capacity' : 'target-profile';
                 assert.throws(() => compileSource(fixture.source, {target: target.id}), error =>
-                    error instanceof CompileError && error.code === 'target-profile' && error.line === line);
+                    error instanceof CompileError && error.code === code && error.line === line);
             } else {
                 assert.equal(compileSource(fixture.source, {target: target.id}).metadata.target, target.id);
             }
