@@ -639,15 +639,17 @@ export const onErrorUncaughtCases = [
     }
 ];
 
-export function registerCompilerOnError({name, createSession, numericProfile = 'native-bbcsdl'}) {
+export function registerCompilerOnError({name, createSession, numericProfile = 'native-bbcsdl', armv7Native = false}) {
     for (const fixture of [...onErrorCases, ...onErrorScopeCases, ...errorLineCases]) {
         test(`compiler ON ERROR / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());
             const reference = await session.run(fixture.source, {filename: 'on-error.bas'});
             assert.equal(reference.status, 'completed', JSON.stringify(reference));
-            if (fixture.output !== undefined)
-                assert.deepEqual(Buffer.from(reference.output), Buffer.from(fixture.output));
+            const expected = armv7Native && fixture.nativeArmv7Output !== undefined
+                ? fixture.nativeArmv7Output : fixture.output;
+            if (expected !== undefined)
+                assert.deepEqual(Buffer.from(reference.output), Buffer.from(expected));
             const compiled = await execute(await build(await workspace(t), fixture.source, [], numericProfile));
             assert.equal(compiled.status, 0, compiled.stderr.toString());
             assert.deepEqual(compiled.stdout, Buffer.from(reference.output));

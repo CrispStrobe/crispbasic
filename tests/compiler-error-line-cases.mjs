@@ -5,6 +5,11 @@
 // Eight "cursor only" probes isolate source location. Preserved full probes
 // separately record existing SQR/DIM/initializer error-identity mismatches;
 // these cases do not establish parity for those error codes or messages.
+// Native ARMv7's qualified real-to-% assignment maps 1E100 to -1, including
+// READ and array initializer stores. Preserve the four original programs and
+// their default error anchors, but give that explicit target its own result.
+// Companion programs print the stored values so silent completion cannot hide
+// a missing assignment. WASM/binary64 retains checked conversion on every CPU.
 export const errorLineCases = [
     {
         "name": "source cursor: div-rhs-record",
@@ -89,7 +94,8 @@ export const errorLineCases = [
     {
         "name": "source cursor: assignment-overflow-after-continuation",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1E100\\\n70 \\+0\n100 END\n",
-        "output": "20:70:Number too big\r\n"
+        "output": "20:70:Number too big\r\n",
+        "nativeArmv7Output": ""
     },
     {
         "name": "source cursor only: continued-dim-negative-bound",
@@ -114,7 +120,8 @@ export const errorLineCases = [
     {
         "name": "source cursor: read-data-overflow",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n100 END\n200 DATA 1E100\n",
-        "output": "20:200:Number too big\r\n"
+        "output": "20:200:Number too big\r\n",
+        "nativeArmv7Output": ""
     },
     {
         "name": "source cursor: unnumbered-after-rhs",
@@ -149,12 +156,38 @@ export const errorLineCases = [
     {
         "name": "source cursor: array-initializer-first-value-overflow",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1E100,\\\n70 \\2\n100 END\n",
-        "output": "20:20:Number too big\r\n"
+        "output": "20:20:Number too big\r\n",
+        "nativeArmv7Output": ""
     },
     {
         "name": "source cursor: array-initializer-later-value-overflow",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1,\\\n70 \\1E100\n100 END\n",
-        "output": "20:70:Number too big\r\n"
+        "output": "20:70:Number too big\r\n",
+        "nativeArmv7Output": ""
+    },
+    {
+        "name": "source cursor: continued assignment prints its stored integer",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=1E100\\\n70 \\+0\n90 PRINT ;x%\n100 END\n",
+        "output": "20:70:Number too big\r\n",
+        "nativeArmv7Output": "-1\r\n"
+    },
+    {
+        "name": "source cursor: numeric DATA prints its stored integer",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 dummy%=1+\\\n30 \\1\n70 READ n%\n90 PRINT ;n%\n100 END\n200 DATA 1E100\n",
+        "output": "20:200:Number too big\r\n",
+        "nativeArmv7Output": "-1\r\n"
+    },
+    {
+        "name": "source cursor: first initializer conversion preserves later stores",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1E100,\\\n70 \\2\n90 PRINT ;a%(0);\",\";a%(1)\n100 END\n",
+        "output": "20:20:Number too big\r\n",
+        "nativeArmv7Output": "-1,2\r\n"
+    },
+    {
+        "name": "source cursor: later initializer conversion preserves earlier stores",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%()=1,\\\n70 \\1E100\n90 PRINT ;a%(0);\",\";a%(1)\n100 END\n",
+        "output": "20:70:Number too big\r\n",
+        "nativeArmv7Output": "1,-1\r\n"
     },
     {
         "name": "source cursor only: array-query-axis-later-record",
