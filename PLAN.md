@@ -973,6 +973,15 @@ continues to apply.
   nested string/array program remains unchanged and is anchored by both
   interpreters. Same-frame, caller, formal, PRIVATE, rethrow and ordinary-return
   cases distinguish the error checkpoint from normal scope restoration.
+- **Recorded follow-up: repeated structure `DIM`**: a separate reduced program
+  with `PRIVATE a{}`, repeated `DIM a{text$}` and `a.text$+="x"` prints `x`,
+  then `xx` in both interpreters; the compiler prints `x`, then `x`. The
+  discrepancy also occurs without error handling. Preserve the existing
+  initialization/alias rules while correcting repeated structure construction,
+  and qualify both numeric profiles before claiming a repair. The exact
+  [four-route counterexample](https://github.com/CrispStrobe/crispbasic/blob/452674c309abf0adca61b3596e07d6e3e4b7812a/validation/debug-release-followthrough-20261202/private-struct-repeat-dim.json)
+  is retained. The error-scope structure fixture dimensions once to isolate
+  scope behavior from this separate construction defect.
 - **Scope**:
   1. If an ACK C89 compiler target profile is adopted downstream, qualify an
      explicit C89/ACK profile in `src/compiler/` without weakening existing C99
