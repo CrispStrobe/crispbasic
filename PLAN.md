@@ -7,43 +7,49 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-02
 
-The active follow-up is [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63).
-It preserves current #60 (`59f3079e`), the debugger CLI #61 (`07ef930b`) and
-release-package verifier #62 (`9d8b862b`) as ancestry. Review found reproducible
-CLI exit-status/lifecycle defects, package-inventory false passes and eight
-Windows x64 access violations in #60's earlier caught-error fixtures. Scoped
-repairs and regression tests are included in this follow-up; complete hosted
-qualification against current `main` remains required. The supplier and
-downstream pins described below have not advanced.
+[PR #63](https://github.com/CrispStrobe/crispbasic/pull/63) merged as
+`3fb9f583dd0a52ffe9f0ea53e405934f3d78f348` after its complete 26-job gate.
+It preserves #60 (`59f3079e`), debugger CLI #61 (`07ef930b`), release verifier
+#62 (`9d8b862b`) and their repairs. [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64)
+then merged as `7d7134cddf2035773da888157ab07e2a674c33be`, adding native
+BASIC-line breakpoints. The exact merge tree is the previously tested #64 tree
+`0ab6e786c44249daae665c6c61de29dda53ea1fd`. All ten source refs deleted by
+GitHub during these integrations were restored at their original heads.
 
-A separate continuation, [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64), starts from #63
-head `a14829f56f073ea9e76ab1f2ed212e97365e050c` and implements the next
-Priority 13 slice: BASIC-line breakpoint selection for the native debugger.
-It preserves all contributing source histories and now includes #63's minimal
-ARM64 error-profile repair `5fa18dc08e538102ebafa10df3843505fd25343f`.
-That repair follows an actual hosted failure: invalid `RESTORE ERROR` selected
-catchable WASM behavior from native ARM's binary64 storage macro, causing a
-loop. Selection now follows the existing error-profile constant. The original
-fixture and 1,000 ms budget are unchanged; six cross-storage/profile
-regressions, the 11-test error-core suite and 82 native/WASM error comparisons
-pass locally. The current #63 native ARM job also passes; the complete hosted
-gate remains required. The session API and CLI keep physical lines as their default; the
-new selector uses the same statement hooks and bounded breakpoint set.
-The current #64 stacked gate passes; it still requires qualification against
-the actual main base after #63 integrates. No earlier job result qualifies a
-later head or integration base.
+The #64 intake exposed a qualification-policy defect: GitHub's live Actions
+`run.pull_requests[].base` changed after retargeting, but the executed checkout
+remained the old stacked merge `79297af116252e7a7ffd3606ed0925b9cb2379ac`.
+Its green jobs therefore do not establish fresh qualification against actual
+main, despite the identical final source tree. The active
+[PR #65](https://github.com/CrispStrobe/crispbasic/pull/65) now includes a
+reviewed correction: every selected successful job must identify the exact
+current test-merge in its initial pinned checkout log. Missing, stale or
+contradictory checkout evidence fails closed. Existing parent checks, holds,
+review vetoes and retry rules remain in force; see
+[the integration contract](.github/README.md#automatic-integration).
 
-The next compiler correction is
-[PR #65](https://github.com/CrispStrobe/crispbasic/pull/65), stacked on #64 at
-`6815a0ae957dc84b63a98ec187365305c2766445`. It preserves the exact continued-DIV
-counterexample and synchronizes BASIC error records with the existing physical
-evaluation cursor. The DATA reader preserves the failing DATA record and
-restores the READ cursor after success. Debugger hooks and the ordinary runtime
-are unchanged. Its own qualification is separate from the preceding PRs.
-The intake review found #63 at 25/26 required jobs, waiting for macOS ARM64
-runner capacity, and #64 at 26/26 against its stacked base. Actual ARM64 and
-Windows execution of #63 now pass. These observations do not replace fresh
-current-main qualification after either base advances.
+#65 preserves its original continued-DIV counterexample and error-cursor
+implementation, plus the actual #63/#64 merge ancestry. Its first hosted
+ARMv7 run found four incorrect cross-target output anchors: native ARMv7
+already stores `1E100` as `-1` in `%` destinations, while x64, AArch64 and the
+explicit binary64 profile raise error 20. The unchanged programs now have
+explicit ARMv7 expectations, using the existing native test-target identity.
+Four added companions print the scalar, DATA and array values so successful
+stores are observable. The production compiler/runtime is unchanged by this
+repair, and all original error anchors remain active on the other profiles.
+The cancelled macOS ARM64 SDL job never acquired a runner or executed a step.
+
+The repaired candidate remains held for complete fresh current-head/main
+qualification, including real ARMv7 execution and the original full-strength
+sanitizer gate. Local qualification passes 402 source tests, 99 workflow-policy
+tests, 1,061 native and 952 WASM compiler-parity tests, with no skips in those
+suites. The complete compiler suite records 599 passes, 35 explicit local
+tool/platform skips and the unchanged LeakSanitizer/ptrace host failure.
+The separate 180-test error suite passes without skips. Counts overlap.
+No release or downstream repin is included; both downstream locks still name
+supplier `944b88cc` as described below.
+
+### Preserved implementation and qualification history
 
 Independent native/WASM review also exposed an older error-scope defect: the
 compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
