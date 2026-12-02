@@ -83,7 +83,7 @@ for (const numericProfile of ['native-bbcsdl', 'binary64']) {
             if (process.platform === 'linux') flags.push('-fno-pie', '-no-pie');
         }
         const directory = await workspace(t);
-        for (const fixture of matrixDestinationCases) {
+        for (const fixture of matrixDestinationCases.filter(fixture => numericProfile !== 'binary64' || !fixture.nativeOnly)) {
             const result = await execute(await build(directory, fixture.source, flags, numericProfile));
             assert.equal(result.status, 0, `${fixture.name}: ${result.stderr}`);
             assert.deepEqual(result.stdout, Buffer.from(fixture.output, 'latin1'), fixture.name);
