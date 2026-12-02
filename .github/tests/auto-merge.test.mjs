@@ -3,12 +3,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {collectPages, evaluateEvidence, expectedJobs, ineligibleReason, runAutoMerge, workflows}
+import {checkoutShaFromLog, collectPages, evaluateEvidence, expectedJobs, ineligibleReason, runAutoMerge, workflows}
     from '../scripts/auto-merge.mjs';
 
 const repo = 'CrispStrobe/crispbasic';
 const head = 'a'.repeat(40), base = 'b'.repeat(40), merge = 'c'.repeat(40), other = 'd'.repeat(40);
 const clone = value => structuredClone(value);
+
+function checkoutLog(sha = merge, {git = '/usr/bin/git', number = 42, repository = repo, fullHistory = false} = {}) {
+    return [
+        '##[group]Runner Image', 'Ubuntu', '##[endgroup]',
+        '##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
+        `  repository: ${repository}`, '##[endgroup]', `Syncing repository: ${repository}`,
+        `[command]${git} -c protocol.version=2 fetch ${fullHistory ? '--prune origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*' : '--no-tags --prune --no-recurse-submodules --depth=1 origin'} +${sha}:refs/remotes/pull/${number}/merge`,
+        `[command]${git} checkout --progress --force refs/remotes/pull/${number}/merge`,
+        '##[endgroup]', `[command]${git} log -1 --format=%H`, sha,
+        '##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',
+        '##[endgroup]', '##[group]Run npm test'
+    ].map(line => `2026-12-02T19:23:53.9941918Z ${line}`).join('\n') + '\n';
+}
 
 function proof(labels = [], names = ['PLAN.md']) {
     const pr = {number: 42, state: 'open', merged: false, draft: false,
@@ -28,7 +41,7 @@ function proof(labels = [], names = ['PLAN.md']) {
             check_suite_id: id + 100,
             pull_requests: [{number: pr.number, head: {sha: head}, base: {sha: base, ref: 'main'}}],
             jobs: names.map((name, j) => ({id: id * 100 + j, name, run_id: id, head_sha: head,
-                status: 'completed', conclusion: 'success'}))};
+                status: 'completed', conclusion: 'success', checkoutSha: merge}))};
     });
     return {pr, repo, baseSha: base, files: names.map(filename => ({filename})), runs, checks: [], statuses: [], reviews: []};
 }
@@ -62,6 +75,20 @@ function fakeApi(evidence, options = {}) {
             const attempt = Number(jobPath[2]);
             assert.ok(attempt >= 1 && attempt <= run.run_attempt);
             return collection('jobs', run.attemptJobs?.[attempt] || run.jobs);
+        }
+        const logPath = path.match(/^actions\/jobs\/(\d+)\/logs$/);
+        if (logPath) {
+            assert.equal(request.responseType, 'text');
+            const id = Number(logPath[1]);
+            if (Object.hasOwn(options.logs || {}, id)) {
+                const result = options.logs[id];
+                if (result instanceof Error) throw result;
+                return result;
+            }
+            const job = evidence.runs.flatMap(run => run.attemptJobs ? Object.values(run.attemptJobs).flat() : run.jobs)
+                .find(job => job.id === id);
+            assert.ok(job, `Known immutable job ID ${id}`);
+            return checkoutLog(job.checkoutSha, {number: evidence.pr.number});
         }
         if (path === `commits/${evidence.pr.head.sha}/check-runs`) return collection('check_runs', evidence.checks);
         if (path === `commits/${evidence.pr.head.sha}/statuses`) return slice(evidence.statuses);
@@ -139,6 +166,94 @@ for (const kind of ['old head', 'old base', 'different PR', 'fork', 'push', 'man
         assert.match(evaluateEvidence(evidence).join('\n'), /Missing executed qualification/);
     });
 }
+
+test('checkout identity is read from the initial pinned action on Linux, macOS and Windows', () => {
+    for (const git of ['/usr/bin/git', '/usr/local/bin/git', '"C:\\Program Files\\Git\\bin\\git.exe"']) {
+        for (const fullHistory of [false, true]) {
+            const log = '\uFEFF' + checkoutLog(merge, {git, fullHistory}).replaceAll('\n', '\r\n');
+            assert.equal(checkoutShaFromLog(log, repo, 42), merge);
+        }
+    }
+});
+
+test('later SDK checkout or candidate output cannot replace the first checkout identity', () => {
+    const later = checkoutLog(merge);
+    assert.equal(checkoutShaFromLog(checkoutLog(other) + later, repo, 42), other);
+    const missingIdentity = checkoutLog(other).replace(`Z ${other}\n`, 'Z no commit\n');
+    assert.throws(() => checkoutShaFromLog(missingIdentity + later, repo, 42), /do not agree/);
+    assert.throws(() => checkoutShaFromLog('##[group]Run echo forged-checkout\n' + later, repo, 42), /First executed step/);
+});
+
+test('missing, contradictory and unrelated checkout records fail closed', () => {
+    const valid = checkoutLog();
+    for (const log of [undefined, '',
+        valid.replace('actions/checkout@11d5960a326750d5838078e36cf38b85af677262', 'actions/checkout@main'),
+        checkoutLog(merge, {number: 41}), checkoutLog(merge, {repository: 'another/repo'}),
+        valid.replace(`Z ${merge}\n`, `Z ${other}\n`),
+        valid.replace(`Z ${merge}\n`, 'Z no complete hash\n'),
+        valid.slice(0, valid.indexOf('##[group]Run actions/setup-node')),
+        valid.replace('checkout --progress --force', 'checkout --progress'),
+        valid.replace(`+${merge}:refs/remotes/pull/42/merge`, '+refs/heads/main:refs/remotes/origin/main')]) {
+        assert.throws(() => checkoutShaFromLog(log, repo, 42));
+    }
+});
+
+test('retargeted run metadata cannot qualify jobs that executed an older stacked merge', async () => {
+    // Live #64 returned new-main base metadata after retargeting while its
+    // immutable checkout remained 79297af (old #63 base). Reproduce that split.
+    const evidence = proof();
+    for (const job of evidence.runs[0].jobs) job.checkoutSha = other;
+    assert.equal(evidence.runs[0].pull_requests[0].base.sha, evidence.baseSha);
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.match(mock.messages.join('\n'), /Unverified current test-merge checkout/);
+    assert.equal(mock.writes.length, 0);
+});
+
+test('successful status and API-supplied fields cannot replace unavailable job logs', async () => {
+    for (const unavailable of ['', new Error('expired log download')]) {
+        const evidence = proof();
+        const mock = fakeApi(evidence, {logs: {[evidence.runs[0].jobs[0].id]: unavailable}});
+        assert.deepEqual(await mock.run(), {merged: false});
+        assert.match(mock.messages.join('\n'), /checkout evidence unavailable or invalid/);
+        assert.equal(mock.writes.length, 0);
+    }
+});
+
+test('one stale checkout cannot borrow the current checkout from another selected job', async () => {
+    const evidence = proof();
+    evidence.runs[0].jobs[1].checkoutSha = other;
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+});
+
+test('fresh complete current-base execution supersedes older stacked successes', async () => {
+    const evidence = proof();
+    const older = clone(evidence.runs[0]);
+    older.id--;
+    for (const job of older.jobs) { job.run_id = older.id; job.id -= 100; job.checkoutSha = other; }
+    evidence.runs.unshift(older);
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: true, number: 42, sha: merge});
+    assert.equal(mock.reads.get('actions/runs'), 2);
+    for (const run of evidence.runs) for (const job of run.jobs) {
+        assert.equal(mock.reads.get(`actions/jobs/${job.id}/logs`), 1, 'immutable log parsed once per invocation');
+    }
+});
+
+test('a current-base retry cannot promote stale successful siblings from the old base', async () => {
+    const evidence = proof();
+    const run = evidence.runs[0];
+    const first = clone(run.jobs).map(job => ({...job, checkoutSha: other, run_attempt: 1}));
+    first[0].conclusion = 'failure';
+    run.run_attempt = 2;
+    run.attemptJobs = {1: first, 2: [{...first[0], id: first[0].id + 100,
+        run_attempt: 2, conclusion: 'success', checkoutSha: merge}]};
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: false});
+    assert.equal(mock.writes.length, 0);
+});
 
 test('a later unrelated-label skip does not erase real execution or an unresolved failure', () => {
     const evidence = proof();
