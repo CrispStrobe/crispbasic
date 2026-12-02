@@ -28,6 +28,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   Discarded PRIVATE control records keep that declaration active. Normal returns
   still restore retained saves. Native/WASM oracle regressions preserve the
   exact counterexample and cover scalar, array and structure ownership.
+  Invalid `RESTORE ERROR` cannot revive a discarded local checkpoint and keeps
+  the native/binary64 reference error behavior.
 
 - **Native binary file records**: opt-in `PRINT#` and `INPUT#` use the pinned
   BBCSDL default five-byte numeric records and CR-terminated strings. The

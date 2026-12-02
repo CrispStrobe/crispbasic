@@ -20,7 +20,7 @@ Independent native/WASM review also exposed an older error-scope defect: the
 compiler restored abandoned LOCAL and parameter bindings, whereas BBCSDL
 retains their current values. #63 now discards the saved ownership at the
 handler checkpoint and preserves PRIVATE's active-site behavior. The exact
-counterexample is retained, with 68 native/WASM differential checks and repeated
+counterexample is retained, with native/WASM differential checks and repeated
 allocation/sanitizer checks. Actual Windows execution remains required to
 qualify the separate MinGW jump-mode repair.
 
@@ -973,6 +973,9 @@ continues to apply.
   nested string/array program remains unchanged and is anchored by both
   interpreters. Same-frame, caller, formal, PRIVATE, rethrow and ordinary-return
   cases distinguish the error checkpoint from normal scope restoration.
+  Invalid `RESTORE ERROR` is checked before modifying the handler chain, with
+  each interpreter profile's error behavior and the exact discarded-checkpoint
+  regression preserved.
 - **Recorded follow-up: repeated structure `DIM`**: a separate reduced program
   with `PRIVATE a{}`, repeated `DIM a{text$}` and `a.text$+="x"` prints `x`,
   then `xx` in both interpreters; the compiler prints `x`, then `x`. The

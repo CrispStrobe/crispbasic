@@ -653,6 +653,12 @@ This prints `inner` twice. Moving `LOCAL s$` before `ON ERROR LOCAL` makes the
 final line `global`, while the handler still prints `inner`. Parameter saves
 also precede a handler established inside the called procedure.
 
+`RESTORE ERROR` requires the current handler to be local. An invalid restore
+leaves the handler chain intact and reports `ON ERROR not LOCAL`: untrappable
+error 512 in the native profile, or catchable error 255 in the binary64 profile,
+matching the two pinned interpreters. `LOCAL ERROR` alone does not establish a
+local handler. Valid local restoration can rethrow to an outer handler.
+
 Discarded saves release their old scalar, array and structure ownership without
 freeing the current bindings. PRIVATE control records follow the active-site
 rule described above. These semantics are checked against both pinned native
