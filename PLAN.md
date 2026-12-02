@@ -96,6 +96,28 @@ The checkpoint branches retain the reviewed source trees, and the separate
 oracle provenance and qualification receipts. No release or downstream repin
 is implied by creating or reviewing the candidate.
 
+The reviewed code checkpoint
+`c5bae93af5549c96c738e5f3840a8e498cd19aa4` has exact tree
+`d22caea26dc292fd8f758d63b9903c69479e8947`. Complete local qualification
+passed 382 source tests, 90 workflow contracts, 927 native compiler parity
+tests and 818 WASM compiler parity tests, all without skips. The exact
+870-file consumer export passed its own 382 source tests; the repository
+execution corpus passed 170 compiled executions and 154 exact comparisons
+across 97 programs with zero unexpected failures. The full compiler suite
+recorded 526 passes, 35 explicit platform/toolchain skips and one local
+LeakSanitizer/ptrace failure before debugger startup. The separate 16-test
+address/UB debugger diagnostic disables leak detection only for that local
+diagnostic and is not leak qualification. Full-strength sanitizer execution
+and the complete selected platform qualification remain required.
+
+[The immutable complete local receipts and independent final review](https://github.com/CrispStrobe/crispbasic/blob/fd6ae408f4c6c467c81cdf7070dc3138c647de2b/validation/next-wave-integration-20261202/README.md)
+preserve original failures, oracle/source identities, actual commands and
+publication mappings. All five original PR heads remain in ancestry and all
+14 interpreter build inputs match the qualified supplier. Component PRs
+#52 and #56–#59 carry `hold` while #60 receives the single complete current-base
+qualification; their source refs remain intact. This documentation follow-through
+changes no compiler, runtime, test, workflow, lock or qualification policy.
+
 The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
 is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
 with the Linux/macOS boundary explicit for native compiled SDL graphics.

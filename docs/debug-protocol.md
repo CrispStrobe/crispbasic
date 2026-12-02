@@ -112,8 +112,9 @@ bindings.
 
 ## Qualification
 
-`npm run test:compiler` includes both debugger test files, so the existing
-Linux and macOS compiler jobs execute the host and generated-code regressions.
+`npm run test:compiler` includes the debugger host, generated-session and
+combined record tests, so the existing Linux and macOS compiler jobs execute
+the transport and generated-code regressions.
 The tests cover malformed transport, bounded output/events, process-group
 cleanup, stepping, exact snapshots, global/local error unwinding, cancellation
 and managed file-cache flushing. The dedicated ASan/UBSan test remains a
