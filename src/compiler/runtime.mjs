@@ -1000,10 +1000,9 @@ static void cb_array_expression_dot(const cb_array *dst,cb_var *values,const cb_
     rb=rhs->bounds[0];
     cb=rhs->dimensions==2?rhs->bounds[1]:1;
     if(ca!=rb)cb_fail("type mismatch in matrix dot product");
-    if(lhs->dimensions==2&&rhs->dimensions==2){if(dst->dimensions!=2||dst->bounds[0]!=ra||dst->bounds[1]!=cb)cb_fail("type mismatch in matrix dot product");}
-    else if(lhs->dimensions==2){if(dst->dimensions!=1||dst->bounds[0]!=ra)cb_fail("type mismatch in matrix dot product");}
-    else if(rhs->dimensions==2){if(dst->dimensions!=1||dst->bounds[0]!=cb)cb_fail("type mismatch in matrix dot product");}
-    else{if(dst->dimensions!=1||dst->bounds[0]!=1)cb_fail("type mismatch in matrix dot product");}
+    if(dst->dimensions==2){if(dst->bounds[0]!=ra||dst->bounds[1]!=cb)cb_fail("type mismatch in matrix dot product");}
+    else if(dst->dimensions==1){if(!((ra==1&&dst->bounds[0]==cb)||(cb==1&&dst->bounds[0]==ra)))cb_fail("type mismatch in matrix dot product");}
+    else cb_fail("type mismatch in matrix dot product");
     for(i=0;i<ra;i++)for(j=0;j<cb;j++) {
         cb_value acc=cb_integer_value(0);
         for(k=0;k<ca;k++)

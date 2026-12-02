@@ -83,7 +83,14 @@ export const arrayExpressionCases = [
         'PRINT ;b%%(0)-a%%(0);",";b%%(1)-a%%(1)', 'END'),
         output: '4.2949673E9\r\n2,2\r\n', nativeOnly: true},
     {name: 'continued array operands and operators retain evaluation order', source: source(
-        'DIM a%(2),b%(2)', 'b%()=1,2,3', 'a%()=b%()+\\', '\\2*3', show('a%'), 'END'), output: '7,8,9\r\n'}
+        'DIM a%(2),b%(2)', 'b%()=1,2,3', 'a%()=b%()+\\', '\\2*3', show('a%'), 'END'), output: '7,8,9\r\n'},
+    {name: 'matrix dot product accepts 1D and 2D singleton-axis destination shapes', source: source(
+        'DIM a(2),b(2),c(0,0),m(1,2),v(1,0),n(2,1),r(0,1),p(0,1),q(1,0),s(0)',
+        'a()=3,4,5:b()=4,3,5:c()=a().b()',
+        'm()=1,2,3,4,5,6:v()=m().a()',
+        'n()=1,2,3,4,5,6:r()=a().n()',
+        'p()=2,3:q()=4,5:s()=p().q()',
+        'PRINT ;c(0,0);",";v(0,0);",";v(1,0);",";r(0,0);",";r(0,1);",";s(0)', 'END'), output: '49,26,62,40,52,23\r\n'}
 ];
 
 export const arrayExpressionErrors = [
