@@ -1162,7 +1162,12 @@ class Parser {
         }
         if (this.take('PRINT')) {
             if (this.take('#')) {
-                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.primary();
+                const items = [];
+                while (this.take(',')) items.push(this.expression());
+                return {kind: 'file-print', ch, items, t};
             }
             const items = [];
             while (!this.endStatement()) {
@@ -1466,7 +1471,12 @@ class Parser {
         }
         if (this.take('INPUT')) {
             if (this.take('#')) {
-                this.error(this.allowFileIO ? fileRecordDiagnostic : fileIODiagnostic, t, 'unsupported-file-io');
+                if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
+                this.hasFileIO = true;
+                const ch = this.primary();
+                const variables = [];
+                while (this.take(',')) variables.push(this.variable());
+                return {kind: 'file-input', ch, variables, t};
             }
             const lineMode = !!this.take('LINE');
             const items = [];
@@ -3003,6 +3013,24 @@ class Generator {
                 this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
                 const pos = this.expression(s.pos);
                 this.emit(`cb_file_ptr_set(${ch}, ${pos});`);
+                break;
+            }
+            case 'file-print': {
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                for (const item of s.items) {
+                    const val = this.expression(item);
+                    this.emit(`cb_file_print_item(${ch}, ${val});`);
+                }
+                break;
+            }
+            case 'file-input': {
+                const channel = this.expression(s.ch), ch = this.fresh('file_channel');
+                this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
+                for (const v of s.variables) {
+                    const p = this.pointer(v);
+                    this.emit(`cb_file_input_item(${ch}, ${p});`);
+                }
                 break;
             }
             case 'report':

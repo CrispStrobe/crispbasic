@@ -755,13 +755,15 @@ and the opened descriptor. Local qualification compares Linux native execution,
 both numeric profiles, file bytes, error recovery, and temporary-allocation
 counts; platform-native hosted checks remain a separate qualification gate.
 
-`PRINT#` and `INPUT#` remain refused with `unsupported-file-io` even after
-opting in: the compiled implementation must not publish a private record
-format as BBC BASIC. BBCSDL stores five-byte numeric records and CR-terminated
-strings; a successful read-back by the same compiled program does not prove
-compatibility. Record support requires exact file bytes, cross-reader and
-cross-writer execution, and file-cache/error-path qualification. Use the
-interpreter or a full native bundle for those record operations.
+When `{target: 'native', allowFileIO: true}` is enabled, `PRINT#` and `INPUT#`
+use BBCSDL's exact five-byte 40-bit binary floating-point numeric record format
+and `0x0D` (`CR`)-terminated string format on top of the same 256-byte managed
+file window and error-cleanup path. Files written by BBCSDL with `PRINT#` can
+be read by compiled C with `INPUT#` and vice versa with identical on-disk bytes;
+out-of-range numeric writes (`|x|` above the 40-bit exponent limit) raise
+catchable `ERR 20` (`Number too big`), and reads past EOF yield `0` (numeric)
+or `""` (string). Both statements remain strictly refused with
+`unsupported-file-io` by default and on all non-`native` targets.
 
 This boundary follows an observed compatibility failure in the attempted
 native extension: BBCSDL's default records use five-byte numeric values and

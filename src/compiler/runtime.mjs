@@ -2061,4 +2061,86 @@ static void cb_file_ptr_set(int64_t channel, cb_value pos_val) {
     file->cursor = file->loaded = 0;
     file->active = 0;
 }
+static void cb_file_print_item(int64_t channel, cb_value value) {
+    struct cb_file_state *file;
+    size_t i;
+    cb_file_argument = value;
+    cb_file_argument_active = 1;
+    file = cb_file_handle(channel);
+    if (value.string) {
+        for (i = 0; i < value.text->length; i++) cb_file_write_byte(file, value.text->data[i]);
+        cb_file_write_byte(file, 13);
+    } else {
+        long double x = cb_number(value);
+        if (!isfinite(x)) cb_file_error(20, "Number too big");
+        if (x == 0.0L) {
+            for (i = 0; i < 5; i++) cb_file_write_byte(file, 0);
+        } else {
+            int neg = x < 0.0L, exp = 0, biased;
+            long double ax = neg ? -x : x;
+            long double m = frexpl(ax, &exp);
+            uint64_t scaled = (uint64_t)(m * 4294967296.0L + 0.5L);
+            if (scaled >= 4294967296ULL) { scaled >>= 1; exp++; }
+            biased = exp + 127;
+            if (biased <= 0) {
+                for (i = 0; i < 5; i++) cb_file_write_byte(file, 0);
+            } else if (biased > 255) {
+                cb_file_error(20, "Number too big");
+            } else {
+                uint32_t mant = ((uint32_t)scaled & 0x7FFFFFFFu) | (neg ? 0x80000000u : 0u);
+                cb_file_write_byte(file, (unsigned char)(mant & 255u));
+                cb_file_write_byte(file, (unsigned char)((mant >> 8) & 255u));
+                cb_file_write_byte(file, (unsigned char)((mant >> 16) & 255u));
+                cb_file_write_byte(file, (unsigned char)((mant >> 24) & 255u));
+                cb_file_write_byte(file, (unsigned char)biased);
+            }
+        }
+    }
+    cb_file_cleanup();
+}
+static void cb_file_input_item(int64_t channel, cb_var *target) {
+    struct cb_file_state *file = cb_file_handle(channel);
+    int at_end;
+    if (target->kind == 2) {
+        size_t capacity = 64, length = 0;
+        unsigned char *bytes = cb_allocate(capacity);
+        cb_value result;
+        int byte;
+        cb_file_line_bytes = bytes;
+        for (;;) {
+            byte = cb_file_read_byte(file, &at_end);
+            if (at_end || byte == 13) break;
+            if (length == capacity) {
+                unsigned char *larger;
+                if (capacity > SIZE_MAX / 2) cb_file_unsupported("out of memory");
+                capacity *= 2;
+                larger = realloc(bytes, capacity);
+                if (!larger) cb_file_unsupported("out of memory");
+                bytes = larger;
+                cb_file_line_bytes = bytes;
+            }
+            bytes[length++] = (unsigned char)byte;
+        }
+        result = cb_string_value(bytes, length);
+        cb_file_cleanup();
+        cb_set(target, result);
+    } else {
+        unsigned char b[5] = {0, 0, 0, 0, 0};
+        size_t i;
+        for (i = 0; i < 5; i++) {
+            int byte = cb_file_read_byte(file, &at_end);
+            if (at_end) break;
+            b[i] = (unsigned char)byte;
+        }
+        if (b[4] == 0) {
+            cb_set(target, cb_integer_value(0));
+        } else {
+            int neg = (b[3] & 0x80u) != 0;
+            uint32_t mant = (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | (((uint32_t)b[3] | 0x80u) << 24);
+            long double val = ldexpl((long double)mant, (int)b[4] - 127 - 32);
+            if (neg) val = -val;
+            cb_set(target, cb_number_value(val));
+        }
+    }
+}
 `;
