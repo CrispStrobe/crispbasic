@@ -16,7 +16,14 @@ export const compilerInputPromptCases = [
     ['semicolon after a promptless variable preserves suppressed questions', 'INPUT\'A;B\nPRINT ;A;",";B\nEND\n', '1\n2\n', '\r\n\r\n\r\n1,2\r\n'],
     ['semicolon after a prompted variable preserves suppressed questions', 'INPUT "X"A;B\nPRINT ;A;",";B\nEND\n', '1\n2\n', 'X\r\n\r\n1,2\r\n'],
     ['semicolon retains questions when enabled by the prompt', 'INPUT "X";A;B\nPRINT ;A;",";B\nEND\n', '1\n2\n', 'X? \r\n? \r\n1,2\r\n'],
-    ['trailing newline after variable', 'INPUT "X";A\'\nPRINT A\nEND\n', '8\n', 'X? \r\n\r\n         8\r\n']
+    ['trailing newline after variable', 'INPUT "X";A\'\nPRINT A\nEND\n', '8\n', 'X? \r\n\r\n         8\r\n'],
+    ['continued DIM and structure-array parameters retain shared-line INPUT prompt state', [
+        'DIM rows{(1) qty%,\\', '\\tag$}',
+        'PROCread(rows{()})',
+        'PRINT ;DIM(rows{()});":";rows{(1)}.qty%;":";rows{(1)}.tag$',
+        'END', 'DEF PROCread(items{()})',
+        'INPUT "Qty";items{(1)}.qty%," Tag"items{(1)}.tag$', 'ENDPROC'
+    ].join('\n') + '\n', '12,blue\n', 'Qty? \r\n Tag1:12:blue\r\n']
 ];
 
 export function registerCompilerInputPrompts({name, createSession, numericProfile}) {
