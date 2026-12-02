@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import test from 'node:test';
+
+const cli = fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url));
+const isWindows = process.platform === 'win32';
+
+function run(args, cwd) {
+    return spawnSync(process.execPath, [cli, 'debug', ...args], {cwd, encoding: 'utf8', timeout: 30000});
+}
+
+test('debug CLI --help prints usage and interactive commands', () => {
+    const result = run(['--help'], process.cwd());
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Usage: crispbasic debug program\.bas/);
+    assert.match(result.stdout, /--commands LIST/);
+});
+
+test('debug CLI runs scripted breakpoints, stepping, variable inspection, and clean exit as JSON', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const source = [
+        'total% = 0',
+        'label$ = "dbg"',
+        'FOR i% = 1 TO 3',
+        '  PROCadd(i%)',
+        'NEXT',
+        'PRINT ;label$;":";total%',
+        'END',
+        'DEF PROCadd(n%)',
+        '  total% += n%',
+        'ENDPROC'
+    ].join('\n') + '\n';
+    await writeFile(join(dir, 'demo.bas'), source);
+
+    const result = run([
+        'demo.bas',
+        '--break', '4',
+        '--commands', 'continue; vars; step; out; clear; continue',
+        '--json'
+    ], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.status, 'completed');
+    assert.equal(receipt.exitCode, 0);
+    assert.equal(receipt.stdout, 'dbg:6\r\n');
+    assert.equal(receipt.stops[0].line, 1);
+    assert.equal(receipt.stops[1].reason, 'breakpoint');
+    assert.equal(receipt.stops[1].line, 4);
+    assert.equal(receipt.stops[2].line, 9);
+    assert.equal(receipt.stops[2].depth, 1);
+    assert.equal(receipt.stops[3].depth, 0);
+    assert.equal(receipt.snapshots.length, 1);
+    const vars = Object.fromEntries(receipt.snapshots[0].variables.map(v => [v.name, v.value]));
+    assert.equal(vars['total%'], '0');
+    assert.equal(vars['label$'], 'dbg');
+    assert.equal(vars['i%'], '1');
+});
+
+test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'loop.bas'), 'x% = 1\nPRINT ;x%\nEND\n');
+    const result = run(['loop.bas', '--commands', 'quit', '--json'], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.status, 'terminated');
+    assert.equal(receipt.stdout, '');
+});
