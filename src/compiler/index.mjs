@@ -2176,6 +2176,15 @@ class Generator {
             case 'struct-member':
                 return this.temp(`cb_get(${this.pointer(e)})`);
             case 'variable':
+                if (e.indices !== null) {
+                    const name = this.name(e);
+                    // A read must distinguish an absent array from a present
+                    // null LOCAL/parameter binding before evaluating indices.
+                    // DATA uses this same path for un-tokenized array names.
+                    // Writes and RETURN destinations retain pointer()'s
+                    // existing Bad use of array contract.
+                    this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail("no such variable");`);
+                }
                 return this.temp(`cb_get(${this.pointer(e)})`);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
