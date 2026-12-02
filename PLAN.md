@@ -62,6 +62,16 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 | --- | --- |
 | External corpus execution expansion | [bbcbasic #10](https://github.com/CrispStrobe/bbcbasic/pull/10) candidate `98b1d5af17d4e0f909de08233761fe37ec127c9e` preserves both its earlier head and [#11](https://github.com/CrispStrobe/bbcbasic/pull/11) as parents. It deduplicates seven identical anchors, retains five additional originals and adds the corrected vector program at supplier `944b88cc`: 91 execution originals, 86 fixed anchors and 182 comparisons. [The final 14-job qualification](https://github.com/CrispStrobe/bbcbasic/actions/runs/46829646053) and strict comparison remain pending. |
 | Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073) candidate `365409fbbf48f0a2f3c6fb1d2ed3bae992b7aea6` selects supplier `944b88cc` in both pins. Independent review verified the exact 853-file export, all compiler locks and staged assets, plus preserved current ACK/Cowgol packages and the existing #2058 repair. It includes the independent-draft target/runtime and compiler-feedback fixes from [#2078](https://github.com/CrispStrobe/brickwright/pull/2078); that repair's combination with current main passes all 15 production browser scenarios and three Code route probes locally. Final hosted repair/adoption gates remain pending. |
+| Independent SDL launcher proposal | [#52](https://github.com/CrispStrobe/crispbasic/pull/52), head `b5b534335553e75d21e0d39730bb34e771e02f3b`, proposes forwarding signals received before the child PID is installed. It remains separate pending its own review and full current-base qualification. No evidence connects it to the earlier undiagnosed #49 SDL hold-process failure. |
+
+The README refresh from [#51](https://github.com/CrispStrobe/crispbasic/pull/51)
+is preserved in [the documentation follow-through #55](https://github.com/CrispStrobe/crispbasic/pull/55),
+with the Linux/macOS boundary explicit for native compiled SDL graphics.
+The later overlapping matrix proposal [#54](https://github.com/CrispStrobe/crispbasic/pull/54)
+has been reviewed against qualified #53: its fixture passes unchanged on both
+references and both generated profiles, while its narrower runtime would
+restore restrictions that #53 correctly removed. Preserve its source branch
+and useful fixture variants; do not integrate that superseded runtime.
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
