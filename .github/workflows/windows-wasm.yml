@@ -2,6 +2,11 @@ name: Windows WebAssembly toolchain qualification
 
 on:
   workflow_dispatch:
+    inputs:
+      native_records_only:
+        description: Diagnose native file-record execution on Windows x64
+        type: boolean
+        default: false
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
 
@@ -13,8 +18,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  native-records-diagnostic:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_records_only }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: node .github/scripts/diagnose-windows-records.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-native-records-diagnostic-${{ github.sha }}
+          path: .build/windows-record-diagnostic
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   windows-wasm:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.native_records_only) || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm')) }}
     name: Windows x64 builds and executes WebAssembly
     runs-on: windows-2025
     timeout-minutes: 30
