@@ -16,7 +16,11 @@
 #include <limits.h>
 static const unsigned char marker[16] = "CRISPSDLBNDL1";
 static volatile sig_atomic_t child_pid;
-static void forward_signal(int signo) { if (child_pid > 0) kill((pid_t)child_pid, signo); }
+static volatile sig_atomic_t pending_signal;
+static void forward_signal(int signo) {
+    if (child_pid > 0) kill((pid_t)child_pid, signo);
+    else pending_signal = signo;
+}
 static uint32_t u32(const unsigned char *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
@@ -167,6 +171,7 @@ int main(int argc, char **argv) {
     free(arguments);
     if (child < 0) goto fail;
     child_pid = child;
+    if (pending_signal) kill(child, (int)pending_signal);
     int status;
     while (waitpid(child, &status, 0) < 0) if (errno != EINTR) goto fail;
     child_pid = 0;

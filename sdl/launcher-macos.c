@@ -12,7 +12,11 @@
 #include <string.h>
 #include <unistd.h>
 static volatile sig_atomic_t child_pid;
-static void forward_signal(int signal) { if (child_pid > 0) kill(child_pid, signal); }
+static volatile sig_atomic_t pending_signal;
+static void forward_signal(int signal) {
+    if (child_pid > 0) kill(child_pid, signal);
+    else pending_signal = signal;
+}
 int main(int argc, char **argv) {
     char executable[PATH_MAX], canonical[PATH_MAX], runtime[PATH_MAX], source[PATH_MAX], metadata[PATH_MAX];
     uint32_t length = sizeof(executable);
@@ -44,7 +48,9 @@ int main(int argc, char **argv) {
         execv(runtime, arguments); perror("CrispBASIC SDL runtime"); _exit(126);
     }
     free(arguments); free(cwd); if (child < 0) return 125;
-    child_pid = child; int status;
+    child_pid = child;
+    if (pending_signal) kill(child, (int)pending_signal);
+    int status;
     while (waitpid(child, &status, 0) < 0) if (errno != EINTR) return 125;
     child_pid = 0; return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
 }
