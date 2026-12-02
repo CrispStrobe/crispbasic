@@ -1,5 +1,49 @@
 # BASIC-line debugger continuation — 2026-12-02
 
+## Final continuation state
+
+Both changes are saved remotely and ready for their required hosted gates:
+
+- PR #63 is now `5fa18dc08e538102ebafa10df3843505fd25343f`, which repairs
+  the diagnosed native ARM error-profile mistake without changing the original
+  fixtures, assertions or timeouts. The exact two-file repair and independent
+  replay are in [review/repair5fa/README.md](review/repair5fa/README.md).
+- PR #64 is now `6815a0ae957dc84b63a98ec187365305c2766445`, tree
+  `0ab6e786c44249daae665c6c61de29dda53ea1fd`. Its merge parents preserve
+  the debugger/documentation checkpoint `e3e550f` and repaired base `5fa18dc`.
+  Relative to that base, its runtime change is still confined to the debugger.
+  `repaired-base-invariance.json` verifies the ordinary/file-I/O runtime
+  exports, compiler generators, package scripts and error-core test are
+  identical to the repaired base.
+
+The repair passed **11 error-core tests**, including the original sanitizer
+fixture and six new storage/profile cases, **82 native/WASM error comparisons**,
+and an independent **three-route** sanitizer replay on the exact published
+commit. Preprocessed x64 C remains identical for both numeric profiles;
+`repair/preprocessed-parity.json` records the comparison. These local
+storage-branch checks do not claim actual ARM CPU execution.
+
+The final combined debugger/CLI/error suites ran on exact `6815a0a`:
+**127 passed, no skips, and one existing LeakSanitizer/ptrace host failure**.
+The complete 128-test log and command/status receipt are preserved. An earlier
+combined attempt lost its execution session before a completion summary; its
+partial log remains separately identified and is not counted as a pass.
+
+All 122 pre-existing branch names remain, and the original #63 head remains
+in ancestry and on `work/compiler-followthrough-20261202`. At the final
+branch snapshot, the only intentional advances from the initial 123-ref
+snapshot (which already included the new debugger branch anchor) were #63
+and the debugger branch; the repair and evidence branches bring the count to
+125. Main remains `7039cfc`. `final-branch-preservation.json` retains the exact
+identities and ancestor checks.
+
+Both PRs are open, ready and labeled `ci:compiler`. At 19:11:15 CET, direct
+current-head check queries showed only push baselines/queued checks and skipped
+matrix placeholders; PR-run enumeration returned no matching runs. A repaired
+native ARM hosted pass and the full current-head/current-main gate are still
+required. The below broader results retain their actual earlier code identity
+instead of being relabeled as runs on the later repaired candidate.
+
 ## Saved implementation and integration boundary
 
 [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64) adds BASIC-number
@@ -102,7 +146,8 @@ counted as a successful language-parity check.
 
 ## Hosted gate and newly observed base failure
 
-The source branch is ready and carries `ci:compiler`. GitHub's run enumeration
+At the earlier feature checkpoint, the source branch was ready and carried
+`ci:compiler`. GitHub's run enumeration
 returned no current-head PR runs, although direct check/job lookup exposed
 push baselines and skipped matrix placeholders. The raw observations in
 `github/` retain that limitation. None of those placeholders or local checks
@@ -119,9 +164,8 @@ The reproduction isolates a semantic-profile mistake: native ARM uses
 binary64 numeric storage while retaining native fatal-error semantics, but
 `cb_err_restore` selected behavior from the storage macro. This record keeps
 the original failure and does not call it infrastructure instability or relax
-its timeout. A separate minimal repair is being prepared; any later receipt
-must name its actual candidate and qualification rather than relabeling these
-earlier results.
+its timeout. The final state above names the subsequently saved minimal repair
+and its separate qualification; these original failure receipts remain intact.
 
 ## Reproduction
 

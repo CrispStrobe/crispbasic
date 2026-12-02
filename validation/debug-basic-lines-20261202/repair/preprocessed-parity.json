@@ -1,0 +1,45 @@
+{
+  "scope": "x64 preprocessing under existing profiles; not actual ARM execution",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "command": [
+    "gcc",
+    "-std=c99",
+    "-E",
+    "-P",
+    "FILE"
+  ],
+  "results": [
+    {
+      "profile": "native-bbcsdl",
+      "unchangedPreprocessedC": true,
+      "outputs": {
+        "before": {
+          "sourceSha256": "9ef312d30c5bdfc79daf42cf7af2ec612c4213971106e54685282d5de63663df",
+          "preprocessedSha256": "7430110c8aec0d2e3ff78869dd60a280f8784911bd5cf410282c334d18f827cb",
+          "bytes": 111481
+        },
+        "after": {
+          "sourceSha256": "70da9c18a95a5dce819717f973878e5cb811c34063957143328c94dcc39bbbf3",
+          "preprocessedSha256": "7430110c8aec0d2e3ff78869dd60a280f8784911bd5cf410282c334d18f827cb",
+          "bytes": 111481
+        }
+      }
+    },
+    {
+      "profile": "binary64",
+      "unchangedPreprocessedC": true,
+      "outputs": {
+        "before": {
+          "sourceSha256": "d6e6923f64f3715fd342e5bb30293554354a5fdf695d43f74b5f6dbbe9c795de",
+          "preprocessedSha256": "920362595584124430189a7665c92d6f8593beeb8fee50663316e520501b0171",
+          "bytes": 111598
+        },
+        "after": {
+          "sourceSha256": "d8458c49b67075e950112cf371eb612cbc2802ad4384ee934fcf070969017ed6",
+          "preprocessedSha256": "920362595584124430189a7665c92d6f8593beeb8fee50663316e520501b0171",
+          "bytes": 111598
+        }
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ c931259de5361698117beeefed6e98d8d2708ba5	refs/heads/evidence/compiled-sdl-intera
 fcc8b8e9818de3998e88cb6325267a7a5cfc10f9	refs/heads/evidence/compiler-followthrough-20261202
 4faf7539acec5d96bc30ba8c4649cb0b58a28f5c	refs/heads/evidence/compiler-main-boards-20261128
 843cd8f7840791393c1c7c6afd8008aa814f4d93	refs/heads/evidence/compiler-target-qualification-20261129-39c727fe
-e3e550f85bba1bc49763fa76ca6f64dfc993315c	refs/heads/evidence/debug-basic-lines-20261202
+5ca7eeb7826a12756d5ab8592c9c5d2d8120003f	refs/heads/evidence/debug-basic-lines-20261202
 67836831557eaa374d3ed0ed92c0177bc0f7e726	refs/heads/evidence/debug-release-followthrough-20261202
 1514268f56a7ea6e05084596d856e725fe5e4f5f	refs/heads/evidence/file-record-oracle-20261202
 4ccf7eccdcef1b7bec20e507790ff9654aa5dc6a	refs/heads/evidence/file-record-reconciliation-20261202
@@ -33,7 +33,7 @@ a08c3e47e171bf14e8b120f5e9238ab7e2ab27bd	refs/heads/feat/compiler-array-paramete
 48c8a0e5117b7349697ed3213b51f3cfe17cc398	refs/heads/feat/compiler-continuations-20261130
 2de9f164755f9e283a6bef4bc0dbaef3fdca2905	refs/heads/feat/compiler-return-parameters-20261130
 4fce04bf55990ac15da949f78adba841b0375fc4	refs/heads/feat/cowgol-target-parity-20261129
-e3e550f85bba1bc49763fa76ca6f64dfc993315c	refs/heads/feat/debug-basic-lines-20261202
+6815a0ae957dc84b63a98ec187365305c2766445	refs/heads/feat/debug-basic-lines-20261202
 05e8d32d55f84fbad58452584644c17b00befb4b	refs/heads/feat/shared-graphics-platforms-20261130
 16351f740afdac21516bb06352169a7aafff1213	refs/heads/feat/standalone-board-target-pins
 e2f21d0bf6c64d9d41ac58524d8b6902721eebd1	refs/heads/fix/auto-merge-qualification-20261201
@@ -62,6 +62,7 @@ d7b4daf030eeb981832c8e5e6fa4f2eef1aa0c31	refs/heads/fix/corpus-parity-and-bbc-ex
 a652223da76de5da4f542fe45f6333c541eb9b45	refs/heads/fix/release-integrity-20261129
 38b29ef2d5979eda75f607c4b33548fcaa11aef3	refs/heads/fix/release-lifecycle-npm10-20261202
 3868d44b835d771ad22f675e0e7033166d5b6caf	refs/heads/fix/release-package-verification-20261202
+5fa18dc08e538102ebafa10df3843505fd25343f	refs/heads/fix/restore-error-profile-20261202
 e0bae415a26419ab31f455ba0363a81955d9cb2c	refs/heads/fix/sdl-launcher-portable-tests-20261202
 e0bae415a26419ab31f455ba0363a81955d9cb2c	refs/heads/fix/sdl-launcher-signal-race-20261202
 4d8771eb4f4b39c4e86817246d6b02fc9053ccae	refs/heads/fix/structure-redim-20261202
@@ -106,7 +107,7 @@ f663a88a675f2562d0046039a56cc713df053268	refs/heads/work/compiler-lang-enhanceme
 739f937274c9c57b627a1b666f70119e108858a9	refs/heads/work/compiler-qualification-20261201
 72f2aabf8c838846c5cf43d4b2be74bf53b516e4	refs/heads/work/consumer-adoption-notes-20261201
 83a548a4cb56bceddf262835963df07a4d6a6072	refs/heads/work/debug-protocol-20261202
-a14829f56f073ea9e76ab1f2ed212e97365e050c	refs/heads/work/debug-release-followthrough-20261202
+5fa18dc08e538102ebafa10df3843505fd25343f	refs/heads/work/debug-release-followthrough-20261202
 33fce0cff67c34d1b78bb68ff672fbd196f502c7	refs/heads/work/desktop-sdl-20261130
 b8458b77f98d3f033d7e4c0129416323c2a45b36	refs/heads/work/graphics-queries-20261201
 c290087de220594ed1050e2b5025daacf7da904a	refs/heads/work/native-artifact-validation-20261130

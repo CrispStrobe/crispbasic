@@ -1,0 +1,15 @@
+{
+  "base": "5fa18dc08e538102ebafa10df3843505fd25343f",
+  "candidate": "6815a0ae957dc84b63a98ec187365305c2766445",
+  "unchangedExports": {
+    "default": "093a197e36dd0ef0dc9e5c084b8c4f7c545440e471312b6b7b08ae80f3919771",
+    "fileIORuntime": "45d9fa36ba1908365b4e5b66eac846653aa6a8247ce2e208c62bcc0ff95ea598"
+  },
+  "unchangedFiles": [
+    "src/compiler/index.mjs",
+    "src/compiler/compact.mjs",
+    "src/source.mjs",
+    "package.json",
+    "tests/compiler-on-error-core.test.mjs"
+  ]
+}

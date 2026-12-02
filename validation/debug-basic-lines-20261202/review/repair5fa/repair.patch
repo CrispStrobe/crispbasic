@@ -1,0 +1,63 @@
+diff --git a/src/compiler/runtime.mjs b/src/compiler/runtime.mjs
+index 8ca5eb2..59af360 100644
+--- a/src/compiler/runtime.mjs
++++ b/src/compiler/runtime.mjs
+@@ -1786,9 +1786,11 @@ static void cb_err_restore(void) {
+     if (!old || !old->is_local) {
+         /* A global handler cannot restore a previous LOCAL checkpoint: an
+          * earlier error may already have discarded the saved scope it names.
+-         * Native BBCSDL makes this fatal; its binary64 build reports a
+-         * catchable 255. Leave the handler chain intact in either case. */
+-#ifdef CB_REAL_BINARY64
++         * Native BBCSDL makes this fatal; the explicit binary64/WASM profile
++         * reports a catchable 255. Native ARM also stores binary64 reals but
++         * retains the native error contract. Select by semantic profile, not
++         * real storage, and leave the handler chain intact in either case. */
++#if CB_FATAL_ERROR_CODE == 255
+         static const unsigned char message[] = "ON ERROR not LOCAL";
+         cb_raise_error(255, message, sizeof message - 1);
+ #endif
+diff --git a/tests/compiler-on-error-core.test.mjs b/tests/compiler-on-error-core.test.mjs
+index f320c26..a7ba97f 100644
+--- a/tests/compiler-on-error-core.test.mjs
++++ b/tests/compiler-on-error-core.test.mjs
+@@ -147,3 +147,39 @@ test('ASan/UBSan rejects invalid RESTORE ERROR before revisiting discarded LOCAL
+         }
+     }
+ });
++
++for (const id of ['mixed-local-global-rethrow', 'global-handler', 'local-handler-restore']) {
++    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
++        test(`RESTORE ERROR ${id} preserves ${numericProfile} semantics with binary64 storage under ASan/UBSan`, async t => {
++            const fixture = onErrorRestoreCases.find(item => item.id === id);
++            assert.ok(fixture, id);
++            const expected = numericProfile === 'binary64' ? fixture.wasm : fixture.native;
++            const dir = await workspace(t), file = join(dir, 'restore.c'), bin = join(dir, 'restore');
++            // Native ARM selects binary64 storage without adopting the WASM
++            // reference's catchable error-255 semantics. Exercise that storage
++            // choice on every C99 host using the unchanged oracle fixtures.
++            await writeFile(file, compileSource(fixture.source, {numericProfile}).c +
++                '\ntypedef char require_binary64_storage[(sizeof(cb_real) == 8) ? 1 : -1];\n');
++            const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
++                ['-std=c99', '-pedantic-errors', '-DCB_REAL_BINARY64=1', '-O1', '-g',
++                    '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
++                    file, '-lm', '-o', bin], {encoding: 'utf8', timeout: 30000});
++            assert.ifError(built.error);
++            assert.equal(built.status, 0, built.stderr);
++            const run = spawnSync(bin, [], {timeout: 1000,
++                env: {...process.env, ASAN_OPTIONS: 'detect_leaks=0'}});
++            assert.equal(run.stdout.toString('latin1'), expected.output);
++            if (expected.status === 'timeout') {
++                assert.equal(run.error?.code, 'ETIMEDOUT');
++                assert.equal(run.status, null);
++                assert.equal(run.stderr.length, 0, run.stderr.toString());
++            } else {
++                assert.ifError(run.error);
++                assert.equal(run.signal, null);
++                assert.equal(run.status, expected.status === 'error' ? 1 : 0);
++                assert.equal(run.stderr.toString('latin1'), expected.status === 'error'
++                    ? `BASIC line ${expected.line}: error ${expected.code}: ${expected.message}\n` : '');
++            }
++        });
++    }
++}

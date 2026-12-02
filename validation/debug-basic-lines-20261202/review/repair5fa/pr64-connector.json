@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "url": "https://github.com/CrispStrobe/crispbasic/pull/64",
+    "number": 64,
+    "state": "open",
+    "merged": false,
+    "mergeable": false,
+    "draft": false,
+    "body": "## Why\n\nPLAN Priority 13 still requires breakpoint selection by BASIC source number. The current native debugger reports both coordinates but only accepts physical editor lines, so a numbered program cannot select `200` as a BASIC line directly.\n\n## Changes\n\n- Add `session.setBreakpoints(lines, {lineKind: 'basic'})` and CLI `--line-kind basic`; physical lines remain the default.\n- Replace one shared 64-slot breakpoint set in either coordinate system. BASIC numbers use the source contract's 1..65279 range; physical numbers retain the positive signed-32 range.\n- Add the canonical `setBasicBreakpoints` command without changing existing physical commands, event shapes, statement hooks, step depth or cancellation command identity.\n- Mark listing rows through the compiler's source map and report the selected namespace in JSON transcripts.\n- Preserve no-hook behavior for comments, blank rows and continuation-only records, with explicit old-runtime compatibility documentation.\n\n## Integration\n\nThis PR is deliberately stacked on #63 at `a14829f56f073ea9e76ab1f2ed212e97365e050c`. It preserves the existing integration candidate and all prior source histories. #63 still requires its complete 26-job current-head/current-main gate. This continuation will require its own hosted qualification and a fresh current-main check when retargeted after #63.\n\nSaved checkpoints: documentation `6f01a619`, core `f4d5eb47`, CLI `6196591a` (tree `1b9cf59abb66d8d4f0e563d36d4e76a755246f37`).\n\n## Validation in progress\n\nThe combined CLI suite passes 16/16. Debugger host/session suites pass 18 tests with one unchanged local LeakSanitizer/ptrace failure; a separate address/UB diagnostic with `detect_leaks=0` passes all 19 and does not establish leak qualification. The original full-strength test remains enabled. Broader source/compiler/corpus checks and independent adversarial review are running; final evidence will be added before readiness.",
+    "title": "debug: select native breakpoints by BASIC line number",
+    "base": "work/debug-release-followthrough-20261202",
+    "base_sha": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+    "head": "feat/debug-basic-lines-20261202",
+    "head_sha": "e3e550f85bba1bc49763fa76ca6f64dfc993315c",
+    "head_repo_id": 1475824201,
+    "head_repo_full_name": "CrispStrobe/crispbasic",
+    "merge_commit_sha": "9f995407e0651d7ffeb7cb87ce85c38fd9eadb57",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-02T17:56:57Z",
+    "updated_at": "2026-12-02T18:01:32Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 4,
+    "changed_files": 13,
+    "additions": 450,
+    "deletions": 50,
+    "display_url": "https://github.com/CrispStrobe/crispbasic/pull/64",
+    "display_title": "debug: select native breakpoints by BASIC line number"
+  },
+  "isError": false
+}

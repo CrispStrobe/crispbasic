@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-12-02T18:14:12.555738+00:00",
+  "initialCountIncludingNewFeatureAnchor": 123,
+  "finalCount": 125,
+  "missing": [],
+  "intentionalAdvances": [
+    {
+      "ref": "refs/heads/feat/debug-basic-lines-20261202",
+      "from": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+      "to": "6815a0ae957dc84b63a98ec187365305c2766445",
+      "oldHeadStillAncestor": true
+    },
+    {
+      "ref": "refs/heads/work/debug-release-followthrough-20261202",
+      "from": "a14829f56f073ea9e76ab1f2ed212e97365e050c",
+      "to": "5fa18dc08e538102ebafa10df3843505fd25343f",
+      "oldHeadStillAncestor": true
+    }
+  ],
+  "newRefs": [
+    {
+      "ref": "refs/heads/evidence/debug-basic-lines-20261202",
+      "sha": "5ca7eeb7826a12756d5ab8592c9c5d2d8120003f"
+    },
+    {
+      "ref": "refs/heads/fix/restore-error-profile-20261202",
+      "sha": "5fa18dc08e538102ebafa10df3843505fd25343f"
+    }
+  ],
+  "unchangedMain": "7039cfc71244b340274905fa7d93f06b7da0b8d7"
+}

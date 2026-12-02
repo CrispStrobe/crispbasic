@@ -1,0 +1,17 @@
+{
+  "candidate": "6815a0ae957dc84b63a98ec187365305c2766445",
+  "startedAt": "2026-12-02T18:12:54.574251+00:00",
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "tests/compiler-debug-host.test.mjs",
+    "tests/compiler-debug-session.test.mjs",
+    "tests/compiler-debug-cli.test.mjs",
+    "tests/compiler-on-error-core.test.mjs",
+    "tests/compiler-on-error.test.mjs",
+    "tests/compiler-on-error-wasm.test.mjs"
+  ],
+  "exitCode": 1,
+  "finishedAt": "2026-12-02T18:14:00.338247+00:00"
+}

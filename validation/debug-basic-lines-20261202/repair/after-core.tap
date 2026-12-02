@@ -1,0 +1,19 @@
+✔ ON ERROR emits on all 21 C99 targets and explicitly refuses all 13 compact targets (31.143611ms)
+✔ ON ERROR LOCAL and LOCAL ERROR outside PROC/FN fail closed (0.470036ms)
+✔ ASan/UBSan verifies nested LOCAL string and array unwinding across ON ERROR LOCAL (1927.970343ms)
+✔ error-scope discard retains current bindings without accumulating abandoned snapshots (14157.705913ms)
+✔ ASan/UBSan rejects invalid RESTORE ERROR before revisiting discarded LOCAL checkpoints (1972.36959ms)
+✔ RESTORE ERROR mixed-local-global-rethrow preserves native-bbcsdl semantics with binary64 storage under ASan/UBSan (487.059597ms)
+✔ RESTORE ERROR mixed-local-global-rethrow preserves binary64 semantics with binary64 storage under ASan/UBSan (1451.97897ms)
+✔ RESTORE ERROR global-handler preserves native-bbcsdl semantics with binary64 storage under ASan/UBSan (495.684567ms)
+✔ RESTORE ERROR global-handler preserves binary64 semantics with binary64 storage under ASan/UBSan (355.62376ms)
+✔ RESTORE ERROR local-handler-restore preserves native-bbcsdl semantics with binary64 storage under ASan/UBSan (504.11242ms)
+✔ RESTORE ERROR local-handler-restore preserves binary64 semantics with binary64 storage under ASan/UBSan (443.859952ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22013.267576
