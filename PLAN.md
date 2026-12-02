@@ -810,3 +810,79 @@ consumer integration items documented in `PLATFORM-SUPPORT.md`,
       with passing integration/browser suites, both selected hosted gates and
       the verified `ACK-INTEGRATION.md` boundary checklist. Actual consumer
       main `342c7cc1` retains the tested tree and preserved repair histories.
+
+---
+
+## Next-Wave Roadmap (v2 — Release Preparation and Follow-up)
+
+The implementation and qualification checklists for Priorities 1–10 above
+are complete within their recorded scopes: supplier `944b88cc`, external
+corpus `b67b5068`, consumer integration `342c7cc1`, and Markdown-only
+follow-through `7039cfc`. The distinct hosted gates and remaining platform,
+distribution and hardware boundaries in Current Status still apply. The
+items below define the next independent work lanes. Every Global Invariant
+(clean-room `BSD-3-Clause` compiler boundary, no silent no-ops, multi-profile
+discipline, lockfile immutability, and full differential qualification)
+continues to apply.
+
+### Priority 11: Qualified Release Cut (`v0.2.0`)
+- **Scope**: Bump `package.json` from `0.1.0-dev.8` to `0.2.0` (or the chosen
+  pre-release/release version), finalize `CHANGELOG.md` release date and
+  qualified commit/artifact references, verify `npm pack --dry-run` and all
+  baseline/hosted gates, and publish an annotated Git tag.
+- **DoD**:
+  - [ ] `package.json` version and `CHANGELOG.md` updated and merged on `main`.
+  - [ ] Release dry run stages and verifies the intended assets and checksums
+        without publishing, following [.github/README.md](.github/README.md#cutting-a-release).
+  - [ ] All required hosted qualification gates green on the tagged commit.
+  - [ ] Annotated tag created and verified against published package metadata.
+
+### Priority 12: Structured BBCSDL Binary `PRINT#` / `INPUT#` File Records
+- **Scope**: Extend opt-in `--allow-file-io` (`native` only, strictly refused
+  by default) to support the pinned native BBCSDL default on-disk `PRINT#` and
+  `INPUT#` format: untagged five-byte numeric records and forward string bytes
+  terminated by CR. File encoding is separate from the compiler's arithmetic
+  profile. Alternate 64-bit/80-bit numeric record modes selected through
+  unsupported OS commands such as `*FLOAT64` remain outside this lane. Cross-read files
+  written by native BBCSDL and generated C in both directions.
+- **DoD**:
+  - [ ] Differential byte-for-byte interoperability tests where BBCSDL writes
+        with `PRINT#` and compiled C reads with `INPUT#`, and vice versa, under
+        ASan/UBSan.
+  - [ ] Numeric rounding/range, byte strings, EOF/truncation, destination
+        conversion and argument-evaluation order match the native reference.
+  - [ ] Preserve the current 256-byte stream cache contract across mixed
+        byte/record operations, other open channels, explicit termination and
+        unhandled errors. Re-run the unchanged failing cases preserved in
+        [the historical record-codec checkpoint](https://github.com/CrispStrobe/crispbasic/tree/48bb900f9379241d833dd0f4a91d1dcb4f263552)
+        before claiming that earlier incompatibility resolved.
+  - [ ] Default builds and non-`native` targets continue to refuse `PRINT#` and
+        `INPUT#` with `unsupported-file-io`.
+  - [ ] `COMPILER.md` updated with exact binary record compatibility rules.
+
+### Priority 13: Source-Level Debugging & Stepping Protocol
+- **Scope**: Define an explicit, clean-room source-level debugging/stepping
+  protocol (breakpoints by physical/BASIC line, step-over/step-into, read-only
+  variable inspection, and clean cancellation) across the WASM/native session
+  boundary without perturbing normal non-debug execution performance or
+  determinism.
+- **DoD**:
+  - [ ] Documented debug protocol and capability flags in `ARCHITECTURE.md` /
+        `docs/`.
+  - [ ] Unit and integration tests verifying breakpoints, stepping, variable
+        snapshots, and clean cancel/dispose with zero impact on non-debug runs.
+
+### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
+- **Scope**:
+  1. If an ACK C89 compiler target profile is adopted downstream, qualify an
+     explicit C89/ACK profile in `src/compiler/` without weakening existing C99
+     or compact C89 guarantees (`ACK-INTEGRATION.md`).
+  2. Expand pure-language corpus acceptance where BBCSDL semantics are exact
+     and portable (for example, safe continued-line `ON` / `IF` subsets or
+     additional portable builtins identified by the external corpus census).
+- **DoD**:
+  - [ ] Each added construct passes native + WASM differential parity suites
+        and ASan/UBSan leak checks with zero regressions on existing refusal
+        boundaries.
+  - [ ] External corpus qualification lock refreshed cleanly with zero
+        regressions across all existing anchors and all 34 target routes.
