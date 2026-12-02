@@ -1,0 +1,104 @@
+{
+  "candidate": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+  "tree": "272b4243699799d60e744c80dd93976f13283e1c",
+  "base": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+  "previousCandidate": "1c695b4c18fa932f604c571644b2b1ed0fca8dc0",
+  "previousHostedFailureEvidence": "4963151e0665f243156752d25053a23396479d7f",
+  "changedFiles": [
+    {
+      "path": "tests/bundle-sdl.test.mjs",
+      "blob": "21c03a636d40808edf3a7825b00e97dfef2b210b",
+      "patch": "@@ -64,8 +64,11 @@ for (const entry of corpus) test('full SDL source/bundle bytes: ' + entry.name,\n         cwd: join(directory, 'caller'), env: {...processEnv, CRISP_BASIC_SOURCE: filename, CRISP_BASIC_CWD: join(directory, 'caller'), LD_LIBRARY_PATH: runtimePack}\n     });\n     const application = run(output, [], {cwd: join(directory, 'caller'), env: {...processEnv, PATH: runner ? process.env.PATH : ''}});\n-    assert.equal(direct.status, entry.status ?? 0, direct.stderr.toString());\n-    assert.equal(application.status, direct.status, application.stderr.toString());\n+    // BBCSDL reports BASIC diagnostics on its VDU/stdout stream, not\n+    // necessarily stderr. Retain both streams when a hosted process fails.\n+    const diagnostic = (label, result) => `${label}: stdout=${JSON.stringify(result.stdout.toString('latin1'))}; stderr=${JSON.stringify(result.stderr.toString('latin1'))}`;\n+    assert.equal(direct.status, entry.status ?? 0, diagnostic('direct SDL', direct));\n+    assert.equal(application.status, direct.status, diagnostic('embedded SDL', application));\n     assert.deepEqual(application.stdout, direct.stdout);\n     assert.match(application.stdout.toString('latin1'), entry.expected);\n     assert.deepEqual(await readdir(join(directory, 'extract')), [], 'private extracted runtime is removed after exit');"
+    },
+    {
+      "path": "tests/compiler-file-io.test.mjs",
+      "blob": "02fa0b7e17bfb70b5a5038d633ffdc7d99e9fd98",
+      "patch": "@@ -67,7 +67,17 @@ test('filesystem access requires an explicit boolean option', () => {\n async function buildAndRunFileSource(directory, source, {numericProfile = 'native-bbcsdl', instrument = ''} = {}) {\n     const cFile = join(directory, 'file-io.c'), binary = join(directory, process.platform === 'win32' ? 'file-io.exe' : 'file-io');\n     let c = compileSource(source, {allowFileIO: true, numericProfile}).c;\n-    if (instrument) c = instrument + c.replace('int main(void) {', 'int main(void) { atexit(allocation_report);');\n+    if (instrument) {\n+        // Preserve the generated platform prologue, particularly MinGW's ANSI\n+        // stdio selection before the first libc header. Interpose allocations\n+        // only after those headers and before any generated runtime code.\n+        const runtimeStart = 'static unsigned long cb_line;';\n+        const mainStart = 'int main(void) {';\n+        assert.equal(c.split(runtimeStart).length, 2, 'expected one runtime start');\n+        assert.equal(c.split(mainStart).length, 2, 'expected one main entry');\n+        c = c.replace(runtimeStart, () => instrument + runtimeStart)\n+            .replace(mainStart, mainStart + ' atexit(allocation_report);');\n+    }\n     await writeFile(cFile, c);\n     const build = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',\n         ['-std=c99', '-pedantic-errors', '-Werror=implicit-function-declaration', '-O1', cFile, '-lm', '-o', binary],"
+    }
+  ],
+  "syntheticMerge": {
+    "sha": "aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+    "tree": "272b4243699799d60e744c80dd93976f13283e1c",
+    "parents": [
+      "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+      "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+    ]
+  },
+  "qualification": "pending all 26 current-head selected pull_request jobs; prior local source/test counts and 24 hosted passes are historical, not a substitute",
+  "localExecution": "Not performed in this run; shell cannot resolve GitHub, no checkout available. Remote diff verified. Existing file-I/O ownership assertions and SDL source/bundle assertions unchanged.",
+  "runsObserved": [
+    {
+      "id": 46792305537,
+      "path": ".github/workflows/windows-wasm.yml",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1
+    },
+    {
+      "id": 46792305509,
+      "path": ".github/workflows/direct-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1
+    },
+    {
+      "id": 46792305489,
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1
+    },
+    {
+      "id": 46792305455,
+      "path": ".github/workflows/compact-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1
+    },
+    {
+      "id": 46792305599,
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1
+    },
+    {
+      "id": 46792305522,
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1
+    },
+    {
+      "id": 46792298011,
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1
+    },
+    {
+      "id": 46792298018,
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1
+    },
+    {
+      "id": 46792297994,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1
+    }
+  ],
+  "remaining": "Linux SDL direct interpreter exit remains undiagnosed; new diagnostics retain stdout and stderr. If failure persists, diagnose using new receipt; do not waive."
+}
