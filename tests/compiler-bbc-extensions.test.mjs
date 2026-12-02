@@ -154,3 +154,48 @@ END
         [22, 7, 12, 25, 4, 10, 0, 20, 0, 25, 5, 44, 1, 144, 1, 65, 66, 0]
     );
 });
+
+test('bare IF expr without THEN evaluates side effects on both C99 and compact C89', async t => {
+    const source = [
+        'total% = 0',
+        'FOR i% = 1 TO 4',
+        '  IF FNbump(i%)',
+        'NEXT',
+        'PRINT ;total%',
+        'END',
+        'DEF FNbump(n%)',
+        'total% += n%',
+        '= 0'
+    ].join('\n') + '\n';
+    const dir = await mkdtemp(join(tmpdir(), 'crispbasic-bare-if-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const exe = join(dir, 'prog');
+    execFileSync('gcc', ['-std=c99', '-x', 'c', '-', '-lm', '-o', exe], {
+        input: compileSource(source, {filename: 'bare-if.bas'}).c
+    });
+    assert.equal(execFileSync(exe, {encoding: 'latin1'}), '10\r\n');
+
+    const compact = compileSource('x%=1\nIF x%\nPRINT ;x%\nEND\n', {
+        target: 'native', numericProfile: 'portable-integer'
+    });
+    assert.match(compact.c, /if \(/);
+});
+
+test('TIME$ formats BBCSDL 24-character wall-clock strings on native and refuses non-native targets', async t => {
+    const source = 't$ = TIME$\nPRINT ;LEN(t$);"|";t$\nEND\n';
+    for (const opts of [
+        {target: 'pico'},
+        {target: 'arduino-uno'},
+        {target: 'native', numericProfile: 'portable-integer'}
+    ]) {
+        assert.throws(() => compileSource(source, opts), err => err instanceof CompileError);
+    }
+    const dir = await mkdtemp(join(tmpdir(), 'crispbasic-time-str-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const exe = join(dir, 'prog');
+    execFileSync('gcc', ['-std=c99', '-x', 'c', '-', '-lm', '-o', exe], {
+        input: compileSource(source, {filename: 'time-str.bas'}).c
+    });
+    const out = execFileSync(exe, {encoding: 'latin1'});
+    assert.match(out, /^24\|(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\.\d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4},\d{2}:\d{2}:\d{2}\r\n$/);
+});

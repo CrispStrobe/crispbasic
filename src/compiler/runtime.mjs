@@ -1475,6 +1475,23 @@ static int cb_for_next(cb_var *variable,cb_value end,cb_value step){
 }
 static cb_value cb_time_get(void){return cb_integer_value(cb_int32((long double)(uint32_t)(cb_platform_time_cs()+cb_time_offset)));}
 static void cb_time_set(cb_value value){cb_time_offset=(uint32_t)cb_as_int32(value)-cb_platform_time_cs();cb_release(value);}
+#ifdef CB_HAS_TIME_STRING
+static cb_value cb_time_string(void) {
+    static const char *const days[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    static const char *const months[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    time_t now = time(NULL);
+    struct tm *tm = localtime(&now);
+    char buf[32];
+    int n;
+    if (!tm) cb_fail("cannot read host wall clock");
+    n = snprintf(buf, sizeof buf, "%s.%02d %s %04d,%02d:%02d:%02d",
+        days[tm->tm_wday >= 0 && tm->tm_wday < 7 ? tm->tm_wday : 0],
+        tm->tm_mday,
+        months[tm->tm_mon >= 0 && tm->tm_mon < 12 ? tm->tm_mon : 0],
+        tm->tm_year + 1900, tm->tm_hour, tm->tm_min, tm->tm_sec);
+    return cb_string_value((const unsigned char *)buf, n > 0 ? (size_t)n : 0);
+}
+#endif
 static int32_t cb_pin_argument(cb_value value){long double n=cb_number(value);int32_t i;if(n<0||n>INT32_MAX||n!=truncl(n))cb_fail("portable pin arguments must be nonnegative integers");i=(int32_t)n;cb_release(value);return i;}
 static int32_t cb_delay_argument(cb_value value){long double n=cb_number(value);int32_t i;if(n<0||n>INT32_MAX||n!=truncl(n))cb_fail("portable delay arguments must be nonnegative integers");i=(int32_t)n;cb_release(value);return i;}
 static void cb_pin_mode(cb_value pin,cb_value mode){int32_t p=cb_pin_argument(pin),m;cb_string*s=cb_text(mode);if(s->length==5&&!memcmp(s->data,"input",5))m=0;else if(s->length==6&&!memcmp(s->data,"output",6))m=1;else if(s->length==12&&!memcmp(s->data,"input-pullup",12))m=2;else{cb_fail("invalid pin mode");m=0;}cb_release(mode);cb_platform_pin_mode(p,m);}
