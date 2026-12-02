@@ -1,0 +1,11 @@
+✔ numeric DATA error identity preserves all C99 and compact target boundaries (16.664196ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: native-bbcsdl (667.936373ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: binary64 (608.665636ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1364.963486

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "continued-unknown-index",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=missing%(\\\n70 \\1/0)\n100 END\n",
+    "native": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "26:20:No such variable\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "26:20:No such variable\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "continued-unknown-open",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x%=missing%\\\n70 \\(1/0)\n100 END\n",
+    "native": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "error": "main.bas:2:13: a name and its opening parenthesis must be on the same physical line"
+    },
+    "binary64": {
+      "error": "main.bas:2:13: a name and its opening parenthesis must be on the same physical line"
+    }
+  },
+  {
+    "id": "continued-write-index",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 80\n20 missing%(\\\n70 \\1/0)=1\n80 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n90 x%=missing%(1/0)\n100 END\n",
+    "native": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n14:90:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n14:90:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:20:Bad use of array\r\n14:90:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:20:Bad use of array\r\n14:90:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "continued-slice-index",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 MID$(missing$(\\\n70 \\1/0),1)=\"x\"\n100 END\n",
+    "native": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "26:20:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "error": "main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+    },
+    "binary64": {
+      "error": "main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+    }
+  }
+]

@@ -1,0 +1,266 @@
+[
+  {
+    "id": "undefined-write",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 missing%(1/0)=1\n100 END\n",
+    "native": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:70:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:70:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "undefined-read-before-fn",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 n%=missing%(FNside)\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+    "native": {
+      "status": "completed",
+      "output": "26:70:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "26:70:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "26:70:No such variable\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "26:70:No such variable\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "undefined-write-before-fn",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 missing%(FNside)=1\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+    "native": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:70:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:70:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:70:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "string-read-then-numeric",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ s$:PRINT s$\n80 RESTORE:READ n%\n100 END\n200 DATA SQR(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "SQR(1/0)\r\n26:200:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "SQR(1/0)\r\n26:200:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "SQR(1/0)\r\n26:200:No such variable\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "SQR(1/0)\r\n26:200:No such variable\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "restore-and-read-cursor",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM sqr(1,1):sqr(1,0)=42\n70 READ n%,m%:PRINT ;n%;\",\";m%\n80 RESTORE:READ n%:PRINT ;n%:x%=1 DIV 0\n100 END\n200 DATA sqr(1,0),7\n",
+    "native": {
+      "status": "completed",
+      "output": "42,7\r\n42\r\n18:80:Division by zero\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "42,7\r\n42\r\n18:80:Division by zero\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "42,7\r\n42\r\n18:80:Division by zero\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "42,7\r\n42\r\n18:80:Division by zero\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "after-local",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCtest\n70 READ n%\n100 END\n150 DEF PROCtest\n160 LOCAL sqr()\n180 ENDPROC\n200 DATA sqr(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "after-local-dimensioned",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCtest\n70 READ n%\n100 END\n150 DEF PROCtest\n160 LOCAL sqr():DIM sqr(1)\n180 ENDPROC\n200 DATA sqr(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "private-null",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCtest\n100 END\n150 DEF PROCtest\n160 PRIVATE sqr()\n170 READ n%\n180 ENDPROC\n200 DATA sqr(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "after-write-fail",
+    "source": "10 ON ERROR GOTO 60\n20 sqr(1/0)=1\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA sqr(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "repeated-read",
+    "source": "10 FOR i%=1 TO 3:PROCtest:NEXT\n100 END\n150 DEF PROCtest\n160 ON ERROR LOCAL PRINT ;ERR;\":\";ERL;\":\";REPORT$:ENDPROC\n170 READ n%\n180 ENDPROC\n200 DATA SQR(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "26:200:No such variable\r\n26:200:No such variable\r\n26:200:No such variable\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "26:200:No such variable\r\n26:200:No such variable\r\n26:200:No such variable\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "26:200:No such variable\r\n26:200:No such variable\r\n26:200:No such variable\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "26:200:No such variable\r\n26:200:No such variable\r\n26:200:No such variable\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "return-null",
+    "source": "10 PROCtest(sqr())\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n150 DEF PROCtest(RETURN a())\n180 ENDPROC\n200 DATA sqr(1/0)\n",
+    "native": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "14:200:Bad use of array\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "14:200:Bad use of array\r\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "indexed-string-success",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM sqr$(1):sqr$(1)=\"7\"\n70 READ s$:PRINT s$\n80 RESTORE:READ n%\n100 END\n200 DATA sqr$(1)\n",
+    "native": {
+      "status": "completed",
+      "output": "sqr$(1)\r\n6:200:Type mismatch\r\n"
+    },
+    "wasm": {
+      "status": "completed",
+      "output": "sqr$(1)\r\n6:200:Type mismatch\r\n"
+    },
+    "native-bbcsdl": {
+      "status": 0,
+      "stdout": "sqr$(1)\r\n6:200:Type mismatch\r\n",
+      "stderr": ""
+    },
+    "binary64": {
+      "status": 0,
+      "stdout": "sqr$(1)\r\n6:200:Type mismatch\r\n",
+      "stderr": ""
+    }
+  }
+]

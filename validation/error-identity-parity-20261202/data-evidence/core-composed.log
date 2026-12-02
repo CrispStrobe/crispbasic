@@ -1,0 +1,13 @@
+✔ numeric DATA error identity preserves all C99 and compact target boundaries (17.190459ms)
+✔ array read errors preserve ordering and null bindings under ASan/UBSan: native-bbcsdl (2758.277377ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: native-bbcsdl (600.394313ms)
+✔ array read errors preserve ordering and null bindings under ASan/UBSan: binary64 (2452.938627ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: binary64 (617.949244ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6532.079543

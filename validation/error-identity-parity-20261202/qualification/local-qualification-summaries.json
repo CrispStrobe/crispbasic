@@ -1,0 +1,141 @@
+{
+  "source": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/source.log",
+    "summary": [
+      "\u2139 tests 402",
+      "\u2139 suites 0",
+      "\u2139 pass 402",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 46412.49097"
+    ],
+    "failures": []
+  },
+  "compiler": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/compiler.log",
+    "summary": [
+      "\u2139 tests 689",
+      "\u2139 suites 0",
+      "\u2139 pass 653",
+      "\u2139 fail 1",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 35",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 103989.308311"
+    ],
+    "failures": [
+      "\u2716 compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (1393.514595ms)",
+      "\u2716 failing tests:",
+      "\u2716 compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (1393.514595ms)"
+    ]
+  },
+  "native-parity": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/native-parity.log",
+    "summary": [
+      "\u2139 tests 1124",
+      "\u2139 suites 0",
+      "\u2139 pass 1124",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 96976.1432"
+    ],
+    "failures": []
+  },
+  "wasm-parity": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/wasm-parity.log",
+    "summary": [
+      "\u2139 tests 1015",
+      "\u2139 suites 0",
+      "\u2139 pass 1015",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 101896.880762"
+    ],
+    "failures": []
+  },
+  "corpus": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/corpus.log",
+    "summary": [],
+    "failures": []
+  },
+  "workflow-policy": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/workflow-policy.log",
+    "summary": [
+      "\u2139 tests 99",
+      "\u2139 suites 0",
+      "\u2139 pass 99",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 2539.38571"
+    ],
+    "failures": []
+  },
+  "focused-composed": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/focused-composed.log",
+    "summary": [
+      "\u2139 tests 392",
+      "\u2139 suites 0",
+      "\u2139 pass 392",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 26812.636075"
+    ],
+    "failures": []
+  },
+  "initializer-ownership-targets": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/initializer-ownership-targets.log",
+    "summary": [
+      "\u2139 tests 2",
+      "\u2139 suites 0",
+      "\u2139 pass 2",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 1569.877673"
+    ],
+    "failures": []
+  },
+  "compiler-final": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/compiler-final.log",
+    "summary": [
+      "\u2139 tests 815",
+      "\u2139 suites 0",
+      "\u2139 pass 779",
+      "\u2139 fail 1",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 35",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 51454.657456"
+    ],
+    "failures": [
+      "\u2716 compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (603.399728ms)",
+      "\u2716 failing tests:",
+      "\u2716 compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan (603.399728ms)"
+    ]
+  },
+  "vendor-export-final": {
+    "file": "/workspace/scratch/c998ecfa2c93/qualification/vendor-export-final.log",
+    "summary": [
+      "\u2139 tests 402",
+      "\u2139 suites 0",
+      "\u2139 pass 402",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 16536.99149"
+    ],
+    "failures": []
+  }
+}

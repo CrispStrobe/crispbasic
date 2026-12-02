@@ -1,0 +1,13 @@
+{
+  "beforeCount": 129,
+  "afterCount": 135,
+  "changedPreexistingRefs": {},
+  "addedRefs": {
+    "refs/heads/evidence/error-identity-parity-20261202": "86df94607b0e57270ab06d7b6d974b896a7ac6c3",
+    "refs/heads/fix/continuation-error-lines-20261202": "1f1702e0e491c56c9242714aa8c4b0e880895dbc",
+    "refs/heads/fix/data-error-identities-20261202": "25d610c60ac361ef4770edb85bb057741cfb6f17",
+    "refs/heads/fix/error-identity-portable-20261202": "061968c5b8aa63bb6105ca59007123dfe215fed1",
+    "refs/heads/fix/runtime-error-identities-20261202": "708b2da6bc260be42f3a734ec1a50b4ce7e6782e",
+    "refs/heads/work/error-identity-parity-20261202": "7a369686e543efa925f0a9147a6b313cd18fe38e"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "testedImplementationCommit": "50fe8fd",
+  "observedHeadAfterExecution": "50fe8fd44f37fb8889d69e85ee22c579bb407693",
+  "files": {
+    "src/compiler/index.mjs": "5f76e85b14a91b5f79e1cf3446ad2ab02ef040772c3d547eee45bd1f0eff2da8",
+    "src/compiler/runtime.mjs": "07b737bd8a002d33fbe0029a44e3118963dc4e85e8ad876585e7e7013f42ee2a",
+    "tests/compiler-data-cases.mjs": "85dd47121df87573aa2e67934a33220cc6bec98e9ff1be0bbcd04b21feaa8e9a",
+    "tests/compiler-data-error-cases.mjs": "d1a5946a181390f01da0e048aa0f2f3567b1fae28f2cd02dcd096d21714faef4",
+    "tests/compiler-data-error-core.test.mjs": "4d21784e9a9c9d95e7308e98d45347229c48d97632490b59bb3fb0d424797eae"
+  },
+  "coreTests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "asanUbsanExecutions": 24,
+    "leakSanitizer": false,
+    "allocationPlateauIterations": [
+      1,
+      25
+    ]
+  },
+  "exploratoryProbes": {
+    "total": 31,
+    "fourRouteExactMatches": 25,
+    "preservedMismatchCases": [
+      "swap-target",
+      "sum-query",
+      "dim-query",
+      "continued-write-index"
+    ],
+    "explicitCompilerRefusals": [
+      "continued-unknown-open",
+      "continued-slice-index"
+    ]
+  }
+}

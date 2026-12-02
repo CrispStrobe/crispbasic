@@ -1,0 +1,212 @@
+{
+  "mapping": {
+    "372078b40b2812f7a72b3cb7f4994b6d949d2b6a": "a237715c5385f55caf391a95bce4943d7692c90b",
+    "479eef2baa291e03d0e9262246fa58dabd938553": "da42f7ede146341950042937bf1c704b6bdffc5b",
+    "15f0be146fe3f10b7ff6baec7b158f9022e93999": "381e5d02b8811863e4f356aaa963c622609acb83",
+    "8383c286f1f763213112fcb4231e8a2928202b17": "be1b1ca3c98a095fb50aa4580487ef1575cdd7f3",
+    "3582c55d571379ec5359dbc92a04c6d8731b617b": "352d415ec143e79e6c7cfebee673e89a98eff510",
+    "97392f4585d1ec1c4aa6f1ad444e893a7482019d": "86df94607b0e57270ab06d7b6d974b896a7ac6c3",
+    "afa8e12250f996ea03174fb4615b87ae51bf0fd3": "c527e4c0b297d4374de23effd3379f3f67882c74",
+    "dc6454b1cc49212eceeb0e5821da11a7c1bdb98a": "d7a62cb662b6120027c55800bfaeb73d50f9f8f3",
+    "491cc85dfe127e83f69801d12b8ed3619d42e48f": "708b2da6bc260be42f3a734ec1a50b4ce7e6782e",
+    "4822b8c3183f2642ba50b224054238dce85e8b1d": "1dd197a9b4cd6a3a1411aa9390ed7d2c9c931170",
+    "6486265f4d133c10ab26d85cf239a42b828dfc1c": "25d610c60ac361ef4770edb85bb057741cfb6f17",
+    "316696781162a5d40f64d58039059f5b34ddaead": "d6a099689a6f6956e6f850a75952fa09750bd324",
+    "81bc4a8521955dff78275690f3055c011a68d4d7": "9bdad05fff2d393b6e78b8df44a94be06a4c8977",
+    "71ea66c1becf6140e13228373d586a7d599f9190": "e925b66ff715d00df007f0c14fff22a08ed699c5",
+    "57300236b39eeb005d8de639dc2720a17f58dde0": "d4d6409bfc46c52f77c0dcf34fe0945bce9fec3a",
+    "6f6584e94a9977ca5dff768bc15653bad4b096bc": "b84517437064455b0e4d228b77b0ecf29beccfde",
+    "50fe8fd44f37fb8889d69e85ee22c579bb407693": "fd2b992280f4cd25927c7ed587f56cd3a3872fe3",
+    "c8542129c9dd0931d99775147a83287a1e4efc83": "061968c5b8aa63bb6105ca59007123dfe215fed1",
+    "c734021f8d4a3568037a07fecb01cd9c22c12eee": "dce113a1c42626dd65e6a862125c12bd09f4cc31",
+    "2a5616162ff695e20b60927c21342d5ac194a496": "7a369686e543efa925f0a9147a6b313cd18fe38e"
+  },
+  "verifiedPublications": [
+    {
+      "local": "15f0be146fe3f10b7ff6baec7b158f9022e93999",
+      "published": "381e5d02b8811863e4f356aaa963c622609acb83",
+      "tree": "5b26ae558c3a8f92c27f71eb7c200a06444e7dbf",
+      "branch": "fix/runtime-error-identities-20261202",
+      "files": [
+        "src/compiler/runtime.mjs"
+      ]
+    },
+    {
+      "local": "8383c286f1f763213112fcb4231e8a2928202b17",
+      "published": "be1b1ca3c98a095fb50aa4580487ef1575cdd7f3",
+      "tree": "405cba80ae7025b60d34e4c523a07f8e626e390c",
+      "branch": "fix/data-error-identities-20261202",
+      "files": [
+        "src/compiler/index.mjs"
+      ]
+    },
+    {
+      "local": "3582c55d571379ec5359dbc92a04c6d8731b617b",
+      "published": "352d415ec143e79e6c7cfebee673e89a98eff510",
+      "tree": "70fa642a86622e136c1e4021c3e366b1dd4a4410",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "PLAN.md"
+      ]
+    },
+    {
+      "local": "97392f4585d1ec1c4aa6f1ad444e893a7482019d",
+      "published": "86df94607b0e57270ab06d7b6d974b896a7ac6c3",
+      "tree": "84af846f238841fd2f1cc67c3c9ac67c9266fa9b",
+      "branch": "evidence/error-identity-parity-20261202",
+      "files": [
+        "validation/error-identity-parity-20261202/baseline/allocation-results.json",
+        "validation/error-identity-parity-20261202/baseline/data-lifecycle-results.json",
+        "validation/error-identity-parity-20261202/baseline/data-original-test.log",
+        "validation/error-identity-parity-20261202/baseline/data-results.json",
+        "validation/error-identity-parity-20261202/baseline/runtime-results.json",
+        "validation/error-identity-parity-20261202/intake/README.md",
+        "validation/error-identity-parity-20261202/intake/pr65-checkout-evidence.json",
+        "validation/error-identity-parity-20261202/intake/remote-heads-before.tsv",
+        "validation/error-identity-parity-20261202/oracle-verification.json",
+        "validation/error-identity-parity-20261202/reused-oracle-inputs.json"
+      ]
+    },
+    {
+      "local": "afa8e12250f996ea03174fb4615b87ae51bf0fd3",
+      "published": "c527e4c0b297d4374de23effd3379f3f67882c74",
+      "tree": "e67e4aae2df3d3c5029ae40bb7725c963a78e948",
+      "branch": "fix/runtime-error-identities-20261202",
+      "files": [
+        "src/compiler/runtime.mjs",
+        "tests/compiler-error-identity-core.test.mjs"
+      ]
+    },
+    {
+      "local": "dc6454b1cc49212eceeb0e5821da11a7c1bdb98a",
+      "published": "d7a62cb662b6120027c55800bfaeb73d50f9f8f3",
+      "tree": "5d142d14e99bdf3098bad6c1017223f161050f4f",
+      "branch": "fix/runtime-error-identities-20261202",
+      "files": [
+        "tests/compiler-error-identity-core.test.mjs"
+      ]
+    },
+    {
+      "local": "491cc85dfe127e83f69801d12b8ed3619d42e48f",
+      "published": "708b2da6bc260be42f3a734ec1a50b4ce7e6782e",
+      "tree": "039043a51009b7d0700ddc8ad918f3513b80faef",
+      "branch": "fix/runtime-error-identities-20261202",
+      "files": [
+        "src/compiler/runtime.mjs"
+      ]
+    },
+    {
+      "local": "4822b8c3183f2642ba50b224054238dce85e8b1d",
+      "published": "1dd197a9b4cd6a3a1411aa9390ed7d2c9c931170",
+      "tree": "38890294269fbfa28c4904e9d4a19b4b81b28be9",
+      "branch": "fix/data-error-identities-20261202",
+      "files": [
+        "src/compiler/index.mjs",
+        "tests/compiler-data-error-cases.mjs"
+      ]
+    },
+    {
+      "local": "6486265f4d133c10ab26d85cf239a42b828dfc1c",
+      "published": "25d610c60ac361ef4770edb85bb057741cfb6f17",
+      "tree": "7bb0f98413ee740c2182ee87783269f330530d7b",
+      "branch": "fix/data-error-identities-20261202",
+      "files": [
+        "tests/compiler-data-error-core.test.mjs"
+      ]
+    },
+    {
+      "local": "316696781162a5d40f64d58039059f5b34ddaead",
+      "published": "d6a099689a6f6956e6f850a75952fa09750bd324",
+      "tree": "0927bcf9da1829ab4b80fc8ca68d035857de5430",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "src/compiler/runtime.mjs",
+        "tests/compiler-error-identity-cases.mjs",
+        "tests/compiler-error-identity-core.test.mjs"
+      ]
+    },
+    {
+      "local": "81bc4a8521955dff78275690f3055c011a68d4d7",
+      "published": "9bdad05fff2d393b6e78b8df44a94be06a4c8977",
+      "tree": "38fab0671844e2788e53e2e322731b27b3005252",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "package.json",
+        "src/compiler/index.mjs",
+        "tests/compiler-error-identity-core.test.mjs",
+        "tests/compiler-on-error-cases.mjs",
+        "tests/compiler-on-error.test.mjs"
+      ]
+    },
+    {
+      "local": "71ea66c1becf6140e13228373d586a7d599f9190",
+      "published": "e925b66ff715d00df007f0c14fff22a08ed699c5",
+      "tree": "03ce02c6fdb879a2ba4af8cda3bab46dcac7ec01",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "src/compiler/runtime.mjs"
+      ]
+    },
+    {
+      "local": "57300236b39eeb005d8de639dc2720a17f58dde0",
+      "published": "d4d6409bfc46c52f77c0dcf34fe0945bce9fec3a",
+      "tree": "9a50d2812699ae5a4458235f81e80a4f3cae463f",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "src/compiler/index.mjs",
+        "tests/compiler-data-cases.mjs",
+        "tests/compiler-data-error-cases.mjs"
+      ]
+    },
+    {
+      "local": "6f6584e94a9977ca5dff768bc15653bad4b096bc",
+      "published": "b84517437064455b0e4d228b77b0ecf29beccfde",
+      "tree": "96ecd1ea7abb7dd6359c348a90209d95b5032b5a",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "src/compiler/index.mjs"
+      ]
+    },
+    {
+      "local": "50fe8fd44f37fb8889d69e85ee22c579bb407693",
+      "published": "fd2b992280f4cd25927c7ed587f56cd3a3872fe3",
+      "tree": "23b53705859b37eaac5fac576aae0bfddaea0928",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "tests/compiler-data-error-core.test.mjs"
+      ]
+    },
+    {
+      "local": "c8542129c9dd0931d99775147a83287a1e4efc83",
+      "published": "061968c5b8aa63bb6105ca59007123dfe215fed1",
+      "tree": "565ff084ab27ef8fa9c70ca73dd170c3f5414fac",
+      "branch": "fix/error-identity-portable-20261202",
+      "files": [
+        "tests/compiler-error-identity-portable.test.mjs"
+      ]
+    },
+    {
+      "local": "c734021f8d4a3568037a07fecb01cd9c22c12eee",
+      "published": "dce113a1c42626dd65e6a862125c12bd09f4cc31",
+      "tree": "565ff084ab27ef8fa9c70ca73dd170c3f5414fac",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        "tests/compiler-error-identity-portable.test.mjs"
+      ]
+    },
+    {
+      "local": "2a5616162ff695e20b60927c21342d5ac194a496",
+      "published": "7a369686e543efa925f0a9147a6b313cd18fe38e",
+      "tree": "3ae95815a12b6f384e51431b992cd7fefa95ec54",
+      "branch": "work/error-identity-parity-20261202",
+      "files": [
+        ".github/tests/release-workflow.test.mjs",
+        ".github/workflows/ci.yml",
+        "COMPILER.md",
+        "PLAN.md",
+        "package.json",
+        "tests/compiler-error-line-cases.mjs"
+      ]
+    }
+  ]
+}

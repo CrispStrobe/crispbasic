@@ -1,0 +1,50 @@
+✖ independent C99 / BBCSDL binary64 DATA: array READ identity: original (334.708292ms)
+✖ independent C99 / BBCSDL native DATA: array READ identity: original (220.87835ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.833776
+
+✖ failing tests:
+
+test at tests/compiler-data-cases.mjs:42:43
+✖ independent C99 / BBCSDL binary64 DATA: array READ identity: original (334.708292ms)
+  AssertionError [ERR_ASSERTION]: fixed compiled bytes
+  + actual - expected
+  
+  + '14:200:Bad use of array\r\n'
+  - '26:200:No such variable\r\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/c998ecfa2c93/crispbasic-data/tests/compiler-data-cases.mjs:51:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '14:200:Bad use of array\r\n',
+    expected: '26:200:No such variable\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-data-cases.mjs:42:43
+✖ independent C99 / BBCSDL native DATA: array READ identity: original (220.87835ms)
+  AssertionError [ERR_ASSERTION]: fixed compiled bytes
+  + actual - expected
+  
+  + '14:200:Bad use of array\r\n'
+  - '26:200:No such variable\r\n'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/c998ecfa2c93/crispbasic-data/tests/compiler-data-cases.mjs:51:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '14:200:Bad use of array\r\n',
+    expected: '26:200:No such variable\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
