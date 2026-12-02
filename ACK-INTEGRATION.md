@@ -123,7 +123,14 @@ runtime/11 compiler assets. The new actual compiled-execution regression
 combines continued `DIM`, whole structure-array parameters and multi-segment
 `INPUT` through the production compiler adapter. Editor/circuit/CAD/browser
 qualification and integration remain that candidate's own gates; this is not
-a merged consumer or deployment claim.
+a merged consumer or deployment claim. Continuation `72cd325ceb69e3fa6549626d8aab219fd4e0a61b`
+preserves the existing #2058 repair after reproducing the missing validator
+HTTP routes. The adoption checkpoint passed 469 integration checks with seven
+explicit skips. The repaired continuation passed 254 source checks,
+25 HTTP/harness checks and 16 actual Chromium checks locally.
+Production and hosted qualification remain pending. A newly discovered upstream
+matrix dot-product destination error must be corrected and qualified before
+the final consumer supplier pin advances.
 
 Reconciliation of #2042 against that main found that the editor-harness helper
 and runtime-packaging script are already byte-identical. Its remaining test
@@ -155,9 +162,10 @@ records all 20 source fingerprints and the exact implementation identity.
 That Firefox probe uses a minimal page. It does not mount React or the full
 production GUI, exercise SDL, or run a generated guest. The full Chromium
 worker/runtime and production workflow remains a separate gate; #2058 is
-still draft at this reconciliation. Its proposed claim
-[#2060](https://github.com/CrispStrobe/brickwright/pull/2060) and implementation
-need reconciliation against current main before further integration. The separate
+still records its original draft qualification. Its claim
+[#2060](https://github.com/CrispStrobe/brickwright/pull/2060) is now merged;
+#2073 preserves the existing #2058 implementation as an ancestor and supplies
+the newer focused-browser qualification above. The separate
 [#2068](https://github.com/CrispStrobe/brickwright/pull/2068) adds Code browser
 execution gates, including the offline compact C89/ACK CP/M route; preserve
 that work when qualifying the new supplier. No deployment is inferred from

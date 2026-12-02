@@ -17,8 +17,8 @@ the same tree, `272b4243699799d60e744c80dd93976f13283e1c` (a tree identity,
 not a supplier commit). All ten component PRs (#32, #40–#48) are merged as
 part of that integration. Do not recreate or independently integrate them.
 
-Priorities 2–9 are implemented and qualified at this supplier revision,
-including whole structure-array parameters, multi-segment `INPUT`, continued
+Priorities 2–9 are implemented and passed the recorded gates at this supplier
+revision, including whole structure-array parameters, multi-segment `INPUT`, continued
 `DIM`, the graphics emitter and host queries, native compiled SDL graphics,
 matrix dot products and opt-in native byte-stream file I/O. Windows ARM64 SDL
 and macOS signing/notarization hooks from #31 are also merged. `PRINT#` and
@@ -46,8 +46,9 @@ execution outcomes. Acceptance rose from 329 to 342 originals per C99 profile;
 
 | Work still open | Integration point / next action |
 | --- | --- |
-| External corpus execution expansion | The 13 newly accepted complete originals per profile are build-qualified. Inspect their determinism and termination before adding applicable fixed output anchors, using actual native and WASM references within the existing budgets. Preserve all prior anchors. |
-| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export, matching pins and focused actual compiled-language regressions. Require its editor/circuit/CAD/browser gates before integration. The #38 consumer snapshot is historical. |
+| Matrix dot-product destination parity | Follow-up execution exposed a valid 1D dot product assigned to a one-element 2D destination (`DIM result(0,0)`) that both BBCSDL references accept but both compiled profiles reject with a matrix type error. Derive and qualify the narrow runtime correction before advancing the final consumer pin. |
+| External corpus execution expansion | Seven of the 13 newly accepted complete originals passed two native/WASM observations and both compiled profiles with identical bytes; add them as fixed anchors in a separate qualified manifest update. Keep the newly exposed vector-product failure, the five-second WASM deadline case, and interactive/graphics originals explicit. |
+| Consumer supplier-pin refresh | [Brickwright #2073](https://github.com/CrispStrobe/brickwright/pull/2073), following merged claim #2072, adopts supplier `8353c95b` with exact 853-file export and matching pins; checkpoint `72cd325c` preserves the existing #2058 browser repair. Source, integration and focused Chromium gates pass locally; production/hosted qualification remains pending. Hold final adoption for the qualified matrix correction, then restage the new supplier and rerun affected gates. |
 
 The automatic integration policy from #45 is now active on `main`. It requires
 complete successful qualification for the current candidate and integration
@@ -219,6 +220,15 @@ without changing originals, previous expected bytes or budgets. Future pin
 refreshes must also compare accepted path/profile sets against the preceding
 qualified audit: ordinary compiler refusals outside the curated execution
 list are census results, not automatic audit failures.
+
+Follow-up probes found a concrete gap beyond the selected 156 comparisons:
+a one-element 2D destination for a 1D dot product succeeds in both independent
+references but fails in both generated profiles with a matrix type error.
+This is a compiler correction prerequisite, not a successful execution anchor.
+Seven other finite text/math originals have matching reference/generated
+outputs and can be added separately. The Pythagorean-triples original reaches
+the unchanged five-second WASM deadline; two interactive unseeded-random games
+and two graphics programs are outside the fixed text-anchor selection.
 
 The prior qualification was external `81a9aa7443e10ab0d8ab162e0675c30ac8197e71`,
 supplier `38117d7cfda90e2b782a88719858b7973ed9f134`, and
