@@ -67,7 +67,17 @@ test('filesystem access requires an explicit boolean option', () => {
 async function buildAndRunFileSource(directory, source, {numericProfile = 'native-bbcsdl', instrument = ''} = {}) {
     const cFile = join(directory, 'file-io.c'), binary = join(directory, process.platform === 'win32' ? 'file-io.exe' : 'file-io');
     let c = compileSource(source, {allowFileIO: true, numericProfile}).c;
-    if (instrument) c = instrument + c.replace('int main(void) {', 'int main(void) { atexit(allocation_report);');
+    if (instrument) {
+        // Preserve the generated platform prologue, particularly MinGW's ANSI
+        // stdio selection before the first libc header. Interpose allocations
+        // only after those headers and before any generated runtime code.
+        const runtimeStart = 'static unsigned long cb_line;';
+        const mainStart = 'int main(void) {';
+        assert.equal(c.split(runtimeStart).length, 2, 'expected one runtime start');
+        assert.equal(c.split(mainStart).length, 2, 'expected one main entry');
+        c = c.replace(runtimeStart, () => instrument + runtimeStart)
+            .replace(mainStart, mainStart + ' atexit(allocation_report);');
+    }
     await writeFile(cFile, c);
     const build = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
         ['-std=c99', '-pedantic-errors', '-Werror=implicit-function-declaration', '-O1', cFile, '-lm', '-o', binary],
