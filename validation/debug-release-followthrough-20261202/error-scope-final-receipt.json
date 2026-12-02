@@ -1,0 +1,87 @@
+{
+  "head": "66f91b6a3846c623aa83a22cb5458b46a8cf888a",
+  "base": "371d3cd",
+  "worktree": "/workspace/scratch/1607add6da99/error-scope-discard",
+  "frozen": true,
+  "temporary_build_symlink_removed": true,
+  "files": [
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-scope-final-66f91b6.log",
+      "sha256": "55e2511ce5fd0227544529fb303c64237de4ba3ec10aec90b74d870969cf8fac",
+      "bytes": 13329
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-scope-binding-regressions.log",
+      "sha256": "664e41b6606ebfce22ef40715dca02b52123cae627228c8f0a19941517acd405",
+      "bytes": 25648
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-scope-file-regressions.log",
+      "sha256": "1a2e84463ea48d5fcf7785df1ce9d900db47e5d1cb127ead9fd761f28b7697ad",
+      "bytes": 8416
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-restore-guard-parity.log",
+      "sha256": "acd76279d1141fc242f12d8f462ae3e0a06740e9a44036ee92436a62b413deb3",
+      "bytes": 1626
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-restore-guard-sanitizer.log",
+      "sha256": "34d44282cea0aadc6cef06057b64e6b01dd34ed7a7f7f9a0b817c5145ec8bacc",
+      "bytes": 223
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/error-scope-followup.md",
+      "sha256": "e871142e2319b18fec66048b6e88dbc958715aca8bcdc4cd45e58b547d6a0cb5",
+      "bytes": 5707
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/duplicate-private-baseline.json",
+      "sha256": "80bcdbad7beb62e894c05aceef5374eedef36926ab83dde4230cd9575ad4abd2",
+      "bytes": 1769
+    },
+    {
+      "path": "/workspace/scratch/1607add6da99/qualification-review/private-struct-repeat-dim.json",
+      "sha256": "6a4acd878c3b32d61516bb287af3c3247c451f5a757b2fe0f1adc942d4695750",
+      "bytes": 670
+    }
+  ],
+  "results": [
+    {
+      "revision": "66f91b6",
+      "suites": [
+        "compiler-on-error native/WASM",
+        "compiler-on-error core",
+        "compiler-error-unwind"
+      ],
+      "tests": 118,
+      "passed": 118,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "revision": "9dbc8d2",
+      "suites": [
+        "struct native/WASM",
+        "PRIVATE native/WASM + core",
+        "RETURN scalar/array core"
+      ],
+      "tests": 220,
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "revision": "9dbc8d2",
+      "suites": [
+        "file I/O",
+        "file-record core",
+        "TIME$"
+      ],
+      "tests": 73,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

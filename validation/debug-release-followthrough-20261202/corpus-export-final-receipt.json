@@ -1,0 +1,45 @@
+{
+  "head": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "tree": "405dddc63e7c40c7403a7b9a112e3d3a2ccba92c",
+  "commands": [
+    {
+      "name": "corpus-composed-final",
+      "args": [
+        "npm",
+        "run",
+        "audit:corpus"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "seconds": 67.349,
+      "log": "/workspace/scratch/1607add6da99/corpus-composed-final.log"
+    },
+    {
+      "name": "external-corpus-composed-final",
+      "args": [
+        "node",
+        "--test",
+        "tests/external-corpus-audit.test.mjs"
+      ],
+      "env": {
+        "CRISPBASIC_TEST_EXTERNAL_ORACLES": "1"
+      },
+      "exitCode": 0,
+      "seconds": 2.929,
+      "log": "/workspace/scratch/1607add6da99/external-corpus-composed-final.log"
+    },
+    {
+      "name": "vendor-export-final",
+      "args": [
+        "node",
+        ".github/scripts/check-vendor-export.mjs"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "seconds": 23.169,
+      "log": "/workspace/scratch/1607add6da99/vendor-export-final.log"
+    }
+  ],
+  "endHead": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "endTree": "405dddc63e7c40c7403a7b9a112e3d3a2ccba92c"
+}

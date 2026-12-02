@@ -1,0 +1,42 @@
+{
+  "head": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "tree": "405dddc63e7c40c7403a7b9a112e3d3a2ccba92c",
+  "commands": [
+    {
+      "name": "source-final-exact",
+      "args": [
+        "npm",
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 27.102,
+      "log": "/workspace/scratch/1607add6da99/source-final-exact.log"
+    },
+    {
+      "name": "workflow-final-exact",
+      "args": [
+        "node",
+        "--test",
+        ".github/tests/auto-merge.test.mjs",
+        ".github/tests/release-workflow.test.mjs",
+        ".github/tests/sdl-macos-distribution.test.mjs",
+        ".github/tests/windows-wasm-workflow.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.023,
+      "log": "/workspace/scratch/1607add6da99/workflow-final-exact.log"
+    },
+    {
+      "name": "source-inventory-final",
+      "args": [
+        "node",
+        "scripts/verify-release.mjs",
+        "--json",
+        "--require-clean-git"
+      ],
+      "exitCode": 0,
+      "seconds": 2.192,
+      "log": "/workspace/scratch/1607add6da99/source-inventory-final.json"
+    }
+  ]
+}

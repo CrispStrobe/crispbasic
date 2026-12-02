@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "head": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "tree": "405dddc63e7c40c7403a7b9a112e3d3a2ccba92c",
+  "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "testCounts": {
+    "source-final-exact.log": {
+      "tests": 400,
+      "pass": 400,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "workflow-final-exact.log": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "compiler-composed-final.log": {
+      "tests": 606,
+      "pass": 570,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 35
+    },
+    "native-parity-composed-final.log": {
+      "tests": 958,
+      "pass": 958,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "wasm-parity-composed-final.log": {
+      "tests": 849,
+      "pass": 849,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "corpus-composed-final.log": {},
+    "external-corpus-composed-final.log": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "vendor-export-final.log": {
+      "tests": 400,
+      "pass": 400,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "corpusSummary": {
+    "status": "passed",
+    "sourceCommit": "47c25d2afe2d8401ad031bc82deef652323aff51",
+    "trackedChanges": "",
+    "census": {
+      "trackedBasicFiles": 46,
+      "reusableFixtures": 51,
+      "programs": 97,
+      "profiles": [
+        "native",
+        "binary64",
+        "pico",
+        "arduino-uno"
+      ]
+    },
+    "totals": {
+      "prepared": 97,
+      "emitted": 340,
+      "expectedRefusals": 48,
+      "interpreterExecutions": 156,
+      "unavailableNativePinReferences": 38,
+      "compiledExecutions": 170,
+      "exactComparisons": 154,
+      "failures": 0
+    }
+  },
+  "verifiedReferenceHashes": {
+    ".build/crispbasic-native": "131dca7798141457f16aa0d03d4c77580908055f132294867873fc8be9d5f376",
+    ".build/wasm/crispbasic.mjs": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+    ".build/wasm/crispbasic.wasm": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+  },
+  "compilerLimitation": "One unchanged full-strength debugger LeakSanitizer failure under this ptrace host; 35 explicit platform/toolchain skips. Hosted qualification remains required.",
+  "otherLimitations": [
+    "No Windows execution was available locally.",
+    "Source-package inventory does not establish a published, reproducible, signed or notarized release.",
+    "Reference-runtime 87/225/11 checks were run before final compiler-only guard/doc commits; all recorded interpreter inputs remain identical.",
+    "Two separately proven preexisting PRIVATE/structure construction discrepancies remain documented follow-ups."
+  ]
+}

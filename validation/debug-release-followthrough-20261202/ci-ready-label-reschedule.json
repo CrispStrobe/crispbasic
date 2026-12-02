@@ -1,0 +1,6 @@
+{
+  "head": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "base": "7039cfc71244b340274905fa7d93f06b7da0b8d7",
+  "reason": "No expanded execution observed after ready transition; re-added ci:compiler once while verified ready",
+  "utc": "2026-12-02 16:11:02 UTC"
+}

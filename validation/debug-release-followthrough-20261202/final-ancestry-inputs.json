@@ -1,0 +1,82 @@
+{
+  "head": "47c25d2afe2d8401ad031bc82deef652323aff51",
+  "tree": "405dddc63e7c40c7403a7b9a112e3d3a2ccba92c",
+  "sources": [
+    {
+      "pr": 52,
+      "sha": "e0bae415a26419ab31f455ba0363a81955d9cb2c",
+      "preserved": true
+    },
+    {
+      "pr": 56,
+      "sha": "1bbe7b215dd8d464448bbaa7ca731dcc9011fcd7",
+      "preserved": true
+    },
+    {
+      "pr": 57,
+      "sha": "b8f4ca4c7aade946400fafe45c7df54ed9520ad4",
+      "preserved": true
+    },
+    {
+      "pr": 58,
+      "sha": "83a548a4cb56bceddf262835963df07a4d6a6072",
+      "preserved": true
+    },
+    {
+      "pr": 59,
+      "sha": "d0698736862b2e43cfea0b810359ad05b58d07bc",
+      "preserved": true
+    },
+    {
+      "pr": 60,
+      "sha": "59f3079e7ed185534362fc4d0422b1f7f918d83b",
+      "preserved": true
+    },
+    {
+      "pr": 61,
+      "sha": "07ef930ba158c5aae132ef399413fe104313b700",
+      "preserved": true
+    },
+    {
+      "pr": 62,
+      "sha": "9d8b862bb999957ab898149518bbc7630ccd59a2",
+      "preserved": true
+    }
+  ],
+  "unchangedInterpreterInputsAndPolicy": [
+    ".github/scripts/auto-merge.mjs",
+    "native/bundle.h",
+    "native/crispbasic.c",
+    "native/libraries.lock.json",
+    "native/patch-upstream.mjs",
+    "scripts/build-native.mjs",
+    "scripts/build-wasm.mjs",
+    "scripts/native-targets.mjs",
+    "src/toolchain-command.mjs",
+    "upstream.lock.json",
+    "wasm/build-inputs.mjs",
+    "wasm/crisp-host.h",
+    "wasm/crispbasic.c",
+    "wasm/emscripten-host.c",
+    "wasm/patch-upstream.mjs",
+    "wasm/toolchain.lock.json"
+  ],
+  "localSourceSha256": {
+    ".github/scripts/auto-merge.mjs": "7a5d873610b14fb15891b844fa09bc0ad08b2649c2b86a3bea512ce0947e1ff1",
+    "native/bundle.h": "9d0f70ddd52f83a581bbc4d7612dc7c48d2c494e7066e184481f0f8dcc1c79b2",
+    "native/crispbasic.c": "12b8bfa119424d01ea8c922039bae80bee1e20fbb25911328390c92c1276ccbe",
+    "native/libraries.lock.json": "69bb2695748fcfb8b724dafa2ec8016427c371f4aacaac3f72d73d987f97d631",
+    "native/patch-upstream.mjs": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f",
+    "scripts/build-native.mjs": "f2959dd1d53043b49cf6fb85099caebe2a55f4f42ba7ea325f85662f6ee41e56",
+    "scripts/build-wasm.mjs": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851",
+    "scripts/native-targets.mjs": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832",
+    "src/toolchain-command.mjs": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+    "upstream.lock.json": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+    "wasm/build-inputs.mjs": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+    "wasm/crisp-host.h": "ed4a4785f9410e40b01dc8c48a5b1cae75b6741af40ef5019a024087c205f9f7",
+    "wasm/crispbasic.c": "ba4d86f5dcac77b9b54925651923e62aeebbf82738fc9a167a02e6c05fd96e57",
+    "wasm/emscripten-host.c": "3ca91c0cd19ee998bf287d0acadbfe3e8f22c6e248ad03d4513c6dd2777edc7d",
+    "wasm/patch-upstream.mjs": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e",
+    "wasm/toolchain.lock.json": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef"
+  }
+}
