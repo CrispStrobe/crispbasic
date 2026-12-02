@@ -12,5 +12,11 @@
     "refs/heads/fix/release-package-verification-20261202": "3868d44b835d771ad22f675e0e7033166d5b6caf",
     "refs/heads/work/debug-release-followthrough-20261202": "47c25d2afe2d8401ad031bc82deef652323aff51"
   },
-  "snapshotNote": "Captured before final evidence-only publication; implementation47c25d2 and original refs unchanged."
+  "snapshotNote": "Captured before final evidence-only publication; implementation47c25d2 and original refs unchanged.",
+  "newRefAssessment": {
+    "ownedNewBranches": 6,
+    "concurrentDiagnosticBranch": "refs/heads/diagnostic/crisp-win-record",
+    "assessmentFile": "late-windows-diagnostic-review.json",
+    "changedOriginalBranches": 0
+  }
 }

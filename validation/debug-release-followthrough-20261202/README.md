@@ -38,8 +38,16 @@ required skips or failures in that expanded family**. The nine not-yet-created
 matrix jobs depend explicitly on the queued WASM job `143610254551`.
 `pr63-hosted-expanded.json.gz` and `hosted-status-summary.json` retain the exact
 mapping, timestamps and identity/veto checks. Earlier skipped families remain
-separate evidence. All 111 original remote branch refs are unchanged; six new
-implementation/checkpoint/evidence branches were added.
+separate evidence. All 110 original remote branch refs are unchanged. Six new branches hold this
+work and its evidence. One additional concurrent branch appeared during the
+session: `diagnostic/crisp-win-record` at
+`f1a0ca7411bdfe7e2e6e1a3a6fb0835a94c66668`, based on #60's `59f3079e`.
+It adds only an opt-in Windows file-record diagnostic and workflow selection,
+comparing baseline, non-SEH and optimization variants of original fixtures.
+It changes no compiler/runtime implementation and is complementary diagnostic
+work. Its source ref remains untouched; it is not merged into #63 or counted as
+current-head qualification. `late-windows-diagnostic-review.json` preserves the
+exact change and observed run status. The final inventory has 117 branches.
 
 The next action is to inspect these exact current-head runs, address real code
 failures without weakening fixtures, and allow integration only once the full
@@ -164,7 +172,8 @@ references, or LOCAL allocations retained before the handler checkpoint.
   `pr63-hosted-expanded.json.gz`: raw current-head/base run/check/review metadata,
   preserving the initial skipped families and final complete scheduling map.
 - `remote-ref-preservation.json` and both remote-ref snapshots: all original refs
-  unchanged, including main and the contributing proposal heads.
+  unchanged, including main and the contributing proposal heads. The late Windows
+  diagnostic-only branch is assessed separately and remains untouched.
 - `initial-README.md`, `snapshot.json`, Windows/SDL logs: historical #60 evidence,
   including all eight Windows access violations and earlier browser failure.
 - Scope/ownership/RESTORE before/after records retain independent references and
