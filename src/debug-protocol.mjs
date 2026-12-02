@@ -37,14 +37,18 @@ export function parseDebugEvent(line) {
     if (valid && event.event === 'stopped') {
         valid = keys(event, ['event', 'reason', 'line', 'basicLine', 'depth']) &&
             ['entry', 'step', 'breakpoint'].includes(event.reason) && integer(event.line) &&
-            integer(event.basicLine) && integer(event.depth, 0);
+            integer(event.basicLine, 0) && integer(event.depth, 0);
     } else if (valid && event.event === 'variables') {
         valid = keys(event, ['event', 'variables']) && Array.isArray(event.variables) &&
             event.variables.every(variable => object(variable) && keys(variable, ['name', 'kind', 'value']) &&
                 typeof variable.name === 'string' && variable.name.length > 0 &&
                 ['string', 'integer', 'real'].includes(variable.kind) && typeof variable.value === 'string' &&
-                (variable.kind !== 'integer' || /^(?:0|-[1-9]\d*|[1-9]\d*)$/.test(variable.value)) &&
-                (variable.kind !== 'real' || /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(variable.value)));
+                (variable.kind !== 'string' || !/[^\u0000-\u00ff]/u.test(variable.value)) &&
+                (variable.kind !== 'integer' || (variable.value.length <= 20 &&
+                    /^(?:0|-[1-9]\d*|[1-9]\d*)$/.test(variable.value) &&
+                    BigInt(variable.value) >= -(1n << 63n) && BigInt(variable.value) < (1n << 63n))) &&
+                (variable.kind !== 'real' || (variable.value.length <= 128 &&
+                    /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(variable.value))));
     } else valid = false;
     if (!valid) throw new Error('Malformed or unsupported debug event');
     return event;

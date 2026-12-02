@@ -144,6 +144,10 @@ export function createCompiledDebugSession(executable, {
         if (!terminated && !closed && (stream !== child.stdin || error.code !== 'EPIPE')) fail(error);
     });
     child.on('error', fail);
+    // The leader may exit successfully while a helper survives without holding
+    // our pipes, or while keeping 'close' pending through inherited descriptors.
+    // Normal completion owns the same cleanup responsibility as cancellation.
+    child.once('exit', killOwnedGroup);
     child.stdin.end(Buffer.from(input, typeof input === 'string' ? 'latin1' : undefined));
     child.once('close', (exitCode, signal) => {
         if (!failure && !terminated && eventBuffer.length) failure = new Error('Truncated debug event at process exit');

@@ -2242,6 +2242,10 @@ static void cb_debug_init(const cb_debug_entry *vars, size_t count) {
     cb_dbg_var_count = count;
     cb_dbg_evt_fd = cb_dbg_parse_fd("CRISPBASIC_DBG_EVT_FD");
     cb_dbg_cmd_fd = cb_dbg_parse_fd("CRISPBASIC_DBG_CMD_FD");
+    if (((getenv("CRISPBASIC_DBG_EVT_FD") && *getenv("CRISPBASIC_DBG_EVT_FD")) ||
+         (getenv("CRISPBASIC_DBG_CMD_FD") && *getenv("CRISPBASIC_DBG_CMD_FD"))) &&
+        (cb_dbg_evt_fd < 0 || cb_dbg_cmd_fd < 0 || cb_dbg_evt_fd == cb_dbg_cmd_fd))
+        cb_dbg_fail("invalid pipe descriptor configuration");
     cb_dbg_active = (cb_dbg_evt_fd >= 0 && cb_dbg_cmd_fd >= 0);
     cb_dbg_mode = 1;
     cb_debug_depth = 0;

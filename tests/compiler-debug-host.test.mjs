@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {mkdtemp, access, rm} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import {createCompiledDebugSession} from '../src/compiled-debug-session.mjs';
 
 const posix = {skip: process.platform === 'win32' ? 'POSIX descriptor transport; Windows explicitly unsupported' : false};
@@ -57,7 +60,22 @@ test('debug host handles fragmented events and rejects concurrent control reques
 
 test('debug host timeout kills inherited-pipe descendants and reaps completion', {...posix, timeout: 5000}, async t => {
     const session = fake(t, `const {spawn}=require('node:child_process');
-        spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore',1,2,3,4]}).unref();`, {timeoutMs: 150});
+        spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore',1,2,3,4]}).unref();
+        setInterval(()=>{},1000);`, {timeoutMs: 150});
     await assert.rejects(session.waitForExit(), /timed out/);
     await session.dispose();
+});
+
+test('normal debug completion also cleans up descendants with independent stdio', {...posix, timeout: 5000}, async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-debug-orphan-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const marker = path.join(dir, 'orphan.txt');
+    const helper = `process.stdout.write('ready');setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(marker)},'orphan'),250);`;
+    const session = fake(t, `const {spawn}=require('node:child_process');
+        const helper=spawn(process.execPath,['-e',${JSON.stringify(helper)}],{stdio:['ignore','pipe','ignore']});
+        helper.stdout.once('data',()=>process.exit(0));`);
+    assert.equal((await session.waitForExit()).exitCode, 0);
+    await session.dispose();
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await assert.rejects(access(marker), error => error.code === 'ENOENT');
 });
