@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
-// Deterministic release-hygiene gate for CrispBASIC package cuts (Priority 11).
+// Source-package inventory gate for CrispBASIC package cuts (Priority 11).
+// This does not qualify hosted execution, built release assets or signatures.
 import {execFileSync} from 'node:child_process';
 import {access, mkdtemp, readFile, rm, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {parseArgs} from 'node:util';
 
 const DEFAULT_ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 const REQUIRED_DOCS = ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'README.md', 'COMPILER.md', 'PLATFORM-SUPPORT.md'];
 const REQUIRED_TARBALL_ENTRIES = [
     'package.json',
@@ -29,6 +31,34 @@ async function fileExists(p) {
     } catch {
         return false;
     }
+}
+
+function validVersion(value) {
+    if (typeof value !== 'string') return false;
+    const match = SEMVER_RE.exec(value);
+    return !!match && (!match[4] || match[4].split('.').every(part => !/^\d+$/.test(part) || !/^0\d/.test(part)));
+}
+
+// npm's Windows entrypoint is a .cmd wrapper, which execFile cannot execute
+// directly. Invoke its JavaScript CLI with Node instead of introducing a shell.
+export async function resolveNpmCommand(args, {
+    platform = process.platform,
+    execPath = process.execPath,
+    env = process.env,
+    isFile = fileExists
+} = {}) {
+    if (platform !== 'win32') return {executable: 'npm', args};
+    const environment = name => env[Object.keys(env).find(key => key.toLowerCase() === name.toLowerCase())];
+    const directories = [path.win32.dirname(execPath), ...(environment('PATH') || '').split(';')]
+        .filter(Boolean).map(dir => dir.replace(/^"(.*)"$/, '$1'));
+    const candidates = [environment('npm_execpath'),
+        ...directories.map(dir => path.win32.join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js'))];
+    for (const candidate of candidates) {
+        if (typeof candidate === 'string' && path.win32.isAbsolute(candidate) &&
+            path.win32.basename(candidate).toLowerCase() === 'npm-cli.js' && await isFile(candidate))
+            return {executable: execPath, args: [candidate, ...args]};
+    }
+    throw new Error('npm-cli.js is unavailable; install npm beside Node or set npm_execpath to its JavaScript CLI');
 }
 
 function collectExportTargets(value, out = []) {
@@ -55,7 +85,7 @@ function forbiddenPackagePath(value) {
 
 function gitStatus(root) {
     return execFileSync('git', ['-C', root, 'status', '--porcelain=v1', '--untracked-files=all'],
-        {encoding: 'utf8', timeout: 10000}).trim();
+        {encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'pipe']}).trim();
 }
 
 export async function verifyRelease({
@@ -69,8 +99,10 @@ export async function verifyRelease({
     const pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
 
     if (!pkg.name || typeof pkg.name !== 'string') errors.push('package.json missing valid name');
-    if (!pkg.version || !SEMVER_RE.test(pkg.version)) errors.push(`package.json invalid semver version: ${pkg.version}`);
-    if (expectedVersion && pkg.version !== expectedVersion)
+    if (!validVersion(pkg.version)) errors.push(`package.json invalid semver version: ${pkg.version}`);
+    if (expectedVersion !== null && !validVersion(expectedVersion))
+        errors.push(`invalid expected semver version: ${expectedVersion}`);
+    if (expectedVersion !== null && pkg.version !== expectedVersion)
         errors.push(`package.json version ${pkg.version} does not match expected ${expectedVersion}`);
     if (pkg.license !== 'BSD-3-Clause') errors.push(`expected license BSD-3-Clause, got ${pkg.license}`);
 
@@ -80,7 +112,11 @@ export async function verifyRelease({
     else if (pkg.bin && typeof pkg.bin === 'object') {
         for (const v of Object.values(pkg.bin)) referencedPaths.add(v);
     } else if (pkg.bin !== undefined) referencedPaths.add(pkg.bin);
-    for (const target of collectExportTargets(pkg.exports)) referencedPaths.add(target);
+    for (const target of collectExportTargets(pkg.exports)) {
+        if (typeof target === 'string' && !target.startsWith('./'))
+            errors.push(`package.json export target must start with ./ : ${target}`);
+        referencedPaths.add(target);
+    }
 
     const requiredEntries = new Set([...REQUIRED_TARBALL_ENTRIES, ...REQUIRED_DOCS]);
     for (const rel of referencedPaths) {
@@ -107,8 +143,10 @@ export async function verifyRelease({
         requiredEntries.add('CHANGELOG.md');
         const changelog = await readFile(changelogPath, 'utf8');
         if (!changelog.trim()) errors.push('CHANGELOG.md is empty');
-        if (expectedVersion && !changelog.includes(`## [${expectedVersion}]`) && !changelog.includes('## [Unreleased]'))
-            errors.push(`CHANGELOG.md missing section for [${expectedVersion}] or [Unreleased]`);
+        const releaseVersion = expectedVersion ?? (requireChangelog ? pkg.version : null);
+        if (releaseVersion !== null && !changelog.split(/\r?\n/).some(line =>
+            /^##[ \t]+\[([^\]]+)\](?:[ \t]+.*)?$/.exec(line)?.[1] === releaseVersion))
+            errors.push(`CHANGELOG.md missing release section for [${releaseVersion}]`);
     } catch {
         if (requireChangelog) errors.push('CHANGELOG.md is required for release cuts');
     }
@@ -128,10 +166,13 @@ export async function verifyRelease({
     const cacheDir = await mkdtemp(path.join(tmpdir(), 'crispbasic-npm-cache-'));
     let packInfo = null;
     try {
-        const raw = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts', '--cache', cacheDir], {
+        const command = await resolveNpmCommand(['pack', '--dry-run', '--json', '--ignore-scripts', '--cache', cacheDir]);
+        const raw = execFileSync(command.executable, command.args, {
             cwd: root,
             encoding: 'utf8',
-            timeout: 60000
+            timeout: 60000,
+            maxBuffer: 8 * 1024 * 1024,
+            stdio: ['ignore', 'pipe', 'pipe']
         });
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed) || parsed.length !== 1 || !Array.isArray(parsed[0]?.files))
@@ -190,19 +231,22 @@ export async function verifyRelease({
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const args = process.argv.slice(2);
-    const json = args.includes('--json');
-    const requireCleanGit = args.includes('--require-clean-git');
-    const requireChangelog = args.includes('--require-changelog');
-    const verIdx = args.indexOf('--version');
-    const expectedVersion = verIdx !== -1 ? args[verIdx + 1] : null;
-    const report = await verifyRelease({expectedVersion, requireCleanGit, requireChangelog});
-    if (json) {
-        process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-    } else if (report.status === 'passed') {
-        process.stdout.write(`Release gate PASSED: ${report.name}@${report.version} (${report.pack?.entryCount ?? 0} files)\n`);
-    } else {
-        process.stderr.write(`Release gate FAILED:\n- ${report.errors.join('\n- ')}\n`);
+    let report;
+    try {
+        const {values} = parseArgs({options: {json: {type: 'boolean'}, version: {type: 'string'},
+            'require-clean-git': {type: 'boolean'}, 'require-changelog': {type: 'boolean'}},
+        strict: true, allowPositionals: false});
+        if (values.version !== undefined && !validVersion(values.version))
+            throw new Error(`invalid expected semver version: ${values.version}`);
+        report = await verifyRelease({expectedVersion: values.version ?? null,
+            requireCleanGit: values['require-clean-git'] ?? false,
+            requireChangelog: values['require-changelog'] ?? false});
+    } catch (error) {
+        report = {schemaVersion: 1, scope: 'source-package-inventory', status: 'failed', errors: [error.message]};
     }
+    if (process.argv.slice(2).includes('--json')) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+    else if (report.status === 'passed')
+        process.stdout.write(`Source-package inventory PASSED: ${report.name}@${report.version} (${report.pack?.entryCount ?? 0} files)\n`);
+    else process.stderr.write(`Source-package inventory FAILED:\n- ${report.errors.join('\n- ')}\n`);
     if (report.status !== 'passed') process.exitCode = 1;
 }

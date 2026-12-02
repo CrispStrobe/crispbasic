@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {verifyRelease} from '../scripts/verify-release.mjs';
+import {fileURLToPath} from 'node:url';
+import {resolveNpmCommand, verifyRelease} from '../scripts/verify-release.mjs';
 
 const requiredFiles = ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'README.md', 'COMPILER.md',
     'PLATFORM-SUPPORT.md', 'index.mjs', 'browser.mjs', 'bin/crispbasic.mjs', 'src/compiler/index.mjs'];
@@ -42,8 +43,9 @@ test('verifyRelease validates package metadata, legal docs, and npm pack tarball
     assert.equal(report.lifecycleScripts, 'disabled');
 });
 
-test('verifyRelease catches mismatched expectedVersion cleanly', async () => {
-    const report = await verifyRelease({expectedVersion: '99.99.99'});
+test('verifyRelease catches mismatched expectedVersion cleanly', async t => {
+    const {root} = await fixture(t);
+    const report = await verifyRelease({root, expectedVersion: '99.99.99'});
     assert.equal(report.status, 'failed');
     assert.ok(report.errors.some(e => e.includes('99.99.99')));
 });
@@ -67,12 +69,13 @@ test('conditional export arrays and blocked null exports preserve their package 
 
 test('invalid package references fail as diagnostics instead of escaping the root or throwing', async t => {
     const {root} = await fixture(t, {main: '../outside.mjs', bin: {bad: 42},
-        exports: {'.': './index.mjs', './outside': './src/../../outside.mjs', './invalid': true}});
+        exports: {'.': './index.mjs', './outside': './src/../../outside.mjs', './invalid': true, './bare': 'browser.mjs'}});
     const report = await verifyRelease({root});
     assert.equal(report.status, 'failed');
     for (const value of ['../outside.mjs', '42', './src/../../outside.mjs', 'true'])
         assert.ok(report.errors.some(error => error.includes('package-relative file') && error.includes(value)),
             JSON.stringify(report.errors));
+    assert.ok(report.errors.some(error => error.includes('export target must start with ./') && error.includes('browser.mjs')));
 });
 
 test('main and bin files must exist and contain bytes before packaging', async t => {
@@ -126,4 +129,69 @@ test('requested git cleanliness fails closed outside a repository', async t => {
     assert.equal(report.status, 'failed');
     assert.equal(report.gitClean, false);
     assert.ok(report.errors.some(error => error.includes('cannot verify clean git working tree')));
+});
+
+test('version validation rejects empty identifiers and prerelease numeric leading zeros', async t => {
+    for (const version of ['0.2.0-01', '0.2.0-rc.01', '0.2.0-a..b', '0.2.0+build..3']) {
+        const {root} = await fixture(t, {version});
+        const report = await verifyRelease({root});
+        assert.equal(report.status, 'failed', version);
+        assert.ok(report.errors.includes(`package.json invalid semver version: ${version}`));
+    }
+    const {root} = await fixture(t, {version: '0.2.0-rc.1+build.001'});
+    const report = await verifyRelease({root, expectedVersion: '0.2.0-rc.1+build.001'});
+    assert.equal(report.status, 'passed', JSON.stringify(report.errors));
+});
+
+test('release mode requires the exact requested changelog heading instead of an Unreleased placeholder', async t => {
+    const {root} = await fixture(t);
+    const options = {root, expectedVersion: '0.2.0', requireChangelog: true};
+    const missing = await verifyRelease(options);
+    assert.equal(missing.status, 'failed');
+    assert.ok(missing.errors.includes('CHANGELOG.md is required for release cuts'));
+    for (const content of ['# Changelog\n## [Unreleased]\nTBD\n',
+        '# Changelog\nRelease notes mention ## [0.2.0] in prose\n## [0.1.0]\nOld release\n']) {
+        await writeFile(path.join(root, 'CHANGELOG.md'), content);
+        const report = await verifyRelease(options);
+        assert.equal(report.status, 'failed');
+        assert.ok(report.errors.includes('CHANGELOG.md missing release section for [0.2.0]'));
+    }
+    await writeFile(path.join(root, 'CHANGELOG.md'), '# Changelog\r\n## [0.2.0] - 2026-12-02\r\nRelease notes\r\n');
+    const report = await verifyRelease(options);
+    assert.equal(report.status, 'passed', JSON.stringify(report.errors));
+});
+
+test('requireChangelog without an expected version still requires the package version heading', async t => {
+    const {root} = await fixture(t);
+    await writeFile(path.join(root, 'CHANGELOG.md'), '# Changelog\n## [Unreleased]\nTBD\n');
+    const report = await verifyRelease({root, requireChangelog: true});
+    assert.equal(report.status, 'failed');
+    assert.ok(report.errors.includes('CHANGELOG.md missing release section for [0.2.0]'));
+});
+
+test('CLI refuses missing version values, unknown options, invalid versions and positional arguments', () => {
+    const script = fileURLToPath(new URL('../scripts/verify-release.mjs', import.meta.url));
+    for (const args of [['--version'], ['--require-clena-git'], ['--version', '0.2.0-01'], ['surprise']]) {
+        const child = spawnSync(process.execPath, [script, '--json', ...args], {encoding: 'utf8', timeout: 10000});
+        assert.equal(child.status, 1, JSON.stringify(child));
+        const report = JSON.parse(child.stdout);
+        assert.equal(report.status, 'failed');
+        assert.equal(report.scope, 'source-package-inventory');
+        assert.equal(report.errors.length, 1);
+    }
+});
+
+test('Windows npm invocation runs the JavaScript CLI without interpreting spaces or shell characters', async () => {
+    const npm = 'C:\\Node Tools & Tools\\node_modules\\npm\\bin\\npm-cli.js';
+    const executable = 'C:\\Node Tools & Tools\\node.exe';
+    const args = ['pack', '--cache', 'C:\\Temporary Files & Data\\npm'];
+    const command = await resolveNpmCommand(args, {platform: 'win32', execPath: executable,
+        env: {npm_execpath: npm}, isFile: candidate => candidate === npm});
+    assert.equal(command.executable, executable);
+    assert.deepEqual(command.args, [npm, ...args]);
+    const fallback = await resolveNpmCommand(args, {platform: 'win32', execPath: executable,
+        env: {npm_execpath: 'C:\\Bad\\npm.cmd', Path: 'C:\\Node Tools & Tools'}, isFile: candidate => candidate === npm});
+    assert.deepEqual(fallback, command);
+    await assert.rejects(resolveNpmCommand(args, {platform: 'win32', execPath: executable,
+        env: {}, isFile: () => false}), /npm-cli\.js is unavailable/);
 });
