@@ -1,0 +1,66 @@
+{
+  "run": {
+    "id": 46792305455,
+    "path": ".github/workflows/compact-targets.yml",
+    "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+    "check_suite_id": 126549397913,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "skipped",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/49",
+        "id": 5597454769,
+        "number": 49,
+        "head": {
+          "ref": "work/combined-qualification-20261202",
+          "sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": 143157538525,
+      "run_id": 46792305455,
+      "workflow_name": "Compact CrispBASIC CPU qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305455",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqu3Q",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157538525",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305455/job/143157538525",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:57Z",
+      "completed_at": "2026-12-02T02:04:57Z",
+      "name": "compact",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157538525",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "artifacts": []
+}

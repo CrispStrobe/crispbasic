@@ -1,0 +1,256 @@
+{
+  "run": {
+    "id": 46792305537,
+    "path": ".github/workflows/windows-wasm.yml",
+    "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+    "check_suite_id": 126549398100,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/49",
+        "id": 5597454769,
+        "number": 49,
+        "head": {
+          "ref": "work/combined-qualification-20261202",
+          "sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": 143157536249,
+      "run_id": 46792305537,
+      "workflow_name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305537",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNql-Q",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536249",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305537/job/143157536249",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:09:58Z",
+      "name": "Windows x64 builds and executes WebAssembly",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:01Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:12Z"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:12Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Check out the pinned SDK installer in a path containing spaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:17Z"
+        },
+        {
+          "name": "Install the pinned Windows Emscripten SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:17Z",
+          "completed_at": "2026-12-02T02:05:41Z"
+        },
+        {
+          "name": "Build the restricted interpreter through the Windows batch entry point",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:41Z",
+          "completed_at": "2026-12-02T02:05:52Z"
+        },
+        {
+          "name": "Require all shell-free resolver contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:05:52Z",
+          "completed_at": "2026-12-02T02:05:52Z"
+        },
+        {
+          "name": "Require actual WASM toolchain tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:05:52Z",
+          "completed_at": "2026-12-02T02:05:57Z"
+        },
+        {
+          "name": "Execute the freshly built restricted interpreter and CLI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:05:57Z",
+          "completed_at": "2026-12-02T02:06:07Z"
+        },
+        {
+          "name": "Build both application routes and compare two executions with fixed bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:06:07Z",
+          "completed_at": "2026-12-02T02:06:15Z"
+        },
+        {
+          "name": "Require production compiled application host and worker contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-02T02:06:15Z",
+          "completed_at": "2026-12-02T02:06:19Z"
+        },
+        {
+          "name": "Execute production compiled application hosts and every logical board profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T02:06:19Z",
+          "completed_at": "2026-12-02T02:06:48Z"
+        },
+        {
+          "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-02T02:06:48Z",
+          "completed_at": "2026-12-02T02:09:48Z"
+        },
+        {
+          "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T02:09:48Z",
+          "completed_at": "2026-12-02T02:09:49Z"
+        },
+        {
+          "name": "Preserve compiler commands, complete binaries and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T02:09:49Z",
+          "completed_at": "2026-12-02T02:09:51Z"
+        },
+        {
+          "name": "Post Check out the pinned SDK installer in a path containing spaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-02T02:09:51Z",
+          "completed_at": "2026-12-02T02:09:53Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-02T02:09:53Z",
+          "completed_at": "2026-12-02T02:09:53Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-02T02:09:53Z",
+          "completed_at": "2026-12-02T02:09:54Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-02T02:09:54Z",
+          "completed_at": "2026-12-02T02:09:56Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-02T02:09:56Z",
+          "completed_at": "2026-12-02T02:09:56Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536249",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000535859,
+      "runner_name": "GitHub Actions 1000535859",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15562212536,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MjIxMjUzNg==",
+      "name": "crispbasic-windows-wasm-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 2528667,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562212536",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562212536/zip",
+      "expired": false,
+      "digest": "sha256:1b19499928174c2709e536b17a91b222e5a7105bb6eefc9f796ccc6359a5a81f",
+      "created_at": "2026-12-02T02:09:51Z",
+      "updated_at": "2026-12-02T02:09:51Z",
+      "expires_at": "2027-01-01T02:09:49Z",
+      "workflow_run": {
+        "id": 46792305537,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    }
+  ]
+}

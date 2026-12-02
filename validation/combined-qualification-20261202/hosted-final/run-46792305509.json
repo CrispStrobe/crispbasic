@@ -1,0 +1,147 @@
+{
+  "run": {
+    "id": 46792305509,
+    "path": ".github/workflows/direct-targets.yml",
+    "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+    "check_suite_id": 126549398029,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "skipped",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/49",
+        "id": 5597454769,
+        "number": 49,
+        "head": {
+          "ref": "work/combined-qualification-20261202",
+          "sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": 143157537597,
+      "run_id": 46792305509,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305509",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqrPQ",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157537597",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305509/job/143157537597",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:57Z",
+      "completed_at": "2026-12-02T02:04:57Z",
+      "name": "wasm",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157537597",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143157595188,
+      "run_id": 46792305509,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305509",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNuMNA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157595188",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305509/job/143157595188",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T02:05:05Z",
+      "started_at": "2026-12-02T02:05:05Z",
+      "completed_at": "2026-12-02T02:04:57Z",
+      "name": "riscv32",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157595188",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143157606260,
+      "run_id": 46792305509,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305509",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNu3dA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157606260",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305509/job/143157606260",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T02:05:06Z",
+      "started_at": "2026-12-02T02:05:06Z",
+      "completed_at": "2026-12-02T02:04:57Z",
+      "name": "sdk",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157606260",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143157609708,
+      "run_id": 46792305509,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305509",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNvE7A",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157609708",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305509/job/143157609708",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T02:05:07Z",
+      "started_at": "2026-12-02T02:05:07Z",
+      "completed_at": "2026-12-02T02:04:57Z",
+      "name": "linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157609708",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "artifacts": []
+}

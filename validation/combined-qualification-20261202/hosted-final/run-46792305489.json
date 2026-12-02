@@ -1,0 +1,400 @@
+{
+  "run": {
+    "id": 46792305489,
+    "path": ".github/workflows/cpu-emulation.yml",
+    "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+    "check_suite_id": 126549397974,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/49",
+        "id": 5597454769,
+        "number": 49,
+        "head": {
+          "ref": "work/combined-qualification-20261202",
+          "sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": 143157535515,
+      "run_id": 46792305489,
+      "workflow_name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305489",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqjGw",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157535515",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305489/job/143157535515",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:07:52Z",
+      "name": "linux-arm64 on cortex-a53",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:04:59Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:05:12Z"
+        },
+        {
+          "name": "Install the cross compiler and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:12Z",
+          "completed_at": "2026-12-02T02:05:48Z"
+        },
+        {
+          "name": "Verify source, target and launch contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:48Z",
+          "completed_at": "2026-12-02T02:06:02Z"
+        },
+        {
+          "name": "Cross-build the pinned interpreter for the guest CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:06:02Z",
+          "completed_at": "2026-12-02T02:06:11Z"
+        },
+        {
+          "name": "Execute the actual guest instructions through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:06:11Z",
+          "completed_at": "2026-12-02T02:06:14Z"
+        },
+        {
+          "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:06:14Z",
+          "completed_at": "2026-12-02T02:07:49Z"
+        },
+        {
+          "name": "Retain compiler CPU comparisons and verified ELF identities",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:07:49Z",
+          "completed_at": "2026-12-02T02:07:50Z"
+        },
+        {
+          "name": "Run the documented emulator CLI route",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:07:50Z",
+          "completed_at": "2026-12-02T02:07:50Z"
+        },
+        {
+          "name": "Retain the architecture-verified executable and provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:07:50Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:07:51Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:07:51Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:07:51Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157535515",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535855,
+      "runner_name": "GitHub Actions 1000535855",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157535854,
+      "run_id": 46792305489,
+      "workflow_name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305489",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqkbg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157535854",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305489/job/143157535854",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:05:00Z",
+      "completed_at": "2026-12-02T02:16:03Z",
+      "name": "linux-armv7 on cortex-a7",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:03Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:03Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the cross compiler and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:13:26Z"
+        },
+        {
+          "name": "Verify source, target and launch contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:13:26Z",
+          "completed_at": "2026-12-02T02:13:42Z"
+        },
+        {
+          "name": "Cross-build the pinned interpreter for the guest CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:13:42Z",
+          "completed_at": "2026-12-02T02:14:01Z"
+        },
+        {
+          "name": "Execute the actual guest instructions through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:14:01Z",
+          "completed_at": "2026-12-02T02:14:05Z"
+        },
+        {
+          "name": "Compare independent compiled guest programs with BBCSDL on the same CPU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:14:05Z",
+          "completed_at": "2026-12-02T02:15:56Z"
+        },
+        {
+          "name": "Retain compiler CPU comparisons and verified ELF identities",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:15:56Z",
+          "completed_at": "2026-12-02T02:15:58Z"
+        },
+        {
+          "name": "Run the documented emulator CLI route",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:15:58Z",
+          "completed_at": "2026-12-02T02:15:58Z"
+        },
+        {
+          "name": "Retain the architecture-verified executable and provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:15:58Z",
+          "completed_at": "2026-12-02T02:15:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:15:59Z",
+          "completed_at": "2026-12-02T02:15:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:15:59Z",
+          "completed_at": "2026-12-02T02:16:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:16:00Z",
+          "completed_at": "2026-12-02T02:16:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157535854",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535856,
+      "runner_name": "GitHub Actions 1000535856",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15562882497,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2Mjg4MjQ5Nw==",
+      "name": "crispbasic-linux-armv7-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 79889,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562882497",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562882497/zip",
+      "expired": false,
+      "digest": "sha256:1952ed248c05ca75c089b7555aa64a0f2e6361f28038b1e2fa60b7fa65f6e2fb",
+      "created_at": "2026-12-02T02:15:59Z",
+      "updated_at": "2026-12-02T02:15:59Z",
+      "expires_at": "2026-12-09T02:15:58Z",
+      "workflow_run": {
+        "id": 46792305489,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15562416414,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MjQxNjQxNA==",
+      "name": "crispbasic-compiler-linux-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 76396,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562416414",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562416414/zip",
+      "expired": false,
+      "digest": "sha256:0d1185df1bca09127d4e2faae8d1c6d0a2678e6bf74c5d32b117a169ca0c3df3",
+      "created_at": "2026-12-02T02:07:50Z",
+      "updated_at": "2026-12-02T02:07:50Z",
+      "expires_at": "2027-01-01T02:07:49Z",
+      "workflow_run": {
+        "id": 46792305489,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15562242006,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MjI0MjAwNg==",
+      "name": "crispbasic-linux-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 107085,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562242006",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562242006/zip",
+      "expired": false,
+      "digest": "sha256:7dafed560b559e396dac23249f477d24377186d98426b9ed684aa49a28624ab7",
+      "created_at": "2026-12-02T02:07:50Z",
+      "updated_at": "2026-12-02T02:07:50Z",
+      "expires_at": "2026-12-09T02:07:50Z",
+      "workflow_run": {
+        "id": 46792305489,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15562154396,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MjE1NDM5Ng==",
+      "name": "crispbasic-compiler-linux-armv7-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 76698,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562154396",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562154396/zip",
+      "expired": false,
+      "digest": "sha256:9002be52df9bcfc444c7e596aaac976c8b0058c131b873af9b25d831960b2956",
+      "created_at": "2026-12-02T02:15:58Z",
+      "updated_at": "2026-12-02T02:15:58Z",
+      "expires_at": "2027-01-01T02:15:56Z",
+      "workflow_run": {
+        "id": 46792305489,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    }
+  ]
+}

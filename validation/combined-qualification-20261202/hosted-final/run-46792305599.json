@@ -1,0 +1,2312 @@
+{
+  "run": {
+    "id": 46792305599,
+    "path": ".github/workflows/sdl-bundles.yml",
+    "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+    "check_suite_id": 126549398261,
+    "run_attempt": 2,
+    "status": "completed",
+    "conclusion": "success",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/49",
+        "id": 5597454769,
+        "number": 49,
+        "head": {
+          "ref": "work/combined-qualification-20261202",
+          "sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "ae996ea436a5882d36578718f61e5b86c68e9c1c",
+          "repo": {
+            "id": 1475824201,
+            "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+            "name": "crispbasic"
+          }
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": 143157536150,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqllg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536150",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536150",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:13:15Z",
+      "name": "Full SDL single offline HTML page",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:04:59Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Install the pinned SDK and all three real browser engines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:06:52Z"
+        },
+        {
+          "name": "Start an actual software audio sink for browser PCM qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:06:52Z",
+          "completed_at": "2026-12-02T02:06:52Z"
+        },
+        {
+          "name": "Build the complete graphical WASM host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:06:52Z",
+          "completed_at": "2026-12-02T02:08:11Z"
+        },
+        {
+          "name": "Verify packaging boundaries and actual isolated browser execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:08:11Z",
+          "completed_at": "2026-12-02T02:13:11Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:13:11Z",
+          "completed_at": "2026-12-02T02:13:12Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T02:13:12Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536150",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535857,
+      "runner_name": "GitHub Actions 1000535857",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536406,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqmlg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536406",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536406",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:05:01Z",
+      "completed_at": "2026-12-02T02:07:02Z",
+      "name": "Full SDL ARMv7 CPU execution",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:04Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:04Z",
+          "completed_at": "2026-12-02T02:05:05Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:05Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Install the ARMv7 toolchain, target SDL libraries and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:06:01Z"
+        },
+        {
+          "name": "Cross-build the full ARMv7 host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:06:01Z",
+          "completed_at": "2026-12-02T02:06:19Z"
+        },
+        {
+          "name": "Execute both real ARM executables through QEMU",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-02T02:06:19Z",
+          "completed_at": "2026-12-02T02:06:59Z"
+        },
+        {
+          "name": "Package the actual ARMv7 runtime",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-02T02:06:59Z",
+          "completed_at": "2026-12-02T02:06:59Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-02T02:06:59Z",
+          "completed_at": "2026-12-02T02:06:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-02T02:06:59Z",
+          "completed_at": "2026-12-02T02:06:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T02:06:59Z",
+          "completed_at": "2026-12-02T02:06:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:06:59Z",
+          "completed_at": "2026-12-02T02:07:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536406",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000535863,
+      "runner_name": "GitHub Actions 1000535863",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536414,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqmng",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536414",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536414",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:09:35Z",
+      "name": "Full native SDL windows-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:04:59Z",
+          "completed_at": "2026-12-02T02:05:00Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:06Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:11Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:11Z",
+          "completed_at": "2026-12-02T02:05:11Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:11Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:09:18Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:09:18Z",
+          "completed_at": "2026-12-02T02:09:27Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:09:27Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:34Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:09:34Z",
+          "completed_at": "2026-12-02T02:09:34Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536414",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000535858,
+      "runner_name": "GitHub Actions 1000535858",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536472,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqm2A",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536472",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536472",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:05:01Z",
+      "completed_at": "2026-12-02T02:06:05Z",
+      "name": "Full SDL linux-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:03Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:03Z",
+          "completed_at": "2026-12-02T02:05:04Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:04Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:05:27Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:27Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:55Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:55Z",
+          "completed_at": "2026-12-02T02:05:56Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:05:56Z",
+          "completed_at": "2026-12-02T02:06:01Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:06:01Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536472",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000535861,
+      "runner_name": "GitHub Actions 1000535861",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536480,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqm4A",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536480",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536480",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:05:47Z",
+      "name": "Full SDL linux-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:01Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:19Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:19Z",
+          "completed_at": "2026-12-02T02:05:33Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:33Z",
+          "completed_at": "2026-12-02T02:05:38Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:38Z",
+          "completed_at": "2026-12-02T02:05:39Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:05:39Z",
+          "completed_at": "2026-12-02T02:05:45Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:05:45Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536480",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535862,
+      "runner_name": "GitHub Actions 1000535862",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536524,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqnDA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536524",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536524",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:07:29Z",
+      "name": "Full native SDL windows-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:01Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:30Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:30Z",
+          "completed_at": "2026-12-02T02:07:12Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:07:12Z",
+          "completed_at": "2026-12-02T02:07:19Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:07:19Z",
+          "completed_at": "2026-12-02T02:07:22Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T02:07:22Z",
+          "completed_at": "2026-12-02T02:07:22Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:07:22Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:07:27Z",
+          "completed_at": "2026-12-02T02:07:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536524",
+      "labels": [
+        "windows-11-arm"
+      ],
+      "runner_id": 1000535865,
+      "runner_name": "GitHub Actions 1000535865",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536576,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqnQA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536576",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536576",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:05:04Z",
+      "completed_at": "2026-12-02T02:09:33Z",
+      "name": "Full native SDL macos-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:09Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:09Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:05:18Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:18Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:08:14Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:08:14Z",
+          "completed_at": "2026-12-02T02:08:58Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:08:58Z",
+          "completed_at": "2026-12-02T02:09:00Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:09:00Z",
+          "completed_at": "2026-12-02T02:09:27Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:09:27Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536576",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000535864,
+      "runner_name": "GitHub Actions 1000535864",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143157536604,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVNqnXA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143157536604",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143157536604",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:04:57Z",
+      "started_at": "2026-12-02T02:05:00Z",
+      "completed_at": "2026-12-02T02:07:56Z",
+      "name": "Full native SDL macos-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:03Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:03Z",
+          "completed_at": "2026-12-02T02:05:06Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:06:51Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:06:51Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:24Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:07:24Z",
+          "completed_at": "2026-12-02T02:07:48Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:07:48Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:07:51Z",
+          "completed_at": "2026-12-02T02:07:52Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:07:52Z",
+          "completed_at": "2026-12-02T02:07:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:07:53Z",
+          "completed_at": "2026-12-02T02:07:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143157536604",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000535860,
+      "runner_name": "GitHub Actions 1000535860",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175422007,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeuQNw",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175422007",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175422007",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:33Z",
+      "started_at": "2026-12-02T02:46:38Z",
+      "completed_at": "2026-12-02T02:48:35Z",
+      "name": "Full SDL ARMv7 CPU execution",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:46:39Z",
+          "completed_at": "2026-12-02T02:46:40Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:46:40Z",
+          "completed_at": "2026-12-02T02:46:41Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:46:41Z",
+          "completed_at": "2026-12-02T02:46:45Z"
+        },
+        {
+          "name": "Install the ARMv7 toolchain, target SDL libraries and CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:46:45Z",
+          "completed_at": "2026-12-02T02:47:35Z"
+        },
+        {
+          "name": "Cross-build the full ARMv7 host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:47:35Z",
+          "completed_at": "2026-12-02T02:47:50Z"
+        },
+        {
+          "name": "Execute both real ARM executables through QEMU",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:47:50Z",
+          "completed_at": "2026-12-02T02:48:30Z"
+        },
+        {
+          "name": "Package the actual ARMv7 runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:48:30Z",
+          "completed_at": "2026-12-02T02:48:30Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:48:30Z",
+          "completed_at": "2026-12-02T02:48:32Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-02T02:48:32Z",
+          "completed_at": "2026-12-02T02:48:32Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T02:48:32Z",
+          "completed_at": "2026-12-02T02:48:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:48:32Z",
+          "completed_at": "2026-12-02T02:48:32Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175422007",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000535926,
+      "runner_name": "GitHub Actions 1000535926",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175423614,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeuWfg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175423614",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175423614",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:33Z",
+      "started_at": "2026-12-02T02:05:00Z",
+      "completed_at": "2026-12-02T02:07:56Z",
+      "name": "Full native SDL macos-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:03Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:03Z",
+          "completed_at": "2026-12-02T02:05:06Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:06:51Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:06:51Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:24Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:07:24Z",
+          "completed_at": "2026-12-02T02:07:48Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:07:48Z",
+          "completed_at": "2026-12-02T02:07:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:07:51Z",
+          "completed_at": "2026-12-02T02:07:52Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:07:52Z",
+          "completed_at": "2026-12-02T02:07:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:07:53Z",
+          "completed_at": "2026-12-02T02:07:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175423614",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000535860,
+      "runner_name": "GitHub Actions 1000535860",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175424400,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeuZkA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175424400",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175424400",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:33Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:09:35Z",
+      "name": "Full native SDL windows-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:04:59Z",
+          "completed_at": "2026-12-02T02:05:00Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:06Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:11Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:11Z",
+          "completed_at": "2026-12-02T02:05:11Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:11Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:09:18Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:09:18Z",
+          "completed_at": "2026-12-02T02:09:27Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:09:27Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:34Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:09:34Z",
+          "completed_at": "2026-12-02T02:09:34Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175424400",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000535858,
+      "runner_name": "GitHub Actions 1000535858",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175424644,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeuahA",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175424644",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175424644",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:33Z",
+      "started_at": "2026-12-02T02:05:04Z",
+      "completed_at": "2026-12-02T02:09:33Z",
+      "name": "Full native SDL macos-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:06Z",
+          "completed_at": "2026-12-02T02:05:09Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:09Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:05:18Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:18Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:05:29Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:29Z",
+          "completed_at": "2026-12-02T02:08:14Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:08:14Z",
+          "completed_at": "2026-12-02T02:08:58Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:08:58Z",
+          "completed_at": "2026-12-02T02:09:00Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:09:00Z",
+          "completed_at": "2026-12-02T02:09:27Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:09:27Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:30Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:09:30Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:09:31Z",
+          "completed_at": "2026-12-02T02:09:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175424644",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000535864,
+      "runner_name": "GitHub Actions 1000535864",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175424999,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeub5w",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175424999",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175424999",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:33Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:07:29Z",
+      "name": "Full native SDL windows-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:01Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:13Z",
+          "completed_at": "2026-12-02T02:05:30Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:30Z",
+          "completed_at": "2026-12-02T02:07:12Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:07:12Z",
+          "completed_at": "2026-12-02T02:07:19Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:07:19Z",
+          "completed_at": "2026-12-02T02:07:22Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-02T02:07:22Z",
+          "completed_at": "2026-12-02T02:07:22Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:07:22Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-02T02:07:23Z",
+          "completed_at": "2026-12-02T02:07:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-02T02:07:27Z",
+          "completed_at": "2026-12-02T02:07:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175424999",
+      "labels": [
+        "windows-11-arm"
+      ],
+      "runner_id": 1000535865,
+      "runner_name": "GitHub Actions 1000535865",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175462242,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVewtYg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175462242",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175462242",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:39Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:05:47Z",
+      "name": "Full SDL linux-x64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:00Z",
+          "completed_at": "2026-12-02T02:05:01Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:01Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:19Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:19Z",
+          "completed_at": "2026-12-02T02:05:33Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:33Z",
+          "completed_at": "2026-12-02T02:05:38Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:38Z",
+          "completed_at": "2026-12-02T02:05:39Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:05:39Z",
+          "completed_at": "2026-12-02T02:05:45Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:05:45Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175462242",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535862,
+      "runner_name": "GitHub Actions 1000535862",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175472133,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVexUBQ",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175472133",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175472133",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:40Z",
+      "started_at": "2026-12-02T02:04:59Z",
+      "completed_at": "2026-12-02T02:13:15Z",
+      "name": "Full SDL single offline HTML page",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:04:59Z",
+          "completed_at": "2026-12-02T02:05:02Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:08Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:08Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:05:14Z"
+        },
+        {
+          "name": "Install the pinned SDK and all three real browser engines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:14Z",
+          "completed_at": "2026-12-02T02:06:52Z"
+        },
+        {
+          "name": "Start an actual software audio sink for browser PCM qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:06:52Z",
+          "completed_at": "2026-12-02T02:06:52Z"
+        },
+        {
+          "name": "Build the complete graphical WASM host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:06:52Z",
+          "completed_at": "2026-12-02T02:08:11Z"
+        },
+        {
+          "name": "Verify packaging boundaries and actual isolated browser execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:08:11Z",
+          "completed_at": "2026-12-02T02:13:11Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:13:11Z",
+          "completed_at": "2026-12-02T02:13:12Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-02T02:13:12Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:13:13Z",
+          "completed_at": "2026-12-02T02:13:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175472133",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000535857,
+      "runner_name": "GitHub Actions 1000535857",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143175491890,
+      "run_id": 46792305599,
+      "workflow_name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/combined-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/46792305599",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_dKSc8AAAAhVeyhMg",
+      "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/143175491890",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/46792305599/job/143175491890",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T02:46:43Z",
+      "started_at": "2026-12-02T02:05:01Z",
+      "completed_at": "2026-12-02T02:06:05Z",
+      "name": "Full SDL linux-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:05:02Z",
+          "completed_at": "2026-12-02T02:05:03Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:05:03Z",
+          "completed_at": "2026-12-02T02:05:04Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:05:04Z",
+          "completed_at": "2026-12-02T02:05:07Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:05:07Z",
+          "completed_at": "2026-12-02T02:05:27Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:05:27Z",
+          "completed_at": "2026-12-02T02:05:46Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:05:46Z",
+          "completed_at": "2026-12-02T02:05:55Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:05:55Z",
+          "completed_at": "2026-12-02T02:05:56Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:05:56Z",
+          "completed_at": "2026-12-02T02:06:01Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:06:01Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T02:06:03Z",
+          "completed_at": "2026-12-02T02:06:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/143175491890",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000535861,
+      "runner_name": "GitHub Actions 1000535861",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15564569361,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2NDU2OTM2MQ==",
+      "name": "crispbasic-full-sdl-linux-armv7-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 2142985,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15564569361",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15564569361/zip",
+      "expired": false,
+      "digest": "sha256:71f950c783b457242fe647f89aac20c7de8b89910a24af6ea043c36249140175",
+      "created_at": "2026-12-02T02:48:31Z",
+      "updated_at": "2026-12-02T02:48:31Z",
+      "expires_at": "2026-12-16T02:48:30Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15562811339,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MjgxMTMzOQ==",
+      "name": "crispbasic-native-sdl-windows-x64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 4413243,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562811339",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562811339/zip",
+      "expired": false,
+      "digest": "sha256:6c6519b397a7cd66eefdb1c0aa0ca46b0bc38a799584c1f0c7283e8ebcae8310",
+      "created_at": "2026-12-02T02:09:31Z",
+      "updated_at": "2026-12-02T02:09:31Z",
+      "expires_at": "2027-01-01T02:09:30Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15562747409,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2Mjc0NzQwOQ==",
+      "name": "crispbasic-full-sdl-web-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 2706506,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562747409",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15562747409/zip",
+      "expired": false,
+      "digest": "sha256:cc34cfd79c06e7a01840b73cdca7f0fd8a31ed0df75618bb2c80dd3131c55131",
+      "created_at": "2026-12-02T02:13:12Z",
+      "updated_at": "2026-12-02T02:13:12Z",
+      "expires_at": "2026-12-16T02:13:11Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15561523417,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MTUyMzQxNw==",
+      "name": "crispbasic-native-sdl-macos-x64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 3375208,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15561523417",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15561523417/zip",
+      "expired": false,
+      "digest": "sha256:a0f91513cd527f7e4f95803f2a83168eaeaca0554271187bf68a28dc371421ec",
+      "created_at": "2026-12-02T02:09:30Z",
+      "updated_at": "2026-12-02T02:09:30Z",
+      "expires_at": "2027-01-01T02:09:27Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15561144273,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MTE0NDI3Mw==",
+      "name": "crispbasic-full-sdl-linux-x64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 2481620,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15561144273",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15561144273/zip",
+      "expired": false,
+      "digest": "sha256:83b912c9969db4f03a7a66f011f290f7bdeb1181e39d72cfa6b4a6c141cacf86",
+      "created_at": "2026-12-02T02:05:46Z",
+      "updated_at": "2026-12-02T02:05:46Z",
+      "expires_at": "2026-12-16T02:05:45Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15560974696,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MDk3NDY5Ng==",
+      "name": "crispbasic-full-sdl-linux-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 2487840,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560974696",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560974696/zip",
+      "expired": false,
+      "digest": "sha256:34251ac512fb34bfb64e5b3c6312eed11734bffb3d509d50e2d27f40f05cab8f",
+      "created_at": "2026-12-02T02:06:03Z",
+      "updated_at": "2026-12-02T02:06:03Z",
+      "expires_at": "2026-12-16T02:06:01Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15560724164,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MDcyNDE2NA==",
+      "name": "crispbasic-native-sdl-macos-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 3108472,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560724164",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560724164/zip",
+      "expired": false,
+      "digest": "sha256:a6e427e73a5cc7129029b2482c082bf2095f63e53b9ec326ea550732b8696143",
+      "created_at": "2026-12-02T02:07:51Z",
+      "updated_at": "2026-12-02T02:07:51Z",
+      "expires_at": "2027-01-01T02:07:49Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    },
+    {
+      "id": 15560459918,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MDQ1OTkxOA==",
+      "name": "crispbasic-native-sdl-windows-arm64-aafa8f4f760969f3e41e30e19a0c9251b54203b7",
+      "size_in_bytes": 3605619,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560459918",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15560459918/zip",
+      "expired": false,
+      "digest": "sha256:e2143db9304fa17491dd13d733f7104210c0440458ddab597104765522c472a2",
+      "created_at": "2026-12-02T02:07:23Z",
+      "updated_at": "2026-12-02T02:07:23Z",
+      "expires_at": "2027-01-01T02:07:22Z",
+      "workflow_run": {
+        "id": 46792305599,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/combined-qualification-20261202",
+        "head_sha": "fbb72e4112008d6fdbc405d85a16a6e5254924c2"
+      }
+    }
+  ]
+}
