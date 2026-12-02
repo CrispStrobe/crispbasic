@@ -1,12 +1,15 @@
 # CrispBASIC and the ACK integration plan
 
-Status, 2026-12-01: compact C89/ACK compilation is implemented. The downstream
+Status, 2026-12-02: compact C89/ACK compilation is implemented. The downstream
 dialect and source-preservation boundary in
 [Brickwright PR #2039](https://github.com/CrispStrobe/brickwright/pull/2039)
 is merged as `5d500ad1aea27f3d54d6d68293209c22aa50b28d`.
 The downstream `main` snapshot inspected for this reconciliation is
-`e529507670cd9614d7a725aadf72d068d0c0481c`; its CrispBASIC supplier pin and
-compiler lock both select `f835e719ca5ee2c7172282a8a498fa6426acf119`.
+`ca883d8387b59987feea87904fede9710afdca25`; its CrispBASIC supplier pin and
+compiler lock both select `7385f4664c41188f6f75a7dbfca40a691c21ccfc` following
+[Brickwright #2066](https://github.com/CrispStrobe/brickwright/pull/2066).
+The next qualified supplier is
+`8353c95b4faad6765332f9aaf2a93e8ca8860235`, integrated through upstream #49.
 Merged source, qualification of an exact snapshot, and deployed-editor
 availability remain separate results.
 
@@ -102,10 +105,12 @@ The inspected downstream `main` already incorporates the bounded supplier and
 compiler adoption from [#2051](https://github.com/CrispStrobe/brickwright/pull/2051)
 and [#2052](https://github.com/CrispStrobe/brickwright/pull/2052), the
 [SDL Controller profile in #2054](https://github.com/CrispStrobe/brickwright/pull/2054),
-and the [rendering/unmount harness repair in #2045](https://github.com/CrispStrobe/brickwright/pull/2045).
-Its [supplier pin](https://github.com/CrispStrobe/brickwright/blob/e529507670cd9614d7a725aadf72d068d0c0481c/vendor-pins.json)
-and [compiler lock](https://github.com/CrispStrobe/brickwright/blob/e529507670cd9614d7a725aadf72d068d0c0481c/crispbasic-compiler.lock.json)
-agree on `f835e719ca5ee2c7172282a8a498fa6426acf119`. This adoption is already
+the [rendering/unmount harness repair in #2045](https://github.com/CrispStrobe/brickwright/pull/2045),
+and the matrix-product adoption and aliasing regressions in
+[#2066](https://github.com/CrispStrobe/brickwright/pull/2066).
+Its [supplier pin](https://github.com/CrispStrobe/brickwright/blob/ca883d8387b59987feea87904fede9710afdca25/vendor-pins.json)
+and [compiler lock](https://github.com/CrispStrobe/brickwright/blob/ca883d8387b59987feea87904fede9710afdca25/crispbasic-compiler.lock.json)
+agree on `7385f4664c41188f6f75a7dbfca40a691c21ccfc`. This adoption is already
 on main; the older stacked [#2042](https://github.com/CrispStrobe/brickwright/pull/2042)
 is not a prerequisite for it.
 
@@ -139,8 +144,13 @@ records all 20 source fingerprints and the exact implementation identity.
 That Firefox probe uses a minimal page. It does not mount React or the full
 production GUI, exercise SDL, or run a generated guest. The full Chromium
 worker/runtime and production workflow remains a separate gate; #2058 is
-still draft at this reconciliation. No deployment is inferred from these
-checks.
+still draft at this reconciliation. Its proposed claim
+[#2060](https://github.com/CrispStrobe/brickwright/pull/2060) and implementation
+both conflict with the newer main and need reconciliation. The separate
+[#2068](https://github.com/CrispStrobe/brickwright/pull/2068) adds Code browser
+execution gates, including the offline compact C89/ACK CP/M route; preserve
+that work when qualifying the new supplier. No deployment is inferred from
+these checks.
 
 ### Historical boundary and restaging evidence
 
@@ -200,19 +210,21 @@ until the actual guest has passed its declared numeric profile.
 
 ### Upstream desktop and graphics continuation
 
-Compiler [#30](https://github.com/CrispStrobe/crispbasic/pull/30) and the
-[source-language graphics emitter in #34](https://github.com/CrispStrobe/crispbasic/pull/34)
-have merged. The earlier compiler-file freeze and deferred-emitter statement
-are historical. At this reconciliation, desktop
-[#31](https://github.com/CrispStrobe/crispbasic/pull/31) remains at
-`5fb8ea98b6b8a21ecbe4375e7f61ae5c7c19a489` with
-[four native SDL platform qualifications](https://github.com/CrispStrobe/crispbasic/blob/ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf/validation/desktop-native-20261201/README.md)
-complete: all eight SDL workflow jobs passed. Its separate native-compiler and
-portable-host jobs remain queued. Graphics [#32](https://github.com/CrispStrobe/crispbasic/pull/32) remains under
-review at `b8458b77f98d3f033d7e4c0129416323c2a45b36` with fresh hosted
-qualification pending. These workstreams require
-their own current qualification and integration before the consumer advances
-its exact supplier identity again.
+Compiler [#30](https://github.com/CrispStrobe/crispbasic/pull/30), the
+[graphics emitter in #34](https://github.com/CrispStrobe/crispbasic/pull/34),
+desktop [#31](https://github.com/CrispStrobe/crispbasic/pull/31), graphics host
+[#32](https://github.com/CrispStrobe/crispbasic/pull/32), and all remaining
+language/native-graphics/file-I/O components are integrated in qualified
+supplier `8353c95b4faad6765332f9aaf2a93e8ca8860235` through
+[#49](https://github.com/CrispStrobe/crispbasic/pull/49). All **26 required
+jobs** passed at candidate `fbb72e4112008d6fdbc405d85a16a6e5254924c2`, including
+native/portable compiler hosts, all eight SDL jobs, ARM CPU and Windows WASM.
+The final merge preserves the tested tree `272b4243699799d60e744c80dd93976f13283e1c`.
+The [final hosted and merge receipts](https://github.com/CrispStrobe/crispbasic/tree/b578fdc2513b0a5959622d7169cbc6c41c53b256/validation/combined-qualification-20261202/hosted-final)
+record the successful retries and earlier failures. The consumer can now adopt
+this exact supplier, but must restage and qualify its own editor, circuit, CAD
+and browser integration. Native SDL runner qualification does not add a
+compiled execution route to the consumer's interpreted SDL Controller.
 
 The [earlier combined desktop/graphics record](https://github.com/CrispStrobe/crispbasic/blob/81bd3765cc8b4a667f6c8734a9cd427523e6819c/validation/desktop-graphics-integration-20261201/README.md)
 preserves its original source, compiler, corpus and browser-transport evidence.
