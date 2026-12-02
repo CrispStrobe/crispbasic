@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {build, execute, workspace} from './compiler-regression-helpers.mjs';
 
 export const onErrorCases = [
@@ -511,6 +512,108 @@ export const onErrorScopeCases = [
     },
 ];
 
+// RESTORE ERROR requires an active LOCAL handler. Native BBCSDL reports
+// untrappable 512; the pinned WASM build reports catchable 255. The two
+// recursive global-handler sources intentionally time out in binary64.
+export const onErrorRestoreCases = [
+    {
+        id: "no-handler",
+        source: [
+            "RESTORE ERROR",
+            "PRINT \"after\"",
+            "END"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 1, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "error", "output": "", "code": 255, "line": 1, "message": "ON ERROR not LOCAL"}
+    },
+    {
+        id: "global-handler",
+        source: [
+            "ON ERROR PRINT \"handler:\";ERR:END",
+            "RESTORE ERROR",
+            "END"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 2, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "completed", "output": "handler:255\r\n"}
+    },
+    {
+        id: "local-error-preserves-global",
+        source: [
+            "ON ERROR PRINT \"outer:\";ERR:END",
+            "PROCp",
+            "END",
+            "DEF PROCp",
+            "LOCAL ERROR",
+            "ON ERROR PRINT \"inner:\";ERR:END",
+            "RESTORE ERROR",
+            "ERROR 77,\"after\"",
+            "ENDPROC"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 7, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "completed", "output": "inner:255\r\n"}
+    },
+    {
+        id: "local-handler-restore",
+        source: [
+            "ON ERROR PRINT \"outer:\";ERR:END",
+            "PROCp",
+            "END",
+            "DEF PROCp",
+            "ON ERROR LOCAL RESTORE ERROR:ERROR 77,\"after\"",
+            "ERROR 66,\"first\"",
+            "ENDPROC"
+        ].join('\n') + '\n',
+        native: {"status": "completed", "output": "outer:77\r\n"},
+        wasm: {"status": "completed", "output": "outer:77\r\n"}
+    },
+    {
+        id: "local-error-only",
+        source: [
+            "ON ERROR PRINT \"outer:\";ERR:END",
+            "PROCp",
+            "END",
+            "DEF PROCp",
+            "LOCAL ERROR",
+            "RESTORE ERROR",
+            "ERROR 77,\"after\"",
+            "ENDPROC"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 6, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "completed", "output": "outer:255\r\n"}
+    },
+    {
+        id: "global-in-procedure",
+        source: [
+            "PROCp",
+            "END",
+            "DEF PROCp",
+            "ON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"",
+            "ERROR 99,\"first\"",
+            "ENDPROC"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 4, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "timeout", "output": ""}
+    },
+    {
+        id: "mixed-local-global-rethrow",
+        source: [
+            "s$=\"global\"",
+            "ON ERROR PRINT \"outer:\";ERR;\":\";s$:END",
+            "PROCp",
+            "PRINT \"after:\";s$",
+            "END",
+            "DEF PROCp",
+            "LOCAL s$:s$=\"local\"",
+            "ON ERROR LOCAL PRINT \"local:\";ERR;\":\";s$:ENDPROC",
+            "ON ERROR RESTORE ERROR:ERROR 77,\"rethrow\"",
+            "ERROR 99,\"first\"",
+            "ENDPROC"
+        ].join('\n') + '\n',
+        native: {"status": "error", "output": "", "code": 512, "line": 9, "message": "ON ERROR not LOCAL"},
+        wasm: {"status": "timeout", "output": ""}
+    },
+];
+
 export const onErrorUncaughtCases = [
     {
         name: 'ON ERROR OFF disables active error handler',
@@ -541,6 +644,35 @@ export function registerCompilerOnError({name, createSession, numericProfile = '
             assert.equal(compiled.status, 0, compiled.stderr.toString());
             assert.deepEqual(compiled.stdout, Buffer.from(reference.output));
             assert.equal(compiled.stderr.length, 0);
+        });
+    }
+    for (const fixture of onErrorRestoreCases) {
+        test(`compiler RESTORE ERROR / BBCSDL ${name}: ${fixture.id}`, async t => {
+            const expected = numericProfile === 'binary64' ? fixture.wasm : fixture.native;
+            const session = createSession();
+            t.after(() => session.dispose());
+            const reference = await session.run(fixture.source, {filename: 'restore-error.bas', timeoutMs: 1000});
+            assert.equal(reference.status, expected.status, JSON.stringify(reference));
+            assert.equal(Buffer.from(reference.output).toString('latin1'), expected.output);
+            if (expected.status === 'error') {
+                assert.equal(reference.error.code, expected.code);
+                assert.equal(reference.error.line, expected.line);
+                assert.equal(reference.error.message, expected.message);
+            }
+            const binary = await build(await workspace(t), fixture.source, [], numericProfile);
+            const compiled = spawnSync(binary, [], {timeout: 1000});
+            assert.equal(compiled.stdout.toString('latin1'), expected.output);
+            if (expected.status === 'timeout') {
+                assert.equal(compiled.error?.code, 'ETIMEDOUT');
+                assert.equal(compiled.status, null);
+                assert.equal(compiled.stderr.length, 0, compiled.stderr.toString());
+            } else {
+                assert.ifError(compiled.error);
+                assert.equal(compiled.signal, null);
+                assert.equal(compiled.status, expected.status === 'error' ? 1 : 0);
+                assert.equal(compiled.stderr.toString('latin1'), expected.status === 'error'
+                    ? `BASIC line ${expected.line}: error ${expected.code}: ${expected.message}\n` : '');
+            }
         });
     }
     for (const fixture of onErrorUncaughtCases) {
