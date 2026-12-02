@@ -159,8 +159,20 @@ reads all captured attempts so a failed-job-only retry retains successful
 siblings, and preserves earlier execution when an unrelated label merely skips
 a job. An active reviewer request for changes vetoes integration until that
 reviewer's later approval or dismissal; comments and pending reviews do not
-clear it. The policy validates the test-merge parents,
-repeats qualification, and checks head, base, labels, draft and hold state again
+clear it. The policy validates the test-merge parents and binds every selected
+successful job to that exact merge commit using its immutable checkout log.
+GitHub can update an older run's PR/base association when a stacked PR is
+retargeted, so that association alone is not evidence of the tested base. The
+first pinned checkout must identify this repository, fetch and check out the
+correct PR merge ref, and report the current test-merge SHA. Later SDK checkouts
+and candidate output cannot supply this identity. Missing, expired, malformed
+or over-32-MiB logs leave the gate unqualified; the policy reads inert text and
+never executes downloaded content. Successful siblings from a failed-job-only
+retry must each satisfy the same check. Parsed completed-job identities are
+cached only within one invocation, while run/job states and all other gates
+are read again in the second preflight.
+
+The policy repeats qualification and checks head, base, labels, draft and hold state again
 immediately before submitting a head-SHA-leased merge. `hold` and `do-not-merge`
 prevent integration. A missing gate produces a waiting reason and no mutation.
 Completion of an external check or status, review resolution, or removal of a
