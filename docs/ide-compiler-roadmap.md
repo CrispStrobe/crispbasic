@@ -42,8 +42,12 @@ The [global invariants](../PLAN.md#global-invariants-apply-to-every-item) and [.
 The historical SDLIDE refusal was `%` in `DIM pal{0%(15)}` at 4882:52;
 TouchIDE refused its continued ON CLOSE at 397:64. The
 [candidate audit](../validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
-still records 74 refusals and zero C: SDLIDE now reaches continued IF at
-1866:67; TouchIDE retains 397:64. Whole-file lexical/continuation checks precede
+records the numeric-member checkpoint's 74 refusals and zero C: SDLIDE then
+reaches continued IF at 1866:67; TouchIDE retains 397:64. The
+[block-IF continuation](../validation/ide-block-if-20261203/README.md) again
+verifies both original source hashes and all 74 routes in memory. It still
+emits zero C, but SDLIDE advances to inline continued IF at 1880:67; TouchIDE
+remains at 397:64. Whole-file lexical/continuation checks precede
 statement parsing, so removing a refusal can expose an earlier source position.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
@@ -182,10 +186,35 @@ Acceptance:
 
 ## P20-C6 — Physical-record control and event handlers
 
-**Status: open.** Extend continuations with original physical-record semantics.
-Do not globally join continued IF, ELSE, ON and handler bodies: existing
-fixtures show skipped branches and registration scanning physical records
-differently from expression continuation.
+**Status: bounded block-condition implementation in
+[PR #81](https://github.com/CrispStrobe/crispbasic/pull/81); full qualification
+and inline/event work remain open.**
+
+Paired IF conditions are admitted only when IF begins the logical record and
+THEN ends its final physical record exactly. Independent fixtures cover nested
+skipping, call argument order, array-reference FNsearch and RETURN copyback,
+numeric structure members and error cursor identity. Integer forms retain
+compact C89 support; unsupported compact forms still refuse.
+
+A discovered jump-entry defect has a separate guard: static targets inside
+the header's later records refuse, and computed entry terminates with a
+source-line unsupported-jump diagnostic. The first header record stays a valid
+entry. Marker-only records are included. This is an explicit unsupported
+boundary, not an implementation of the reference's partial-record entry.
+
+The initial continuation implementation has native/interpreter observations.
+An executor outage interrupted the new WASM-reference suite; the later guard
+and reconstructed composition await fresh C execution and the existing full
+hosted gate. Actual-WASM/browser qualification now selects three representative
+anchors without replacing the prior matrix. Preserve exact evidence and
+interrupted attempts in the [continuation record](../validation/ide-block-if-20261203/README.md).
+
+Next, specify the original SDLIDE inline condition at physical 1880:67, whose
+final record contains `FindFlags% AND= &30000` and no terminal THEN. Keep its
+true/false physical-record skipping and source locations distinct from the
+qualified block-header grammar. Do not globally join continued IF, ELSE, ON
+and handler bodies: existing fixtures show skipped branches and registration
+scanning physical records differently from expression continuation.
 
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
 contract, including LOCAL save/restore, OFF, event values, safe-point delivery,

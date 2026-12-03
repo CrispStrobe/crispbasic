@@ -7,6 +7,55 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-03
 
+### Continued block-IF compiler continuation
+
+[PR #81](https://github.com/CrispStrobe/crispbasic/pull/81) preserves the exact
+#80 head `55b6397` and adds paired continuations inside block-IF conditions.
+Intake read the active plans, recent PRs and all 165 remote heads; #80 was the
+only open PR and main remained `7d4e5a5e`. Its incomplete hosted results are
+not qualification of this new composition.
+
+The admitted header starts with IF on its first physical record and ends with
+THEN at the exact end of its final record. Nested skipping, expression order,
+array-reference FN arguments, RETURN copyback and physical/BASIC error records
+retain independent anchors. Inline continued IF, a statement prefix before IF,
+THEN before a join or with trailing whitespace, and ON/events still refuse.
+
+Review found that the final continuation EOL could incorrectly become a GOTO
+body entry. Static GOTO/GOSUB targets into any continuation record now refuse
+with `unsupported-jump`; computed entry terminates with an explicit source-line
+unsupported-operation diagnostic, outside BASIC error trapping. Marker-only
+intermediate records are included. Partial-record execution is not admitted;
+both original references report Missing \\ (55) for the preserved counterexample.
+
+The original 38 successful fixture programs and four retained refusal cases
+have matching native/WASM interpreter outputs (84 reference executions).
+Before the executor outage, the initial implementation passed 42 new native
+comparisons, 21 existing core tests and 60 separate native/WASM comparisons
+from 30 additional probes. Counts overlap. The interrupted combined new suite
+reported 48 passes and a WASM process failure, and its standalone retry did not
+complete successfully. The later jump correction and the composed core suite
+have not yet received C execution at this checkpoint.
+
+Source, tests and qualification wiring were reconstructed from their known
+authoring inputs, checked against original blobs, read back exactly, and saved
+through GitHub after the executor disconnected. The composition preserves
+source checkpoints `497170e`/`786ecdd` and test checkpoints
+`b68396a`/`e36a873`. New suites are selected in native/WASM-reference,
+portable Windows and compact jobs. Actual generated-WASM direct/worker/browser
+qualification now requires 50 applications with error trapping (36 without),
+including nested skipping, array/RETURN and caught continuation-error anchors.
+
+A fresh independent in-memory source audit verifies both locked original byte
+hashes and all 74 routes: every attempt still refuses, zero C is emitted.
+SDLIDE advances from 1866:67 to a different continued IF at 1880:67, whose
+final record has an inline assignment instead of a terminal THEN. TouchIDE
+remains at continued ON, 397:64. This is parsing/C-emission evidence, not native,
+WASM, browser or whole-IDE execution. The complete unchanged 27-job
+current-head/current-main gate remains required; no release or supplier pin
+changes. See the [continuation record](validation/ide-block-if-20261203/README.md)
+and [P20-C6](docs/ide-compiler-roadmap.md#p20-c6--physical-record-control-and-event-handlers).
+
 ### Independent IDE compiler continuation
 
 The compiler continuation starts from the actual #79 merge `7d4e5a5e2db456eb9a9e294c439541b0afc4c173`.

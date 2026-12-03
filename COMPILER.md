@@ -576,8 +576,11 @@ are described separately below; `READ a.0%` destinations remain supported.
 
 The [candidate unchanged-IDE audit](validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
 records 74 refusals and zero emitted C across the same two originals and 37
-routes. SDLIDE now first reaches a continued IF at physical 1866:67; TouchIDE
-still first reaches its continued ON at 397:64. The old SDLIDE member-name
+routes. At that numeric-member checkpoint SDLIDE first reaches a continued IF
+at physical 1866:67; TouchIDE reaches continued ON at 397:64. The later
+[block-condition continuation](validation/ide-block-if-20261203/README.md)
+preserves 74 refusals but moves SDLIDE's first diagnostic to the inline
+continued IF at 1880:67; TouchIDE remains unchanged. The old SDLIDE member-name
 diagnostic at 4882:52 is removed. This source audit establishes neither linked
 IDE execution nor completion of the candidate's hosted qualification gate.
 
@@ -1143,7 +1146,8 @@ normal termination is intended. `SPC` / `TAB(...)` formatting in `INPUT`
 remains outside the supported input grammar.
 
 Conventional paired backslash continuations are supported in assignments,
-`PRINT`, `DIM` declarations and `PROC` calls. The outgoing backslash must be
+`PRINT`, `DIM` declarations, `PROC` calls and the bounded block-IF headers
+described below. The outgoing backslash must be
 the final character of its physical line, and the next source record must begin with a backslash
 (indentation before that marker is allowed). Operands, parenthesized
 expressions, array indices and call arguments can span these records:
@@ -1168,8 +1172,57 @@ cursor using the authored BASIC number (or the prepared number for unnumbered
 source). Function calls restore the closing caller record after a successful
 return; failures inside the call retain the callee record.
 
-Continuation support remains deliberately bounded. Control statements and
-definitions (`IF`/`ELSE`, loops, `CASE`, `DEF`, and related forms), `INPUT`,
+### Continued block-IF conditions
+
+The candidate in [PR #81](https://github.com/CrispStrobe/crispbasic/pull/81)
+admits a block condition spanning conventional paired continuation records:
+
+```basic
+IF 1 + \
+  \ 2 = 3 THEN
+  PRINT "yes"
+ELSE
+  PRINT "no"
+ENDIF
+END
+```
+
+IF must be the first token of its logical record (indentation is allowed).
+THEN must be the final token and the exact final characters of the final
+physical record: no trailing space, tab, colon or body statement. The header
+may not contain a preceding statement, nested inline IF or another structural
+control keyword. All existing name/delimiter, operator and paired-marker
+restrictions remain. A standalone final THEN continuation record and empty
+intermediate marker records are admitted within the same bounds.
+
+Conditions retain existing expression evaluation and numeric-profile rules.
+The fixed independent anchors cover nested false-block skipping without
+condition side effects, left-to-right arguments, eager AND/OR evaluation,
+array-reference parameters, scalar RETURN copyback, recursion, and caught
+ERR/ERL/REPORT$ locations. RETURN copyback completes before condition truth
+conversion. Supported integer forms also use the compact C89 path; strings,
+structures, RETURN parameters and error trapping retain their separate compact
+refusals.
+
+The first header record remains a valid GOTO/GOSUB target under the existing
+line-flow contract. Entry into any later header record is unsupported, including
+a record containing only continuation markers. Literal targets refuse with a
+source-mapped `CompileError`, code `unsupported-jump`. A computed target that
+reaches one of those records exits with status 1 and the physical source-line
+diagnostic `unsupported-jump: cannot enter a continued block-IF condition`.
+This terminal refusal cannot be caught by ON ERROR. The reference's partial
+record-entry behavior (Missing \\, error 55, in the preserved example) is not
+implemented by this boundary.
+
+The initial source slice has independent native/interpreter observations.
+The later jump correction and reconstructed composition still need fresh
+C execution and the selected hosted gate; see the
+[qualification record](validation/ide-block-if-20261203/README.md).
+The continued-inline and event contracts remain open.
+
+Continuation support remains deliberately bounded. Except for the exact
+block-IF header above, control statements and definitions (inline `IF`, `ELSE`,
+loops, `CASE`, `DEF`, and related forms), `INPUT`,
 `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside
 otherwise uncontinued loop, conditional and procedure bodies. Trailing spaces
