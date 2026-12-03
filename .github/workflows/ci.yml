@@ -208,7 +208,7 @@ jobs:
       - name: Require compiled application host and worker contract tests on this host
         run: npm run test:compiled-wasm
       - name: Execute both compiled WASM targets and all eighteen logical profiles on this host
-        run: node scripts/verify-compiled-wasm.mjs --reuse
+        run: node scripts/verify-compiled-wasm.mjs --reuse --error-trapping
       - name: Preserve host-specific compiled application execution results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -286,7 +286,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
@@ -319,7 +319,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence

@@ -154,6 +154,23 @@ function newest(a, b) {
     return !b || a.job.id > b.job.id;
 }
 
+function cancelledReleasePlaceholder(run, job) {
+    // ci.yml never selects release on pull_request. GitHub may nevertheless
+    // mark its unscheduled placeholder cancelled when an earlier PR run is
+    // replaced. Only an explicit no-runner, no-step, zero-duration record is
+    // ignorable; executed failures and uncertain metadata retain their veto.
+    if (run.path !== workflows.ci || job.name !== 'release' ||
+            job.status !== 'completed' || job.conclusion !== 'cancelled' ||
+            !Number.isSafeInteger(job.id) || job.id <= 0 ||
+            job.runner_id !== null || job.runner_name !== null ||
+            !Array.isArray(job.steps) || job.steps.length !== 0) return false;
+    const started = Date.parse(job.started_at || '');
+    return typeof job.started_at === 'string' && job.started_at === job.completed_at &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(job.started_at) &&
+        Number.isFinite(started) &&
+        new Date(started).toISOString().slice(0, 19) === job.started_at.slice(0, 19);
+}
+
 function reviewBlocks(reviews) {
     const reasons = [], decisions = new Map();
     for (const review of reviews) {
@@ -216,6 +233,7 @@ export function evaluateEvidence({pr, repo, baseSha, files, runs, checks, status
             // A skipped job never erases execution evidence or satisfies a gate.
             if (skipped(job)) continue;
             const name = key(run.path, job.name), item = {run, job};
+            if (!expected.has(name) && cancelledReleasePlaceholder(run, job)) continue;
             if (newest(item, latest.get(name))) latest.set(name, item);
         }
     }
