@@ -76,6 +76,15 @@ SDL web qualification runs Chromium, Firefox and Linux WebKit. Android/iOS
 packaging, credentialed Developer ID/notarization qualification, and actual
 Safari/device qualification remain separate work.
 
+The BASIC-written IDE has a separate [build and execution status](docs/ide-build-status.md).
+`stage:ide` assembles a verified SDLIDE development directory for a built native
+runtime. Linux x64 has recorded unchanged-editor open/edit/save/run/return/quit
+and saved-file reopen evidence. The other native hosts retain their existing
+SDL application evidence; complete IDE interaction and installed packages must
+be qualified separately. Whole-IDE independent C compilation is still refused
+on every audited target. The detailed guide records both the successful path
+and the remaining launcher, resource-layout and compiler gaps.
+
 ## From implemented hosts to downloadable releases
 
 Linux, macOS and Windows each have x86-64 and ARM64 C99 application and full

@@ -26,7 +26,7 @@ fixed expected results, including exact bytes, numeric behavior and errors.
 | Embed the compiler or run compiled WASM | `compileSource` / `createCompiledWasmSession` | C generation for every target; execution of built WASI and Brickwright WASM applications in Node/browser workers |
 | Use digital pins and simulated time | Simulation host or compiled firmware | 18 logical controller profiles; separately qualified MCU compiler/execution routes |
 | Run an interpreter on RP2040 | [PicoBB](docs/picobb.md) | Pinned console firmware plus the portable BASIC library |
-| Run the upstream BASIC IDE or check whether it compiles | [IDE build and compilation status](docs/ide-build-status.md) | Full SDL runtime route; original SDLIDE launch and Run checked on Linux x64; independent compilation still refuses both full IDE sources |
+| Run the upstream BASIC IDE or check whether it compiles | [IDE build and compilation status](docs/ide-build-status.md) | Build the SDL host and use `stage:ide` for a verified SDLIDE directory; Linux execution evidence is recorded separately from whole-IDE independent compilation, which still refuses both full IDE sources |
 
 The compiler catalog covers modern hosts, AVR/RP2040 and SDK board families,
 WASM, Linux cross targets, thirteen compact historical-machine routes and
@@ -87,6 +87,30 @@ node examples/run-wasm.mjs
 ```
 
 The generated `.build/wasm/` directory includes the JavaScript loader, WASM module, license and build receipt. Browser applications can use the same artifact in a worker; no host-native interpreter or cross-origin isolation headers are needed. See [wasm/README.md](wasm/README.md).
+
+### Run SDLIDE from a verified directory
+
+Build the full SDL host, then collect the unchanged editor, libraries, toolbar
+images, keyword data and default fonts into a separate directory. For an Apple
+Silicon Mac, select `macos-arm64`; use `linux-x64` for an x64 Linux host. The
+[IDE guide](docs/ide-build-status.md) lists the other native targets and current
+execution evidence.
+
+```sh
+CRISP_BASIC_TARGET=macos-arm64 npm run build:sdl:native
+npm run stage:ide -- --upstream .build/BBCSDL \
+  --runtime-pack .build/sdl/native/macos-arm64/runtime \
+  --output .build/ide/macos-arm64
+CRISP_BASIC_TARGET=macos-arm64 \
+CRISP_BASIC_SDL_RUNTIME_PACK="$PWD/.build/ide/macos-arm64" \
+  npm run run:sdl -- .build/ide/macos-arm64/examples/tools/SDLIDE.bbc
+```
+
+The output must be a new directory. Staging verifies the source and runtime
+hashes and retains their notices; it does not overwrite the input runtime.
+This is an interpreter-backed development directory. Full `.app`/single-file
+IDE packaging, GUI qualification on each OS, and independent compilation of
+the complete IDE retain their separate gates.
 
 ## Bundle or compile
 

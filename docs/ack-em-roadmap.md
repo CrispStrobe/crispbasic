@@ -5,7 +5,17 @@ Status: implementation in progress, 2026-12-03. The compact EM44 pilot from
 not complete EM03 qualification or add a rich EM runtime, an EM debugger,
 EM22, browser stages or a 64-bit machine model.
 
-The latest inspected main is
+The IDE continuation is tracked separately in
+[PLAN Priority 20](../PLAN.md#priority-20-full-ide-execution-packaging-and-compilation-boundaries)
+and [PR #78](https://github.com/CrispStrobe/crispbasic/pull/78). It preserves the
+merged #74 and frozen #76 histories, adds byte-preserving native IDE launch and
+a verified SDLIDE development stage, and records Linux editing-lifecycle
+evidence. Complete IDE packages remain part of Priority 19 delivery. The
+separate EM22 candidate [#77](https://github.com/CrispStrobe/crispbasic/pull/77)
+must retain its own target/provider qualification; no EM or 64-bit support is
+inferred from the IDE work.
+
+The earlier desktop-roadmap intake recorded main
 [`929b813348cb180917da95a5babfbf533310119c`](https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c),
 the merge of [#73](https://github.com/CrispStrobe/crispbasic/pull/73), preserving
 the earlier #67 implementation baseline. This documentation follow-up starts

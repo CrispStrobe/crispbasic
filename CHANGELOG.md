@@ -12,10 +12,26 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 ### IDE launch and build qualification
 
 - **Tokenized IDE input**: the direct native SDL runner reads `.bbc` bytes and
-  decodes them through the interpreter input path before source preparation.
-  Text/BOM handling, arguments, working directory, child exit and temporary
-  cleanup are covered by subprocess regressions. Compiler input remains
-  independent of the interpreter decoder.
+  uses the native binary loader after framing validation. This repairs the
+  unchanged chooser's quoted UTF-8/C1 transport failure and preserves original
+  record numbers, including zero. Text preparation remains strict. Binary
+  inputs above 4 MiB or the loader's 255 UTF-8-byte pathname limit are refused
+  before launch; real SDL regressions cover literal bytes, error records,
+  working directory, arguments, exit status and inherited launch overrides.
+- **Verified SDLIDE directory**: `stage:ide` collects 27 unchanged upstream
+  resources and two exact embedded DejaVu notices into a separate runtime
+  directory. It verifies source/runtime hashes, retains original receipts and
+  modes, and rejects corrupt, missing, overlapping or colliding inputs before
+  publication. Target-normalized receipt names are reserved even when staging
+  Windows/macOS resources on a case-sensitive host. The manifest states the
+  separate debugger/add-in, generic bundle, platform and release boundaries.
+- **Unchanged IDE execution evidence**: a Linux resource gate verifies a
+  relocated SDLIDE stage and its original automatic clean-quit path. A separate
+  Linux x64 verifier drives real public SDL events through open/edit/save/run/
+  return/quit, observes the child exit status, and reopens the exact saved bytes
+  without injection. Screenshots, successful replays and earlier harness
+  failures remain in the validation record; other-host GUI and installed-IDE
+  qualification remain separate.
 - **IDE child processes**: native SDL startup consumes and clears its four
   launch-only environment overrides before BASIC executes. A program launched
   by the IDE now loads its own source and directory, while the parent retains
