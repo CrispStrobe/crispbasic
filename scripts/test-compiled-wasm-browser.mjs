@@ -16,6 +16,7 @@ import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
 import {CANONICAL_COMPILER_TARGETS} from '../tests/fixtures/compiler-target-cases.mjs';
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
 import {numericStructCases} from '../tests/compiler-struct-numeric-cases.mjs';
+import {blockIfContinuationCases} from '../tests/compiler-block-if-continuation-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
@@ -51,15 +52,25 @@ const numericFixtures = new Map([
 }));
 const numericApplications = new Map([...numericFixtures].flatMap(([name, reference]) =>
     ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
+const blockIfFixtures = new Map([
+    'block-if-nested', 'block-if-return-array',
+    ...(options.errorTrapping ? ['block-if-error-line'] : [])
+].map(id => {
+    const matches = blockIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
+    assert.equal(matches.length, 1, 'required independent continued block-IF anchor: ' + id);
+    return [id, matches[0]];
+}));
+const blockIfApplications = new Map([...blockIfFixtures].flatMap(([name, reference]) =>
+    ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
 const requiredFixtureIds = [
     ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
-        ...numericFixtures.keys(),
+        ...numericFixtures.keys(), ...blockIfFixtures.keys(),
         ...(options.errorTrapping ? ['error-trapping',
             ...consumingValueCases.filter(fixture => fixture.compiledWasmId).map(fixture => fixture.compiledWasmId)] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 44 : 32,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 50 : 36,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
@@ -96,16 +107,16 @@ for (const fixture of manifest.fixtures) {
         source: await pinnedFile(fixture.sourceFile, fixture.sourceSha256),
         c: await pinnedFile(fixture.cFile, fixture.cSha256)
     };
-    const numericApplication = numericApplications.get(fixture.id);
-    if (numericApplication) {
-        const numeric = numericApplication.reference;
-        assert.equal(fixture.target, numericApplication.target, fixture.id + ': exact numeric-member target');
-        assert.equal(await readFile(resolve(directory, fixture.sourceFile), 'utf8'), numeric.source,
-            fixture.id + ': exact independent numeric-member source');
-        assert.deepEqual(expected, Array.from(Buffer.from(numeric.output, 'latin1')),
-            fixture.id + ': exact independent numeric-member stdout');
-        assert.deepEqual(input, [], fixture.id + ': numeric-member anchor has no input');
-        assert.equal(fixture.exitCode, 0, fixture.id + ': numeric-member anchor completes normally');
+    const anchoredApplication = numericApplications.get(fixture.id) || blockIfApplications.get(fixture.id);
+    if (anchoredApplication) {
+        const reference = anchoredApplication.reference;
+        assert.equal(fixture.target, anchoredApplication.target, fixture.id + ': exact language-anchor target');
+        assert.equal(await readFile(resolve(directory, fixture.sourceFile), 'utf8'), reference.source,
+            fixture.id + ': exact independent language-anchor source');
+        assert.deepEqual(expected, Array.from(Buffer.from(reference.output, 'latin1')),
+            fixture.id + ': exact independent language-anchor stdout');
+        assert.deepEqual(input, [], fixture.id + ': language anchor has no input');
+        assert.equal(fixture.exitCode, 0, fixture.id + ': language anchor completes normally');
         assert.equal(fixture.oracle, 'node-wasi-preview1', fixture.id + ': independent WASI comparison is required');
     }
     fixtures.push({...fixture, input, expected, stderr, files, url: files.wasm.url});

@@ -14,6 +14,7 @@ import {runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
 import {numericStructCases} from '../tests/compiler-struct-numeric-cases.mjs';
+import {blockIfContinuationCases} from '../tests/compiler-block-if-continuation-cases.mjs';
 import {BOARD_PROFILE_CASES, BOARD_PROFILE_EXPECTED_TEXT,
     boardProfileExample, boardProfileExpectedTrace} from '../tests/fixtures/board-profile-cases.mjs';
 
@@ -56,6 +57,13 @@ async function fixtures() {
         assert.equal(matches.length, 1, 'required independent numeric-member anchor: ' + referenceName);
         return {name, source: matches[0].source, expected: latin1(matches[0].output)};
     }));
+    const blockIfIds = ['block-if-nested', 'block-if-return-array',
+        ...(options.errorTrapping ? ['block-if-error-line'] : [])];
+    common.push(...blockIfIds.map(id => {
+        const matches = blockIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
+        assert.equal(matches.length, 1, 'required independent continued block-IF anchor: ' + id);
+        return {name: id, source: matches[0].source, expected: latin1(matches[0].output)};
+    }));
     // The pinned Emscripten route implements standalone setjmp/longjmp with
     // native Wasm exceptions. The separate clang/WASI route does not select
     // this qualification. Never infer support from nontrapping applications.
@@ -92,7 +100,8 @@ async function fixtures() {
 async function fingerprintSources() {
     const paths = ['browser.mjs', 'index.mjs', 'package.json', 'scripts/verify-compiled-wasm.mjs',
         'tests/fixtures/board-profile-cases.mjs', 'tests/fixtures/compiler-wasm-runner.mjs',
-        'tests/compiler-consuming-value-cases.mjs', 'tests/compiler-struct-numeric-cases.mjs'];
+        'tests/compiler-consuming-value-cases.mjs', 'tests/compiler-struct-numeric-cases.mjs',
+        'tests/compiler-block-if-continuation-cases.mjs'];
     async function walk(relative) {
         for (const entry of await readdir(path.join(root, relative), {withFileTypes: true})) {
             const name = relative + '/' + entry.name;
@@ -131,7 +140,7 @@ function checkResult(result, fixture, route) {
 
 const sourceInputs = await fingerprintSources();
 const expectedFixtures = await fixtures();
-assert.equal(expectedFixtures.length, options.errorTrapping ? 44 : 32,
+assert.equal(expectedFixtures.length, options.errorTrapping ? 50 : 36,
     'all existing applications and the explicitly requested error-handler programs are required');
 let manifest;
 if (options.reuse) {

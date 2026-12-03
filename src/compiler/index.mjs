@@ -400,9 +400,10 @@ function tokenize(prepared, {dataExpression = false} = {}) {
         column: 1
     });
     if (dataExpression) return result;
-    // Keep each token's original physical position. Only conventional paired
-    // continuations are joined, and never the structural forms whose skipped
-    // branches BBC BASIC scans by physical record rather than with nxt().
+    // Keep each token's original physical position. Conventional paired
+    // expression continuations may also form a complete block-IF header when
+    // THEN is the exact end of its final physical record. Other structural
+    // forms retain their separate physical-record scanning boundary.
     const tokens = [], group = [];
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
@@ -415,13 +416,29 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
                     exponent, prepared.filename, 'unsupported-continuation');
-            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value));
+            const first = group[0], last = group.at(-2);
+            const blockIf = first.kind === 'keyword' && first.value === 'IF' &&
+                last?.kind === 'keyword' && last.value === 'THEN' &&
+                group.at(-1)?.kind === 'eol' &&
+                prepared.lines.find(record => record.line === last.line).text.length ===
+                    last.column - 1 + last.value.length &&
+                !group.some(t => t.kind === 'operator' && t.value === ':') &&
+                !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
+                    t !== first && t !== last);
+            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
+                !(blockIf && (t === first || t === last)));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
+            if (blockIf) {
+                first.continuedBlockIf = true;
+                first.continuedBlockIfLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
+            }
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
+                if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if (t.kind !== 'continuation') continue;
                 const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
                 const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
@@ -528,6 +545,7 @@ class Parser {
         rejectDataStructures = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
+        this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
         this.dataExpression = dataExpression;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -580,6 +598,9 @@ class Parser {
         return this.token.kind === 'eof' || this.token.kind === 'eol' || this.is(':') || this.is('ELSE');
     }
     claimLineEntry(tok) {
+        // The end of a continued IF header belongs to its condition. It is
+        // not an independently executable empty record at the body's entry.
+        if (tok?.continuedBlockIfPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -1248,8 +1269,10 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
-            this.error('continued statements are limited to assignments, PRINT, DIM and PROC calls', t, 'unsupported-continuation');
+        if (t.continued && !(t.continuedBlockIf || t.kind === 'name' ||
+            (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
+            this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and complete block-IF conditions',
+                t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && this.take('CLOSE')) {
@@ -2883,6 +2906,12 @@ class Generator {
             this.indent++;
             for (const num of info.dynamicTargets)
                 this.emit(`case ${num}: goto cb_line_${info.frameId}_${num};`);
+            // Entering a paired continuation directly executes a different
+            // physical-record scan in BBC BASIC. Keep that unimplemented
+            // operation terminal, rather than fabricating a catchable
+            // No-such-line error for a record that exists in the source.
+            for (const num of this.parser.continuedBlockIfLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
