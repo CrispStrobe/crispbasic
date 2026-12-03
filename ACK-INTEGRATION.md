@@ -379,6 +379,16 @@ and, from the same exported EM, ACK's native linux386 backend under
 32-bit limits, `GOSUB`, and checked overflow, division-by-zero and bounds
 failures.
 
+Before publishing either file, the builder validates the complete EM44
+version-3 header, text/data/procedure sections and declared sizes. Truncated,
+unresolved and wrong-model images are refused. Both output paths are checked
+against the source, then staged together; an ordinary publication failure
+restores the prior files and permissions. If restoration itself fails, the
+error identifies the preserved backups. Two-path publication is not a
+crash-safe transaction or an interprocess lock. The structural reader does
+not authenticate an arbitrary configured provider or validate EM opcodes;
+the actual interpreter/backend execution gates remain required.
+
 The EM toolchain has its own pin in
 [`scripts/install-ack-em.sh`](scripts/install-ack-em.sh) (EM44 is not in the
 older C-target pin), so the four existing ACK targets are unaffected.

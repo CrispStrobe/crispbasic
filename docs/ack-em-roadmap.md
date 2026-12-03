@@ -51,8 +51,9 @@ and C99/compact language contracts without explicit qualification.
    coverage. [#72](https://github.com/CrispStrobe/crispbasic/pull/72) now
    preserves #68–#71, adds ordinary-call and RETURN ownership/handler repairs,
    and retains the separate nested-expression temporary residual. #74 now
-   preserves #72 and the #73 EM44 pilot, and addresses expression ownership
-   and artifact/output integrity. Inspect its live state and preserve these
+   preserves #72 and the #73 EM44 pilot, and repairs sibling-expression
+   ownership and artifact/output integrity. Single-argument consuming-builtin
+   cleanup remains an independently preserved residual. Inspect its live state and preserve these
    histories; a candidate is not completed current-base qualification.
    Agree EM01, SC01 and receipt fields first.
 2. **P1: deliver the bounded EM03 vertical slice.** Emit, assemble/link and
@@ -184,8 +185,8 @@ Preserve all of the following before advertising the rich profile:
 - ON ERROR/LOCAL/OFF, ERR/ERL/REPORT$, source continuations and cleanup before
   nonlocal control transfer. A VM trap or setjmp/longjmp primitive alone is
   insufficient. Preserve original failures from #63–#72, including the corrected call-entry
-  and RETURN boundaries and the separate remaining nested-expression
-  temporary residual, instead of substituting easier fixtures.
+  and RETURN boundaries, #74's sibling-expression correction and its separate
+  consuming-builtin residual, instead of substituting easier fixtures.
 - Explicit host functions for console, clocks, files, GPIO and graphics.
   Unsupported hosts continue to refuse those operations; runtime/GUI
   facilities are not inferred from EM instruction acceptance.

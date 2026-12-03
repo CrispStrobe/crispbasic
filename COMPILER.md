@@ -678,6 +678,16 @@ the current formal values remain observable, while saved formal bindings,
 untransferred RETURN values and an abandoned FN result release their ownership.
 Normal return transfers all results and restores the saved caller bindings.
 
+In trapping programs, earlier binary operands and multi-argument builtin
+values retain explicit pending ownership until the operation consumes them.
+A later failing FN or conversion releases those values before error transfer;
+a nested LOCAL handler that recovers preserves the outer expression's values.
+Aliases retain and release their individual references. Existing result-type
+analysis avoids binary staging only when both operands are proven numeric.
+This covers sibling-expression evaluation and multi-argument consumption;
+single-argument builtin rejection cleanup remains a separate known limitation
+tracked under [Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
+
 Whole-array actuals in scalar RETURN positions, expression or parenthesized
 actuals, `TIME` destinations, and duplicate formal names remain explicit refusals. Argument functions that
 write a scalar string formal's name are also refused for a call containing

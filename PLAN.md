@@ -39,9 +39,13 @@ text conflict resolution; both its pilot and shared-roadmap sections remain.
 The initial composed source/package suite passes all 402 tests without skips.
 Review reproduced two EM44 publication defects: a 12-byte header was accepted
 as a load image, and a failed `.e` companion publication could replace an
-existing `.em` image. Preserve those failures while repairing structural
-validation and output preservation. The original expression-temporary leak
-under Priority 14 remains the independent compiler continuation.
+existing `.em` image. #74 preserves those original failures and now checks the
+complete EM44 structure, stages both outputs and restores originals after a
+reported publication failure. It also refuses source aliases before invoking
+the provider and preserves existing file modes. The composed live EM44 and
+output-preservation suite passes 17 tests without skips using the exact ACK
+pin, `em_int`, linux386/QEMU and host C. Structural validation is separate
+from provider authentication and executable-opcode semantics.
 
 The current catalog has 35 targets: the previous 34 routes plus the EM44
 pilot. This is separate from the historical 34-target supplier/corpus evidence
@@ -1345,14 +1349,29 @@ continues to apply.
   cleanup; result-expression errors still run under the callee's handler.
   Forty-one fixed programs cover the entry and return boundaries. This repair
   still requires the composed candidate's complete hosted gate.
-- **Expression-temporary ownership follow-up**: a string operand evaluated
-  before a failing FN inside the same argument expression remains an older
-  gap. The exact `inside-argument-expression-residual.bas` source and reference
-  observations are retained in independent review. Entry cleanup reduces its
-  allocation growth from 3/51 to 2/26, but does not close it. The return patch
-  leaves its generated C byte-identical to the entry checkpoint. Address
-  nested expression temporary ownership separately; no complete leak-free
-  error-expression claim is made by the call-boundary correction.
+- **Expression-temporary ownership correction in #74**: the exact
+  `inside-argument-expression-residual.bas` source remains unchanged. #72's
+  call-entry cleanup reduced its live allocations from 3/51 to 2/26 after
+  one/25 caught failures; the new sibling-expression cleanup produces 1/1
+  in both numeric profiles. Binary operands and multi-argument builtin
+  values remain on the existing pending-cleanup chain until the operation
+  consumes them, including nested LOCAL handlers, rethrows and aliases.
+  Existing conservative FN result analysis omits binary guards only when
+  both operands are proven numeric. Thirty-seven independent fixed programs
+  cover the repair, with native/WASM references, portable executions and
+  ASan/UBSan plus explicit allocation accounting. The exact caught runtime
+  message `number required` now maps to error 6 / `Type mismatch`, preserving
+  early argument checks and continued source records; unhandled diagnostics
+  are unchanged. Generated bodies/source maps remain unchanged for the
+  recorded nontrapping and numeric controls after accounting for that one
+  intentional runtime mapping line. Complete hosted qualification is required.
+- **Preserved next ownership residual**: a consuming single-argument builtin
+  such as `n%=ABS(STRING$(128,"x"))` can still retain its rejected owned value.
+  The original source completes in both references and retains 2/26 live
+  allocations in both profiles on #72 and #74. This is separate from pending
+  sibling-expression staging; its unchanged baseline/candidate probes are
+  retained for the next runtime-cleanup increment. No complete leak-free
+  expression/runtime claim is made.
 - **Scalar-structure ownership continuation**: the original failing later
   argument in `PROCtake(s{},FNread)` is preserved byte-for-byte, together with
   the earlier allocation evidence on `327213a` and #67. The corrected caller
