@@ -30,3 +30,22 @@ The independent implementation review also found that the final continuation
 record could become an incorrect GOTO entry. That source fix and its new
 regressions require separate qualification; this checkpoint alone does not
 resolve or qualify that defect.
+
+## Additional core checkpoint
+
+A second API commit adds a standalone core suite for fixed-output C99/C89
+execution, catalog admission/refusal, exact malformed-source locations and
+GOTO/GOSUB entry into continued headers. This file was authored after the
+executor outage and has not been executed at this checkpoint.
+
+The malformed-source locations were separately observed before the outage;
+the catalog loops and core runtime assertions remain unexecuted. The jump
+guards test the separately proposed source contract: static middle-record
+targets refuse compilation; dynamic targets terminate with an explicit
+unsupported-jump diagnostic and cannot be caught as a fabricated BBC error.
+Neither those guards nor their new tests are claimed to pass yet.
+
+The core selects binary64 on Windows, uses CRISP_BASIC_C99_CC, creates an
+.exe there, and omits unavailable Unix sanitizer flags. Unix core execution
+retains undefined-behavior checks. This is portable test design, not an
+observed Windows execution result.
