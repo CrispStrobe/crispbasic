@@ -8,6 +8,7 @@ import {checkoutShaFromLog, expectedJobs, evaluateEvidence} from './policy.mjs';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'));
 const digest = content => createHash('sha256').update(content).digest('hex');
+assert.equal(digest(readFileSync(join(root, 'policy.mjs'))), read('policy-identity.json').policySha256);
 const candidate = 'd8b3d04fb40d4ac763aed95e39ee4ed907f29c55';
 const baseSha = '327213a483cbf32cc7450bca300b26ceae20a1de';
 const mergeSha = '6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a';
@@ -21,6 +22,18 @@ assert.equal(read('metadata/main-ref.json').object.sha, baseSha);
 assert.deepEqual(merge.parents.map(parent => parent.sha), [baseSha, candidate]);
 assert.equal(merge.tree.sha, treeSha);
 const receipts = new Map(read('checkout-receipts.json').map(receipt => [receipt.jobId, receipt]));
+const finalJobs = [47038016127, 47038015925, 47038015988, 47038015766]
+    .flatMap(run => read(`final-connector-jobs-${run}.json`).result.structuredContent.jobs)
+    .filter(job => job.conclusion !== 'skipped');
+assert.equal(finalJobs.length, 26);
+for (const job of finalJobs) {
+    assert.equal(job.status, 'completed');
+    assert.equal(job.conclusion, 'success');
+    assert(receipts.has(job.id));
+}
+const finalPr = read('final-connector-pr.json').result.structuredContent;
+assert.equal(finalPr.head_sha, candidate);
+assert.equal(finalPr.base_sha, baseSha);
 for (const receipt of receipts.values()) {
     const bytes = readFileSync(join(root, receipt.excerptFile));
     assert.equal(bytes.length, receipt.excerptUtf8Bytes);

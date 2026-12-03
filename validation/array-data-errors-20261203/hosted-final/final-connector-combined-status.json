@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-12-03T05:54:10.955Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "statuses": []
+    },
+    "isError": false
+  }
+}

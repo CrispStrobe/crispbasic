@@ -1,0 +1,256 @@
+{
+  "observedAt": "2026-12-03T05:54:06.927Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "workflow_runs": [
+        {
+          "id": 47038016002,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 227,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47038015562,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 224,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015562/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015562/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47038015766,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 211,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015766/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015766/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47038015988,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 843,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015988/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015988/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47038015925,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 850,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015925/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038015925/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47038016127,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 852,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016127/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016127/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47038012005,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 849,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012005/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012005/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47038011730,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 210,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011730/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011730/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47038011853,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 226,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011853/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011853/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47038012182,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 223,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012182/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012182/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47038011787,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 842,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011787/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038011787/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47038012283,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 851,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012283/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038012283/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47038009984,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 209,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009984/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009984/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47038009849,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 841,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009849/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009849/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47038009778,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 848,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009778/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009778/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47038009746,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 222,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009746/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009746/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47038009720,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 225,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009720/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009720/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47038009873,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 850,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009873/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009873/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47037979855,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 208,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037979855/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037979855/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47037978084,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 221,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037978084/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037978084/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47037977893,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_number": 849,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977893/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977893/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47037977818,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 840,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977818/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977818/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47037978164,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 847,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037978164/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037978164/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47037977923,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 224,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977923/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037977923/logs",
+          "workflow_id": 434974432
+        }
+      ]
+    },
+    "isError": false
+  }
+}

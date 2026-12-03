@@ -4,11 +4,9 @@
   "testMerge": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
   "tree": "c170cb8072a886f93152a733885be9f0726b9fa3",
   "requiredJobCount": 26,
-  "verifiedCheckoutCount": 25,
+  "verifiedCheckoutCount": 26,
   "qualified": false,
   "reasons": [
-    "Workflow still in_progress: .github/workflows/ci.yml (47038016127)",
-    "Qualification in_progress: .github/workflows/ci.yml: Native compiled C on Windows x64",
     "Qualification cancelled: .github/workflows/ci.yml: release"
   ]
 }

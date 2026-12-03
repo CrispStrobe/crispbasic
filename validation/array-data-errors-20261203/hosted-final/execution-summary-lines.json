@@ -1,0 +1,3620 @@
+[
+  {
+    "jobId": 144019012379,
+    "name": "Windows x64 builds and executes WebAssembly",
+    "summaryLines": [
+      {
+        "line": 468,
+        "text": "2026-12-03T04:55:14.5290999Z # tests 21"
+      },
+      {
+        "line": 469,
+        "text": "2026-12-03T04:55:14.5291418Z # suites 0"
+      },
+      {
+        "line": 470,
+        "text": "2026-12-03T04:55:14.5292044Z # pass 21"
+      },
+      {
+        "line": 471,
+        "text": "2026-12-03T04:55:14.5292345Z # fail 0"
+      },
+      {
+        "line": 472,
+        "text": "2026-12-03T04:55:14.5293587Z # cancelled 0"
+      },
+      {
+        "line": 473,
+        "text": "2026-12-03T04:55:14.5293813Z # skipped 0"
+      },
+      {
+        "line": 474,
+        "text": "2026-12-03T04:55:14.5293971Z # todo 0"
+      },
+      {
+        "line": 475,
+        "text": "2026-12-03T04:55:14.5294370Z # duration_ms 133.7601"
+      },
+      {
+        "line": 521,
+        "text": "2026-12-03T04:55:18.6029083Z # tests 5"
+      },
+      {
+        "line": 522,
+        "text": "2026-12-03T04:55:18.6029299Z # suites 0"
+      },
+      {
+        "line": 523,
+        "text": "2026-12-03T04:55:18.6029461Z # pass 5"
+      },
+      {
+        "line": 524,
+        "text": "2026-12-03T04:55:18.6029722Z # fail 0"
+      },
+      {
+        "line": 525,
+        "text": "2026-12-03T04:55:18.6030540Z # cancelled 0"
+      },
+      {
+        "line": 526,
+        "text": "2026-12-03T04:55:18.6030773Z # skipped 0"
+      },
+      {
+        "line": 527,
+        "text": "2026-12-03T04:55:18.6031218Z # todo 0"
+      },
+      {
+        "line": 528,
+        "text": "2026-12-03T04:55:18.6032288Z # duration_ms 3681.6927"
+      },
+      {
+        "line": 1323,
+        "text": "2026-12-03T04:55:25.8802349Z # tests 129"
+      },
+      {
+        "line": 1324,
+        "text": "2026-12-03T04:55:25.8802496Z # suites 0"
+      },
+      {
+        "line": 1325,
+        "text": "2026-12-03T04:55:25.8802644Z # pass 129"
+      },
+      {
+        "line": 1326,
+        "text": "2026-12-03T04:55:25.8802798Z # fail 0"
+      },
+      {
+        "line": 1327,
+        "text": "2026-12-03T04:55:25.8802940Z # cancelled 0"
+      },
+      {
+        "line": 1328,
+        "text": "2026-12-03T04:55:25.8803092Z # skipped 0"
+      },
+      {
+        "line": 1329,
+        "text": "2026-12-03T04:55:25.8803235Z # todo 0"
+      },
+      {
+        "line": 1330,
+        "text": "2026-12-03T04:55:25.8803395Z # duration_ms 6852.999"
+      },
+      {
+        "line": 1748,
+        "text": "2026-12-03T04:55:36.1104943Z # tests 64"
+      },
+      {
+        "line": 1749,
+        "text": "2026-12-03T04:55:36.1105415Z # suites 0"
+      },
+      {
+        "line": 1750,
+        "text": "2026-12-03T04:55:36.1105778Z # pass 64"
+      },
+      {
+        "line": 1751,
+        "text": "2026-12-03T04:55:36.1106009Z # fail 0"
+      },
+      {
+        "line": 1752,
+        "text": "2026-12-03T04:55:36.1106510Z # cancelled 0"
+      },
+      {
+        "line": 1753,
+        "text": "2026-12-03T04:55:36.1106782Z # skipped 0"
+      },
+      {
+        "line": 1754,
+        "text": "2026-12-03T04:55:36.1107024Z # todo 0"
+      },
+      {
+        "line": 1755,
+        "text": "2026-12-03T04:55:36.1107285Z # duration_ms 3276.4507"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014030,
+    "name": "Full SDL single offline HTML page",
+    "summaryLines": [
+      {
+        "line": 1920,
+        "text": "2026-12-03T05:00:59.2046271Z # tests 23"
+      },
+      {
+        "line": 1921,
+        "text": "2026-12-03T05:00:59.2046408Z # suites 0"
+      },
+      {
+        "line": 1922,
+        "text": "2026-12-03T05:00:59.2046544Z # pass 23"
+      },
+      {
+        "line": 1923,
+        "text": "2026-12-03T05:00:59.2046685Z # fail 0"
+      },
+      {
+        "line": 1924,
+        "text": "2026-12-03T05:00:59.2046825Z # cancelled 0"
+      },
+      {
+        "line": 1925,
+        "text": "2026-12-03T05:00:59.2047124Z # skipped 0"
+      },
+      {
+        "line": 1926,
+        "text": "2026-12-03T05:00:59.2047305Z # todo 0"
+      },
+      {
+        "line": 1927,
+        "text": "2026-12-03T05:00:59.2047458Z # duration_ms 2125.50026"
+      },
+      {
+        "line": 2025,
+        "text": "2026-12-03T05:01:16.2613722Z # tests 15"
+      },
+      {
+        "line": 2026,
+        "text": "2026-12-03T05:01:16.2613931Z # suites 0"
+      },
+      {
+        "line": 2027,
+        "text": "2026-12-03T05:01:16.2614126Z # pass 15"
+      },
+      {
+        "line": 2028,
+        "text": "2026-12-03T05:01:16.2614305Z # fail 0"
+      },
+      {
+        "line": 2029,
+        "text": "2026-12-03T05:01:16.2614507Z # cancelled 0"
+      },
+      {
+        "line": 2030,
+        "text": "2026-12-03T05:01:16.2614731Z # skipped 0"
+      },
+      {
+        "line": 2031,
+        "text": "2026-12-03T05:01:16.2614908Z # todo 0"
+      },
+      {
+        "line": 2032,
+        "text": "2026-12-03T05:01:16.2628773Z # duration_ms 16924.253638"
+      },
+      {
+        "line": 2130,
+        "text": "2026-12-03T05:01:47.8621558Z # tests 15"
+      },
+      {
+        "line": 2131,
+        "text": "2026-12-03T05:01:47.8621741Z # suites 0"
+      },
+      {
+        "line": 2132,
+        "text": "2026-12-03T05:01:47.8621909Z # pass 15"
+      },
+      {
+        "line": 2133,
+        "text": "2026-12-03T05:01:47.8622046Z # fail 0"
+      },
+      {
+        "line": 2134,
+        "text": "2026-12-03T05:01:47.8622188Z # cancelled 0"
+      },
+      {
+        "line": 2135,
+        "text": "2026-12-03T05:01:47.8622341Z # skipped 0"
+      },
+      {
+        "line": 2136,
+        "text": "2026-12-03T05:01:47.8622474Z # todo 0"
+      },
+      {
+        "line": 2137,
+        "text": "2026-12-03T05:01:47.8622629Z # duration_ms 25849.539356"
+      },
+      {
+        "line": 2235,
+        "text": "2026-12-03T05:02:09.4354839Z # tests 15"
+      },
+      {
+        "line": 2236,
+        "text": "2026-12-03T05:02:09.4355049Z # suites 0"
+      },
+      {
+        "line": 2237,
+        "text": "2026-12-03T05:02:09.4355240Z # pass 15"
+      },
+      {
+        "line": 2238,
+        "text": "2026-12-03T05:02:09.4355448Z # fail 0"
+      },
+      {
+        "line": 2239,
+        "text": "2026-12-03T05:02:09.4355654Z # cancelled 0"
+      },
+      {
+        "line": 2240,
+        "text": "2026-12-03T05:02:09.4355867Z # skipped 0"
+      },
+      {
+        "line": 2241,
+        "text": "2026-12-03T05:02:09.4356053Z # todo 0"
+      },
+      {
+        "line": 2242,
+        "text": "2026-12-03T05:02:09.4356265Z # duration_ms 21418.988087"
+      },
+      {
+        "line": 2281,
+        "text": "2026-12-03T05:02:17.2351461Z # tests 6"
+      },
+      {
+        "line": 2282,
+        "text": "2026-12-03T05:02:17.2351689Z # suites 0"
+      },
+      {
+        "line": 2283,
+        "text": "2026-12-03T05:02:17.2351891Z # pass 6"
+      },
+      {
+        "line": 2284,
+        "text": "2026-12-03T05:02:17.2352084Z # fail 0"
+      },
+      {
+        "line": 2285,
+        "text": "2026-12-03T05:02:17.2352282Z # cancelled 0"
+      },
+      {
+        "line": 2286,
+        "text": "2026-12-03T05:02:17.2352502Z # skipped 0"
+      },
+      {
+        "line": 2287,
+        "text": "2026-12-03T05:02:17.2352702Z # todo 0"
+      },
+      {
+        "line": 2288,
+        "text": "2026-12-03T05:02:17.2352943Z # duration_ms 7723.326398"
+      },
+      {
+        "line": 2327,
+        "text": "2026-12-03T05:02:30.5518527Z # tests 6"
+      },
+      {
+        "line": 2328,
+        "text": "2026-12-03T05:02:30.5518686Z # suites 0"
+      },
+      {
+        "line": 2329,
+        "text": "2026-12-03T05:02:30.5518953Z # pass 6"
+      },
+      {
+        "line": 2330,
+        "text": "2026-12-03T05:02:30.5519179Z # fail 0"
+      },
+      {
+        "line": 2331,
+        "text": "2026-12-03T05:02:30.5519369Z # cancelled 0"
+      },
+      {
+        "line": 2332,
+        "text": "2026-12-03T05:02:30.5519604Z # skipped 0"
+      },
+      {
+        "line": 2333,
+        "text": "2026-12-03T05:02:30.5519785Z # todo 0"
+      },
+      {
+        "line": 2334,
+        "text": "2026-12-03T05:02:30.5519996Z # duration_ms 13213.969189"
+      },
+      {
+        "line": 2373,
+        "text": "2026-12-03T05:02:41.4634206Z # tests 6"
+      },
+      {
+        "line": 2374,
+        "text": "2026-12-03T05:02:41.4634398Z # suites 0"
+      },
+      {
+        "line": 2375,
+        "text": "2026-12-03T05:02:41.4634544Z # pass 6"
+      },
+      {
+        "line": 2376,
+        "text": "2026-12-03T05:02:41.4634677Z # fail 0"
+      },
+      {
+        "line": 2377,
+        "text": "2026-12-03T05:02:41.4634826Z # cancelled 0"
+      },
+      {
+        "line": 2378,
+        "text": "2026-12-03T05:02:41.4634982Z # skipped 0"
+      },
+      {
+        "line": 2379,
+        "text": "2026-12-03T05:02:41.4635117Z # todo 0"
+      },
+      {
+        "line": 2380,
+        "text": "2026-12-03T05:02:41.4635317Z # duration_ms 10840.664586"
+      },
+      {
+        "line": 2527,
+        "text": "2026-12-03T05:02:48.5662402Z # tests 23"
+      },
+      {
+        "line": 2528,
+        "text": "2026-12-03T05:02:48.5662593Z # suites 0"
+      },
+      {
+        "line": 2529,
+        "text": "2026-12-03T05:02:48.5662772Z # pass 23"
+      },
+      {
+        "line": 2530,
+        "text": "2026-12-03T05:02:48.5667974Z # fail 0"
+      },
+      {
+        "line": 2531,
+        "text": "2026-12-03T05:02:48.5681404Z # cancelled 0"
+      },
+      {
+        "line": 2532,
+        "text": "2026-12-03T05:02:48.5681797Z # skipped 0"
+      },
+      {
+        "line": 2533,
+        "text": "2026-12-03T05:02:48.5682137Z # todo 0"
+      },
+      {
+        "line": 2534,
+        "text": "2026-12-03T05:02:48.5682379Z # duration_ms 7001.507521"
+      },
+      {
+        "line": 2543,
+        "text": "2026-12-03T05:02:48.8893270Z # tests 1"
+      },
+      {
+        "line": 2544,
+        "text": "2026-12-03T05:02:48.8893713Z # suites 0"
+      },
+      {
+        "line": 2545,
+        "text": "2026-12-03T05:02:48.8894016Z # pass 1"
+      },
+      {
+        "line": 2546,
+        "text": "2026-12-03T05:02:48.8894851Z # fail 0"
+      },
+      {
+        "line": 2547,
+        "text": "2026-12-03T05:02:48.8895145Z # cancelled 0"
+      },
+      {
+        "line": 2548,
+        "text": "2026-12-03T05:02:48.8895526Z # skipped 0"
+      },
+      {
+        "line": 2549,
+        "text": "2026-12-03T05:02:48.8896328Z # todo 0"
+      },
+      {
+        "line": 2550,
+        "text": "2026-12-03T05:02:48.8896561Z # duration_ms 293.885381"
+      },
+      {
+        "line": 2637,
+        "text": "2026-12-03T05:03:34.5602039Z # tests 14"
+      },
+      {
+        "line": 2638,
+        "text": "2026-12-03T05:03:34.5602468Z # suites 0"
+      },
+      {
+        "line": 2639,
+        "text": "2026-12-03T05:03:34.5602655Z # pass 14"
+      },
+      {
+        "line": 2640,
+        "text": "2026-12-03T05:03:34.5602824Z # fail 0"
+      },
+      {
+        "line": 2641,
+        "text": "2026-12-03T05:03:34.5603006Z # cancelled 0"
+      },
+      {
+        "line": 2642,
+        "text": "2026-12-03T05:03:34.5603208Z # skipped 0"
+      },
+      {
+        "line": 2643,
+        "text": "2026-12-03T05:03:34.5603371Z # todo 0"
+      },
+      {
+        "line": 2644,
+        "text": "2026-12-03T05:03:34.5603536Z # duration_ms 45609.057685"
+      },
+      {
+        "line": 2731,
+        "text": "2026-12-03T05:05:02.0103216Z # tests 14"
+      },
+      {
+        "line": 2732,
+        "text": "2026-12-03T05:05:02.0103396Z # suites 0"
+      },
+      {
+        "line": 2733,
+        "text": "2026-12-03T05:05:02.0103621Z # pass 14"
+      },
+      {
+        "line": 2734,
+        "text": "2026-12-03T05:05:02.0103789Z # fail 0"
+      },
+      {
+        "line": 2735,
+        "text": "2026-12-03T05:05:02.0104060Z # cancelled 0"
+      },
+      {
+        "line": 2736,
+        "text": "2026-12-03T05:05:02.0104290Z # skipped 0"
+      },
+      {
+        "line": 2737,
+        "text": "2026-12-03T05:05:02.0104484Z # todo 0"
+      },
+      {
+        "line": 2738,
+        "text": "2026-12-03T05:05:02.0104705Z # duration_ms 87335.094334"
+      },
+      {
+        "line": 2825,
+        "text": "2026-12-03T05:05:51.8168074Z # tests 14"
+      },
+      {
+        "line": 2826,
+        "text": "2026-12-03T05:05:51.8168267Z # suites 0"
+      },
+      {
+        "line": 2827,
+        "text": "2026-12-03T05:05:51.8168468Z # pass 14"
+      },
+      {
+        "line": 2828,
+        "text": "2026-12-03T05:05:51.8168637Z # fail 0"
+      },
+      {
+        "line": 2829,
+        "text": "2026-12-03T05:05:51.8168887Z # cancelled 0"
+      },
+      {
+        "line": 2830,
+        "text": "2026-12-03T05:05:51.8169110Z # skipped 0"
+      },
+      {
+        "line": 2831,
+        "text": "2026-12-03T05:05:51.8169299Z # todo 0"
+      },
+      {
+        "line": 2832,
+        "text": "2026-12-03T05:05:51.8169520Z # duration_ms 49726.322578"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014233,
+    "name": "linux-armv7 on cortex-a7",
+    "summaryLines": [
+      {
+        "line": 1878,
+        "text": "2026-12-03T05:08:42.6181737Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 2202,
+        "text": "2026-12-03T05:08:42.6288611Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 2790,
+        "text": "2026-12-03T05:08:42.6447184Z # tests 402"
+      },
+      {
+        "line": 2791,
+        "text": "2026-12-03T05:08:42.6447255Z # suites 0"
+      },
+      {
+        "line": 2792,
+        "text": "2026-12-03T05:08:42.6447319Z # pass 402"
+      },
+      {
+        "line": 2793,
+        "text": "2026-12-03T05:08:42.6447445Z # fail 0"
+      },
+      {
+        "line": 2794,
+        "text": "2026-12-03T05:08:42.6447542Z # cancelled 0"
+      },
+      {
+        "line": 2795,
+        "text": "2026-12-03T05:08:42.6447618Z # skipped 0"
+      },
+      {
+        "line": 2796,
+        "text": "2026-12-03T05:08:42.6447689Z # todo 0"
+      },
+      {
+        "line": 2797,
+        "text": "2026-12-03T05:08:42.6447775Z # duration_ms 13796.767358"
+      },
+      {
+        "line": 3394,
+        "text": "2026-12-03T05:08:43.1134902Z # tests 99"
+      },
+      {
+        "line": 3395,
+        "text": "2026-12-03T05:08:43.1135112Z # suites 0"
+      },
+      {
+        "line": 3396,
+        "text": "2026-12-03T05:08:43.1135333Z # pass 99"
+      },
+      {
+        "line": 3397,
+        "text": "2026-12-03T05:08:43.1135578Z # fail 0"
+      },
+      {
+        "line": 3398,
+        "text": "2026-12-03T05:08:43.1135797Z # cancelled 0"
+      },
+      {
+        "line": 3399,
+        "text": "2026-12-03T05:08:43.1136193Z # skipped 0"
+      },
+      {
+        "line": 3400,
+        "text": "2026-12-03T05:08:43.1136408Z # todo 0"
+      },
+      {
+        "line": 3401,
+        "text": "2026-12-03T05:08:43.1136674Z # duration_ms 448.09988"
+      },
+      {
+        "line": 4910,
+        "text": "2026-12-03T05:08:59.1404019Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 5234,
+        "text": "2026-12-03T05:08:59.1592347Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 5822,
+        "text": "2026-12-03T05:08:59.1670787Z # tests 402"
+      },
+      {
+        "line": 5823,
+        "text": "2026-12-03T05:08:59.1670850Z # suites 0"
+      },
+      {
+        "line": 5824,
+        "text": "2026-12-03T05:08:59.1670924Z # pass 402"
+      },
+      {
+        "line": 5825,
+        "text": "2026-12-03T05:08:59.1670989Z # fail 0"
+      },
+      {
+        "line": 5826,
+        "text": "2026-12-03T05:08:59.1671056Z # cancelled 0"
+      },
+      {
+        "line": 5827,
+        "text": "2026-12-03T05:08:59.1671126Z # skipped 0"
+      },
+      {
+        "line": 5828,
+        "text": "2026-12-03T05:08:59.1671186Z # todo 0"
+      },
+      {
+        "line": 5829,
+        "text": "2026-12-03T05:08:59.1671277Z # duration_ms 13438.667162"
+      },
+      {
+        "line": 6389,
+        "text": "2026-12-03T05:09:15.3218866Z # tests 87"
+      },
+      {
+        "line": 6390,
+        "text": "2026-12-03T05:09:15.3219088Z # suites 0"
+      },
+      {
+        "line": 6391,
+        "text": "2026-12-03T05:09:15.3219312Z # pass 87"
+      },
+      {
+        "line": 6392,
+        "text": "2026-12-03T05:09:15.3219560Z # fail 0"
+      },
+      {
+        "line": 6393,
+        "text": "2026-12-03T05:09:15.3219803Z # cancelled 0"
+      },
+      {
+        "line": 6394,
+        "text": "2026-12-03T05:09:15.3220047Z # skipped 0"
+      },
+      {
+        "line": 6395,
+        "text": "2026-12-03T05:09:15.3220567Z # todo 0"
+      },
+      {
+        "line": 6396,
+        "text": "2026-12-03T05:09:15.3221019Z # duration_ms 4305.642689"
+      },
+      {
+        "line": 6506,
+        "text": "2026-12-03T05:09:22.8741672Z ok 17 - compiler array expressions / native: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 6548,
+        "text": "2026-12-03T05:09:27.4456980Z ok 24 - compiler array expressions / native: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 7052,
+        "text": "2026-12-03T05:09:51.3802146Z ok 108 - compiler array parameter / native: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 7406,
+        "text": "2026-12-03T05:09:51.4183005Z ok 167 - compiler array query / native: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 9398,
+        "text": "2026-12-03T05:10:37.6889733Z ok 499 - compiler ON ERROR / BBCSDL native: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 10736,
+        "text": "2026-12-03T05:11:51.1578061Z ok 722 - compiler ON PROC / BBCSDL native: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 11978,
+        "text": "2026-12-03T05:11:51.2320756Z ok 929 - compiler RETURN array / native: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 12200,
+        "text": "2026-12-03T05:11:51.2391812Z ok 966 - compiler RETURN parameter / native: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 13460,
+        "text": "2026-12-03T05:12:14.7089776Z ok 1176 - compiler structs / BBCSDL native: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 13466,
+        "text": "2026-12-03T05:12:15.2445117Z ok 1177 - compiler structs / BBCSDL native: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 13496,
+        "text": "2026-12-03T05:12:17.5910508Z ok 1182 - compiler structs / BBCSDL native: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 13508,
+        "text": "2026-12-03T05:12:18.4287649Z ok 1184 - compiler structs / BBCSDL native: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 13976,
+        "text": "2026-12-03T05:12:19.1586339Z # tests 1261"
+      },
+      {
+        "line": 13977,
+        "text": "2026-12-03T05:12:19.1586509Z # suites 0"
+      },
+      {
+        "line": 13978,
+        "text": "2026-12-03T05:12:19.1586660Z # pass 1261"
+      },
+      {
+        "line": 13979,
+        "text": "2026-12-03T05:12:19.1586817Z # fail 0"
+      },
+      {
+        "line": 13980,
+        "text": "2026-12-03T05:12:19.1586966Z # cancelled 0"
+      },
+      {
+        "line": 13981,
+        "text": "2026-12-03T05:12:19.1587119Z # skipped 0"
+      },
+      {
+        "line": 13982,
+        "text": "2026-12-03T05:12:19.1587264Z # todo 0"
+      },
+      {
+        "line": 13983,
+        "text": "2026-12-03T05:12:19.1587442Z # duration_ms 183657.10574"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014295,
+    "name": "Full native SDL windows-arm64",
+    "summaryLines": [
+      {
+        "line": 1264,
+        "text": "2026-12-03T05:07:37.1418109Z # tests 27"
+      },
+      {
+        "line": 1265,
+        "text": "2026-12-03T05:07:37.1418275Z # suites 0"
+      },
+      {
+        "line": 1266,
+        "text": "2026-12-03T05:07:37.1418444Z # pass 27"
+      },
+      {
+        "line": 1267,
+        "text": "2026-12-03T05:07:37.1418605Z # fail 0"
+      },
+      {
+        "line": 1268,
+        "text": "2026-12-03T05:07:37.1418769Z # cancelled 0"
+      },
+      {
+        "line": 1269,
+        "text": "2026-12-03T05:07:37.1418945Z # skipped 0"
+      },
+      {
+        "line": 1270,
+        "text": "2026-12-03T05:07:37.1419110Z # todo 0"
+      },
+      {
+        "line": 1271,
+        "text": "2026-12-03T05:07:37.1419306Z # duration_ms 2004.3559"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014302,
+    "name": "Full native SDL macos-arm64",
+    "summaryLines": [
+      {
+        "line": 1388,
+        "text": "2026-12-03T05:06:08.5229130Z # tests 27"
+      },
+      {
+        "line": 1389,
+        "text": "2026-12-03T05:06:08.5229290Z # suites 0"
+      },
+      {
+        "line": 1390,
+        "text": "2026-12-03T05:06:08.5229440Z # pass 27"
+      },
+      {
+        "line": 1391,
+        "text": "2026-12-03T05:06:08.5229600Z # fail 0"
+      },
+      {
+        "line": 1392,
+        "text": "2026-12-03T05:06:08.5229740Z # cancelled 0"
+      },
+      {
+        "line": 1393,
+        "text": "2026-12-03T05:06:08.5229890Z # skipped 0"
+      },
+      {
+        "line": 1394,
+        "text": "2026-12-03T05:06:08.5230060Z # todo 0"
+      },
+      {
+        "line": 1395,
+        "text": "2026-12-03T05:06:08.5230220Z # duration_ms 897.253208"
+      },
+      {
+        "line": 1411,
+        "text": "2026-12-03T05:06:08.8174110Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer"
+      },
+      {
+        "line": 1489,
+        "text": "2026-12-03T05:06:24.6463800Z # tests 13"
+      },
+      {
+        "line": 1490,
+        "text": "2026-12-03T05:06:24.6464410Z # suites 0"
+      },
+      {
+        "line": 1491,
+        "text": "2026-12-03T05:06:24.6464710Z # pass 13"
+      },
+      {
+        "line": 1492,
+        "text": "2026-12-03T05:06:24.6465060Z # fail 0"
+      },
+      {
+        "line": 1493,
+        "text": "2026-12-03T05:06:24.6465240Z # cancelled 0"
+      },
+      {
+        "line": 1494,
+        "text": "2026-12-03T05:06:24.6465520Z # skipped 0"
+      },
+      {
+        "line": 1495,
+        "text": "2026-12-03T05:06:24.6466030Z # todo 0"
+      },
+      {
+        "line": 1496,
+        "text": "2026-12-03T05:06:24.6466350Z # duration_ms 15890.129875"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014321,
+    "name": "Full SDL linux-arm64",
+    "summaryLines": [
+      {
+        "line": 1079,
+        "text": "2026-12-03T04:54:10.5553744Z # tests 18"
+      },
+      {
+        "line": 1080,
+        "text": "2026-12-03T04:54:10.5553909Z # suites 0"
+      },
+      {
+        "line": 1081,
+        "text": "2026-12-03T04:54:10.5554076Z # pass 18"
+      },
+      {
+        "line": 1082,
+        "text": "2026-12-03T04:54:10.5554240Z # fail 0"
+      },
+      {
+        "line": 1083,
+        "text": "2026-12-03T04:54:10.5554408Z # cancelled 0"
+      },
+      {
+        "line": 1084,
+        "text": "2026-12-03T04:54:10.5554594Z # skipped 0"
+      },
+      {
+        "line": 1085,
+        "text": "2026-12-03T04:54:10.5554764Z # todo 0"
+      },
+      {
+        "line": 1086,
+        "text": "2026-12-03T04:54:10.5554963Z # duration_ms 4220.027449"
+      },
+      {
+        "line": 1155,
+        "text": "2026-12-03T04:54:10.9707215Z # tests 10"
+      },
+      {
+        "line": 1156,
+        "text": "2026-12-03T04:54:10.9707392Z # suites 0"
+      },
+      {
+        "line": 1157,
+        "text": "2026-12-03T04:54:10.9707564Z # pass 10"
+      },
+      {
+        "line": 1158,
+        "text": "2026-12-03T04:54:10.9707731Z # fail 0"
+      },
+      {
+        "line": 1159,
+        "text": "2026-12-03T04:54:10.9707901Z # cancelled 0"
+      },
+      {
+        "line": 1160,
+        "text": "2026-12-03T04:54:10.9708084Z # skipped 0"
+      },
+      {
+        "line": 1161,
+        "text": "2026-12-03T04:54:10.9708254Z # todo 0"
+      },
+      {
+        "line": 1162,
+        "text": "2026-12-03T04:54:10.9708453Z # duration_ms 369.563644"
+      },
+      {
+        "line": 1180,
+        "text": "2026-12-03T04:54:11.3042477Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer"
+      },
+      {
+        "line": 1258,
+        "text": "2026-12-03T04:54:16.3389442Z # tests 13"
+      },
+      {
+        "line": 1259,
+        "text": "2026-12-03T04:54:16.3392859Z # suites 0"
+      },
+      {
+        "line": 1260,
+        "text": "2026-12-03T04:54:16.3393090Z # pass 13"
+      },
+      {
+        "line": 1261,
+        "text": "2026-12-03T04:54:16.3393268Z # fail 0"
+      },
+      {
+        "line": 1262,
+        "text": "2026-12-03T04:54:16.3393444Z # cancelled 0"
+      },
+      {
+        "line": 1263,
+        "text": "2026-12-03T04:54:16.3393662Z # skipped 0"
+      },
+      {
+        "line": 1264,
+        "text": "2026-12-03T04:54:16.3393834Z # todo 0"
+      },
+      {
+        "line": 1265,
+        "text": "2026-12-03T04:54:16.3394031Z # duration_ms 5102.544622"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014353,
+    "name": "Full native SDL macos-x64",
+    "summaryLines": [
+      {
+        "line": 1433,
+        "text": "2026-12-03T05:11:26.8519260Z # tests 27"
+      },
+      {
+        "line": 1434,
+        "text": "2026-12-03T05:11:26.8519830Z # suites 0"
+      },
+      {
+        "line": 1435,
+        "text": "2026-12-03T05:11:26.8520480Z # pass 27"
+      },
+      {
+        "line": 1436,
+        "text": "2026-12-03T05:11:26.8520980Z # fail 0"
+      },
+      {
+        "line": 1437,
+        "text": "2026-12-03T05:11:26.8521520Z # cancelled 0"
+      },
+      {
+        "line": 1438,
+        "text": "2026-12-03T05:11:26.8522120Z # skipped 0"
+      },
+      {
+        "line": 1439,
+        "text": "2026-12-03T05:11:26.8522780Z # todo 0"
+      },
+      {
+        "line": 1440,
+        "text": "2026-12-03T05:11:26.8523320Z # duration_ms 1900.432063"
+      },
+      {
+        "line": 1456,
+        "text": "2026-12-03T05:11:27.7102250Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer"
+      },
+      {
+        "line": 1534,
+        "text": "2026-12-03T05:11:53.2067970Z # tests 13"
+      },
+      {
+        "line": 1535,
+        "text": "2026-12-03T05:11:53.2102260Z # suites 0"
+      },
+      {
+        "line": 1536,
+        "text": "2026-12-03T05:11:53.2130090Z # pass 13"
+      },
+      {
+        "line": 1537,
+        "text": "2026-12-03T05:11:53.2162670Z # fail 0"
+      },
+      {
+        "line": 1538,
+        "text": "2026-12-03T05:11:53.2194750Z # cancelled 0"
+      },
+      {
+        "line": 1539,
+        "text": "2026-12-03T05:11:53.2214880Z # skipped 0"
+      },
+      {
+        "line": 1540,
+        "text": "2026-12-03T05:11:53.2235080Z # todo 0"
+      },
+      {
+        "line": 1541,
+        "text": "2026-12-03T05:11:53.2253090Z # duration_ms 25665.89477"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014490,
+    "name": "Full native SDL windows-x64",
+    "summaryLines": [
+      {
+        "line": 1239,
+        "text": "2026-12-03T04:53:02.5191717Z # tests 27"
+      },
+      {
+        "line": 1240,
+        "text": "2026-12-03T04:53:02.5191852Z # suites 0"
+      },
+      {
+        "line": 1241,
+        "text": "2026-12-03T04:53:02.5191994Z # pass 27"
+      },
+      {
+        "line": 1242,
+        "text": "2026-12-03T04:53:02.5192138Z # fail 0"
+      },
+      {
+        "line": 1243,
+        "text": "2026-12-03T04:53:02.5192285Z # cancelled 0"
+      },
+      {
+        "line": 1244,
+        "text": "2026-12-03T04:53:02.5192443Z # skipped 0"
+      },
+      {
+        "line": 1245,
+        "text": "2026-12-03T04:53:02.5192584Z # todo 0"
+      },
+      {
+        "line": 1246,
+        "text": "2026-12-03T04:53:02.5192761Z # duration_ms 1371.345"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014537,
+    "name": "linux-arm64 on cortex-a53",
+    "summaryLines": [
+      {
+        "line": 1901,
+        "text": "2026-12-03T05:10:14.6327107Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 2225,
+        "text": "2026-12-03T05:10:14.6420090Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 2813,
+        "text": "2026-12-03T05:10:14.6537723Z # tests 402"
+      },
+      {
+        "line": 2814,
+        "text": "2026-12-03T05:10:14.6537788Z # suites 0"
+      },
+      {
+        "line": 2815,
+        "text": "2026-12-03T05:10:14.6537849Z # pass 402"
+      },
+      {
+        "line": 2816,
+        "text": "2026-12-03T05:10:14.6537915Z # fail 0"
+      },
+      {
+        "line": 2817,
+        "text": "2026-12-03T05:10:14.6537978Z # cancelled 0"
+      },
+      {
+        "line": 2818,
+        "text": "2026-12-03T05:10:14.6538046Z # skipped 0"
+      },
+      {
+        "line": 2819,
+        "text": "2026-12-03T05:10:14.6538107Z # todo 0"
+      },
+      {
+        "line": 2820,
+        "text": "2026-12-03T05:10:14.6538187Z # duration_ms 13116.901697"
+      },
+      {
+        "line": 3417,
+        "text": "2026-12-03T05:10:15.0145220Z # tests 99"
+      },
+      {
+        "line": 3418,
+        "text": "2026-12-03T05:10:15.0145304Z # suites 0"
+      },
+      {
+        "line": 3419,
+        "text": "2026-12-03T05:10:15.0145386Z # pass 99"
+      },
+      {
+        "line": 3420,
+        "text": "2026-12-03T05:10:15.0147438Z # fail 0"
+      },
+      {
+        "line": 3421,
+        "text": "2026-12-03T05:10:15.0152803Z # cancelled 0"
+      },
+      {
+        "line": 3422,
+        "text": "2026-12-03T05:10:15.0153137Z # skipped 0"
+      },
+      {
+        "line": 3423,
+        "text": "2026-12-03T05:10:15.0153248Z # todo 0"
+      },
+      {
+        "line": 3424,
+        "text": "2026-12-03T05:10:15.0153373Z # duration_ms 346.967147"
+      },
+      {
+        "line": 4933,
+        "text": "2026-12-03T05:10:27.6777916Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 5257,
+        "text": "2026-12-03T05:10:27.6812280Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 5845,
+        "text": "2026-12-03T05:10:27.6954577Z # tests 402"
+      },
+      {
+        "line": 5846,
+        "text": "2026-12-03T05:10:27.6954647Z # suites 0"
+      },
+      {
+        "line": 5847,
+        "text": "2026-12-03T05:10:27.6954707Z # pass 402"
+      },
+      {
+        "line": 5848,
+        "text": "2026-12-03T05:10:27.6954776Z # fail 0"
+      },
+      {
+        "line": 5849,
+        "text": "2026-12-03T05:10:27.6954845Z # cancelled 0"
+      },
+      {
+        "line": 5850,
+        "text": "2026-12-03T05:10:27.6954906Z # skipped 0"
+      },
+      {
+        "line": 5851,
+        "text": "2026-12-03T05:10:27.6954972Z # todo 0"
+      },
+      {
+        "line": 5852,
+        "text": "2026-12-03T05:10:27.6955058Z # duration_ms 10618.597335"
+      },
+      {
+        "line": 6419,
+        "text": "2026-12-03T05:10:50.4895464Z # tests 87"
+      },
+      {
+        "line": 6420,
+        "text": "2026-12-03T05:10:50.4895631Z # suites 0"
+      },
+      {
+        "line": 6421,
+        "text": "2026-12-03T05:10:50.4895789Z # pass 87"
+      },
+      {
+        "line": 6422,
+        "text": "2026-12-03T05:10:50.4895950Z # fail 0"
+      },
+      {
+        "line": 6423,
+        "text": "2026-12-03T05:10:50.4896179Z # cancelled 0"
+      },
+      {
+        "line": 6424,
+        "text": "2026-12-03T05:10:50.4896394Z # skipped 0"
+      },
+      {
+        "line": 6425,
+        "text": "2026-12-03T05:10:50.4896589Z # todo 0"
+      },
+      {
+        "line": 6426,
+        "text": "2026-12-03T05:10:50.4896813Z # duration_ms 3073.343661"
+      },
+      {
+        "line": 6536,
+        "text": "2026-12-03T05:10:56.5986975Z ok 17 - compiler array expressions / native: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 6578,
+        "text": "2026-12-03T05:10:59.8230111Z ok 24 - compiler array expressions / native: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 7082,
+        "text": "2026-12-03T05:11:19.1135939Z ok 108 - compiler array parameter / native: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 7436,
+        "text": "2026-12-03T05:11:19.1306404Z ok 167 - compiler array query / native: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 9428,
+        "text": "2026-12-03T05:11:55.9400097Z ok 499 - compiler ON ERROR / BBCSDL native: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 10766,
+        "text": "2026-12-03T05:12:53.0526274Z ok 722 - compiler ON PROC / BBCSDL native: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 12008,
+        "text": "2026-12-03T05:12:53.1259943Z ok 929 - compiler RETURN array / native: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 12230,
+        "text": "2026-12-03T05:12:53.1306251Z ok 966 - compiler RETURN parameter / native: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 13490,
+        "text": "2026-12-03T05:13:12.2358045Z ok 1176 - compiler structs / BBCSDL native: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 13496,
+        "text": "2026-12-03T05:13:12.7110410Z ok 1177 - compiler structs / BBCSDL native: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 13526,
+        "text": "2026-12-03T05:13:14.8133308Z ok 1182 - compiler structs / BBCSDL native: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 13538,
+        "text": "2026-12-03T05:13:15.5572080Z ok 1184 - compiler structs / BBCSDL native: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 14006,
+        "text": "2026-12-03T05:13:16.1839476Z # tests 1261"
+      },
+      {
+        "line": 14007,
+        "text": "2026-12-03T05:13:16.1839619Z # suites 0"
+      },
+      {
+        "line": 14008,
+        "text": "2026-12-03T05:13:16.1839759Z # pass 1261"
+      },
+      {
+        "line": 14009,
+        "text": "2026-12-03T05:13:16.1839911Z # fail 0"
+      },
+      {
+        "line": 14010,
+        "text": "2026-12-03T05:13:16.1840052Z # cancelled 0"
+      },
+      {
+        "line": 14011,
+        "text": "2026-12-03T05:13:16.1840197Z # skipped 0"
+      },
+      {
+        "line": 14012,
+        "text": "2026-12-03T05:13:16.1840336Z # todo 0"
+      },
+      {
+        "line": 14013,
+        "text": "2026-12-03T05:13:16.1840495Z # duration_ms 145543.097771"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014565,
+    "name": "Full SDL ARMv7 CPU execution",
+    "summaryLines": [
+      {
+        "line": 1798,
+        "text": "2026-12-03T05:01:24.3903976Z # tests 18"
+      },
+      {
+        "line": 1799,
+        "text": "2026-12-03T05:01:24.3904142Z # suites 0"
+      },
+      {
+        "line": 1800,
+        "text": "2026-12-03T05:01:24.3904903Z # pass 18"
+      },
+      {
+        "line": 1801,
+        "text": "2026-12-03T05:01:24.3905061Z # fail 0"
+      },
+      {
+        "line": 1802,
+        "text": "2026-12-03T05:01:24.3905238Z # cancelled 0"
+      },
+      {
+        "line": 1803,
+        "text": "2026-12-03T05:01:24.3905411Z # skipped 0"
+      },
+      {
+        "line": 1804,
+        "text": "2026-12-03T05:01:24.3905572Z # todo 0"
+      },
+      {
+        "line": 1805,
+        "text": "2026-12-03T05:01:24.3905755Z # duration_ms 39080.913723"
+      }
+    ]
+  },
+  {
+    "jobId": 144019014586,
+    "name": "Full SDL linux-x64",
+    "summaryLines": [
+      {
+        "line": 1058,
+        "text": "2026-12-03T05:07:47.9318254Z # tests 18"
+      },
+      {
+        "line": 1059,
+        "text": "2026-12-03T05:07:47.9318406Z # suites 0"
+      },
+      {
+        "line": 1060,
+        "text": "2026-12-03T05:07:47.9318571Z # pass 18"
+      },
+      {
+        "line": 1061,
+        "text": "2026-12-03T05:07:47.9318678Z # fail 0"
+      },
+      {
+        "line": 1062,
+        "text": "2026-12-03T05:07:47.9318779Z # cancelled 0"
+      },
+      {
+        "line": 1063,
+        "text": "2026-12-03T05:07:47.9318885Z # skipped 0"
+      },
+      {
+        "line": 1064,
+        "text": "2026-12-03T05:07:47.9318988Z # todo 0"
+      },
+      {
+        "line": 1065,
+        "text": "2026-12-03T05:07:47.9319102Z # duration_ms 4820.364765"
+      },
+      {
+        "line": 1134,
+        "text": "2026-12-03T05:07:48.1652627Z # tests 10"
+      },
+      {
+        "line": 1135,
+        "text": "2026-12-03T05:07:48.1653247Z # suites 0"
+      },
+      {
+        "line": 1136,
+        "text": "2026-12-03T05:07:48.1653474Z # pass 10"
+      },
+      {
+        "line": 1137,
+        "text": "2026-12-03T05:07:48.1653625Z # fail 0"
+      },
+      {
+        "line": 1138,
+        "text": "2026-12-03T05:07:48.1653779Z # cancelled 0"
+      },
+      {
+        "line": 1139,
+        "text": "2026-12-03T05:07:48.1653948Z # skipped 0"
+      },
+      {
+        "line": 1140,
+        "text": "2026-12-03T05:07:48.1654099Z # todo 0"
+      },
+      {
+        "line": 1141,
+        "text": "2026-12-03T05:07:48.1654299Z # duration_ms 189.862442"
+      },
+      {
+        "line": 1159,
+        "text": "2026-12-03T05:07:48.4226165Z ok 1 - native SDL wrapper rejects conflicting lifetime ownership before starting a renderer"
+      },
+      {
+        "line": 1237,
+        "text": "2026-12-03T05:07:53.2299642Z # tests 13"
+      },
+      {
+        "line": 1238,
+        "text": "2026-12-03T05:07:53.2300722Z # suites 0"
+      },
+      {
+        "line": 1239,
+        "text": "2026-12-03T05:07:53.2300901Z # pass 13"
+      },
+      {
+        "line": 1240,
+        "text": "2026-12-03T05:07:53.2301152Z # fail 0"
+      },
+      {
+        "line": 1241,
+        "text": "2026-12-03T05:07:53.2301312Z # cancelled 0"
+      },
+      {
+        "line": 1242,
+        "text": "2026-12-03T05:07:53.2301481Z # skipped 0"
+      },
+      {
+        "line": 1243,
+        "text": "2026-12-03T05:07:53.2301638Z # todo 0"
+      },
+      {
+        "line": 1244,
+        "text": "2026-12-03T05:07:53.2301813Z # duration_ms 4860.039392"
+      }
+    ]
+  },
+  {
+    "jobId": 144019021173,
+    "name": "source",
+    "summaryLines": [
+      {
+        "line": 1650,
+        "text": "2026-12-03T05:25:27.0017777Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 1974,
+        "text": "2026-12-03T05:25:27.0196728Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 2562,
+        "text": "2026-12-03T05:25:27.0338121Z # tests 402"
+      },
+      {
+        "line": 2563,
+        "text": "2026-12-03T05:25:27.0338194Z # suites 0"
+      },
+      {
+        "line": 2564,
+        "text": "2026-12-03T05:25:27.0338267Z # pass 402"
+      },
+      {
+        "line": 2565,
+        "text": "2026-12-03T05:25:27.0338339Z # fail 0"
+      },
+      {
+        "line": 2566,
+        "text": "2026-12-03T05:25:27.0338413Z # cancelled 0"
+      },
+      {
+        "line": 2567,
+        "text": "2026-12-03T05:25:27.0338481Z # skipped 0"
+      },
+      {
+        "line": 2568,
+        "text": "2026-12-03T05:25:27.0338553Z # todo 0"
+      },
+      {
+        "line": 2569,
+        "text": "2026-12-03T05:25:27.0338651Z # duration_ms 16312.694585"
+      },
+      {
+        "line": 3170,
+        "text": "2026-12-03T05:25:27.6262716Z # tests 99"
+      },
+      {
+        "line": 3171,
+        "text": "2026-12-03T05:25:27.6262989Z # suites 0"
+      },
+      {
+        "line": 3172,
+        "text": "2026-12-03T05:25:27.6263249Z # pass 99"
+      },
+      {
+        "line": 3173,
+        "text": "2026-12-03T05:25:27.6263514Z # fail 0"
+      },
+      {
+        "line": 3174,
+        "text": "2026-12-03T05:25:27.6263773Z # cancelled 0"
+      },
+      {
+        "line": 3175,
+        "text": "2026-12-03T05:25:27.6264466Z # skipped 0"
+      },
+      {
+        "line": 3176,
+        "text": "2026-12-03T05:25:27.6264736Z # todo 0"
+      },
+      {
+        "line": 3177,
+        "text": "2026-12-03T05:25:27.6265015Z # duration_ms 547.95308"
+      },
+      {
+        "line": 4690,
+        "text": "2026-12-03T05:25:45.9880608Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 5014,
+        "text": "2026-12-03T05:25:46.0084006Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 5602,
+        "text": "2026-12-03T05:25:46.0189708Z # tests 402"
+      },
+      {
+        "line": 5603,
+        "text": "2026-12-03T05:25:46.0189792Z # suites 0"
+      },
+      {
+        "line": 5604,
+        "text": "2026-12-03T05:25:46.0189857Z # pass 402"
+      },
+      {
+        "line": 5605,
+        "text": "2026-12-03T05:25:46.0189930Z # fail 0"
+      },
+      {
+        "line": 5606,
+        "text": "2026-12-03T05:25:46.0190012Z # cancelled 0"
+      },
+      {
+        "line": 5607,
+        "text": "2026-12-03T05:25:46.0190080Z # skipped 0"
+      },
+      {
+        "line": 5608,
+        "text": "2026-12-03T05:25:46.0190151Z # todo 0"
+      },
+      {
+        "line": 5609,
+        "text": "2026-12-03T05:25:46.0190249Z # duration_ms 15128.123341"
+      }
+    ]
+  },
+  {
+    "jobId": 144019021225,
+    "name": "board-targets",
+    "summaryLines": []
+  },
+  {
+    "jobId": 144019021349,
+    "name": "Native x64",
+    "summaryLines": [
+      {
+        "line": 1736,
+        "text": "2026-12-03T05:26:22.9970169Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 2060,
+        "text": "2026-12-03T05:26:23.0043717Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 2648,
+        "text": "2026-12-03T05:26:23.0151932Z # tests 402"
+      },
+      {
+        "line": 2649,
+        "text": "2026-12-03T05:26:23.0151997Z # suites 0"
+      },
+      {
+        "line": 2650,
+        "text": "2026-12-03T05:26:23.0152059Z # pass 402"
+      },
+      {
+        "line": 2651,
+        "text": "2026-12-03T05:26:23.0152112Z # fail 0"
+      },
+      {
+        "line": 2652,
+        "text": "2026-12-03T05:26:23.0152180Z # cancelled 0"
+      },
+      {
+        "line": 2653,
+        "text": "2026-12-03T05:26:23.0152243Z # skipped 0"
+      },
+      {
+        "line": 2654,
+        "text": "2026-12-03T05:26:23.0152294Z # todo 0"
+      },
+      {
+        "line": 2655,
+        "text": "2026-12-03T05:26:23.0152373Z # duration_ms 11921.740543"
+      },
+      {
+        "line": 3252,
+        "text": "2026-12-03T05:26:23.3985118Z # tests 99"
+      },
+      {
+        "line": 3253,
+        "text": "2026-12-03T05:26:23.3985297Z # suites 0"
+      },
+      {
+        "line": 3254,
+        "text": "2026-12-03T05:26:23.3985495Z # pass 99"
+      },
+      {
+        "line": 3255,
+        "text": "2026-12-03T05:26:23.3985674Z # fail 0"
+      },
+      {
+        "line": 3256,
+        "text": "2026-12-03T05:26:23.3985849Z # cancelled 0"
+      },
+      {
+        "line": 3257,
+        "text": "2026-12-03T05:26:23.3985996Z # skipped 0"
+      },
+      {
+        "line": 3258,
+        "text": "2026-12-03T05:26:23.3986122Z # todo 0"
+      },
+      {
+        "line": 3259,
+        "text": "2026-12-03T05:26:23.3986289Z # duration_ms 378.549804"
+      },
+      {
+        "line": 4768,
+        "text": "2026-12-03T05:26:36.4664312Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 5092,
+        "text": "2026-12-03T05:26:36.4697368Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 5680,
+        "text": "2026-12-03T05:26:36.4834096Z # tests 402"
+      },
+      {
+        "line": 5681,
+        "text": "2026-12-03T05:26:36.4834151Z # suites 0"
+      },
+      {
+        "line": 5682,
+        "text": "2026-12-03T05:26:36.4834217Z # pass 402"
+      },
+      {
+        "line": 5683,
+        "text": "2026-12-03T05:26:36.4834280Z # fail 0"
+      },
+      {
+        "line": 5684,
+        "text": "2026-12-03T05:26:36.4834357Z # cancelled 0"
+      },
+      {
+        "line": 5685,
+        "text": "2026-12-03T05:26:36.4834449Z # skipped 0"
+      },
+      {
+        "line": 5686,
+        "text": "2026-12-03T05:26:36.4834510Z # todo 0"
+      },
+      {
+        "line": 5687,
+        "text": "2026-12-03T05:26:36.4834594Z # duration_ms 11067.508462"
+      },
+      {
+        "line": 6231,
+        "text": "2026-12-03T05:26:55.4838099Z # tests 87"
+      },
+      {
+        "line": 6232,
+        "text": "2026-12-03T05:26:55.4838273Z # suites 0"
+      },
+      {
+        "line": 6233,
+        "text": "2026-12-03T05:26:55.4838459Z # pass 87"
+      },
+      {
+        "line": 6234,
+        "text": "2026-12-03T05:26:55.4838645Z # fail 0"
+      },
+      {
+        "line": 6235,
+        "text": "2026-12-03T05:26:55.4838832Z # cancelled 0"
+      },
+      {
+        "line": 6236,
+        "text": "2026-12-03T05:26:55.4839035Z # skipped 0"
+      },
+      {
+        "line": 6237,
+        "text": "2026-12-03T05:26:55.4839231Z # todo 0"
+      },
+      {
+        "line": 6238,
+        "text": "2026-12-03T05:26:55.4839434Z # duration_ms 1434.30852"
+      },
+      {
+        "line": 6778,
+        "text": "2026-12-03T05:27:29.6239234Z ok 89 - native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 6796,
+        "text": "2026-12-03T05:27:29.6247702Z ok 92 - binary64: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 6832,
+        "text": "2026-12-03T05:27:29.6263893Z ok 98 - string initializer snapshots retain ownership through alias replacement"
+      },
+      {
+        "line": 7654,
+        "text": "2026-12-03T05:27:51.2755197Z ok 235 - native-bbcsdl: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 7678,
+        "text": "2026-12-03T05:27:51.2767420Z ok 239 - binary64: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 8674,
+        "text": "2026-12-03T05:28:18.4215716Z ok 405 - cooperative debugger termination flushes the existing managed file cache"
+      },
+      {
+        "line": 11770,
+        "text": "2026-12-03T05:28:54.7214043Z ok 921 - host ASan/UBSan checks file-record ownership, nested reads and partial-error windows"
+      },
+      {
+        "line": 12886,
+        "text": "2026-12-03T05:28:54.7647598Z ok 1107 - native-bbcsdl: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 12910,
+        "text": "2026-12-03T05:28:54.7651909Z ok 1111 - binary64: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 13252,
+        "text": "2026-12-03T05:28:56.9960871Z ok 1168 - native-bbcsdl: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 13276,
+        "text": "2026-12-03T05:28:56.9976180Z ok 1172 - binary64: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 14110,
+        "text": "2026-12-03T05:29:25.1936427Z # tests 1310"
+      },
+      {
+        "line": 14111,
+        "text": "2026-12-03T05:29:25.1936563Z # suites 0"
+      },
+      {
+        "line": 14112,
+        "text": "2026-12-03T05:29:25.1936705Z # pass 1275"
+      },
+      {
+        "line": 14113,
+        "text": "2026-12-03T05:29:25.1936840Z # fail 0"
+      },
+      {
+        "line": 14114,
+        "text": "2026-12-03T05:29:25.1936974Z # cancelled 0"
+      },
+      {
+        "line": 14115,
+        "text": "2026-12-03T05:29:25.1937114Z # skipped 35"
+      },
+      {
+        "line": 14116,
+        "text": "2026-12-03T05:29:25.1937247Z # todo 0"
+      },
+      {
+        "line": 14117,
+        "text": "2026-12-03T05:29:25.1937395Z # duration_ms 149594.820283"
+      },
+      {
+        "line": 14224,
+        "text": "2026-12-03T05:29:28.8535903Z ok 17 - compiler array expressions / native: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 14266,
+        "text": "2026-12-03T05:29:31.0950871Z ok 24 - compiler array expressions / native: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 14770,
+        "text": "2026-12-03T05:29:43.4453811Z ok 108 - compiler array parameter / native: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 15124,
+        "text": "2026-12-03T05:29:43.4650598Z ok 167 - compiler array query / native: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 17116,
+        "text": "2026-12-03T05:30:04.3501811Z ok 499 - compiler ON ERROR / BBCSDL native: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 18454,
+        "text": "2026-12-03T05:30:37.2856597Z ok 722 - compiler ON PROC / BBCSDL native: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 19696,
+        "text": "2026-12-03T05:30:37.3252723Z ok 929 - compiler RETURN array / native: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 19918,
+        "text": "2026-12-03T05:30:37.3351599Z ok 966 - compiler RETURN parameter / native: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 21178,
+        "text": "2026-12-03T05:30:50.9442523Z ok 1176 - compiler structs / BBCSDL native: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 21184,
+        "text": "2026-12-03T05:30:51.2913202Z ok 1177 - compiler structs / BBCSDL native: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 21214,
+        "text": "2026-12-03T05:30:52.6418203Z ok 1182 - compiler structs / BBCSDL native: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 21226,
+        "text": "2026-12-03T05:30:53.0989672Z ok 1184 - compiler structs / BBCSDL native: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 21712,
+        "text": "2026-12-03T05:30:53.4004532Z # tests 1264"
+      },
+      {
+        "line": 21713,
+        "text": "2026-12-03T05:30:53.4004678Z # suites 0"
+      },
+      {
+        "line": 21714,
+        "text": "2026-12-03T05:30:53.4004946Z # pass 1264"
+      },
+      {
+        "line": 21715,
+        "text": "2026-12-03T05:30:53.4005081Z # fail 0"
+      },
+      {
+        "line": 21716,
+        "text": "2026-12-03T05:30:53.4005218Z # cancelled 0"
+      },
+      {
+        "line": 21717,
+        "text": "2026-12-03T05:30:53.4005359Z # skipped 0"
+      },
+      {
+        "line": 21718,
+        "text": "2026-12-03T05:30:53.4005489Z # todo 0"
+      },
+      {
+        "line": 21719,
+        "text": "2026-12-03T05:30:53.4005640Z # duration_ms 88051.520768"
+      }
+    ]
+  },
+  {
+    "jobId": 144019021424,
+    "name": "wasm",
+    "summaryLines": [
+      {
+        "line": 3133,
+        "text": "2026-12-03T05:32:55.7374232Z # tests 225"
+      },
+      {
+        "line": 3134,
+        "text": "2026-12-03T05:32:55.7374434Z # suites 0"
+      },
+      {
+        "line": 3135,
+        "text": "2026-12-03T05:32:55.7374693Z # pass 225"
+      },
+      {
+        "line": 3136,
+        "text": "2026-12-03T05:32:55.7374886Z # fail 0"
+      },
+      {
+        "line": 3137,
+        "text": "2026-12-03T05:32:55.7375079Z # cancelled 0"
+      },
+      {
+        "line": 3138,
+        "text": "2026-12-03T05:32:55.7375281Z # skipped 0"
+      },
+      {
+        "line": 3139,
+        "text": "2026-12-03T05:32:55.7375427Z # todo 0"
+      },
+      {
+        "line": 3140,
+        "text": "2026-12-03T05:32:55.7375599Z # duration_ms 11812.411367"
+      },
+      {
+        "line": 3217,
+        "text": "2026-12-03T05:32:56.5193706Z # tests 11"
+      },
+      {
+        "line": 3218,
+        "text": "2026-12-03T05:32:56.5193896Z # suites 0"
+      },
+      {
+        "line": 3219,
+        "text": "2026-12-03T05:32:56.5194076Z # pass 11"
+      },
+      {
+        "line": 3220,
+        "text": "2026-12-03T05:32:56.5194258Z # fail 0"
+      },
+      {
+        "line": 3221,
+        "text": "2026-12-03T05:32:56.5194406Z # cancelled 0"
+      },
+      {
+        "line": 3222,
+        "text": "2026-12-03T05:32:56.5194570Z # skipped 0"
+      },
+      {
+        "line": 3223,
+        "text": "2026-12-03T05:32:56.5194724Z # todo 0"
+      },
+      {
+        "line": 3224,
+        "text": "2026-12-03T05:32:56.5194894Z # duration_ms 666.25799"
+      },
+      {
+        "line": 3331,
+        "text": "2026-12-03T05:33:01.8764009Z ok 17 - compiler array expressions / binary64: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 3373,
+        "text": "2026-12-03T05:33:04.8025239Z ok 24 - compiler array expressions / binary64: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 3859,
+        "text": "2026-12-03T05:33:20.1328627Z ok 105 - compiler array parameter / binary64: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 4201,
+        "text": "2026-12-03T05:33:20.1481273Z ok 162 - compiler array query / binary64: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 5821,
+        "text": "2026-12-03T05:33:51.6504019Z ok 432 - compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 7159,
+        "text": "2026-12-03T05:34:32.9553441Z ok 655 - compiler ON PROC / BBCSDL WASM: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 7885,
+        "text": "2026-12-03T05:34:32.9911029Z ok 776 - compiler RETURN array / binary64: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 8107,
+        "text": "2026-12-03T05:34:33.0006054Z ok 813 - compiler RETURN parameter / binary64: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 9361,
+        "text": "2026-12-03T05:34:36.9003507Z ok 1022 - compiler structs / BBCSDL WASM: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 9367,
+        "text": "2026-12-03T05:34:36.9005442Z ok 1023 - compiler structs / BBCSDL WASM: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 9397,
+        "text": "2026-12-03T05:34:39.0932160Z ok 1028 - compiler structs / BBCSDL WASM: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 9409,
+        "text": "2026-12-03T05:34:39.8261902Z ok 1030 - compiler structs / BBCSDL WASM: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 10165,
+        "text": "2026-12-03T05:34:49.7966451Z # tests 1155"
+      },
+      {
+        "line": 10166,
+        "text": "2026-12-03T05:34:49.7966662Z # suites 0"
+      },
+      {
+        "line": 10167,
+        "text": "2026-12-03T05:34:49.7966829Z # pass 1155"
+      },
+      {
+        "line": 10168,
+        "text": "2026-12-03T05:34:49.7967004Z # fail 0"
+      },
+      {
+        "line": 10169,
+        "text": "2026-12-03T05:34:49.7967187Z # cancelled 0"
+      },
+      {
+        "line": 10170,
+        "text": "2026-12-03T05:34:49.7967384Z # skipped 0"
+      },
+      {
+        "line": 10171,
+        "text": "2026-12-03T05:34:49.7967557Z # todo 0"
+      },
+      {
+        "line": 10172,
+        "text": "2026-12-03T05:34:49.7967758Z # duration_ms 113159.479437"
+      },
+      {
+        "line": 10273,
+        "text": "2026-12-03T05:34:51.4496349Z # tests 15"
+      },
+      {
+        "line": 10274,
+        "text": "2026-12-03T05:34:51.4496646Z # suites 0"
+      },
+      {
+        "line": 10275,
+        "text": "2026-12-03T05:34:51.4496877Z # pass 15"
+      },
+      {
+        "line": 10276,
+        "text": "2026-12-03T05:34:51.4497098Z # fail 0"
+      },
+      {
+        "line": 10277,
+        "text": "2026-12-03T05:34:51.4497330Z # cancelled 0"
+      },
+      {
+        "line": 10278,
+        "text": "2026-12-03T05:34:51.4497563Z # skipped 0"
+      },
+      {
+        "line": 10279,
+        "text": "2026-12-03T05:34:51.4497772Z # todo 0"
+      },
+      {
+        "line": 10280,
+        "text": "2026-12-03T05:34:51.4498002Z # duration_ms 1538.890538"
+      },
+      {
+        "line": 10473,
+        "text": "2026-12-03T05:35:43.8008870Z # tests 18"
+      },
+      {
+        "line": 10474,
+        "text": "2026-12-03T05:35:43.8009030Z # suites 0"
+      },
+      {
+        "line": 10475,
+        "text": "2026-12-03T05:35:43.8009189Z # pass 18"
+      },
+      {
+        "line": 10476,
+        "text": "2026-12-03T05:35:43.8009346Z # fail 0"
+      },
+      {
+        "line": 10477,
+        "text": "2026-12-03T05:35:43.8009501Z # cancelled 0"
+      },
+      {
+        "line": 10478,
+        "text": "2026-12-03T05:35:43.8009679Z # skipped 0"
+      },
+      {
+        "line": 10479,
+        "text": "2026-12-03T05:35:43.8009828Z # todo 0"
+      },
+      {
+        "line": 10480,
+        "text": "2026-12-03T05:35:43.8010009Z # duration_ms 12860.973895"
+      },
+      {
+        "line": 10559,
+        "text": "2026-12-03T05:35:46.5492541Z # tests 12"
+      },
+      {
+        "line": 10560,
+        "text": "2026-12-03T05:35:46.5492745Z # suites 0"
+      },
+      {
+        "line": 10561,
+        "text": "2026-12-03T05:35:46.5492953Z # pass 12"
+      },
+      {
+        "line": 10562,
+        "text": "2026-12-03T05:35:46.5493149Z # fail 0"
+      },
+      {
+        "line": 10563,
+        "text": "2026-12-03T05:35:46.5493347Z # cancelled 0"
+      },
+      {
+        "line": 10564,
+        "text": "2026-12-03T05:35:46.5493571Z # skipped 0"
+      },
+      {
+        "line": 10565,
+        "text": "2026-12-03T05:35:46.5493755Z # todo 0"
+      },
+      {
+        "line": 10566,
+        "text": "2026-12-03T05:35:46.5493942Z # duration_ms 2624.570545"
+      },
+      {
+        "line": 10753,
+        "text": "2026-12-03T05:35:53.4552993Z # tests 30"
+      },
+      {
+        "line": 10754,
+        "text": "2026-12-03T05:35:53.4553160Z # suites 0"
+      },
+      {
+        "line": 10755,
+        "text": "2026-12-03T05:35:53.4553322Z # pass 30"
+      },
+      {
+        "line": 10756,
+        "text": "2026-12-03T05:35:53.4553666Z # fail 0"
+      },
+      {
+        "line": 10757,
+        "text": "2026-12-03T05:35:53.4553830Z # cancelled 0"
+      },
+      {
+        "line": 10758,
+        "text": "2026-12-03T05:35:53.4554004Z # skipped 0"
+      },
+      {
+        "line": 10759,
+        "text": "2026-12-03T05:35:53.4554163Z # todo 0"
+      },
+      {
+        "line": 10760,
+        "text": "2026-12-03T05:35:53.4554335Z # duration_ms 6704.530912"
+      },
+      {
+        "line": 10947,
+        "text": "2026-12-03T05:36:08.7732296Z # tests 30"
+      },
+      {
+        "line": 10948,
+        "text": "2026-12-03T05:36:08.7732524Z # suites 0"
+      },
+      {
+        "line": 10949,
+        "text": "2026-12-03T05:36:08.7732722Z # pass 30"
+      },
+      {
+        "line": 10950,
+        "text": "2026-12-03T05:36:08.7732935Z # fail 0"
+      },
+      {
+        "line": 10951,
+        "text": "2026-12-03T05:36:08.7733164Z # cancelled 0"
+      },
+      {
+        "line": 10952,
+        "text": "2026-12-03T05:36:08.7733383Z # skipped 0"
+      },
+      {
+        "line": 10953,
+        "text": "2026-12-03T05:36:08.7733592Z # todo 0"
+      },
+      {
+        "line": 10954,
+        "text": "2026-12-03T05:36:08.7733823Z # duration_ms 15116.989451"
+      },
+      {
+        "line": 11141,
+        "text": "2026-12-03T05:36:25.4471674Z # tests 30"
+      },
+      {
+        "line": 11142,
+        "text": "2026-12-03T05:36:25.4471897Z # suites 0"
+      },
+      {
+        "line": 11143,
+        "text": "2026-12-03T05:36:25.4472102Z # pass 30"
+      },
+      {
+        "line": 11144,
+        "text": "2026-12-03T05:36:25.4472299Z # fail 0"
+      },
+      {
+        "line": 11145,
+        "text": "2026-12-03T05:36:25.4472514Z # cancelled 0"
+      },
+      {
+        "line": 11146,
+        "text": "2026-12-03T05:36:25.4472751Z # skipped 0"
+      },
+      {
+        "line": 11147,
+        "text": "2026-12-03T05:36:25.4472975Z # todo 0"
+      },
+      {
+        "line": 11148,
+        "text": "2026-12-03T05:36:25.4473234Z # duration_ms 16466.7283"
+      },
+      {
+        "line": 11187,
+        "text": "2026-12-03T05:36:30.0740114Z # tests 6"
+      },
+      {
+        "line": 11188,
+        "text": "2026-12-03T05:36:30.0740331Z # suites 0"
+      },
+      {
+        "line": 11189,
+        "text": "2026-12-03T05:36:30.0740605Z # pass 6"
+      },
+      {
+        "line": 11190,
+        "text": "2026-12-03T05:36:30.0741039Z # fail 0"
+      },
+      {
+        "line": 11191,
+        "text": "2026-12-03T05:36:30.0741247Z # cancelled 0"
+      },
+      {
+        "line": 11192,
+        "text": "2026-12-03T05:36:30.0741481Z # skipped 0"
+      },
+      {
+        "line": 11193,
+        "text": "2026-12-03T05:36:30.0741688Z # todo 0"
+      },
+      {
+        "line": 11194,
+        "text": "2026-12-03T05:36:30.0741920Z # duration_ms 4554.89486"
+      },
+      {
+        "line": 11233,
+        "text": "2026-12-03T05:36:37.2137492Z # tests 6"
+      },
+      {
+        "line": 11234,
+        "text": "2026-12-03T05:36:37.2137667Z # suites 0"
+      },
+      {
+        "line": 11235,
+        "text": "2026-12-03T05:36:37.2137824Z # pass 6"
+      },
+      {
+        "line": 11236,
+        "text": "2026-12-03T05:36:37.2137994Z # fail 0"
+      },
+      {
+        "line": 11237,
+        "text": "2026-12-03T05:36:37.2138204Z # cancelled 0"
+      },
+      {
+        "line": 11238,
+        "text": "2026-12-03T05:36:37.2138406Z # skipped 0"
+      },
+      {
+        "line": 11239,
+        "text": "2026-12-03T05:36:37.2138566Z # todo 0"
+      },
+      {
+        "line": 11240,
+        "text": "2026-12-03T05:36:37.2138737Z # duration_ms 7069.187771"
+      },
+      {
+        "line": 11279,
+        "text": "2026-12-03T05:36:43.1625262Z # tests 6"
+      },
+      {
+        "line": 11280,
+        "text": "2026-12-03T05:36:43.1625461Z # suites 0"
+      },
+      {
+        "line": 11281,
+        "text": "2026-12-03T05:36:43.1625650Z # pass 6"
+      },
+      {
+        "line": 11282,
+        "text": "2026-12-03T05:36:43.1625865Z # fail 0"
+      },
+      {
+        "line": 11283,
+        "text": "2026-12-03T05:36:43.1626045Z # cancelled 0"
+      },
+      {
+        "line": 11284,
+        "text": "2026-12-03T05:36:43.1626240Z # skipped 0"
+      },
+      {
+        "line": 11285,
+        "text": "2026-12-03T05:36:43.1626424Z # todo 0"
+      },
+      {
+        "line": 11286,
+        "text": "2026-12-03T05:36:43.1626633Z # duration_ms 5881.210439"
+      }
+    ]
+  },
+  {
+    "jobId": 144019021585,
+    "name": "Native arm64",
+    "summaryLines": [
+      {
+        "line": 1733,
+        "text": "2026-12-03T05:12:44.6274466Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 2057,
+        "text": "2026-12-03T05:12:44.6370745Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 2645,
+        "text": "2026-12-03T05:12:44.6526986Z # tests 402"
+      },
+      {
+        "line": 2646,
+        "text": "2026-12-03T05:12:44.6527060Z # suites 0"
+      },
+      {
+        "line": 2647,
+        "text": "2026-12-03T05:12:44.6527133Z # pass 402"
+      },
+      {
+        "line": 2648,
+        "text": "2026-12-03T05:12:44.6527204Z # fail 0"
+      },
+      {
+        "line": 2649,
+        "text": "2026-12-03T05:12:44.6527280Z # cancelled 0"
+      },
+      {
+        "line": 2650,
+        "text": "2026-12-03T05:12:44.6527351Z # skipped 0"
+      },
+      {
+        "line": 2651,
+        "text": "2026-12-03T05:12:44.6527422Z # todo 0"
+      },
+      {
+        "line": 2652,
+        "text": "2026-12-03T05:12:44.6527519Z # duration_ms 15723.894138"
+      },
+      {
+        "line": 3249,
+        "text": "2026-12-03T05:12:45.1840184Z # tests 99"
+      },
+      {
+        "line": 3250,
+        "text": "2026-12-03T05:12:45.1840345Z # suites 0"
+      },
+      {
+        "line": 3251,
+        "text": "2026-12-03T05:12:45.1840558Z # pass 99"
+      },
+      {
+        "line": 3252,
+        "text": "2026-12-03T05:12:45.1840716Z # fail 0"
+      },
+      {
+        "line": 3253,
+        "text": "2026-12-03T05:12:45.1840883Z # cancelled 0"
+      },
+      {
+        "line": 3254,
+        "text": "2026-12-03T05:12:45.1841062Z # skipped 0"
+      },
+      {
+        "line": 3255,
+        "text": "2026-12-03T05:12:45.1841228Z # todo 0"
+      },
+      {
+        "line": 3256,
+        "text": "2026-12-03T05:12:45.1841613Z # duration_ms 511.538484"
+      },
+      {
+        "line": 4765,
+        "text": "2026-12-03T05:13:02.3465733Z ok 251 - bridge rejects missing run ownership before invoking the host"
+      },
+      {
+        "line": 5089,
+        "text": "2026-12-03T05:13:02.3533094Z ok 305 - two concurrent sessions have distinct host ownership and results"
+      },
+      {
+        "line": 5677,
+        "text": "2026-12-03T05:13:02.3691076Z # tests 402"
+      },
+      {
+        "line": 5678,
+        "text": "2026-12-03T05:13:02.3691155Z # suites 0"
+      },
+      {
+        "line": 5679,
+        "text": "2026-12-03T05:13:02.3691239Z # pass 402"
+      },
+      {
+        "line": 5680,
+        "text": "2026-12-03T05:13:02.3691623Z # fail 0"
+      },
+      {
+        "line": 5681,
+        "text": "2026-12-03T05:13:02.3691738Z # cancelled 0"
+      },
+      {
+        "line": 5682,
+        "text": "2026-12-03T05:13:02.3691827Z # skipped 0"
+      },
+      {
+        "line": 5683,
+        "text": "2026-12-03T05:13:02.3691899Z # todo 0"
+      },
+      {
+        "line": 5684,
+        "text": "2026-12-03T05:13:02.3691998Z # duration_ms 14156.28428"
+      },
+      {
+        "line": 6235,
+        "text": "2026-12-03T05:13:25.0079363Z # tests 87"
+      },
+      {
+        "line": 6236,
+        "text": "2026-12-03T05:13:25.0079525Z # suites 0"
+      },
+      {
+        "line": 6237,
+        "text": "2026-12-03T05:13:25.0079686Z # pass 87"
+      },
+      {
+        "line": 6238,
+        "text": "2026-12-03T05:13:25.0079844Z # fail 0"
+      },
+      {
+        "line": 6239,
+        "text": "2026-12-03T05:13:25.0080008Z # cancelled 0"
+      },
+      {
+        "line": 6240,
+        "text": "2026-12-03T05:13:25.0080184Z # skipped 0"
+      },
+      {
+        "line": 6241,
+        "text": "2026-12-03T05:13:25.0080343Z # todo 0"
+      },
+      {
+        "line": 6242,
+        "text": "2026-12-03T05:13:25.0080529Z # duration_ms 1676.888471"
+      },
+      {
+        "line": 6782,
+        "text": "2026-12-03T05:14:02.5001118Z ok 89 - native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 6800,
+        "text": "2026-12-03T05:14:02.5009186Z ok 92 - binary64: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 6836,
+        "text": "2026-12-03T05:14:02.5024676Z ok 98 - string initializer snapshots retain ownership through alias replacement"
+      },
+      {
+        "line": 7658,
+        "text": "2026-12-03T05:14:27.8423490Z ok 235 - native-bbcsdl: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 7682,
+        "text": "2026-12-03T05:14:27.8433600Z ok 239 - binary64: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 8678,
+        "text": "2026-12-03T05:14:56.3837813Z ok 405 - cooperative debugger termination flushes the existing managed file cache"
+      },
+      {
+        "line": 11774,
+        "text": "2026-12-03T05:15:35.7306803Z ok 921 - host ASan/UBSan checks file-record ownership, nested reads and partial-error windows"
+      },
+      {
+        "line": 12890,
+        "text": "2026-12-03T05:15:35.7799914Z ok 1107 - native-bbcsdl: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 12914,
+        "text": "2026-12-03T05:15:35.7807842Z ok 1111 - binary64: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 13256,
+        "text": "2026-12-03T05:15:39.7425224Z ok 1168 - native-bbcsdl: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 13280,
+        "text": "2026-12-03T05:15:39.7439080Z ok 1172 - binary64: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 14114,
+        "text": "2026-12-03T05:16:17.2272438Z # tests 1310"
+      },
+      {
+        "line": 14115,
+        "text": "2026-12-03T05:16:17.2272602Z # suites 0"
+      },
+      {
+        "line": 14116,
+        "text": "2026-12-03T05:16:17.2272763Z # pass 1275"
+      },
+      {
+        "line": 14117,
+        "text": "2026-12-03T05:16:17.2272926Z # fail 0"
+      },
+      {
+        "line": 14118,
+        "text": "2026-12-03T05:16:17.2273081Z # cancelled 0"
+      },
+      {
+        "line": 14119,
+        "text": "2026-12-03T05:16:17.2273253Z # skipped 35"
+      },
+      {
+        "line": 14120,
+        "text": "2026-12-03T05:16:17.2273415Z # todo 0"
+      },
+      {
+        "line": 14121,
+        "text": "2026-12-03T05:16:17.2273598Z # duration_ms 172070.157843"
+      },
+      {
+        "line": 14228,
+        "text": "2026-12-03T05:16:21.7101833Z ok 17 - compiler array expressions / native: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 14270,
+        "text": "2026-12-03T05:16:24.1579790Z ok 24 - compiler array expressions / native: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 14774,
+        "text": "2026-12-03T05:16:37.6021182Z ok 108 - compiler array parameter / native: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 15128,
+        "text": "2026-12-03T05:16:37.6179111Z ok 167 - compiler array query / native: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 17120,
+        "text": "2026-12-03T05:17:00.0139012Z ok 499 - compiler ON ERROR / BBCSDL native: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 18458,
+        "text": "2026-12-03T05:17:37.5134927Z ok 722 - compiler ON PROC / BBCSDL native: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 19700,
+        "text": "2026-12-03T05:17:37.5717190Z ok 929 - compiler RETURN array / native: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 19922,
+        "text": "2026-12-03T05:17:37.5767772Z ok 966 - compiler RETURN parameter / native: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 21182,
+        "text": "2026-12-03T05:17:51.3543341Z ok 1176 - compiler structs / BBCSDL native: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 21188,
+        "text": "2026-12-03T05:17:51.7830922Z ok 1177 - compiler structs / BBCSDL native: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 21218,
+        "text": "2026-12-03T05:17:53.6233564Z ok 1182 - compiler structs / BBCSDL native: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 21230,
+        "text": "2026-12-03T05:17:54.2773771Z ok 1184 - compiler structs / BBCSDL native: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 21716,
+        "text": "2026-12-03T05:17:54.7017076Z # tests 1264"
+      },
+      {
+        "line": 21717,
+        "text": "2026-12-03T05:17:54.7017242Z # suites 0"
+      },
+      {
+        "line": 21718,
+        "text": "2026-12-03T05:17:54.7017406Z # pass 1264"
+      },
+      {
+        "line": 21719,
+        "text": "2026-12-03T05:17:54.7017578Z # fail 0"
+      },
+      {
+        "line": 21720,
+        "text": "2026-12-03T05:17:54.7017741Z # cancelled 0"
+      },
+      {
+        "line": 21721,
+        "text": "2026-12-03T05:17:54.7017912Z # skipped 0"
+      },
+      {
+        "line": 21722,
+        "text": "2026-12-03T05:17:54.7018073Z # todo 0"
+      },
+      {
+        "line": 21723,
+        "text": "2026-12-03T05:17:54.7018255Z # duration_ms 97255.436981"
+      }
+    ]
+  },
+  {
+    "jobId": 144019021790,
+    "name": "imported-history",
+    "summaryLines": []
+  },
+  {
+    "jobId": 144038602104,
+    "name": "Native compiled C on Windows ARM64",
+    "summaryLines": [
+      {
+        "line": 3393,
+        "text": "2026-12-03T05:41:02.5954035Z # tests 537"
+      },
+      {
+        "line": 3394,
+        "text": "2026-12-03T05:41:02.5954198Z # suites 0"
+      },
+      {
+        "line": 3395,
+        "text": "2026-12-03T05:41:02.5954361Z # pass 536"
+      },
+      {
+        "line": 3396,
+        "text": "2026-12-03T05:41:02.5954520Z # fail 0"
+      },
+      {
+        "line": 3397,
+        "text": "2026-12-03T05:41:02.5954681Z # cancelled 0"
+      },
+      {
+        "line": 3398,
+        "text": "2026-12-03T05:41:02.5954851Z # skipped 1"
+      },
+      {
+        "line": 3399,
+        "text": "2026-12-03T05:41:02.5955014Z # todo 0"
+      },
+      {
+        "line": 3400,
+        "text": "2026-12-03T05:41:02.5955193Z # duration_ms 176408.1497"
+      },
+      {
+        "line": 3517,
+        "text": "2026-12-03T05:41:03.4700248Z # tests 18"
+      },
+      {
+        "line": 3518,
+        "text": "2026-12-03T05:41:03.4700414Z # suites 0"
+      },
+      {
+        "line": 3519,
+        "text": "2026-12-03T05:41:03.4700578Z # pass 18"
+      },
+      {
+        "line": 3520,
+        "text": "2026-12-03T05:41:03.4700740Z # fail 0"
+      },
+      {
+        "line": 3521,
+        "text": "2026-12-03T05:41:03.4700910Z # cancelled 0"
+      },
+      {
+        "line": 3522,
+        "text": "2026-12-03T05:41:03.4701091Z # skipped 0"
+      },
+      {
+        "line": 3523,
+        "text": "2026-12-03T05:41:03.4702158Z # todo 0"
+      },
+      {
+        "line": 3524,
+        "text": "2026-12-03T05:41:03.4702455Z # duration_ms 354.9316"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602149,
+    "name": "Native compiled C on Windows x64",
+    "summaryLines": [
+      {
+        "line": 3390,
+        "text": "2026-12-03T05:52:27.4314223Z # tests 537"
+      },
+      {
+        "line": 3391,
+        "text": "2026-12-03T05:52:27.4314507Z # suites 0"
+      },
+      {
+        "line": 3392,
+        "text": "2026-12-03T05:52:27.4314798Z # pass 536"
+      },
+      {
+        "line": 3393,
+        "text": "2026-12-03T05:52:27.4315071Z # fail 0"
+      },
+      {
+        "line": 3394,
+        "text": "2026-12-03T05:52:27.4315354Z # cancelled 0"
+      },
+      {
+        "line": 3395,
+        "text": "2026-12-03T05:52:27.4315680Z # skipped 1"
+      },
+      {
+        "line": 3396,
+        "text": "2026-12-03T05:52:27.4315973Z # todo 0"
+      },
+      {
+        "line": 3397,
+        "text": "2026-12-03T05:52:27.4316288Z # duration_ms 480788.4156"
+      },
+      {
+        "line": 3514,
+        "text": "2026-12-03T05:52:28.2318761Z # tests 18"
+      },
+      {
+        "line": 3515,
+        "text": "2026-12-03T05:52:28.2319771Z # suites 0"
+      },
+      {
+        "line": 3516,
+        "text": "2026-12-03T05:52:28.2320453Z # pass 18"
+      },
+      {
+        "line": 3517,
+        "text": "2026-12-03T05:52:28.2321259Z # fail 0"
+      },
+      {
+        "line": 3518,
+        "text": "2026-12-03T05:52:28.2322183Z # cancelled 0"
+      },
+      {
+        "line": 3519,
+        "text": "2026-12-03T05:52:28.2322494Z # skipped 0"
+      },
+      {
+        "line": 3520,
+        "text": "2026-12-03T05:52:28.2323443Z # todo 0"
+      },
+      {
+        "line": 3521,
+        "text": "2026-12-03T05:52:28.2323841Z # duration_ms 329.1319"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602153,
+    "name": "Native compiled C on macOS x64",
+    "summaryLines": [
+      {
+        "line": 707,
+        "text": "2026-12-03T05:39:47.6889680Z ok 89 - native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 725,
+        "text": "2026-12-03T05:39:47.7202820Z ok 92 - binary64: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 761,
+        "text": "2026-12-03T05:39:47.7623890Z ok 98 - string initializer snapshots retain ownership through alias replacement"
+      },
+      {
+        "line": 1583,
+        "text": "2026-12-03T05:40:43.7120120Z ok 235 - native-bbcsdl: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 1607,
+        "text": "2026-12-03T05:40:43.7347600Z ok 239 - binary64: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 2603,
+        "text": "2026-12-03T05:41:49.3794200Z ok 405 - cooperative debugger termination flushes the existing managed file cache"
+      },
+      {
+        "line": 5699,
+        "text": "2026-12-03T05:43:38.4015300Z ok 921 - host ASan/UBSan checks file-record ownership, nested reads and partial-error windows"
+      },
+      {
+        "line": 6437,
+        "text": "2026-12-03T05:43:38.5304190Z ok 1044 - generated graphics code executes all operations under ASan/UBSan # SKIP Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host"
+      },
+      {
+        "line": 6815,
+        "text": "2026-12-03T05:43:38.5575070Z ok 1107 - native-bbcsdl: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 6839,
+        "text": "2026-12-03T05:43:38.5592620Z ok 1111 - binary64: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 7181,
+        "text": "2026-12-03T05:43:38.5819070Z ok 1168 - native-bbcsdl: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 7205,
+        "text": "2026-12-03T05:43:38.5838990Z ok 1172 - binary64: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 8039,
+        "text": "2026-12-03T05:44:45.5146210Z # tests 1310"
+      },
+      {
+        "line": 8040,
+        "text": "2026-12-03T05:44:45.5146780Z # suites 0"
+      },
+      {
+        "line": 8041,
+        "text": "2026-12-03T05:44:45.5147350Z # pass 1272"
+      },
+      {
+        "line": 8042,
+        "text": "2026-12-03T05:44:45.5147930Z # fail 0"
+      },
+      {
+        "line": 8043,
+        "text": "2026-12-03T05:44:45.5148510Z # cancelled 0"
+      },
+      {
+        "line": 8044,
+        "text": "2026-12-03T05:44:45.5149120Z # skipped 38"
+      },
+      {
+        "line": 8045,
+        "text": "2026-12-03T05:44:45.5149730Z # todo 0"
+      },
+      {
+        "line": 8046,
+        "text": "2026-12-03T05:44:45.5150420Z # duration_ms 399478.472675"
+      },
+      {
+        "line": 8158,
+        "text": "2026-12-03T05:44:57.6228650Z ok 17 - compiler array expressions / binary64: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 8200,
+        "text": "2026-12-03T05:45:02.6702360Z ok 24 - compiler array expressions / binary64: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 8686,
+        "text": "2026-12-03T05:45:28.2603840Z ok 105 - compiler array parameter / binary64: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 9028,
+        "text": "2026-12-03T05:45:28.3205460Z ok 162 - compiler array query / binary64: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 10648,
+        "text": "2026-12-03T05:46:39.2667070Z ok 432 - compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 11986,
+        "text": "2026-12-03T05:48:05.2168390Z ok 655 - compiler ON PROC / BBCSDL WASM: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 12712,
+        "text": "2026-12-03T05:48:05.8705630Z ok 776 - compiler RETURN array / binary64: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 12934,
+        "text": "2026-12-03T05:48:05.9080050Z ok 813 - compiler RETURN parameter / binary64: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 14188,
+        "text": "2026-12-03T05:48:20.8595660Z ok 1022 - compiler structs / BBCSDL WASM: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 14194,
+        "text": "2026-12-03T05:48:21.7663760Z ok 1023 - compiler structs / BBCSDL WASM: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 14224,
+        "text": "2026-12-03T05:48:26.2960750Z ok 1028 - compiler structs / BBCSDL WASM: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 14236,
+        "text": "2026-12-03T05:48:27.8668380Z ok 1030 - compiler structs / BBCSDL WASM: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 14992,
+        "text": "2026-12-03T05:48:41.5055780Z # tests 1155"
+      },
+      {
+        "line": 14993,
+        "text": "2026-12-03T05:48:41.5056350Z # suites 0"
+      },
+      {
+        "line": 14994,
+        "text": "2026-12-03T05:48:41.5056960Z # pass 1155"
+      },
+      {
+        "line": 14995,
+        "text": "2026-12-03T05:48:41.5057550Z # fail 0"
+      },
+      {
+        "line": 14996,
+        "text": "2026-12-03T05:48:41.5058020Z # cancelled 0"
+      },
+      {
+        "line": 14997,
+        "text": "2026-12-03T05:48:41.5058550Z # skipped 0"
+      },
+      {
+        "line": 14998,
+        "text": "2026-12-03T05:48:41.5058970Z # todo 0"
+      },
+      {
+        "line": 14999,
+        "text": "2026-12-03T05:48:41.5059420Z # duration_ms 234656.381177"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602171,
+    "name": "Portable CLI windows-2025",
+    "summaryLines": [
+      {
+        "line": 243,
+        "text": "2026-12-03T05:43:05.5714838Z # tests 15"
+      },
+      {
+        "line": 244,
+        "text": "2026-12-03T05:43:05.5715417Z # suites 0"
+      },
+      {
+        "line": 245,
+        "text": "2026-12-03T05:43:05.5715816Z # pass 15"
+      },
+      {
+        "line": 246,
+        "text": "2026-12-03T05:43:05.5716242Z # fail 0"
+      },
+      {
+        "line": 247,
+        "text": "2026-12-03T05:43:05.5717031Z # cancelled 0"
+      },
+      {
+        "line": 248,
+        "text": "2026-12-03T05:43:05.5717472Z # skipped 0"
+      },
+      {
+        "line": 249,
+        "text": "2026-12-03T05:43:05.5717839Z # todo 0"
+      },
+      {
+        "line": 250,
+        "text": "2026-12-03T05:43:05.5718237Z # duration_ms 2285.5052"
+      },
+      {
+        "line": 377,
+        "text": "2026-12-03T05:43:29.9800384Z # tests 20"
+      },
+      {
+        "line": 378,
+        "text": "2026-12-03T05:43:29.9800627Z # suites 0"
+      },
+      {
+        "line": 379,
+        "text": "2026-12-03T05:43:29.9800881Z # pass 20"
+      },
+      {
+        "line": 380,
+        "text": "2026-12-03T05:43:29.9801222Z # fail 0"
+      },
+      {
+        "line": 381,
+        "text": "2026-12-03T05:43:29.9802038Z # cancelled 0"
+      },
+      {
+        "line": 382,
+        "text": "2026-12-03T05:43:29.9802319Z # skipped 0"
+      },
+      {
+        "line": 383,
+        "text": "2026-12-03T05:43:29.9802896Z # todo 0"
+      },
+      {
+        "line": 384,
+        "text": "2026-12-03T05:43:29.9803323Z # duration_ms 23962.8339"
+      },
+      {
+        "line": 801,
+        "text": "2026-12-03T05:43:35.7093993Z # tests 64"
+      },
+      {
+        "line": 802,
+        "text": "2026-12-03T05:43:35.7094186Z # suites 0"
+      },
+      {
+        "line": 803,
+        "text": "2026-12-03T05:43:35.7094407Z # pass 64"
+      },
+      {
+        "line": 804,
+        "text": "2026-12-03T05:43:35.7094602Z # fail 0"
+      },
+      {
+        "line": 805,
+        "text": "2026-12-03T05:43:35.7094832Z # cancelled 0"
+      },
+      {
+        "line": 806,
+        "text": "2026-12-03T05:43:35.7095319Z # skipped 0"
+      },
+      {
+        "line": 807,
+        "text": "2026-12-03T05:43:35.7095732Z # todo 0"
+      },
+      {
+        "line": 808,
+        "text": "2026-12-03T05:43:35.7096231Z # duration_ms 3280.1226"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602204,
+    "name": "Portable CLI macos-15",
+    "summaryLines": [
+      {
+        "line": 246,
+        "text": "2026-12-03T05:43:17.1096890Z # tests 16"
+      },
+      {
+        "line": 247,
+        "text": "2026-12-03T05:43:17.1104060Z # suites 0"
+      },
+      {
+        "line": 248,
+        "text": "2026-12-03T05:43:17.1105340Z # pass 16"
+      },
+      {
+        "line": 249,
+        "text": "2026-12-03T05:43:17.1106470Z # fail 0"
+      },
+      {
+        "line": 250,
+        "text": "2026-12-03T05:43:17.1107590Z # cancelled 0"
+      },
+      {
+        "line": 251,
+        "text": "2026-12-03T05:43:17.1108040Z # skipped 0"
+      },
+      {
+        "line": 252,
+        "text": "2026-12-03T05:43:17.1108690Z # todo 0"
+      },
+      {
+        "line": 253,
+        "text": "2026-12-03T05:43:17.1109080Z # duration_ms 2605.429"
+      },
+      {
+        "line": 380,
+        "text": "2026-12-03T05:43:33.7794440Z # tests 20"
+      },
+      {
+        "line": 381,
+        "text": "2026-12-03T05:43:33.7798300Z # suites 0"
+      },
+      {
+        "line": 382,
+        "text": "2026-12-03T05:43:33.7826290Z # pass 20"
+      },
+      {
+        "line": 383,
+        "text": "2026-12-03T05:43:33.7828150Z # fail 0"
+      },
+      {
+        "line": 384,
+        "text": "2026-12-03T05:43:33.7829580Z # cancelled 0"
+      },
+      {
+        "line": 385,
+        "text": "2026-12-03T05:43:33.7833690Z # skipped 0"
+      },
+      {
+        "line": 386,
+        "text": "2026-12-03T05:43:33.7834540Z # todo 0"
+      },
+      {
+        "line": 387,
+        "text": "2026-12-03T05:43:33.7835010Z # duration_ms 16499.616292"
+      },
+      {
+        "line": 804,
+        "text": "2026-12-03T05:43:40.8312620Z # tests 64"
+      },
+      {
+        "line": 805,
+        "text": "2026-12-03T05:43:40.8313110Z # suites 0"
+      },
+      {
+        "line": 806,
+        "text": "2026-12-03T05:43:40.8321480Z # pass 64"
+      },
+      {
+        "line": 807,
+        "text": "2026-12-03T05:43:40.8322140Z # fail 0"
+      },
+      {
+        "line": 808,
+        "text": "2026-12-03T05:43:40.8322750Z # cancelled 0"
+      },
+      {
+        "line": 809,
+        "text": "2026-12-03T05:43:40.8323380Z # skipped 0"
+      },
+      {
+        "line": 810,
+        "text": "2026-12-03T05:43:40.8323940Z # todo 0"
+      },
+      {
+        "line": 811,
+        "text": "2026-12-03T05:43:40.8324540Z # duration_ms 4810.444125"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602211,
+    "name": "Portable CLI macos-15-intel",
+    "summaryLines": [
+      {
+        "line": 245,
+        "text": "2026-12-03T05:39:20.1275600Z # tests 16"
+      },
+      {
+        "line": 246,
+        "text": "2026-12-03T05:39:20.1285060Z # suites 0"
+      },
+      {
+        "line": 247,
+        "text": "2026-12-03T05:39:20.1311490Z # pass 16"
+      },
+      {
+        "line": 248,
+        "text": "2026-12-03T05:39:20.1340580Z # fail 0"
+      },
+      {
+        "line": 249,
+        "text": "2026-12-03T05:39:20.1364240Z # cancelled 0"
+      },
+      {
+        "line": 250,
+        "text": "2026-12-03T05:39:20.1373390Z # skipped 0"
+      },
+      {
+        "line": 251,
+        "text": "2026-12-03T05:39:20.1388070Z # todo 0"
+      },
+      {
+        "line": 252,
+        "text": "2026-12-03T05:39:20.1410370Z # duration_ms 2933.160017"
+      },
+      {
+        "line": 379,
+        "text": "2026-12-03T05:39:38.5796830Z # tests 20"
+      },
+      {
+        "line": 380,
+        "text": "2026-12-03T05:39:38.5797260Z # suites 0"
+      },
+      {
+        "line": 381,
+        "text": "2026-12-03T05:39:38.5797630Z # pass 20"
+      },
+      {
+        "line": 382,
+        "text": "2026-12-03T05:39:38.5798120Z # fail 0"
+      },
+      {
+        "line": 383,
+        "text": "2026-12-03T05:39:38.5798560Z # cancelled 0"
+      },
+      {
+        "line": 384,
+        "text": "2026-12-03T05:39:38.5798990Z # skipped 0"
+      },
+      {
+        "line": 385,
+        "text": "2026-12-03T05:39:38.5799390Z # todo 0"
+      },
+      {
+        "line": 386,
+        "text": "2026-12-03T05:39:38.5799820Z # duration_ms 18305.931047"
+      },
+      {
+        "line": 803,
+        "text": "2026-12-03T05:39:44.1708920Z # tests 64"
+      },
+      {
+        "line": 804,
+        "text": "2026-12-03T05:39:44.1709240Z # suites 0"
+      },
+      {
+        "line": 805,
+        "text": "2026-12-03T05:39:44.1709560Z # pass 64"
+      },
+      {
+        "line": 806,
+        "text": "2026-12-03T05:39:44.1709870Z # fail 0"
+      },
+      {
+        "line": 807,
+        "text": "2026-12-03T05:39:44.1710890Z # cancelled 0"
+      },
+      {
+        "line": 808,
+        "text": "2026-12-03T05:39:44.1711230Z # skipped 0"
+      },
+      {
+        "line": 809,
+        "text": "2026-12-03T05:39:44.1711550Z # todo 0"
+      },
+      {
+        "line": 810,
+        "text": "2026-12-03T05:39:44.1711920Z # duration_ms 3303.555401"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602213,
+    "name": "Portable CLI ubuntu-24.04-arm",
+    "summaryLines": [
+      {
+        "line": 262,
+        "text": "2026-12-03T05:42:26.8429175Z # tests 16"
+      },
+      {
+        "line": 263,
+        "text": "2026-12-03T05:42:26.8430064Z # suites 0"
+      },
+      {
+        "line": 264,
+        "text": "2026-12-03T05:42:26.8430806Z # pass 16"
+      },
+      {
+        "line": 265,
+        "text": "2026-12-03T05:42:26.8431211Z # fail 0"
+      },
+      {
+        "line": 266,
+        "text": "2026-12-03T05:42:26.8431466Z # cancelled 0"
+      },
+      {
+        "line": 267,
+        "text": "2026-12-03T05:42:26.8432017Z # skipped 0"
+      },
+      {
+        "line": 268,
+        "text": "2026-12-03T05:42:26.8432322Z # todo 0"
+      },
+      {
+        "line": 269,
+        "text": "2026-12-03T05:42:26.8432616Z # duration_ms 1929.664069"
+      },
+      {
+        "line": 396,
+        "text": "2026-12-03T05:42:37.8750432Z # tests 20"
+      },
+      {
+        "line": 397,
+        "text": "2026-12-03T05:42:37.8750828Z # suites 0"
+      },
+      {
+        "line": 398,
+        "text": "2026-12-03T05:42:37.8751130Z # pass 20"
+      },
+      {
+        "line": 399,
+        "text": "2026-12-03T05:42:37.8751409Z # fail 0"
+      },
+      {
+        "line": 400,
+        "text": "2026-12-03T05:42:37.8751885Z # cancelled 0"
+      },
+      {
+        "line": 401,
+        "text": "2026-12-03T05:42:37.8752211Z # skipped 0"
+      },
+      {
+        "line": 402,
+        "text": "2026-12-03T05:42:37.8752498Z # todo 0"
+      },
+      {
+        "line": 403,
+        "text": "2026-12-03T05:42:37.8752755Z # duration_ms 10982.468507"
+      },
+      {
+        "line": 820,
+        "text": "2026-12-03T05:42:42.8166831Z # tests 64"
+      },
+      {
+        "line": 821,
+        "text": "2026-12-03T05:42:42.8167013Z # suites 0"
+      },
+      {
+        "line": 822,
+        "text": "2026-12-03T05:42:42.8167186Z # pass 64"
+      },
+      {
+        "line": 823,
+        "text": "2026-12-03T05:42:42.8167358Z # fail 0"
+      },
+      {
+        "line": 824,
+        "text": "2026-12-03T05:42:42.8167531Z # cancelled 0"
+      },
+      {
+        "line": 825,
+        "text": "2026-12-03T05:42:42.8167715Z # skipped 0"
+      },
+      {
+        "line": 826,
+        "text": "2026-12-03T05:42:42.8167891Z # todo 0"
+      },
+      {
+        "line": 827,
+        "text": "2026-12-03T05:42:42.8168438Z # duration_ms 3072.234335"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602220,
+    "name": "Native compiled C on macOS arm64",
+    "summaryLines": [
+      {
+        "line": 708,
+        "text": "2026-12-03T05:41:48.4521840Z ok 89 - native-bbcsdl: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 726,
+        "text": "2026-12-03T05:41:48.4540890Z ok 92 - binary64: repeated LOCAL array staging has defined arithmetic and ownership"
+      },
+      {
+        "line": 762,
+        "text": "2026-12-03T05:41:48.4574290Z ok 98 - string initializer snapshots retain ownership through alias replacement"
+      },
+      {
+        "line": 1584,
+        "text": "2026-12-03T05:42:19.6351570Z ok 235 - native-bbcsdl: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 1608,
+        "text": "2026-12-03T05:42:19.6370690Z ok 239 - binary64: recursive LOCAL string ownership survives forwarding and shadows"
+      },
+      {
+        "line": 2604,
+        "text": "2026-12-03T05:43:17.0236390Z ok 405 - cooperative debugger termination flushes the existing managed file cache"
+      },
+      {
+        "line": 5700,
+        "text": "2026-12-03T05:44:24.7269630Z ok 921 - host ASan/UBSan checks file-record ownership, nested reads and partial-error windows"
+      },
+      {
+        "line": 6438,
+        "text": "2026-12-03T05:44:24.8324050Z ok 1044 - generated graphics code executes all operations under ASan/UBSan # SKIP Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host"
+      },
+      {
+        "line": 6816,
+        "text": "2026-12-03T05:44:27.7274510Z ok 1107 - native-bbcsdl: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 6840,
+        "text": "2026-12-03T05:44:28.0589290Z ok 1111 - binary64: ON PROC lifetime checks: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 7182,
+        "text": "2026-12-03T05:44:44.5101600Z ok 1168 - native-bbcsdl: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 7206,
+        "text": "2026-12-03T05:44:44.5122360Z ok 1172 - binary64: recursive string RETURN arguments preserve FN result ownership with address and undefined-behavior checks"
+      },
+      {
+        "line": 8040,
+        "text": "2026-12-03T05:45:23.4093690Z # tests 1310"
+      },
+      {
+        "line": 8041,
+        "text": "2026-12-03T05:45:23.4093990Z # suites 0"
+      },
+      {
+        "line": 8042,
+        "text": "2026-12-03T05:45:23.4094830Z # pass 1272"
+      },
+      {
+        "line": 8043,
+        "text": "2026-12-03T05:45:23.4096120Z # fail 0"
+      },
+      {
+        "line": 8044,
+        "text": "2026-12-03T05:45:23.4096280Z # cancelled 0"
+      },
+      {
+        "line": 8045,
+        "text": "2026-12-03T05:45:23.4097370Z # skipped 38"
+      },
+      {
+        "line": 8046,
+        "text": "2026-12-03T05:45:23.4098920Z # todo 0"
+      },
+      {
+        "line": 8047,
+        "text": "2026-12-03T05:45:23.4099760Z # duration_ms 258073.783833"
+      },
+      {
+        "line": 8159,
+        "text": "2026-12-03T05:45:29.4765790Z ok 17 - compiler array expressions / binary64: string array copies, concatenation and compound self-appends preserve ownership"
+      },
+      {
+        "line": 8201,
+        "text": "2026-12-03T05:45:32.3727460Z ok 24 - compiler array expressions / binary64: LOCAL arrays retain ownership across repeated numeric and string expressions"
+      },
+      {
+        "line": 8687,
+        "text": "2026-12-03T05:45:48.4536950Z ok 105 - compiler array parameter / binary64: LOCAL string arrays passed through FN retain returned string ownership"
+      },
+      {
+        "line": 9029,
+        "text": "2026-12-03T05:45:56.1306540Z ok 162 - compiler array query / binary64: SUM string results retain ownership across later array mutation"
+      },
+      {
+        "line": 10649,
+        "text": "2026-12-03T05:46:40.8825550Z ok 432 - compiler ON ERROR / BBCSDL WASM: continued DIV preserves the exact debugger-review ERL counterexample"
+      },
+      {
+        "line": 11987,
+        "text": "2026-12-03T05:47:34.1747630Z ok 655 - compiler ON PROC / BBCSDL WASM: fallback EXIT FOR preserves enclosing CASE string ownership"
+      },
+      {
+        "line": 12713,
+        "text": "2026-12-03T05:47:34.3158550Z ok 776 - compiler RETURN array / binary64: new string-array RETURN allocations retain their element ownership"
+      },
+      {
+        "line": 12935,
+        "text": "2026-12-03T05:47:34.3409110Z ok 813 - compiler RETURN parameter / binary64: recursive string RETURN arguments preserve FN result ownership"
+      },
+      {
+        "line": 14189,
+        "text": "2026-12-03T05:47:59.3309340Z ok 1022 - compiler structs / BBCSDL WASM: partial reverse binding preserves scalar ownership without growing retained allocations"
+      },
+      {
+        "line": 14195,
+        "text": "2026-12-03T05:47:59.3311720Z ok 1023 - compiler structs / BBCSDL WASM: partial reverse binding preserves reference ownership without growing retained allocations"
+      },
+      {
+        "line": 14225,
+        "text": "2026-12-03T05:47:59.6145670Z ok 1028 - compiler structs / BBCSDL WASM: callee errors release caller RETURN destination ownership after binding"
+      },
+      {
+        "line": 14237,
+        "text": "2026-12-03T05:48:00.2667430Z ok 1030 - compiler structs / BBCSDL WASM: nested LOCAL handlers retain the outer call staged structure-array ownership"
+      },
+      {
+        "line": 14993,
+        "text": "2026-12-03T05:48:13.8831830Z # tests 1155"
+      },
+      {
+        "line": 14994,
+        "text": "2026-12-03T05:48:13.8832000Z # suites 0"
+      },
+      {
+        "line": 14995,
+        "text": "2026-12-03T05:48:13.8832150Z # pass 1155"
+      },
+      {
+        "line": 14996,
+        "text": "2026-12-03T05:48:13.8832310Z # fail 0"
+      },
+      {
+        "line": 14997,
+        "text": "2026-12-03T05:48:13.8832450Z # cancelled 0"
+      },
+      {
+        "line": 14998,
+        "text": "2026-12-03T05:48:13.8832620Z # skipped 0"
+      },
+      {
+        "line": 14999,
+        "text": "2026-12-03T05:48:13.8832770Z # todo 0"
+      },
+      {
+        "line": 15000,
+        "text": "2026-12-03T05:48:13.8832960Z # duration_ms 169705.234417"
+      }
+    ]
+  },
+  {
+    "jobId": 144038602293,
+    "name": "Portable CLI windows-11-arm",
+    "summaryLines": [
+      {
+        "line": 243,
+        "text": "2026-12-03T05:41:53.7083038Z # tests 15"
+      },
+      {
+        "line": 244,
+        "text": "2026-12-03T05:41:53.7083238Z # suites 0"
+      },
+      {
+        "line": 245,
+        "text": "2026-12-03T05:41:53.7083415Z # pass 15"
+      },
+      {
+        "line": 246,
+        "text": "2026-12-03T05:41:53.7083580Z # fail 0"
+      },
+      {
+        "line": 247,
+        "text": "2026-12-03T05:41:53.7083794Z # cancelled 0"
+      },
+      {
+        "line": 248,
+        "text": "2026-12-03T05:41:53.7083984Z # skipped 0"
+      },
+      {
+        "line": 249,
+        "text": "2026-12-03T05:41:53.7084151Z # todo 0"
+      },
+      {
+        "line": 250,
+        "text": "2026-12-03T05:41:53.7084339Z # duration_ms 3452.6872"
+      },
+      {
+        "line": 377,
+        "text": "2026-12-03T05:42:28.7515969Z # tests 20"
+      },
+      {
+        "line": 378,
+        "text": "2026-12-03T05:42:28.7516141Z # suites 0"
+      },
+      {
+        "line": 379,
+        "text": "2026-12-03T05:42:28.7516311Z # pass 20"
+      },
+      {
+        "line": 380,
+        "text": "2026-12-03T05:42:28.7516745Z # fail 0"
+      },
+      {
+        "line": 381,
+        "text": "2026-12-03T05:42:28.7517544Z # cancelled 0"
+      },
+      {
+        "line": 382,
+        "text": "2026-12-03T05:42:28.7517907Z # skipped 0"
+      },
+      {
+        "line": 383,
+        "text": "2026-12-03T05:42:28.7518323Z # todo 0"
+      },
+      {
+        "line": 384,
+        "text": "2026-12-03T05:42:28.7518771Z # duration_ms 34466.4259"
+      },
+      {
+        "line": 801,
+        "text": "2026-12-03T05:42:34.3534723Z # tests 64"
+      },
+      {
+        "line": 802,
+        "text": "2026-12-03T05:42:34.3534901Z # suites 0"
+      },
+      {
+        "line": 803,
+        "text": "2026-12-03T05:42:34.3535073Z # pass 64"
+      },
+      {
+        "line": 804,
+        "text": "2026-12-03T05:42:34.3535249Z # fail 0"
+      },
+      {
+        "line": 805,
+        "text": "2026-12-03T05:42:34.3535426Z # cancelled 0"
+      },
+      {
+        "line": 806,
+        "text": "2026-12-03T05:42:34.3535619Z # skipped 0"
+      },
+      {
+        "line": 807,
+        "text": "2026-12-03T05:42:34.3535792Z # todo 0"
+      },
+      {
+        "line": 808,
+        "text": "2026-12-03T05:42:34.3536431Z # duration_ms 3474.9452"
+      }
+    ]
+  }
+]

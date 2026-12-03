@@ -270,6 +270,21 @@
     "excerptSha256": "94a5b1973a4d9d5b496ec91b947131c19d0a1dac2869eb5ac9cc74fd72b857ea"
   },
   {
+    "jobId": 144038602149,
+    "runId": 47038016127,
+    "name": "Native compiled C on Windows x64",
+    "status": "completed",
+    "conclusion": "success",
+    "observedAt": "2026-12-03T05:52:59.649Z",
+    "checkoutSha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "source": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144038602149/logs",
+    "fullLogUtf8Bytes": 261699,
+    "fullLogSha256": "58329ae7ea9bb6c2d56f276116a81d38d324509e538e452b065bd0cd4192c480",
+    "excerptFile": "checkouts/144038602149.log",
+    "excerptUtf8Bytes": 8939,
+    "excerptSha256": "c08b2d9099f1c5f6a6565e10a2d81fc9d30f908c0a22d7316df4c8cad33bed21"
+  },
+  {
     "jobId": 144038602153,
     "runId": 47038016127,
     "name": "Native compiled C on macOS x64",

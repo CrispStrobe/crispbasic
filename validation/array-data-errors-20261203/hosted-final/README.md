@@ -1,20 +1,23 @@
 # PR #67 hosted qualification follow-through
 
-## Preserved checkpoint — qualification pending
+## Final selected-job observation — integration policy still blocks
 
 Candidate `d8b3d04fb40d4ac763aed95e39ee4ed907f29c55` is based on actual main
 `327213a483cbf32cc7450bca300b26ceae20a1de`. Its test merge is
 `6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a`, whose ordered parents match that
 base and candidate and whose tree is `c170cb8072a886f93152a733885be9f0726b9fa3`.
 
-This checkpoint independently verifies **25 of the 26 required executed jobs**.
-Windows x64 native compiled C remains running. The CI metadata snapshot and
-exact trusted-policy waiting reasons are in `metadata-capture.json` and
-`replay-result.json`. This checkpoint does not qualify or merge the PR.
+All **26 required executed jobs passed**. Every selected job's independently
+downloaded immutable initial checkout identifies the exact expected test merge.
+The final authenticated connector snapshots reconfirm all four selected workflow
+successes and all 26 jobs, with unchanged PR head and base. The exact trusted
+policy still reports one blocker in `replay-result.json`: the older zero-step
+cancelled release placeholder described below. This record does not waive that
+blocker, claim automatic-integration eligibility, or merge the PR.
 
 | Workflow | Selected run | Observed state |
 | --- | --- | --- |
-| Native/WASM/portable compiler | [47038016127](https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127) | Windows x64 compiler running; other selected jobs passed |
+| Native/WASM/portable compiler | [47038016127](https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127) | All 15 selected jobs passed |
 | ARM CPU | [47038015925](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925) | Passed |
 | SDL | [47038015988](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988) | Passed |
 | Windows WASM | [47038015766](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766) | Passed |
@@ -42,8 +45,25 @@ of check runs. Run locally with:
 node validation/array-data-errors-20261203/hosted-final/replay.mjs
 ```
 
-The pending checkpoint deliberately exits with status 1 and reports the
-remaining wait reasons.
+The replay deliberately exits with status 1 and reports the preserved policy
+blocker. `execution-summary-lines.json` preserves test-summary lines from the
+complete downloaded logs with original timestamps and line numbers. For example,
+Linux x64 and ARM64 each report 1,275 compiler passes, zero failures, and 35
+explicit platform/tool skips; the hosted full-strength debugger test passes.
+
+## Metadata refresh limitation
+
+The initial capture read every page of all observed runs, their attempts,
+checks, statuses and reviews successfully. A later public REST refresh hit
+HTTP 403 while refreshing older attempt metadata. It had refreshed the current
+selected workflow/job metadata and the replay sees all 26 successes, but it
+did not complete a second capture of every older attempt. Accordingly,
+`metadata-capture.json` retains the earlier successful full-capture timestamp;
+`raw-metadata-observation-times.json` records local write times for the preserved
+raw files. The final authenticated `final-connector-*.json` snapshots separately
+confirm the completed selected runs/jobs and unchanged candidate/base. The
+reduced connector objects are retained as returned and are not represented as
+full REST objects. This evidence does not claim two completed live preflights.
 
 ## Preserved automatic-integration policy discrepancy
 

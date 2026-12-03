@@ -1,0 +1,50 @@
+{
+  "observedAt": "2026-12-03T05:54:10.319Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/67",
+      "number": 67,
+      "state": "closed",
+      "merged": true,
+      "mergeable": false,
+      "draft": false,
+      "body": "## Why\n\nPLAN Priority 14 retains reproducible mismatches in array and numeric DATA errors after #66. Wrong ERR/ERL/REPORT$ values can send a BASIC program into the wrong recovery path; repeated caught failures also retain owned temporaries.\n\n## Changes\n\n- Preserve the original failing programs and exact native/WASM error anchors.\n- Match string bound/axis/subscript errors, incompatible re-DIM, and missing/excess subscript precedence while preserving shape, values and side effects.\n- Resolve unknown array names according to SWAP/query/reduction/expression context, retain null-name lifecycle and correct continued first-index records.\n- Release whole-array staging values and the retained destination before failed operand resolution.\n- Defer numeric DATA syntax/grouping errors until their evaluation point and release unfinished string operands, including composition with staged structure-array calls.\n- Add 140 distinct fixed programs: 33 array runtime, 57 lookup/cursor, and 50 DATA syntax cases. Native/WASM differential suites and the portable suite select all three collections. The existing Windows x64 and ARM64 compiler jobs include the portable suite (203 programs per profile, 406 executions). Dedicated sanitizer, allocation and all-34-target boundary checks remain selected.\n\n## Candidate and intake\n\nHead: `d8b3d04fb40d4ac763aed95e39ee4ed907f29c55`  \nTree: `c170cb8072a886f93152a733885be9f0726b9fa3`  \nIntegration base: actual main `327213a483cbf32cc7450bca300b26ceae20a1de`\n\nAll component checkpoints and their histories are preserved in this integration. The #66 source ref was restored to its original head. Intake verified #66's complete 26-job qualification and exact tested/merged tree, classified all 134 earlier heads, and found no additional unmerged production lane overlapping this work. None of those earlier heads was moved or deleted.\n\n## Final local validation\n\nAll commands ran on the exact candidate above, which remained clean after the runs.\n\n| Check | Result |\n| --- | --- |\n| Source tests | 402 passed, zero failures/skips |\n| Workflow policy | 99 passed, zero failures/skips |\n| Native interpreter/compiler parity | 1,264 passed, zero failures/skips |\n| WASM interpreter/compiler parity | 1,155 passed, zero failures/skips |\n| Full compiler | 1,274 passed, one failed, 35 skipped; exit 1 |\n| Corpus audit | 97 programs, 340 emissions, 170 compiled executions, 154 exact comparisons; zero failures |\n| Consumer export | 888 files verified; source tests passed 402/402 |\n| Source package inventory | Passed with clean Git; 910 package entries |\n\nThe full compiler suite is **not a local pass**. Its sole failed debugger test hits LeakSanitizer's fatal ptrace diagnostic before starting a debugger session. The exact unsuppressed test fails identically on original main and this candidate; the test, host, protocol and debug runtime are unchanged. No test or sanitizer option was weakened. Of the 35 skips, 34 require unavailable cross-compilers/CPU runtimes and one is a Windows-only boundary on Linux. Required hosted execution remains outstanding for those gates.\n\nIndependent array review preserved all 19 original programs, found no introduced regression across 149 programs, and verified six repeated-error ownership fixtures under both profiles. DATA review passed 52 adversarial reference/sanitized-C executions and 24 non-DATA generation/source-map comparisons. A final exact-candidate review found no integration or documentation blocker. These counts overlap.\n\n[Preserved intake, source identities, complete logs, failure replays, independent reviews and hosted checkpoint](https://github.com/CrispStrobe/crispbasic/tree/927c5800345b39e0c124cad82c499ab5036631b9/validation/array-data-errors-20261203).\n\n## Integration status and limits\n\nKeep `hold` until the complete current-head/current-main `ci:compiler` gate passes, including all 26 required executed jobs and immutable checkout identities. Earlier-head, queued, skipped or source-only successes do not qualify this candidate. The latest hosted checkpoint is recorded in the evidence directory; qualification is still pending.\n\nKnown older residuals remain explicit: present-null whole-array SWAP, null-dot identities/reference crashes, bare decimal/incomplete-exponent/unclosed-array DATA parsing, and scalar-structure call staging on a failing later argument. No complete array/DATA parity, release or downstream repin is claimed. Local differential runs execute generated host C against pinned native/WASM interpreter references; fresh generated-WASM and CPU execution remain hosted responsibilities. Compact C89 and existing unsupported forms remain refused.\n",
+      "title": "compiler: preserve array and numeric DATA error semantics",
+      "base": "main",
+      "base_sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+      "head": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-03T04:48:41Z",
+      "updated_at": "2026-12-03T05:53:48Z",
+      "closed_at": "2026-12-03T05:53:45Z",
+      "merged_at": "2026-12-03T05:53:45Z",
+      "commits": 18,
+      "changed_files": 15,
+      "additions": 1445,
+      "deletions": 74,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/67",
+      "display_title": "compiler: preserve array and numeric DATA error semantics"
+    },
+    "isError": false
+  }
+}

@@ -1250,8 +1250,8 @@
       "display_title": "compiler: preserve array and numeric DATA error semantics",
       "run_number": 852,
       "event": "pull_request",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "workflow_id": 433915507,
       "check_suite_id": 127215602815,
       "check_suite_node_id": "CS_kwDOV_dKSc8AAAAdnqQMfw",
@@ -1283,7 +1283,7 @@
         }
       ],
       "created_at": "2026-12-03T04:49:04Z",
-      "updated_at": "2026-12-03T05:43:48Z",
+      "updated_at": "2026-12-03T05:52:33Z",
       "actor": {
         "login": "CrispStrobe",
         "id": 154636388,
