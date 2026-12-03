@@ -430,10 +430,15 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
-            if (blockIf) first.continuedBlockIf = true;
+            if (blockIf) {
+                first.continuedBlockIf = true;
+                first.continuedBlockIfLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
+            }
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
+                if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if (t.kind !== 'continuation') continue;
                 const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
                 const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
@@ -540,6 +545,7 @@ class Parser {
         rejectDataStructures = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
+        this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
         this.dataExpression = dataExpression;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -592,6 +598,9 @@ class Parser {
         return this.token.kind === 'eof' || this.token.kind === 'eol' || this.is(':') || this.is('ELSE');
     }
     claimLineEntry(tok) {
+        // The end of a continued IF header belongs to its condition. It is
+        // not an independently executable empty record at the body's entry.
+        if (tok?.continuedBlockIfPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -2897,6 +2906,12 @@ class Generator {
             this.indent++;
             for (const num of info.dynamicTargets)
                 this.emit(`case ${num}: goto cb_line_${info.frameId}_${num};`);
+            // Entering a paired continuation directly executes a different
+            // physical-record scan in BBC BASIC. Keep that unimplemented
+            // operation terminal, rather than fabricating a catchable
+            // No-such-line error for a record that exists in the source.
+            for (const num of this.parser.continuedBlockIfLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
