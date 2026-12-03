@@ -60,7 +60,7 @@ for name in completed:
 for name in ['source-final.tap', 'native-parity-final.tap', 'wasm-parity-final.tap']:
     keep(SESSION / 'qualification-local' / name, 'local/interrupted/' + name)
 for name in ['debug-transcript-retry.tap', 'native-parity-retry.tap', 'source-retry.tap',
-             'workflow-final.tap', 'vendor-final.log']:
+             'workflow-final.tap', 'vendor-final.log', 'wasm-parity-retry.tap', 'corpus-final.log']:
     keep(Path('/tmp/crispbasic-qualification-5c4d9f5f7de0') / name, 'local/' + name)
 
 pairs = [('75beb12','751d2c'),('7f0e2b4','e966b2d'),('5614811','127ba53'),
@@ -76,7 +76,8 @@ for local, remote in pairs:
         raise RuntimeError('Publication trees differ: '+repr(row))
     mappings.append(row)
 base = git('rev-parse', '4ec63727')
-final = '25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2'
+previous = '25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2'
+final = '8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5'
 changed = git('diff', '--name-only', base, final).splitlines()
 if not all(path.endswith('.md') for path in changed):
     raise RuntimeError('Unexpected implementation delta after tested source')
@@ -84,9 +85,11 @@ publication = {'schemaVersion': 1, 'baseline': git('rev-parse', '922e49e'),
  'mainAtIntake': git('rev-parse','d9d2bca'), 'mappings': mappings,
  'qualificationSource': {'localCommit': git('rev-parse','5988a709'), 'publishedCommit':base,
                          'tree':git('rev-parse',base+'^{tree}')},
+ 'previousCandidate': {'commit':previous, 'tree':git('rev-parse',previous+'^{tree}'),
+                       'markdownFollowthroughFiles':git('diff','--name-only',previous,final).splitlines()},
  'candidate': {'commit':final,'tree':git('rev-parse',final+'^{tree}'),
                'onlyChangesFromQualificationSource':changed},
- 'explanation':'Git Data API publication changes commit identity but each mapped tree is identical. The final candidate adds only the four listed Markdown changes to the complete local qualification source.'}
+ 'explanation':'Git Data API publication changes commit identity but each mapped tree is identical. The final candidate differs only in the eight listed Markdown files from the complete local qualification source. The previous candidate adds four initial documentation changes; six later Markdown files reconcile the compact target count, with two files overlapping.'}
 (OUT / 'publication.json').write_text(json.dumps(publication,indent=2)+'\n')
 (OUT / 'MANIFEST.json').write_text(json.dumps({'schemaVersion':1,'records':records},indent=2)+'\n')
 print(json.dumps({'copiedFiles':len(records),'storedBytes':sum(x['storedBytes'] for x in records),

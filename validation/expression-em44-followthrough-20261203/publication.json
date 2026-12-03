@@ -39,15 +39,31 @@
     "publishedCommit": "4ec63727e42804b9bf9ae5cbbfd6792c0ce75358",
     "tree": "bec644b2c18a620e3fceaa6e222e18dc9525158c"
   },
-  "candidate": {
+  "previousCandidate": {
     "commit": "25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2",
     "tree": "4230528c8b86ce3eb556ae98c0903d8e25417d1c",
-    "onlyChangesFromQualificationSource": [
-      "ACK-INTEGRATION.md",
+    "markdownFollowthroughFiles": [
+      ".github/README.md",
+      "ARCHITECTURE.md",
+      "COMPILED-WASM.md",
       "COMPILER.md",
-      "PLAN.md",
+      "PORTABILITY.md",
       "docs/ack-em-roadmap.md"
     ]
   },
-  "explanation": "Git Data API publication changes commit identity but each mapped tree is identical. The final candidate adds only the four listed Markdown changes to the complete local qualification source."
+  "candidate": {
+    "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+    "onlyChangesFromQualificationSource": [
+      ".github/README.md",
+      "ACK-INTEGRATION.md",
+      "ARCHITECTURE.md",
+      "COMPILED-WASM.md",
+      "COMPILER.md",
+      "PLAN.md",
+      "PORTABILITY.md",
+      "docs/ack-em-roadmap.md"
+    ]
+  },
+  "explanation": "Git Data API publication changes commit identity but each mapped tree is identical. The final candidate differs only in the eight listed Markdown files from the complete local qualification source. The previous candidate adds four initial documentation changes; six later Markdown files reconcile the compact target count, with two files overlapping."
 }

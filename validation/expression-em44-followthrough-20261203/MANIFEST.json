@@ -873,6 +873,24 @@
       "sourceSha256": "5a0ebf4857fa1d3031cfd0996235df34de270a7fe5b674a5e432d70179ea3bd2",
       "storedBytes": 13506,
       "storedSha256": "87d123f6038c5087621bd2438917f55500043a29de1c5feb347e294eef892752"
+    },
+    {
+      "path": "local/wasm-parity-retry.tap.gz",
+      "sourcePath": "/tmp/crispbasic-qualification-5c4d9f5f7de0/wasm-parity-retry.tap",
+      "encoding": "gzip",
+      "sourceBytes": 142950,
+      "sourceSha256": "56b043c11c27ffd51bce1219ceabccd9d7e873ae097e839d47c9af2bcdcb5f3e",
+      "storedBytes": 31116,
+      "storedSha256": "27c469d14880b3649e0f4f4bd1de94c1edb6aec0c9042a90d1996430a24a807b"
+    },
+    {
+      "path": "local/corpus-final.log",
+      "sourcePath": "/tmp/crispbasic-qualification-5c4d9f5f7de0/corpus-final.log",
+      "encoding": "identity",
+      "sourceBytes": 1503,
+      "sourceSha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e",
+      "storedBytes": 1503,
+      "storedSha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e"
     }
   ]
 }

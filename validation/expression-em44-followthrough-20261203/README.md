@@ -26,11 +26,14 @@ Git trees for each local/published pair. Git Data API publication changed the
 commit identities, not their trees. The complete local qualification source
 has tree `bec644b2c18a620e3fceaa6e222e18dc9525158c`.
 
-The candidate at this checkpoint is
-`25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2`, tree
-`4230528c8b86ce3eb556ae98c0903d8e25417d1c`. Its only differences from
-`4ec63727` are `ACK-INTEGRATION.md`, `COMPILER.md`, `PLAN.md` and
-`docs/ack-em-roadmap.md`. [The qualification input manifest](local/qualification-source.json)
+The final implementation candidate is
+`8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5`, tree
+`774c33cde4cd2d0d7e9cb741b6e75226e1ee0245`. Its differences from
+`4ec63727` are restricted to eight Markdown files, listed exactly in
+`publication.json`; production, test and workflow bytes are unchanged.
+The prior documentation checkpoint `25f888b`, tree `4230528c`, changed four
+Markdown files. Six later Markdown files correct target-count documentation,
+with two overlapping those first four. [The qualification input manifest](local/qualification-source.json)
 binds the implementation and test bytes. The independent review separately
 checks the final candidate's compiler hashes against its frozen expression
 checkpoint in [source-identities.json](independent-review/source-identities.json).
@@ -141,9 +144,10 @@ hardware qualification or the complete hosted platform gate.
 ## Completed local checks at this capture
 
 Counts overlap; do not add them into a single total. The complete source
-manifest names local `5988a709` / published `4ec63727`; the final candidate
-adds only the four documented Markdown changes. The vendor export explicitly
-identifies final tree `4230528c`.
+manifest names local `5988a709` / published `4ec63727`; final candidate
+`8d834b1` differs only in the eight documented Markdown files. The vendor
+export explicitly identifies the preceding documentation tree `4230528c`;
+it is not relabeled as an exact-byte export of tree `774c33cd`.
 
 | Check | Recorded result and scope |
 | --- | --- |
@@ -151,10 +155,12 @@ identifies final tree `4230528c`.
 | Full compiler suite | 1,929 tests: **1,889 passed, 38 explicit skips, two failures**; complete original log retained |
 | Debugger transcript targeted replay | The unchanged originally failing test passes **1/1**; no assertion or budget was changed |
 | Native interpreter/compiler differential replay | **1,397 / 1,397**, zero skips |
+| WASM-reference/compiler differential replay | **1,288 / 1,288**, zero skips; host-generated C compared with the WASM interpreter, not every generated WASM artifact |
 | Source/package replay | **402 / 402**, zero skips |
 | Workflow contracts | **107 / 107**, zero skips |
 | Exact consumer export | **899 files** verified at tree `4230528c`; exported source suite **402 / 402** |
 | EM44 local live gate | **17 / 17**, zero skips |
+| Repository execution corpus | **97 programs**, 340 emissions, 48 reviewed refusals, 156 interpreter runs, **170 compiled runs / 154 exact comparisons**, zero unexpected failures; 38 unavailable native pin references remain explicit |
 
 The two complete-compiler failures are the debugger transcript mismatch and
 the unchanged full-strength LeakSanitizer failure under this execution host's
@@ -170,8 +176,9 @@ with exit 7; WASM ended with exit 1 without a footer; the stalled source chain
 was cancelled with exit 130. The independent review records a contemporaneous
 shared `ENOSPC` failure. This does not establish an assertion diagnosis for
 each truncated log. Completed unchanged retries have their own receipts.
-WASM replay and repository corpus work were still running at this capture;
-this checkpoint makes no final claims for them.
+The completed WASM replay and repository corpus receipts were added in the
+follow-up checkpoint after their successful processes ended; their final
+results appear separately in the table above.
 
 The implementation lane also retains earlier focused/draft attempts and
 intermediate fixture counts. `core-first.log.gz` includes draft probe issues;
