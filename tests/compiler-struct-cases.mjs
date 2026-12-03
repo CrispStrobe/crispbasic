@@ -5,6 +5,7 @@ import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {build, execute, workspace} from './compiler-regression-helpers.mjs';
 import {structDimCases, structDimAllocationCases, structLayoutCallRefusals} from './compiler-struct-dim-cases.mjs';
 import {structArgumentCases} from './compiler-struct-argument-cases.mjs';
+import {numericStructCases, numericStructNativeCases} from './compiler-struct-numeric-cases.mjs';
 
 export const structCases = [
     {
@@ -278,7 +279,8 @@ export const structArrayArgumentCases = [
 ];
 
 export function registerCompilerStructs({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of [...structCases, ...structDimCases, ...structDimAllocationCases, ...structArrayQueryCases,
+    for (const fixture of [...structCases, ...numericStructCases,
+        ...(numericProfile === 'native-bbcsdl' ? numericStructNativeCases : []), ...structDimCases, ...structDimAllocationCases, ...structArrayQueryCases,
         ...structArrayArgumentCases, ...structArgumentCases]) {
         test(`compiler structs / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();

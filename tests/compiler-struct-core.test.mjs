@@ -10,6 +10,7 @@ import {workspace} from './compiler-regression-helpers.mjs';
 import {structArrayQueryCases, structArrayQueryRefusals, structArrayArgumentCases} from './compiler-struct-cases.mjs';
 import {structDimAllocationCases, structLayoutCallRefusals} from './compiler-struct-dim-cases.mjs';
 import {structArgumentCases} from './compiler-struct-argument-cases.mjs';
+import {numericStructCases, numericStructNativeCases} from './compiler-struct-numeric-cases.mjs';
 
 const smoke = 'DIM p{x%, s$}\np.x% = 7 : p.s$ = "ok"\nPRINT ;p.x%;p.s$\n';
 
@@ -174,5 +175,78 @@ test('scalar structure argument cleanup retains every target boundary', () => {
                 assert.equal(result.metadata.target, target.id);
             }
         }
+    }
+});
+
+
+test('numeric structure members preserve every C99 and compact target boundary', () => {
+    for (const fixture of numericStructCases) for (const target of listCompilerTargets()) {
+        if (target.numericProfile === 'portable-integer') {
+            assert.throws(() => compileSource(fixture.source, {target: target.id, filename: 'numeric-struct.bas'}),
+                error => error instanceof CompileError && error.code === 'target-profile', target.id + ': ' + fixture.name);
+        } else {
+            const result = compileSource(fixture.source, {target: target.id, filename: 'numeric-struct.bas'});
+            assert.equal(result.metadata.target, target.id);
+            assert.equal(result.metadata.independentImplementation, true);
+            assert.equal(result.metadata.interpreterEmbedded, false);
+        }
+    }
+});
+
+for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+    const fixtures = [...numericStructCases,
+        ...(numericProfile === 'native-bbcsdl' ? numericStructNativeCases : [])];
+    for (const fixture of fixtures) test(numericProfile + ': fixed numeric structure anchor: ' + fixture.name, async t => {
+        const dir = await workspace(t), file = join(dir, 'numeric-struct.c'), bin = join(dir, 'numeric-struct');
+        await writeFile(file, compileSource(fixture.source, {numericProfile, filename: 'numeric-struct.bas'}).c);
+        const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc',
+            ['-std=c99', '-pedantic-errors', '-O2', file, '-lm', '-o', bin],
+            {encoding: 'utf8', timeout: 30000});
+        assert.ifError(built.error);
+        assert.equal(built.status, 0, built.stderr);
+        const run = spawnSync(bin, [], {timeout: 5000});
+        assert.ifError(run.error);
+        assert.equal(run.status, 0, run.stderr.toString());
+        assert.deepEqual(run.stdout, Buffer.from(fixture.output, 'latin1'));
+        assert.equal(run.stderr.length, 0);
+    });
+}
+
+test('numeric member spelling does not admit reserved keywords or malformed member declarations', () => {
+    for (const name of ['1PRINT%', '2IF%', '3PROCfoo%', '4FNbar%', '0ABSx', '0EOF', '0PI',
+        '0INSTR(1)', '0POINT(1)', '0TAB(1)', '1.5', '1E+2%', '-1%', '&10%', '0 %', '0 abc%', '0%{1%}']) {
+        assert.throws(() => compileSource('10 DIM a{' + name + '}\n', {filename: 'numeric-name.bas'}),
+            error => error instanceof CompileError && error.filename === 'numeric-name.bas' &&
+                error.line === 1 && error.basicLine === 10, name);
+    }
+    for (const name of ['0abcPRINT%', '0AIF', '0PIx', '0EOFx', '1CLSx',
+        '0INSTR', '0POINT', '0TAB', '0_x%', '1E99999999999']) {
+        assert.equal(compileSource('DIM a{' + name + '}\nPRINT a.' + name + '\n').metadata.interpreterEmbedded, false);
+    }
+});
+
+test('numeric names keep unsupported separators and continuation boundaries explicit', () => {
+    for (const source of [
+        'DIM a{0\\\n\\%(1)}\n',
+        'DIM a{0%}\na.\\\n\\0%=7\n',
+        'DIM a{0%}\na . 0%=7\n',
+        'DIM a{0%}\na.0 %=7\n',
+        'DIM a{0@x%}\n',
+        '0%=1\n',
+        'PRINT 1E2%\n'
+    ]) assert.throws(() => compileSource(source, {filename: 'numeric-boundary.bas'}), CompileError);
+    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT DIM(a{})\n', {filename: 'numeric-layout.bas'}),
+        error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+            error.line === 2 && error.basicLine === 90 && error.column === 7);
+    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT a{}\n', {filename: 'numeric-address.bas'}),
+        error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+            error.line === 2 && error.basicLine === 90 && error.column === 7);
+});
+
+test('new numeric int64 member forms retain an explicit binary64 precision boundary', () => {
+    for (const source of ['10 DIM a{0%%}\n', '10 DIM a{0%%(1)}\n', '10 PRINT a.0%%\n']) {
+        assert.throws(() => compileSource(source, {numericProfile: 'binary64', filename: 'numeric-wide.bas'}),
+            error => error instanceof CompileError && error.code === 'target-precision' &&
+                error.line === 1 && error.basicLine === 10 && error.filename === 'numeric-wide.bas');
     }
 });

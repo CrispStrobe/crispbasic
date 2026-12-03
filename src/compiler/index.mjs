@@ -183,14 +183,30 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
+function keywordAt(text, index) {
+    return keywords.find(word => {
+        if (!text.startsWith(word, index)) return false;
+        const next = text[index + word.length] ?? '';
+        if (parenthesizedKeywords.has(word)) return next === '(';
+        return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
+    });
+}
+
 function tokenize(prepared, {dataExpression = false} = {}) {
-    const result = [];
+    const result = [], delimiters = [];
     let pendingContinuation = null;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
         const {text, line, basicLine} = record;
         let i = 0;
-        const add = (kind, value, column) => result.push({kind, value, line, basicLine, column: column + 1});
+        const add = (kind, value, column) => {
+            result.push({kind, value, line, basicLine, column: column + 1});
+            if (kind === 'operator') {
+                if (value === '(' || value === '{') delimiters.push(value);
+                else if (value === ')' && delimiters.at(-1) === '(') delimiters.pop();
+                else if (value === '}' && delimiters.at(-1) === '{') delimiters.pop();
+            } else if (kind === 'eol') delimiters.length = 0;
+        };
         const continued = pendingContinuation !== null;
         if (continued) {
             const prefix = /^[ \t]*\\/.exec(text);
@@ -253,6 +269,38 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 if (value !== null) add('string', value, start);
                 continue;
             }
+            // In a structure declaration or after an adjacent member dot,
+            // digits are part of a name, not a numeric literal. Keep its exact
+            // spelling (0%, 00%, 1E2 and 1e2 are different members). Parentheses
+            // still contain ordinary dimension/subscript expressions.
+            const previous = result.at(-1);
+            const adjacent = previous?.line === line &&
+                previous.column + previous.value.length === start + 1;
+            if (!dataExpression && ch === '.' && /[0-9]/.test(text[i + 1] ?? '') &&
+                adjacent && ((previous.kind === 'name' && !/^(PROC|FN)/.test(previous.value)) ||
+                    (previous.kind === 'operator' && previous.value === '}'))) {
+                add('operator', '.', start);
+                result.at(-1).numericMemberDot = true;
+                i++;
+                continue;
+            }
+            if (!dataExpression && (delimiters.at(-1) === '{' ||
+                (previous?.numericMemberDot && adjacent))) {
+                const member = /^[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i));
+                if (member) {
+                    const tail = i + /^[0-9]+/.exec(member[0])[0].length;
+                    // The reference still tokenizes a keyword after the
+                    // leading digits: 0PI is invalid while 0PIx is a name.
+                    // Reuse ordinary keyword delimiters rather than accepting
+                    // tokenized keywords or PROC/FN names as member text.
+                    if (!keywordAt(text, tail)) {
+                        add('name', member[0], start);
+                        result.at(-1).numericMember = true;
+                        i += member[0].length;
+                        continue;
+                    }
+                }
+            }
             const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/.exec(text.slice(i));
             if (number) {
                 i += number[0].length;
@@ -293,12 +341,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                     i += fn[0].length;
                     continue;
                 }
-                const kw = !dataExpression && keywords.find((word) => {
-                    if (!text.startsWith(word, i)) return false;
-                    const next = text[i + word.length] ?? '';
-                    if (parenthesizedKeywords.has(word)) return next === '(';
-                    return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
-                });
+                const kw = !dataExpression && keywordAt(text, i);
                 if (kw) {
                     if (kw === 'REM') {
                         if (continued)
@@ -629,6 +672,8 @@ class Parser {
                 if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                     this.error('expected a structure member name', ft, 'syntax');
                 this.i++;
+                if (ft.numericMember && /(?:\$|%|#|&)$/.test(ft.value) && this.is('{'))
+                    this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
                 if (this.take('{')) {
                     if (this.take('}')) {
                         this.expect('=');
@@ -698,6 +743,8 @@ class Parser {
             if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                 this.error('expected a structure member name after .', ft, 'syntax');
             this.i++;
+            if (ft.numericMember && /(?:\$|%|#|&)$/.test(ft.value) && (this.is('{') || this.is('.')))
+                this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
             if (this.take('{')) {
                 this.expect('}');
                 path.push(ft.value);
@@ -3915,6 +3962,11 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
+    const wideNumericMember = numericProfile === 'binary64' &&
+        parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
+    if (wideNumericMember)
+        parser.error('64-bit integer numeric members are outside the binary64 target profile',
+            wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
