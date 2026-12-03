@@ -137,9 +137,12 @@ The source suite includes the actual native
 descriptor, Linux lifetime and portable macOS archive regressions. Native macOS
 codesign/ditto is explicitly skipped on this Linux host. Raw evidence attributes
 preserve original line endings and byte streams across platform checkouts.
-The exact consumer
-export excludes only the established `.github/` and `tools/` prefixes and
-verifies each exported Git blob and file mode before running the source suite.
+The exact consumer export verifies **1,203 files** from source tree
+`5a892a0f80325d4a3496938cf9e7e6575f446f62`, then passes the same **462 tests**
+with the same single native-macOS skip. It excludes only the established
+`.github/` and `tools/` prefixes and verifies each exported Git blob and mode.
+The later receipt/documentation commit changes no implementation or test inputs;
+the export log explicitly identifies its tested tree.
 
 Actual #77 main expands the catalog to 36 targets. The refreshed unchanged-source
 [IDE audit](validation/ide-audit-current-main.json) attempts both IDEs on all 36
