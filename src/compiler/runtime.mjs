@@ -445,10 +445,11 @@ static void cb_swap(cb_var *a,cb_var *b) {
     if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
     cb_set(a,vb);cb_set(b,va);
 }
-static void cb_swap_array(cb_array *a,cb_array *b) {
+static void cb_swap_array(cb_array *a,cb_array *b,int a_kind,int b_kind) {
     cb_array saved;
-    if(!a->dimensions||!b->dimensions)cb_fail("no such variable");
-    if(a->kind!=b->kind)cb_fail("type mismatch in SWAP");
+    /* Name lookup precedes this operation. Existing null bindings can be
+     * exchanged; their negative marker does not encode the declared type. */
+    if(a_kind!=b_kind)cb_fail("type mismatch in SWAP");
     saved=*a;*a=*b;*b=saved;
 }
 static int32_t cb_slice_parameter(cb_value value) {

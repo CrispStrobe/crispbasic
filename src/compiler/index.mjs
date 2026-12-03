@@ -2114,7 +2114,8 @@ class Generator {
         // follows a lookup that consumed only the never-defined name.
         this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail(${cstring(message)});`);
     }
-    arrayExpressionOperand(variable, destination, values) {
+    arrayExpressionOperand(variable, destination, values,
+        {nullError = 'array not dimensioned', nullLine = variable.endLine} = {}) {
         const name = this.name(variable);
         if (this.parser.hasContinuations) this.sourceLine(variable.t.line);
         this.emit(`if (!${name}.dimensions) {`);
@@ -2125,8 +2126,8 @@ class Generator {
         this.emit(`for (size_t cb_i = 0; cb_i < ${destination}.count; cb_i++) cb_release(${values}[cb_i].value);`);
         this.emit(`free(${values}); cb_free_array(&${destination});`);
         if (this.parser.hasContinuations)
-            this.sourceLine(variable.endLine, `${name}.kind < 0`);
-        this.emit(`cb_fail(${name}.kind >= 0 ? "no such variable" : "array not dimensioned");`);
+            this.sourceLine(nullLine, `${name}.kind < 0`);
+        this.emit(`cb_fail(${name}.kind >= 0 ? "no such variable" : ${cstring(nullError)});`);
         this.indent--;
         this.emit('}');
         return name;
@@ -2843,7 +2844,8 @@ class Generator {
                 for (const operation of s.operations) {
                     if (operation.op === '.') {
                         const lhs = this.fresh('array_lhs'), rhs = this.fresh('array_rhs');
-                        const left = this.arrayExpressionOperand(operation.left, array, values);
+                        const left = this.arrayExpressionOperand(operation.left, array, values,
+                            {nullError: 'Syntax error', nullLine: operation.right.endLine});
                         this.emit(`cb_array ${lhs} = cb_array_snapshot(&${left});`);
                         const right = this.arrayExpressionOperand(operation.right, array, values);
                         this.emit(`cb_array ${rhs} = cb_array_snapshot(&${right});`);
@@ -3025,7 +3027,7 @@ class Generator {
                         this.error('whole-array SWAP of an array parameter is outside the compiled subset', s.t, 'unsupported-array-swap');
                     this.checkArrayName(this.name(s.left), 'Missing ,');
                     this.checkArrayName(this.name(s.right));
-                    this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)});`);
+                    this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)}, ${variableKind(s.left.name)}, ${variableKind(s.right.name)});`);
                     break;
                 }
                 const p1 = this.pointer(s.left, {readArray: true, missingArrayError: 'Missing ,'}),
