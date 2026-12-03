@@ -13,7 +13,7 @@ export const numericStructCases = [
         "output": "7:s:8\r\n"
     },
     {
-        "name": "duplicate numeric member names retain first-member lookup",
+        "name": "duplicate numeric member names remain usable",
         "source": "DIM a{0%,0%,last%}\na.0%=7:a.last%=9\nPRINT ;a.0%;\":\";a.last%\n",
         "output": "7:9\r\n"
     },
@@ -109,5 +109,146 @@ export const numericStructNativeCases = [
         "name": "numeric members retain byte int32 int64 default float double and string suffixes",
         "source": "DIM a{0&,1%,2%%,3,4#,5$}\na.0&=257:a.1%=5:a.2%%=123:a.3=1.5:a.4#=2.5:a.5$=\"yes\"\nPRINT ;a.0&;\":\";a.1%;\":\";a.2%%;\":\";a.3;\":\";a.4#;\":\";a.5$\n",
         "output": "1:5:123:1.5:2.5:yes\r\n"
+    }
+];
+
+// Lexical anchors include ordinary scalars, so they are separate from the
+// structure-only target-refusal matrix above. Exact original sources retained.
+export const numericStructLexicalCases = [
+    {
+        "name": "decimal after typed value 0",
+        "source": "x%=5:PRINT x%.5\n",
+        "output": "         5       0.5\r\n"
+    },
+    {
+        "name": "decimal after typed value 2",
+        "source": "x#=5:PRINT x#.5\n",
+        "output": "         5       0.5\r\n"
+    },
+    {
+        "name": "decimal after typed value 3",
+        "source": "x&=5:PRINT x&.5\n",
+        "output": "         5       0.5\r\n"
+    },
+    {
+        "name": "decimal after typed value 4",
+        "source": "x$=\"v\":PRINT x$.5\n",
+        "output": "v       0.5\r\n"
+    },
+    {
+        "name": "decimal after typed value 5",
+        "source": "DIM a{x%}\na.x%=5:PRINT a.x%.5\n",
+        "output": "         5       0.5\r\n"
+    },
+    {
+        "name": "decimal after typed value 6",
+        "source": "DIM a{0%}\na.0%=5:PRINT a.0%.5\n",
+        "output": "         5       0.5\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 0",
+        "source": "DIM a{0&,1%}\nPRINT a.0&.5\n",
+        "output": "         0       0.5\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 1",
+        "source": "DIM a{0$,1%}\nPRINT a.0$.5\n",
+        "output": "       0.5\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 2",
+        "source": "DIM a{0%(1)}\nPRINT a.0%(0).5\n",
+        "output": "         0       0.5\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 3",
+        "source": "DIM a{0E}\na.0E=7:PRINT a.0E+2\n",
+        "output": "         9\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 4",
+        "source": "DIM a{0INSTR}\na.0INSTR=7:PRINT a.0INSTR\n",
+        "output": "         7\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 7",
+        "source": "DIM a{0(1E2)}\nPRINT a.0(99)\n",
+        "output": "         0\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 9",
+        "source": "DIM a{0%}\na.0%=1:PRINT .5\n",
+        "output": "       0.5\r\n"
+    },
+    {
+        "name": "numeric name and decimal boundary 10",
+        "source": "DIM a{0%}\na.0%=1:PRINT a.0% .5\n",
+        "output": "         1       0.5\r\n"
+    },
+    {
+        "name": "valid structure spacing 4",
+        "source": "DIM a{(1) 0%}\nPRINT ;a{( 1 )}.0%\n",
+        "output": "0\r\n"
+    },
+    {
+        "name": "valid structure spacing 6",
+        "source": "DIM p{x%},a{0{ }=p{}}\nPRINT ;a.0.x%\n",
+        "output": "0\r\n"
+    },
+    {
+        "name": "valid structure spacing 7",
+        "source": "DIM p{x%},a{0{} =p{}}\nPRINT ;a.0.x%\n",
+        "output": "0\r\n"
+    },
+    {
+        "name": "valid structure spacing 8",
+        "source": "DIM p{x%},a{0{}= p{}}\nPRINT ;a.0.x%\n",
+        "output": "0\r\n"
+    },
+    {
+        "name": "valid structure spacing 9",
+        "source": "DIM a{0{ x% }}\nPRINT ;a.0.x%\n",
+        "output": "0\r\n"
+    },
+    {
+        "name": "string READ preserves literal numeric member text",
+        "source": "DIM a{0%}\na.0%=7\nREAD x$\nPRINT x$\nEND\nDATA a.0%\n",
+        "output": "a.0%\r\n"
+    },
+    {
+        "name": "quoted structure-looking DATA permits mixed reads",
+        "source": "DIM a{0%}\na.0%=7\nREAD x$\nREAD n%\nPRINT x$;\":\";n%\nEND\nDATA \"a.0%\",1\n",
+        "output": "a.0%:1\r\n"
+    }
+];
+
+export const numericStructLexicalNativeCases = [
+    {
+        "name": "decimal after int64 scalar",
+        "source": "x%%=5:PRINT x%%.5\n",
+        "output": "         5       0.5\r\n"
+    }
+];
+
+export const numericDataStructRefusals = [
+    {
+        "name": "numeric DATA structure expression 0",
+        "source": "DIM a{0%}\na.0%=7\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nREAD x%\nPRINT ;x%\nEND\nDATA a.0%\n",
+        "output": "7\r\n"
+    },
+    {
+        "name": "numeric DATA structure expression 1",
+        "source": "DIM a{x%}\na.x%=7\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nREAD x%\nPRINT ;x%\nEND\nDATA a.x%\n",
+        "output": "7\r\n"
+    },
+    {
+        "name": "numeric DATA structure expression 3",
+        "source": "DIM a{0}\na.0=7\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nREAD x\nPRINT ;x\nEND\nDATA a.0\n",
+        "output": "7\r\n"
+    },
+    {
+        "name": "unquoted structure-looking DATA refuses mixed reads",
+        "source": "DIM a{0%}\na.0%=7\nREAD x$\nREAD n%\nPRINT x$;\":\";n%\nEND\nDATA a.0%,1\n",
+        "output": "a.0%:1\r\n"
     }
 ];

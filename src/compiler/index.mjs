@@ -277,7 +277,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             const adjacent = previous?.line === line &&
                 previous.column + previous.value.length === start + 1;
             if (!dataExpression && ch === '.' && /[0-9]/.test(text[i + 1] ?? '') &&
-                adjacent && ((previous.kind === 'name' && !/^(PROC|FN)/.test(previous.value)) ||
+                adjacent && ((previous.kind === 'name' && !/^(PROC|FN)/.test(previous.value) &&
+                    !/[%$#&]$/.test(previous.value)) ||
                     (previous.kind === 'operator' && previous.value === '}'))) {
                 add('operator', '.', start);
                 result.at(-1).numericMemberDot = true;
@@ -523,10 +524,12 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
+        rejectDataStructures = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
+        this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
         this.prepared = prepared;
@@ -672,6 +675,7 @@ class Parser {
                 if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                     this.error('expected a structure member name', ft, 'syntax');
                 this.i++;
+                this.checkNumericMemberAdjacency(ft);
                 if (ft.numericMember && /(?:\$|%|#|&)$/.test(ft.value) && this.is('{'))
                     this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
                 if (this.take('{')) {
@@ -693,6 +697,17 @@ class Parser {
         }
         this.expect('}');
         return fields;
+    }
+    checkNumericMemberAdjacency(member) {
+        if (!member.numericMember || !['(', '{', '.'].some(value => this.is(value))) return;
+        const delimiter = this.token;
+        if (delimiter.line !== member.line || delimiter.column !== member.column + member.value.length)
+            this.error('a numeric member name and its following delimiter must be adjacent', delimiter, 'syntax');
+        if (delimiter.value === '.') {
+            const next = this.tokens[this.i + 1];
+            if (next.line !== delimiter.line || next.column !== delimiter.column + 1)
+                this.error('a numeric member path must continue immediately after its dot', delimiter, 'syntax');
+        }
     }
     checkStructLayoutCalls(node) {
         // BBCSDL constructs member metadata while evaluating these expressions.
@@ -721,9 +736,24 @@ class Parser {
     }
     parseStructAccess(nameTok) {
         this.hasStructs = true;
-        let baseIndices = null;
-        if (this.take('{')) {
-            if (this.take('(')) {
+        const pairs = [];
+        let baseIndices = null, previous = nameTok, numericPath = false;
+        const finish = node => {
+            // A numeric member can occur after alphabetic prefixes or optional
+            // {} markers. Validate the entire newly admitted path, including
+            // both sides of each dot, rather than only the numeric token.
+            if (numericPath) for (const [left, right] of pairs) {
+                if (right.line !== left.line || right.column !== left.column + left.value.length)
+                    this.error('numeric structure paths require adjacent names, dots and delimiters', right, 'syntax');
+            }
+            return node;
+        };
+        const baseOpen = this.take('{');
+        if (baseOpen) {
+            pairs.push([nameTok, baseOpen]);
+            const arrayOpen = this.take('(');
+            if (arrayOpen) {
+                pairs.push([baseOpen, arrayOpen]);
                 if (this.take(')')) {
                     this.expect('}');
                     if (!this.is('.'))
@@ -733,30 +763,40 @@ class Parser {
                 baseIndices = this.list(')', () => this.expression());
                 if (!baseIndices.length) this.error('structure array subscript cannot be empty', nameTok, 'syntax');
             }
-            this.expect('}');
+            const beforeClose = arrayOpen ? this.tokens[this.i - 1] : baseOpen;
+            previous = this.expect('}');
+            pairs.push([beforeClose, previous]);
             if (!this.is('.'))
                 return {kind: 'struct-ref', base: nameTok.value, baseIndices, path: [], t: nameTok};
         }
         const path = [];
-        while (this.take('.')) {
+        while (this.is('.')) {
+            const dot = this.take('.');
             const ft = this.token;
             if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                 this.error('expected a structure member name after .', ft, 'syntax');
             this.i++;
-            if (ft.numericMember && /(?:\$|%|#|&)$/.test(ft.value) && (this.is('{') || this.is('.')))
+            numericPath ||= !!ft.numericMember;
+            pairs.push([previous, dot], [dot, ft]);
+            if (/(?:\$|%|#|&)$/.test(ft.value) && (this.is('{') || this.is('.')))
                 this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
-            if (this.take('{')) {
-                this.expect('}');
+            const open = this.take('{');
+            if (open) {
+                previous = this.expect('}');
+                pairs.push([ft, open], [open, previous]);
                 path.push(ft.value);
                 if (!this.is('.'))
-                    return {kind: 'struct-ref', base: nameTok.value, baseIndices, path, t: nameTok};
+                    return finish({kind: 'struct-ref', base: nameTok.value, baseIndices, path, t: nameTok});
             } else if (this.is('.')) {
+                previous = ft;
                 path.push(ft.value);
             } else {
-                const indices = this.take('(') ? this.list(')', () => this.expression()) : null;
+                const arrayOpen = this.take('(');
+                if (arrayOpen) pairs.push([ft, arrayOpen]);
+                const indices = arrayOpen ? this.list(')', () => this.expression()) : null;
                 if (indices?.length === 0)
                     this.error('whole-array structure member expressions are outside the compiled subset', ft, 'unsupported-array-expression');
-                return {kind: 'struct-member', base: nameTok.value, baseIndices, path, field: ft.value, indices, name: ft.value, t: ft};
+                return finish({kind: 'struct-member', base: nameTok.value, baseIndices, path, field: ft.value, indices, name: ft.value, t: ft});
             }
         }
         this.error('incomplete structure member reference', nameTok, 'syntax');
@@ -953,6 +993,11 @@ class Parser {
         }
         if (t.kind === 'name') {
             this.i++;
+            if (this.dataExpression && this.rejectDataStructures && !/[%$#&]$/.test(t.value) &&
+                this.token.line === t.line && this.token.column === t.column + t.value.length &&
+                (this.is('{') || this.is('.') || (this.token.kind === 'number' && this.token.value.startsWith('.'))))
+                this.error('numeric DATA structure references are outside the compiled subset; use an ordinary value before READ',
+                    t, 'forbidden-feature');
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             if (arrayInitializer && t.value.startsWith('FN'))
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
@@ -1605,9 +1650,17 @@ class Parser {
                 const nt = this.token;
                 if (nt.kind === 'name' && !/^(PROC|FN)/.test(nt.value) && this.tokens[this.i + 1]?.value === '{') {
                     this.hasStructs = true;
+                    const open = this.tokens[this.i + 1];
+                    if (/(?:\$|%|#|&)$/.test(nt.value))
+                        this.error('a structure declaration name cannot have a scalar type suffix', nt, 'syntax');
+                    if (open.line !== nt.line || open.column !== nt.column + nt.value.length)
+                        this.error('a structure declaration name and its opening brace must be adjacent', open, 'syntax');
                     this.i += 2;
                     let indices = null;
-                    if (this.take('(')) {
+                    const arrayOpen = this.take('(');
+                    if (arrayOpen) {
+                        if (arrayOpen.line !== open.line || arrayOpen.column !== open.column + 1)
+                            this.error('a structure array declaration requires adjacent {(', arrayOpen, 'syntax');
                         indices = this.list(')', () => this.expression());
                         if (!indices.length) this.error('structure array DIM requires dimension bounds', nt, 'syntax');
                         this.maxStructArrayDimensions = Math.max(this.maxStructArrayDimensions, indices.length);
@@ -1949,7 +2002,7 @@ function dataStates(parser) {
         const expressionParser = new Parser({filename: parser.filename, lines: [{
             line: record.line, basicLine: record.basicLine,
             text: ' '.repeat(column - 1) + text.slice(state.offset)
-        }]}, {dataExpression: true});
+        }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead});
         try {
             state.expression = dataErrorOrder(expressionParser.expression());
             state.numericNext = after(state.record, expressionParser.token.column - record.column);
@@ -2095,7 +2148,7 @@ class Generator {
         if (!this.structArrays.has(name)) this.structArrays.set(name, `cb_sa_${this.structArrays.size}`);
         return this.structArrays.get(name);
     }
-    structSlotPtr(ref) {
+    structSlotPtr(ref, prototype = false) {
         let slot;
         if (ref.baseIndices) {
             const sa = this.structArrayName(ref.base);
@@ -2111,7 +2164,7 @@ class Generator {
         } else {
             const sn = this.structName(ref.base);
             slot = this.fresh('sslot');
-            this.emit(`cb_struct **${slot} = &${sn}.ptr;`);
+            this.emit(`cb_struct **${slot} = cb_struct_resolve(&${sn}, ${prototype && ref.path.length === 0 ? 1 : 0});`);
         }
         for (const step of ref.path) {
             const next = this.fresh('sslot');
@@ -2122,7 +2175,7 @@ class Generator {
     }
     emitStructBuild(fields, proto, register = null) {
         if (proto) {
-            const pslot = this.structSlotPtr(proto);
+            const pslot = this.structSlotPtr(proto, true);
             const out = this.fresh('struct');
             this.emit(`cb_struct *${out} = cb_struct_clone_zero(*${pslot});`);
             if (register) register(out);
@@ -2586,7 +2639,7 @@ class Generator {
                     this.error('structure parameters require a structure reference argument', argument.t, 'type');
                 const slot = this.structSlotPtr(argument);
                 const value = this.fresh('argument');
-                this.emit(`if (!*${slot}) cb_fail("Unknown structure");`);
+                this.emit(`if (!*${slot}) cb_fail("no such variable");`);
                 this.emit(`cb_struct *${value} = cb_struct_retain(*${slot});`);
                 stage(index, 3, 'structure', value);
                 return value;
@@ -3248,7 +3301,7 @@ class Generator {
                         } else {
                             const built = this.emitStructBuild(v.fields, v.proto, register);
                             const sn = this.structName(v.name);
-                            this.emit(`cb_struct_dim(&${sn}, ${built}, ${v.proto ? 1 : 0});`);
+                            this.emit(`${this.definition ? 'cb_struct_dim_scoped(&cb_scope, ' : 'cb_struct_dim('}&${sn}, ${built}, ${v.proto ? 1 : 0});`);
                             this.emit(`cb_struct_release(${built});`);
                         }
                         if (pending) this.emit(`${owner}.kind = 0; cb_pending_top = ${pending}.prev;`);
@@ -3865,7 +3918,7 @@ class Generator {
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`))
-            .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL};`))
+            .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL, 0};`))
             .concat([...this.structArrays].map(([, c]) => `static cb_struct_array_var ${c} = {NULL, 0};`));
         for (const {site, slots} of this.privateSites) {
             declarations.push(`static cb_private_slot ${site}_slots[] = {`,

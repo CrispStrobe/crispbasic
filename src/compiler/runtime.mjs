@@ -26,7 +26,7 @@ typedef struct { int kind, defined; cb_value value; } cb_var;
 typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;
 #ifdef CB_HAS_STRUCTS
 typedef struct cb_struct cb_struct;
-typedef struct { cb_struct *ptr; } cb_struct_var;
+typedef struct { cb_struct *ptr; int local_null; } cb_struct_var;
 typedef struct cb_struct_array cb_struct_array;
 typedef struct { cb_struct_array *ptr; int declared; } cb_struct_array_var;
 static void cb_struct_release(cb_struct *s);
@@ -40,7 +40,7 @@ typedef struct cb_scope_record {
     int array; void *address;
     union { cb_var scalar; cb_array vector;
 #ifdef CB_HAS_STRUCTS
-        cb_struct *structure;
+        cb_struct_var structure;
         cb_struct_array_var struct_array;
 #endif
     } saved;
@@ -750,7 +750,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
         if(cb_private_restore(r)){free(r);continue;}
 #endif
 #ifdef CB_HAS_STRUCTS
-        if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);sv->ptr=r->saved.structure;free(r);continue;}
+        if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);*sv=r->saved.structure;free(r);continue;}
         if(r->array==5){cb_struct_array_var *sav=r->address;cb_struct_array_release(sav->ptr);*sav=r->saved.struct_array;free(r);continue;}
 #endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
@@ -786,7 +786,7 @@ static void cb_restore(cb_scope_record **scope) {
         if(cb_private_restore(r)){free(r);continue;}
 #endif
 #ifdef CB_HAS_STRUCTS
-        if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);sv->ptr=r->saved.structure;free(r);continue;}
+        if(r->array==4){cb_struct_var *sv=r->address;cb_struct_release(sv->ptr);*sv=r->saved.structure;free(r);continue;}
         if(r->array==5){cb_struct_array_var *sav=r->address;cb_struct_array_release(sav->ptr);*sav=r->saved.struct_array;free(r);continue;}
 #endif
         if(r->array){cb_array *a=r->address;cb_free_array(a);*a=r->saved.vector;}
@@ -1111,17 +1111,32 @@ static void cb_struct_bind(cb_struct_var *slot, cb_struct *s) {
     cb_struct *retained = cb_struct_retain(s);
     cb_struct_release(slot->ptr);
     slot->ptr = retained;
+    slot->local_null = 0;
 }
 static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot) {
     cb_scope_record *record = cb_allocate(sizeof *record);
-    record->array = 4; record->address = slot; record->saved.structure = cb_struct_retain(slot->ptr);
+    record->array = 4; record->address = slot; record->saved.structure = *slot;
+    cb_struct_retain(slot->ptr);
     record->next = *scope; *scope = record;
 }
 static void cb_local_struct(cb_scope_record **scope, cb_struct_var *slot) {
     cb_scope_record *record = cb_allocate(sizeof *record);
-    record->array = 4; record->address = slot; record->saved.structure = slot->ptr;
+    record->array = 4; record->address = slot; record->saved.structure = *slot;
     record->next = *scope; *scope = record;
-    slot->ptr = NULL;
+    slot->ptr = NULL; slot->local_null = 1;
+}
+static cb_struct **cb_struct_resolve(cb_struct_var *slot, int prototype) {
+    if (!slot->ptr && slot->local_null) {
+        /* A LOCAL declaration is distinct from an absent global or a null
+         * PRIVATE binding. A direct prototype has a stable Bad DIM identity,
+         * but member traversal/value access crashes the native reference and reports a
+         * different error in WASM. Refuse that unqualified operation without
+         * allowing ON ERROR to turn it into an ordinary completed execution. */
+        if (prototype) cb_fail("Bad DIM statement");
+        fprintf(stderr, "BASIC line %lu: unsupported-structure-binding: undimensioned LOCAL structure; DIM it before use\n", cb_line);
+        exit(1);
+    }
+    return &slot->ptr;
 }
 static size_t cb_struct_format_identity;
 static int32_t cb_struct_dimension_bound(cb_value value) {
@@ -1220,6 +1235,15 @@ static void cb_struct_dim(cb_struct_var *slot, cb_struct *candidate, int prototy
     }
     cb_struct_bind(slot, candidate);
 }
+static void cb_struct_dim_scoped(cb_scope_record **scope, cb_struct_var *slot, cb_struct *candidate, int prototype) {
+    /* A LOCAL allocation belongs to the frame executing DIM, which can be a
+     * nested call rather than the frame that declared LOCAL. Keep its null
+     * marker as a scope save so return releases this allocation and restores
+     * the explicit unsupported-access boundary. Repeated DIM of a live
+     * structure adds no save and retains the original contents and aliases. */
+    if (!slot->ptr && slot->local_null) cb_capture_struct(scope, slot);
+    cb_struct_dim(slot, candidate, prototype);
+}
 static void cb_struct_copy_values(cb_struct *dst, cb_struct *src) {
     size_t i, j;
     if (!dst || !src) cb_fail("Unknown structure");
@@ -1244,27 +1268,24 @@ static void cb_struct_swap(cb_struct **a, cb_struct **b) {
     if (!cb_struct_compatible(*a, *b)) cb_fail("type mismatch in structure SWAP");
     tmp = *a; *a = *b; *b = tmp;
 }
-static cb_struct_field *cb_struct_find(cb_struct *s, const char *name) {
+static cb_struct_field *cb_struct_find(cb_struct *s, const char *name, int kind) {
     size_t i;
-    if (!s) cb_fail("Unknown structure");
+    if (!s) cb_fail("no such variable");
     for (i = 0; i < s->count; i++)
-        if (!strcmp(s->fields[i].name, name)) return &s->fields[i];
-    cb_fail("Unknown structure member");
+        if (s->fields[i].kind == kind && !strcmp(s->fields[i].name, name)) return &s->fields[i];
+    cb_fail("no such variable");
     return NULL;
 }
 static cb_var *cb_struct_field_var(cb_struct *s, const char *name) {
-    cb_struct_field *f = cb_struct_find(s, name);
-    if (f->kind != 0) cb_fail("type mismatch: expected scalar structure member");
+    cb_struct_field *f = cb_struct_find(s, name, 0);
     return &f->scalar;
 }
 static cb_array *cb_struct_field_array(cb_struct *s, const char *name) {
-    cb_struct_field *f = cb_struct_find(s, name);
-    if (f->kind != 1) cb_fail("type mismatch: expected array structure member");
+    cb_struct_field *f = cb_struct_find(s, name, 1);
     return &f->array;
 }
 static cb_struct **cb_struct_field_sub(cb_struct *s, const char *name) {
-    cb_struct_field *f = cb_struct_find(s, name);
-    if (f->kind != 2) cb_fail("type mismatch: expected sub-structure member");
+    cb_struct_field *f = cb_struct_find(s, name, 2);
     return &f->sub;
 }
 static cb_struct_array *cb_struct_array_retain(cb_struct_array *sa) {
@@ -1638,7 +1659,7 @@ static void cb_discard_scope_to(cb_scope_record **scope, cb_scope_record *end) {
         if (record->array == 2 || record->array == 3) { free(record); continue; }
 #endif
 #ifdef CB_HAS_STRUCTS
-        if (record->array == 4) { cb_struct_release(record->saved.structure); free(record); continue; }
+        if (record->array == 4) { cb_struct_release(record->saved.structure.ptr); free(record); continue; }
         if (record->array == 5) { cb_struct_array_release(record->saved.struct_array.ptr); free(record); continue; }
 #endif
         if (record->array) cb_free_array(&record->saved.vector);

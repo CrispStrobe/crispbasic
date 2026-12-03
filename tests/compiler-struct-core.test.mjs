@@ -10,7 +10,8 @@ import {workspace} from './compiler-regression-helpers.mjs';
 import {structArrayQueryCases, structArrayQueryRefusals, structArrayArgumentCases} from './compiler-struct-cases.mjs';
 import {structDimAllocationCases, structLayoutCallRefusals} from './compiler-struct-dim-cases.mjs';
 import {structArgumentCases} from './compiler-struct-argument-cases.mjs';
-import {numericStructCases, numericStructNativeCases} from './compiler-struct-numeric-cases.mjs';
+import {numericStructCases, numericStructNativeCases, numericStructLexicalCases,
+    numericStructLexicalNativeCases, numericDataStructRefusals} from './compiler-struct-numeric-cases.mjs';
 
 const smoke = 'DIM p{x%, s$}\np.x% = 7 : p.s$ = "ok"\nPRINT ;p.x%;p.s$\n';
 
@@ -194,8 +195,8 @@ test('numeric structure members preserve every C99 and compact target boundary',
 });
 
 for (const numericProfile of ['native-bbcsdl', 'binary64']) {
-    const fixtures = [...numericStructCases,
-        ...(numericProfile === 'native-bbcsdl' ? numericStructNativeCases : [])];
+    const fixtures = [...numericStructCases, ...numericStructLexicalCases,
+        ...(numericProfile === 'native-bbcsdl' ? [...numericStructNativeCases, ...numericStructLexicalNativeCases] : [])];
     for (const fixture of fixtures) test(numericProfile + ': fixed numeric structure anchor: ' + fixture.name, async t => {
         const dir = await workspace(t), file = join(dir, 'numeric-struct.c'), bin = join(dir, 'numeric-struct');
         await writeFile(file, compileSource(fixture.source, {numericProfile, filename: 'numeric-struct.bas'}).c);
@@ -232,15 +233,15 @@ test('numeric names keep unsupported separators and continuation boundaries expl
         'DIM a{0%}\na . 0%=7\n',
         'DIM a{0%}\na.0 %=7\n',
         'DIM a{0@x%}\n',
-        '0%=1\n',
+        'LET 0%=1\n',
         'PRINT 1E2%\n'
     ]) assert.throws(() => compileSource(source, {filename: 'numeric-boundary.bas'}), CompileError);
     assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT DIM(a{})\n', {filename: 'numeric-layout.bas'}),
         error => error instanceof CompileError && error.code === 'forbidden-feature' &&
-            error.line === 2 && error.basicLine === 90 && error.column === 7);
+            error.line === 2 && error.basicLine === 90 && error.column === 8);
     assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT a{}\n', {filename: 'numeric-address.bas'}),
         error => error instanceof CompileError && error.code === 'forbidden-feature' &&
-            error.line === 2 && error.basicLine === 90 && error.column === 7);
+            error.line === 2 && error.basicLine === 90 && error.column === 8);
 });
 
 test('new numeric int64 member forms retain an explicit binary64 precision boundary', () => {
@@ -248,5 +249,43 @@ test('new numeric int64 member forms retain an explicit binary64 precision bound
         assert.throws(() => compileSource(source, {numericProfile: 'binary64', filename: 'numeric-wide.bas'}),
             error => error instanceof CompileError && error.code === 'target-precision' &&
                 error.line === 1 && error.basicLine === 10 && error.filename === 'numeric-wide.bas');
+    }
+});
+
+test('numeric structure paths and declaration prefixes refuse observed invalid spacing', () => {
+    const declarations = ['DIM a {0%}', 'DIM a{ (1) 0%}', 'DIM a{0 (1)}',
+        'DIM a{0% (1)}', 'DIM a{0$ (1)}', 'DIM a{0 {1%}}', 'DIM p{x%},a{0 {}=p{}}',
+        ...['%', '%%', '#', '&', '$'].map(suffix => `DIM a${suffix}{0%}`)];
+    const paths = ['a .x.0%', 'a. x.0%', 'a.x{ }.0%', 'a.0{} .x%',
+        'a.0{ }.x%', 'a.0{}. x%', 'a{ (1)}.0%', 'a{(1) }.0%', 'a {(1)}.0%', 'a.0% (1)'];
+    for (const target of listCompilerTargets()) {
+        for (const declaration of declarations)
+            assert.throws(() => compileSource(`10 ${declaration}\n`, {target: target.id, filename: 'struct-spacing.bas'}),
+                error => error instanceof CompileError && error.line === 1 && error.basicLine === 10 &&
+                    error.filename === 'struct-spacing.bas', `${target.id}: ${declaration}`);
+        for (const path of paths)
+            assert.throws(() => compileSource(`10 DIM a{0%,x{0%}}\n90 PRINT ${path}\n`,
+                {target: target.id, filename: 'struct-spacing.bas'}), error =>
+                error instanceof CompileError && error.line === 2 && error.basicLine === 90 &&
+                    error.filename === 'struct-spacing.bas', `${target.id}: ${path}`);
+    }
+});
+
+test('typed scalar members cannot be traversed as nested structures', () => {
+    for (const member of ['x%', '0%', 'x$', '0$', 'x#', '0#', 'x&', '0&'])
+        for (const target of listCompilerTargets()) {
+            assert.throws(() => compileSource(`10 DIM a{${member}}\n90 PRINT a.${member}.x%\n`,
+                {target: target.id, filename: 'typed-struct.bas'}), error =>
+                error instanceof CompileError && error.code === 'syntax' && error.line === 2 &&
+                    error.basicLine === 90 && error.column === 10 && error.filename === 'typed-struct.bas');
+        }
+});
+
+test('numeric DATA structure expressions retain an explicit source-mapped refusal', () => {
+    for (const fixture of numericDataStructRefusals) for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const line = fixture.source.trimEnd().split('\n').length;
+        assert.throws(() => compileSource(fixture.source, {numericProfile, filename: 'numeric-struct-data.bas'}),
+            error => error instanceof CompileError && error.code === 'forbidden-feature' && error.line === line &&
+                error.basicLine === line && error.column === 6 && error.filename === 'numeric-struct-data.bas');
     }
 });

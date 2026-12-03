@@ -15,6 +15,7 @@ import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
 import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
 import {CANONICAL_COMPILER_TARGETS} from '../tests/fixtures/compiler-target-cases.mjs';
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
+import {numericStructCases} from '../tests/compiler-struct-numeric-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
@@ -39,14 +40,26 @@ const manifestBytes = await readFile(manifestPath);
 const manifest = JSON.parse(manifestBytes);
 assert.equal(manifest.schemaVersion, 1, 'compiled application manifest schema');
 assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length, 'manifest has actual application fixtures');
+const numericFixtures = new Map([
+    ['numeric-palette', 'numeric palette array is addressable and zero-initialized'],
+    ['numeric-nested-structure', 'nested numeric members and numeric array members compose'],
+    ...(options.errorTrapping ? [['numeric-missing-member', 'absent numeric members preserve No such variable and error line']] : [])
+].map(([name, referenceName]) => {
+    const matches = numericStructCases.filter(fixture => fixture.name === referenceName);
+    assert.equal(matches.length, 1, 'required independent numeric-member anchor: ' + referenceName);
+    return [name, matches[0]];
+}));
+const numericApplications = new Map([...numericFixtures].flatMap(([name, reference]) =>
+    ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
 const requiredFixtureIds = [
     ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
+        ...numericFixtures.keys(),
         ...(options.errorTrapping ? ['error-trapping',
             ...consumingValueCases.filter(fixture => fixture.compiledWasmId).map(fixture => fixture.compiledWasmId)] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 38 : 28,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 44 : 32,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
@@ -83,6 +96,18 @@ for (const fixture of manifest.fixtures) {
         source: await pinnedFile(fixture.sourceFile, fixture.sourceSha256),
         c: await pinnedFile(fixture.cFile, fixture.cSha256)
     };
+    const numericApplication = numericApplications.get(fixture.id);
+    if (numericApplication) {
+        const numeric = numericApplication.reference;
+        assert.equal(fixture.target, numericApplication.target, fixture.id + ': exact numeric-member target');
+        assert.equal(await readFile(resolve(directory, fixture.sourceFile), 'utf8'), numeric.source,
+            fixture.id + ': exact independent numeric-member source');
+        assert.deepEqual(expected, Array.from(Buffer.from(numeric.output, 'latin1')),
+            fixture.id + ': exact independent numeric-member stdout');
+        assert.deepEqual(input, [], fixture.id + ': numeric-member anchor has no input');
+        assert.equal(fixture.exitCode, 0, fixture.id + ': numeric-member anchor completes normally');
+        assert.equal(fixture.oracle, 'node-wasi-preview1', fixture.id + ': independent WASI comparison is required');
+    }
     fixtures.push({...fixture, input, expected, stderr, files, url: files.wasm.url});
 }
 
