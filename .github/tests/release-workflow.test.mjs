@@ -333,6 +333,9 @@ test('host qualification covers both macOS CPUs and both Windows CLI CPUs', () =
         assert.match(jobBlock(workflow, job),
             /run: node --test[^\n]*tests\/compiler-error-unwind\.test\.mjs/,
             job + ' executes caught errors under optimized and unoptimized native ABI frame layouts');
+        assert.match(jobBlock(workflow, job),
+            /run: node --test[^\n]*tests\/compiler-error-identity-portable\.test\.mjs/,
+            job + ' executes all runtime and DATA error identity anchors on its actual native CPU');
     }
 });
 
