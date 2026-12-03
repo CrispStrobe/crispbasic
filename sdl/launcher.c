@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <signal.h>
 #include <limits.h>
+#include "launch-entry.h"
 static const unsigned char marker[16] = "CRISPSDLBNDL1";
 static volatile sig_atomic_t child_pid;
 static void forward_signal(int signo) { if (child_pid > 0) kill((pid_t)child_pid, signo); }
@@ -97,8 +98,9 @@ static int extract(FILE *file, uint64_t bytes, const char *root) {
 int main(int argc, char **argv) {
     FILE *file = fopen("/proc/self/exe", "rb");
     unsigned char footer[32];
-    char *directory = NULL, *runtime = NULL, *source = NULL, *libraries = NULL, *working_directory = NULL;
-    int result = 125, created = 0;
+    char *directory = NULL, *runtime = NULL, *source = NULL, *libraries = NULL, *working_directory = NULL, *entry_file = NULL;
+    char entry[CRISP_SDL_ENTRY_CAPACITY] = "program/main.bas";
+    int result = 125, created = 0, binary = 0;
     if (!file || fseeko(file, 0, SEEK_END)) goto fail;
     off_t total = ftello(file);
     if (total < 32 || fseeko(file, total - 32, SEEK_SET) || !read_all(file, footer, 32) ||
@@ -121,8 +123,14 @@ int main(int argc, char **argv) {
     if (fseeko(file, total - 32 - (off_t)metadata - (off_t)payload, SEEK_SET) ||
         !extract(file, payload, directory)) goto fail;
     fclose(file); file = NULL;
+    if (asprintf(&entry_file, "%s/program/entrypoint", directory) < 0) goto fail;
+    file = fopen(entry_file, "rb");
+    if (file) {
+        if (!crisp_sdl_read_entry(file, entry, sizeof(entry))) goto fail;
+        fclose(file); file = NULL; binary = 1;
+    } else if (errno != ENOENT) goto fail;
     if (asprintf(&runtime, "%s/runtime/bbcsdl", directory) < 0 ||
-        asprintf(&source, "%s/program/main.bas", directory) < 0 ||
+        asprintf(&source, "%s/%s", directory, entry) < 0 ||
         asprintf(&libraries, "%s/runtime%s%s", directory,
             getenv("LD_LIBRARY_PATH") ? ":" : "", getenv("LD_LIBRARY_PATH") ? getenv("LD_LIBRARY_PATH") : "") < 0) goto fail;
     if (strlen(source) > 240) { fprintf(stderr, "CrispBASIC: TMPDIR path is too long for the SDL host\n"); goto fail; }
@@ -165,7 +173,8 @@ int main(int argc, char **argv) {
     if (!child) {
         signal(SIGINT, SIG_DFL); signal(SIGTERM, SIG_DFL); signal(SIGHUP, SIG_DFL);
         sigprocmask(SIG_SETMASK, &original_mask, NULL);
-        setenv("CRISP_BASIC_SOURCE", source, 1);
+        if (binary) unsetenv("CRISP_BASIC_SOURCE");
+        else setenv("CRISP_BASIC_SOURCE", source, 1);
         setenv("CRISP_BASIC_PROGRAM_PATH", source, 1);
         setenv("CRISP_BASIC_BATCH", "1", 1);
         setenv("CRISP_BASIC_CWD", working_directory, 1);
@@ -187,6 +196,6 @@ fail:
 done:
     if (file) fclose(file);
     if (created) remove_tree(directory);
-    free(directory); free(runtime); free(source); free(libraries); free(working_directory);
+    free(directory); free(runtime); free(source); free(libraries); free(working_directory); free(entry_file);
     return result;
 }

@@ -72,7 +72,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "audit:ide": "node scripts/audit-ide.mjs",
     "stage:ide": "node scripts/stage-ide.mjs",
-    "test:ide:stage-native": "node --test tests/ide-resources-native.test.mjs"
+    "test:ide:stage-native": "node --test tests/ide-resources-native.test.mjs",
+    "bundle:ide": "node scripts/bundle-ide.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
