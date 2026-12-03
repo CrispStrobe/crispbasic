@@ -8,6 +8,7 @@ import {appendFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promi
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {observeProcess, stopOwnedProcess, waitForProcessClose} from './ide-process-lifecycle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const options = {};
@@ -28,6 +29,7 @@ const delay = milliseconds => new Promise(resolveDelay => setTimeout(resolveDela
 const report = {schemaVersion: 1, format: 'crispbasic-linux-sdlide-interaction', status: 'running',
     runtimePack: pack, output, scope: 'Original SDLIDE open/edit/save/run/return/quit and independent saved-file reopen/run; Linux only', checks: []};
 report.verifier = {sha256: digest(await readFile(fileURLToPath(import.meta.url))), node: process.version,
+    processLifecycleSha256: digest(await readFile(join(root, 'scripts/ide-process-lifecycle.mjs'))),
     platform: process.platform, architecture: process.arch};
 const children = [];
 
@@ -47,11 +49,7 @@ function launch(args, env, stem) {
     const stdout = [], stderr = [];
     child.stdout.on('data', chunk => stdout.push(chunk));
     child.stderr.on('data', chunk => stderr.push(chunk));
-    const completion = new Promise((resolveExit, reject) => {
-        child.once('error', reject);
-        child.once('close', (code, signal) => resolveExit({code, signal}));
-    });
-    const result = {child, completion, async save() {
+    const result = {...observeProcess(child), async save() {
         await writeFile(join(output, stem + '.stdout'), Buffer.concat(stdout));
         await writeFile(join(output, stem + '.stderr'), Buffer.concat(stderr));
         return {stdout: Buffer.concat(stdout), stderr: Buffer.concat(stderr)};
@@ -96,7 +94,7 @@ try {
     const helper = join(output, 'ide-event-driver.so');
     const compileArgs = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-fPIC', '-shared',
         join(root, 'tests/fixtures/ide-event-driver.c'), '-I', options['sdl-include'] || '/usr/include/SDL2', '-ldl', '-o', helper];
-    const compiler = spawnSync(options.cc || 'cc', compileArgs, {encoding: 'utf8'});
+    const compiler = spawnSync(options.cc || 'cc', compileArgs, {encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL'});
     await writeFile(join(output, 'helper-build.stdout'), compiler.stdout || '');
     await writeFile(join(output, 'helper-build.stderr'), compiler.stderr || '');
     assert.ifError(compiler.error);
@@ -153,8 +151,8 @@ try {
     await send('CAPTURE returned');
     await waitFor('editor is responsive and renders after child execution', async () => (await events()).includes('\tCAPTURED\treturned'));
     await send('QUIT');
-    await waitFor('original SDL_QUIT handler exits the parent', () => first.child.exitCode !== null);
-    const firstExit = await first.completion;
+    const firstExit = await waitForProcessClose(first, 10000, 'original SDL_QUIT handler and its output streams');
+    report.checks.push('original SDL_QUIT handler exits the parent');
     assert.deepEqual(firstExit, {code: 0, signal: null});
     const firstBytes = await first.save();
     assert.equal(firstBytes.stderr.length, 0, firstBytes.stderr.toString());
@@ -170,8 +168,8 @@ try {
         const bytes = await available(marker);
         return bytes && bytes.equals(Buffer.from([81]));
     });
-    await waitFor('second original -r -a invocation exits cleanly', () => second.child.exitCode !== null);
-    report.secondExit = await second.completion;
+    report.secondExit = await waitForProcessClose(second, 10000, 'second original -r -a invocation and its output streams');
+    report.checks.push('second original -r -a invocation exits cleanly');
     assert.deepEqual(report.secondExit, {code: 0, signal: null});
     const secondBytes = await second.save();
     assert.equal(secondBytes.stderr.length, 0, secondBytes.stderr.toString());
@@ -191,12 +189,11 @@ try {
     process.exitCode = 1;
 } finally {
     for (const result of children) {
-        if (result.child.exitCode === null) {
-            try { process.kill(-result.child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
-            await Promise.race([result.completion, delay(1000)]);
-            if (result.child.exitCode === null) {
-                try { process.kill(-result.child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
-            }
+        try { await stopOwnedProcess(result); }
+        catch (error) {
+            report.status = 'failed';
+            (report.cleanupErrors ||= []).push(error.message);
+            process.exitCode = 1;
         }
         await result.save();
     }

@@ -15,6 +15,10 @@ documentation history. The 166-branch intake found no competing IDE staging or
 encoding implementation. #77's separate EM22 candidate is retained without
 target-catalog or provider-pin changes here. Current-source qualification and
 the trusted current-base merge policy still apply to this new continuation.
+#76's complete 26-job matrix passed, but its trusted integration gate could
+not acquire checkout logs because the newer GitHub CLI refuses their terminal
+escape sequences. The preserved gate log identifies that transport defect;
+successful jobs do not replace the required immutable checkout proof.
 
 The direct native SDL runner now loads validated tokenized bytes through the
 native loader. This repairs the unchanged chooser's quoted UTF-8/C1 failure

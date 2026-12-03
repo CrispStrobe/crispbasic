@@ -14,6 +14,14 @@ the later 26/26 success state and clean current test merge; the trusted automati
 integration job was still queued in that snapshot. Neither snapshot substitutes
 for that workflow's immutable checkout and final current-base checks.
 
+The completed trusted gate later revealed a concrete acquisition failure:
+[`pr76-automatic-gate-blocked.log`](pr76-automatic-gate-blocked.log), run
+`47137231666`, job `144362570723`, records the newer `gh` refusal to return
+logs containing terminal escape sequences. It therefore reports all 26
+checkout identities unavailable even though their jobs succeeded. This is a
+log-transport compatibility defect, not permission to omit checkout evidence.
+The successful test matrix and unsuccessful integration gate remain distinct.
+
 #76 contains #75's exact `1b193be` documentation history. The EM22 implementation
 in #77 remains separate: no target/provider pin is changed here. A fresh audit
 after its catalog addition would have 74 attempts; the present 72-attempt
@@ -84,6 +92,17 @@ helper source/binary identity, event journal, process streams and preferences.
 An independent exact-source replay against the earlier diagnostic runtime is
 in [`interaction-independent-replay/`](interaction-independent-replay/report.json).
 
+Independent review then reproduced a verifier-only lifecycle bug: an exited
+parent could leave a descendant holding stdout/stderr, causing an unbounded
+wait and skipped cleanup. `interaction-lifecycle-before.json` retains the
+original topology. The verifier now bounds stream completion and cleans its
+owned process group even after the leader exits; two regressions also cover
+a TERM-resistant descendant with closed streams. The final source replay is
+[`interaction-final/report.json`](interaction-final/report.json): all 13
+checks pass again on the same fresh runtime. Its source identity includes the
+new process-lifecycle helper. `interaction-independent-review.json` records
+the independent code/evidence review and its separate successful replay.
+
 ![Original SDLIDE after saving and running the edited program](interaction-fresh-build/captures/returned.png)
 
 The three retained screenshots are losslessly encoded PNGs of the captured
@@ -125,7 +144,7 @@ still need bounded compiler/runtime work.
 
 | Check | Observed result | Receipt |
 | --- | --- | --- |
-| Portable source suite | 450 passed, no skips | `source-tests.log` |
+| Portable source suite | 452 passed, no skips | `source-tests.log` |
 | Native SDL suite, including relocated IDE stage | 25 passed, no skips | `native-sdl-tests.log`, `native-ide-stage-linux-x64.json` |
 | Repository workflow policy | 107 passed, no skips | `workflow-tests.log` |
 | Independent compiler suite | 2,091 passed, 38 explicit skips, one local LeakSanitizer/ptrace failure | `compiler-tests.log` |

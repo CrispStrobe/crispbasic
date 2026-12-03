@@ -195,6 +195,9 @@ and generated child paths. It does not modify BASIC or production runtime
 code. It is not a macOS/Windows or full-menu qualification. Two retained harness
 failures established the editor's exact save formatting and the need to wait
 between injected events; neither is presented as an interpreter repair.
+Independent review also reproduced and repaired a verifier-only process cleanup
+hang. Stream completion is now bounded, surviving descendants are cleaned up,
+and the final verifier again passes all 13 checks on the fresh runtime.
 
 The native resource test is separate: `npm run test:ide:stage-native` checks
 relocation, isolated user/temp paths, unchanged SDLIDE startup and original
