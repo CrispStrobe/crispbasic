@@ -1,0 +1,27 @@
+{
+  "baseline_count": 157,
+  "current_count": 157,
+  "unchanged_count": 154,
+  "changed": [
+    {
+      "ref": "refs/heads/fix/em44-output-integrity-20261203",
+      "before": "a7bbadb71a6f5c5ee909b78a608b0b46ed92616d",
+      "after": "87fb34f0fc524f6ccef938463efb4c81ba1feea9",
+      "owned_by_this_session": true
+    },
+    {
+      "ref": "refs/heads/fix/expression-temporaries-20261203",
+      "before": "e966b2d8453f427789a00114972125eadd494492",
+      "after": "127ba538ed70442cf674648f7843942bbf3856ea",
+      "owned_by_this_session": true
+    },
+    {
+      "ref": "refs/heads/work/expression-em44-followthrough-20261203",
+      "before": "55c1696a3abf8a6345092f1756a1ba76a6b02b6c",
+      "after": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "owned_by_this_session": true
+    }
+  ],
+  "added": [],
+  "preexisting_source_heads_unchanged": true
+}

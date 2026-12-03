@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144153339744,
+        "name": "Windows x64 builds and executes WebAssembly",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47077756017,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

@@ -1,0 +1,6 @@
+M	.github/README.md
+M	ARCHITECTURE.md
+M	COMPILED-WASM.md
+M	COMPILER.md
+M	PORTABILITY.md
+M	docs/ack-em-roadmap.md

@@ -1,0 +1,12 @@
+{
+  "head": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+  "head_tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+  "merge": "2622bdf8aac2ea13b5a3b40421bfcb55265a1b71",
+  "merge_tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+  "merge_parents": [
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5"
+  ],
+  "current_main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "merge_tree_matches_head": true
+}

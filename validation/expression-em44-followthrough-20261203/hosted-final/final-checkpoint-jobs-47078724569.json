@@ -1,0 +1,31 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144156712621,
+        "name": "linux-armv7 on cortex-a7",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724569,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156713129,
+        "name": "linux-arm64 on cortex-a53",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724569,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

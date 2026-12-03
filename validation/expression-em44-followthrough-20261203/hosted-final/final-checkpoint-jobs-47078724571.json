@@ -1,0 +1,85 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144156712353,
+        "name": "Full SDL linux-arm64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712675,
+        "name": "Full SDL linux-x64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712796,
+        "name": "Full native SDL windows-arm64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712820,
+        "name": "Full native SDL macos-x64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712829,
+        "name": "Full SDL single offline HTML page",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712866,
+        "name": "Full SDL ARMv7 CPU execution",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712901,
+        "name": "Full native SDL macos-arm64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156712902,
+        "name": "Full native SDL windows-x64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078724571,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

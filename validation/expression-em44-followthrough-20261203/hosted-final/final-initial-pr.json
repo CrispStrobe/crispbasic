@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "url": "https://github.com/CrispStrobe/crispbasic/pull/74",
+    "number": 74,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": false,
+    "body": "## Why\nA string evaluated before a failing nested FN still leaked after the call-boundary fixes in #72. The independently developed EM44 pilot in #73 accepted a truncated header and could replace an existing image before discovering that its companion could not be published. This PR composes both histories and repairs those failures.\n\n## Changes\n- Preserve exact #72 `922e49e` (including #68–#71) and #73 `7d3d637`, with their original fixtures and the shared EM/64-bit roadmap.\n- Keep binary operands and multi-argument builtin values on the existing pending-cleanup chain until consumption. Preserve nested LOCAL recovery, rethrows, aliases, side effects and source records; skip guards only for proven numeric operands.\n- Map the exact caught `number required` message to BBC error 6 / Type mismatch; leave unhandled diagnostics unchanged.\n- Validate the complete EM44 v3 container, declared sections and procedure entries. Check source aliases before invoking a provider, stage both outputs, preserve file modes and restore prior files on reported publication failure.\n- Add 37 independent expression fixtures, explicit allocation controls, malformed-image and publication-rollback controls; register them in compiler/native/WASM/portable/Windows and compact gates as appropriate.\n- Reconcile current documentation to 35 catalog targets, retaining the historical 34-target qualification scope and remaining EM03/EM04/W64 work.\n\n## Saved candidate\nHead: `25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2`  \nTree: `4230528c8b86ce3eb556ae98c0903d8e25417d1c`  \nBase: `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`\n\nIncremental source and integration checkpoints are saved remotely. Source branches remain intact. Evidence and full local results are being collected separately so this candidate's hosted qualification is not restarted.\n\n## Validation and boundaries\nThe exact original expression leak improves from 2/26 live allocations after one/25 caught failures to 1/1 in both generated profiles. All 37 fixed programs match native and WASM BBCSDL. The actual ACK EM44 plus output-preservation suite passes 17/17 with no skips, preserving all six original em_int/linux386/host-C comparisons.\n\nThe full compiler run records 1,889 passes, 38 explicit local skips and two failures: the known LeakSanitizer-under-ptrace host limitation, and a debugger transcript-limit check being rerun after shared disk pressure. Native/WASM parity and the remaining source/export/corpus checks are still running; final receipts will preserve failures and retries.\n\nSingle-argument consuming-builtin rejection and other pre-existing downstream ownership residuals remain explicit. Container validation does not authenticate arbitrary providers or validate EM opcodes. Paired publication rolls back reported failures; it is not crash-safe or an interprocess lock.\n\n## Integration gate\nHeld with `ci:compiler` and `ci:compact`. All **27 selected required jobs** must execute successfully against the final head and actual current main, with immutable initial checkout identities and existing review/check vetoes preserved. Local results and previous-head successes do not replace this gate. No release or downstream supplier repin is included.",
+    "title": "Fix expression temporary cleanup and EM44 output integrity",
+    "base": "main",
+    "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "head": "work/expression-em44-followthrough-20261203",
+    "head_sha": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "head_repo_id": 1475824201,
+    "head_repo_full_name": "CrispStrobe/crispbasic",
+    "merge_commit_sha": "2622bdf8aac2ea13b5a3b40421bfcb55265a1b71",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-03T09:21:48Z",
+    "updated_at": "2026-12-03T09:42:37Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 44,
+    "changed_files": 56,
+    "additions": 3166,
+    "deletions": 264,
+    "display_url": "https://github.com/CrispStrobe/crispbasic/pull/74",
+    "display_title": "Fix expression temporary cleanup and EM44 output integrity"
+  },
+  "isError": false
+}

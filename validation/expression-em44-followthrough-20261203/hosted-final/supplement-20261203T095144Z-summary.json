@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-03 09:51:44 UTC",
+  "scope": "One read-only follow-up on a concrete PR merge identity discrepancy; no workflow polling or mutation.",
+  "checkpoint": {
+    "at": "2026-12-03 09:46:16 UTC",
+    "head": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "merge": "2622bdf8aac2ea13b5a3b40421bfcb55265a1b71",
+    "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245"
+  },
+  "live": {
+    "head": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "main": "929b813348cb180917da95a5babfbf533310119c",
+    "merge": "38df4b291804860af465a43b643849a035d70713",
+    "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+    "merge_parents": [
+      "929b813348cb180917da95a5babfbf533310119c",
+      "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5"
+    ],
+    "new_main_parents": [
+      "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "7d3d6370862513012b6d1232331fcb354ccf403d"
+    ],
+    "new_main_message": "Merge pull request #73 from CrispStrobe/work/em44-compact-pilot-20261203\n\nAdd an em44 compact target: exported ACK EM run on the EM interpreter",
+    "new_main_tree": "2bde50f5ff76d97661b48ffd0bb4b40f8ee538e6"
+  },
+  "raw_pr_metadata": {
+    "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "head_sha": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "merge_commit_sha": "38df4b291804860af465a43b643849a035d70713",
+    "updated_at": "2026-12-03T09:42:37Z"
+  },
+  "distinctions": [
+    "Candidate head unchanged",
+    "Candidate/test-merge content tree unchanged",
+    "Actual main advanced after the historical checkpoint",
+    "Actual pull merge ref regenerated against the advanced main",
+    "Raw PR base.sha lags the raw Git ref and immutable merge parent"
+  ],
+  "gate_implication": "The 09:46 checkpoint remains an immutable historical observation, not current-base qualification. Any future selected successful job must prove checkout of the actual current-main test merge. The unchanged content tree does not waive the exact-parent/checkout policy. No job execution proof is established by this supplement."
+}

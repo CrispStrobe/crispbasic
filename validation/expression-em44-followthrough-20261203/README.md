@@ -186,7 +186,7 @@ intermediate fixture counts. `core-first.log.gz` includes draft probe issues;
 historical development records. The complete composed compiler log is the
 source for all 129 final registered core successes.
 
-## Hosted intake is historical, not final candidate qualification
+## Historical intake and bounded hosted qualification checkpoints
 
 [The read-only intake report](intake/README.md), raw job logs, full metadata,
 [checkout proofs](intake/checkout-proofs.json) and remote head inventory are
@@ -199,13 +199,54 @@ The original PR #70 Linux SDL failure remains undiagnosed. The unchanged
 fixture later passed in #72; that execution is retained without relabeling
 it a diagnosis or claiming the earlier issue fixed. All required selected
 jobs must qualify the exact current candidate and main base before merge.
-Root will append the final current-head hosted receipt separately.
+### PR #74 checkpoint at 09:46:16 UTC
+
+[The preserved hosted review](hosted-final/README.md) records **0 / 27 required
+jobs successful** for frozen candidate
+`8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5`. Eighteen required jobs were queued;
+nine dependent jobs were not created. All five selected workflows were
+queued, and the PR remained held. The selected scope is the 26 compiler jobs
+plus the compact gate. No queued check is counted as executed qualification.
+
+At that precise checkpoint, actual main was `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`
+and raw test merge `2622bdf8aac2ea13b5a3b40421bfcb55265a1b71` had ordered
+parents `[d9d2bca, 8d834b1]` and tree
+`774c33cde4cd2d0d7e9cb741b6e75226e1ee0245`. Immutable Git objects establish
+those identities independently of mutable PR/run base metadata. There were
+**no successful job checkout proofs**; the preserved proof list is explicitly
+empty. All 27 required states, all 37 Check Runs, nine workflow runs, review
+and status responses, the trusted main policy, and raw identity receipts
+remain in `hosted-final/`.
+
+### Subsequent main advance at 09:51:44 UTC
+
+[The separately timestamped supplement](hosted-final/SUPPLEMENT-20261203T095144Z.md)
+records a real base change after the zero-success checkpoint. PR #73 merged
+into main at 09:46:59 UTC, producing
+`929b813348cb180917da95a5babfbf533310119c`. The candidate already contains the
+exact #73 source history. The raw PR #74 test-merge ref therefore advanced to
+`38df4b291804860af465a43b643849a035d70713`, with ordered parents
+`[929b8133, 8d834b1]`; its content tree is still `774c33cd`.
+
+The raw PR response still reported old `base.sha=d9d2bca` despite its new
+merge SHA. Raw Git refs and immutable merge parents establish the actual
+advance. The 09:46 gate snapshot is consequently **historical and does not
+qualify the new base**. Identical content trees do not waive the repository's
+exact current-parent and initial-checkout requirements. No workflow polling
+was performed for this supplement, so it makes no newer job-success claim.
+
+The original 59 hosted evidence files and their checksum index remain
+unchanged. Seven supplemental identity files and their separate index are
+preserved alongside them. The original source checksum index is stored as
+`hosted-final/source-SHA256SUMS`; `SUPPLEMENT-SHA256SUMS` retains the separate
+supplement inventory. The archive manifest verifies their original bytes
+even where large raw JSON files are stored using deterministic gzip.
 
 ## Archive integrity and replay
 
 [MANIFEST.json](MANIFEST.json) records every captured file's original path,
 raw length/hash, storage encoding and stored length/hash. Large logs and the
-two largest metadata snapshots use deterministic gzip with `mtime=0`; their
+large metadata snapshots use deterministic gzip with `mtime=0`; their
 complete decompressed bytes are preserved without semantic truncation.
 `SHA256SUMS` indexes every archive file except itself. Run:
 

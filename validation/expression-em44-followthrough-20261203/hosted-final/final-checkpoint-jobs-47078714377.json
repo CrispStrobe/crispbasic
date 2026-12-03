@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144156680448,
+        "name": "source",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156680829,
+        "name": "board-targets",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156681009,
+        "name": "imported-history",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156682293,
+        "name": "Native ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156682870,
+        "name": "Native compiled C on Windows x64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156682927,
+        "name": "Native compiled C on macOS ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156683018,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156683713,
+        "name": "Portable CLI ${{ matrix.runner }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156683770,
+        "name": "Compiled BASIC on ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144156683888,
+        "name": "Native compiled C on Windows ARM64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714377,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

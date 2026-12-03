@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "content": "{\"sha\":\"8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"node_id\":\"C_kwDOV_dKSdoAKDhkODM0YjFhYjIzMDZiM2ZlNWU4Y2UwZThhOTE0ZmNiOGM2NjliZTU\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"author\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:42:34Z\"},\"committer\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:42:34Z\"},\"tree\":{\"sha\":\"774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\"},\"message\":\"Reconcile current catalog and compiled Wasm qualification documentation\",\"parents\":[{\"sha\":\"25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+    "title": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "modified_date": null,
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "display_title": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "structuredContent": {
+      "title": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "content": "{\"sha\":\"8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"node_id\":\"C_kwDOV_dKSdoAKDhkODM0YjFhYjIzMDZiM2ZlNWU4Y2UwZThhOTE0ZmNiOGM2NjliZTU\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"author\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:42:34Z\"},\"committer\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:42:34Z\"},\"tree\":{\"sha\":\"774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\"},\"message\":\"Reconcile current catalog and compiled Wasm qualification documentation\",\"parents\":[{\"sha\":\"25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+      "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5"
+    }
+  },
+  "isError": false
+}

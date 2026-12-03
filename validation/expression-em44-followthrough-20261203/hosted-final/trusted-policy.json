@@ -1,0 +1,12 @@
+{
+  "base": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "policy_file": ".github/scripts/auto-merge.mjs",
+  "base_sha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3",
+  "working_sha256": "bd1f12ececb983c0ba6057072a54fdd1c1037e06fb069b2af518ac2aacb384ac",
+  "identical": false,
+  "inventory_export": "expectedJobs",
+  "checkout_parser_export": "checkoutShaFromLog",
+  "all_exports_through_checkout_parser_identical": true,
+  "trusted_saved_file": "trusted-auto-merge-base.mjs",
+  "difference": "Candidate adds a narrow cancelled-release-placeholder exception; current main remains authoritative and that exception is not used by this review."
+}

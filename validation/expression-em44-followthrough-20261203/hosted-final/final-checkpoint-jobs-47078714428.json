@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144156673979,
+        "name": "${{ matrix.target }} on ${{ matrix.cpu }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47078714428,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

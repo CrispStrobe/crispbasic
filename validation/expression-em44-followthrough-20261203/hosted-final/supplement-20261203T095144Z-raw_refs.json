@@ -1,0 +1,10 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "chunk_id": "9e289b",
+    "wall_time_seconds": 5.847282835,
+    "exit_code": 0,
+    "original_token_count": 30,
+    "output": "929b813348cb180917da95a5babfbf533310119c\trefs/heads/main\n38df4b291804860af465a43b643849a035d70713\trefs/pull/74/merge\n"
+  }
+}
