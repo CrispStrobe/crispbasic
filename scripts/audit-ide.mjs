@@ -20,7 +20,7 @@ if (values.help) {
         'Read the exact locked IDE blobs, prepare interpreter input, and attempt C generation\n' +
         'for every catalog target plus native binary64. JSON goes to stdout.\n' +
         'A completed audit may contain compiler refusals; it does not build or run an IDE.\n' +
-        'Default checkout: CRISP_BASIC_UPSTREAM or .build/BBCSDL (created by build:native).');
+        'Default checkout: CRISP_BASIC_UPSTREAM or .build/BBCSDL (created by build:sdl:native).');
 } else {
     const lock = JSON.parse(readFileSync(join(root, 'ide/upstream.lock.json'), 'utf8'));
     const sdl = JSON.parse(readFileSync(join(root, 'sdl/upstream.lock.json'), 'utf8')).bbcSDL;
@@ -32,7 +32,7 @@ if (values.help) {
         if (git(['rev-parse', '--verify', lock.bbcSDL.commit + '^{commit}']).toString().trim() !== lock.bbcSDL.commit)
             throw new Error('Unexpected upstream identity');
     } catch (error) {
-        throw new Error('The IDE audit needs the pinned BBCSDL Git checkout; run build:native or pass --upstream. ' + error.message);
+        throw new Error('The IDE audit needs the pinned BBCSDL Git checkout; run build:sdl:native or pass --upstream. ' + error.message);
     }
     const sha256 = value => createHash('sha256').update(value).digest('hex');
     const diagnostic = error => ({code: error.code, message: error.message, line: error.line,

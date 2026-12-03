@@ -86,3 +86,33 @@ has a statically identified executable-prefix quoting risk. The source's old
 packaging comments contain case-mismatched and missing files and cannot serve
 as a release manifest. No helper execution or compiler implementation reading
 is claimed by this inventory.
+
+## Hosted qualification checkpoint — 14:12:21 UTC
+
+[hosted-current-qualification.md](hosted-current-qualification.md) and its
+[JSON receipt](hosted-current-qualification.json) record the exact final code
+head `ec49f4bf516b163bdd87176fa7dba2d7b02853db`, base
+`a46472e6835824469250a5584f7e8c3cb4f4f70a`, test merge
+`f91463bd505f7230747bd09e74a6fd16388384fd`, and tree
+`22fb7cd70b9c4acd673e60600a9b1891123195ac`.
+
+At that snapshot, **10 of 26 selected jobs pass**, with all ten immutable
+first-checkout proofs verified. Two jobs are running, five have no assigned
+runner, and nine depend on WASM. There are no executed failures or review/status
+vetoes. This is **incomplete qualification** and is not a merged-PR claim.
+
+[hosted-qualification-receipts.tar.gz](hosted-qualification-receipts.tar.gz)
+preserves the 103-file PR74/PR76 audit, including superseded attempts, exact
+checkout excerpts, successful job logs, queue observations and the trusted
+policy. No earlier-head success is substituted for the current gate.
+
+Implementation and review are complete. The temporary manual hold was removed
+and the proven trusted default-branch merge job was requested again. Its
+second attempt was pending at this checkpoint. The unchanged repository policy
+requires the entire current-head/current-base gate, applicable reviews/statuses
+and a clean merge before integration. Future workflow completions invoke that
+same policy; this receipt does not forecast their outcomes.
+
+The evidence commit also preserves the final code head as an explicit parent,
+so its source history remains reachable even if GitHub later deletes the PR
+branch after integration.

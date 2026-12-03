@@ -7,6 +7,53 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-03
 
+### IDE execution and compilation continuation
+
+The recent PR composition [#74](https://github.com/CrispStrobe/crispbasic/pull/74)
+has merged as
+[`a46472e6835824469250a5584f7e8c3cb4f4f70a`](https://github.com/CrispStrobe/crispbasic/commit/a46472e6835824469250a5584f7e8c3cb4f4f70a).
+Its ordered parents are `929b813348cb180917da95a5babfbf533310119c` and
+`06916c43c14a6f7cad9b49851004e494b53ff34f`; its tree is the exact qualified
+`fca09783f101906497b8fcba89bd6a2c485b688c`. All 27 selected jobs passed on the
+matching integration checkout. The later desktop/EM documentation history
+from [#75](https://github.com/CrispStrobe/crispbasic/pull/75), through
+`1b193be130b792b56c66687eaa3975d7d26f1493`, is preserved in the IDE continuation.
+The earlier intake sections below remain historical snapshots.
+
+[#76](https://github.com/CrispStrobe/crispbasic/pull/76) repairs direct tokenized
+SDL input, target-based desktop build dispatch and inherited launch overrides
+that made an IDE child reload its parent. Fresh Linux x64 headless and full SDL
+builds succeed. The unchanged pinned SDLIDE displays its editor and executes
+an authored BASIC program through its original Run path. This is bounded
+startup/Run evidence; open/edit/save/reopen, interactive menus and complete IDE
+distribution are not yet qualified. The local SDL dependency prefix combines
+locked headers with authenticated CI shared libraries and is a diagnostic
+setup, not a same-source release qualification.
+
+The reproducible `audit:ide` harness verifies exact upstream source blobs and
+keeps detokenization outside the independent compiler. Both IDE sources pass
+interpreter preparation; all 72 C-emission attempts (two IDEs, 35 catalog
+targets plus native binary64) refuse. SDLIDE first reaches the anonymous
+numeric structure layout `DIM pal{0%(15)}`; TouchIDE first reaches continued
+`ON CLOSE` control. SYS/raw memory, dynamic loading, OS and GUI event/resource
+contracts also need explicit design and qualification before whole-IDE AOT
+support can be claimed. These refusals do not change the supported compiler
+profiles or the shared SC/EM/W64 roadmap.
+
+Local validation passes 417 source tests, 107 workflow tests and 21 real SDL
+regressions without skips. Native compiler parity passes all 1,433 checks.
+The compiler suite reports 2,091 passes, 38 explicit
+toolchain/platform skips and one LeakSanitizer/ptrace host failure in unchanged
+debug-session code. Sanitizers remain enabled; the hosted compiler gate must
+resolve that local limitation. Static corpus checks report 97 preparations,
+340 emissions, 48 expected refusals and zero unexpected failures, with no
+execution claim. The changed continuation requires its own current-head and
+current-main hosted qualification before integration. See the
+[IDE build guide](docs/ide-build-status.md),
+[immutable local evidence](https://github.com/CrispStrobe/crispbasic/tree/5d526889e163ea1c1f049a817dc59b22a51220a8/validation/ide-build-audit-20261203)
+and Priority 20 for its remaining
+bounded work; Priority 19 retains ownership of versioned desktop delivery.
+
 ### EM44 and desktop delivery follow-up
 
 This documentation-only continuation is based on the held #74 head
@@ -1684,3 +1731,51 @@ is the acceptance contract; reuse its existing canonical IDs.
       status from catalogs and receipts, then qualify deliberate corpus and
       Brickwright pin changes. Keep earlier tested heads, failures, budgets
       and release/deployment boundaries intact.
+
+## Priority 20: Full IDE execution, packaging and compilation boundaries
+
+**Owners:** CrispBASIC SDL/runtime maintainers for interpreter packaging;
+compiler maintainers for independent lowering; Brickwright for its own editor.
+**Prerequisites:** the exact #74 integration, preserved #75 delivery roadmap,
+fresh #76 host qualification, and the unchanged upstream identities in
+`ide/upstream.lock.json`. Reuse SC01/SC03/SC05/SC07/SC08 and Priority 19 rather
+than invent a second release or qualification contract.
+
+- [x] Repair the direct runner's tokenized `.bbc` input without coupling the
+      independent compiler to the interpreter decoder. Preserve malformed
+      input, text precedence, arguments, status and cleanup regressions.
+- [x] Route native SDL builds by validated target and host, including supported
+      Linux-to-Windows desktop cross-builds, with early compiler/target errors.
+- [x] Reproduce and repair inherited launch overrides that make an IDE reload
+      itself when starting a program. Keep child source/cwd, user environment,
+      parent exit and batch-lifetime checks in every SDL host gate. Local Linux
+      execution passes; cross-host qualification remains a separate checkbox.
+- [x] Pin and audit unchanged SDLIDE/TouchIDE blobs against every compiler
+      catalog target and native binary64. Record first refusals as diagnostic
+      evidence, not a complete feature inventory or linked IDE build.
+- [ ] Qualify the exact changed native SDL sources on all seven supported host
+      targets and the layered web build. Reuse existing hosted jobs and retain
+      immutable checkout, output and failure receipts. Existing #74 runtime
+      successes do not qualify the new child-environment behavior.
+- [ ] Define a versioned IDE resource manifest: editor/helper programs, BASIC
+      libraries, toolbar/help/keyword assets, chosen font providers and their
+      real notices. Preserve original source hashes and required relative
+      layouts; do not treat the audit-only source lock as a packaging manifest.
+- [ ] Qualify unmodified IDE open/edit/save/reopen/run/return/quit behavior,
+      including paths with spaces, child errors, multiple invocations and
+      relocated installations on each intended OS. Retain the actual GUI
+      outputs. Decide and qualify the upstream chooser's source-encoding path
+      separately from direct SDLIDE launch.
+- [ ] Deliver interpreter-backed IDE packages through Priority 19 only after
+      resource closure and installed execution pass. Qualify browser file and
+      process behavior separately; native mobile build support and real mobile
+      browser coverage need their own evidence.
+- [ ] Scope independent whole-IDE compilation from the preserved originals:
+      anonymous/raw structure layout, continued ON/events, SYS/ABI and pointer
+      semantics, dynamic INSTALL/RUN/CHAIN/EVAL, libraries and host services.
+      Add original clean-room implementation and independent anchors per
+      construct, or preserve clear source-mapped target refusals. Removing
+      unsupported IDE code does not establish support for the original IDE.
+- [ ] Let Brickwright adopt an immutable qualified supplier revision and run
+      its own production editor build and GUI checks; CrispBASIC runtime builds
+      alone do not qualify the Brickwright web/PWA/Tauri application.
