@@ -80,13 +80,12 @@ do not independently merge them.
 independent review, retaining all nine original full `ERR`/`ERL`/`REPORT$`
 probes. Native/WASM anchors, portable native executions, all-target boundaries
 and repeated-error ownership checks passed within the recorded gate. The
-December 3 intake found no open PR and no additional unintegrated production
-work among the preserved branch heads. The next bounded continuation addresses
-the residual array lookup/type and numeric DATA errors listed under Priority
-14, starting from actual main `327213a`. New compiler changes require their
-own complete current-head/current-base qualification. No release or downstream
-repin is implied; the separately qualified downstream supplier remains
-`944b88cc`.
+initial December 3 intake found no open PR and no additional unintegrated
+production work among the preserved branch heads. The subsequent array lookup
+and numeric DATA continuation #67 is now merged, as recorded below. New compiler
+changes require their own complete current-head/current-base qualification.
+No release or downstream repin is implied; the separately qualified downstream
+supplier remains `944b88cc`.
 
 ### December 3 integration continuation
 
@@ -100,7 +99,14 @@ All 26 selected hosted jobs subsequently passed; each immutable initial checkout
 identifies test merge `6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a`, with the exact
 ordered parents `327213a` and `d8b3d04` and tree `c170cb80`.
 [The preserved final evidence](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/hosted-final/README.md)
-records those successes and the separate unchanged-policy veto below.
+records those successes and the separately preserved unchanged-policy result
+below. During this continuation, #67 merged independently as
+`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`, with ordered parents `327213a`
+and `d8b3d04` and exactly the tested tree `c170cb80`. Its deleted source ref was
+restored to `d8b3d04`. Live Git refs and test-merge parents revealed the main
+advance while the connector's PR base field still reported `327213a`; that stale
+field is not current-base qualification. #68 now incorporates the actual merge
+ancestry and requires its own fresh gate against current main `d9d2bca`.
 
 [PR #68](https://github.com/CrispStrobe/crispbasic/pull/68) on
 `work/scalar-structure-ownership-20261203` continues that exact history and
@@ -142,9 +148,9 @@ passes with clean Git and 911 npm inventory entries. Neither check publishes
 a release or advances a consumer pin.
 
 The composed candidate requires its own complete current-head/current-main
-gate under the currently trusted policy. #67 remains on hold until integration
-through #68; its earlier qualification does not qualify new code. No release
-or downstream repin is included.
+gate under the currently trusted policy. The earlier #67 successes and
+superseded #68 scheduling checkpoints remain historical evidence; they do not
+qualify the new candidate. No release or downstream repin is included.
 
 ### Preserved implementation and qualification history
 
