@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "sdlObservedAt": "2026-12-03T14:22:08Z",
+  "pr": {
+    "number": 76,
+    "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+    "base": "a46472e6835824469250a5584f7e8c3cb4f4f70a",
+    "testMerge": "f91463bd505f7230747bd09e74a6fd16388384fd",
+    "state": "open",
+    "merged": false,
+    "labels": [
+      "ci:compiler"
+    ]
+  },
+  "sdlJobs": [
+    {
+      "id": 144296593516,
+      "name": "Full SDL linux-x64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T14:12:38Z"
+    },
+    {
+      "id": 144296593721,
+      "name": "Full native SDL windows-x64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T13:53:03Z"
+    },
+    {
+      "id": 144296593768,
+      "name": "Full SDL single offline HTML page",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T14:08:38Z"
+    },
+    {
+      "id": 144296593868,
+      "name": "Full SDL linux-arm64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T13:45:25Z"
+    },
+    {
+      "id": 144296594066,
+      "name": "Full SDL ARMv7 CPU execution",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T14:15:55Z"
+    },
+    {
+      "id": 144296594082,
+      "name": "Full native SDL macos-x64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T13:51:48Z"
+    },
+    {
+      "id": 144296594226,
+      "name": "Full native SDL macos-arm64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T13:51:16Z"
+    },
+    {
+      "id": 144296595639,
+      "name": "Full native SDL windows-arm64",
+      "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-03T14:01:50Z"
+    }
+  ],
+  "overallJobStatusObservedAt": "2026-12-03T14:18:12Z",
+  "overall": {
+    "required": 26,
+    "passed": 13,
+    "queued": 13,
+    "failures": 0
+  },
+  "immutableCheckoutProofs": {
+    "count": 10,
+    "observedAt": "2026-12-03T14:12:21Z",
+    "note": "Earlier frozen archive remains unchanged; later job success reports do not inflate its proof count."
+  },
+  "integration": {
+    "state": "pending",
+    "temporaryHoldRemoved": true,
+    "policy": "Existing trusted main policy still requires all 26 jobs, current head/base and immutable checkout proofs, reviews/statuses and a clean merge.",
+    "requestedRetry": "Attempt 2 was cancelled before a job existed; no policy execution failed.",
+    "laterInvocations": "New automatic invocations exist; no source-head claim is made without their logs."
+  }
+}

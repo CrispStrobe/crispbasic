@@ -116,3 +116,21 @@ same policy; this receipt does not forecast their outcomes.
 The evidence commit also preserves the final code head as an explicit parent,
 so its source history remains reachable even if GitHub later deletes the PR
 branch after integration.
+
+## Later SDL/platform observation — 14:22:08 UTC
+
+[latest-status.json](latest-status.json) records successful completion of all
+eight SDL jobs on the final source head: Linux x64, ARM64 and ARMv7, macOS x64
+and ARM64, Windows x64 and ARM64, and the offline HTML/browser target. These
+are graphical host/bundle/regression results, not full IDE GUI qualification.
+
+The last complete status-only job snapshot at 14:18:12 UTC reports 13 of 26
+required jobs passed and 13 queued, with no failures. The broader PR gate is
+still incomplete and PR76 remains open. The ten-proof archive above retains
+its original timestamp and scope. The additional raw observation is preserved
+as [hosted-post-freeze.json.gz](hosted-post-freeze.json.gz).
+
+The requested trusted retry's second attempt was cancelled before any job
+existed; no policy execution failed. New automatic invocations exist, and
+integration remains subject to the unchanged complete gate. No later merge
+or successful policy execution is claimed here.
