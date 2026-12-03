@@ -13,6 +13,7 @@ import test, {after, before} from 'node:test';
 import {compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
 import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
+import {CANONICAL_COMPILER_TARGETS} from '../tests/fixtures/compiler-target-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
@@ -91,7 +92,8 @@ const expectedEmissions = catalog.map(target => {
     const result = compileSource(catalogSource, {target: target.id, filename: catalogFilename});
     return {id: target.id, cSha256: digest(result.c), metadata: result.metadata};
 });
-assert.equal(catalog.length, 34, 'all planned canonical compiler targets are required');
+assert.deepEqual(catalog.map(target => target.id).sort(), [...CANONICAL_COMPILER_TARGETS].sort(),
+    'all canonical compiler targets are required, including the compact EM44 route');
 
 async function moduleFingerprints() {
     const found = new Map();
@@ -217,8 +219,8 @@ async function withPage(id, run) {
     } finally { await page.close(); }
 }
 
-test('real browser emits identical C and resolves aliases for all 34 compiler targets', {timeout: 30000}, async () => {
-    await withPage('all-34-target-catalog-and-emission', async (page, record) => {
+test(`real browser emits identical C and resolves aliases for all ${CANONICAL_COMPILER_TARGETS.length} compiler targets`, {timeout: 30000}, async () => {
+    await withPage('all-target-catalog-and-emission', async (page, record) => {
         const actual = await page.evaluate(async ({source, filename}) => {
             const targets = crispbasic.listCompilerTargets();
             const hash = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
