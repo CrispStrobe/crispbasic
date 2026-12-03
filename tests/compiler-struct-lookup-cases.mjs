@@ -227,6 +227,11 @@ export const lookupStructCases = [
         "name": "restored-local name numeric",
         "source": "PROCtest\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nPRINT a.0%\nEND\nDEF PROCtest\nLOCAL a{}\nENDPROC\n",
         "output": "26:No such variable\r\n"
+    },
+    {
+        "name": "absent global scalar structure actual",
+        "source": "ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\nPROCuse(a{})\nEND\nDEF PROCuse(p{})\nPRINT p.0%\nENDPROC\n",
+        "output": "26:2:No such variable\r\n"
     }
 ];
 

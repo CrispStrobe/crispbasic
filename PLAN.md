@@ -9,28 +9,46 @@ checkout of this repository without prior session context.
 
 ### Independent IDE compiler continuation
 
-The next compiler slice starts from the actual #79 merge `7d4e5a5e2db456eb9a9e294c439541b0afc4c173`.
+The compiler continuation starts from the actual #79 merge `7d4e5a5e2db456eb9a9e294c439541b0afc4c173`.
 The live intake found no open PRs and inspected 164 remote branch heads:
 128 are already in main ancestry; the 36 others are 34 evidence/qualification
 heads and two preserved historical diagnostic/superseded lanes. No competing
 IDE, structure or continuation implementation is pending.
 
-The unchanged 36-target plus native-binary64 audit was repeated before edits:
-74 attempts still refuse and emit no C. Independent native interpreter probes
-establish that `DIM pal{0%(15)}` declares a normal addressable numeric-named
-member: `pal.0%(5)=17` reads back correctly while untouched elements remain zero.
-Numeric names therefore have a bounded value-semantics implementation path;
-this finding does not provide raw structure layout, pointer or SYS support.
-The next acceptance gate is original compiler lexing plus fixed native/WASM
-reference comparisons, all target refusals, ownership tests and a fresh complete
-unchanged-IDE audit. Event handlers retain their existing refusal: registering
-an `ON CLOSE` handler without delivering events cannot qualify it.
+[#80](https://github.com/CrispStrobe/crispbasic/pull/80) implements original
+numeric and digit-leading member lexing, preserving literal spelling rather
+than converting member names to numbers. `DIM pal{0%(15)}` now compiles as an
+addressable, zero-initialized array member. Fixed native/WASM references cover
+scalars, strings, nested members, arrays, prototypes, copies and dimensioned
+LOCAL bindings. Review also repaired member lookup by both name and shape,
+No-such-variable error identity, decimal literals after typed values, and
+newly exposed declaration/path spacing boundaries. Undimensioned active LOCAL
+uses with divergent or crashing reference behavior explicitly refuse at runtime;
+stable direct-prototype Bad DIM and ordinary missing/PRIVATE errors remain
+catchable with their observed identities. Numeric DATA structure expressions
+retain an explicit, documented compilation refusal.
 
-The implementation is in progress on `work/ide-compiler-layout-20261203`.
-The local executor became unavailable after baseline/probe work, so checkpoint
-writes continue through the GitHub connector. Candidate execution and the
-trusted current-head/current-main hosted gate remain required before merging.
-See the [continuation record](validation/ide-compiler-layout-20261203/README.md).
+The fresh [unchanged-IDE audit](validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
+still has 74 attempts, 74 refusals and zero emitted C across 36 targets plus
+native binary64. SDLIDE now reaches the continued IF diagnostic at physical
+1866:67 instead of the numeric-member lexer refusal at 4882:52; TouchIDE still
+refuses its continued ON at 397:64. These are first diagnostics, not a complete
+inventory or an execution result. Events, raw layout, pointers and SYS remain
+unsupported for the original IDEs.
+
+Implementation and counterexamples are saved incrementally on
+`work/ide-compiler-layout-20261203`, including `d67e44c` and `f554a4e`.
+The executor recovered after an initial outage. Bounded local runs pass 465
+source tests (one platform skip), 1,525 native parity checks, 1,415 WASM-reference
+parity checks, 114 workflow-policy tests and the 97-program corpus audit. Late
+binding fixtures add 22 parity checks and 34 core executions. The compiler suite
+has 2,282 passes, 39 explicit skips and one retained LeakSanitizer/ptrace failure,
+reproduced identically on unchanged base main. Initial interrupted/failed logs
+are retained; the existing sanitizer gate is unchanged. The trusted
+current-head/current-main 27-job hosted gate remains required before integration. The
+[compiler roadmap](docs/ide-compiler-roadmap.md) separates seven concrete IDE
+compiler milestones from interpreter-backed packaging. See the
+[continuation record](validation/ide-compiler-layout-20261203/README.md).
 
 ### Native SDLIDE package continuation
 
@@ -1947,11 +1965,15 @@ than invent a second release or qualification contract.
       intended-OS IDE workflows and the versioned distribution gate. Do not
       infer release delivery from local packages or expiring CI artifacts.
 - [ ] Scope independent whole-IDE compilation from the preserved originals:
-      anonymous/raw structure layout, continued ON/events, SYS/ABI and pointer
+      numeric member values and raw structure layout, continued IF/ON/events, SYS/ABI and pointer
       semantics, dynamic INSTALL/RUN/CHAIN/EVAL, libraries and host services.
       Add original clean-room implementation and independent anchors per
       construct, or preserve clear source-mapped target refusals. Removing
       unsupported IDE code does not establish support for the original IDE.
+      [The seven compiler milestones](docs/ide-compiler-roadmap.md) now define
+      these acceptance boundaries. PR #80 implements the bounded numeric-member
+      value slice; qualification remains separate from implementation and from
+      complete unchanged-IDE compilation.
 - [ ] Let Brickwright adopt an immutable qualified supplier revision and run
       its own production editor build and GUI checks; CrispBASIC runtime builds
       alone do not qualify the Brickwright web/PWA/Tauri application.

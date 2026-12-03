@@ -1,0 +1,220 @@
+# Independent IDE compiler roadmap
+
+This is the implementation sequence for independent whole-IDE compilation under
+[PLAN Priority 20](../PLAN.md#priority-20-full-ide-execution-packaging-and-compilation-boundaries).
+The identifiers below are local work items within that priority. They do not
+replace shared SC/EM/W64 tasks or add commitments to another repository.
+
+The [IDE build guide](ide-build-status.md) covers interpreter-backed packaging;
+this document scopes independent BASIC-to-C compilation of the original IDE.
+
+## Starting point and acceptance rules
+
+The [source lock](../ide/upstream.lock.json) pins unchanged SDLIDE and TouchIDE
+at BBCSDL `6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f`. The
+[audit script](../scripts/audit-ide.mjs) verifies hashes and decodes outside the
+independent compiler before attempting each catalog route.
+
+The historical 36-target catalog plus native binary64 produced 74 refusals
+and zero C for two IDEs. Each later audit belongs to its exact source inputs.
+
+Every milestone below must preserve these rules:
+
+- Keep `src/compiler/` and `src/source.mjs` original BSD-3-Clause code.
+  Interpreter execution and permitted sources may specify behavior; do not
+  import its tokenizer, parser, evaluator or detokenizer into the compiler.
+- Preserve original IDE files and hashes. Reduced examples are independent
+  anchors; deleting unsupported IDE code does not qualify the original IDE.
+- Match observable values, byte output, side effects, ownership, errors and
+  source locations. Unsupported forms and targets must fail explicitly.
+- Keep numeric profiles, pointer models and host ABIs distinct. Binary64
+  numbers are not an exact arbitrary signed-64-bit or pointer contract.
+- Retain compact profiles' language and resource limits. A desktop IDE is
+  not an acceptance requirement for MCU/retro compact targets.
+- Re-run the unchanged-source audit after each compiler slice. C emission,
+  native linking, GUI execution and release delivery remain separate results.
+
+Use the existing test families, exact-source receipts and trusted integration policy.
+The [global invariants](../PLAN.md#global-invariants-apply-to-every-item) and [.github workflow contract](../.github/README.md) remain authoritative.
+
+## Why the first diagnostics are late in the files
+
+The historical SDLIDE refusal was `%` in `DIM pal{0%(15)}` at 4882:52;
+TouchIDE refused its continued ON CLOSE at 397:64. The
+[candidate audit](../validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
+still records 74 refusals and zero C: SDLIDE now reaches continued IF at
+1866:67; TouchIDE retains 397:64. Whole-file lexical/continuation checks precede
+statement parsing, so removing a refusal can expose an earlier source position.
+
+Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
+`HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
+TouchIDE uses `*ESC OFF` at line 6 and both a `SYS(...)` query and a `SYS`
+call at line 9. Both depend on system variables and external libraries.
+
+Report the removed boundary without inferring support for the remaining program.
+
+## P20-C1 — Digit-leading structure member value semantics
+
+**Status: implemented in [PR #80](https://github.com/CrispStrobe/crispbasic/pull/80);
+qualification in progress.**
+
+The name `0%` in `DIM pal{0%(15)}` is an addressable member: the reference
+accepts expressions such as `pal.0%(5)`. It must not be treated as anonymous
+padding or discarded because its name begins with a digit.
+
+Member spellings remain exact (`0%` differs from `00%`; `1E2` from `1e2`).
+Arrays, nested members, strings, prototypes, parameters and dimensioned scopes
+compose with existing structure values. Numeric reference paths must remain
+adjacent; typed intermediate members in all nested reference chains refuse.
+Outer declarations require unsuffixed adjacent `name{` and adjacent `{(`.
+Numeric DATA structure expressions
+refuse whenever a numeric READ exists; quote literal DATA in mixed programs.
+String-only literal DATA retains its supported behavior. Active undimensioned
+LOCAL use has an explicit runtime unsupported diagnostic, except direct
+prototype use retains Bad DIM (10); ordinary missing/PRIVATE/restored-null
+lookup gives No such variable (26). The `@` boundary and binary64 numeric `%%`
+refusals remain. See [the precise contract](../COMPILER.md#digit-leading-structure-members-and-lookup-boundaries).
+
+Acceptance:
+
+- Declaration, indexed access, assignment, copying, parameters and existing
+  ownership match the reference for admitted member forms.
+- Independent anchors cover nested structures, relevant member types,
+  dimensions, repeated declarations, errors and scope restoration.
+- Native/binary64 reference comparisons, C99 target emission/refusals,
+  sanitizer checks and selected actual-WASM execution cover the new forms.
+- Existing compact structure refusals remain explicit on every compact route.
+
+This milestone concerns member values and identity. It does not expose a
+contiguous BBC-compatible layout, turn a structure into a native pointer,
+or permit the IDE's `SYS "SDL_memcpy"` palette operation.
+
+## P20-C2 — Hosted memory, layouts and system variables
+
+**Status: open.** Specify an explicit hosted memory profile before admitting
+raw structure or interpreter-memory operations. Do not silently reinterpret
+existing ordinary structure implementation objects as native memory.
+
+Define scalar widths, floating representations, byte order, alignment,
+structure/array layout, string descriptors, address lifetime, address-of and
+indirection. Distinguish logical BASIC addresses from native pointers and
+specify the required conversions.
+
+The IDE uses system values including `@platform%`, `@lib$`, `@dir$`, `@hwnd%`,
+`@memhdc%`, `@vdu{}` and members of `@char`. Provide each through a documented
+host contract or retain explicit refusal. `HIMEM`, `PAGE` and related names
+need their own defined compiled behavior.
+
+Acceptance:
+
+- Independent fixtures verify byte images and offsets on each admitted data
+  model, including signedness and pointer-width boundaries.
+- Aliasing, copying, native writes, scope exit and allocation failures preserve
+  specified values and ownership without relying on C undefined behavior.
+- Missing values, unsupported layouts and invalid conversions retain exact
+  diagnostics; ordinary value-only structures continue to work.
+- Palette and descriptor buffers have byte-level anchors before native calls.
+
+## P20-C3 — Native ABI, SYS and host providers
+
+**Status: open.** Build native calls on the qualified memory contract. Define
+argument/result types, calling conventions, integer/pointer conversions,
+strings, out-parameters, callback lifetime and native error behavior per host.
+
+The original IDE contains Windows and SDL call paths. A supported host must
+resolve its actual selected path without changing the source. Unused platform
+branches must not accidentally invoke foreign providers.
+
+Start with a bounded provider inventory from the locked sources. Dynamic
+symbol lookup, `SYS(...)` availability queries, unnamed addresses and callbacks
+are separate capabilities; a fixed function table is not general FFI support.
+
+Acceptance:
+
+- Independent C providers verify argument order, exact values, out-parameters,
+  returns, missing functions and failure propagation.
+- Required SDL/OS calls execute against qualified providers on every admitted
+  ABI; dependency identities, notices and loading rules are recorded.
+- Preserve the production-license policy and explicit optional-tool limits.
+- Browser imports and native libraries retain separate implementations and
+  evidence. Native success does not establish a browser SYS provider.
+
+## P20-C4 — Libraries and dynamic source services
+
+**Status: open.** Inventory actual INSTALL, library, callable-definition and
+dynamic-expression requirements in each IDE and its dependency closure.
+The [development resource manifest](../ide/resources.lock.json) is useful input;
+packaged files do not establish independently compiled library semantics.
+
+Implement deterministic static linkage where it preserves original behavior.
+Keep dynamic loading/replacement, name resolution, scope, errors and lifetime
+as explicit additional contracts. EVAL or other required dynamic source
+services need original, independently qualified implementations. Executing the
+IDE body through an interpreter fallback does not qualify its compilation.
+
+Acceptance:
+
+- Missing/duplicate definitions, load order, repeated loads and failed loads
+  have independent anchors and preserve the specified prior state.
+- Every admitted dependency has immutable source identity and a compiled or
+  explicitly declared native-provider implementation.
+- Optional add-ins remain excluded until their loading/ABI behavior qualifies;
+  their presence as files is insufficient.
+
+## P20-C5 — Program launch, files and resource lifetime
+
+**Status: open.** Specify RUN, CHAIN, OS commands and child-program behavior:
+arguments, working directory, byte paths, environment, status, cancellation
+and resource ownership. An explicitly declared external runtime may execute
+the user's edited BASIC program when that is the supported original workflow;
+it must not replace independent compilation of the IDE itself.
+
+Acceptance:
+
+- Exact open/save/reopen bytes, spaces/non-ASCII paths, child success/failure,
+  repeated launch and relocated resources are exercised.
+- Parent exit/cancellation cannot prematurely remove resources still owned
+  by a child. Errors preserve the editor's specified recovery behavior.
+- Retain launch-limit counterexamples, including the pinned Linux runtime's
+  259-byte RUN command-copy limit and `/dev`-path behavior.
+- Browser virtual files and process substitutes have an explicit contract;
+  they cannot inherit native process assumptions without qualification.
+
+## P20-C6 — Physical-record control and event handlers
+
+**Status: open.** Extend continuations with original physical-record semantics.
+Do not globally join continued IF, ELSE, ON and handler bodies: existing
+fixtures show skipped branches and registration scanning physical records
+differently from expression continuation.
+
+Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
+contract, including LOCAL save/restore, OFF, event values, safe-point delivery,
+interrupt return and error handling.
+
+Acceptance:
+
+- Anchors cover registration without execution, local restoration, nested and
+  repeated events, handler RETURN/QUIT/errors, and exact continued locations.
+- Event delivery works during the relevant WAIT, GET and INKEY operations.
+- Real GUI close/cancel and timer/mouse interactions execute per provider.
+  Registration-only programs cannot qualify event delivery.
+- Missing providers and unsupported control forms still refuse; accepted
+  handlers cannot silently become no-ops.
+
+## P20-C7 — Unchanged whole-IDE qualification
+
+**Status: open.** Audit, compile, link and execute each exact locked source
+with its complete declared library/provider closure after those contracts
+compose. Qualify Linux x86-64/AArch64, macOS x86-64/ARM64 and Windows
+x86-64/ARM64 individually as implemented. ARMv7, browser and mobile execution
+require separate evidence; no host inherits another's result.
+
+Exercise open/edit/exact-save/reopen/run/return/quit, recovery from child/file
+errors, menus, debugger, admitted add-ins, multiple invocations and relocation.
+Retain source/head/base/tree identities, dependency/artifact hashes, real
+outputs, failures and explicit exclusions.
+
+Durable packages, installation, signing/notarization and consumer adoption
+remain under [Priority 19 and the shared roadmap](ack-em-roadmap.md). This work
+does not advance an ACK/EM backend, change a supplier pin, publish a release
+or qualify Brickwright's editor by implication.

@@ -8,6 +8,7 @@ import {structArgumentCases} from './compiler-struct-argument-cases.mjs';
 import {numericStructCases, numericStructNativeCases, numericStructLexicalCases,
     numericStructLexicalNativeCases, numericDataStructRefusals} from './compiler-struct-numeric-cases.mjs';
 import {lookupStructCases} from './compiler-struct-lookup-cases.mjs';
+import {bindingStructCases} from './compiler-struct-binding-cases.mjs';
 
 export const structCases = [
     {
@@ -281,7 +282,7 @@ export const structArrayArgumentCases = [
 ];
 
 export function registerCompilerStructs({name, createSession, numericProfile = 'native-bbcsdl'}) {
-    for (const fixture of [...structCases, ...numericStructCases, ...numericStructLexicalCases, ...lookupStructCases,
+    for (const fixture of [...structCases, ...numericStructCases, ...numericStructLexicalCases, ...lookupStructCases, ...bindingStructCases,
         ...(numericProfile === 'native-bbcsdl' ? [...numericStructNativeCases, ...numericStructLexicalNativeCases] : []), ...structDimCases, ...structDimAllocationCases, ...structArrayQueryCases,
         ...structArrayArgumentCases, ...structArgumentCases]) {
         test(`compiler structs / BBCSDL ${name}: ${fixture.name}`, async t => {

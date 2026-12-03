@@ -11,6 +11,13 @@ package route while retaining the directory route. Native macOS/Windows package
 qualification remains open. The independent BASIC-to-C compiler still refuses
 the complete SDLIDE and TouchIDE.
 
+[PR #80](https://github.com/CrispStrobe/crispbasic/pull/80) begins the independent
+compiler work with digit-leading structure member values, including the
+`DIM pal{0%(15)}` declaration. Qualification is in progress. This removes a
+specific member-name boundary; it does not supply raw memory layout, SYS/ABI,
+system variables, dynamic services or event handling. The
+[compiler roadmap](ide-compiler-roadmap.md) defines those remaining gates.
+
 Three separate deliverables matter here:
 
 | Deliverable | Current position |
@@ -377,20 +384,55 @@ npm run --silent audit:ide -- --upstream .build/BBCSDL > .build/ide-audit.json
 
 The [audit script](../scripts/audit-ide.mjs) verifies each locked binary's size
 and SHA-256, decodes it outside the independent compiler, and attempts C
-generation for all 36 current catalog targets plus native `binary64`: **74
-attempts, 74 refusals, no emitted C**. This refreshed
-[audit](../validation/ide-packaging-20261203/validation/ide-audit-current-main.json)
-includes the independently merged EM22 route; the earlier 35-target/72-attempt
-receipt remains historical evidence. Native probes enable the existing file-I/O
-and graphics opt-ins. Both IDEs pass interpreter source preparation.
+generation for every catalog target plus native `binary64`. The historical
+[#79 audit](../validation/ide-packaging-20261203/validation/ide-audit-current-main.json)
+has 36 catalog targets, including EM22: **74 attempts, 74 refusals, no emitted
+C**. Its native probes enable file-I/O and graphics; both IDEs pass interpreter
+source preparation. The earlier 35-target/72-attempt receipt is also historical.
+Neither snapshot qualifies the later #80 compiler changes. Their historical
+first diagnostics remain preserved below.
 
-| Unchanged program | First compiler refusal |
+| Unchanged program | First compiler refusal in the historical #79 audit |
 | --- | --- |
 | SDLIDE | `unsupported-syntax`, physical line 4882, column 52: the `%` in the numeric-named structure field declaration `DIM pal{0%(15)}`. |
 | TouchIDE | `unsupported-continuation`, physical line 397, column 64: its continued `ON CLOSE LOCAL IF ...` handler is outside the compiled continuation subset. |
 
-These are first diagnostics, not a complete list of missing language/runtime
-features. Fixing either first refusal does not establish whole-IDE compilation.
+The [#80 candidate audit](../validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
+repeats all 74 attempts against the same locked originals: **74 refusals, zero
+emitted C**, with both interpreter preparations accepted. All 16 recorded
+source-input hashes were checked unchanged before and after the audit.
+
+| Unchanged program | First compiler refusal in the candidate audit |
+| --- | --- |
+| SDLIDE | `unsupported-continuation`, physical/BASIC line 1866, column 67: a continued `IF` is outside the compiled continuation subset. The historical numeric-member lexical refusal is removed. |
+| TouchIDE | `unsupported-continuation`, physical/BASIC line 397, column 64: the continued `ON` handler remains outside the compiled continuation subset. |
+
+These are whole-file scanner diagnostics, not the earliest source-order
+dependencies. SDLIDE already uses OS commands at physical line 14 and
+interpreter-memory names at 17; TouchIDE uses an OS command at 6 and SYS at 9.
+Fixing a later scanner refusal may therefore expose an earlier parser refusal.
+It does not establish whole-IDE compilation.
+
+The #80 member-name implementation preserves exact spellings, arrays, nested
+structures, strings, prototypes, parameters and dimensioned scope. Its value
+model admits `pal.0%(5)` without claiming a native address for `pal{}`. Typed
+nested reference chains and whitespace separating numeric reference paths are
+explicitly refused. Outer declarations require an unsuffixed adjacent `name{`
+and, for structure arrays, adjacent `{(`. `@` names and binary64 numeric `%%`
+members remain outside
+the new surface. Numeric DATA structure references retain a conservative
+source-wide refusal when any numeric READ is present; quoted literals and
+string-only literal DATA have their separate supported behavior.
+
+Active undimensioned LOCAL structure use has an explicit, untrappable runtime
+unsupported diagnostic, except direct prototype use retains Bad DIM (10).
+Ordinary missing/null PRIVATE/restored-null member lookup retains No such
+variable (26). These boundaries are specified in the
+[compiler guide](../COMPILER.md#digit-leading-structure-members-and-lookup-boundaries);
+they do not imply compatibility for undefined interpreter memory behavior.
+The current-head hosted qualification gate remains pending; this audit neither
+links an IDE nor executes a generated IDE application.
+
 Further work must preserve the originals and qualify their event handling,
 library/native interfaces, memory operations and program-launch behavior in
 bounded slices. The compact MCU/retro profiles retain their existing resource
