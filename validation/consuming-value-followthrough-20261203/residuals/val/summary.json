@@ -1,0 +1,6 @@
+{
+  "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL PROCrecord:ENDPROC\nn=VAL(STRING$(6000,\"9\"))\nENDPROC\nDEF PROCrecord\nIF i%=1 THEN PRINT ;ERR;\":\";REPORT$\nENDPROC\n",
+  "native": "done\r\n",
+  "wasm": "20:Number too big\r\ndone\r\n",
+  "classification": "Preexisting reference difference; excluded from portable fixed-anchor suite."
+}

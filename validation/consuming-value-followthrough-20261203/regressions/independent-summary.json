@@ -1,0 +1,54 @@
+{
+  "testLocalCommit": "a55d142",
+  "testRemoteCommit": "c84bc4bf8ff2f9f3ac8795300582eee447c94aca",
+  "baseline": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+  "runtimeCandidate": "eb821300a02fff8135645b8f44ff349bfa05e030",
+  "fixtures": 36,
+  "allocationFixtures": 28,
+  "independentReferenceExecutions": 72,
+  "independentReferenceSuccesses": 72,
+  "candidateCore": {
+    "tests": 129,
+    "pass": 129,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 135761.970687
+  },
+  "baselineOriginalControls": {
+    "tests": 9,
+    "pass": 1,
+    "expectedAllocationFailures": 8,
+    "originalSources": 4,
+    "profiles": [
+      "native-bbcsdl",
+      "binary64"
+    ],
+    "liveAllocationsAfterOneAnd25": [
+      2,
+      26
+    ]
+  },
+  "notes": [
+    "Four original sources verified byte-identical to evidence a57309d65ff7e30df46af04e85ffd8bb64811b7f.",
+    "Candidate core was relocated to /tmp with only compiler/fixture/helper imports rewritten to absolute paths; test bodies were unchanged.",
+    "Candidate allocator assertions verified equal live allocations after one/25 failures and an empty pending chain; exact before/after counts for originals are separately recorded by the runtime implementation lane.",
+    "ASan/UBSan uses detect_leaks=0 plus explicit allocator accounting as the repository existing local-probe pattern; this does not qualify the unchanged full-strength hosted LeakSanitizer gate.",
+    "No tests, reference expectations, workflows or production source changed after successful reference/candidate runs."
+  ],
+  "exploratoryResidual": {
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL PROCrecord:ENDPROC\nn=VAL(STRING$(6000,\"9\"))\nENDPROC\nDEF PROCrecord\nIF i%=1 THEN PRINT ;ERR;\":\";REPORT$\nENDPROC\n",
+    "native": "done\r\n",
+    "wasm": "20:Number too big\r\ndone\r\n",
+    "classification": "Preexisting reference difference; excluded from portable fixed-anchor suite."
+  },
+  "files": [
+    "consuming-value-reference-probe.mjs",
+    "consuming-value-references.json",
+    "consuming-value-reference-identities.json",
+    "consuming-value-original-identities.json",
+    "consuming-value-exploratory-references.json",
+    "consuming-value-baseline-originals.log",
+    "consuming-value-candidate-core.log",
+    "compiler-consuming-value-candidate.test.mjs"
+  ]
+}

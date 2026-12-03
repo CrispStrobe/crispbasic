@@ -1,0 +1,192 @@
+[
+  {
+    "name": "board-arduino_mega.build.json",
+    "bytes": 2495,
+    "sha256": "027ebf997a344230a561e8d361655cfacaed4b98fb2ff957920eaea7c404a098"
+  },
+  {
+    "name": "board-arduino_nano.build.json",
+    "bytes": 2495,
+    "sha256": "4f20b7b1e14437ff1081a3b6b9bcd132a3c3119a688d032469d1ada27df14e7b"
+  },
+  {
+    "name": "board-arduino_uno.build.json",
+    "bytes": 2494,
+    "sha256": "30c3d1061b850b1149e4e109b2ff716c72e72522d9f00436be55251dfbfa3cb8"
+  },
+  {
+    "name": "board-attiny85.build.json",
+    "bytes": 2491,
+    "sha256": "23f4d8a11ea01ddd5d6b3c164e640d0b2c59bd417e7bdba63bd03e64d3c759d3"
+  },
+  {
+    "name": "board-attiny88.build.json",
+    "bytes": 2491,
+    "sha256": "baca56d5da28359a33f52fba4600ee8e2f315599b6cad76ca1fda41655b7e161"
+  },
+  {
+    "name": "board-attiny88_qfn32.build.json",
+    "bytes": 2497,
+    "sha256": "eb8e53a7d1ed6ec8c25c6447dc161abde3cd0d4dba18e62b105968407644c52c"
+  },
+  {
+    "name": "board-calliopemini.build.json",
+    "bytes": 2495,
+    "sha256": "9ec7a6b69c7c44e211a32fce609bdf590ebbdc795cd1e690cdc4fc859f0e06db"
+  },
+  {
+    "name": "board-circuit_playground_express.build.json",
+    "bytes": 2509,
+    "sha256": "0fc5fd3283b6c4395de5202a8ccf9e434631cb9e14c66d80989da6627f6507e2"
+  },
+  {
+    "name": "board-eater6502.build.json",
+    "bytes": 2492,
+    "sha256": "28e61974f754cd1c05bd43fa0102b30842cc9bf919d580e675d1142e8be1102a"
+  },
+  {
+    "name": "board-esp32_4848s040.build.json",
+    "bytes": 2497,
+    "sha256": "eaf80df30886a39db92c3f9cbbae001d3a6b5cafd1e6b900d732ff1acb59237b"
+  },
+  {
+    "name": "board-esp8266.build.json",
+    "bytes": 2490,
+    "sha256": "fccc8ff61daf0bfb69800126d2bbcaccd657d0157cb0224e3fa418b2b6dbe55e"
+  },
+  {
+    "name": "board-mcu.build.json",
+    "bytes": 2486,
+    "sha256": "fde19701954e4ec34384c12ba1cc24368c33dd2cfbfde07b61565457da593bad"
+  },
+  {
+    "name": "board-microbit.build.json",
+    "bytes": 2491,
+    "sha256": "ed2d9f64d33887e9a4d91a2dac6443eb8927620b120cd86de6954102644f962a"
+  },
+  {
+    "name": "board-microbit_breakout.build.json",
+    "bytes": 2500,
+    "sha256": "d563c23b7e5849b55b71592f02239c49e6efa9facd5fa78a36fe885b7e23be1e"
+  },
+  {
+    "name": "board-pi_pico.build.json",
+    "bytes": 2490,
+    "sha256": "578176f66e5087c52b37c95eecd3fbe35c20700be864d40ff073196cb6287b8b"
+  },
+  {
+    "name": "board-pybadge.build.json",
+    "bytes": 2490,
+    "sha256": "2117f1cc1ef81430178645b028bc368ea54c93234fe016436a0d4502d1170a1e"
+  },
+  {
+    "name": "board-stc15_mcu.build.json",
+    "bytes": 2492,
+    "sha256": "3b4b31c4a26732a48770da0a9cbf2c1fb4d0a1b29c23857b9ff3db5a765274e4"
+  },
+  {
+    "name": "board-stm32f030.build.json",
+    "bytes": 2492,
+    "sha256": "4035e73d50d030c48ba53a18a3fc8891cc1cfd8012042d8667964f119e73c035"
+  },
+  {
+    "name": "wasm32-brickwright-binary-input.build.json",
+    "bytes": 1989,
+    "sha256": "8f34dbacac127e10d9092a7216474743a8508ffd8576db45b42348b480afaa74"
+  },
+  {
+    "name": "wasm32-brickwright-binary-vdu.build.json",
+    "bytes": 1871,
+    "sha256": "ddaf82120713142ddd62c2c05b4dd6d29826de15bfbb8c78ce56d72e01ec3129"
+  },
+  {
+    "name": "wasm32-brickwright-consuming-abs.build.json",
+    "bytes": 1938,
+    "sha256": "39f28d1966a7438bb5a99a11bb55db6312aaf47de27ada6703876f9ef147afb4"
+  },
+  {
+    "name": "wasm32-brickwright-consuming-assignment.build.json",
+    "bytes": 1945,
+    "sha256": "b667429fbad0604ac5fe00377df07bc42b4407e64ebc9d03746668abbf066bc6"
+  },
+  {
+    "name": "wasm32-brickwright-consuming-chr.build.json",
+    "bytes": 1938,
+    "sha256": "b1a39c55947fc10a38ffed184f9f248b9cd090547ce0f318b864495818473f3c"
+  },
+  {
+    "name": "wasm32-brickwright-consuming-unary.build.json",
+    "bytes": 1940,
+    "sha256": "602583fe185f07b3c7be1e9c40548573f62c02bda8c6b842ef7d16a0e5c45782"
+  },
+  {
+    "name": "wasm32-brickwright-error-trapping.build.json",
+    "bytes": 1939,
+    "sha256": "5948e2bede33ff6e35ba27cbb9b4eb1bbb1961da0661a152653f9e333c94aa9a"
+  },
+  {
+    "name": "wasm32-brickwright-nonzero-exit.build.json",
+    "bytes": 1874,
+    "sha256": "d73d2b803f02b50cc61532936207441da2817cdf3a212ae9080721f7ad0258ad"
+  },
+  {
+    "name": "wasm32-brickwright-portable.build.json",
+    "bytes": 1870,
+    "sha256": "788c065d4844a963448395956e37a76c57ca4710d2549344d3f53fdee06e0636"
+  },
+  {
+    "name": "wasm32-brickwright-return-parameters.build.json",
+    "bytes": 1879,
+    "sha256": "28556ad3534185f4d0f4a4c6c27c4ef645886a642ca71abdc4d23a9fc24ec2a6"
+  },
+  {
+    "name": "wasm32-wasi-binary-input.build.json",
+    "bytes": 1975,
+    "sha256": "d365fa29742bd021b725fcbb04aa7299a409d246366bd91ea94be9eb86767f7f"
+  },
+  {
+    "name": "wasm32-wasi-binary-vdu.build.json",
+    "bytes": 1857,
+    "sha256": "4c01621aa0b731f0607c2dc522a8c32210c37548d1f23a15cdd37e88059ffc98"
+  },
+  {
+    "name": "wasm32-wasi-consuming-abs.build.json",
+    "bytes": 1924,
+    "sha256": "bacf3028fed3fbcf036fb4767349814841c86a054e919a78e3b33057b6319cf2"
+  },
+  {
+    "name": "wasm32-wasi-consuming-assignment.build.json",
+    "bytes": 1931,
+    "sha256": "b89a255fc5ff2bb85a6025aa7d59dfdc5132277d9f3d3a2c4c2761586f803d8c"
+  },
+  {
+    "name": "wasm32-wasi-consuming-chr.build.json",
+    "bytes": 1924,
+    "sha256": "7cd2bae920ba3c00b28f54c76cb09cf984425244513ee08c36a965039640d9f7"
+  },
+  {
+    "name": "wasm32-wasi-consuming-unary.build.json",
+    "bytes": 1926,
+    "sha256": "61f49e4bb1b837df208aaa51251bda969cbede605cfa18d589a369cd4d4efa84"
+  },
+  {
+    "name": "wasm32-wasi-error-trapping.build.json",
+    "bytes": 1925,
+    "sha256": "b86e068a79ac04be6710b50ca209e817c399190bdaa4a31cb6b9511fa7f88a99"
+  },
+  {
+    "name": "wasm32-wasi-nonzero-exit.build.json",
+    "bytes": 1860,
+    "sha256": "6364c7aa4347eb3a02d4ac006d377cdb8ebb3e7d8261cf39c5c22039e93ef899"
+  },
+  {
+    "name": "wasm32-wasi-portable.build.json",
+    "bytes": 1856,
+    "sha256": "3f4c521634a4bfdb9353a6163e59abbed2c2add96b385065294188f32a702a08"
+  },
+  {
+    "name": "wasm32-wasi-return-parameters.build.json",
+    "bytes": 1865,
+    "sha256": "0d88ae5e3acbec83d3f17857771b56aca5dc9cec770dd0dcc7883f7007a9eab1"
+  }
+]

@@ -1,0 +1,744 @@
+{
+  "results": [
+    {
+      "name": "consuming value preserves the original ABS rejection",
+      "sourceSha256": "b9706ce0c33a4be43dabf8fe4a7d88f36d72743f9a4ff603619e9a5bfc838e98",
+      "expected": "done\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "done\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "done\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the original nested unary rejection",
+      "sourceSha256": "8ca4a30d0ced883eee6aba77a92c34ea03da6c1462fc424fd6fe92c099473441",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the original owned FN result assignment",
+      "sourceSha256": "93d4dd2a118fbc10c4722d47670acc9ae6159bfcc06c913d0795a37246b70042",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the original CHR$ rejection",
+      "sourceSha256": "b97bb74aec1200ddba4168038e1bd48e98cd511b911063bb0dda5ced59728742",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected INT argument",
+      "sourceSha256": "b0873643c2111736c2431a85bb6f5bbf319e9570563f08104c0502fd0ddeafbf",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected SGN argument",
+      "sourceSha256": "f6564d4ca5a109f29b7a97b6556f7c18c0eb5d27422aeca7b9b55df92d0c1180",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected SIN argument",
+      "sourceSha256": "1aa4621ee420b1f7c8d0757fc576cc70d938a8d8b6ac223b767a107d8d13d3b6",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected COS argument",
+      "sourceSha256": "f4f6c05727e65173cb130c59f0c90f16bca0125d41eb74d5cf11213c2d242ad9",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected TAN argument",
+      "sourceSha256": "871a1baebff73a3d7489121bcbad1ac510a18e0759daf08dd80ccbae1959722f",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected ASN argument",
+      "sourceSha256": "043893d6d67587858f184f71acc53a208765bca67aa333cc971522690433d22f",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected ACS argument",
+      "sourceSha256": "1b990504d3dab5330ff55bb5126c9899547b12a4b9e6a5182d995450bfdb1a74",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected ATN argument",
+      "sourceSha256": "df8320da2b0e722a9eb4607fc47740040f526204c2b568cb0b199517b10b0d19",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected EXP argument",
+      "sourceSha256": "fcfa16cbb9fdf0d36afa8f6892c3b919e173809f433903a7bbfd72f008e42bec",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected LN argument",
+      "sourceSha256": "864b36c47d7608e10ef87f676a94460fab869c07e5142e9a24300b05f10173b7",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected LOG argument",
+      "sourceSha256": "a2c3eee48020423d509bfc50270a6bda1be1c96fd1f24db2853dbeb08f529e94",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected RAD argument",
+      "sourceSha256": "9977169fb0e6c3ff2d7b0c26feba378d72e058791da32b32daaca67ad08ab8eb",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected DEG argument",
+      "sourceSha256": "862e86b5ce8e38f8f741335ce1580d2f273756695c870f4f3629c265639c2a83",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected RND argument",
+      "sourceSha256": "ddb517c0f86699cc25f2c52138eb79e13a6dbebd263c99c589fe0f3486b6afeb",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases a rejected STR$ argument",
+      "sourceSha256": "6280378cfb993bb76e40b87aa78a7e94c9f0002384f73aa4da8a8aedf9978392",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases an overflowing VAL string",
+      "sourceSha256": "86509bee91d7641f0cb61435491c73821a4ea189cf906f55c8bb229fb8b81cd1",
+      "expected": "20:Number too big\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "done\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "20:Number too big\r\ndone\r\n"
+        }
+      ],
+      "match": false
+    },
+    {
+      "name": "consuming value releases unary plus string input",
+      "sourceSha256": "ebd2571ed7208281dc75a0afb68607726287841ddfa7df7143117cfe7e5cd807",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases unary NOT string input",
+      "sourceSha256": "99d9b2f07a93a5175a95d29d012ac365579dbb9ad382ece34262d0bbc5c90500",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves nested SQR rejection cleanup",
+      "sourceSha256": "d64ab1d50b10172b070fac78df0864837847b235ef685636338cc704eddb96c0",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases rejected numeric array assignments",
+      "sourceSha256": "bfce2d2b6bcfc8cf7341b21fcdd1272cc416c486580d81ab4dca5c111a77d034",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases rejected structure member assignments",
+      "sourceSha256": "85e14ecfca574a2ab1db59dcf277065a4caa2f4e247e6c06660b5d60cf53b06d",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases rejected TIME assignment",
+      "sourceSha256": "0507fbdbd72dfd5b74a15cdade2e44d629fa5bf9f7ac4aa4cbc0de7618ce760c",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value releases rejected compound assignment",
+      "sourceSha256": "c677e72b2637d68086d0e93112815896de3dde3da25f6fb51ef7db0dd7d2fd45",
+      "expected": "6:Type mismatch\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the live alias after builtin rejection",
+      "sourceSha256": "a155814014ccabe7ddaaa26410b30d4a565d6a1310daf2c7f697b3343b274ec8",
+      "expected": "6:Type mismatch:128:120\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:128:120\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:128:120\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the live alias after unary rejection",
+      "sourceSha256": "259b8276f8ce620967646d65520754442ec2ce055125da32de6f0c27d0a2be00",
+      "expected": "6:Type mismatch:128:120\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:128:120\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:128:120\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves the destination and live alias on assignment rejection",
+      "sourceSha256": "76d53fde83af52db8344608ba01c175cdcafacf554f816be935057d1318a57f5",
+      "expected": "6:Type mismatch:7:128\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:7:128\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:Type mismatch:7:128\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves completed RETURN copyback before assignment rejection",
+      "sourceSha256": "d01436f8b987d39ad84c9577a21bdf3855b34b140755234cfc6540b32230d3da",
+      "expected": "6:7:copied:1\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:7:copied:1\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:7:copied:1\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value retains outer operands through local recovery",
+      "sourceSha256": "f255c8fbfcc907747847f0f52d0389cee667be2c4f5b0296a8c2bdf89dad4e36",
+      "expected": "134:caught\r\ndone\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "134:caught\r\ndone\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "134:caught\r\ndone\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value retains rethrow identity and outer handler scope",
+      "sourceSha256": "324e1176991feee3af3e346f7321a7ff389d580ea957b3a403004bfd08879e70",
+      "expected": "77:rethrown\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "77:rethrown\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "77:rethrown\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value retains continued builtin error coordinates",
+      "sourceSha256": "edc3dd933148ba8a229131f26de4c133b0407e27707ec188969f13674785ed6f",
+      "expected": "6:30:Type mismatch\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:30:Type mismatch\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:30:Type mismatch\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value retains caller coordinates after a successful FN result",
+      "sourceSha256": "b6132c0b33018ebf26d87f977b87b108a2503fa184942839a1bafb7def6455ff",
+      "expected": "6:30:Type mismatch:7\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:30:Type mismatch:7\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "6:30:Type mismatch:7\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves successful string builtin and alias ownership",
+      "sourceSha256": "c77e39bc33a3b4aee0678ef344312ae44dc3514c83e75bd19b433dce8feb01d3",
+      "expected": "done\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "done\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "done\r\n"
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "consuming value preserves successful numeric calls and stores",
+      "sourceSha256": "9a4adcd255c4ee3e396438fa86a6a211fcf6e2f7425baaa35c6c56721a156dca",
+      "expected": "7:-2:-1:-2:123:A\r\n42\r\n",
+      "references": [
+        {
+          "name": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "7:-2:-1:-2:123:A\r\n42\r\n"
+        },
+        {
+          "name": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "output": "7:-2:-1:-2:123:A\r\n42\r\n"
+        }
+      ],
+      "match": true
+    }
+  ]
+}

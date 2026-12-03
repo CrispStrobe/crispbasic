@@ -1,0 +1,1013 @@
+{
+  "normalization": "    /* Unary evaluation consumes its input. The numeric inspectors also serve\n     * borrowed/staged values, so rejected ownership must end here instead. */\n    if(value.string){cb_release(value);cb_fail(\"type mismatch: number required\");}\n",
+  "rows": [
+    {
+      "target": "native",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "041e43897b56fa8720742a87c67f2cf4a69e5413c0a91c1df69772b118fba420"
+    },
+    {
+      "target": "native",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a298fd13b720f3255e1caf38ed1c4a5fa15f1179cb21da1d231dad66b8abdac0"
+    },
+    {
+      "target": "native",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "735e43b49d09038ade88a805cc619e7644e134d2690796695763d2ee0dcbb160"
+    },
+    {
+      "target": "native",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "63368fc10ef1c70fcfad8824e8db8c1e179f01e35ac2b5b2aeea8083036d2952"
+    },
+    {
+      "target": "pico",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "9d830421f5a67236280816e9d11ea5af5b12ba797cbda1ca7b0db5b39706368a"
+    },
+    {
+      "target": "pico",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "4a15ae6dab55596aa500f6379aa1c2d2466cf7c90500617e7a5ce7a4731472fb"
+    },
+    {
+      "target": "pico",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "6b2b3ac22595ee9b79063b211ab3387e272ef21dccaecb298d59702aba830ed2"
+    },
+    {
+      "target": "pico",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "21446b1e6bc4b60e28c0dcf904d15770cfa6e14d30f1ed7ced9aba5332ef73b0"
+    },
+    {
+      "target": "arduino-uno",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "86b85324f1e5f7bd3ec9bb7a5bc1c006920ba6db67db229f46e21b527f5d80ed"
+    },
+    {
+      "target": "arduino-uno",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "b6c86701824521f75d483f86a7171df9c78602d7ba5342c980245d5c04215277"
+    },
+    {
+      "target": "arduino-uno",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "b127ec693cd486bad7ccd07eae17975bbf70bbc6a887d1b77d9ac1fac0c010d4"
+    },
+    {
+      "target": "arduino-uno",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "e7dceece2ac09d0eeac21b6739fe4571c83cf6129133b617a8be354071d10fda"
+    },
+    {
+      "target": "arduino-nano",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "231492b7cc31fb19cdd95c14c11c302efb7c44bed252a93c292c81807e59aec8"
+    },
+    {
+      "target": "arduino-nano",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "4a38e7f6e8670b2f3ae1781c114773ba161fd338c449f189fc3a0f812df2df69"
+    },
+    {
+      "target": "arduino-nano",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "e78e11c21746694a757ec1f6e57f31114d43e99db1bd909e67278d8e64e7da03"
+    },
+    {
+      "target": "arduino-nano",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "78953654f8592ebaed67108bfa881a7e8e2d49281ef7ecaf6296676317087d59"
+    },
+    {
+      "target": "arduino-mega",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "25b15d1570983287b262e17fe9f0c3f08aa5e28f35ba118d94fdf4b6bc93a342"
+    },
+    {
+      "target": "arduino-mega",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "c2c9806c288e00d76e7a1f969803c18ac7a37e6d26d7026f9ec1e7a1fc7cbdcd"
+    },
+    {
+      "target": "arduino-mega",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "1eeddfd6b16fe978b2e5528f899e01e992e9b4ee1f111ca012c72bced16f58b1"
+    },
+    {
+      "target": "arduino-mega",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "3be70e38abe87e501319bf1729ed9620d3c64dc4da103bd03dd61c9160defe52"
+    },
+    {
+      "target": "atmega168p",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "f2392fb6681d04b6e01326145b056f3addc3a56f3dc40f7bf36652351e73c849"
+    },
+    {
+      "target": "atmega168p",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "3720f8e94492c58f4e1ba8f048d0f9e0d3adb6e27e87922f452babd4a9888088"
+    },
+    {
+      "target": "atmega168p",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "33bc8e3aa5c9fe171a581ff1054ff3a2a3316f0d93de2e8a756f0725ea2b7fee"
+    },
+    {
+      "target": "atmega168p",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "ff74eb00e3f0639f84f557c9046576ae80273ccb0481561b72757209ca2819b6"
+    },
+    {
+      "target": "wasm32-wasi",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "0ea5455275d45fc177258caa92ac414112a8dd96e7ce3b7cf8768e60aa098632"
+    },
+    {
+      "target": "wasm32-wasi",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "e8059e5adec73ed5cf8fd91fa6b880cccf5e4b99c205e614ba2bdd466e3567fd"
+    },
+    {
+      "target": "wasm32-wasi",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "569152c1d50f903ae369f8930f4b5144727317f54477acadcb0eba46445d59b8"
+    },
+    {
+      "target": "wasm32-wasi",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "e43d916fabf7c6254e1da8ff593320f8e61a1881fdafea279ac16d0ba604207a"
+    },
+    {
+      "target": "wasm32-brickwright",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "8f2c70c053e4c70e95b1224de374f4e9ef5a12cad30a56ce96c3241cc4b2e84f"
+    },
+    {
+      "target": "wasm32-brickwright",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "50fc821c66f83d35f34ef3b7661de15c6da1be9db22ee0939226e017ead3382e"
+    },
+    {
+      "target": "wasm32-brickwright",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "1f7b54ccf343ab31e8a1f0c547743fdcf3aa10a10a4c84bad072a270c78953cb"
+    },
+    {
+      "target": "wasm32-brickwright",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "88c8b8a1275781172aa674f108c3afd102457c2fd7787feaa5f43a9e0e0da491"
+    },
+    {
+      "target": "microbit-v2",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "dc5599ea7e493e8a260bbb16ba6ff679a5141abfbc811b643bb8a5cb8ae763a6"
+    },
+    {
+      "target": "microbit-v2",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "c9a41d204f4517f13b3f712a4f6e7e634046846fd94c26664e8a2369e9ddd741"
+    },
+    {
+      "target": "microbit-v2",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "ee8bfc4941bb6c644d086b84e718f13e09bbf09fd681a335b9a03df5483a58c9"
+    },
+    {
+      "target": "microbit-v2",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "0ec90326f4cd44dd37167a39c3541b29435010ae490671ef938ebfc014dc5509"
+    },
+    {
+      "target": "esp8266",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "84835f8bf74c5cb120bfafeb7b41877c7ad0151c7d1d1cf6f5a33222f08de7f8"
+    },
+    {
+      "target": "esp8266",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5206256c7d539b3784d0deca449760e7d4bd933e3073b813ec852d2621bb70d9"
+    },
+    {
+      "target": "esp8266",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "2f1fa84af6a9f6d4da11eb6d24e7e8f635eaeb0a13f25406451bdadd5cb72c2d"
+    },
+    {
+      "target": "esp8266",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "261bbba44cd9a76501aa73c726f0ecb3bff33d092a7749e0080f3df5087ba1b5"
+    },
+    {
+      "target": "stm32",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "1f6b58a17622cb603080115018f8de420ed698430e9eebc319a6ddc7eb26fc46"
+    },
+    {
+      "target": "stm32",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "0c2026e485fe7285ae8b36ef1af200629c8d69e6b9f5bb6cbccfaf3686e541cf"
+    },
+    {
+      "target": "stm32",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "98bf2db1436daf50b84f30c36d3bb027519eb4b621d6095d771a4b5a8bfb46cd"
+    },
+    {
+      "target": "stm32",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "be31b974d16a9acb5e206b3cee3688479e3b76875fa9fe8f2c476673b5047ba1"
+    },
+    {
+      "target": "pybadge",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "62987e7cc78fc6ef4fefdf64d0fde9dc4a8bc1a34d6b577daf76baf2493beb12"
+    },
+    {
+      "target": "pybadge",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "fde873c25d0f3d0206ba93bea5ab7020a7a0491988c9800191fbbcd004f7ab41"
+    },
+    {
+      "target": "pybadge",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "7a9a7cf6f0e895646427ba0d5a8fa6cae214985622c4bffe34ceab24a7eb2750"
+    },
+    {
+      "target": "pybadge",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "237daaa41f1b862b76fd01923c1204dcda52a15567de8bc36d0893eb67ee4e6e"
+    },
+    {
+      "target": "esp32",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "d19a22e125f2847c239abf10702a4c0454b2f83f3bfb22a04f3ea3aa4a200e69"
+    },
+    {
+      "target": "esp32",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "cb48b750a317d60dc76a11df8b6ed2e3188d7326bd11e4176aec47e7235a3d83"
+    },
+    {
+      "target": "esp32",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "c4f08a635b35c7fb6da053a167c06f470cc79cf5b937acf18a2fa3a6430ba440"
+    },
+    {
+      "target": "esp32",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "8e294ebc5b8569498a1097e968e1a4d08b64c461764fecd3c641da56e3cbc7ae"
+    },
+    {
+      "target": "esp32-c3",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "d7e6a58e7015a55a56079580078b3010cc1acaf28647b694bd59b25d9c8d3ca5"
+    },
+    {
+      "target": "esp32-c3",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "53aa74572bdcdf663ceea13caabf9ca679a0c72bfee235a12b76097a11fefa76"
+    },
+    {
+      "target": "esp32-c3",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5a43d92ff11e13fcaf520758892d9e5eb08f6354fb9e908a6ef6d70daf60c8b3"
+    },
+    {
+      "target": "esp32-c3",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "917dd84ee35685e62e1af58103f310f9817dce3709c3060014abed6f9e5b338e"
+    },
+    {
+      "target": "esp32-s3",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "8401275b914ec79ceb91ab794e30fdd6be9bcf3de985f762e553abc4591a083f"
+    },
+    {
+      "target": "esp32-s3",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "d3c6aa11879832e68cef3564c8fb25deea3fa3275c0cfa7360336af2eddcf86a"
+    },
+    {
+      "target": "esp32-s3",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "3a7db6177779b4fe5d2251a93ea58811312a35d5ec96fd20a975e75ee7a06b57"
+    },
+    {
+      "target": "esp32-s3",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "741d2c3e6a3dc442ea6ff7b1d440056d71f84defef6c594478908f15f17004ee"
+    },
+    {
+      "target": "rp2040-sram",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "467a20958beb4cc65a180cac8865dad0fe7f6512f564393002631158f1295b0e"
+    },
+    {
+      "target": "rp2040-sram",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "da475e37c37de2c14a90544750ef1b05df2dadc349ba9ac6804e0647308d9102"
+    },
+    {
+      "target": "rp2040-sram",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "6d03d36b6b6cbc540137e175d7b43255676094bcae249574728c37f797af955e"
+    },
+    {
+      "target": "rp2040-sram",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5c4a41dc5d467b0919d06c92413822aa7da816d71cd93b00b8e4f04f2431418b"
+    },
+    {
+      "target": "riscv32",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "b82e8df45258305869e00419949be42f18e4e2f267a631174ab01a7a728d072f"
+    },
+    {
+      "target": "riscv32",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "70199d6b91181e9a9886a91aa06a762f952d85b4a455813aa51630b535da1abe"
+    },
+    {
+      "target": "riscv32",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "218351026edd69085fdc7f3c6fa8641f1feeb5b6cf609844ff4779a1082cf315"
+    },
+    {
+      "target": "riscv32",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "806ba5bee0e8198c75df07c31f7f8a6c15b8e396bdab9a650617ed25ad4b4061"
+    },
+    {
+      "target": "lx386",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "70e787da6a632f8336ae6af7bc7953abdd58cee3cf2703a5ccb04de2014afcf1"
+    },
+    {
+      "target": "lx386",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "849410b7ac435d44cca3ecab1916c0ea93e0401dbc79991a295fc546b0aa6696"
+    },
+    {
+      "target": "lx386",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "36bbc5c274c96a543126fa4d6e1d64a4a73c5c81b367099607281f707bc87c65"
+    },
+    {
+      "target": "lx386",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a58ca8d2b4cc560c2e8ddb639427a80f16a3f8b6b12d175fa7826f68fb2c27ac"
+    },
+    {
+      "target": "lxthumb2",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "70e787da6a632f8336ae6af7bc7953abdd58cee3cf2703a5ccb04de2014afcf1"
+    },
+    {
+      "target": "lxthumb2",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "849410b7ac435d44cca3ecab1916c0ea93e0401dbc79991a295fc546b0aa6696"
+    },
+    {
+      "target": "lxthumb2",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "36bbc5c274c96a543126fa4d6e1d64a4a73c5c81b367099607281f707bc87c65"
+    },
+    {
+      "target": "lxthumb2",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a58ca8d2b4cc560c2e8ddb639427a80f16a3f8b6b12d175fa7826f68fb2c27ac"
+    },
+    {
+      "target": "lxppc",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "70e787da6a632f8336ae6af7bc7953abdd58cee3cf2703a5ccb04de2014afcf1"
+    },
+    {
+      "target": "lxppc",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "849410b7ac435d44cca3ecab1916c0ea93e0401dbc79991a295fc546b0aa6696"
+    },
+    {
+      "target": "lxppc",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "36bbc5c274c96a543126fa4d6e1d64a4a73c5c81b367099607281f707bc87c65"
+    },
+    {
+      "target": "lxppc",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a58ca8d2b4cc560c2e8ddb639427a80f16a3f8b6b12d175fa7826f68fb2c27ac"
+    },
+    {
+      "target": "lx68k",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "70e787da6a632f8336ae6af7bc7953abdd58cee3cf2703a5ccb04de2014afcf1"
+    },
+    {
+      "target": "lx68k",
+      "name": "nontrapping-string",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "849410b7ac435d44cca3ecab1916c0ea93e0401dbc79991a295fc546b0aa6696"
+    },
+    {
+      "target": "lx68k",
+      "name": "trapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "36bbc5c274c96a543126fa4d6e1d64a4a73c5c81b367099607281f707bc87c65"
+    },
+    {
+      "target": "lx68k",
+      "name": "trapping-sqr",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a58ca8d2b4cc560c2e8ddb639427a80f16a3f8b6b12d175fa7826f68fb2c27ac"
+    },
+    {
+      "target": "cpm8080",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "e5b6c396a0bdcfd193a9a1433cd976a8561d504cc4ebe9278674703620009382"
+    },
+    {
+      "target": "cpm8080",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "cpm8080",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "cpm8080",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "cpmz80",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "af62ac21a0e10220c2100c5776708ea196d8a95195f180faaab56009285bd9a1"
+    },
+    {
+      "target": "cpmz80",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "cpmz80",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "cpmz80",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "msdos",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "a6b3205be4abafc42d9729dfe202e25e052aeca417db1430c4f3a03e59ad49eb"
+    },
+    {
+      "target": "msdos",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "msdos",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "msdos",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "unixv7",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "d178d719d1450dc5a0f30f8c3ea4053f17fc73efb9534494c6b3f26b49663c30"
+    },
+    {
+      "target": "unixv7",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "unixv7",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "unixv7",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "eater6502",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "57b7e26df31c0792ebdaf9dd9abb51968ac5723dafa523de30df6a9e2646e7f2"
+    },
+    {
+      "target": "eater6502",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "eater6502",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "eater6502",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbct",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5a92fa638f2585d87e298a447d6ccf790540a98a8665d319a0186e2fe6e7116d"
+    },
+    {
+      "target": "bbct",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "bbct",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbct",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbctiny",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5a92fa638f2585d87e298a447d6ccf790540a98a8665d319a0186e2fe6e7116d"
+    },
+    {
+      "target": "bbctiny",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "bbctiny",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbctiny",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbct6502",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "5a92fa638f2585d87e298a447d6ccf790540a98a8665d319a0186e2fe6e7116d"
+    },
+    {
+      "target": "bbct6502",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "bbct6502",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bbct6502",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "stc89c52rc",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "610b46027c21a5f6004d7660c06c8369097512df4c09916604a8a06f8ec585e2"
+    },
+    {
+      "target": "stc89c52rc",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "stc89c52rc",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "stc89c52rc",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "ataritos",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "3397561c34bef633ed1963b8b195f376c7fb7839e10e64ba2be62c9afe760e92"
+    },
+    {
+      "target": "ataritos",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "ataritos",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "ataritos",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "amigacpm",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "06f957916c6807769514647f4ff2b9cf18bde335d5dc86ddd7d3cc50dfdb5a76"
+    },
+    {
+      "target": "amigacpm",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "amigacpm",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "amigacpm",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "fuzix6303",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "96e6d94c4175d20d10961c3079f996030c065bde476257766d1dafd653cff18f"
+    },
+    {
+      "target": "fuzix6303",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "fuzix6303",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "fuzix6303",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "em44",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "3a72bf5f8bd124476c65b8b649df4d112dfba8e01e0ae1a4a9ec14d3d22fc3e4"
+    },
+    {
+      "target": "em44",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "em44",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "em44",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bk10dx",
+      "name": "nontrapping-numeric",
+      "outcome": "byte-identical-after-documented-runtime-normalization",
+      "sha256": "c819195a7718ab11e565e89581d29f4821d88ea237c4690e13db086fccbe9abe"
+    },
+    {
+      "target": "bk10dx",
+      "name": "nontrapping-string",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: only default and % signed32 variables are supported; strings must be literals"
+    },
+    {
+      "target": "bk10dx",
+      "name": "trapping-numeric",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 10,
+      "message": "main.bas:1:2: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    },
+    {
+      "target": "bk10dx",
+      "name": "trapping-sqr",
+      "outcome": "identical-refusal",
+      "ok": false,
+      "code": "target-profile",
+      "line": 1,
+      "basicLine": 1,
+      "message": "main.bas:1:1: portable-integer profile: ON ERROR handling requires the full C99 profile"
+    }
+  ]
+}

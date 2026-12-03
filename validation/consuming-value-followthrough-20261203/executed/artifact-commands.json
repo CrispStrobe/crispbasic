@@ -1,0 +1,51 @@
+{
+  "node": "v24.22.3",
+  "emscripten": "4.0.23",
+  "commands": [
+    {
+      "scope": "initial catalog-fix artifact snapshot",
+      "checkout": "29a40e7d6278761fd3655ab4bc12645d41aceab1",
+      "tree": "e9d82b4f572370269140c9f2f5133f5c6e051fa4",
+      "cwd": "/tmp/crispbasic-browser-7ba0349dba63",
+      "environment": {
+        "EMCC": "/workspace/scratch/c6ef72d47d2f/deps/emsdk/upstream/emscripten/emcc"
+      },
+      "argv": [
+        "node",
+        "scripts/verify-compiled-wasm.mjs",
+        "--error-trapping"
+      ],
+      "combinedLog": "browser-local/crispbasic-browser-7ba-build.log.gz"
+    },
+    {
+      "scope": "initial catalog-fix Chromium attempt",
+      "checkout": "29a40e7d6278761fd3655ab4bc12645d41aceab1",
+      "cwd": "/tmp/crispbasic-browser-7ba0349dba63",
+      "environment": {
+        "CRISP_BASIC_PLAYWRIGHT": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs",
+        "CRISP_BASIC_CHROMIUM": "/usr/bin/chromium"
+      },
+      "argv": [
+        "node",
+        "scripts/test-compiled-wasm-browser.mjs",
+        "--error-trapping"
+      ],
+      "combinedLog": "browser-local/crispbasic-browser-7ba-chromium.log.gz"
+    },
+    {
+      "scope": "integrated implementation artifact snapshot",
+      "checkout": "9f45886a7e4936f8405b2e40240d84837d9175d8",
+      "tree": "18bf432945856f5dc45ed819878f610e5f1e4cbd",
+      "cwd": "/tmp/crispbasic-qualification-7ba0349dba63",
+      "environment": {
+        "EMCC": "/workspace/scratch/c6ef72d47d2f/deps/emsdk/upstream/emscripten/emcc"
+      },
+      "argv": [
+        "node",
+        "scripts/verify-compiled-wasm.mjs",
+        "--error-trapping"
+      ],
+      "combinedLog": "artifacts-integrated/compiled-wasm.log.gz"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nCOLOUR STRING$(128,\"x\")\nENDPROC\n",
+  "sourceSha256": "99f5f9ffbdd8f73f07305d34d43b83abbdc82a00d7294c2eb6b739359c5115bb",
+  "references": [
+    {
+      "profile": "native-bbcsdl",
+      "status": "completed",
+      "backend": "bbcsdl-native",
+      "output": {
+        "0": 100,
+        "1": 111,
+        "2": 110,
+        "3": 101,
+        "4": 13,
+        "5": 10
+      },
+      "text": "done\r\n",
+      "diagnostics": "",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 13
+    },
+    {
+      "profile": "binary64",
+      "status": "completed",
+      "backend": "bbcsdl-wasm",
+      "output": {
+        "0": 100,
+        "1": 111,
+        "2": 110,
+        "3": 101,
+        "4": 13,
+        "5": 10
+      },
+      "text": "done\r\n",
+      "diagnostics": "",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 118
+    }
+  ]
+}

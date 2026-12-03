@@ -1,0 +1,23 @@
+{
+  "compilers": {
+    "baseline": {
+      "checkout": "/tmp/crispbasic-consuming-baseline-7ba",
+      "head": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+      "sourceHashes": {
+        "index.mjs": "927900f172ec92850f2a68ac0103cdf0c4b44848a78ce2a7226c3b568b41d1c1",
+        "runtime.mjs": "8bd5fceda3ffafa497219ffc82903c7d43ff0d51deb8bfd17e56585103e9de0d"
+      }
+    },
+    "candidate": {
+      "checkout": "/workspace/scratch/7ba0349dba63/runtime-cleanup",
+      "head": "eb821300a02fff8135645b8f44ff349bfa05e030",
+      "sourceHashes": {
+        "index.mjs": "47f1ec12f29ddf69779636487ebcae5629c78f0a0800eed67ab0b20decd22547",
+        "runtime.mjs": "ffd49e3eee0b57bb2ad92fe7551e999dd40194c4c6011e85d7091508a1d84311"
+      }
+    }
+  },
+  "sanitizer": "address,undefined",
+  "leakSanitizer": "disabled; explicit retained-allocation accounting is separate from required hosted LeakSanitizer",
+  "cc": "gcc"
+}

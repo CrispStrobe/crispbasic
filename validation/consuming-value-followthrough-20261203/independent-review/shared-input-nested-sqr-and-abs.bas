@@ -1,0 +1,12 @@
+s$=STRING$(32,"x")
+FOR i%=1 TO @COUNT@
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+ON ERROR LOCAL ENDPROC
+n%=ABS(SQR(FNvalue$))
+ENDPROC
+DEF FNvalue$
+=s$

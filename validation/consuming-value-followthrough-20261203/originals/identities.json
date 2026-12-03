@@ -1,0 +1,21 @@
+{
+  "evidenceCommit": "a57309d65ff7e30df46af04e85ffd8bb64811b7f",
+  "originals": [
+    {
+      "path": "validation/expression-em44-followthrough-20261203/expression/single-builtin-argument-residual.bas",
+      "sourceSha256": "b9706ce0c33a4be43dabf8fe4a7d88f36d72743f9a4ff603619e9a5bfc838e98"
+    },
+    {
+      "path": "validation/expression-em44-followthrough-20261203/independent-review/programs/residual-owned-unary-operand-inside-guard.bas",
+      "sourceSha256": "8ca4a30d0ced883eee6aba77a92c34ea03da6c1462fc424fd6fe92c099473441"
+    },
+    {
+      "path": "validation/expression-em44-followthrough-20261203/independent-review/programs/residual-owned-string-result-assignment.bas",
+      "sourceSha256": "93d4dd2a118fbc10c4722d47670acc9ae6159bfcc06c913d0795a37246b70042"
+    },
+    {
+      "path": "validation/expression-em44-followthrough-20261203/independent-review/programs/residual-single-chr-rejection.bas",
+      "sourceSha256": "b97bb74aec1200ddba4168038e1bd48e98cd511b911063bb0dda5ced59728742"
+    }
+  ]
+}

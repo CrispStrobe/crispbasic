@@ -1,0 +1,946 @@
+{
+  "candidate": "eb821300a02fff8135645b8f44ff349bfa05e030",
+  "baseline": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+  "results": [
+    {
+      "id": "report-result-rejected-by-store",
+      "source": "FOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=FNreport$\nENDPROC\nDEF FNreport$\nON ERROR LOCAL =REPORT$\nERROR 77,\"private error\"\n=\"unreached\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "eb3cdb996829519b07f2344c70e8f319252e327750650c0a64d0bf14e797d62e"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=26 pending=0\n",
+          "cSha256": "3567f2e0278333cad015c30cf7d96d9e24e16c5355653fdb059afd5df89c46c8"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "5c96df0b50fbbef9f5229263245982fc46478be94dff28632dbcbc231b651b38"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "c37714fdb39d7e09f96fe043b4e8904a0b771c6e3cf199f1ac4c450233b11ab3"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "44cefec403745e4312639a261f21454bee43cfbe1763da51f32d486152ff5908"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=26 pending=0\n",
+          "cSha256": "a0c1e3e58052c66c75abc9d898417fa51d9fd19275a956b5c8b0e9d4df8bbe2f"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "6e5e40fa9e7ab2a26e1be8ebd87e165fcf6c22336676f43718e2b3bd2a263f0e"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "2b59cdb1de269443799aac92e6bee4350d24114b4c02736762f6f2f7210403bc"
+        }
+      ]
+    },
+    {
+      "id": "report-result-rejected-by-sqr",
+      "source": "FOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=SQR(FNreport$)\nENDPROC\nDEF FNreport$\nON ERROR LOCAL =REPORT$\nERROR 77,\"private error\"\n=\"unreached\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "9589cdbdc421f0d36f0fcdd6e14d370d002f7ea0d19306223697934883c91002"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "7a31b3911b63caf3b47e35afafc4f98b9a3d81764b035a032fd391f0a25578b3"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "f3ccddbf94aaebc9bb593c2b19035785eac4ca743c02d37809a190e26565de8c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "4cd9b608ecc646a15c382dfe2f19e2b204811520def7f734b0a9d80ed314c296"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "7df877bfcafdd5d8a2c0b18d3d10e1daee594350366e902df633e39e754ec77f"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "149c478dcabed6efbc71117cef0ff3f9c2981598a8117281c9e5dc5565c67ba1"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "b28e80aaba4e27aec09b214ee71160556f619166f33006271305599c1a956f7c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "dd0e65f0f4eb7657d6f2532ef3129ebbf6f9288adf3f1058cf3b858b40e12d24"
+        }
+      ]
+    },
+    {
+      "id": "outer-owner-and-nested-report",
+      "source": "FOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(8,\"a\")+FNlocal$\nIF s$<>STRING$(8,\"a\")+\"Type mismatch\" THEN ERROR 99,\"wrong\"\nENDPROC\nDEF FNlocal$\nON ERROR LOCAL =REPORT$\nn%=ABS(STRING$(12,\"b\"))\n=\"unreached\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "8811a327148df52cccfa56dad7bf7a78ebc2779c1b9644bf1b055ff7aa2d519f"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=27 pending=0\n",
+          "cSha256": "4f1927e25409512e38331a90ba0deaf478a61e30e8116690f36bec7fc905543c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "ef2c51e65bee4bf341610c2c6dc750c26e70a0e46a17b9d412dc29f689e4f6e7"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "6ec543c786482301eb5733887100687dc93aaea242cb68c0be7879dcd3d843a7"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "e6dd10b19e6ede5c8d693a9b270a3fdbc1b397d8e757e0ccb0acb61afdfc6a1c"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=27 pending=0\n",
+          "cSha256": "996028ecb28b8a08801315887931d8b3b7720500215ab4f480ac2bf0ec22aff3"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "7f2db99c966a5234cdfff2c663261e1f6bfb9f189d789ea762a683df3042ab4c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "85e1d4d048443184f5e9f8cfa20c5fa1946fc347345f4a8d241ea31408dc62f8"
+        }
+      ]
+    },
+    {
+      "id": "self-compound-string-and-single-builtin",
+      "source": "FOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nLOCAL s$,r$\ns$=\"ab\":s$+=s$:s$+=RIGHT$(s$)\nr$=LEFT$(s$)\nIF s$<>\"ababb\" OR r$<>\"abab\" THEN ERROR 99,\"wrong\"\nENDPROC\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "807c26e3ac603343ccc226b772bb40876f06944455d8dc5356e5da3e68870ef1"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "3469ecc7dbe00901e213382c56b83accc2b967d20ec8c62001a8da6fb12fe433"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "7ab92773750841299471333bd70f38d4f9dc59b6f3f5110d5a0f766c47dbdb7f"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "a07bc11875cdac6e2d3fb21b81ab008603c027b02d840c89beb9c2d6a95643ae"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "b51524c1777a895722dcfab1cdff979be74d8e53605229016c60c7cbfb2eaed6"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "59de4ed7b7d23f391c90b0bb72d7c8ca835844fd5b9b0fe49c870f4a4a3cfe5c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "171239797604c7268c3b655f7c5d3382aa4a70b41fc995d27b12d3f11741b0f2"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=0 pending=0\n",
+          "cSha256": "ae3d93902d0496014a20056526e3fb06a29d132956a5ad0f0267e87ff50d722e"
+        }
+      ]
+    },
+    {
+      "id": "shared-input-nested-sqr-and-abs",
+      "source": "s$=STRING$(32,\"x\")\nFOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=ABS(SQR(FNvalue$))\nENDPROC\nDEF FNvalue$\n=s$\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "5648740be8b8df667fb5c33668720a1a08c27342504f9e443f82ffc30afb1472"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "4f00ec417cc2ea2199ddec86f940daa2ddc766e614d3a1ed268aea682aca1f95"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "8844778a18f31d1c0758c99aad8c61ecda903c55cd2b3399752d5d35c2ea764d"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "4073b2336fa9e4219e45068c16222d97864c5ce4db871da0cb218131b126a890"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "978626bf78fa18fb50f1e080d11971178beafa8beb656046a59338f458cf1284"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "9dbfc1c86aa75a5e65e258b6c33bc54c68f199ba7caf359f9dc1e5589cd0c86f"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "26626b7e8c51ab33be9a1fd77e6e12e2a8fb25c530a306a3eca22cf7a5d33bbb"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "8372315b260074636f919b58d4d0654c4363fdea9ca4a1d778fd2f95a8a6f542"
+        }
+      ]
+    },
+    {
+      "id": "local-recovery-retains-outer-single-builtin",
+      "source": "s$=STRING$(32,\"x\")\nFOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=LEN(FNlocal$)\nIF n%<>32 THEN ERROR 99,\"wrong\"\nENDPROC\nDEF FNlocal$\nON ERROR LOCAL =s$\nn%=SQR(s$)\n=\"unreached\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "fef0dff0ce4e3af474800bea708799af0a4a5efda010b28b7f2eaeb36612eaf9"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "2a11cbbd9943ea953fb31813caa2c631ded2f46e2425d665c5ded2e4ff7f3f75"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "f3435cdf4ac77aba8a28250dccdcd28ea6bf9ac107435547b03fdee55808354e"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "5dff75577a6351f99648a5799bc61f447668bb696e4752d2c30acecd819de45d"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "0743e4bb9c7c4de601592bac917308c3bf29be2e44532d1cb688e17e46f19ca4"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "34b4ff5685a0247dae2022a0d1351842bbfa499573c2be03e6bf984a09658d05"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "5321ab3d0dee103949d3ce79f1a09b192c2d799835adb31d1f0b547389c552ee"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "d556fad327a7aa08f46f698fa13b71999853a83031b305157f7fd48d334e0950"
+        }
+      ]
+    },
+    {
+      "id": "compound-value-failure-keeps-live-alias",
+      "source": "s$=\"live\"\nFOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$+=FNnumber\nENDPROC\nDEF FNnumber\n=7\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "ce3b738b6a9fc168b65c46f0a513432079a62d372ab2fc5754fe283c154df0c3"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "8075bafa6b6615291e10e0251fd911b77a8232faff71953611db7e698cdfee8d"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "4d15cf054061fadfa1405b29dd58831ec70e67732927a8a251e83e4ec73357b6"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "c501f192f184b0decc6863665c83b944267f7c282abfe995ee9d8ea215eb0980"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "b4c9a61124bff3b8f784aa17a9376d04a0e4a706b821ffb0369889c2a22496dd"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "11a2c8f5849f45ccc8088014febf83fdda8e4d5d2c5a8a40afc6b4c9e0eb8005"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "fcf814cad7d85535cf1be0e6820c93d1910069b631fe17251d980ce2a27af20e"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "3a9932246fd793e332d0c704265646ec457c3edd41b89d71b12e3b18ed30e53b"
+        }
+      ]
+    },
+    {
+      "id": "deferred-data-unary",
+      "source": "DATA -\"bad\"\nFOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nRESTORE\nREAD n%\nENDPROC\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "a3d0a73b744f4e13ebc42db748d5fbbfe202e3fbe988465bf0d7d3e13daaff5c"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=26 pending=0\n",
+          "cSha256": "b5595ecd95fc0179dd45adc003b13acaa95e9ae0e615d89db69f2f02cdcfe5e9"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "480f675bf31108b81f830e515f202ef8ce449bbfedc34b9bbd3645d0fe7aa3d2"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "4d5c95ae71f258654a98800af162309771249ff1d0c89183482a842b156237e5"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "21de44251e1713b9770c2e2287ed43248c14c30f83a3716988eadf278db1cc09"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=26 pending=0\n",
+          "cSha256": "d9829547571764b577655f0d717242aa1a449787a2ea88a32cc4a941cf3bf6fa"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "b2438e319525b6f6a2481cd730feb2dff256925c4e163c244a9eaf1db765ef47"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "6fdbacd05a578443e5ca324ec33ca5c2eb2c79c03f1f8fd1d865b732d0fcc18c"
+        }
+      ]
+    },
+    {
+      "id": "deferred-data-abs",
+      "source": "DATA ABS(\"bad\")\nFOR i%=1 TO @COUNT@\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nRESTORE\nREAD n%\nENDPROC\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "dcaff29eeea435418a0754212ba2383582ce615fd2084c56d9d54085b87c8b87"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "e63697683ed52f83328e8fe7e9fd56d6c5e7804aa8783f0e0897009ed99c9feb"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "52f4a7af9e868beb83a2e8ed1bce3bb2ea8f4214d3f019e1e55b86d72535b088"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "88d38f49fdbaab5e00033e75d2e45dc4f3fafb91e1df3be787f08d026aa5dec5"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "done\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "935688003eef2e121a9e49c6fb5cfad45ee699a0b6cbc2a34f3f28db76c76e96"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "5427907e20f010c72834dfc7ca7f4b4866590c0228d0d8feedb074d500db8bf9"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "dff63777d99c7cee573b76f2cfd28b795b2b930ee300caef6b30647f5835285f"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "done\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "81a1b06c1aeebaed5d81aa0f00c9eb2aeb3a4d98db5c1a3b2e4ed4496e7e128a"
+        }
+      ]
+    },
+    {
+      "id": "compound-late-failure-retains-copyback",
+      "source": "s$=\"live\":side%=0\nON ERROR PRINT ;ERR;\":\";REPORT$;\":\";s$;\":\";side%:END\ns$+=FNnum(s$)\nEND\nDEF FNnum(RETURN a$)\na$=\"updated\":side%+=1\n=7\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "6:Type mismatch:updated:1\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch:updated:1\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "b4e0fce2899f798bc3f268a9168f92f295a941c3326894812d88a3fae75c39b0"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch:updated:1\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "1bac624ee39e548e940afc7454d0a4d7bed17346c974da758da8cb5d59102928"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "6:Type mismatch:updated:1\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch:updated:1\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "d5bb59ed819c7aca56abc791d4adc75de220e133d188c4fecba58b2756d16667"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch:updated:1\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "9c9530b7f1ae509cf271df6dbd706f2e88693f6a954a9dd39339fdab40f4ed06"
+        }
+      ]
+    }
+  ]
+}

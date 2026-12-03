@@ -1,0 +1,141 @@
+{
+  "snapshotUTC": "2026-12-03T11:42:39.653944+00:00",
+  "status": "component snapshots; final composed candidate qualification pending",
+  "commits": [
+    {
+      "commit": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+      "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+      "parents": [
+        "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+        "929b813348cb180917da95a5babfbf533310119c"
+      ],
+      "subject": "Merge current main after the EM44 pilot lands"
+    },
+    {
+      "commit": "929b813348cb180917da95a5babfbf533310119c",
+      "tree": "2bde50f5ff76d97661b48ffd0bb4b40f8ee538e6",
+      "parents": [
+        "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+        "7d3d6370862513012b6d1232331fcb354ccf403d"
+      ],
+      "subject": "Merge pull request #73 from CrispStrobe/work/em44-compact-pilot-20261203"
+    },
+    {
+      "commit": "29a40e7d6278761fd3655ab4bc12645d41aceab1",
+      "tree": "e9d82b4f572370269140c9f2f5133f5c6e051fa4",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Fix browser qualification for the complete EM44 target catalog"
+    },
+    {
+      "commit": "dafe55fdd5220496d2fbc58bb77e1754ef3faf00",
+      "tree": "e9d82b4f572370269140c9f2f5133f5c6e051fa4",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Fix browser qualification for the complete EM44 target catalog"
+    },
+    {
+      "commit": "eb821300a02fff8135645b8f44ff349bfa05e030",
+      "tree": "3ef5328ca3d56efb2dbd31352433b8973ace9bec",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Release owned values rejected by consuming expressions and assignments"
+    },
+    {
+      "commit": "d07131ab157fa03d221e24bdea86a991031c76ce",
+      "tree": "3ef5328ca3d56efb2dbd31352433b8973ace9bec",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Release owned values when builtin and assignment conversions fail"
+    },
+    {
+      "commit": "a55d1427d0aafdf634ba362384882db34b625a23",
+      "tree": "8f63cc5521aabebea8a3b27b3f4203c35e0891ca",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Add independently anchored consuming-value ownership regressions"
+    },
+    {
+      "commit": "c84bc4bf8ff2f9f3ac8795300582eee447c94aca",
+      "tree": "8f63cc5521aabebea8a3b27b3f4203c35e0891ca",
+      "parents": [
+        "589d3ceac6b5caa6605291a89ba2f05aac608029"
+      ],
+      "subject": "Add independently anchored consuming-value ownership regressions"
+    },
+    {
+      "commit": "9f45886a7e4936f8405b2e40240d84837d9175d8",
+      "tree": "18bf432945856f5dc45ed819878f610e5f1e4cbd",
+      "parents": [
+        "679177f06717a0e9132bea9bf229962829d9e810"
+      ],
+      "subject": "Require consuming-value regressions across reference and artifact execution gates"
+    },
+    {
+      "commit": "483704f0ac3cfd107134344ca642bf0d91672c33",
+      "tree": "18bf432945856f5dc45ed819878f610e5f1e4cbd",
+      "parents": [
+        "dafe55fdd5220496d2fbc58bb77e1754ef3faf00",
+        "d07131ab157fa03d221e24bdea86a991031c76ce",
+        "c84bc4bf8ff2f9f3ac8795300582eee447c94aca"
+      ],
+      "subject": "Continue consuming-value cleanup and require reference and Wasm artifact coverage"
+    },
+    {
+      "commit": "03bbb0d3f63309f80b4ce7cbdad0b3129e23e781",
+      "tree": "fca09783f101906497b8fcba89bd6a2c485b688c",
+      "parents": [
+        "9f45886a7e4936f8405b2e40240d84837d9175d8"
+      ],
+      "subject": "Record consuming-value continuation and remaining qualification boundaries"
+    },
+    {
+      "commit": "06916c43c14a6f7cad9b49851004e494b53ff34f",
+      "tree": "fca09783f101906497b8fcba89bd6a2c485b688c",
+      "parents": [
+        "483704f0ac3cfd107134344ca642bf0d91672c33"
+      ],
+      "subject": "Record consuming-value continuation and remaining qualification boundaries"
+    }
+  ],
+  "equivalentTrees": [
+    {
+      "purpose": "browser catalog",
+      "local": "29a40e7d6278761fd3655ab4bc12645d41aceab1",
+      "remote": "dafe55fdd5220496d2fbc58bb77e1754ef3faf00"
+    },
+    {
+      "purpose": "runtime cleanup",
+      "local": "eb821300a02fff8135645b8f44ff349bfa05e030",
+      "remote": "d07131ab157fa03d221e24bdea86a991031c76ce"
+    },
+    {
+      "purpose": "regressions",
+      "local": "a55d1427d0aafdf634ba362384882db34b625a23",
+      "remote": "c84bc4bf8ff2f9f3ac8795300582eee447c94aca"
+    },
+    {
+      "purpose": "integrated implementation and test registration",
+      "local": "9f45886a7e4936f8405b2e40240d84837d9175d8",
+      "remote": "483704f0ac3cfd107134344ca642bf0d91672c33"
+    },
+    {
+      "purpose": "final documentation candidate",
+      "local": "03bbb0d3f63309f80b4ce7cbdad0b3129e23e781",
+      "remote": "06916c43c14a6f7cad9b49851004e494b53ff34f"
+    }
+  ],
+  "finalDifferenceFromImplementation": [
+    "CHANGELOG.md",
+    "COMPILED-WASM.md",
+    "COMPILER.md",
+    "PLAN.md",
+    "README.md",
+    "docs/ack-em-roadmap.md"
+  ]
+}

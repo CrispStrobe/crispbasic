@@ -1,0 +1,13 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL s$,r$,n%
+ON ERROR LOCAL PROCrecord:ENDPROC
+n%=LEN(STRING$(8,"a")+STR$(-STRING$(8,"b")))
+ENDPROC
+DEF PROCrecord
+IF i%=1 THEN PRINT ;ERR;":";REPORT$
+ENDPROC

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "colour",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "colour",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  }
+]

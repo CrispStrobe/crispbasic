@@ -1,0 +1,152 @@
+[
+  {
+    "name": "board-arduino_mega.build.json",
+    "bytes": 2489,
+    "sha256": "3aedd3e464adc9bfcf4db578513f6d80c87d8b1942e6fce3b628ecd01dee14f0"
+  },
+  {
+    "name": "board-arduino_nano.build.json",
+    "bytes": 2489,
+    "sha256": "ace2e796f0bff47ea83bba0dbb953042f57e01af3a3fd36acd67f86d8b8b96bb"
+  },
+  {
+    "name": "board-arduino_uno.build.json",
+    "bytes": 2488,
+    "sha256": "8e12b6052418bf1196d4d4c8fa0bf4548e2054971caf23bcba4d811771f53f5f"
+  },
+  {
+    "name": "board-attiny85.build.json",
+    "bytes": 2485,
+    "sha256": "4bfcc7dfdbaafbc6b1603a5193ae54e7e9cd22091fd19bae23d0284790296d15"
+  },
+  {
+    "name": "board-attiny88.build.json",
+    "bytes": 2485,
+    "sha256": "c3074519c8601e8e62c0f46c1ec78372977a43995d6a45998785fed725ab2af1"
+  },
+  {
+    "name": "board-attiny88_qfn32.build.json",
+    "bytes": 2491,
+    "sha256": "ebfb9d23f9d9c9b58e3ff9557eef559c917d6ed8f047a0830880a9f4db69505c"
+  },
+  {
+    "name": "board-calliopemini.build.json",
+    "bytes": 2489,
+    "sha256": "a5a79b64e2c7f21a0456b2160902e22cb9fb121462b2b1e33fc0b5d5164f622f"
+  },
+  {
+    "name": "board-circuit_playground_express.build.json",
+    "bytes": 2503,
+    "sha256": "82555a2e9059ce9e29d62e7bfa274cdb02a55aac3c21f69ca69f8f54dabbb6bd"
+  },
+  {
+    "name": "board-eater6502.build.json",
+    "bytes": 2486,
+    "sha256": "90bcc973e800917e4ba6e83c845ee8960374233f4cceaa327fe62e4f05e00f58"
+  },
+  {
+    "name": "board-esp32_4848s040.build.json",
+    "bytes": 2491,
+    "sha256": "bbcaa4b63aece1089736424c3115f85ccc7edd895597ad4e5e95712c50de67d2"
+  },
+  {
+    "name": "board-esp8266.build.json",
+    "bytes": 2484,
+    "sha256": "017cc9349c634d4ffa0ad9b0bde00e9b5c4cf6c51323ac7b6ea778111ef2c1ff"
+  },
+  {
+    "name": "board-mcu.build.json",
+    "bytes": 2480,
+    "sha256": "541d40e5b9dafadb96ff065428da9e5f11ef1d78ac5aeb36d1c6c4e3e0712655"
+  },
+  {
+    "name": "board-microbit.build.json",
+    "bytes": 2485,
+    "sha256": "3aecc3b10497cd5d6355a7b62d72c5e9546f96d80371edda3bfa3ee392ca3397"
+  },
+  {
+    "name": "board-microbit_breakout.build.json",
+    "bytes": 2494,
+    "sha256": "d5b49c384942f5c9d420dd71b9b394109e9236f053da512d27a231285fe8e7b4"
+  },
+  {
+    "name": "board-pi_pico.build.json",
+    "bytes": 2484,
+    "sha256": "ff5887a8e94cd1507895dbd8b1a8533c2efb62fb319974d5694205a4556c0ed9"
+  },
+  {
+    "name": "board-pybadge.build.json",
+    "bytes": 2484,
+    "sha256": "82b41aae6b679e44c1f3b4c2acde151073ffce4d51a44c28bb6c1eabbc72d3c9"
+  },
+  {
+    "name": "board-stc15_mcu.build.json",
+    "bytes": 2486,
+    "sha256": "b06147a82d1747f6fe86201a3097a6c0db22ad1fbb785bb165c049e1a40cb696"
+  },
+  {
+    "name": "board-stm32f030.build.json",
+    "bytes": 2486,
+    "sha256": "20cf4d898efa8e8241244f9054d2ad762d7fe3d196f69b49748ee20f2ec14fb7"
+  },
+  {
+    "name": "wasm32-brickwright-binary-input.build.json",
+    "bytes": 1983,
+    "sha256": "d9bfb3571e1ec18e028c1002568b965301a68fb2bc5341579a76d191db0b054f"
+  },
+  {
+    "name": "wasm32-brickwright-binary-vdu.build.json",
+    "bytes": 1865,
+    "sha256": "6fafd51a1453fea36f9ff64c1847c72458876758456a2e023e4018a4af36399f"
+  },
+  {
+    "name": "wasm32-brickwright-error-trapping.build.json",
+    "bytes": 1933,
+    "sha256": "96b9435d45f9bd8c6f02f08528a2271109c03a17637fb61c19a97aea0794bbc7"
+  },
+  {
+    "name": "wasm32-brickwright-nonzero-exit.build.json",
+    "bytes": 1868,
+    "sha256": "55570c3809ee850eb7590585e61f402fc73e30d048d243cac852264044808b89"
+  },
+  {
+    "name": "wasm32-brickwright-portable.build.json",
+    "bytes": 1864,
+    "sha256": "51c19a8df17b3c54771b56e56b3c401f9fc2efd256277b44284a5528d5ebca81"
+  },
+  {
+    "name": "wasm32-brickwright-return-parameters.build.json",
+    "bytes": 1873,
+    "sha256": "6a15d39ecb6f4506910781ef4a0a9faee5e4198b3294b76a8e19da0b76d5086c"
+  },
+  {
+    "name": "wasm32-wasi-binary-input.build.json",
+    "bytes": 1969,
+    "sha256": "451a28f4463ee001937da63507f83e82f60a861bade6f01a5662ffcfceff388f"
+  },
+  {
+    "name": "wasm32-wasi-binary-vdu.build.json",
+    "bytes": 1851,
+    "sha256": "d1d2fce730ab2f82934a222553a577c66d3459588f9f0efddc6d2dc51203f687"
+  },
+  {
+    "name": "wasm32-wasi-error-trapping.build.json",
+    "bytes": 1919,
+    "sha256": "26f848f4e4a9966f6ee0991cef2172f5087db0efe68a005c6325d4a0d721b7f5"
+  },
+  {
+    "name": "wasm32-wasi-nonzero-exit.build.json",
+    "bytes": 1854,
+    "sha256": "200955b23e8b3b622459231744cbf5e27fa53e16f7dfcec4c76f77d2b216f3b8"
+  },
+  {
+    "name": "wasm32-wasi-portable.build.json",
+    "bytes": 1850,
+    "sha256": "d629ee9a3a182ddd3c7d5a0e1dfc6b9e54092c9a94b2a9eafb8e96462f7a2357"
+  },
+  {
+    "name": "wasm32-wasi-return-parameters.build.json",
+    "bytes": 1859,
+    "sha256": "ac45209ab70d69050b0b1fe62e8a2a26c9451f234d81c232e72b57c5990bce39"
+  }
+]

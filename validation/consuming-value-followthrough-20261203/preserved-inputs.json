@@ -1,0 +1,520 @@
+[
+  {
+    "source": "a57309d65ff7e30df46af04e85ffd8bb64811b7f:validation/expression-em44-followthrough-20261203/expression/single-builtin-argument-residual.bas",
+    "destination": "originals/single-builtin-argument-residual.bas",
+    "sourceBytes": 121,
+    "sourceSha256": "b9706ce0c33a4be43dabf8fe4a7d88f36d72743f9a4ff603619e9a5bfc838e98",
+    "compressed": false
+  },
+  {
+    "source": "a57309d65ff7e30df46af04e85ffd8bb64811b7f:validation/expression-em44-followthrough-20261203/independent-review/programs/residual-owned-unary-operand-inside-guard.bas",
+    "destination": "originals/residual-owned-unary-operand-inside-guard.bas",
+    "sourceBytes": 226,
+    "sourceSha256": "8ca4a30d0ced883eee6aba77a92c34ea03da6c1462fc424fd6fe92c099473441",
+    "compressed": false
+  },
+  {
+    "source": "a57309d65ff7e30df46af04e85ffd8bb64811b7f:validation/expression-em44-followthrough-20261203/independent-review/programs/residual-owned-string-result-assignment.bas",
+    "destination": "originals/residual-owned-string-result-assignment.bas",
+    "sourceBytes": 220,
+    "sourceSha256": "93d4dd2a118fbc10c4722d47670acc9ae6159bfcc06c913d0795a37246b70042",
+    "compressed": false
+  },
+  {
+    "source": "a57309d65ff7e30df46af04e85ffd8bb64811b7f:validation/expression-em44-followthrough-20261203/independent-review/programs/residual-single-chr-rejection.bas",
+    "destination": "originals/residual-single-chr-rejection.bas",
+    "sourceBytes": 205,
+    "sourceSha256": "b97bb74aec1200ddba4168038e1bd48e98cd511b911063bb0dda5ced59728742",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/consuming-value-original-identities.json",
+    "destination": "originals/identities.json",
+    "sourceBytes": 1020,
+    "sourceSha256": "2be59cb1ce22d4adeca97aa18f69b1f71e967c4eadb8763bbbc677f9dba9053c",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-probes-7ba/results.json",
+    "destination": "ownership/original-before-after.json",
+    "sourceBytes": 6283,
+    "sourceSha256": "fd3d9054fe87f0f2bbe53f28b134b143e2cbb764a71f23e3a380ae1872fe1d87",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-probes-7ba/emission-controls.json",
+    "destination": "ownership/emission-controls.json",
+    "sourceBytes": 36484,
+    "sourceSha256": "4fde4e2b10d276751c563e0b2a336d23372d730a8ffa68bd3b7d854d12d6bc54",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-probes-7ba.mjs",
+    "destination": "executed/original-before-after.mjs",
+    "sourceBytes": 3445,
+    "sourceSha256": "3085c35ea14b6dd043a81b8b85175990ce05f381cfab21516901f81396019c1f",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-probes-7ba.log",
+    "destination": "ownership/original-before-after.log.gz",
+    "sourceBytes": 4744,
+    "sourceSha256": "6754224b4db11f7bd9cdc3b3dba608f1b9c90841a97770d227286ea601abfa35",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-inherited.log",
+    "destination": "ownership/inherited-core-252.log.gz",
+    "sourceBytes": 36533,
+    "sourceSha256": "a3e1493b84791ca5a6c5ca12cdce0ed77fbf46620c7ea9ed5f84b14453da69cd",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/consuming-value-reference-identities.json",
+    "destination": "regressions/reference-identities.json",
+    "sourceBytes": 5722,
+    "sourceSha256": "606ded368927ed623ddd9b7f20bf9e9ed1f94250cb9c036b055a3734027493a9",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/consuming-value-independent-summary.json",
+    "destination": "regressions/independent-summary.json",
+    "sourceBytes": 2359,
+    "sourceSha256": "ff26a95ce12fbb0a13e4943c12cc1ab9ebe5637d1b045f76675d7df25d2f9caf",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/consuming-value-references.json",
+    "destination": "regressions/references.json",
+    "sourceBytes": 20938,
+    "sourceSha256": "0a0cb87c631f97708f259142bad9842f73f538bc5fa017982246d5f19c4ea807",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/consuming-value-exploratory-references.json",
+    "destination": "regressions/exploratory-references.json",
+    "sourceBytes": 21506,
+    "sourceSha256": "45d4707795c39eaa0e3c2ad11e941acc115c711a35678f812a6bb4f2a3abbbd0",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/consuming-value-baseline-originals.log",
+    "destination": "regressions/baseline-originals.log.gz",
+    "sourceBytes": 7271,
+    "sourceSha256": "d2eef9ca6841a95a98fb1f9345645d0d378d5706e9a5d911f2587e27133f2c90",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/consuming-value-candidate-core.log",
+    "destination": "regressions/candidate-core.log.gz",
+    "sourceBytes": 15160,
+    "sourceSha256": "9514d01cb6473bd8cdc0237e868c2a33dadaad59f3afc75ff4c22304e342f38e",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/consuming-value-references.log",
+    "destination": "regressions/references.log.gz",
+    "sourceBytes": 14112,
+    "sourceSha256": "5e75f34eba13d8568d203fd76a2f652bb75539eec288e3788ac61322c30ce32a",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/consuming-value-reference-probe.mjs",
+    "destination": "executed/consuming-value-reference-probe.mjs",
+    "sourceBytes": 1524,
+    "sourceSha256": "67e1222f524594ed402f85cf041c49c5bf7cf1fc86eea262a12ca558d2c16c94",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/compiler-consuming-value-candidate.test.mjs",
+    "destination": "executed/compiler-consuming-value-candidate.test.mjs",
+    "sourceBytes": 5596,
+    "sourceSha256": "9016e2907764f65baceb2ff2c40ddbbc0219a72cb16022d8c4276e98235f35d7",
+    "compressed": false
+  },
+  {
+    "source": "c84bc4bf8ff2f9f3ac8795300582eee447c94aca:tests/compiler-consuming-value-cases.mjs",
+    "destination": "regressions/compiler-consuming-value-cases.mjs",
+    "sourceBytes": 7319,
+    "sourceSha256": "9e7b211ba7c51a4270d57edf2303d9b8b580bb0bf13fa0fd1ed4c7f7e52f5797",
+    "compressed": false
+  },
+  {
+    "source": "c84bc4bf8ff2f9f3ac8795300582eee447c94aca:tests/compiler-consuming-value-core.test.mjs",
+    "destination": "regressions/compiler-consuming-value-core.test.mjs",
+    "sourceBytes": 5390,
+    "sourceSha256": "d69af08ff4444caae9a8abce92b83305df53ed37188a285be858a6a406127cc7",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-7ba/colour.bas",
+    "destination": "residuals/colour/colour.bas",
+    "sourceBytes": 120,
+    "sourceSha256": "99f5f9ffbdd8f73f07305d34d43b83abbdc82a00d7294c2eb6b739359c5115bb",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-7ba/results.json",
+    "destination": "residuals/colour/results.json",
+    "sourceBytes": 1467,
+    "sourceSha256": "a6d3cc90b65d9872997d69662f312a713afe79a93a4c8d95330c1933d4ee2094",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-7ba/references.json",
+    "destination": "residuals/colour/references.json",
+    "sourceBytes": 972,
+    "sourceSha256": "e575b59c22f81e9af3066f737ce70206afa5d1cbbdb1b913e86ea8c0ab26310a",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-7ba.mjs",
+    "destination": "executed/crispbasic-consuming-residual-7ba.mjs",
+    "sourceBytes": 3113,
+    "sourceSha256": "0c83f6553f276db76b8896ce935e7cb51158a1d543426153a389e02b6323806c",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-references-7ba.mjs",
+    "destination": "executed/crispbasic-consuming-residual-references-7ba.mjs",
+    "sourceBytes": 901,
+    "sourceSha256": "4873f2ea5cad9324eb807203956310941d34710d3c771144b25c86a9b2e41f6f",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-residual-7ba.log",
+    "destination": "residuals/colour/executions.log.gz",
+    "sourceBytes": 1080,
+    "sourceSha256": "cfab2bb7ce2889b54fad6473599188f6230f67df336d7a9e427f549d0abd86e1",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/pr-intake.json",
+    "destination": "intake/pr-intake.json",
+    "sourceBytes": 23682,
+    "sourceSha256": "30caaaa4140e8c12dc4cae1d954d9278ac3637b6b19c719993736a01c7613dab",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/wasm-job-144166515126.log",
+    "destination": "intake/wasm-job-144166515126.log.gz",
+    "sourceBytes": 843826,
+    "sourceSha256": "103366521c9ab3fa81f273ce3b2794504014ec302e63c3bce446fea1f812aca3",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/hosted-catalog-fix/initial.json",
+    "destination": "intake/catalog-fix-hosted-initial.json",
+    "sourceBytes": 7630,
+    "sourceSha256": "21c0529b19a1ade95ee21c484d9d1e08c82cb13e4fe2c85cac4ae682cdb8571b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/compound-late-failure-retains-copyback.bas",
+    "destination": "independent-review/compound-late-failure-retains-copyback.bas",
+    "sourceBytes": 135,
+    "sourceSha256": "b34b827ea010fe8193f9364f231e9f5ccbb0152048672bd1a5f5657a3f3060c8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/compound-value-failure-keeps-live-alias.bas",
+    "destination": "independent-review/compound-value-failure-keeps-live-alias.bas",
+    "sourceBytes": 140,
+    "sourceSha256": "922347b9cda21464d80eb6d2859f920a4ea529a9f58b3f4ddf356ae528c2cf3e",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/deferred-data-abs.bas",
+    "destination": "independent-review/deferred-data-abs.bas",
+    "sourceBytes": 133,
+    "sourceSha256": "4ca8d8c14d366df00a1b4f1e0c99daaafa06cd2c27ae5a4c546e8a69e62f9f32",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/deferred-data-unary.bas",
+    "destination": "independent-review/deferred-data-unary.bas",
+    "sourceBytes": 129,
+    "sourceSha256": "17555f628c5eb4e9e49eaf1d34d9699775448834b0bffe6cf8b97616e08edd2d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/local-recovery-retains-outer-single-builtin.bas",
+    "destination": "independent-review/local-recovery-retains-outer-single-builtin.bas",
+    "sourceBytes": 225,
+    "sourceSha256": "08d361553bd16805985efb3b10cc0bdeabc668a4f3a1bfdf174b60daad1fdf3a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/outer-owner-and-nested-report.bas",
+    "destination": "independent-review/outer-owner-and-nested-report.bas",
+    "sourceBytes": 262,
+    "sourceSha256": "d0fe5a702272230920f801d407105ab4a2a76aec6cf01a9855ff83154ac953ce",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/probe.log",
+    "destination": "independent-review/probe.log.gz",
+    "sourceBytes": 12779,
+    "sourceSha256": "06c8b2b4bb0ef5eb61ca6f8a64bb45a4ec9868fad493cd3e294fcf6906232cd7",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/probe.mjs",
+    "destination": "independent-review/probe.mjs",
+    "sourceBytes": 5675,
+    "sourceSha256": "8ea2940f0f11291a744d0b1b426690382449d6924eb1bc47747ea3e97cd7e144",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/report-result-rejected-by-sqr.bas",
+    "destination": "independent-review/report-result-rejected-by-sqr.bas",
+    "sourceBytes": 195,
+    "sourceSha256": "d0d18370b0d3405b76196e18b9f786daa46c26c7c1b9810f94823e9f2e0b43c6",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/report-result-rejected-by-store.bas",
+    "destination": "independent-review/report-result-rejected-by-store.bas",
+    "sourceBytes": 190,
+    "sourceSha256": "0b3ae4cfb19c9eec4b68dbbf4780c8098e84afe1f1e2d6b6f5bcac44420b1d5f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/results.json",
+    "destination": "independent-review/results.json",
+    "sourceBytes": 31249,
+    "sourceSha256": "8b61b522e9bb6ede6a3e15b0fd5fb915af664765b6218ba264678d3b9390ed96",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/self-compound-string-and-single-builtin.bas",
+    "destination": "independent-review/self-compound-string-and-single-builtin.bas",
+    "sourceBytes": 207,
+    "sourceSha256": "e45326fa684de904e258feaf891a2105ba7c5f8fd410c62c1fcf687d38b7f1e4",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/shared-input-nested-sqr-and-abs.bas",
+    "destination": "independent-review/shared-input-nested-sqr-and-abs.bas",
+    "sourceBytes": 159,
+    "sourceSha256": "43a9c6afaf3a3f3c34f72532f83f92a9e909f211bc69a2c648cc05b193fedd1f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/summary.json",
+    "destination": "independent-review/summary.json",
+    "sourceBytes": 11733,
+    "sourceSha256": "8834cac7edfb56967c3ad2c8493c07b863edd18816fef82dfc83707680d2aed2",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-probe.log",
+    "destination": "independent-review/visible-probe.log.gz",
+    "sourceBytes": 3398,
+    "sourceSha256": "c10205c2280ee6e5850e66afae93b4f2a8eb693e382c08e2c772f443bde97190",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-probe.mjs",
+    "destination": "independent-review/visible-probe.mjs",
+    "sourceBytes": 4877,
+    "sourceSha256": "e194af7283cef9b2129d90d618e05ea567fa75bdeddb25f19cb44f28167f1926",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-read-unary-cursor.bas",
+    "destination": "independent-review/visible-read-unary-cursor.bas",
+    "sourceBytes": 81,
+    "sourceSha256": "422c716d6d227db2b6bff2c622b8523d0df0870fa77c7a7e4e1e5985786097d0",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-report-alias-recovery.bas",
+    "destination": "independent-review/visible-report-alias-recovery.bas",
+    "sourceBytes": 186,
+    "sourceSha256": "243a64aab17bfa885bbb101a6e5048e32bf5bafdb117d402a6d1190a608338c8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-results.json",
+    "destination": "independent-review/visible-results.json",
+    "sourceBytes": 7890,
+    "sourceSha256": "795420772227100c967548a547bc154b6ac82edff9c854d4fd643403526b20d5",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-self-compound-string.bas",
+    "destination": "independent-review/visible-self-compound-string.bas",
+    "sourceBytes": 105,
+    "sourceSha256": "1f3be06dd6d0a253f69a3f579c66cdca93c7ab4115fa05dc8753b8335cd868ee",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/runtime-review/visible-sqr-alias-recovery.bas",
+    "destination": "independent-review/visible-sqr-alias-recovery.bas",
+    "sourceBytes": 133,
+    "sourceSha256": "1a217556c9144e2dd4c32398d6f2589aebc7ee0864d782a0da6b18782e9a1073",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-browser-7ba-build.log",
+    "destination": "browser-local/crispbasic-browser-7ba-build.log.gz",
+    "sourceBytes": 3532,
+    "sourceSha256": "f82cfce3793560b06fc2e3b5c29bceea00382620d87ba5a5b4eecfbe215af677",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-browser-7ba-chromium.log",
+    "destination": "browser-local/crispbasic-browser-7ba-chromium.log.gz",
+    "sourceBytes": 230241,
+    "sourceSha256": "b2d802f012f09096d00bc8f4927b168ac8c9da051929aca9becccac5ab341a18",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-browser-catalog-check.log",
+    "destination": "browser-local/crispbasic-browser-catalog-check.log.gz",
+    "sourceBytes": 768,
+    "sourceSha256": "7ff48c4ded1c57c9ee0a23f7d61fc09ae181edb3d78631f07dd08143c097b50d",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-browser-7ba0349dba63/.build/compiled-wasm-applications/manifest.json",
+    "destination": "browser-local/manifest.json.gz",
+    "sourceBytes": 89249,
+    "sourceSha256": "cd441bcd805cbf4fbd249563b7b3e692863fa07e936e4d84344014c4a300fd69",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-browser-7ba0349dba63/.build/compiled-wasm-applications/node-results-linux-x64.json",
+    "destination": "browser-local/node-results-linux-x64.json.gz",
+    "sourceBytes": 248510,
+    "sourceSha256": "29aad63028f9a8b7bc029476b07293514df8cc0ec6ae8f68c56d9de3fe137e8e",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-browser-7ba0349dba63/.build/compiled-wasm-applications/browser-results.json",
+    "destination": "browser-local/browser-results.json.gz",
+    "sourceBytes": 33201,
+    "sourceSha256": "a67b9a126d0ef157d7b0b7791f659e556b8a081980f9346560df40282c17a2df",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-wasm-artifacts.log",
+    "destination": "artifacts-integrated/compiled-wasm.log.gz",
+    "sourceBytes": 4584,
+    "sourceSha256": "0653f0304a122f69b55046a1d4e429855a88a3241b24ea5ff50ebaeb1777b46d",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-qualification-7ba0349dba63/.build/compiled-wasm-applications/manifest.json",
+    "destination": "artifacts-integrated/manifest.json.gz",
+    "sourceBytes": 96984,
+    "sourceSha256": "0e60389899f26250e5e4f777793b78dcd0650cc0a7d91c7dfebf33369a08d2ef",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-qualification-7ba0349dba63/.build/compiled-wasm-applications/node-results-linux-x64.json",
+    "destination": "artifacts-integrated/node-results-linux-x64.json.gz",
+    "sourceBytes": 261871,
+    "sourceSha256": "ee51dfd1d28fbd3e05490b05ff3e283490e77dcc56d42cbc8d545a4317565284",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-reference-replay-7ba.json",
+    "destination": "replay-verification/references.json",
+    "sourceBytes": 21584,
+    "sourceSha256": "a92595979886dd8deda414a960567fd37c1c26d7646b2317ac1301b65d96e77a",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-emission-replay-7ba.json",
+    "destination": "replay-verification/emission-controls.json",
+    "sourceBytes": 36484,
+    "sourceSha256": "4fde4e2b10d276751c563e0b2a336d23372d730a8ffa68bd3b7d854d12d6bc54",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-replay-check-7ba/inputs.json",
+    "destination": "replay-verification/original-inputs.json",
+    "sourceBytes": 912,
+    "sourceSha256": "97d462522e8ba9d58a3dc810a880aab5f0317474e6ba127602de03760338660b",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-replay-check-7ba/results.json",
+    "destination": "replay-verification/original-results.json",
+    "sourceBytes": 22459,
+    "sourceSha256": "b104cbb96ec855dcb12d2165f72510ba6e0d61d6e273a15da3c7099f01c1c063",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-consuming-replay-check-7ba.log",
+    "destination": "replay-verification/originals.log.gz",
+    "sourceBytes": 19666,
+    "sourceSha256": "f5d113f0d78f449c9a8a4ed0134d274eed4c12fb670718e671c5357534ed9314",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-native-parity.log",
+    "destination": "qualification-local/native-parity.log.gz",
+    "sourceBytes": 157519,
+    "sourceSha256": "c1154fc2e13f4ba470ae244d8d3d1c59b0e5ab0e21886408f524b7a3697f4723",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-wasm-parity.log",
+    "destination": "qualification-local/wasm-parity.log.gz",
+    "sourceBytes": 147093,
+    "sourceSha256": "ac9ef5ccf84a6262e960812edaa771e1a1e5503bbea5ff98267eafd8d1e72868",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-source-final.log",
+    "destination": "qualification-local/source-final.log.gz",
+    "sourceBytes": 38647,
+    "sourceSha256": "858ccc77fcd844498abc56a4bd43afd521dbdb4ca20d425943e1e4a7b4aec8d9",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-workflow.log",
+    "destination": "qualification-local/workflow.log.gz",
+    "sourceBytes": 9257,
+    "sourceSha256": "2b80b945df2b46a995c1c872e392470b5a71308d33c053756fdf804184f3bdc7",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-corpus.log",
+    "destination": "qualification-local/corpus.log.gz",
+    "sourceBytes": 1503,
+    "sourceSha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-qualification-7ba0349dba63/.build/repository-corpus-audit.json",
+    "destination": "qualification-local/repository-corpus-audit.json.gz",
+    "sourceBytes": 512978,
+    "sourceSha256": "bea38d0b40e3ef24a8a77506301ac166966077a38317a6c31a49fc271c4cada3",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/7ba0349dba63/intake-evidence/final-integration-review.json",
+    "destination": "intake/final-integration-review.json",
+    "sourceBytes": 11037,
+    "sourceSha256": "bba76b0c365dc7844b1636ef0505749127c23abadc4cdf7adac7016c7a9326d2",
+    "compressed": false
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-consumer-export.log",
+    "destination": "qualification-local/consumer-export-final.log.gz",
+    "sourceBytes": 38800,
+    "sourceSha256": "fdb533e5997566380d52724b120e3f5092a7416c423821125c8c83f5194e016b",
+    "compressed": true
+  },
+  {
+    "source": "/tmp/crispbasic-7ba-compiler.log",
+    "destination": "qualification-local/compiler-progress-before-final.log.gz",
+    "sourceBytes": 140590,
+    "sourceSha256": "1333ae3b723331f6a4442b485af9a407f8f8a0aa2ddbfa2f3358160771cacc5f",
+    "compressed": true
+  }
+]

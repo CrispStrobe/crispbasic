@@ -1,0 +1,140 @@
+{
+  "baseline": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+  "regressionsLocal": "a55d1427d0aafdf634ba362384882db34b625a23",
+  "runtimeLocal": "eb821300a02fff8135645b8f44ff349bfa05e030",
+  "referenceUpstream": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+  "wasmToolchain": {
+    "version": "3.1.64",
+    "commit": "a1fe3902bf73a3802eae0357d273d0e37ea79898",
+    "repository": "https://github.com/emscripten-core/emscripten",
+    "installerRepository": "https://github.com/emscripten-core/emsdk",
+    "installerCommit": "a7c808831a666cc903fedb906c171a718cd97341",
+    "notices": [
+      {
+        "source": "LICENSE",
+        "path": "wasm/licenses/EMSCRIPTEN-LICENSE.txt",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "source": "AUTHORS",
+        "path": "wasm/licenses/EMSCRIPTEN-AUTHORS.txt",
+        "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+      },
+      {
+        "source": "system/lib/libc/musl/COPYRIGHT",
+        "path": "wasm/licenses/MUSL-COPYRIGHT.txt",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      {
+        "source": "system/lib/compiler-rt/LICENSE.TXT",
+        "path": "wasm/licenses/COMPILER-RT-LICENSE.txt",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "source": "license comments from system/lib/libc/musl/src/math and system/lib/dlmalloc.c",
+        "path": "wasm/licenses/LIBC-SOURCE-NOTICES.txt",
+        "sha256": "c3d34474a05af8ffa34329409bee4f082b7d754ebc32cbd33402672ee1a6dc1b"
+      }
+    ]
+  },
+  "refs": [
+    {
+      "path": "/workspace/scratch/5c4d9f5f7de0/crispbasic/.build/crispbasic-native",
+      "expected": "264c73735fb7209f8b34a11d931c5dfe818a4439d9bec6204c442fafd1004c31",
+      "actual": "264c73735fb7209f8b34a11d931c5dfe818a4439d9bec6204c442fafd1004c31",
+      "match": true
+    },
+    {
+      "path": "/workspace/scratch/5c4d9f5f7de0/crispbasic/.build/wasm/crispbasic.mjs",
+      "expected": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+      "actual": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+      "match": true
+    },
+    {
+      "path": "/workspace/scratch/5c4d9f5f7de0/crispbasic/.build/wasm/crispbasic.wasm",
+      "expected": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+      "actual": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031",
+      "match": true
+    }
+  ],
+  "localSourceInputs": [
+    {
+      "path": "scripts/build-wasm.mjs",
+      "sha256": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851",
+      "actual": "e2980292a7ec8ab6dd09664129cf04a75c78c22c6c32c3ae1c8d4ccbb9e89851",
+      "match": true
+    },
+    {
+      "path": "src/toolchain-command.mjs",
+      "sha256": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+      "actual": "f9ad202dde95cad8e01afeab3f162e817daaa9ca0b610ee3c949cf36d74f9b93",
+      "match": true
+    },
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+      "actual": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+      "match": true
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+      "actual": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+      "match": true
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+      "actual": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+      "match": true
+    },
+    {
+      "path": "wasm/patch-upstream.mjs",
+      "sha256": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e",
+      "actual": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e",
+      "match": true
+    },
+    {
+      "path": "native/patch-upstream.mjs",
+      "sha256": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f",
+      "actual": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f",
+      "match": true
+    },
+    {
+      "path": "wasm/crisp-host.h",
+      "sha256": "ed4a4785f9410e40b01dc8c48a5b1cae75b6741af40ef5019a024087c205f9f7",
+      "actual": "ed4a4785f9410e40b01dc8c48a5b1cae75b6741af40ef5019a024087c205f9f7",
+      "match": true
+    },
+    {
+      "path": "wasm/crispbasic.c",
+      "sha256": "ba4d86f5dcac77b9b54925651923e62aeebbf82738fc9a167a02e6c05fd96e57",
+      "actual": "ba4d86f5dcac77b9b54925651923e62aeebbf82738fc9a167a02e6c05fd96e57",
+      "match": true
+    },
+    {
+      "path": "wasm/emscripten-host.c",
+      "sha256": "3ca91c0cd19ee998bf287d0acadbfe3e8f22c6e248ad03d4513c6dd2777edc7d",
+      "actual": "3ca91c0cd19ee998bf287d0acadbfe3e8f22c6e248ad03d4513c6dd2777edc7d",
+      "match": true
+    }
+  ],
+  "nativeBuild": {
+    "version": 1,
+    "backend": "bbcsdl-native",
+    "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+    "platform": "linux",
+    "architecture": "x64",
+    "target": "linux-x64",
+    "buildHost": "linux-x64",
+    "crossCompiled": false,
+    "compilerFlags": [],
+    "assemblerSource": "src/bbasmb_x86_64.c",
+    "dataSource": "src/bbdata_x86_64.nas",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "assembler": "NASM version 2.16.03",
+    "binarySha256": "264c73735fb7209f8b34a11d931c5dfe818a4439d9bec6204c442fafd1004c31"
+  },
+  "coreOriginalSha256": "d69af08ff4444caae9a8abce92b83305df53ed37188a285be858a6a406127cc7",
+  "coreCandidateRunnerSha256": "9016e2907764f65baceb2ff2c40ddbbc0219a72cb16022d8c4276e98235f35d7"
+}

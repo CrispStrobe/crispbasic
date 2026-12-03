@@ -1,0 +1,8 @@
+10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+20 s$=STRING$(8,"a")+FNlocal$
+30 PRINT s$
+40 END
+100 DEF FNlocal$
+110 ON ERROR LOCAL =REPORT$
+120 n%=ABS(STRING$(12,"b"))
+130 ="unreached"

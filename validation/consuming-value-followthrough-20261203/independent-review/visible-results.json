@@ -1,0 +1,238 @@
+{
+  "candidate": "eb821300a02fff8135645b8f44ff349bfa05e030",
+  "baseline": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+  "results": [
+    {
+      "id": "visible-self-compound-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";REPORT$:END\n20 s$=\"ab\":s$+=s$:s$+=RIGHT$(s$)\n30 PRINT s$;\":\";LEFT$(s$)\n40 END\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "ababb:abab\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "ababb:abab\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "018db289e3a4869ebe7b96020a953cc990ca1921fc0735c69a3af312fab15d2c"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "ababb:abab\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "7025a538cf617659c2a19fb851be4a6c5651e622fd7d166c7217703d6c66ed15"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "ababb:abab\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "ababb:abab\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "d56c5afe0b5ff236d3e2129bee7ca48d8796693982684b0f2602bf61a27ba358"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "ababb:abab\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "9f9ce1d6940b332eaa2e65f247d4e98dc95502ef9fb21b44677421545374bc49"
+        }
+      ]
+    },
+    {
+      "id": "visible-report-alias-recovery",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 s$=STRING$(8,\"a\")+FNlocal$\n30 PRINT s$\n40 END\n100 DEF FNlocal$\n110 ON ERROR LOCAL =REPORT$\n120 n%=ABS(STRING$(12,\"b\"))\n130 =\"unreached\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "aaaaaaaaType mismatch\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaaType mismatch\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "44de80c6176fef47be64b3878875abc23e9e053c3cbd81ae59cdaf0042f04538"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaaType mismatch\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "3c96dbc66e94044a02c5780a13b12054dbec4353a7664a76bb337b83506563ee"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "aaaaaaaaType mismatch\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaaType mismatch\r\n",
+          "stderr": "allocations=3 pending=0\n",
+          "cSha256": "f5ef1bb6c11be83a1e73a2af1d0cea02ad2e5eb01ea447c3bafaed16d347c662"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaaType mismatch\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "795837329a750885657f98073065754407681642cfcf0f4bd2dc73baf24f39f1"
+        }
+      ]
+    },
+    {
+      "id": "visible-sqr-alias-recovery",
+      "source": "10 s$=STRING$(32,\"x\")\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";LEN(s$):END\n30 n%=SQR(FNvalue$)\n40 END\n100 DEF FNvalue$\n110 =s$\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "6:30:Type mismatch:32\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:30:Type mismatch:32\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "2fb3378e3bb697e6f34f6267a45b4d127355756c982afe29655330b4ef718060"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:30:Type mismatch:32\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "edab745a6aa0b5014c663128ddc8fb15cdf636ad9e74c0caf3ab3efe4f6e26b9"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "6:30:Type mismatch:32\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:30:Type mismatch:32\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "e560d71ed4448f2d5c98365049eea92ac02f0f89bb716e4992ebde37920aa485"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:30:Type mismatch:32\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "c96f03ccd4353fe7436981d2341f4f4109c2ee1b13a8105f0174fc817ee84ac6"
+        }
+      ]
+    },
+    {
+      "id": "visible-read-unary-cursor",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ n%\n30 END\n100 DATA -\"bad\"\n",
+      "executions": [
+        {
+          "kind": "reference",
+          "profile": "native-bbcsdl",
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:100:Type mismatch\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "037e3acc22eededebff6dae8bad86f39053838425794d1d2ea6e4c8fd502f3bd"
+        },
+        {
+          "kind": "candidate",
+          "profile": "native-bbcsdl",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:100:Type mismatch\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "2aadc5f8ae51685f0c3d4a571e1dc724c042f709149fd3354237589e13435503"
+        },
+        {
+          "kind": "reference",
+          "profile": "binary64",
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        {
+          "kind": "baseline",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:100:Type mismatch\r\n",
+          "stderr": "allocations=2 pending=0\n",
+          "cSha256": "9af989ebcb451106e8ffa8d43192b9e6e59f2e8757f90bc6663b989e0becf7fa"
+        },
+        {
+          "kind": "candidate",
+          "profile": "binary64",
+          "count": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:100:Type mismatch\r\n",
+          "stderr": "allocations=1 pending=0\n",
+          "cSha256": "f8f0dc6b264c59388e01252f5ed6ad5ace5fe3189d7739c63880576b76e720de"
+        }
+      ]
+    }
+  ]
+}

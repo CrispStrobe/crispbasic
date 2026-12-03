@@ -1,0 +1,290 @@
+[
+  {
+    "name": "abs",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "done\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "abs",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "done\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "unary",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "assignment",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "baseline",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 2,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "baseline",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 26,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "candidate",
+    "numericProfile": "native-bbcsdl",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 1,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  },
+  {
+    "name": "chr",
+    "revision": "candidate",
+    "numericProfile": "binary64",
+    "iterations": 25,
+    "stdout": "6:Type mismatch\r\ndone\r\n",
+    "allocations": 1,
+    "pending": 0
+  }
+]

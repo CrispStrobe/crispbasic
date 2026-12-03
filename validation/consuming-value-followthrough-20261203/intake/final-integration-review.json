@@ -1,0 +1,340 @@
+{
+  "reviewedHead": "06916c43c14a6f7cad9b49851004e494b53ff34f",
+  "currentMain": "929b813348cb180917da95a5babfbf533310119c",
+  "testMerge": "1e41b452b80b876884bfa2871e79f726cde65558",
+  "labels": [
+    "ci:compiler",
+    "ci:compact",
+    "hold"
+  ],
+  "integrationCheckpoint": "483704f0ac3cfd107134344ca642bf0d91672c33",
+  "implementationTree": "18bf432945856f5dc45ed819878f610e5f1e4cbd",
+  "finalTree": "fca09783f101906497b8fcba89bd6a2c485b688c",
+  "docsOnlyDifference": {
+    "repository_full_name": "CrispStrobe/crispbasic",
+    "base": "483704f0ac3cfd107134344ca642bf0d91672c33",
+    "head": "06916c43c14a6f7cad9b49851004e494b53ff34f",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "483704f0ac3cfd107134344ca642bf0d91672c33",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits/483704f0ac3cfd107134344ca642bf0d91672c33",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/commit/483704f0ac3cfd107134344ca642bf0d91672c33"
+    },
+    "merge_base_commit": {
+      "sha": "483704f0ac3cfd107134344ca642bf0d91672c33",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits/483704f0ac3cfd107134344ca642bf0d91672c33",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/commit/483704f0ac3cfd107134344ca642bf0d91672c33"
+    },
+    "files": [
+      {
+        "filename": "CHANGELOG.md",
+        "status": "modified",
+        "additions": 10,
+        "deletions": 0,
+        "changes": 10,
+        "previous_filename": null
+      },
+      {
+        "filename": "COMPILED-WASM.md",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 3,
+        "changes": 8,
+        "previous_filename": null
+      },
+      {
+        "filename": "COMPILER.md",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 3,
+        "changes": 10,
+        "previous_filename": null
+      },
+      {
+        "filename": "PLAN.md",
+        "status": "modified",
+        "additions": 70,
+        "deletions": 15,
+        "changes": 85,
+        "previous_filename": null
+      },
+      {
+        "filename": "README.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/ack-em-roadmap.md",
+        "status": "modified",
+        "additions": 12,
+        "deletions": 7,
+        "changes": 19,
+        "previous_filename": null
+      }
+    ]
+  },
+  "registration": {
+    "programs": 36,
+    "allocationPrograms": 28,
+    "coreChecks": 129,
+    "originalWasmIds": [
+      "consuming-abs",
+      "consuming-unary",
+      "consuming-assignment",
+      "consuming-chr"
+    ],
+    "originalSourcesUnchanged": true,
+    "referenceSuites": [
+      "tests/compiler-on-error.test.mjs",
+      "tests/compiler-on-error-wasm.test.mjs"
+    ],
+    "portableSuite": "tests/compiler-error-identity-portable.test.mjs"
+  },
+  "actualWasm": {
+    "manifestRevision": "9f45886a7e4936f8405b2e40240d84837d9175d8",
+    "manifestSha256": "0e60389899f26250e5e4f777793b78dcd0650cc0a7d91c7dfebf33369a08d2ef",
+    "programs": 38,
+    "nodeWasiComparisons": 20,
+    "executions": 152,
+    "logicalBoardProfiles": 18,
+    "artifactSourceAndCHashesVerified": 38,
+    "sourceInputsVerifiedAgainstFinalCheckout": 64,
+    "status": "passed"
+  },
+  "workflows": [
+    {
+      "id": 47099157347,
+      "name": "Compact CrispBASIC CPU qualification",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 264,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157347/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157347/logs",
+      "workflow_id": 435001293
+    },
+    {
+      "id": 47099157410,
+      "name": "Windows WebAssembly toolchain qualification",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 251,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157410/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157410/logs",
+      "workflow_id": 436074524
+    },
+    {
+      "id": 47099157476,
+      "name": "CrispBASIC ARM CPU emulation",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 960,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157476/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157476/logs",
+      "workflow_id": 433915509
+    },
+    {
+      "id": 47099157503,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 953,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157503/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157503/logs",
+      "workflow_id": 433995985
+    },
+    {
+      "id": 47099157325,
+      "name": "CrispBASIC native and WASM runtimes",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 962,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157325/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157325/logs",
+      "workflow_id": 433915507
+    },
+    {
+      "id": 47099157414,
+      "name": "Direct CrispBASIC target qualification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 267,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157414/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47099157414/logs",
+      "workflow_id": 434974432
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144228010285,
+      "run_id": 47099157347,
+      "name": "compact",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228105687,
+      "run_id": 47099157410,
+      "name": "Windows x64 builds and executes WebAssembly",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228017098,
+      "run_id": 47099157476,
+      "name": "linux-armv7 on cortex-a7",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228017605,
+      "run_id": 47099157476,
+      "name": "linux-arm64 on cortex-a53",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018230,
+      "run_id": 47099157503,
+      "name": "Full SDL ARMv7 CPU execution",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018492,
+      "run_id": 47099157503,
+      "name": "Full SDL linux-x64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018562,
+      "run_id": 47099157503,
+      "name": "Full native SDL macos-arm64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018618,
+      "run_id": 47099157503,
+      "name": "Full native SDL windows-x64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018640,
+      "run_id": 47099157503,
+      "name": "Full SDL single offline HTML page",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018650,
+      "run_id": 47099157503,
+      "name": "Full native SDL windows-arm64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018667,
+      "run_id": 47099157503,
+      "name": "Full native SDL macos-x64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228018777,
+      "run_id": 47099157503,
+      "name": "Full SDL linux-arm64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228019816,
+      "run_id": 47099157325,
+      "name": "Native x64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228020234,
+      "run_id": 47099157325,
+      "name": "board-targets",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228020310,
+      "run_id": 47099157325,
+      "name": "source",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228020339,
+      "run_id": 47099157325,
+      "name": "imported-history",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228020361,
+      "run_id": 47099157325,
+      "name": "Native arm64",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 144228020421,
+      "run_id": 47099157325,
+      "name": "wasm",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "counts": {
+    "required": 27,
+    "successful": 0,
+    "queued": 18,
+    "in_progress": 0,
+    "dependentMissing": 9
+  },
+  "policyConclusion": "All final docs are Markdown-only relative to the tested implementation tree. Existing source-execution evidence is valid for unchanged source inputs but must retain its actual manifest/local revision; it is not exact-final-merge hosted qualification. All 27 current-head/current-main jobs with initial checkout proof, review/check vetoes, and hold state remain mandatory. No merge justified by current queued state.",
+  "findings": [],
+  "asOf": "2026-12-03T11:47:23.899Z",
+  "requiredJobs": [
+    ".github/workflows/ci.yml: source",
+    ".github/workflows/ci.yml: imported-history",
+    ".github/workflows/ci.yml: board-targets",
+    ".github/workflows/ci.yml: Native x64",
+    ".github/workflows/ci.yml: Native arm64",
+    ".github/workflows/ci.yml: wasm",
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+    ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+    ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+    ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+    ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+    ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+    ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+    ".github/workflows/compact-targets.yml: compact"
+  ]
+}

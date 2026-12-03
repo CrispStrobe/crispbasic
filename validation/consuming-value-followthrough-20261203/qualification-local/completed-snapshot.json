@@ -1,0 +1,84 @@
+{
+  "snapshotUTC": "2026-12-03T11:49:45.392718+00:00",
+  "status": "first sealed evidence snapshot; compiler and final hosted qualification incomplete",
+  "implementation": {
+    "local": "9f45886a7e4936f8405b2e40240d84837d9175d8",
+    "remote": "483704f0ac3cfd107134344ca642bf0d91672c33",
+    "tree": "18bf432945856f5dc45ed819878f610e5f1e4cbd"
+  },
+  "finalDocumentation": {
+    "local": "03bbb0d3f63309f80b4ce7cbdad0b3129e23e781",
+    "remote": "06916c43c14a6f7cad9b49851004e494b53ff34f",
+    "tree": "fca09783f101906497b8fcba89bd6a2c485b688c"
+  },
+  "completed": {
+    "nativeParity": {
+      "source": "implementation",
+      "tests": 1433,
+      "pass": 1433,
+      "skipped": 0,
+      "log": "native-parity.log.gz"
+    },
+    "wasmReferenceParity": {
+      "source": "implementation",
+      "tests": 1324,
+      "pass": 1324,
+      "skipped": 0,
+      "log": "wasm-parity.log.gz",
+      "scope": "generated host C compared with WASM BBCSDL reference"
+    },
+    "sourcePackage": {
+      "source": "finalDocumentation",
+      "tests": 402,
+      "pass": 402,
+      "skipped": 0,
+      "log": "source-final.log.gz"
+    },
+    "workflowContracts": {
+      "source": "finalDocumentation",
+      "tests": 107,
+      "pass": 107,
+      "skipped": 0,
+      "log": "workflow.log.gz"
+    },
+    "repositoryCorpus": {
+      "source": "implementation",
+      "programs": 97,
+      "emissions": 340,
+      "expectedRefusals": 48,
+      "compiledExecutions": 170,
+      "exactComparisons": 154,
+      "failures": 0,
+      "log": "corpus.log.gz",
+      "receipt": "repository-corpus-audit.json.gz"
+    },
+    "consumerExport": {
+      "source": "finalDocumentation",
+      "exportedRemoteCommit": "06916c43c14a6f7cad9b49851004e494b53ff34f",
+      "verifiedFiles": 902,
+      "tree": "fca09783f101906497b8fcba89bd6a2c485b688c",
+      "exportedSourceTests": 402,
+      "exportedSourcePassed": 402,
+      "log": "consumer-export-final.log.gz"
+    }
+  },
+  "compilerProgress": {
+    "source": "implementation",
+    "status": "still running when this raw snapshot was read",
+    "log": "compiler-progress-before-final.log.gz",
+    "rawBytes": 140590,
+    "sha256": "1333ae3b723331f6a4442b485af9a407f8f8a0aa2ddbfa2f3358160771cacc5f",
+    "containsCompleteSuiteSummary": false,
+    "knownObservedFailure": "unchanged LeakSanitizer/ptrace debugger test; preserve full log and do not infer final failure count from progress",
+    "appendFinalLogUnderNewName": true
+  },
+  "hostedQualification": {
+    "status": "required, pending",
+    "receipt": "../intake/final-integration-review.json",
+    "requiredJobs": 27,
+    "successful": 0,
+    "queued": 18,
+    "dependentNotCreated": 9,
+    "noSuccessfulExecutedCheckoutProof": true
+  }
+}
