@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {chmod, link, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile} from 'node:fs/promises';
+import fs from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -167,4 +169,42 @@ test('EM44 publishes matching image and EM companions while preserving existing 
         assert.equal((await stat(companion)).mode & 0o777, 0o640);
     }
     assert.deepEqual((await readdir(dir)).filter(name => /\.tmp$|\.bak$|^\.crispbasic/.test(name)), []);
+});
+
+test('EM44 rolls back both output paths when the primary-image rename fails after companion publication', async t => {
+    for (const [oldImage, oldCompanion] of [[true, true], [true, false], [false, true], [false, false]]) {
+        const dir = await workspace(t), sourcePath = path.join(dir, 'source.c'), output = path.join(dir, 'out.em');
+        const companion = path.join(dir, 'out.e');
+        await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+        if (oldImage) { await writeFile(output, 'previous image'); await chmod(output, 0o600); }
+        if (oldCompanion) { await writeFile(companion, 'previous EM'); await chmod(companion, 0o640); }
+        const cc = await provider(dir), originalRename = fs.rename;
+        let injected = false;
+        const replacement = t.mock.method(fs, 'rename', async (from, to) => {
+            if (to === output && from.endsWith('.tmp')) {
+                assert.equal(await readFile(companion, 'utf8'), emText,
+                    'exercise failure after the companion really changed');
+                injected = true;
+                throw Object.assign(new Error('injected final-image publication failure'), {code: 'EIO'});
+            }
+            return originalRename(from, to);
+        });
+        syncBuiltinESMExports();
+        try {
+            await assert.rejects(buildCompactC({sourcePath, target: 'em44', output, cc}), error => error.code === 'EIO');
+        } finally {
+            replacement.mock.restore();
+            syncBuiltinESMExports();
+        }
+        assert.ok(injected, 'publication failure must occur');
+        for (const [file, existed, contents, mode] of [
+            [output, oldImage, 'previous image', 0o600], [companion, oldCompanion, 'previous EM', 0o640]
+        ]) {
+            if (existed) {
+                assert.equal(await readFile(file, 'utf8'), contents);
+                if (process.platform !== 'win32') assert.equal((await stat(file)).mode & 0o777, mode);
+            } else await assert.rejects(stat(file), error => error.code === 'ENOENT');
+        }
+        assert.deepEqual((await readdir(dir)).filter(name => /\.tmp$|\.bak$|^\.crispbasic/.test(name)), []);
+    }
 });
