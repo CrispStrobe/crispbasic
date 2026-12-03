@@ -617,7 +617,7 @@ class Parser {
         if (this.take('(')) {
             const variable = this.arrayReductionOperand();
             this.expect(')');
-            return variable;
+            return {...variable, reductionWrapped: true};
         }
         return this.wholeArrayOperand();
     }
@@ -1012,11 +1012,14 @@ class Parser {
                 this.error('whole structure-array reference is not valid here', t, 'syntax');
             return node;
         }
-        let indices = null;
-        if (this.take('(')) indices = this.list(')', () => this.expression());
+        let indices = null, indexStartLine;
+        if (this.take('(')) {
+            indexStartLine = this.token.line;
+            indices = this.list(')', () => this.expression());
+        }
         if (indices?.length === 0 && !localArray)
             this.error('whole-array and dynamic-variable operations are unsupported', t, 'forbidden-feature');
-        return {kind: 'variable', name: t.value, indices, t};
+        return {kind: 'variable', name: t.value, indices, indexStartLine, t};
     }
     sequence(stops = []) {
         const out = [];
@@ -2063,7 +2066,31 @@ class Generator {
         // bounds/index failures. A null symbol survives the failed operation.
         this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) ${name}.kind = -2;`);
     }
-    pointer(variable, {owners = null, onOwner = null, createArray = false, readArray = false} = {}) {
+    checkArrayName(name, message = 'no such variable') {
+        // A read must not create the null binding left by DIM, LOCAL or a
+        // failed destination. The surrounding grammar determines which error
+        // follows a lookup that consumed only the never-defined name.
+        this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail(${cstring(message)});`);
+    }
+    arrayExpressionOperand(variable, destination, values) {
+        const name = this.name(variable);
+        if (this.parser.hasContinuations) this.sourceLine(variable.t.line);
+        this.emit(`if (!${name}.dimensions) {`);
+        this.indent++;
+        // Earlier operands have already run. Release their staging values and
+        // the retained destination without committing them when this operand
+        // cannot be resolved; a caught error abandons the current C frame.
+        this.emit(`for (size_t cb_i = 0; cb_i < ${destination}.count; cb_i++) cb_release(${values}[cb_i].value);`);
+        this.emit(`free(${values}); cb_free_array(&${destination});`);
+        if (this.parser.hasContinuations)
+            this.sourceLine(variable.endLine, `${name}.kind < 0`);
+        this.emit(`cb_fail(${name}.kind >= 0 ? "no such variable" : "array not dimensioned");`);
+        this.indent--;
+        this.emit('}');
+        return name;
+    }
+    pointer(variable, {owners = null, onOwner = null, createArray = false, readArray = false,
+        missingArrayError = 'no such variable'} = {}) {
         if (variable.kind === 'struct-member') {
             const slot = this.structSlotPtr(variable);
             if (variable.indices === null) {
@@ -2086,9 +2113,14 @@ class Generator {
         const name = this.name(variable);
         if (variable.indices === null) return `&${name}`;
         if (!variable.indices.length) this.error('whole-array value is unsupported', variable.t);
+        if (this.parser.hasContinuations) this.sourceLine(variable.t.line);
         if (createArray) this.markArrayName(name);
-        if (readArray)
-            this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail("no such variable");`);
+        if (readArray) this.checkArrayName(name, missingArrayError);
+        // Unknown reads fail at the name. A present null binding, including a
+        // just-created destination, advances to the first subscript token but
+        // fails before evaluating it. Grouping parentheses are tokens too.
+        if (this.parser.hasContinuations)
+            this.sourceLine(variable.indexStartLine ?? variable.indices[0].t.line);
         // Resolve the array before evaluating subscripts. An index FN may
         // SWAP global arrays; its caller still addresses the original storage.
         const arr = this.fresh('array'), index = this.fresh('index');
@@ -2240,11 +2272,9 @@ class Generator {
             }
             case 'array-query': {
                 const array = this.fresh('array'), name = this.name(e.variable);
-                if (this.parser.hasContinuations) {
-                    this.sourceLine(e.variable.t.line);
-                    this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail("array not dimensioned");`);
-                    this.sourceLine(e.variable.endLine);
-                }
+                if (this.parser.hasContinuations) this.sourceLine(e.variable.t.line);
+                this.checkArrayName(name);
+                if (this.parser.hasContinuations) this.sourceLine(e.variable.endLine);
                 // Axis evaluation can SWAP global arrays or temporarily
                 // localize the binding. Query the originally resolved shape.
                 this.emit(`cb_array ${array} = cb_array_snapshot(&${name});`);
@@ -2256,11 +2286,10 @@ class Generator {
             }
             case 'array-reduce': {
                 const array = this.fresh('array'), name = this.name(e.variable);
-                if (this.parser.hasContinuations) {
-                    this.sourceLine(e.variable.t.line);
-                    this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail("array not dimensioned");`);
-                    this.sourceLine(e.endLine);
-                }
+                if (this.parser.hasContinuations) this.sourceLine(e.variable.t.line);
+                this.checkArrayName(name, e.variable.reductionWrapped ? 'Missing )'
+                    : e.name === 'MOD' ? 'no such variable' : 'type mismatch');
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
                 this.emit(`cb_array ${array} = cb_array_snapshot(&${name});`);
                 return this.temp(e.name === 'MOD' ? `cb_array_norm(&${array})`
                     : `cb_array_sum(&${array}, ${e.name === 'SUMLEN' ? 1 : 0})`);
@@ -2736,16 +2765,17 @@ class Generator {
                 this.emit(`cb_var *${values} = cb_array_expression_start(&${array});`);
                 for (const operation of s.operations) {
                     if (operation.op === '.') {
-                        if (this.parser.hasContinuations) this.sourceLine(operation.left.t.line);
                         const lhs = this.fresh('array_lhs'), rhs = this.fresh('array_rhs');
-                        this.emit(`cb_array ${lhs} = cb_array_snapshot(&${this.name(operation.left)});`);
-                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${this.name(operation.right)});`);
+                        const left = this.arrayExpressionOperand(operation.left, array, values);
+                        this.emit(`cb_array ${lhs} = cb_array_snapshot(&${left});`);
+                        const right = this.arrayExpressionOperand(operation.right, array, values);
+                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${right});`);
                         if (this.parser.hasContinuations) this.sourceLine(operation.endLine);
                         this.emit(`cb_array_expression_dot(&${array}, ${values}, &${lhs}, &${rhs});`);
                     } else if (operation.array) {
-                        if (this.parser.hasContinuations) this.sourceLine(operation.array.t.line);
                         const rhs = this.fresh('array_rhs');
-                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${this.name(operation.array)});`);
+                        const name = this.arrayExpressionOperand(operation.array, array, values);
+                        this.emit(`cb_array ${rhs} = cb_array_snapshot(&${name});`);
                         if (this.parser.hasContinuations) this.sourceLine(operation.endLine);
                         this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${cstring(operation.op)});`);
                     } else {
@@ -2916,11 +2946,13 @@ class Generator {
                         this.error('whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset', s.t, 'unsupported-array-swap');
                     if ([s.left, s.right].some(variable => this.parser.parameterArrays.has(variable.name)))
                         this.error('whole-array SWAP of an array parameter is outside the compiled subset', s.t, 'unsupported-array-swap');
+                    this.checkArrayName(this.name(s.left), 'Missing ,');
+                    this.checkArrayName(this.name(s.right));
                     this.emit(`cb_swap_array(&${this.name(s.left)}, &${this.name(s.right)});`);
                     break;
                 }
-                const p1 = this.pointer(s.left),
-                    p2 = this.pointer(s.right);
+                const p1 = this.pointer(s.left, {readArray: true, missingArrayError: 'Missing ,'}),
+                    p2 = this.pointer(s.right, {readArray: true});
                 this.emit(`cb_swap(${p1}, ${p2});`);
                 break;
             }
