@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pending-data-inside-structure-argument",
+    "source": "10 DIM a{(0) text$}\n20 a{(0)}.text$=\"retained\"\n30 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n40 PROCp(a{()},FNbad)\n50 END\n100 DEF PROCp(items{()},n%)\n110 PRINT \"unexpected\"\n120 ENDPROC\n200 DEF FNbad\n210 READ n%\n220 =n%\n300 DATA \"x\"+missing+\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:300:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:300:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:300:No such variable\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:300:No such variable\r\n"
+      }
+    }
+  },
+  {
+    "id": "repeated-data-inside-structure-argument",
+    "source": "10 DIM a{(0) text$}:a{(0)}.text$=\"retained\"\n20 FOR i%=1 TO 3:PROCouter:NEXT\n30 PRINT a{(0)}.text$;\":done\"\n40 END\n100 DEF PROCouter\n110 ON ERROR LOCAL PRINT ;ERR;\":\";ERL;\":\";REPORT$:ENDPROC\n120 PROCp(a{()},FNbad)\n130 ENDPROC\n200 DEF PROCp(items{()},n%)\n210 PRINT \"unexpected\"\n220 ENDPROC\n300 DEF FNbad\n310 READ n%\n320 =n%\n400 DATA \"x\"+missing+\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:400:No such variable\r\n26:400:No such variable\r\n26:400:No such variable\r\nretained:done\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:400:No such variable\r\n26:400:No such variable\r\n26:400:No such variable\r\nretained:done\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:400:No such variable\r\n26:400:No such variable\r\n26:400:No such variable\r\nretained:done\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:400:No such variable\r\n26:400:No such variable\r\n26:400:No such variable\r\nretained:done\r\n"
+      }
+    }
+  }
+]

@@ -1,0 +1,10 @@
+✔ caught DATA syntax errors release finished string operands: native-bbcsdl (4882.915477ms)
+✔ caught DATA syntax errors release finished string operands: binary64 (4347.188723ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9405.411009

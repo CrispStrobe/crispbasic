@@ -1,0 +1,221 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "pr": 66,
+  "actualMain": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "base": "c4a9d6aed5454428c9f341a3911ded52628bae3c",
+  "candidate": "7a369686e543efa925f0a9147a6b313cd18fe38e",
+  "testMerge": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec",
+  "tree": "3ae95815a12b6f384e51431b992cd7fefa95ec54",
+  "successfulSelectedJobs": 26,
+  "verification": "Every immutable job log was retrieved through GitHub connector. Every initial checkout excerpt, including the following step boundary, was then checked using the actual merged checkoutShaFromLog function imported from .github/scripts/auto-merge.mjs; all 26 returned the exact test-merge identity. Actual main parents and tree verified through local Git. Synthetic parents/tree independently match saved original API receipt on evidence/error-identity-parity-20261202.",
+  "jobs": [
+    {
+      "id": 143850003579,
+      "name": "source",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143850004019,
+      "name": "imported-history",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143850004066,
+      "name": "board-targets",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143850004095,
+      "name": "wasm",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143850004112,
+      "name": "Native arm64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143850004270,
+      "name": "Native x64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934550,
+      "name": "Native compiled C on Windows ARM64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934683,
+      "name": "Portable CLI ubuntu-24.04-arm",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934686,
+      "name": "Portable CLI macos-15-intel",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934705,
+      "name": "Native compiled C on Windows x64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934714,
+      "name": "Portable CLI windows-11-arm",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934753,
+      "name": "Portable CLI macos-15",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934758,
+      "name": "Portable CLI windows-2025",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865934869,
+      "name": "Native compiled C on macOS arm64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143865935027,
+      "name": "Native compiled C on macOS x64",
+      "run_id": 46988856003,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849984894,
+      "name": "linux-armv7 on cortex-a7",
+      "run_id": 46988855923,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985459,
+      "name": "linux-arm64 on cortex-a53",
+      "run_id": 46988855923,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985029,
+      "name": "Full SDL linux-arm64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985450,
+      "name": "Full SDL linux-x64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985457,
+      "name": "Full native SDL windows-x64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985482,
+      "name": "Full SDL single offline HTML page",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985499,
+      "name": "Full native SDL macos-x64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985575,
+      "name": "Full native SDL windows-arm64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985610,
+      "name": "Full SDL ARMv7 CPU execution",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985619,
+      "name": "Full native SDL macos-arm64",
+      "run_id": 46988855875,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    },
+    {
+      "id": 143849985275,
+      "name": "Windows x64 builds and executes WebAssembly",
+      "run_id": 46988855909,
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "1bdfaff60b9a7df23c5c8c0aea7734e57fa0d2ec"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+✔ caught DATA syntax errors release finished string operands: native-bbcsdl (11763.982466ms)
+✔ caught DATA syntax errors release finished string operands: binary64 (16927.51103ms)
+✖ numeric DATA syntax retains all C99 target and compact refusal boundaries (71.997732ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28974.003504
+
+✖ failing tests:
+
+test at tests/compiler-data-syntax-core.test.mjs:92:1
+✖ numeric DATA syntax retains all C99 target and compact refusal boundaries (71.997732ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  CompileError: main.bas:2:11: portable-integer profile: only default and % signed32 variables are supported; strings must be literals
+      at TestContext.<anonymous> (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/tests/compiler-data-syntax-core.test.mjs:97:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: CompileError: main.bas:2:11: portable-integer profile: only default and % signed32 variables are supported; strings must be literals
+        at Parser.error (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/index.mjs:526:15)
+        at CompactGenerator.error (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:171:21)
+        at CompactGenerator.validateName (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:197:18)
+        at CompactGenerator.discover (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:216:18)
+        at CompactGenerator.discover (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:233:63)
+        at CompactGenerator.build (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:532:44)
+        at generateCompactC (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/compact.mjs:564:82)
+        at compileSource (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/src/compiler/index.mjs:3770:16)
+        at compileSource.target (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/tests/compiler-data-syntax-core.test.mjs:97:37)
+        at getActual (node:assert:611:5),
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,27 @@
+{
+  "commit": "6c9c5fcdd83e90a5273d6d79a92b386c4bad2841",
+  "programs": 149,
+  "categories": {
+    "matches-both": 128,
+    "preserved-refusal": 13,
+    "preserved-null-dot-residual": 4,
+    "reference-native-host-error": 4
+  },
+  "residuals": [
+    "dot-left-local",
+    "dot-left-formal",
+    "dot-left-private",
+    "continued-dot-left-close-local"
+  ],
+  "newRegressionsAgainstCheckedBaseline": [],
+  "emissionVerification": {
+    "programs": 149,
+    "profileChecks": 298,
+    "identicalEmissions": 256,
+    "unchangedRefusals": 26,
+    "changedEmissions": 16,
+    "newCompileErrors": 0
+  },
+  "originalSourceIdentity": "all19 preserved byte-for-byte;18 accepted programs now match both references;one preexisting scalar-only FOR refusal",
+  "ownership": "24 sanitized generated translation units identical at this commit; all12 fixture/profile pairs have live counts1\u21921 for1\u219225 errors"
+}

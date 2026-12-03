@@ -1,0 +1,42 @@
+[
+  {
+    "id": "grouped-write-first-token",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 a((\\\n70 \\0))=1\n100 END\n",
+    "routes": {
+      "native": "14:20:Bad use of array\r\n",
+      "wasm": "14:20:Bad use of array\r\n",
+      "native-bbcsdl": "14:20:Bad use of array\r\n",
+      "binary64": "14:20:Bad use of array\r\n"
+    }
+  },
+  {
+    "id": "grouped-write-later-first-token",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 a(\\\n70 \\(\\\n90 \\0))=1\n100 END\n",
+    "routes": {
+      "native": "14:70:Bad use of array\r\n",
+      "wasm": "14:70:Bad use of array\r\n",
+      "native-bbcsdl": "14:70:Bad use of array\r\n",
+      "binary64": "14:70:Bad use of array\r\n"
+    }
+  },
+  {
+    "id": "grouped-null-read-first-token",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 x=a((\\\n180 \\0))\n190 ENDPROC\n",
+    "routes": {
+      "native": "14:170:Bad use of array\r\n",
+      "wasm": "14:170:Bad use of array\r\n",
+      "native-bbcsdl": "14:170:Bad use of array\r\n",
+      "binary64": "14:170:Bad use of array\r\n"
+    }
+  },
+  {
+    "id": "grouped-unknown-read-name",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=a((\\\n70 \\0))\n100 END\n",
+    "routes": {
+      "native": "26:20:No such variable\r\n",
+      "wasm": "26:20:No such variable\r\n",
+      "native-bbcsdl": "26:20:No such variable\r\n",
+      "binary64": "26:20:No such variable\r\n"
+    }
+  }
+]

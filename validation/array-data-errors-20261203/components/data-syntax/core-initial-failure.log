@@ -1,0 +1,50 @@
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: native-bbcsdl (15736.62515ms)
+✖ caught DATA syntax errors release finished string operands: native-bbcsdl (4229.031253ms)
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: binary64 (14893.289952ms)
+✖ caught DATA syntax errors release finished string operands: binary64 (4001.682389ms)
+✔ numeric DATA syntax retains all C99 target and compact refusal boundaries (27.500587ms)
+✔ deferred DATA errors preserve explicit indirection, continuation and whole-array refusals (0.925758ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39160.957171
+
+✖ failing tests:
+
+test at tests/compiler-data-syntax-core.test.mjs:36:5
+✖ caught DATA syntax errors release finished string operands: native-bbcsdl (4229.031253ms)
+  AssertionError [ERR_ASSERTION]: s$+("x"+missing+)
+  
+  27 !== 3
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/tests/compiler-data-syntax-core.test.mjs:72:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 27,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-data-syntax-core.test.mjs:36:5
+✖ caught DATA syntax errors release finished string operands: binary64 (4001.682389ms)
+  AssertionError [ERR_ASSERTION]: s$+("x"+missing+)
+  
+  27 !== 3
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/dfe700cb645c/crispbasic-data-syntax/tests/compiler-data-syntax-core.test.mjs:72:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 27,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

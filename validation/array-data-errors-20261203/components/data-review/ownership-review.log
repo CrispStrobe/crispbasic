@@ -1,0 +1,12 @@
+{"version":"baseline","variant":"scalar-only","profile":"native-bbcsdl","counts":[5,5]}
+{"version":"baseline","variant":"scalar-only","profile":"binary64","counts":[5,5]}
+{"version":"baseline","variant":"scalar-structure","profile":"native-bbcsdl","counts":[10,58]}
+{"version":"baseline","variant":"scalar-structure","profile":"binary64","counts":[10,58]}
+{"version":"baseline","variant":"structure-array","profile":"native-bbcsdl","counts":[11,11]}
+{"version":"baseline","variant":"structure-array","profile":"binary64","counts":[11,11]}
+{"version":"candidate","variant":"scalar-only","profile":"native-bbcsdl","counts":[5,5]}
+{"version":"candidate","variant":"scalar-only","profile":"binary64","counts":[5,5]}
+{"version":"candidate","variant":"scalar-structure","profile":"native-bbcsdl","counts":[10,58]}
+{"version":"candidate","variant":"scalar-structure","profile":"binary64","counts":[10,58]}
+{"version":"candidate","variant":"structure-array","profile":"native-bbcsdl","counts":[11,11]}
+{"version":"candidate","variant":"structure-array","profile":"binary64","counts":[11,11]}

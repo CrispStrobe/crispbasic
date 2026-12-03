@@ -1,0 +1,14 @@
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: native-bbcsdl (17805.730102ms)
+✔ caught DATA syntax errors release finished string operands: native-bbcsdl (10297.878858ms)
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: binary64 (17946.769772ms)
+✔ caught DATA syntax errors release finished string operands: binary64 (10535.446863ms)
+✔ numeric DATA syntax retains all C99 target and compact refusal boundaries (29.149218ms)
+✔ deferred DATA errors preserve explicit indirection, continuation and whole-array refusals (1.873258ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56781.867169

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "swap-first-null-a",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP a(),b()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      }
+    }
+  },
+  {
+    "id": "swap-second-null-a",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP b(),a()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      }
+    }
+  },
+  {
+    "id": "dot-left-null-a",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:60:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:60:Syntax error\r\n"
+      }
+    }
+  },
+  {
+    "id": "dot-right-null-a",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=b().a()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "host-error",
+        "output": "",
+        "error": {
+          "kind": "host",
+          "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+        }
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "6:60:Type mismatch\r\n"
+      }
+    }
+  },
+  {
+    "id": "swap-first-null-b",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM a(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP a(),b()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      }
+    }
+  },
+  {
+    "id": "swap-second-null-b",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM a(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP b(),a()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "no-error\r\n"
+      }
+    }
+  },
+  {
+    "id": "dot-left-null-b",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM a(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "host-error",
+        "output": "",
+        "error": {
+          "kind": "host",
+          "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+        }
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "6:60:Type mismatch\r\n"
+      }
+    }
+  },
+  {
+    "id": "dot-right-null-b",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM a(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=b().a()\n70 PRINT \"no-error\"\n80 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:60:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:60:Syntax error\r\n"
+      }
+    }
+  }
+]

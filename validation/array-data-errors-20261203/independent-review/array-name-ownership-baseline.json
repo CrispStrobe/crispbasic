@@ -1,0 +1,320 @@
+{
+  "hashes": {
+    "src/compiler/index.mjs": "5f76e85b14a91b5f79e1cf3446ad2ab02ef040772c3d547eee45bd1f0eff2da8",
+    "src/compiler/runtime.mjs": "07b737bd8a002d33fbe0029a44e3118963dc4e85e8ad876585e7e7013f42ee2a"
+  },
+  "results": [
+    {
+      "id": "unknown-copy",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-copy",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b()+a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b()+a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b()+a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(3)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b()+a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=5\n",
+          "error": "",
+          "live": 5
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=101\n",
+          "error": "",
+          "live": 101
+        }
+      ]
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=5\n",
+          "error": "",
+          "live": 5
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=101\n",
+          "error": "",
+          "live": 101
+        }
+      ]
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+(STRING$(32,\"x\"))+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=9\n",
+          "error": "",
+          "live": 9
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+(STRING$(32,\"x\"))+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=201\n",
+          "error": "",
+          "live": 201
+        }
+      ]
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+(STRING$(32,\"x\"))+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=9\n",
+          "error": "",
+          "live": 9
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b$()\nDIM b$(3)\nb$()=\"x\"\nON ERROR LOCAL ENDPROC\nb$()=b$()+(STRING$(32,\"x\"))+a$()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=201\n",
+          "error": "",
+          "live": 201
+        }
+      ]
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a().b()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a().b()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a().b()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=a().b()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "native-bbcsdl",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b().a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b().a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "binary64",
+      "runs": [
+        {
+          "repetitions": 1,
+          "source": "FOR i%=1 TO 1:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b().a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=4\n",
+          "error": "",
+          "live": 4
+        },
+        {
+          "repetitions": 25,
+          "source": "FOR i%=1 TO 25:PROCp:NEXT\nPRINT \"done\"\nEND\nDEF PROCp\nLOCAL b()\nDIM b(1,1)\nb()=1\nON ERROR LOCAL ENDPROC\nb()=b().a()\nENDPROC\n",
+          "status": 0,
+          "signal": null,
+          "output": "done\r\n",
+          "stderr": "LIVE_ALLOCATIONS=76\n",
+          "error": "",
+          "live": 76
+        }
+      ]
+    }
+  ]
+}

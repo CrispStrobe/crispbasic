@@ -1,0 +1,1408 @@
+{
+  "candidateHashes": {
+    "src/compiler/index.mjs": "71fb61dcf6e04402d9cb7453dcc3d82e89d4a02e81625dae71aa8d6682548250",
+    "src/compiler/runtime.mjs": "f64be2004842312a70f0359a237e500104b542c0304f65826acf66829ff7828c"
+  },
+  "baseline": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "summary": {
+    "corrected": 9,
+    "unchanged-match": 9,
+    "preserved-refusal": 13,
+    "preserved-mismatch": 5,
+    "reference-native-host-error": 4
+  },
+  "results": [
+    {
+      "id": "preserved-swap-element-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP a(0),b\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-swap-element-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP b,a(0)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-swap-array-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP a(),b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-swap-array-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP b(),a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-dim-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-dim-axis-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a(),1)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-sum-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=SUM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-mod-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=MOD(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-copy-rhs",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):b()=a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-dot-left",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1,1),c(1,1):c()=a().b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "corrected"
+    },
+    {
+      "id": "preserved-ordinary-parameter-actual",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 PROCtest(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n150 DEF PROCtest(b())\n160 ENDPROC\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-formal-before-failed-actual",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 PROCtest(missing())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n150 DEF PROCtest(a())\n160 ENDPROC\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-invalid-dimensional-declaration",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM a(-1)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-input-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 INPUT a(0)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-compound-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 a(0)+=1\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-array-compound-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 a()+=1\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-for-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 FOR a(0)=1 TO 2:NEXT\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: FOR requires a numeric scalar"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: FOR requires a numeric scalar"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: FOR requires a numeric scalar"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: FOR requires a numeric scalar"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "preserved-left-slice",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 LEFT$(a$(0),1)=\"x\"\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a$(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "preserved-right-slice",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 RIGHT$(a$(0),1)=\"x\"\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a$(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+          "error": ""
+        }
+      },
+      "classification": "unchanged-match"
+    },
+    {
+      "id": "dot-left-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "preserved-mismatch"
+    },
+    {
+      "id": "dot-left-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "preserved-mismatch"
+    },
+    {
+      "id": "dot-left-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "preserved-mismatch"
+    },
+    {
+      "id": "dot-right-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "reference-native-host-error"
+    },
+    {
+      "id": "dot-right-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "reference-native-host-error"
+    },
+    {
+      "id": "dot-right-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "reference-native-host-error"
+    },
+    {
+      "id": "continued-swap-before-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP \\\n70 \\a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-before-first-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP \\\n70 \\a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-first-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(\\\n70 \\FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-first-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(\\\n70 \\FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-first-comma",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(0)\\\n70 \\,b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-first-comma-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(0)\\\n70 \\,b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-before-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,\\\n70 \\a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-before-second-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,\\\n70 \\a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-second-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,a(\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-second-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-second-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,a(0\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:2:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-swap-second-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(0\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        },
+        "binary64": {
+          "error": "CompileError: main.bas:3:2: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+        }
+      },
+      "classification": "preserved-refusal"
+    },
+    {
+      "id": "continued-copy-inner-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a(\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "preserved-mismatch"
+    },
+    {
+      "id": "continued-dot-left-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a(\\\n70 \\).b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "preserved-mismatch"
+    },
+    {
+      "id": "continued-dot-before-right-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().\\\n70 \\a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "baseline": {
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n",
+          "error": ""
+        }
+      },
+      "classification": "reference-native-host-error"
+    }
+  ]
+}

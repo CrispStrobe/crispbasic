@@ -1,0 +1,46 @@
+✔ array errors under ASan/UBSan native-bbcsdl: dim-string (479.646479ms)
+✔ array errors under ASan/UBSan native-bbcsdl: query-string (447.256446ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-read-string (363.776238ms)
+✔ array errors under ASan/UBSan native-bbcsdl: dim-string-function (396.049419ms)
+✔ array errors under ASan/UBSan native-bbcsdl: query-string-function (443.387028ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-upper-bound (382.678875ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-rank (382.226061ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-shape-equal-count (438.785425ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-string-array (475.377244ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-bound-effects (370.711307ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-type-before-shape (420.683539ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-negative-before-shape (406.898118ms)
+✔ array errors under ASan/UBSan binary64: dim-string (320.393925ms)
+✔ array errors under ASan/UBSan binary64: query-string (367.573772ms)
+✔ array errors under ASan/UBSan binary64: index-read-string (348.636726ms)
+✔ array errors under ASan/UBSan binary64: dim-string-function (471.413384ms)
+✔ array errors under ASan/UBSan binary64: query-string-function (485.757468ms)
+✔ array errors under ASan/UBSan binary64: redim-upper-bound (401.821061ms)
+✔ array errors under ASan/UBSan binary64: redim-rank (420.200425ms)
+✔ array errors under ASan/UBSan binary64: redim-shape-equal-count (443.630445ms)
+✔ array errors under ASan/UBSan binary64: redim-string-array (496.392335ms)
+✔ array errors under ASan/UBSan binary64: redim-bound-effects (447.395933ms)
+✔ array errors under ASan/UBSan binary64: redim-type-before-shape (392.315986ms)
+✔ array errors under ASan/UBSan binary64: redim-negative-before-shape (347.220733ms)
+✔ caught array errors release temporaries native-bbcsdl: dim-bound (1097.542605ms)
+✔ caught array errors release temporaries native-bbcsdl: dim-axis (1031.395959ms)
+✔ caught array errors release temporaries native-bbcsdl: read-index (1150.535552ms)
+✔ caught array errors release temporaries native-bbcsdl: write-index (1103.171631ms)
+✔ caught array errors release temporaries native-bbcsdl: member-index (1419.063174ms)
+✔ caught array errors release temporaries native-bbcsdl: redim-string-bound (1017.180558ms)
+✔ caught array errors release temporaries native-bbcsdl: redim-shape (1144.8371ms)
+✔ caught array errors release temporaries binary64: dim-bound (1084.621046ms)
+✔ caught array errors release temporaries binary64: dim-axis (1130.246596ms)
+✔ caught array errors release temporaries binary64: read-index (1055.171776ms)
+✔ caught array errors release temporaries binary64: write-index (1084.758578ms)
+✔ caught array errors release temporaries binary64: member-index (1321.094158ms)
+✔ caught array errors release temporaries binary64: redim-string-bound (986.405129ms)
+✔ caught array errors release temporaries binary64: redim-shape (968.776447ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25690.52854

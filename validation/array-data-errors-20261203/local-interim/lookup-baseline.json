@@ -1,0 +1,779 @@
+[
+  {
+    "id": "original-swap-element-first",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP a(0),b\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-swap-element-second",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP b,a(0)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-swap-array-first",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP a(),b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "5:20:Missing ,\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-swap-array-second",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP b(),a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-dim-query",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-dim-axis-query",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a(),1)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-sum-query",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=SUM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-mod-query",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=MOD(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "27:20:Missing )\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-copy-rhs",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):b()=a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "original-dot-left",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1,1),c(1,1):c()=a().b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+    "output": "26:20:No such variable\r\n26:200:No such variable\r\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n26:200:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "sumlen",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 n=SUM LEN(a$())\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "dot-right",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM b(1,1),c(1,1):c()=b().a()\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "copy-second",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM b(1):b()=1+a()\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "negative-rhs",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM b(1):b()=-a()\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "dim-axis-effect",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 n=DIM(a(),FNside)\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "swap-first-effect",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 b=1:SWAP a(FNside),b\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "swap-second-effect",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 b=1:SWAP b,a(FNside)\n100 END\n150 DEF FNside\n160 PRINT \"side\"\n170 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-rank",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 n=DIM(a())\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-axis",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 n=DIM(a(),FNside)\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-sum",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 n=SUM(a())\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-mod",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 n=MOD(a())\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-copy",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 DIM b(1):b()=a()\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-swap-first",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 b=1:SWAP a(0),b\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "local-swap-second",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 b=1:SWAP b,a(0)\n180 ENDPROC\n200 DEF FNside\n210 PRINT \"side\"\n220 =0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:170:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:170:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-write",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 a(\\\n70 \\0)=1\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "14:70:Bad use of array\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "14:70:Bad use of array\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-read",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=a(\\\n70 \\0)\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:20:No such variable\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-rank",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=DIM(a(\\\n70 \\))\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-sum",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=SUM(a(\\\n70 \\))\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "27:20:Missing )\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-rhs",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM b(1):b()=a(\\\n70 \\)\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      },
+      "binary64": {
+        "status": 0,
+        "output": "14:20:Bad use of array\r\n",
+        "error": ""
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-swap-left",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 b=1:SWAP a(\\\n70 \\0),b\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "5:20:Missing ,\r\n"
+      },
+      "native-bbcsdl": {
+        "error": "CompileError: main.bas:2:6: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+      },
+      "binary64": {
+        "error": "CompileError: main.bas:2:6: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+      }
+    },
+    "match": false
+  },
+  {
+    "id": "continued-swap-right",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 b=1:SWAP b,a(\\\n70 \\0)\n100 END\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:20:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "error": "CompileError: main.bas:2:6: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+      },
+      "binary64": {
+        "error": "CompileError: main.bas:2:6: continued statements are limited to assignments, PRINT, DIM and PROC calls"
+      }
+    },
+    "match": false
+  }
+]

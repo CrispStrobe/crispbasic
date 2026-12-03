@@ -1,0 +1,122 @@
+✔ array errors under ASan/UBSan native-bbcsdl: dim-string (442.45008ms)
+✔ array errors under ASan/UBSan native-bbcsdl: query-string (368.315722ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-read-string (432.162448ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-write-string (435.54763ms)
+✔ array errors under ASan/UBSan native-bbcsdl: string-array-index (431.986333ms)
+✔ array errors under ASan/UBSan native-bbcsdl: member-array-index (531.816187ms)
+✔ array errors under ASan/UBSan native-bbcsdl: dim-first-string-bound (450.772386ms)
+✔ array errors under ASan/UBSan native-bbcsdl: dim-second-string-bound (464.255716ms)
+✔ array errors under ASan/UBSan native-bbcsdl: dim-string-function (420.937982ms)
+✔ array errors under ASan/UBSan native-bbcsdl: query-string-function (540.340464ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-string-function (463.32859ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-first-string (492.739118ms)
+✔ array errors under ASan/UBSan native-bbcsdl: index-second-string (545.933331ms)
+✔ array errors under ASan/UBSan native-bbcsdl: extra-index-before-type (432.678732ms)
+✔ array errors under ASan/UBSan native-bbcsdl: extra-index-write (439.691945ms)
+✔ array errors under ASan/UBSan native-bbcsdl: missing-index-read (415.882518ms)
+✔ array errors under ASan/UBSan native-bbcsdl: missing-index-write (411.682814ms)
+✔ array errors under ASan/UBSan native-bbcsdl: missing-index-type-before-rank (351.119501ms)
+✔ array errors under ASan/UBSan native-bbcsdl: member-extra-index (584.979094ms)
+✔ array errors under ASan/UBSan native-bbcsdl: member-missing-index (512.090825ms)
+✔ array errors under ASan/UBSan native-bbcsdl: earlier-index-before-type (433.451516ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-upper-bound (418.61189ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-rank (439.458221ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-shape-equal-count (536.523025ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-string-array (474.796248ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-bound-effects (431.211737ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-type-before-shape (470.180604ms)
+✔ array errors under ASan/UBSan native-bbcsdl: redim-negative-before-shape (334.223542ms)
+✔ array errors under ASan/UBSan native-bbcsdl: continued-dim-type (395.619757ms)
+✔ array errors under ASan/UBSan native-bbcsdl: continued-query-type (450.409291ms)
+✔ array errors under ASan/UBSan native-bbcsdl: continued-index-type (431.274291ms)
+✔ array errors under ASan/UBSan native-bbcsdl: continued-redim (454.981293ms)
+✔ array errors under ASan/UBSan native-bbcsdl: unchanged-numeric-conversions (387.541073ms)
+✔ array errors under ASan/UBSan binary64: dim-string (330.350918ms)
+✔ array errors under ASan/UBSan binary64: query-string (396.197191ms)
+✔ array errors under ASan/UBSan binary64: index-read-string (387.233366ms)
+✔ array errors under ASan/UBSan binary64: index-write-string (493.671308ms)
+✔ array errors under ASan/UBSan binary64: string-array-index (464.107865ms)
+✔ array errors under ASan/UBSan binary64: member-array-index (473.407305ms)
+✔ array errors under ASan/UBSan binary64: dim-first-string-bound (443.628034ms)
+✔ array errors under ASan/UBSan binary64: dim-second-string-bound (424.589217ms)
+✔ array errors under ASan/UBSan binary64: dim-string-function (492.848894ms)
+✔ array errors under ASan/UBSan binary64: query-string-function (426.783163ms)
+✔ array errors under ASan/UBSan binary64: index-string-function (415.958374ms)
+✔ array errors under ASan/UBSan binary64: index-first-string (453.829445ms)
+✔ array errors under ASan/UBSan binary64: index-second-string (475.546189ms)
+✔ array errors under ASan/UBSan binary64: extra-index-before-type (424.413287ms)
+✔ array errors under ASan/UBSan binary64: extra-index-write (405.604016ms)
+✔ array errors under ASan/UBSan binary64: missing-index-read (390.987325ms)
+✔ array errors under ASan/UBSan binary64: missing-index-write (381.971281ms)
+✔ array errors under ASan/UBSan binary64: missing-index-type-before-rank (379.629797ms)
+✔ array errors under ASan/UBSan binary64: member-extra-index (618.60282ms)
+✔ array errors under ASan/UBSan binary64: member-missing-index (491.489022ms)
+✔ array errors under ASan/UBSan binary64: earlier-index-before-type (374.440151ms)
+✔ array errors under ASan/UBSan binary64: redim-upper-bound (387.976526ms)
+✔ array errors under ASan/UBSan binary64: redim-rank (423.325101ms)
+✔ array errors under ASan/UBSan binary64: redim-shape-equal-count (474.062754ms)
+✔ array errors under ASan/UBSan binary64: redim-string-array (401.844455ms)
+✔ array errors under ASan/UBSan binary64: redim-bound-effects (389.275674ms)
+✔ array errors under ASan/UBSan binary64: redim-type-before-shape (405.988869ms)
+✔ array errors under ASan/UBSan binary64: redim-negative-before-shape (374.103511ms)
+✔ array errors under ASan/UBSan binary64: continued-dim-type (427.156944ms)
+✔ array errors under ASan/UBSan binary64: continued-query-type (392.454329ms)
+✔ array errors under ASan/UBSan binary64: continued-index-type (426.159604ms)
+✔ array errors under ASan/UBSan binary64: continued-redim (353.823317ms)
+✔ array errors under ASan/UBSan binary64: unchanged-numeric-conversions (373.965884ms)
+✖ array error paths retain the explicit C99 and compact target boundaries (9.047826ms)
+✔ caught array errors release temporaries native-bbcsdl: dim-bound (1137.085139ms)
+✔ caught array errors release temporaries native-bbcsdl: dim-axis (1053.58234ms)
+✔ caught array errors release temporaries native-bbcsdl: read-index (1102.925409ms)
+✔ caught array errors release temporaries native-bbcsdl: write-index (1086.508982ms)
+✔ caught array errors release temporaries native-bbcsdl: member-index (1390.541305ms)
+✔ caught array errors release temporaries native-bbcsdl: redim-string-bound (1272.189978ms)
+✔ caught array errors release temporaries native-bbcsdl: redim-shape (985.645289ms)
+✔ caught array errors release temporaries binary64: dim-bound (1062.610132ms)
+✔ caught array errors release temporaries binary64: dim-axis (1002.284693ms)
+✔ caught array errors release temporaries binary64: read-index (1038.114557ms)
+✔ caught array errors release temporaries binary64: write-index (1000.431976ms)
+✔ caught array errors release temporaries binary64: member-index (1290.766331ms)
+✔ caught array errors release temporaries binary64: redim-string-bound (1101.788882ms)
+✔ caught array errors release temporaries binary64: redim-shape (1094.289479ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 80
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44566.526818
+
+✖ failing tests:
+
+test at tests/compiler-array-error-core.test.mjs:41:1
+✖ array error paths retain the explicit C99 and compact target boundaries (9.047826ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  CompileError: main.bas:2:9: portable-integer profile: requires an integer literal without a decimal point or exponent
+      at TestContext.<anonymous> (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/tests/compiler-array-error-core.test.mjs:46:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: CompileError: main.bas:2:9: portable-integer profile: requires an integer literal without a decimal point or exponent
+        at Parser.error (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/index.mjs:526:15)
+        at CompactGenerator.error (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:171:21)
+        at CompactGenerator.checkedConstant (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:191:34)
+        at file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:204:36
+        at Array.map (<anonymous>)
+        at CompactGenerator.discover (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:203:45)
+        at CompactGenerator.build (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:532:44)
+        at generateCompactC (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/compact.mjs:564:82)
+        at compileSource (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/src/compiler/index.mjs:3695:16)
+        at assert.equal.compileSource.target (file:///workspace/scratch/dfe700cb645c/crispbasic-array-runtime/tests/compiler-array-error-core.test.mjs:46:37),
+    operator: 'throws',
+    diff: 'simple'
+  }

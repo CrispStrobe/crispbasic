@@ -1,0 +1,29 @@
+{
+  "baseline": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "originalSources": 19,
+  "allOriginalSourcesByteIdentical": true,
+  "primaryOracleSources": 149,
+  "primaryMatchingCompletedSources": 145,
+  "primaryNativeHostErrors": [
+    "dot-right-local",
+    "dot-right-formal",
+    "dot-right-private",
+    "continued-dot-before-right-local"
+  ],
+  "extraOracleSources": 8,
+  "ownershipBaselineExecutions": 24,
+  "ownershipProfiles": [
+    "native-bbcsdl",
+    "binary64"
+  ],
+  "ownershipSanitizers": "address,undefined; detect_leaks=0, independent live-allocation counts enabled",
+  "files": {
+    "array-name-native-confirmed.json": "e8e653409935b2158cdb050644ec791587726fd956c304f37b104fe3cc9bcec2",
+    "array-name-extra.json": "0d6445c81c808f14a20d22a9487f52edc02cb25dd41eb71b97482497677ad5f6",
+    "array-name-ownership-baseline.json": "288736fe2dbb71f6451cd73f8ffd93f2b5c5b7c3ff5cb1eedcf68a08ae3c3c7d",
+    "preserved-review-originals.json": "91707b22e6e883ef1db4a9ac936ca0ca07492102cec2ec02a29f68ead4757952",
+    "array-name-review.mjs": "f189366dbd39ce6995066451969055b4c83929dc6f269a3ce265294e243411e0",
+    "array-name-extra.mjs": "feea28a6a157011a449d6f78ea12a189d9a7098daee9cde2a811e64c6f69fe97",
+    "array-name-ownership.mjs": "bc8f9bd8f99ed62aa0c17670726ebe80b29131eae251d7dcf2e8291e7d12f750"
+  }
+}

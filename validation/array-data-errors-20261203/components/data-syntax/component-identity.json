@@ -1,0 +1,14 @@
+{
+  "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "head": "3400a931b9a39953ee0f56f92bdea9948839ddc0",
+  "tree": "223e83a5829670d3b6d3460665bfbb0a1e06a383",
+  "sha256": {
+    "src/compiler/index.mjs": "5ec3b9e970552b4aceef9385051059171c8a9a89796cb2795e403d868796b7a5",
+    "src/compiler/runtime.mjs": "16b6da549be8a4fe26162b93cd1691cd567695be60881992134269cb09b49169",
+    "tests/compiler-data-syntax-cases.mjs": "6832c4213e58caa7eb1a1a85fd9e52b77af7c32be8b41697389e893ee370ebcf",
+    "tests/compiler-data-syntax-core.test.mjs": "6c815e0c8c653d8fc1e97ec3a25fcd084556dffedab11c8b5c7353896a873aa5",
+    ".build/crispbasic-native": "264c73735fb7209f8b34a11d931c5dfe818a4439d9bec6204c442fafd1004c31",
+    ".build/wasm/crispbasic.mjs": "66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92",
+    ".build/wasm/crispbasic.wasm": "0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031"
+  }
+}

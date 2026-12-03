@@ -1,0 +1,116 @@
+[
+  {
+    "data": "a(0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(0\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "a(2",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(2\n",
+    "status": "completed",
+    "output": "15:100:Bad subscript\r\n"
+  },
+  {
+    "data": "a(1/0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(1/0\n",
+    "status": "completed",
+    "output": "18:100:Division by zero\r\n"
+  },
+  {
+    "data": "a(0 1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(0 1\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "a(0,0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(0,0\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "a(0,1/0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(0,1/0\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "a(",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(\n",
+    "status": "completed",
+    "output": "16:100:Syntax error\r\n"
+  },
+  {
+    "data": "a(,",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a(,\n",
+    "status": "completed",
+    "output": "16:100:Syntax error\r\n"
+  },
+  {
+    "data": "a()",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA a()\n",
+    "status": "completed",
+    "output": "14:100:Bad use of array\r\n"
+  },
+  {
+    "data": "s$(0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA s$(0\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "s$(1/0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA s$(1/0\n",
+    "status": "completed",
+    "output": "18:100:Division by zero\r\n"
+  },
+  {
+    "data": "(\"x\"",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA (\"x\"\n",
+    "status": "completed",
+    "output": "27:100:Missing )\r\n"
+  },
+  {
+    "data": "\"x\"+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA \"x\"+)\n",
+    "status": "completed",
+    "output": "16:100:Syntax error\r\n"
+  },
+  {
+    "data": "\"x\"+missing",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA \"x\"+missing\n",
+    "status": "completed",
+    "output": "26:100:No such variable\r\n"
+  },
+  {
+    "data": "\"x\"+1/0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA \"x\"+1/0\n",
+    "status": "completed",
+    "output": "18:100:Division by zero\r\n"
+  },
+  {
+    "data": "(missing",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA (missing\n",
+    "status": "completed",
+    "output": "26:100:No such variable\r\n"
+  },
+  {
+    "data": "(1/0",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA (1/0\n",
+    "status": "completed",
+    "output": "18:100:Division by zero\r\n"
+  },
+  {
+    "data": "(1+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA (1+)\n",
+    "status": "completed",
+    "output": "16:100:Syntax error\r\n"
+  },
+  {
+    "data": "(1+)extra",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),s$(1):s$(0)=\"x\"\n30 READ x:PRINT ;x\n40 END\n100 DATA (1+)extra\n",
+    "status": "completed",
+    "output": "16:100:Syntax error\r\n"
+  }
+]

@@ -1,0 +1,19 @@
+✔ numeric DATA error identity preserves all C99 and compact target boundaries (37.77504ms)
+✔ array read errors preserve ordering and null bindings under ASan/UBSan: native-bbcsdl (4924.73316ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: native-bbcsdl (1173.814598ms)
+✔ array read errors preserve ordering and null bindings under ASan/UBSan: binary64 (4839.858491ms)
+✔ repeated failed numeric DATA reads retain no per-error allocations: binary64 (1183.044898ms)
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: native-bbcsdl (17120.416531ms)
+✔ caught DATA syntax errors release finished string operands: native-bbcsdl (4495.781909ms)
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: binary64 (16690.545339ms)
+✔ caught DATA syntax errors release finished string operands: binary64 (4545.236106ms)
+✔ numeric DATA syntax retains all C99 target and compact refusal boundaries (22.426086ms)
+✔ deferred DATA errors preserve explicit indirection, continuation and whole-array refusals (1.047144ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43039.528062

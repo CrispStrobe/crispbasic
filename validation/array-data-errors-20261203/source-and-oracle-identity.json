@@ -1,0 +1,38 @@
+{
+  "candidate": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "tree": "c170cb8072a886f93152a733885be9f0726b9fa3",
+  "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "sha256": {
+    "src/compiler/index.mjs": "703ea01563857a38b0046795cc4fff205eabc0e6eb46b02da94ad3ca69998ddd",
+    "src/compiler/runtime.mjs": "5cc5a1213640d097e8d7fadc234c3d8b79fc59c8ba26297d7bf5f9248dff65ce",
+    "src/compiler/compact.mjs": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+    "src/source.mjs": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+    "upstream.lock.json": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+    "wasm/toolchain.lock.json": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+    "wasm/build-inputs.mjs": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+    "native/patch-upstream.mjs": "93d7bfbbe729c10c2968cee692cd41dddb68d3a328d18a378b6b43332121241f",
+    "wasm/patch-upstream.mjs": "f8df8ae9b22ed1b98587989b13e5509e44ab93a329c616a963deb41318b0ab9e"
+  },
+  "unchangedSinceBase": {
+    "src/compiler/compact.mjs": true,
+    "src/source.mjs": true,
+    "upstream.lock.json": true,
+    "wasm/toolchain.lock.json": true,
+    "wasm/build-inputs.mjs": true,
+    "native/patch-upstream.mjs": true,
+    "wasm/patch-upstream.mjs": true
+  },
+  "wasmArtifact": {
+    "runId": 46988856003,
+    "artifactId": 15666715088,
+    "sha256": "be5d6e51f7a0d25a6adb3bde9eb61644049c03391489aa83b684a0190d3479e2",
+    "verified": [
+      "archive SHA-256",
+      "ZIP CRC",
+      "upstream commit",
+      "all local source inputs",
+      "module SHA-256",
+      "WASM SHA-256"
+    ]
+  }
+}

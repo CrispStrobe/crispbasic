@@ -1,0 +1,13 @@
+{"structures":false,"profile":"native-bbcsdl","counts":[5,5]}
+{"structures":false,"profile":"binary64","counts":[5,5]}
+file:///workspace/scratch/dfe700cb645c/crispbasic-evidence-20261203/data-review/ownership.mjs:34
+ if(counts[0]!==counts[1])throw new Error('allocation growth '+JSON.stringify({structures,profile,counts}));
+                                ^
+
+Error: allocation growth {"structures":true,"profile":"native-bbcsdl","counts":[10,58]}
+    at file:///workspace/scratch/dfe700cb645c/crispbasic-evidence-20261203/data-review/ownership.mjs:34:33
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3

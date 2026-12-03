@@ -1,0 +1,477 @@
+{
+  "hashes": {
+    "src/compiler/index.mjs": "5ec3b9e970552b4aceef9385051059171c8a9a89796cb2795e403d868796b7a5",
+    "src/compiler/runtime.mjs": "16b6da549be8a4fe26162b93cd1691cd567695be60881992134269cb09b49169"
+  },
+  "results": [
+    {
+      "id": "nested-0",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(missing+))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-1",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(1/0+))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "18:100:Division by zero\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "18:100:Division by zero\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "18:100:Division by zero\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "18:100:Division by zero\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-2",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(\"x\"+(a$(0)+1)+)\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:100:Type mismatch\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-3",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA (s$+a$(0))+\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-4",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(-a$(0))+\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:100:Type mismatch\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:100:Type mismatch\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-5",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(2)+)\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-6",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(missing$(0)+)\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-7",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(1+(2+)))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-8",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(missing(1+)))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-9",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(a(1+)))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "16:100:Syntax error\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "16:100:Syntax error\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "nested-10",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1),a$(0):s$=\"abc\":a$(0)=\"def\"\n30 READ x\n40 END\n100 DATA s$+(a$(0)+(a(2)+))\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "15:100:Bad subscript\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "recovery-after-nested-owned-error",
+      "source": "10 DIM a$(0):a$(0)=\"x\":s$=\"abc\"\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n30 READ n%\n40 END\n60 RESTORE 200\n70 READ n%\n80 PRINT ;n%\n90 END\n100 DATA s$+(a$(0)+missing+)\n200 DATA 9\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n9\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "26:100:No such variable\r\n9\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n9\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:100:No such variable\r\n9\r\n"
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "structure-call-nested-data-error",
+      "source": "10 DIM s{text$}:s.text$=\"kept\":s$=\"abc\"\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";s.text$:END\n30 PROCtake(s{},FNread)\n40 END\n100 DEF FNread\n110 READ n%\n120 =n%\n200 DEF PROCtake(t{},n%)\n210 PRINT \"unexpected\"\n220 ENDPROC\n300 DATA s$+(\"x\"+missing+)\n",
+      "routes": {
+        "native": {
+          "status": "completed",
+          "output": "26:300:No such variable:kept\r\n"
+        },
+        "wasm": {
+          "status": "completed",
+          "output": "26:300:No such variable:kept\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "26:300:No such variable:kept\r\n"
+        },
+        "binary64": {
+          "status": 0,
+          "output": "26:300:No such variable:kept\r\n"
+        }
+      },
+      "match": true
+    }
+  ],
+  "invariance": [
+    {
+      "id": 0,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 0,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 0,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 0,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 1,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 1,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 1,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 1,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 2,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 2,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 2,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 2,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 3,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 3,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 3,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 3,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 4,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 4,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 4,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 4,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 5,
+      "profile": "native-bbcsdl",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 5,
+      "profile": "native-bbcsdl",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 5,
+      "profile": "binary64",
+      "debug": false,
+      "same": true,
+      "sourceMapSame": true
+    },
+    {
+      "id": 5,
+      "profile": "binary64",
+      "debug": true,
+      "same": true,
+      "sourceMapSame": true
+    }
+  ]
+}

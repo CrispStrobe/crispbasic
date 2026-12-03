@@ -1,0 +1,12 @@
+[
+  {
+    "id": "data-empty",
+    "sha256": "5992a4f8257d1917d7ce4886ae46d2983a46af16a84d1d1c6d3839b9c6aa394e",
+    "identical": true
+  },
+  {
+    "id": "data-invalid",
+    "sha256": "d73655d8fdde4e281812ee16107822157de7dcfe87ec504ca342497c2b0ed9c1",
+    "identical": true
+  }
+]

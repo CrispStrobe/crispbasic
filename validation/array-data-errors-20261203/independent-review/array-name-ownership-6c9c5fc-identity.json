@@ -1,0 +1,175 @@
+{
+  "commit": "6c9c5fc",
+  "checks": 24,
+  "allIdentical": true,
+  "rows": [
+    {
+      "id": "unknown-copy",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-copy",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-copy",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-copy",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-numeric",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-staged-strings",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-after-owned-string",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-left",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "native-bbcsdl",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "binary64",
+      "repetitions": 1,
+      "identical": true,
+      "live": 1
+    },
+    {
+      "id": "unknown-dot-right",
+      "numericProfile": "binary64",
+      "repetitions": 25,
+      "identical": true,
+      "live": 1
+    }
+  ]
+}

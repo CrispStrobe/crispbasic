@@ -1,0 +1,866 @@
+{
+  "hashes": {
+    "src/compiler/index.mjs": "5f76e85b14a91b5f79e1cf3446ad2ab02ef040772c3d547eee45bd1f0eff2da8",
+    "src/compiler/runtime.mjs": "f64be2004842312a70f0359a237e500104b542c0304f65826acf66829ff7828c"
+  },
+  "results": [
+    {
+      "id": "dim-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(\"bad\")\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "query-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=DIM(a%(),\"bad\")\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "index-read-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a(1)\n20 x=a(\"bad\")\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "index-write-string",
+      "source": "10 DIM a%(1):a%(0)=17\n15 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";a%(0):END\n20 a%(\"bad\")=99\n100 END\n",
+      "expected": "6:20:Type mismatch:17\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch:17\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch:17\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch:17\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch:17\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "string-array-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a$(1)\n20 s$=a$(STRING$(8,\"x\"))\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "member-array-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a{items%(1)}\n20 x=a.items%(\"bad\")\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "dim-first-string-bound",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(STRING$(8,\"x\"),FNside)\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "dim-second-string-bound",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(FNside,STRING$(8,\"x\"))\n100 END\n200 DEF FNside\n210 PRINT \"first\"\n220 =1\n",
+      "expected": "first\r\n6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "first\r\n6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "first\r\n6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "first\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "first\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "dim-string-function",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(FNside$)\n100 END\n200 DEF FNside$\n210 PRINT \"bound\"\n220 =STRING$(8,\"x\")\n",
+      "expected": "bound\r\n6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "bound\r\n6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "bound\r\n6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "bound\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "bound\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "query-string-function",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=DIM(a%(),FNside$)\n100 END\n200 DEF FNside$\n210 PRINT \"axis\"\n220 =STRING$(8,\"x\")\n",
+      "expected": "axis\r\n6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "axis\r\n6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "axis\r\n6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "axis\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "axis\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "index-string-function",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=a%(FNside$)\n100 END\n200 DEF FNside$\n210 PRINT \"index\"\n220 =STRING$(8,\"x\")\n",
+      "expected": "index\r\n6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "index\r\n6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "index\r\n6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "index\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "index\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "index-first-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(STRING$(8,\"x\"),FNside)\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "index-second-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(FNside,STRING$(8,\"x\"))\n100 END\n200 DEF FNside\n210 PRINT \"first\"\n220 =1\n",
+      "expected": "first\r\n6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "first\r\n6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "first\r\n6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "first\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "first\r\n6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "extra-index-before-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=a%(0,FNside$)\n100 END\n200 DEF FNside$\n210 PRINT \"unexpected\"\n220 =\"bad\"\n",
+      "expected": "27:20:Missing )\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "extra-index-write",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 a%(0,1/0)=1\n100 END\n",
+      "expected": "27:20:Missing )\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "missing-index-read",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(FNside)\n100 END\n200 DEF FNside\n210 PRINT \"index\"\n220 =1\n",
+      "expected": "index\r\n5:20:Missing ,\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "index\r\n5:20:Missing ,\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "index\r\n5:20:Missing ,\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "index\r\n5:20:Missing ,\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "index\r\n5:20:Missing ,\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "missing-index-write",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 a%(0)=FNside\n100 END\n200 DEF FNside\n210 PRINT \"unexpected\"\n220 =1\n",
+      "expected": "5:20:Missing ,\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "missing-index-type-before-rank",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(\"bad\")\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "member-extra-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM s{a%(1)}\n20 x=s.a%(0,1/0)\n100 END\n",
+      "expected": "27:20:Missing )\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "27:20:Missing )\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "member-missing-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM s{a%(1,1)}\n20 s.a%(0)=1\n100 END\n",
+      "expected": "5:20:Missing ,\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "5:20:Missing ,\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "earlier-index-before-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 x=a%(2,FNside$)\n100 END\n200 DEF FNside$\n210 PRINT \"unexpected\"\n220 =\"bad\"\n",
+      "expected": "15:20:Bad subscript\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "15:20:Bad subscript\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "15:20:Bad subscript\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "15:20:Bad subscript\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-upper-bound",
+      "source": "10 DIM a%(1):a%(0)=17\n15 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";DIM(a%(),1);\":\";a%(0):END\n20 DIM a%(2)\n100 END\n",
+      "expected": "10:20:Bad DIM statement:1:17\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:17\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:17\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:17\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:17\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-rank",
+      "source": "10 DIM a%(1):a%(0)=17\n15 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";DIM(a%());\":\";a%(0):END\n20 DIM a%(1,1)\n100 END\n",
+      "expected": "10:20:Bad DIM statement:1:17\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:17\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:17\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:17\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:17\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-shape-equal-count",
+      "source": "10 DIM a%(1,2):a%(0,0)=17\n15 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";DIM(a%(),1);\":\";DIM(a%(),2);\":\";a%(0,0):END\n20 DIM a%(2,1)\n100 END\n",
+      "expected": "10:20:Bad DIM statement:1:2:17\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:2:17\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:1:2:17\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:2:17\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:1:2:17\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-string-array",
+      "source": "10 DIM a$(0):a$(0)=\"old\"\n15 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";a$(0):END\n20 DIM a$(1)\n100 END\n",
+      "expected": "10:20:Bad DIM statement:old\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:old\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement:old\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:old\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement:old\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-bound-effects",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 DIM a%(FNfirst,FNsecond)\n100 END\n200 DEF FNfirst\n210 PRINT \"first\"\n220 =2\n300 DEF FNsecond\n310 PRINT \"second\"\n320 =2\n",
+      "expected": "first\r\nsecond\r\n10:20:Bad DIM statement\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "first\r\nsecond\r\n10:20:Bad DIM statement\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "first\r\nsecond\r\n10:20:Bad DIM statement\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "first\r\nsecond\r\n10:20:Bad DIM statement\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "first\r\nsecond\r\n10:20:Bad DIM statement\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-type-before-shape",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 DIM a%(2,STRING$(8,\"x\"))\n100 END\n",
+      "expected": "6:20:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:20:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "redim-negative-before-shape",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1,1)\n20 DIM a%(2,-1)\n100 END\n",
+      "expected": "10:20:Bad DIM statement\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:20:Bad DIM statement\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "continued-dim-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a%(\\\n70 \\STRING$(8,\"x\"))\n100 END\n",
+      "expected": "6:70:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "continued-query-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=DIM(a%(),\\\n70 \\STRING$(8,\"x\"))\n100 END\n",
+      "expected": "6:70:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "continued-index-type",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 x=a%(\\\n70 \\STRING$(8,\"x\"))\n100 END\n",
+      "expected": "6:70:Type mismatch\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "6:70:Type mismatch\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "continued-redim",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 DIM a%(1)\n20 DIM a%(\\\n70 \\2)\n100 END\n",
+      "expected": "10:70:Bad DIM statement\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:70:Bad DIM statement\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:70:Bad DIM statement\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "10:70:Bad DIM statement\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "10:70:Bad DIM statement\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    },
+    {
+      "id": "unchanged-numeric-conversions",
+      "source": "DIM a%(1.9):a%(0)=17:a%(1)=23\nDIM a%(4294967297)\nPRINT ;DIM(a%(),4294967297);\":\";a%(-0.5);\":\";a%(4294967297)\nEND\n",
+      "expected": "1:17:23\r\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "1:17:23\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "1:17:23\r\n"
+        },
+        "native-bbcsdl": {
+          "status": 0,
+          "output": "1:17:23\r\n",
+          "error": ""
+        },
+        "binary64": {
+          "status": 0,
+          "output": "1:17:23\r\n",
+          "error": ""
+        }
+      },
+      "match": true
+    }
+  ]
+}

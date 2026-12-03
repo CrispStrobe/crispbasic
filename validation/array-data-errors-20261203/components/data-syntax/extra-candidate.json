@@ -1,0 +1,244 @@
+[
+  {
+    "id": "owned-left-before-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+\"x\"+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      }
+    }
+  },
+  {
+    "id": "nested-owned-before-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+(\"x\"+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      }
+    }
+  },
+  {
+    "id": "owned-group-before-close",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (s$\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "27:100:Missing )\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "27:100:Missing )\r\n"
+      }
+    }
+  },
+  {
+    "id": "arithmetic-before-close",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (1/0\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "18:100:Division by zero\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "18:100:Division by zero\r\n"
+      }
+    }
+  },
+  {
+    "id": "unknown-before-close",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (missing\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      }
+    }
+  },
+  {
+    "id": "unknown-array-before-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA SQR(-1)+\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      }
+    }
+  },
+  {
+    "id": "known-array-index-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA a(1+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      }
+    }
+  },
+  {
+    "id": "known-array-index-arithmetic",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA a(1/0+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "18:100:Division by zero\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "18:100:Division by zero\r\n"
+      }
+    }
+  },
+  {
+    "id": "unknown-index-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA missing(1+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      }
+    }
+  },
+  {
+    "id": "grouped-syntax",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (1+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "16:100:Syntax error\r\n"
+      }
+    }
+  },
+  {
+    "id": "two-owned-before-unknown",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+(\"x\"+missing+)\n",
+    "routes": {
+      "native": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "wasm": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "native-bbcsdl": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      },
+      "binary64": {
+        "status": 0,
+        "output": "26:100:No such variable\r\n"
+      }
+    }
+  }
+]

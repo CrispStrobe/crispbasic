@@ -1,0 +1,2114 @@
+{
+  "hashes": {
+    "src/compiler/index.mjs": "5f76e85b14a91b5f79e1cf3446ad2ab02ef040772c3d547eee45bd1f0eff2da8",
+    "src/compiler/runtime.mjs": "07b737bd8a002d33fbe0029a44e3118963dc4e85e8ad876585e7e7013f42ee2a"
+  },
+  "finalHashes": {
+    "src/compiler/index.mjs": "5f76e85b14a91b5f79e1cf3446ad2ab02ef040772c3d547eee45bd1f0eff2da8",
+    "src/compiler/runtime.mjs": "07b737bd8a002d33fbe0029a44e3118963dc4e85e8ad876585e7e7013f42ee2a"
+  },
+  "results": [
+    {
+      "id": "preserved-swap-element-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP a(0),b\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-swap-element-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 b=1:SWAP b,a(0)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-swap-array-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP a(),b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-swap-array-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):SWAP b(),a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-dim-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-dim-axis-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=DIM(a(),1)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-sum-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=SUM(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-mod-query",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 n=MOD(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-copy-rhs",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1):b()=a()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-dot-left",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM b(1,1),c(1,1):c()=a().b()\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-ordinary-parameter-actual",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 PROCtest(a())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n150 DEF PROCtest(b())\n160 ENDPROC\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-formal-before-failed-actual",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 PROCtest(missing())\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n150 DEF PROCtest(a())\n160 ENDPROC\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-invalid-dimensional-declaration",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 DIM a(-1)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "10:20:Bad DIM statement\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-input-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 INPUT a(0)\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-compound-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 a(0)+=1\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-array-compound-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 a()+=1\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-for-target-unknown",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 FOR a(0)=1 TO 2:NEXT\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-left-slice",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 LEFT$(a$(0),1)=\"x\"\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a$(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "preserved-right-slice",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 60\n20 RIGHT$(a$(0),1)=\"x\"\n30 PRINT \"no-error\"\n60 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n70 READ n%\n100 END\n200 DATA a$(1/0)\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-bare",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-bare-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-bare-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=DIM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-bare-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=DIM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-two-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-two-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-two-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=DIM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-two-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-side",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(a(),FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-side-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a(),FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-side-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=DIM(a(),FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dim-side-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a(),FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-bare",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-bare-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-bare-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=SUM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-bare-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=SUM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-two-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-two-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-two-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=SUM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-two-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-bare",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=MOD a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-bare-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-bare-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=MOD a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-bare-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=MOD(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=MOD(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD(a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-two-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=MOD((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-two-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-two-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 n=MOD((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "mod-two-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD((a()))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-bare",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM LEN a$()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-bare-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM LEN a$()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-bare-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q$(1):PROCinit(q$())\n20 n=SUM LEN a$()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a$())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-bare-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM LEN a$()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-paren",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM LEN(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-paren-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM LEN(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-paren-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q$(1):PROCinit(q$())\n20 n=SUM LEN(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a$())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sumlen-paren-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM LEN(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-string",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 s$=SUM(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-string-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 s$=SUM(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-string-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q$(1):PROCinit(q$())\n20 s$=SUM(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a$())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "sum-string-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 s$=SUM(a$())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a$(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a$()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-first-effect",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-first-effect-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-first-effect-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 SWAP a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-first-effect-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-second-effect",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-second-effect-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-second-effect-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 SWAP b,a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-second-effect-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-both",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(FNside),c(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-both-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(FNside),c(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-both-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q())\n20 SWAP a(FNside),c(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "swap-both-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(FNside),c(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-before",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=(FNside)+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "SIDE\r\n26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "SIDE\r\n26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-before-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=(FNside)+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-before-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=(FNside)+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-before-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=(FNside)+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "SIDE\r\n14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-after",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=a()+(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-after-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a()+(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-after-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=a()+(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-after-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a()+(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-staged",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=b()+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-staged-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b()+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-staged-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=b()+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "copy-staged-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b()+a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-left",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-left-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-left-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-left-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a().b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:20:Syntax error\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-right",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "dot-right-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        }
+      }
+    },
+    {
+      "id": "dot-right-formal",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM q(1):PROCinit(q()):DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit(a())\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        }
+      }
+    },
+    {
+      "id": "dot-right-private",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 PRIVATE a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        }
+      }
+    },
+    {
+      "id": "continued-swap-before-first",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP \\\n70 \\a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-before-first-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP \\\n70 \\a(FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:70:Missing ,\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-first-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(\\\n70 \\FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-first-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(\\\n70 \\FNside),b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-first-comma",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP a(0)\\\n70 \\,b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "5:20:Missing ,\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-first-comma-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP a(0)\\\n70 \\,b\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-before-second",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,\\\n70 \\a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-before-second-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,\\\n70 \\a(FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-second-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,a(\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-second-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-second-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 SWAP b,a(0\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-swap-second-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 SWAP b,a(0\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-before-name",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(\\\n70 \\a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-before-name-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(\\\n70 \\a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-inner-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(a(\\\n70 \\))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-inner-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a(\\\n70 \\))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-outer-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-outer-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-before-axis",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=DIM(a(),\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dim-before-axis-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=DIM(a(),\\\n70 \\FNside)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-before-name",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM(\\\n70 \\a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:70:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:70:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-before-name-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM(\\\n70 \\a())\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-inner-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM(a(\\\n70 \\))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-inner-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM(a(\\\n70 \\))\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-outer-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-outer-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-bare-after-name",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=SUM a(\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "6:20:Type mismatch\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-sum-bare-after-name-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=SUM a(\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-mod-outer-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 n=MOD(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "27:20:Missing )\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-mod-outer-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 n=MOD(a()\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-copy-before-name",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=\\\n70 \\a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-copy-before-name-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=\\\n70 \\a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-copy-inner-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=a(\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-copy-inner-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a(\\\n70 \\)\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dot-left-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=a(\\\n70 \\).b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:20:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dot-left-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=a(\\\n70 \\).b()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "16:70:Syntax error\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dot-before-right",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 DIM b(1)\n20 b()=b().\\\n70 \\a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "26:70:No such variable\r\n26:200:No such variable\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-dot-before-right-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit:DIM b(1)\n20 b()=b().\\\n70 \\a()\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "6:70:Type mismatch\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "host-error",
+          "output": "",
+          "error": {
+            "kind": "host",
+            "message": "Native backend exited without a valid completion (exit null, signal SIGSEGV)"
+          }
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 a(\\\n70 \\FNside)=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 a(\\\n70 \\FNside)=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-close",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 a(1\\\n70 \\)=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-close-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 a(1\\\n70 \\)=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-right",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 a(1)=\\\n70 \\FNside\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-write-right-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 a(1)=\\\n70 \\FNside\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:20:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-compound-index",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 a(\\\n70 \\FNside)+=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    },
+    {
+      "id": "continued-undefined-compound-index-local",
+      "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n15 PROCinit\n20 a(\\\n70 \\FNside)+=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n400 DEF PROCinit\n410 LOCAL a()\n420 ENDPROC\n",
+      "routes": {
+        "wasm": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        },
+        "native": {
+          "status": "completed",
+          "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+        }
+      }
+    }
+  ]
+}
