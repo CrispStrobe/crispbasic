@@ -157,7 +157,15 @@ commit statuses and reviews. It keeps workflow identities separate when job
 names overlap and status publishers separate when context names overlap. It
 reads all captured attempts so a failed-job-only retry retains successful
 siblings, and preserves earlier execution when an unrelated label merely skips
-a job. An active reviewer request for changes vetoes integration until that
+a job. One explicit exception excludes a cancelled `ci.yml` `release`
+placeholder on a PR when it has no assigned runner, an empty step list and
+valid identical start/end timestamps. That job is selected only by tag pushes
+or manual release dry runs; GitHub can cancel its unscheduled placeholder when
+replacing a PR run. This exclusion supplies no qualification and cannot clear
+an earlier executed failure. Actual release failures, cancellations with any
+execution or incomplete metadata, all selected jobs, unknown jobs, workflow
+failures and independent checks retain their existing vetoes.
+An active reviewer request for changes vetoes integration until that
 reviewer's later approval or dismissal; comments and pending reviews do not
 clear it. The policy validates the test-merge parents and binds every selected
 successful job to that exact merge commit using its immutable checkout log.

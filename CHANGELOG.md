@@ -11,6 +11,15 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **Scalar-structure call cleanup**: trapped errors during argument evaluation
+  or reverse parameter binding release saved formals and evaluated actuals for
+  calls with scalar structure parameters. The original repeated DATA failure
+  remains unchanged; normal return, RETURN copyback, partial bindings and
+  nested handlers retain their reference behavior.
+- **Unexecuted release placeholders**: automatic integration ignores only a
+  verified optional PR release cancellation with no runner, no steps and a
+  zero-duration execution record. Selected jobs, earlier executed failures,
+  malformed metadata and independent checks retain their full requirements.
 - **Array and DATA error parity**: preserve context-dependent missing-array
   errors, string bound/axis/index type errors, re-DIM shape identity, missing
   and excess subscript precedence, and continued undefined-write records.

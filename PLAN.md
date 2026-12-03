@@ -96,7 +96,13 @@ continuation described under Priority 14. The new intake found no competing
 production branch. An additional independent review compared 48 programs
 against both pinned references and both corresponding generated profiles,
 with 96 successful comparisons and no introduced mismatch.
+All 26 selected hosted jobs subsequently passed; each immutable initial checkout
+identifies test merge `6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a`, with the exact
+ordered parents `327213a` and `d8b3d04` and tree `c170cb80`.
+[The preserved final evidence](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/hosted-final/README.md)
+records those successes and the separate unchanged-policy veto below.
 
+[PR #68](https://github.com/CrispStrobe/crispbasic/pull/68) on
 `work/scalar-structure-ownership-20261203` continues that exact history and
 repairs the separately preserved scalar-structure call ownership leak. The
 original `PROCtake(s{},FNread)` program remains unchanged. Its live allocation
@@ -113,11 +119,26 @@ ASan/UBSan, and all 34 target boundaries remain explicit.
 The intake also found a merge-policy blocker in #67's earlier canceled run:
 an optional `release` job with no executed steps remained a veto after newer
 PR runs correctly skipped it. PR events cannot select that release job. The
-original cancellation and trusted policy result are preserved; the current
-continuation requires a separately reviewed policy repair and its own complete
-current-head/current-main gate. #67 remains on hold until integration through
-the composed candidate; its earlier qualification does not qualify new code.
-No release or downstream repin is included.
+original cancellation and trusted policy result are preserved. The independently
+reviewed correction excludes only that known, unselected placeholder with a valid
+job identity, no runner, no steps and equal calendar-valid timestamps. It cannot
+supply a selected success or clear an earlier executed failure; malformed
+metadata, unknown jobs, workflow failures, reviews and independent checks retain
+their existing vetoes. All 106 workflow tests and 19 independent mutations of
+the actual #67 evidence pass.
+
+The scalar continuation's local checks pass 402 source tests, 222 focused
+structure tests, 1,280 native parity tests and 1,171 WASM parity tests, without
+skips. The repository corpus retains 170 compiled executions and 154 exact
+comparisons across 97 programs, with zero failures. The full compiler suite
+records 1,307 passes, 35 explicit tool/platform skips and the unchanged local
+LeakSanitizer/ptrace failure in the debugger test. That failure is preserved;
+the full-strength hosted sanitizer gate remains required. These counts overlap.
+
+The composed candidate requires its own complete current-head/current-main
+gate under the currently trusted policy. #67 remains on hold until integration
+through #68; its earlier qualification does not qualify new code. No release
+or downstream repin is included.
 
 ### Preserved implementation and qualification history
 
