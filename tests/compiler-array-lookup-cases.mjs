@@ -323,6 +323,30 @@ export const arrayLookupCases = [
         "name": "continued undefined compound index",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 100\n20 a(\\\n70 \\FNside)+=3\n90 PRINT \"no-error\"\n100 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n110 READ n%\n190 END\n200 DATA a(1/0)\n300 DEF FNside\n310 PRINT \"SIDE\"\n320 =1\n",
         "output": "14:70:Bad use of array\r\n14:200:Bad use of array\r\n"
+    },
+    {
+        "id": "grouped-write-first-token",
+        "name": "grouped write first token",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 a((\\\n70 \\0))=1\n100 END\n",
+        "output": "14:20:Bad use of array\r\n"
+    },
+    {
+        "id": "grouped-write-later-first-token",
+        "name": "grouped write later first token",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 a(\\\n70 \\(\\\n90 \\0))=1\n100 END\n",
+        "output": "14:70:Bad use of array\r\n"
+    },
+    {
+        "id": "grouped-null-read-first-token",
+        "name": "grouped null read first token",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 PROCp\n100 END\n150 DEF PROCp\n160 LOCAL a()\n170 x=a((\\\n180 \\0))\n190 ENDPROC\n",
+        "output": "14:170:Bad use of array\r\n"
+    },
+    {
+        "id": "grouped-unknown-read-name",
+        "name": "grouped unknown read name",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 x=a((\\\n70 \\0))\n100 END\n",
+        "output": "26:20:No such variable\r\n"
     }
 ];
 

@@ -1108,7 +1108,7 @@ continues to apply.
   them, preserving earlier variable/arithmetic/type failures. DATA-owned
   operands join the existing pending cleanup only when required, including
   composition with staged structure-array calls. The original failing sources
-  remain byte-identical; 136 new fixed programs accompany native/WASM reference,
+  remain byte-identical; 140 new fixed programs accompany native/WASM reference,
   portable native/Windows and sanitizer/ownership checks. The new composed
   candidate requires its own complete current-head/current-main hosted gate;
   #66's successes are its baseline, not its qualification.
@@ -1121,6 +1121,10 @@ continues to apply.
   array operand retains older parsing/first-error differences. Empty whole-array
   DATA and continued SWAP retain their explicit compile refusals. Original
   sources and unchanged-baseline comparisons remain in independent review.
+  A failing later argument in a scalar-structure call such as
+  `PROCtake(s{},FNread)` can still retain saved formals: independent allocation
+  probes reproduce the same growth on `327213a` and this continuation. It does
+  not select the separately qualified whole-structure-array staging path.
   No complete array/DATA error parity claim is made. The observed unstable
   reference string state after initializer overflow must not become a fixed
   garbage-byte anchor.
