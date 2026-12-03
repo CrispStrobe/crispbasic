@@ -815,6 +815,8 @@ class Parser {
             return {kind: 'unary', op: t.value, value: this.primary(arrayInitializer), t};
         if (this.take('(')) {
             const inner = this.expression();
+            if (this.dataExpression && !this.is(')'))
+                return {kind: 'data-error', message: 'Missing )', before: [inner], t: this.token};
             this.expect(')');
             return inner;
         }
@@ -922,6 +924,10 @@ class Parser {
                 return {kind: 'call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
             return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, t};
         }
+        // Numeric DATA is interpreted only when READ executes. Keep a
+        // malformed primary in the expression so earlier reads/arithmetic
+        // retain their observable failures before this syntax error.
+        if (this.dataExpression) return {kind: 'data-error', message: 'Syntax error', before: [], t};
         this.error(`unsupported expression ${t.value}`, t);
     }
     checkExpressionBoundary(left) {
@@ -1805,6 +1811,35 @@ function literalInteger(expression) {
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
+// A deferred DATA parse error has no result. Preserve earlier evaluation,
+// releasing each finished value before the inevitable error instead of
+// retaining a string in an abandoned C expression frame.
+function dataErrorOrder(node) {
+    if (node.kind === 'data-error') {
+        const before = [];
+        for (const expression of node.before) {
+            const value = dataErrorOrder(expression);
+            if (value.kind === 'data-error') return {...value, before: [...before, ...value.before]};
+            before.push(value);
+        }
+        return {...node, before};
+    }
+    if (node.kind === 'variable' && node.indices)
+        return {...node, indices: node.indices.map(dataErrorOrder)};
+    if (node.kind === 'unary') {
+        const value = dataErrorOrder(node.value);
+        return value.kind === 'data-error' ? value : {...node, value};
+    }
+    if (node.kind === 'binary') {
+        const left = dataErrorOrder(node.left);
+        if (left.kind === 'data-error') return left;
+        const right = dataErrorOrder(node.right);
+        if (right.kind === 'data-error') return {...right, before: [left, ...right.before]};
+        return {...node, left, right};
+    }
+    return node;
+}
+
 // DATA is text until a READ chooses its interpretation. Build the possible
 // source cursor transitions now; generated C never parses BASIC at run time.
 function dataStates(parser) {
@@ -1859,7 +1894,7 @@ function dataStates(parser) {
             text: ' '.repeat(column - 1) + text.slice(state.offset)
         }]}, {dataExpression: true});
         try {
-            state.expression = expressionParser.expression();
+            state.expression = dataErrorOrder(expressionParser.expression());
             state.numericNext = after(state.record, expressionParser.token.column - record.column);
         } catch (error) {
             if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
@@ -2142,6 +2177,10 @@ class Generator {
     }
     expressionValue(e) {
         switch (e.kind) {
+            case 'data-error':
+                for (const expression of e.before) this.emit(`cb_release(${this.expression(expression)});`);
+                this.emit(`cb_fail(${cstring(e.message)});`);
+                return this.temp('cb_number_value(0)');
             case 'number': {
                 if (/[.Ee]/.test(e.value)) return this.temp(`cb_numeric_text(${cstring(e.value)})`);
                 const value = BigInt(e.value);
@@ -3557,7 +3596,7 @@ class Generator {
             this.emit(`case ${i}: {`);
             this.indent++;
             this.sourceLine(record.line);
-            if (state.invalid) this.emit('cb_fail("invalid DATA separator");');
+            if (state.invalid) this.emit('cb_fail("Syntax error");');
             else {
                 this.emit('if (target->kind == 2) {');
                 this.indent++;
