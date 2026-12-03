@@ -165,8 +165,14 @@ The earlier exact consumer export verifies **1,203 files** from source tree
 with the same single native-macOS skip. It excludes only the established
 `.github/` and `tools/` prefixes and verifies each exported Git blob and mode.
 Its later receipt/documentation commit changed no implementation or test inputs;
-the export log explicitly identifies its tested tree. The kernel-process repair
-adds three tests and needs its own exact export receipt.
+the export log explicitly identifies its tested tree. The repaired exact
+[consumer export](validation/kernel-fix-consumer-export.log) verifies **1,274 files**
+from tree `a3cfb4874a160939717b21c05999504be0d7b6d7` (remote commit
+`23ea97e1c518075f985877f1d489856d9b88bf34`), then passes **465 tests** with the
+same single native-macOS skip. The [repair summary](validation/kernel-fix-summary.json)
+binds the logs, current source hashes, package replay and original hosted failure.
+The later receipt-only commit adds this log, summary and documentation; no
+implementation or test inputs change after that export.
 
 Actual #77 main expands the catalog to 36 targets. The refreshed unchanged-source
 [IDE audit](validation/ide-audit-current-main.json) attempts both IDEs on all 36
