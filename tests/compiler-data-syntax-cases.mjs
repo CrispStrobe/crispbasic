@@ -260,5 +260,35 @@ export const dataSyntaxCases = [
         "name": "numeric DATA syntax: two-owned-before-unknown",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+(\"x\"+missing+)\n",
         "output": "26:100:No such variable\r\n"
+    },
+    {
+        "id": "binary-type-before-syntax",
+        "name": "numeric DATA syntax: binary-type-before-syntax",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (s$+1)+\n",
+        "output": "6:100:Type mismatch\r\n"
+    },
+    {
+        "id": "unary-type-before-syntax",
+        "name": "numeric DATA syntax: unary-type-before-syntax",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (-s$)+\n",
+        "output": "6:100:Type mismatch\r\n"
+    },
+    {
+        "id": "comparison-type-before-syntax",
+        "name": "numeric DATA syntax: comparison-type-before-syntax",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (s$=1)+\n",
+        "output": "6:100:Type mismatch\r\n"
+    },
+    {
+        "id": "reverse-type-before-syntax",
+        "name": "numeric DATA syntax: reverse-type-before-syntax",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA (1+s$)+\n",
+        "output": "6:100:Type mismatch\r\n"
+    },
+    {
+        "id": "nested-type-before-syntax",
+        "name": "numeric DATA syntax: nested-type-before-syntax",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+(s$+1)+\n",
+        "output": "6:100:Type mismatch\r\n"
     }
 ];

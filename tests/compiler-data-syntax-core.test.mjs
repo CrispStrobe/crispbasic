@@ -54,7 +54,8 @@ static void tracked_free(void *p) { if(p)--live_allocations; free(p); }
 static void report_allocations(void) { fprintf(stderr,"%zu\\n",live_allocations); }
 int main(void) { atexit(report_allocations); return cb_example_main(); }
 `;
-        for (const data of ['s$+)', 's$+("x"+)', '(s$', 's$+("x"+missing+)']) {
+        for (const data of ['s$+)', 's$+("x"+)', '(s$', 's$+("x"+missing+)',
+            '(s$+1)+', '(-s$)+', '(s$=1)+', '(1+s$)+', 's$+(s$+1)+']) {
             const counts = [];
             for (const iterations of [1, 25]) {
                 const source = '10 s$=STRING$(128,"x")\n' +
