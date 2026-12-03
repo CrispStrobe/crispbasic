@@ -224,14 +224,20 @@ Only six Markdown files differ between those trees.
 | Final workflow contracts | 107 / 107, zero skips |
 | Repository corpus | 97 programs, 340 emissions, 48 expected refusals, 170 compiled executions, 154 exact comparisons, no unexpected failures |
 | Final consumer export | 902 files verified against remote `06916c4`, exact tree `fca09783`; exported source suite 402 / 402 |
-| Full compiler suite | Still running at this sealed snapshot; see the explicitly partial progress record |
+| Full compiler suite | 2,091 passed, 38 explicit skips and one unchanged LeakSanitizer/ptrace debugger failure; 2,130 tests total |
 
-The original unmodified full compiler run has already encountered the known
-LeakSanitizer/ptrace debugger-test failure. Its current raw log is preserved as
-[qualification-local/compiler-progress-before-final.log.gz](qualification-local/compiler-progress-before-final.log.gz).
-This file is intentionally an incomplete progress snapshot. It supplies no
-final suite total or final failure count. Preserve it when appending the
-completed compiler log under a different filename.
+The full compiler run has now completed. Its only failure is the unchanged
+LeakSanitizer/ptrace debugger test; it exited 1 and is not reported as a passing
+suite. The raw completed log is retained separately in
+[qualification-local/compiler-final.log.gz](qualification-local/compiler-final.log.gz),
+with exact invocation, source, counts and hashes in
+[qualification-local/compiler-final.json](qualification-local/compiler-final.json).
+No sanitizer settings, assertion or budget was changed to mask that failure.
+The original [partial progress record](qualification-local/compiler-progress-before-final.log.gz)
+remains byte-identical and is verified to be an exact prefix of the completed
+run. The first sealed evidence state remains available at
+[`12f042ba`](https://github.com/CrispStrobe/crispbasic/tree/12f042ba0f8784cdd1153fb89268013b187bed9f/validation/consuming-value-followthrough-20261203).
+The unchanged full-strength hosted gate is required for the final candidate.
 
 The independent final hosted snapshot names candidate `06916c4`, actual main
 `929b8133`, the current test merge, unchanged `hold`/qualification labels and
@@ -239,6 +245,14 @@ the required 27-job map. At that recorded instant, zero required jobs had
 succeeded, 18 were queued and nine dependent jobs were not yet created.
 There is no successful executed-checkout proof yet. All selected jobs and the
 existing review/check policy remain required before integration.
+
+The closing hosted observation at **11:55:09 UTC / 12:55:09 CET** is retained
+separately in [hosted-final](hosted-final). It confirms the unchanged final
+head `06916c4`, actual main `929b8133` and test merge
+`1e41b452b80b876884bfa2871e79f726cde65558`: zero of 27 required jobs successful,
+16 queued, two running and nine dependent jobs not yet created. No selected
+job had failed, and no successful executed checkout proof existed yet. The
+existing `hold`, selected labels and full integration policy remain in force.
 
 ## Replay and integrity
 
