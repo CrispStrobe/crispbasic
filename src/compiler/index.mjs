@@ -2384,7 +2384,11 @@ class Generator {
                     owner = this.fresh('data_operand');
                     this.emit(`cb_pending_argument ${owner} = {0}; ${owner}.kind = 1; ${owner}.value.scalar = ${left};`);
                     this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, &${owner}, 1u}; cb_pending_top = &${pending};`);
-                } else {
+                } else if (expressionTypes(e.left, this.parser.functionTypes) !== NUMBER_RESULT ||
+                    expressionTypes(e.right, this.parser.functionTypes) !== NUMBER_RESULT) {
+                    // Reuse the parser's conservative FN result analysis.
+                    // Only proven numeric operands cannot own strings; zero
+                    // (unknown/no result) and mixed result masks stay guarded.
                     expressionOwner = this.pendingExpressionValues(2);
                     this.stageExpressionValue(expressionOwner, 0, left);
                 }

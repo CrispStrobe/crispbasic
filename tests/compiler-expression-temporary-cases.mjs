@@ -64,6 +64,12 @@ export const expressionTemporaryCases = [
             'n%=INSTR(STRING$(128,"x"),STRING$(64,"x"),FNfail)', '=""', ...fail]),
     repeated('expression temporary releases an owned function result expression on error',
         's$=FNvalue$', ['DEF FNvalue$', '=STRING$(128,"x")+FNfail$', ...failString]),
+    repeated('expression temporary guards a mixed FN result before a failing sibling',
+        's$=FNmixed(1)+FNfail$', ['DEF FNmixed(n%)',
+            'IF n% THEN =STRING$(128,"x")', '=7', ...failString]),
+    repeated('expression temporary guards an unsuffixed string FN before an unknown result',
+        's$=FNtext+FNunknown', ['DEF FNtext', '=STRING$(128,"x")',
+            'DEF FNunknown', 'ERROR 99,"inner"', '=FNunknown']),
     repeated('expression temporary transfers a successful builtin result to failed outer operand cleanup',
         's$=MID$(STRING$(128,"x"),2,64)+FNfail$', failString),
     {
@@ -100,6 +106,17 @@ export const expressionTemporaryCases = [
         name: 'expression temporary retains builtin text through a nested LOCAL handler',
         source: lines('PRINT LEFT$("abcdef",FNsafe)', 'END', 'DEF FNsafe',
             'ON ERROR LOCAL =3', 'ERROR 99,"local"', '=0'), output: 'abc\r\n'
+    },
+    {
+        name: 'expression temporary preserves mixed FN string and numeric success paths',
+        source: lines('ON ERROR PRINT REPORT$:END',
+            'PRINT FNmixed(1)+"y"', 'PRINT ;FNmixed(0)+1', 'END',
+            'DEF FNmixed(n%)', 'IF n% THEN ="x"', '=7'), output: 'xy\r\n8\r\n'
+    },
+    {
+        name: 'expression temporary preserves inferred numeric dollar FN arithmetic',
+        source: lines('ON ERROR PRINT REPORT$:END', 'PRINT ;FNnumeric$+3', 'END',
+            'DEF FNnumeric$=2'), output: '5\r\n'
     },
     {
         name: 'expression temporary preserves normal recursive success and cleanup',
