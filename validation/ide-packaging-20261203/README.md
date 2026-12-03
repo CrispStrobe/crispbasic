@@ -1,9 +1,11 @@
 # Unchanged SDLIDE: native package continuation
 
-Status at this source checkpoint: implementation and local Linux qualification
-complete; the composed PR #79 requires its own current-head/current-main hosted
-gate. This directory preserves successful runs, original failures, repairs,
-independent review and the exact boundary of each result.
+Status at this source checkpoint: implementation and repaired local Linux
+qualification complete. The first #79 hosted attempt exposed a process-table
+validation defect; its original failure and narrow repair are retained below.
+The repaired head requires its own current-head/current-main hosted gate. This
+directory preserves successful runs, original failures, independent review and
+the exact boundary of each result.
 
 ## Repository reconciliation and qualification
 
@@ -30,9 +32,22 @@ eligibility.
 
 The package continuation incorporates actual #77 main and exact #78 ancestry.
 Its selected gate is `ci:compiler` plus `ci:compact`: 27 jobs including the new
-EM22 route. The trusted policy itself is unchanged from main. Provider pins,
-independent compiler implementation and the EM target contract are not modified
-by the packaging work.
+EM22 route. Qualification uses the byte-for-byte policy from trusted main;
+the candidate retains #78's separately tested GitHub CLI log-read adapter
+repair without changing qualification predicates. Provider pins, independent
+compiler implementation and the EM target contract are not modified by the
+packaging work.
+
+The [first #79 hosted attempt](hosted-first-head/README.md), at `7ace3583`,
+successfully built the Linux SDL host but failed one of 39 native tests during
+verifier cleanup. Its scanner rejected a valid unrelated kernel-process record
+with group/session zero. The retained synthetic reproduction establishes that
+rejection; the hosted log did not print the offending raw record. The repair
+accepts those valid records and excludes them from ownership discovery, while
+requiring positive owned groups and rejecting nonpositive group IDs before
+signaling. All seven focused regressions and the real native-launcher cleanup
+replay pass. Fresh hosted execution remains necessary; successful first-head
+jobs cannot qualify the repaired head.
 
 ## Package contract
 
@@ -78,7 +93,7 @@ Original SDLIDE remains **137,727 bytes**, SHA-256
 `9544c4d7e03d287c3c01914ec1b1404bff39eb5bdafdfc9892cddf92ddcb56dc`.
 The [package receipt](validation/linux-package-final.json),
 [stage receipt](validation/linux-stage-final.json) and
-[final interaction report](linux/gui-package-head/report.json) bind those bytes.
+[final interaction report](linux/gui-package-kernel-fix/report.json) bind those bytes.
 
 The final relocated package passes **16 checks**. Before input injection, the
 verifier proves the actual editor's ancestry, executable, original BASIC bytes
@@ -102,7 +117,7 @@ executable, poisons inherited launch overrides, uses isolated preferences and
 an empty PATH, and repeats the original automatic run/quit path. Its child
 delays a bundled-resource read until after editor exit. The expanded native SDL
 suite passes **39 tests, zero skips or failures**; see
-[the complete log](validation/linux-sdl-final.tap).
+[the repaired-source log](validation/kernel-fix-native.tap).
 
 ## Original failures and independent review
 
@@ -114,6 +129,8 @@ suite passes **39 tests, zero skips or failures**; see
 | Flattened generic macOS resources collided with descriptor/application paths | Preserve the generic runtime namespace, with only the required library mapping. Both architecture fixtures retained. |
 | This executor lacks `/proc/PID/task/PID/children` | Inspect only executables in the verifier's own extraction prefix, then prove PPid ancestry and identity. Original discovery failure retained. |
 | A TERM-resistant child in a separate runtime group survived verifier cleanup | Track PID/start-time identity and owned ancestry, rediscover during grace, and escalate nested groups before the wrapper. Four lifecycle tests and an actual-launcher replay pass. |
+| Hosted Linux cleanup rejected an unrelated kernel-process record with group/session zero | Accept the valid record but exclude it from owned-group discovery; keep positive ownership and final signaling guards. The original 38-pass/one-failure job and unchanged before/after regressions are retained. |
+| A longer local replay path made F9 fail with an unterminated shell quote | The pinned runtime's `RUN` command buffer copied only 259 of 269 command bytes. The identical package/verifier passes all 16 checks using a shorter output path. This remains an upstream command-length limit. |
 | A trial under `/dev/shm` emitted `No room` or timed out | A bounded probe proves the pinned runtime classifies `/dev`-prefixed files as device channels. Ordinary `/tmp` execution passes unchanged tests. This remains a runtime path limitation, not a product fix. |
 | Raw GUI `.bas` evidence was included in the independent compiler's default application census | Preserve the exact diagnostic inputs as `.bas.txt`; no compiler, corpus rule or assertion was changed. The original source-suite failure is retained. |
 | Initial local build exhausted the workspace | Retain the original ENOSPC output and successful diagnostic rebuild. Only this task's scratch outputs were relocated. |
@@ -122,13 +139,19 @@ The [independent review](review/README.md) contains original reproductions,
 before/after source hashes and unchanged focused regressions: 14 stage/namespace
 checks and four lifecycle checks pass. The actual-launcher failure replay now
 returns editor status 23, closes its streams and leaves no owned descendant.
+The later [kernel-process repair](review/kernel-process/) adds three portable
+identity fixtures: the unchanged new tests first reproduce six passes and one
+failure, then pass all seven after the repair. Its repeated real-launcher probe
+preserves editor status 23, closes streams and leaves no live descendant.
 The [device-path probe](validation/native-shm-path-probe/README.md) preserves the
 runtime identity, same-inode comparison and bounded raw streams.
 
 ## Local validation and current compiler boundary
 
-The final source suite passes **462 tests**, with **one explicit native-macOS
-codesign/ditto skip** and no failures. Workflow contracts pass **114/114**.
+The repaired [source suite](validation/kernel-fix-source.tap) passes **465 tests**,
+with **one explicit native-macOS codesign/ditto skip** and no failures. The
+[workflow contracts](validation/workflow-kernel-fix-path.tap) pass **114/114**
+after shortening the hosted GUI output path and its matching artifact path.
 The static corpus prepares 97 programs, emits C in 340 profile attempts and
 records 48 expected refusals with zero unexpected failures; this is static
 analysis, with no execution claim. Complete source, exact consumer export,
@@ -137,12 +160,13 @@ The source suite includes the actual native
 descriptor, Linux lifetime and portable macOS archive regressions. Native macOS
 codesign/ditto is explicitly skipped on this Linux host. Raw evidence attributes
 preserve original line endings and byte streams across platform checkouts.
-The exact consumer export verifies **1,203 files** from source tree
+The earlier exact consumer export verifies **1,203 files** from source tree
 `5a892a0f80325d4a3496938cf9e7e6575f446f62`, then passes the same **462 tests**
 with the same single native-macOS skip. It excludes only the established
 `.github/` and `tools/` prefixes and verifies each exported Git blob and mode.
-The later receipt/documentation commit changes no implementation or test inputs;
-the export log explicitly identifies its tested tree.
+Its later receipt/documentation commit changed no implementation or test inputs;
+the export log explicitly identifies its tested tree. The kernel-process repair
+adds three tests and needs its own exact export receipt.
 
 Actual #77 main expands the catalog to 36 targets. The refreshed unchanged-source
 [IDE audit](validation/ide-audit-current-main.json) attempts both IDEs on all 36
@@ -168,6 +192,14 @@ same-source dependency release build. GUI evidence uses Linux offscreen/software
 SDL rendering and command-line document opening. Native window-manager and
 file-picker behavior, debugger/add-ins, concurrent instances and full IDE
 interaction on macOS, Windows, ARM or browsers require separate qualification.
+The pinned Linux runtime also retains its 259-byte `RUN` command-copy limit;
+deep installation or temporary paths can prevent the unchanged editor from
+launching a child. The retained failed replay and shorter-path success document
+that boundary without changing runtime bytes or weakening checks. The hosted
+checkout's original output path would produce a 261-byte command, dropping its
+async suffix; `.build/ide-gui` reduces it to 229 bytes. That hosted GUI step was
+skipped after the original cleanup failure, so this is a source-based bound
+calculation, not an additional observed hosted failure.
 Developer ID/notarization, native mobile recipes, optional resource closure and
 versioned delivery remain open. The [IDE guide](../../docs/ide-build-status.md)
 provides native M1 build/stage/package commands and these boundaries.

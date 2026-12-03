@@ -35,6 +35,13 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   resource and both extraction cleanups. The existing direct stage passes its
   separate 13 checks. The complete package replay is selected in the existing
   Linux x64 SDL job; per-platform full GUI and versioned delivery remain open.
+- **Verifier kernel-process handling**: the first hosted package run exposed
+  rejection of valid unowned Linux process records with group/session zero.
+  Cleanup now accepts and excludes those records from ownership discovery,
+  while retaining PID/start-time/ancestry proofs and positive-group signaling.
+  Original hosted failure, focused before/after regressions and the repaired
+  16-check packaged replay are retained. An unchanged upstream 259-byte Linux
+  `RUN` command-copy limit found by a long replay path is documented separately.
 
 ### IDE launch and build qualification
 

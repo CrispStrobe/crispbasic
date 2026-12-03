@@ -23,6 +23,16 @@ qualification with `ci:compiler` and `ci:compact` (27 selected jobs); the older
 #78 results do not authorize its integration. Original logs and the rejection
 are retained in the [qualification record](validation/ide-packaging-20261203/pr78-qualification/README.md).
 
+The first #79 hosted Linux SDL build succeeded, then one native test failed
+because verifier cleanup rejected an unrelated valid kernel-process record
+with group/session zero. The scanner now excludes those records from ownership
+discovery while retaining positive-group signaling and PID/start-time proofs.
+The original job, synthetic diagnosis, seven focused before/after regressions
+and actual-launcher cleanup replay are preserved. Repaired local execution
+passes 39 native SDL tests, 465 source tests (one explicit macOS-only skip),
+and the complete 16-check packaged interaction. All 27 hosted jobs must qualify
+the repaired head afresh; first-head successes are historical evidence only.
+
 `bundle:ide` now verifies the complete locked stage and embeds the original
 tokenized `SDLIDE.bbc` under its actual name. A bounded explicit native entry
 descriptor preserves its arguments without passing the IDE through the generic
@@ -50,7 +60,10 @@ and the original failures/repairs are retained in the
 [package evidence](validation/ide-packaging-20261203/README.md). Local dependency
 provenance, offscreen rendering and command-line document opening still limit
 that evidence. File pickers, debugger/add-ins, complete other-OS GUI workflows,
-credentialed signing and versioned delivery remain open. The integrated EM22
+credentialed signing and versioned delivery remain open. The pinned upstream
+runtime also retains its Linux `RUN` command-copy limit of 259 bytes:
+a longer verifier path reproduced a truncated quoted command; a shorter path
+passes all checks with the identical package and verifier. The integrated EM22
 main has 36 compiler catalog routes, including 15 compact routes. The refreshed
 unchanged-IDE audit makes 74 attempts (two IDEs, 36 targets plus native binary64):
 all refuse, with no emitted C and the same first diagnostics. The packaging work

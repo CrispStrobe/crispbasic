@@ -283,7 +283,7 @@ node scripts/verify-ide-linux.mjs \
   --runtime-pack "$PWD/.build/ide/linux-x64" \
   --bundle "$PWD/.build/CrispBASIC-IDE-linux-x64" \
   --sdl-include /usr/include/SDL2 \
-  --output .build/ide-package-interaction-linux-x64
+  --output .build/ide-gui
 ```
 
 The verifier copies the executable to its own relocated path and uses a private
@@ -296,9 +296,22 @@ bind results to exact verifier/helper/runtime/package hashes. Independent review
 then reproduced a failure-cleanup gap when a TERM-resistant runtime descendant
 used a separate process group. Cleanup now proves owned process identities and
 ancestry, rediscovers groups during its grace period and escalates nested groups
-before the wrapper. Four focused lifecycle tests and the actual-launcher replay
-pass. The [final package replay](../validation/ide-packaging-20261203/linux/gui-package-head/report.json)
+before the wrapper. The first hosted #79 Linux build then exposed rejection of
+valid unrelated kernel-process records with group/session zero. The narrow
+repair excludes those records from ownership discovery and retains positive
+owned-group/signaling guards. Seven focused lifecycle tests and the actual
+native-launcher replay pass; the original hosted failure is preserved. The
+[final package replay](../validation/ide-packaging-20261203/linux/gui-package-kernel-fix/report.json)
 again passes all 16 checks using the repaired verifier and the final package.
+
+Keep the replay output and installation/temporary paths short. On the pinned
+Linux runtime, `RUN` copies at most 259 command bytes, including quotes and
+arguments. A longer output directory made the unchanged editor's generated
+command 269 bytes and truncated a quoted filename, producing an unterminated
+shell quote. The identical package and verifier pass all 16 checks with the
+shorter directory. This is a retained upstream runtime limit, not a package
+repair; the [original failure and diagnosis](../validation/ide-packaging-20261203/linux/gui-README.md)
+record the exact paths and byte counts.
 
 Use ordinary filesystem paths for runtime qualification. The pinned non-Windows
 interpreter routes every `/dev`-prefixed path to device channels, including

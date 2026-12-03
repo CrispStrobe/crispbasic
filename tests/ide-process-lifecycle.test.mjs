@@ -2,9 +2,35 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {observeProcess, registerOwnedProcessGroup, stopOwnedProcess, waitForProcessClose} from '../scripts/ide-process-lifecycle.mjs';
+import {observeProcess, parseLinuxProcessIdentity, registerOwnedProcessGroup, stopOwnedProcess, waitForProcessClose} from '../scripts/ide-process-lifecycle.mjs';
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+// Literal proc-stat-shaped records: fields 4/5/6 are PPid/group/session;
+// field 22 is the independently specified process start time. The kernel
+// fixture is synthetic and represents the valid unowned kthreadd topology.
+const kernelStat = '2 (kthreadd) S 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n';
+const ordinaryStat = '123 (editor name) S 100 123 100 0 -1 4194304 8 0 0 0 0 0 0 0 20 0 1 0 98765 4096 1 18446744073709551615 0 0 0 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0\n';
+
+test('process identity accepts an unowned kernel record with zero group and session', () => {
+    assert.deepEqual(parseLinuxProcessIdentity(2, kernelStat),
+        {pid: 2, state: 'S', parent: 0, processGroup: 0, session: 0, processStartTicks: '1'});
+});
+
+test('ordinary process identity preserves positive ownership and exact start time', () => {
+    assert.deepEqual(parseLinuxProcessIdentity(123, ordinaryStat),
+        {pid: 123, state: 'S', parent: 100, processGroup: 123, session: 100, processStartTicks: '98765'});
+});
+
+test('process identity still refuses malformed or negative identity fields', () => {
+    for (const [pid, record] of [[0, kernelStat], [-2, kernelStat], [1.5, kernelStat],
+        [2, kernelStat.replace('S 0 0 0', 'S -1 0 0')],
+        [2, kernelStat.replace('S 0 0 0', 'S 0 -1 0')],
+        [2, kernelStat.replace('S 0 0 0', 'S 0 0 -1')],
+        [2, kernelStat.replace('S 0 0 0', 'S 0 unknown 0')],
+        [123, ordinaryStat.replace(' 98765 ', ' invalid ')], [2, '2 (kthreadd) S 0 0 0\n']])
+        assert.throws(() => parseLinuxProcessIdentity(pid, record), /Invalid owned process identity/);
+});
 
 async function exitedLeaderWithDescendant({ignoreTerm = false, inheritOutput = true} = {}) {
     const descendantCode = `
@@ -113,6 +139,8 @@ for (const registered of [false, true]) test('cleanup stops a TERM-resistant sep
         if (registered) {
             await assert.rejects(registerOwnedProcessGroup(result, {...result.runtime,
                 processStartTicks: String(BigInt(result.runtime.processStartTicks) + 1n)}), /not an observed descendant/);
+            for (const processGroup of [0, -1]) await assert.rejects(registerOwnedProcessGroup(result,
+                {...result.runtime, processGroup}), /not an observed descendant/);
             const stat = await readFile(`/proc/${process.pid}/stat`, 'utf8');
             const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
             await assert.rejects(registerOwnedProcessGroup(result, {pid: process.pid,

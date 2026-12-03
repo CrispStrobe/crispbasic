@@ -13,10 +13,11 @@ function identity(pid, stat) {
     const value = {pid, state: fields[0], parent: Number(fields[1]), processGroup: Number(fields[2]),
         session: Number(fields[3]), processStartTicks: fields[19]};
     if (![value.pid, value.parent, value.processGroup, value.session].every(Number.isSafeInteger) ||
-        value.pid <= 0 || value.parent < 0 || value.processGroup <= 0 || value.session <= 0 ||
+        value.pid <= 0 || value.parent < 0 || value.processGroup < 0 || value.session < 0 ||
         !/^[0-9]+$/.test(value.processStartTicks ?? '')) throw new Error('Invalid owned process identity');
     return value;
 }
+export {identity as parseLinuxProcessIdentity};
 async function readIdentity(pid) {
     try { return identity(pid, await readFile(`/proc/${pid}/stat`, 'utf8')); }
     catch (error) { if (gone(error)) return null; throw error; }
@@ -28,7 +29,10 @@ async function processTable() {
     // Stat supplies only identity, ancestry, group and session. Never inspect
     // unrelated command lines, environment variables or executable contents.
     const pids = (await readdir('/proc')).filter(name => /^[1-9][0-9]*$/.test(name)).map(Number);
-    return new Map((await Promise.all(pids.map(readIdentity))).filter(Boolean).map(value => [value.pid, value]));
+    // Kernel tasks legitimately have group/session zero. They are valid
+    // procfs records, but cannot be owned user-process groups to signal.
+    return new Map((await Promise.all(pids.map(readIdentity)))
+        .filter(value => value && value.processGroup > 0 && value.session > 0).map(value => [value.pid, value]));
 }
 
 function discoverOwned(result, table) {
@@ -83,6 +87,7 @@ export function observeProcess(child) {
     if (process.platform === 'linux' && Number.isInteger(child.pid) && child.pid > 0) {
         try { root = identity(child.pid, readFileSync(`/proc/${child.pid}/stat`, 'utf8')); }
         catch (error) { if (!gone(error)) throw error; }
+        if (root && (root.processGroup <= 0 || root.session <= 0)) throw new Error('Invalid owned process identity');
     }
     return {child, completion, [ownership]: {root, processes: new Map(root ? [[root.pid, root]] : [])}};
 }
@@ -106,6 +111,7 @@ export async function waitForProcessClose(result, timeout = 10000, label = 'subp
 }
 
 function signalGroup(pid, signal) {
+    if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('Invalid owned process group');
     try { process.kill(-pid, signal); return true; }
     catch (error) { if (error.code === 'ESRCH') return false; throw error; }
 }
