@@ -1,0 +1,43 @@
+{
+  "main": "929b813348cb180917da95a5babfbf533310119c",
+  "candidate": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+  "sources": [
+    {
+      "commit": "929b813348cb180917da95a5babfbf533310119c",
+      "path": ".github/scripts/auto-merge.mjs",
+      "saved_as": "main-auto-merge.mjs",
+      "sha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/scripts/auto-merge.mjs",
+      "saved_as": "candidate-auto-merge.mjs",
+      "sha256": "bd1f12ececb983c0ba6057072a54fdd1c1037e06fb069b2af518ac2aacb384ac"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/workflows/ci.yml",
+      "sha256": "419286f635f060d2881f751feeaca778ce7864037e96ebd4aa9731aff8049cda"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "sha256": "c6b7a275a763f1016d08275fe2af1a286edde7c11fce468cc611c717508dd735"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "sha256": "5553eaf04740d7c44505f1e97a3479865e18bc2fb45136ef93b22e067b7a75fd"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/workflows/windows-wasm.yml",
+      "sha256": "92829c0ff6146e720fba86f567945623875aa2cd1383923df1b29fe6890b3d47"
+    },
+    {
+      "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "path": ".github/workflows/compact-targets.yml",
+      "sha256": "a2c2b05c2fe5df630f5238aaf4974fdfc9cd54f671064eae6e1b27fc50fd4d29"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144166507849,
+        "name": "riscv32",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081544572,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166508377,
+        "name": "sdk",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081544572,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166574798,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081544572,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166586289,
+        "name": "linux",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081544572,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

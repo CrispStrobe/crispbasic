@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "content": "{\"sha\":\"589d3ceac6b5caa6605291a89ba2f05aac608029\",\"node_id\":\"C_kwDOV_dKSdoAKDU4OWQzY2VhYzZiNWNhYTY2MDUyOTFhODliYTJmMDVhYWM2MDgwMjk\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/589d3ceac6b5caa6605291a89ba2f05aac608029\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/589d3ceac6b5caa6605291a89ba2f05aac608029\",\"author\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:59:23Z\"},\"committer\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:59:23Z\"},\"tree\":{\"sha\":\"774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\"},\"message\":\"Merge current main after the EM44 pilot lands\\n\\nPreserve the fully reviewed tree while incorporating main's PR #73 merge.\\nThe resulting synchronize event requests fresh qualification against the\\nactual current base without reusing older-head checkout evidence.\",\"parents\":[{\"sha\":\"8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\"},{\"sha\":\"929b813348cb180917da95a5babfbf533310119c\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/929b813348cb180917da95a5babfbf533310119c\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+    "title": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+    "modified_date": null,
+    "url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/589d3ceac6b5caa6605291a89ba2f05aac608029",
+    "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/589d3ceac6b5caa6605291a89ba2f05aac608029",
+    "display_title": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+    "structuredContent": {
+      "title": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+      "content": "{\"sha\":\"589d3ceac6b5caa6605291a89ba2f05aac608029\",\"node_id\":\"C_kwDOV_dKSdoAKDU4OWQzY2VhYzZiNWNhYTY2MDUyOTFhODliYTJmMDVhYWM2MDgwMjk\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/589d3ceac6b5caa6605291a89ba2f05aac608029\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/589d3ceac6b5caa6605291a89ba2f05aac608029\",\"author\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:59:23Z\"},\"committer\":{\"name\":\"CrispStrobe\",\"email\":\"154636388+CrispStrobe@users.noreply.github.com\",\"date\":\"2026-12-03T09:59:23Z\"},\"tree\":{\"sha\":\"774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/trees/774c33cde4cd2d0d7e9cb741b6e75226e1ee0245\"},\"message\":\"Merge current main after the EM44 pilot lands\\n\\nPreserve the fully reviewed tree while incorporating main's PR #73 merge.\\nThe resulting synchronize event requests fresh qualification against the\\nactual current base without reusing older-head checkout evidence.\",\"parents\":[{\"sha\":\"8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5\"},{\"sha\":\"929b813348cb180917da95a5babfbf533310119c\",\"url\":\"https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/929b813348cb180917da95a5babfbf533310119c\",\"html_url\":\"https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+      "display_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits/589d3ceac6b5caa6605291a89ba2f05aac608029"
+    }
+  },
+  "isError": false
+}

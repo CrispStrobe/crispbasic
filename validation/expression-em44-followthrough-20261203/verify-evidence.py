@@ -41,5 +41,17 @@ assert actual == expected, {'missing': sorted(actual - expected), 'extra': sorte
 publication = json.loads((ROOT / 'publication.json').read_text())
 assert all(row['localTree'] == row['publishedTree'] for row in publication['mappings'])
 assert all(path.endswith('.md') for path in publication['candidate']['onlyChangesFromQualificationSource'])
+if 'integrationRefresh' in publication:
+    refresh = publication['integrationRefresh']
+    previous = publication['preRefreshCandidate']
+    assert publication['candidate']['tree'] == previous['tree'] == refresh['sameTree']
+    assert refresh['parents'] == [previous['commit'], refresh['incorporatedMain']]
+    assert refresh['changedPaths'] == []
+    snapshot = json.loads(member(refresh['snapshot']).read_text())
+    assert snapshot['identity']['head'] == publication['candidate']['commit']
+    assert snapshot['identity']['head_tree'] == publication['candidate']['tree']
+    assert snapshot['identity']['main'] == refresh['incorporatedMain']
+    assert snapshot['identity']['head_parents'] == refresh['parents']
+    assert snapshot['identity']['merge_parents'] == [refresh['incorporatedMain'], publication['candidate']['commit']]
 print(f'Verified {len(expected)} archive members and {len(manifest["records"])} captured receipts; '
       f'{raw_bytes} original bytes preserved.')

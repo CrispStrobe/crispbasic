@@ -1,0 +1,10 @@
+{
+  "scenario": "Synthetic policy comparison only, not hosted execution",
+  "expectedSelectedJobs": 27,
+  "eligibilityBlock": "PR is on hold",
+  "ordinarySelectedCancellationAfterNewSuccess": [],
+  "withOldCancelledUnexecutedReleaseOnMain": [
+    "Qualification cancelled: .github/workflows/ci.yml: release"
+  ],
+  "sameEvidenceCandidatePolicy": []
+}

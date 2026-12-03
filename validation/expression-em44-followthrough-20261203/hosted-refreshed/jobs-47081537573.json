@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144166483208,
+        "name": "Full SDL ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537573,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166483613,
+        "name": "Full native SDL ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537573,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166550054,
+        "name": "Full SDL ARMv7 CPU execution",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537573,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166571287,
+        "name": "Full SDL single offline HTML page",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537573,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

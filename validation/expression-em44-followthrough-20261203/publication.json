@@ -52,6 +52,21 @@
     ]
   },
   "candidate": {
+    "commit": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+    "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+    "onlyChangesFromQualificationSource": [
+      ".github/README.md",
+      "ACK-INTEGRATION.md",
+      "ARCHITECTURE.md",
+      "COMPILED-WASM.md",
+      "COMPILER.md",
+      "PLAN.md",
+      "PORTABILITY.md",
+      "docs/ack-em-roadmap.md"
+    ]
+  },
+  "explanation": "Git Data API publication changes commit identity but each mapped tree is identical. The final candidate differs only in the eight listed Markdown files from the complete local qualification source. The previous candidate adds four initial documentation changes; six later Markdown files reconcile the compact target count, with two files overlapping. Candidate 589d3cea then incorporates actual main 929b8133 with ordered parents [8d834b1, 929b8133] and no tree changes. Historical candidates and their qualification scopes remain preserved; the new head has only a pending hosted gate at the recorded snapshot.",
+  "preRefreshCandidate": {
     "commit": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
     "tree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
     "onlyChangesFromQualificationSource": [
@@ -65,5 +80,18 @@
       "docs/ack-em-roadmap.md"
     ]
   },
-  "explanation": "Git Data API publication changes commit identity but each mapped tree is identical. The final candidate differs only in the eight listed Markdown files from the complete local qualification source. The previous candidate adds four initial documentation changes; six later Markdown files reconcile the compact target count, with two files overlapping."
+  "integrationRefresh": {
+    "method": "normal two-parent merge",
+    "fromCandidate": "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+    "incorporatedMain": "929b813348cb180917da95a5babfbf533310119c",
+    "parents": [
+      "8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5",
+      "929b813348cb180917da95a5babfbf533310119c"
+    ],
+    "sameTree": "774c33cde4cd2d0d7e9cb741b6e75226e1ee0245",
+    "changedPaths": [],
+    "purpose": "Incorporate the concurrent PR #73 main merge and request all 27 existing current-base qualification jobs through synchronize, without reusing earlier-head run records.",
+    "snapshot": "hosted-refreshed/summary.json",
+    "observedAt": "2026-12-03 10:00:24 UTC"
+  }
 }

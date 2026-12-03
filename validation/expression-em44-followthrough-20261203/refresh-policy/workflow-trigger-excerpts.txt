@@ -1,0 +1,220 @@
+8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5:.github/workflows/ci.yml
+1: name: CrispBASIC native and WASM runtimes
+2: # Ported from Brickwright's .github/workflows/crispbasic.yml when the package
+3: # moved here. The Brickwright-only steps (GUI packaging, generator round trips,
+4: # CAD physics, the production editor build) stay in Brickwright, which consumes
+5: # this repository at a pinned commit.
+6: on:
+7:   push:
+8:     branches: ['**']
+9:     tags: ['v*']
+10:   pull_request:
+11:     types: [opened, synchronize, reopened, ready_for_review, labeled]
+12:   workflow_dispatch:
+13:     inputs:
+14:       release_dry_run:
+15:         description: Stage and verify the release assets without publishing a release
+16:         type: boolean
+17:         default: false
+18: permissions:
+19:   contents: read
+20: # Label events cannot cancel updates or another selected qualification tier.
+21: concurrency:
+22:   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+23:   cancel-in-progress: ${{ github.ref_type != 'tag' }}
+24: jobs:
+25:   source:
+26:     if: github.event.action != 'labeled'
+27:     runs-on: ubuntu-24.04
+28:     timeout-minutes: 8
+29:     steps:
+30:       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+31:       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+32:         with: { node-version: 22 }
+33:       - run: npm test
+34:       - run: node --test .github/tests/*.test.mjs
+35:       - run: node .github/scripts/check-vendor-export.mjs
+36: 
+37:   native:
+38:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+39:     name: Native ${{ matrix.arch }}
+40:     strategy:
+76:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:hardware')) }}
+175:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+223:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+271:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+303:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+336:     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:hardware')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:hardware')) }}
+454:   imported-history:
+466:   board-targets:
+
+8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5:.github/workflows/cpu-emulation.yml
+1: name: CrispBASIC ARM CPU emulation
+2: on:
+3:   push:
+4:     branches: ['**']
+5:   pull_request:
+6:     types: [opened, synchronize, reopened, ready_for_review, labeled]
+7:   workflow_dispatch:
+8: permissions:
+9:   contents: read
+10: # Label events cannot cancel updates or another selected qualification tier.
+11: concurrency:
+12:   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+13:   cancel-in-progress: true
+14: jobs:
+15:   arm-cpu:
+16:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+17:     name: ${{ matrix.target }} on ${{ matrix.cpu }}
+18:     runs-on: ubuntu-24.04
+19:     timeout-minutes: 20
+20:     strategy:
+21:       fail-fast: false
+22:       matrix:
+23:         include:
+24:           - target: linux-armv7
+25:             triplet: arm-linux-gnueabihf
+26:             libc: libc6-dev-armhf-cross
+27:             emulator: qemu-arm
+28:             cpu: cortex-a7
+29:           - target: linux-arm64
+30:             triplet: aarch64-linux-gnu
+31:             libc: libc6-dev-arm64-cross
+32:             emulator: qemu-aarch64
+33:             cpu: cortex-a53
+34:     steps:
+35:       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+36:       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+37:         with:
+38:           node-version: 22
+39:       - name: Install the cross compiler and CPU emulator
+40:         run: |
+
+8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5:.github/workflows/sdl-bundles.yml
+1: name: Full BBCSDL executable and offline page bundles
+2: on:
+3:   push:
+4:     branches: ['**']
+5:   pull_request:
+6:     types: [opened, synchronize, reopened, ready_for_review, labeled]
+7:   workflow_dispatch:
+8: permissions:
+9:   contents: read
+10: # Label events cannot cancel updates or another selected qualification tier.
+11: concurrency:
+12:   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+13:   cancel-in-progress: true
+14: jobs:
+15:   native:
+16:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+17:     name: Full SDL ${{ matrix.target }}
+18:     strategy:
+19:       fail-fast: false
+20:       matrix:
+21:         include:
+22:           - runner: ubuntu-24.04
+23:             target: linux-x64
+24:           - runner: ubuntu-24.04-arm
+25:             target: linux-arm64
+26:     runs-on: ${{ matrix.runner }}
+27:     timeout-minutes: 20
+28:     steps:
+29:       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+30:       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+31:         with:
+32:           node-version: 22
+33:       - name: Install the SDL host and software display dependencies
+34:         run: |
+35:           sudo apt-get update
+36:           sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev xvfb xauth
+37:       - name: Build the pinned full host and launcher
+38:         env:
+39:           CRISP_BASIC_TARGET: ${{ matrix.target }}
+40:         run: npm run build:sdl:native
+74:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+117:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+178:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+
+8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5:.github/workflows/windows-wasm.yml
+1: name: Windows WebAssembly toolchain qualification
+2: 
+3: on:
+4:   workflow_dispatch:
+5:   pull_request:
+6:     types: [opened, synchronize, reopened, ready_for_review, labeled]
+7: 
+8: permissions:
+9:   contents: read
+10: 
+11: concurrency:
+12:   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+13:   cancel-in-progress: true
+14: 
+15: jobs:
+16:   windows-wasm:
+17:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:wasm')) }}
+18:     name: Windows x64 builds and executes WebAssembly
+19:     runs-on: windows-2025
+20:     timeout-minutes: 30
+21:     steps:
+22:       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+23:         with:
+24:           persist-credentials: false
+25:       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+26:         with:
+27:           node-version: 22
+28:       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+29:         with:
+30:           python-version: '3.12'
+31:       - name: Check out the pinned SDK installer in a path containing spaces
+32:         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+33:         with:
+34:           repository: emscripten-core/emsdk
+35:           ref: a7c808831a666cc903fedb906c171a718cd97341
+36:           path: .build/emsdk tools
+37:           persist-credentials: false
+38:       - name: Install the pinned Windows Emscripten SDK
+39:         shell: pwsh
+40:         run: |
+
+8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5:.github/workflows/compact-targets.yml
+1: name: Compact CrispBASIC CPU qualification
+2: 
+3: on:
+4:   workflow_dispatch:
+5:   pull_request:
+6:     types: [opened, synchronize, reopened, ready_for_review, labeled]
+7: 
+8: permissions:
+9:   contents: read
+10: 
+11: # Label events cannot cancel updates or another selected qualification tier.
+12: concurrency:
+13:   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
+14:   cancel-in-progress: true
+15: 
+16: jobs:
+17:   compact:
+18:     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:targets') || contains(github.event.pull_request.labels.*.name, 'ci:compact')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:targets' || github.event.label.name == 'ci:compact')) }}
+19:     runs-on: ubuntu-24.04
+20:     timeout-minutes: 35
+21:     steps:
+22:       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+23:         with:
+24:           persist-credentials: false
+25:       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+26:         with:
+27:           node-version: 22
+28:       - name: Install C tools and CPU simulator dependencies
+29:         run: |
+30:           sudo apt-get update
+31:           sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm m4 lua5.4 libconfig-dev pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu libc6-dev-m68k-cross qemu-user
+32:       - name: Build the pinned direct C toolchains
+33:         run: |
+34:           sh scripts/install-ack-c.sh "$GITHUB_WORKSPACE/.build/toolchains/ack"
+35:           sh scripts/install-ack-em.sh "$GITHUB_WORKSPACE/.build/toolchains/ack-em"
+36:           sh scripts/install-fcc6303.sh "$GITHUB_WORKSPACE/.build/toolchains/fcc"
+37:       - name: Build independent CPU execution tools and the BBC language reference
+38:         env:
+39:           FCC_SOURCE_DIR: ${{ github.workspace }}/.build/toolchains/fcc/src/fcc
+40:         run: |

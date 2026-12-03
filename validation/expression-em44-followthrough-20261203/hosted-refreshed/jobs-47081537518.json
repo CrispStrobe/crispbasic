@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144166490638,
+        "name": "board-targets",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166490938,
+        "name": "source",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166491082,
+        "name": "imported-history",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493043,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493178,
+        "name": "Native ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493265,
+        "name": "Native compiled C on macOS ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493620,
+        "name": "Compiled BASIC on ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493650,
+        "name": "Portable CLI ${{ matrix.runner }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166493666,
+        "name": "Native compiled C on Windows ARM64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166494107,
+        "name": "Native compiled C on Windows x64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47081537518,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}

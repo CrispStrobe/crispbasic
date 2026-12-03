@@ -26,9 +26,13 @@ Git trees for each local/published pair. Git Data API publication changed the
 commit identities, not their trees. The complete local qualification source
 has tree `bec644b2c18a620e3fceaa6e222e18dc9525158c`.
 
-The final implementation candidate is
-`8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5`, tree
-`774c33cde4cd2d0d7e9cb741b6e75226e1ee0245`. Its differences from
+The current implementation candidate is
+`589d3ceac6b5caa6605291a89ba2f05aac608029`, tree
+`774c33cde4cd2d0d7e9cb741b6e75226e1ee0245`. It merges actual main
+`929b813348cb180917da95a5babfbf533310119c` into the previous reviewed candidate
+`8d834b1ab2306b3fe5e8ce0e8a914fcb8c669be5`, preserving that exact content tree.
+The ordered candidate parents are `[8d834b1, 929b8133]`; no source, test,
+workflow, documentation or other file changes in this refresh. Its differences from
 `4ec63727` are restricted to eight Markdown files, listed exactly in
 `publication.json`; production, test and workflow bytes are unchanged.
 The prior documentation checkpoint `25f888b`, tree `4230528c`, changed four
@@ -145,7 +149,8 @@ hardware qualification or the complete hosted platform gate.
 
 Counts overlap; do not add them into a single total. The complete source
 manifest names local `5988a709` / published `4ec63727`; final candidate
-`8d834b1` differs only in the eight documented Markdown files. The vendor
+`589d3cea` differs only in the eight documented Markdown files. The
+current-base merge preserves every byte of the preceding `8d834b1` tree. The vendor
 export explicitly identifies the preceding documentation tree `4230528c`;
 it is not relabeled as an exact-byte export of tree `774c33cd`.
 
@@ -241,6 +246,51 @@ preserved alongside them. The original source checksum index is stored as
 `hosted-final/source-SHA256SUMS`; `SUPPLEMENT-SHA256SUMS` retains the separate
 supplement inventory. The archive manifest verifies their original bytes
 even where large raw JSON files are stored using deterministic gzip.
+
+### Refreshed candidate checkpoint at 10:00:24 UTC
+
+[The fresh-head snapshot](hosted-refreshed/README.md) records candidate
+`589d3ceac6b5caa6605291a89ba2f05aac608029` against actual main
+`929b813348cb180917da95a5babfbf533310119c`. Its normal two-parent merge
+incorporates the concurrent main advance while preserving all candidate bytes.
+Raw Git refs, raw PR metadata and immutable commit objects now agree. The
+current test merge at this observation is
+`bba6aaed3bf4c90d1b3ec4cee98be1d9571378f9`, with parents `[929b8133, 589d3cea]`
+and unchanged tree `774c33cd`.
+
+The supported `synchronize` event scheduled a fresh full 27-job selection.
+At the bounded snapshot the gate remains **pending and held: 0 / 27 successes,
+18 queued jobs and nine dependent jobs not created**. No selected success
+exists to supply immutable initial-checkout evidence; the saved proof list
+is explicitly empty. All nine workflow runs and 37 Check Runs for the new
+head were collected, with no independent check publisher, commit status,
+submitted review, inline review thread or completed failure present in that
+snapshot. The queued/missing required jobs and hold still block integration.
+
+| Selected workflow | Fresh PR run |
+| --- | ---: |
+| Native and WASM runtimes | 47081544546 |
+| ARM CPU emulation | 47081544556 |
+| Full SDL bundles | 47081544892 |
+| Windows WebAssembly | 47081544746 |
+| Compact CPUs | 47081544574 |
+
+[The narrow trigger/policy review](refresh-policy/README.md) preserves the
+exact trusted main policy, candidate policy, trigger excerpts and synthetic
+verification. It explains why label-only refresh or rerunning the old event
+cannot supply the complete fresh PR qualification, and why a same-head
+transition could retain an unexecuted cancelled release placeholder as a veto
+under actual main. The genuine main-integration commit instead changes the
+head identity through the existing workflow trigger. Existing policy and
+GitHub queries select the new head; old-head cancellation records do not
+become its qualification or veto records. No candidate-policy exception,
+label weakening or successful-check waiver was used.
+
+The synthetic policy comparison is not hosted execution. The fresh-head
+snapshot is a bounded observation, not an expectation that its queued jobs
+will pass. All earlier head/base snapshots, empty proof sets and main-advance
+receipts remain preserved under their original timestamps. No additional
+workflow polling was performed during this archive append.
 
 ## Archive integrity and replay
 

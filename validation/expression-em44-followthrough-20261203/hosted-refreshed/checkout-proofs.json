@@ -1,0 +1,6 @@
+{
+  "head": "589d3ceac6b5caa6605291a89ba2f05aac608029",
+  "merge": "bba6aaed3bf4c90d1b3ec4cee98be1d9571378f9",
+  "proofs": [],
+  "reason": "No selected job had executed successfully by this snapshot; queued metadata does not establish checkout identity."
+}

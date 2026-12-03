@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144166514342,
+        "name": "board-targets",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166514678,
+        "name": "imported-history",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166514698,
+        "name": "Native x64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166514723,
+        "name": "Native arm64",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166514984,
+        "name": "source",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144166515126,
+        "name": "wasm",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47081544546,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}
