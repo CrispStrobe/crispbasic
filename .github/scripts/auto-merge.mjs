@@ -161,11 +161,14 @@ function cancelledReleasePlaceholder(run, job) {
     // ignorable; executed failures and uncertain metadata retain their veto.
     if (run.path !== workflows.ci || job.name !== 'release' ||
             job.status !== 'completed' || job.conclusion !== 'cancelled' ||
+            !Number.isSafeInteger(job.id) || job.id <= 0 ||
             job.runner_id !== null || job.runner_name !== null ||
             !Array.isArray(job.steps) || job.steps.length !== 0) return false;
+    const started = Date.parse(job.started_at || '');
     return typeof job.started_at === 'string' && job.started_at === job.completed_at &&
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(job.started_at) &&
-        Number.isFinite(Date.parse(job.started_at));
+        Number.isFinite(started) &&
+        new Date(started).toISOString().slice(0, 19) === job.started_at.slice(0, 19);
 }
 
 function reviewBlocks(reviews) {

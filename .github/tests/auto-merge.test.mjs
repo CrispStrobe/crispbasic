@@ -306,6 +306,10 @@ test('release failures and uncertain or executed cancellations retain their veto
         job => { job.steps = [{name: 'Set up job', status: 'completed', conclusion: 'success'}]; },
         job => { delete job.steps; },
         job => { job.steps = null; },
+        job => { delete job.id; },
+        job => { job.id = 0; },
+        job => { job.id = String(job.id); },
+        job => { job.id = Number.MAX_SAFE_INTEGER + 1; },
         job => { job.runner_id = 123; job.runner_name = 'assigned-runner'; },
         job => { delete job.runner_id; },
         job => { job.runner_name = 'assigned-runner'; },
@@ -313,12 +317,24 @@ test('release failures and uncertain or executed cancellations retain their veto
         job => { delete job.started_at; },
         job => { job.started_at = job.completed_at = 'invalid'; },
         job => { job.started_at = job.completed_at = '2026'; },
-        job => { job.started_at = job.completed_at = 0; }
+        job => { job.started_at = job.completed_at = 0; },
+        job => { job.started_at = job.completed_at = '2026-02-31T04:49:05Z'; },
+        job => { job.started_at = job.completed_at = '2026-13-03T04:49:05Z'; },
+        job => { job.started_at = job.completed_at = '2026-12-03T24:49:05Z'; }
     ];
     for (const mutate of mutations) {
         const evidence = cancelledReleaseEvidence();
         mutate(evidence.runs[0].jobs[0]);
         assert.match(evaluateEvidence(evidence).join('\n'), /Qualification .*ci\.yml: release/);
+    }
+});
+
+test('calendar-valid leap-day and fractional release-placeholder timestamps remain supported', () => {
+    for (const timestamp of ['2028-02-29T04:49:05Z', '2026-12-03T04:49:05.123Z',
+        '2026-12-03T04:49:05.1234567Z']) {
+        const evidence = cancelledReleaseEvidence();
+        evidence.runs[0].jobs[0].started_at = evidence.runs[0].jobs[0].completed_at = timestamp;
+        assert.deepEqual(evaluateEvidence(evidence), []);
     }
 });
 
