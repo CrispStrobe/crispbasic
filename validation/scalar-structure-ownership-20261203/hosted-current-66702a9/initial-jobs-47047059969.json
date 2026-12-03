@@ -1,0 +1,89 @@
+{
+  "id": 47047059969,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": 144049343883,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344209,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344219,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344294,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344296,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344344,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344348,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344371,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047059969,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "isError": false
+  },
+  "observedAt": "2026-12-03T06:04:35.402Z"
+}

@@ -119,11 +119,38 @@ parents **`d9d2bca`, `79734e9`**, and live `refs/heads/main` also identifies
 `d9d2bca`. The exact Git observations and original connector responses are
 preserved under `hosted-initial-79734e9/`.
 
-The continuation is being reconciled with that actual main ancestry and its
-status documentation corrected. The `79734e9` snapshot is a scheduling/intake
-record only. It is not accepted as qualification for the subsequent head;
-the new candidate must receive its own complete 26-job gate and immutable
-checkout verification against the actual integration base.
+The continuation was reconciled with that actual main ancestry and its status
+documentation corrected in **`66702a9752eaadaca0d5d6897bb91c6982ac85bc`**,
+tree **`85144d2f74cfdb992e5bec266637a5ae58a3f93e`**. Its ordered parents are
+`79734e9` and actual main `d9d2bca`; its only content changes from `79734e9`
+are PLAN/CHANGELOG. Compiler, tests, package exports, interpreter inputs,
+workflows and the reviewed proposed policy are unchanged.
+
+The `79734e9` snapshot remains a scheduling/intake record only. It does not
+qualify the new candidate.
+
+## Fresh PR #68 hosted gate — pending
+
+`hosted-current-66702a9/qualification-identity.json` verifies the actual fresh
+test merge **`3bf3f21c332d16c1d5e306a4e35cd84d0ad0106a`** and its ordered
+parents **`d9d2bca`, `66702a9`**, with the exact candidate tree. Live Git and
+the new connector metadata agree on the integration base. The trusted policy
+is copied from actual main `d9d2bca`, with its Git blob and SHA-256 recorded;
+the candidate policy is not used to qualify its own integration.
+
+| Workflow | Fresh current-head run |
+| --- | --- |
+| Native/WASM/portable compiler | [47047060007](https://github.com/CrispStrobe/crispbasic/actions/runs/47047060007) |
+| ARM CPU | [47047060038](https://github.com/CrispStrobe/crispbasic/actions/runs/47047060038) |
+| SDL | [47047059969](https://github.com/CrispStrobe/crispbasic/actions/runs/47047059969) |
+| Windows WASM | [47047060040](https://github.com/CrispStrobe/crispbasic/actions/runs/47047060040) |
+
+The initial observation has **17 queued selected jobs and nine dependent jobs
+not yet created**. No selected job has completed, and no immutable successful
+checkout identity is available yet. The gate remains pending; all 26 executed
+successes and their current-merge checkout identities are required. The compact
+connector responses are preserved as returned and are not represented as full
+REST snapshots or completed integration preflights.
 
 ## Reproduction and integrity
 

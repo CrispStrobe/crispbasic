@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-12-03T06:04:07.090780+00:00",
+  "PR": 68,
+  "head": "66702a9752eaadaca0d5d6897bb91c6982ac85bc",
+  "base": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "testMerge": "3bf3f21c332d16c1d5e306a4e35cd84d0ad0106a",
+  "tree": "85144d2f74cfdb992e5bec266637a5ae58a3f93e",
+  "testMergeParents": [
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "66702a9752eaadaca0d5d6897bb91c6982ac85bc"
+  ],
+  "candidateParents": [
+    "79734e9ac1417b6d95bdb350d01211aa5eeeaa88",
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63"
+  ],
+  "priorHead": "79734e9ac1417b6d95bdb350d01211aa5eeeaa88",
+  "changedSincePriorHead": [
+    "CHANGELOG.md",
+    "PLAN.md"
+  ],
+  "codeAndTestStartingRevision": "34a7e382cf0f8634cd84166f17824e71130b6377",
+  "codeAndTestsUnchanged": true,
+  "trustedPolicyCommit": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "trustedPolicyGitBlob": "8f9d5fd2bb4ad1009fa1961de142485bef506f2a",
+  "trustedPolicySha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3",
+  "selectedRuns": {
+    "ci": 47047060007,
+    "sdl": 47047059969,
+    "cpu": 47047060038,
+    "windows": 47047060040
+  },
+  "qualified": false,
+  "reason": "Fresh current-head/current-base jobs queued; complete gate and immutable checkout identities outstanding."
+}

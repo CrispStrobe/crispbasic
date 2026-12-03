@@ -1,0 +1,50 @@
+{
+  "observedAt": "2026-12-03T06:04:05.657Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/68",
+      "number": 68,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Why\n\nThis preserves #67's reviewed array/DATA continuation and fixes its separately recorded scalar-structure call leak. A caught error in a later actual argument could retain saved formal bindings and already evaluated values; the unchanged original probe grows from 10 live allocations after one failure to 58 after 25 on both numeric profiles.\n\nThe intake also found an integration-policy defect: a cancelled optional release placeholder that never received a runner or executed a step remained a veto after newer PR runs correctly skipped it.\n\n## Changes\n\n- Preserve #67's exact candidate and component histories as ancestors; do not independently integrate its checkpoint branches.\n- Select the existing pending-call cleanup for scalar structures as well as whole structure arrays, consistently in the caller and callee. The runtime cleanup and interpreter inputs are unchanged.\n- Preserve the original reproducer byte for byte and add 16 fixed programs covering argument failures, partial reverse binding, RETURN destinations, nested handlers, recursion and normal return.\n- Execute those anchors in native/WASM comparisons and the portable suite already selected by both Windows compiler jobs; retain allocation/sanitizer and all-34-target boundary checks.\n- Ignore only the known unselected `ci.yml/release` cancellation with a valid immutable ID, explicit no runner/no steps and equal calendar-valid timestamps. Seven policy regressions preserve actual failures, incomplete metadata, selected/unknown jobs, independent checks, reviews and both preflights.\n\n## Exact candidate\n\nHead: `79734e9ac1417b6d95bdb350d01211aa5eeeaa88`  \nTree: `b2b548b53747cd918905ce005860dee782d0e254`  \nIntegration base: `327213a483cbf32cc7450bca300b26ceae20a1de`\n\nThe history preserves #67 `d8b3d04`, scalar fix `f58c68b`, regression checkpoint `9eb9071` and reviewed policy `34ce40b`. The final `79734e9` changes only PLAN/CHANGELOG evidence links after composition `6516f61`.\n\n## Local validation\n\n| Check | Result |\n| --- | --- |\n| Source suite | 402 passed, zero failures/skips |\n| Focused structure suite | 222 passed, zero failures/skips |\n| Native compiler/reference parity | 1,280 passed, zero failures/skips |\n| WASM compiler/reference parity | 1,171 passed, zero failures/skips |\n| Full compiler | 1,307 passed, 1 failed, 35 explicit local platform/tool skips; exit 1 |\n| Final workflow-policy suite | 106 passed, zero failures/skips |\n| Repository corpus | 97 programs, 170 compiled executions, 154 exact comparisons, zero failures |\n| Composed consumer export | 889 tracked files verified; all 402 source tests passed |\n| Source-package inventory | Passed with clean Git; 911 entries |\n\nThe full compiler suite is **not a local pass**. Its unchanged debugger test encounters LeakSanitizer's fatal ptrace diagnostic before debugger startup, as on the preserved baseline. No test or sanitizer option was weakened. The required full-strength hosted gate remains outstanding for this candidate.\n\nThe original allocation probe is now stable at **8 / 8** live allocations after one / 25 failures in both profiles. Independent review adds 18 sanitized scalar-call comparisons and eight unchanged generated-C checks, plus 19 mutations of the actual #67 qualification metadata. Counts overlap.\n\n[Preserved original sources, before/after ownership, reference identities, local logs and independent reviews](https://github.com/CrispStrobe/crispbasic/blob/564b38c4fb7b6e93d62ae2837b6a0f0b20bd509a/validation/scalar-structure-ownership-20261203/README.md). The evidence branch retains later final-composition and hosted checkpoints separately.\n\n## Integration gate\n\nReady for qualification; retain `hold` until the complete current-head/current-main **26-job** gate succeeds, every selected immutable checkout identifies the exact current test merge, and final review confirms eligibility. Earlier #67 successes and superseded draft/readiness runs are preserved, not relabelled as evidence for this candidate. This integration does not execute candidate policy code to qualify its own merge.\n\nNo release/tag publication or downstream supplier repin is included. Other explicitly documented array/DATA residuals remain outside this repair.\n",
+      "title": "Complete error-parity integration and scalar-structure call cleanup",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "head": "work/scalar-structure-ownership-20261203",
+      "head_sha": "66702a9752eaadaca0d5d6897bb91c6982ac85bc",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "3bf3f21c332d16c1d5e306a4e35cd84d0ad0106a",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-03T05:53:08Z",
+      "updated_at": "2026-12-03T06:02:47Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 9,
+      "changed_files": 11,
+      "additions": 361,
+      "deletions": 26,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/68",
+      "display_title": "Complete error-parity integration and scalar-structure call cleanup"
+    },
+    "isError": false
+  }
+}
