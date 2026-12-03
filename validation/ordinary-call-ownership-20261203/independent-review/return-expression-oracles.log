@@ -1,0 +1,2 @@
+return-expression-local [{"backend":"native","status":"completed","output":"handled:2\r\n"},{"backend":"wasm","status":"completed","output":"handled:2\r\n"}]
+return-expression-local-scope [{"backend":"native","status":"completed","output":"handled:handled:2:formal:3:outer\r\n"},{"backend":"wasm","status":"completed","output":"handled:handled:2:formal:3:outer\r\n"}]

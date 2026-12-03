@@ -1,0 +1,135 @@
+{
+  "compilerSourceSha256": "262e1c40026cd08ed57cfb9063f4b181461f2fb494e49e906940d9d8a7cf0a76",
+  "sources": 16,
+  "executions": 44,
+  "summary": [
+    {
+      "name": "return-copyback-failure-residual",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "return-array-copyback-before-later-conversion",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        4,
+        4
+      ],
+      "binary64": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "function-string-result-before-copyback-error",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "completed-reverse-string-copyback-before-failure",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "own-local-handler-recovers-copyback",
+      "output": "Number too big\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "own-local-handler-recovers-function-copyback",
+      "output": "Number too big\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "copyback-error-partial-state",
+      "output": "20:written:1:written:1E100\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "nested-function-result-before-inner-copyback-error",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "normal-result-and-return-string-same-storage",
+      "output": "caller!:caller!:formal\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "global-handler-copyback-rethrow",
+      "output": "done\r\n",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "handler-state-no-copyback",
+      "output": "20:actual:1:result:1E100:outer\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-body-local-and-handler",
+      "output": "20:actual:1:result:1E100:outer\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-partial-copyback",
+      "output": "20:result:1:result:1E100:outer\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-function-result",
+      "output": "20:actual:1:result:1E100:outer\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "return-expression-local",
+      "output": "handled:2\r\n",
+      "matchesOracle": true
+    },
+    {
+      "name": "return-expression-local-scope",
+      "output": "handled:handled:2:formal:3:outer\r\n",
+      "matchesOracle": true
+    }
+  ]
+}

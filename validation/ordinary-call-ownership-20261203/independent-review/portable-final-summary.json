@@ -1,0 +1,107 @@
+{
+  "compilerSourceSha256": "262e1c40026cd08ed57cfb9063f4b181461f2fb494e49e906940d9d8a7cf0a76",
+  "sources": 13,
+  "executions": 38,
+  "summary": [
+    {
+      "name": "return-copyback-failure-residual-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "return-array-copyback-before-later-conversion-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        4,
+        4
+      ],
+      "binary64": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "function-string-result-before-copyback-error-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "completed-reverse-string-copyback-before-failure-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "own-local-handler-recovers-copyback-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "own-local-handler-recovers-function-copyback-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "copyback-error-partial-state-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "nested-function-result-before-inner-copyback-error-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "global-handler-copyback-rethrow-portable",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "handler-state-no-copyback-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-body-local-and-handler-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-partial-copyback-portable",
+      "matchesOracle": true
+    },
+    {
+      "name": "handler-state-function-result-portable",
+      "matchesOracle": true
+    }
+  ]
+}

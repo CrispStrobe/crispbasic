@@ -1,0 +1,215 @@
+{
+  "verdict": "No blocking implementation or registration finding; two nonblocking documentation clarifications reported to root.",
+  "baseline": "47be323222056a31318ad55e1043de703ad9e3d0",
+  "localCommit": "30911e1152416b394be956e0ac655cbb707031ed",
+  "remotePR": 72,
+  "remoteCommit": "bd3932f32b246d5347fd8be89799923f3a764a46",
+  "localTree": "571e3f1c130760b0039112f4f5c3088d06a84535",
+  "remoteTree": "571e3f1c130760b0039112f4f5c3088d06a84535",
+  "treesMatch": true,
+  "compilerSourceSha256": "262e1c40026cd08ed57cfb9063f4b181461f2fb494e49e906940d9d8a7cf0a76",
+  "changedFiles": [
+    {
+      "path": "COMPILER.md",
+      "bytes": 77363,
+      "sha256": "a4443e405b63c45e6709e146c94046b4aaa0982e0463402e47e8ea9250fe8ed8"
+    },
+    {
+      "path": "PLAN.md",
+      "bytes": 86551,
+      "sha256": "079de1fb9c0b833a8cea63a85012eda8788dac544c8c2ca1ccf23f2016f344dc"
+    },
+    {
+      "path": "package.json",
+      "bytes": 10525,
+      "sha256": "b006e27739b263b2b681927bff2e05027a44f462d51a4ffc933d2e5ee335c2db"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "bytes": 204172,
+      "sha256": "262e1c40026cd08ed57cfb9063f4b181461f2fb494e49e906940d9d8a7cf0a76"
+    },
+    {
+      "path": "tests/compiler-error-identity-portable.test.mjs",
+      "bytes": 3380,
+      "sha256": "cfec9e2fc32cd108cd6a3dafed52a7b41e3d534bb4a2935cb2f7125a5b6ec9b7"
+    },
+    {
+      "path": "tests/compiler-on-error-cases.mjs",
+      "bytes": 25923,
+      "sha256": "c8931e6ab725e1fee7922a2ca9c867136ee74e785a34f173a52b4024d95c39bc"
+    },
+    {
+      "path": "tests/compiler-scalar-argument-cases.mjs",
+      "bytes": 7636,
+      "sha256": "2db0871f8985dbe97329171bf3993ba7ea0c78172d57937e1813ab73d2830c6b"
+    },
+    {
+      "path": "tests/compiler-scalar-argument-core.test.mjs",
+      "bytes": 5167,
+      "sha256": "2d3c4c0ac07cbccd662a56050f09e0b908d52fdaa57913e8294d14735c729fd7"
+    },
+    {
+      "path": "tests/compiler-scalar-return-cases.mjs",
+      "bytes": 7248,
+      "sha256": "89fe851081592d10e4680338086678430ddbf370e92c5583e2c6ef369cc55e3a"
+    }
+  ],
+  "verifiedUnchangedFiles": [
+    {
+      "path": "src/compiler/runtime.mjs",
+      "sha256": "4ff10390417c303bf96e780ec899e800fd317ea6bc9d43f2747794469fe4ce44",
+      "identicalToPR70": true
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c",
+      "identicalToPR70": true
+    },
+    {
+      "path": "src/source.mjs",
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+      "identicalToPR70": true
+    },
+    {
+      "path": "upstream.lock.json",
+      "sha256": "d43e383babe40a615710a8867ed7524375dc57f1d6b4587f404e9a36d6940f35",
+      "identicalToPR70": true
+    },
+    {
+      "path": "wasm/toolchain.lock.json",
+      "sha256": "dd32df49ba277e7f3a27705fa9ae830a28fd7bfb84bdefe8d5f1a0821bf9c2ef",
+      "identicalToPR70": true
+    },
+    {
+      "path": "wasm/build-inputs.mjs",
+      "sha256": "3b84778f44fe62b58268a9d23fa57c65eca281dd46f526e410da4b4a26d5ea2e",
+      "identicalToPR70": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "357f26a23748cfc7148ef978f998f690358b990cefc6b7236efbdaf5113c5bc1",
+      "identicalToPR70": true
+    },
+    {
+      "path": "tests/compiler-on-error.test.mjs",
+      "sha256": "47fe4fdee4fc254874f252cb72cc84e3a6f97b7e2e8e07977145e80ad623377f",
+      "identicalToPR70": true
+    },
+    {
+      "path": "tests/compiler-on-error-wasm.test.mjs",
+      "sha256": "e1ca6852f15e45d9f452e0dc3ebe9ea4710acf9a5671029ffb8d455af1c8bd87",
+      "identicalToPR70": true
+    }
+  ],
+  "fixtureRegistration": {
+    "entry": 24,
+    "returns": 17,
+    "total": 41,
+    "allocationProbes": 20,
+    "expectedCoreTests": 123,
+    "originalEntryByteIdentical": true,
+    "originalReturnByteIdentical": true,
+    "portableCompanions": [
+      {
+        "name": "return-copyback-failure-residual-portable",
+        "match": true
+      },
+      {
+        "name": "return-array-copyback-before-later-conversion-portable",
+        "match": true
+      },
+      {
+        "name": "function-string-result-before-copyback-error-portable",
+        "match": true
+      },
+      {
+        "name": "completed-reverse-string-copyback-before-failure-portable",
+        "match": true
+      },
+      {
+        "name": "own-local-handler-recovers-copyback-portable",
+        "match": true
+      },
+      {
+        "name": "own-local-handler-recovers-function-copyback-portable",
+        "match": true
+      },
+      {
+        "name": "copyback-error-partial-state-portable",
+        "match": true
+      },
+      {
+        "name": "nested-function-result-before-inner-copyback-error-portable",
+        "match": true
+      },
+      {
+        "name": "global-handler-copyback-rethrow-portable",
+        "match": true
+      },
+      {
+        "name": "handler-state-no-copyback-portable",
+        "match": true
+      },
+      {
+        "name": "handler-state-body-local-and-handler-portable",
+        "match": true
+      },
+      {
+        "name": "handler-state-partial-copyback-portable",
+        "match": true
+      },
+      {
+        "name": "handler-state-function-result-portable",
+        "match": true
+      }
+    ]
+  },
+  "checks": {
+    "allExistingCompilerTestsPreserved": true,
+    "newCoreRegisteredOnce": true,
+    "same41NativeAndWasmSharedErrorFixtures": true,
+    "same41PortableFixtures": true,
+    "portableSuiteSelectedByWindowsX64AndArm64": true,
+    "gitDiffCheckPassed": true,
+    "sourceIdenticalToIndependentFinalReview": true
+  },
+  "coreLog": {
+    "path": "qualification/call-ownership-core.log",
+    "sha256": "320d17abc5e095267fc00db9fb345a713565165adc8de417b20ffbd54404d53e",
+    "tests": 123,
+    "pass": 123,
+    "fail": 0,
+    "skipped": 0,
+    "method": "Inspected retained execution log; no broad suite rerun during this registration audit."
+  },
+  "documentationClarifications": [
+    {
+      "path": "COMPILER.md",
+      "text": "Inherited whole-array RETURN refusal sentence should explicitly refer to whole-array actuals in scalar RETURN positions."
+    },
+    {
+      "path": "PLAN.md",
+      "text": "Thirteen portable companions are included within the 41 total; change additional to included to remove count ambiguity."
+    }
+  ],
+  "remainingIssue": {
+    "source": "inside-argument-expression-residual.bas",
+    "description": "Owned string operand abandoned before a failing FN inside the same argument expression.",
+    "entryAndFinalLiveAllocations": [
+      2,
+      26
+    ],
+    "iterations": [
+      1,
+      25
+    ],
+    "unchangedFinalGeneratedC": true
+  },
+  "qualificationLimits": [
+    "Current-head/current-main complete hosted qualification remains required.",
+    "This audit does not establish hosted sanitizer, ARMv7, Windows, macOS, browser or SDL execution.",
+    "Local ASan/UBSan used detect_leaks=0 plus independent allocation counters; it does not replace full hosted LeakSanitizer.",
+    "No release or downstream supplier-pin change is claimed."
+  ]
+}

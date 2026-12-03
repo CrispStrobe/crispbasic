@@ -1,0 +1,119 @@
+{
+  "cancelled70": {
+    "jobs": [
+      {
+        "id": 144065239753,
+        "name": "imported-history",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065240052,
+        "name": "board-targets",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065240121,
+        "name": "source",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065241874,
+        "name": "Native compiled C on Windows ARM64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065241876,
+        "name": "Native ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065241998,
+        "name": "wasm",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065242023,
+        "name": "Compiled BASIC on ${{ matrix.target }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065242519,
+        "name": "Native compiled C on Windows x64",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065242664,
+        "name": "Native compiled C on macOS ${{ matrix.arch }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144065243206,
+        "name": "Portable CLI ${{ matrix.runner }}",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144066993555,
+        "name": "release",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 47051777152,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "commitSummaries": [
+    {
+      "sha": "3bf3f21c332d16c1d5e306a4e35cd84d0ad0106a",
+      "message": "Merge 66702a9752eaadaca0d5d6897bb91c6982ac85bc into d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "url": "https://github.com/CrispStrobe/crispbasic/commit/3bf3f21c332d16c1d5e306a4e35cd84d0ad0106a",
+      "created_at": "2026-12-03T06:02:49Z"
+    },
+    {
+      "sha": "520efb87382b5a491c1fd7aabb539c4152839666",
+      "message": "Merge 47be323222056a31318ad55e1043de703ad9e3d0 into d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "url": "https://github.com/CrispStrobe/crispbasic/commit/520efb87382b5a491c1fd7aabb539c4152839666",
+      "created_at": "2026-12-03T06:40:00Z"
+    }
+  ]
+}

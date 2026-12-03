@@ -1,0 +1,21 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "method": "GitHub object publication with identical verified trees",
+  "localToRemote": {
+    "67ce9034509a02958480d6ccb5d7b3af1b4b3292": "abc8981f7b882ae34575964c3eb48df6b9a76ec7",
+    "17133843ccc79b2cbc4eb49d3a80050653a98b18": "9060b753b1361393c45e4a8eecda75615ebf18a1",
+    "a140e396b9c21e043dab3b5592be21e946fa61da": "80226f899d8daae6c0cc3df26473abf4925a03fb",
+    "54079ba3597b901118340806eb3f2df3507c41b7": "f08f5c810c36275e0d2a697a5f5fd04ef6a447cc",
+    "7a7ada450e5d3ce2e64f4831ffb59ae178a3738d": "6b995453adbcf1280fedb023eecda3f0828eb929",
+    "9ee027317d5248525e6e24191d2e2081030fac0c": "dc33d08756fc3a91f8d7cbed6424fcb6abdbb964",
+    "2a0595815ccd2f284a032601f538222d30950bf0": "08d592f98308996c69bfd204f57523b9d2846ce1",
+    "30911e1152416b394be956e0ac655cbb707031ed": "bd3932f32b246d5347fd8be89799923f3a764a46",
+    "47d9b37b1a85206b4e90fd4af07975acf1e4c432": "922e49eda9bb80baedc3c45d9f947145b1ef601d"
+  },
+  "initialPlan": {
+    "local": "10a9ebd89ca0463bb3b4d842a649797349cb5380",
+    "remote": "c3af06794a160e3cc0fb10fd93e46e92237d7707"
+  },
+  "candidate": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244"
+}

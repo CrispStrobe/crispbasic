@@ -1,0 +1,571 @@
+[
+  {
+    "name": "ordinary-scalar-argument-residual",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\"),1 DIV 0)\nENDPROC\nDEF PROCtake(text$,n%)\nENDPROC\n",
+    "allocation": true,
+    "sourceSha256": "a0bc6f560907650e36f79396d1937ead621468af670dcbf8712cb9220a2db5b5",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  },
+  {
+    "name": "early-string-type-rejection",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\"),FNside)\nENDPROC\nDEF FNside\nPRINT \"wrong\"\n=1\nDEF PROCtake(n%,v%)\nENDPROC\n",
+    "sourceSha256": "45bfc5b2cce7c6906a1dd8d4b702cf123e0ef332e057a5e2e179646a3c46047c",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  },
+  {
+    "name": "retained-string-array-later-failure",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$()\nDIM a$(0)\na$(0)=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nPROCtake(a$(),1 DIV 0)\nENDPROC\nDEF PROCtake(v$(),n%)\nENDPROC\n",
+    "sourceSha256": "b4db4ad13c7a25b409f2a5f122d5060d9cea4eaa360bb882e02766b43e52de5b",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  },
+  {
+    "name": "retained-array-type-rejection",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$()\nDIM a$(0)\na$(0)=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nPROCtake(a$(),FNside)\nENDPROC\nDEF FNside\nPRINT \"wrong\"\n=1\nDEF PROCtake(v(),n%)\nENDPROC\n",
+    "sourceSha256": "8bc456dfebfa26f60ee5453a1cbeedae5b4a33f7f26f30b42f415b28d22cb4e4",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  },
+  {
+    "name": "partial-binding-string-before-integer-failure",
+    "source": "n%=4:t$=\"old\"\nON ERROR PRINT ;ERR;\":\";n%;\":\";t$:END\nPROCtake(4294967296,\"new\")\nEND\nDEF PROCtake(n%,t$)\nENDPROC\n",
+    "sourceSha256": "c2af929b632662a6f6699e3c33bf29c7886a248192bddea1ae0af9f9cb9824a8",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:4:new\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:4:new\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "partial-binding-array-before-integer-failure",
+    "source": "DIM a$(0),v$(0)\na$(0)=\"new\":v$(0)=\"old\":n%=4\nON ERROR PRINT ;ERR;\":\";n%;\":\";v$(0);\":\";a$(0):END\nPROCtake(4294967296,a$())\nEND\nDEF PROCtake(n%,v$())\nENDPROC\n",
+    "sourceSha256": "56d4209a2a09825608bb89735805f97d890a4319a61efa70af97c25a823b18d3",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:4:new:new\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:4:new:new\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "side-effects-on-saved-formal",
+    "source": "s$=\"before\":n%=0\nON ERROR PRINT s$;\":\";n%;\":\";ERR:END\nPROCtake(FNside$,1 DIV 0)\nEND\nDEF FNside$\ns$=\"after\":n%=8\n=\"argument\"\nDEF PROCtake(s$,n%)\nENDPROC\n",
+    "sourceSha256": "33a149c288efacc883d5e0ce6de3f146244385f0d5c8447f6eba95f5faad0f14",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "after:8:18\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "after:8:18\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "zero-arg-nested-handler-preserves-outer",
+    "source": "t$=\"caller\"\nON ERROR PRINT REPORT$:END\nPROCtake(STRING$(128,\"x\"),FNsafe)\nPRINT t$\nEND\nDEF FNsafe\nON ERROR LOCAL =7\nERROR 99,\"caught\"\n=0\nDEF PROCtake(t$,n%)\nPRINT ;LEN(t$);\":\";n%\nENDPROC\n",
+    "sourceSha256": "94c1d5c23b8ef71b92c280429a8b8e67f427ed94bdaa0292faa8debe73bc2f80",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "128:7\r\ncaller\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "128:7\r\ncaller\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "parameterized-nested-handler-preserves-outer",
+    "source": "t$=\"caller\"\nON ERROR PRINT REPORT$:END\nPROCtake(STRING$(128,\"x\"),FNsafe(\"nested\"))\nPRINT t$\nEND\nDEF FNsafe(t$)\nON ERROR LOCAL =LEN(t$)\nERROR 99,\"caught\"\n=0\nDEF PROCtake(t$,n%)\nPRINT ;LEN(t$);\":\";n%\nENDPROC\n",
+    "sourceSha256": "2ea74df21b3d2796a2dffff762599d7e866bbe7d206aaf609202d392a07ad1e8",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "128:6\r\ncaller\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "128:6\r\ncaller\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-rethrow-discards-two-pending-frames",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\"),FNinner(\"nested\"))\nENDPROC\nDEF FNinner(t$)\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"rethrown\"\nPROCtake(STRING$(128,\"y\"),1 DIV 0)\n=0\nDEF PROCtake(t$,n%)\nENDPROC\n",
+    "sourceSha256": "90ceba6b25b9dd2899c5b5d5bdf5f254722147fb9eeadf29527755eda645ab4d",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ]
+  },
+  {
+    "name": "return-element-owner-before-index-failure",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$()\nDIM a$(0)\na$(0)=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nPROCtake(a$(FNfail))\nENDPROC\nDEF FNfail\nERROR 99,\"index\"\n=0\nDEF PROCtake(RETURN t$)\nENDPROC\n",
+    "sourceSha256": "1be785680303bfe59555d1d15a5c8a6c93665da796b43ff4f70680b54dd4eefc",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ]
+  },
+  {
+    "name": "return-element-owner-before-body-failure",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$()\nDIM a$(0)\na$(0)=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nPROCtake(a$(0))\nENDPROC\nDEF PROCtake(RETURN t$)\nERROR 99,\"body\"\nENDPROC\n",
+    "sourceSha256": "28b2df538ead6ca9f6f9eac64735aea83623ba9ce3e3fb962062d6d54c0f1f2b",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ]
+  },
+  {
+    "name": "recursive-nested-handlers",
+    "source": "t$=\"caller\"\nPRINT ;FNwalk(\"live\",3);\":\";t$\nEND\nDEF FNwalk(t$,n%)\nON ERROR LOCAL =LEN(t$)\nIF n%=0 THEN ERROR 99,\"leaf\"\n=FNwalk(t$,n%-1)+1\n",
+    "sourceSha256": "0137bcfd0cc6b05832b15b3d5f41ddc8a27288046d9dac1bd8229fb9ce3ba7ae",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "7:caller\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "7:caller\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "crossed-return-success",
+    "source": "a$=\"first\":b$=\"second\"\nON ERROR PRINT REPORT$:END\nPROCtake(a$,b$)\nPRINT a$;\":\";b$\nEND\nDEF PROCtake(RETURN b$,RETURN a$)\nb$+=\"!\":a$+=\"?\"\nENDPROC\n",
+    "sourceSha256": "debee62b24fcb64546c82496ac6f5081b74a4050b467acf234f90d854b984094",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "first!:second?\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "first!:second?\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "duplicate-formal-success",
+    "source": "s$=\"caller\"\nON ERROR PRINT REPORT$:END\nPROCtake(\"first\",\"second\")\nPRINT s$\nEND\nDEF PROCtake(s$,s$)\nPRINT s$\nENDPROC\n",
+    "sourceSha256": "646a8cfb8d02f49f4428bdab6f020f0668e1c1acea4bf44aa507f49aac8e7f3f",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "compileError": {
+          "message": "main.bas:6:5: duplicate parameter",
+          "code": "syntax"
+        }
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "compileError": {
+          "message": "main.bas:6:5: duplicate parameter",
+          "code": "syntax"
+        }
+      }
+    ]
+  },
+  {
+    "name": "ordinary-array-return-null",
+    "source": "ON ERROR PRINT REPORT$:END\nPROCtake(a$())\nPRINT ;DIM(a$())\nEND\nDEF PROCtake(RETURN p$())\nDIM p$(0)\np$(0)=\"x\"\nENDPROC\n",
+    "sourceSha256": "2a99030f3ea7066d35276feea8475a5042c020c2bde6e0e395aa8a4187bd6b09",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "1\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "1\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "return-copyback-failure-residual",
+    "allocation": true,
+    "residual": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$,n%\na$=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(a$,n%)\nENDPROC\nDEF PROCtake(RETURN p$,RETURN q)\np$=STRING$(128,\"result\"):q=1E100\nENDPROC\n",
+    "sourceSha256": "b7428b4e6282e948ffd9ae5e2d35d9144b3bb358935b1b0b6be447a76465a5e8",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=26\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=26\n"
+      }
+    ]
+  },
+  {
+    "name": "inside-argument-expression-residual",
+    "allocation": true,
+    "residual": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\")+FNfail$)\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\nDEF PROCtake(t$)\nENDPROC\n",
+    "sourceSha256": "fa4a83d323778f6f83d8b4477352c8c14c8723d4e65a559cc6d0159d69c24429",
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=26\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=26\n"
+      }
+    ]
+  }
+]

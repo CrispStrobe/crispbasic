@@ -1,0 +1,159 @@
+diff --git a/src/compiler/index.mjs b/src/compiler/index.mjs
+index de196ca..36d03d4 100644
+--- a/src/compiler/index.mjs
++++ b/src/compiler/index.mjs
+@@ -2450,13 +2450,13 @@ class Generator {
+         // actuals. Keep these snapshots and completed actual values on the
+         // pending chain until reverse binding transfers ownership to the callee.
+         // A zero-argument call owns neither captures nor actual values.
+-        const stagedStructCall = this.parser.hasErrorTrapping &&
++        const stagedCall = this.parser.hasErrorTrapping &&
+             def?.params.length > 0;
+         let scope, pending, argumentsOwner;
+         if (def) {
+             scope = this.fresh('parameters');
+             this.emit(`cb_scope_record *${scope} = NULL;`);
+-            if (stagedStructCall) {
++            if (stagedCall) {
+                 this.hasStagedStructCalls = true;
+                 pending = this.fresh('pending_call');
+                 argumentsOwner = this.fresh('arguments');
+@@ -2484,7 +2484,7 @@ class Generator {
+             }
+         }
+         const stage = (index, kind, member, value) => {
+-            if (!stagedStructCall) return;
++            if (!stagedCall) return;
+             this.emit(`${argumentsOwner}[${index}].value.${member} = ${value};`);
+             this.emit(`${argumentsOwner}[${index}].kind = ${kind};`);
+         };
+@@ -2562,12 +2562,12 @@ class Generator {
+         const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
+         if (e.kind === 'procedure') {
+             this.emit(`${call};`);
+-            if (stagedStructCall) this.emit(`cb_pending_top = ${pending}.prev;`);
++            if (stagedCall) this.emit(`cb_pending_top = ${pending}.prev;`);
+             for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
+             return null;
+         }
+         const result = this.temp(call);
+-        if (stagedStructCall) this.emit(`cb_pending_top = ${pending}.prev;`);
++        if (stagedCall) this.emit(`cb_pending_top = ${pending}.prev;`);
+         for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
+         const callerLine = this.parser.hasContinuations ? e.endLine : e.t.line;
+         // Conversion of a returned value happens at the caller, including a
+@@ -2746,31 +2746,53 @@ class Generator {
+             this.emit('}');
+         }
+     }
+-    restoreCall() {
++    restoreCall(returnValue = null) {
+         const parameters = this.definition?.params ?? [];
+         const returned = parameters.map((parameter, index) => ({parameter, index}))
+             .filter(({parameter}) => parameter.returnParameter);
++        const ownerCount = returned.length + (returnValue ? 1 : 0);
++        let pending, owners;
++        if (this.parser.hasErrorTrapping && ownerCount) {
++            this.hasStagedStructCalls = true;
++            pending = this.fresh('return_pending');
++            owners = this.fresh('return_values');
++            this.emit(`cb_pending_argument ${owners}[${ownerCount}] = {{0}};`);
++            // A handler in this same callee must discard failed return
++            // staging while retaining the caller's entry checkpoint.
++            this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, ${owners}, ${ownerCount}u}; cb_pending_top = &${pending};`);
++            if (returnValue) {
++                this.emit(`${owners}[${returned.length}].value.scalar = ${returnValue};`);
++                this.emit(`${owners}[${returned.length}].kind = 1;`);
++            }
++        }
+         if (returned.length) {
+             // LOCALs declared by the body expire before RETURN values are
+             // read. Stage every value before copyback so crossed names and
+             // duplicate destinations cannot alter a later source value.
+             this.emit('cb_restore_to(&cb_scope, cb_parameter_scope);');
+-            const values = returned.map(({parameter, index}) => {
++            const values = returned.map(({parameter, index}, slot) => {
+                 const name = this.name(parameter);
++                let value;
+                 if (parameter.array) {
+-                    const value = this.fresh('return_array');
++                    value = this.fresh('return_array');
+                     this.emit(`cb_array ${value} = cb_copy_array(&${name});`);
+-                    return {index, value, array: true};
++                } else value = this.temp(`cb_get(&${name})`);
++                if (pending) {
++                    this.emit(`${owners}[${slot}].value.${parameter.array ? 'array' : 'scalar'} = ${value};`);
++                    this.emit(`${owners}[${slot}].kind = ${parameter.array ? 2 : 1};`);
+                 }
+-                return {index, value: this.temp(`cb_get(&${name})`)};
++                return {index, value, array: parameter.array, slot};
+             });
+-            for (const {index, value, array} of values.reverse())
++            for (const {index, value, array, slot} of values.reverse()) {
+                 this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
++                if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
++            }
+         }
+         this.emit('cb_restore(&cb_scope);');
+         if (this.debug) this.emit('cb_debug_depth = cb_debug_frame_depth - 1;');
+         if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
+         if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
++        if (pending) this.emit(`cb_pending_top = ${pending}.prev;`);
+     }
+     block(body) {
+         for (const s of body) {
+@@ -3532,7 +3554,7 @@ class Generator {
+             case 'return': {
+                 const value = s.value ? this.expression(s.value) : null;
+                 for (const item of this.caseValues) this.emit(`cb_release(${item.name});`);
+-                this.restoreCall();
++                this.restoreCall(value);
+                 this.emit(value ? `return ${value};` : 'return;');
+                 break;
+             }
+@@ -3596,7 +3618,7 @@ class Generator {
+             this.definition = def;
+             this.frameInfo = defInfo;
+             const isFn = def.name.startsWith('FN');
+-            const stagedStructCall = this.parser.hasErrorTrapping &&
++            const stagedCall = this.parser.hasErrorTrapping &&
+                 def.params.length > 0;
+             this.emit(
+                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
+@@ -3615,9 +3637,9 @@ class Generator {
+             }
+             if (this.parser.hasErrorTrapping) {
+                 for (const ef of defInfo.errFrames) this.emit(`cb_err_frame ${ef}; memset(&${ef}, 0, sizeof ${ef});`);
+-                this.emit(`cb_call_frame cb_cf = {cb_call_top, ${stagedStructCall ? 'NULL' : '&cb_scope'}${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
++                this.emit(`cb_call_frame cb_cf = {cb_call_top, ${stagedCall ? 'NULL' : '&cb_scope'}${this.parser.hasGosub ? `, ${defInfo.hasGosub ? '&cb_gosubs' : 'NULL'}` : ''}}; cb_call_top = &cb_cf;`);
+             }
+-            if (stagedStructCall) {
++            if (stagedCall) {
+                 this.hasStagedStructCalls = true;
+                 // Failed reverse binding preserves the formals already set.
+                 // Pending ownership therefore keeps the original snapshots
+@@ -3631,20 +3653,20 @@ class Generator {
+                 if (p.struct) {
+                     const n = this.structName(p.name);
+                     this.emit(`cb_struct_bind(&${n}, cb_arg_${j}); cb_struct_release(cb_arg_${j});`);
+-                    if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
++                    if (stagedCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
+                     continue;
+                 }
+                 if (p.structArray) {
+                     const n = this.structArrayName(p.name);
+                     this.emit(`cb_struct_array_bind(&${n}, cb_arg_${j}); cb_struct_array_release(cb_arg_${j});`);
+-                    if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
++                    if (stagedCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
+                     continue;
+                 }
+                 const n = this.name(p);
+                 this.emit(`${p.array ? 'cb_bind_array' : 'cb_set'}(&${n}, cb_arg_${j});`);
+-                if (stagedStructCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
++                if (stagedCall) this.emit(`cb_parameters->arguments[${j}].kind = 0;`);
+             }
+-            if (stagedStructCall)
++            if (stagedCall)
+                 this.emit('cb_parameters->scope_slot = NULL; cb_cf.scope_slot = &cb_scope;');
+             def.params.forEach((parameter, index) => {
+                 if (parameter.returnParameter)

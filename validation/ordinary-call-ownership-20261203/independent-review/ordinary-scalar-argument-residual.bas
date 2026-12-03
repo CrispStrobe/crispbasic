@@ -1,0 +1,11 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+ON ERROR LOCAL ENDPROC
+PROCtake(STRING$(128,"x"),1 DIV 0)
+ENDPROC
+DEF PROCtake(text$,n%)
+ENDPROC

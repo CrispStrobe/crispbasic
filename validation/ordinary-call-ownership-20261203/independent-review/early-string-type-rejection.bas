@@ -1,0 +1,14 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+ON ERROR LOCAL ENDPROC
+PROCtake(STRING$(128,"x"),FNside)
+ENDPROC
+DEF FNside
+PRINT "wrong"
+=1
+DEF PROCtake(n%,v%)
+ENDPROC

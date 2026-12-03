@@ -1,0 +1,202 @@
+{
+  "observedAt": "2026-12-03 07:29:24 UTC",
+  "main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "policyUsed": "trusted main expectedJobs inventory only; no complete eligibility evaluation",
+  "pr71": {
+    "head": "74380c1b856c11efbe19cc7432fcb3d50e8ea30c",
+    "merge": "f5f41c1406c59a23b137ee829d8621ff0514a9a2",
+    "counts": {
+      "queued": 3
+    },
+    "matrix": [
+      {
+        "key": ".github/workflows/ci.yml: source",
+        "run": 47058031931,
+        "job": 144086234419,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: imported-history",
+        "run": 47058031931,
+        "job": 144086233814,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: board-targets",
+        "run": 47058031931,
+        "job": 144086234268,
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "checkoutProofCount": 0
+  },
+  "pr72": {
+    "head": "bd3932f32b246d5347fd8be89799923f3a764a46",
+    "merge": "247d54cd99b9c87d47beb416e4734c5c986d330e",
+    "counts": {
+      "queued": 17,
+      "not-created": 9
+    },
+    "matrix": [
+      {
+        "key": ".github/workflows/ci.yml: source",
+        "run": 47058226363,
+        "job": 144086899497,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: imported-history",
+        "run": 47058239260,
+        "job": 144086944177,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: board-targets",
+        "run": 47058239260,
+        "job": 144086944234,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native x64",
+        "run": 47058239260,
+        "job": 144086943713,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native arm64",
+        "run": 47058239260,
+        "job": 144086944089,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: wasm",
+        "run": 47058239260,
+        "job": 144086944174,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Portable CLI macos-15",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Portable CLI windows-2025",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+        "status": "not-created"
+      },
+      {
+        "key": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+        "run": 47058239274,
+        "job": 144086943544,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+        "run": 47058239274,
+        "job": 144086943851,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+        "run": 47058239130,
+        "job": 144086943557,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+        "run": 47058239130,
+        "job": 144086943637,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+        "run": 47058239130,
+        "job": 144086943216,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+        "run": 47058239130,
+        "job": 144086943591,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+        "run": 47058239130,
+        "job": 144086943877,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+        "run": 47058239130,
+        "job": 144086943709,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+        "run": 47058239130,
+        "job": 144086943639,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+        "run": 47058239130,
+        "job": 144086943611,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "key": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+        "run": 47058239353,
+        "job": 144086943684,
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "checkoutProofCount": 0
+  }
+}

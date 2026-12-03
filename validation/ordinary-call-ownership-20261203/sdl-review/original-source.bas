@@ -1,0 +1,2 @@
+ON ERROR PRINT "CAUGHT=";ERR:END
+ERROR 123,"expected"

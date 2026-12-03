@@ -1,0 +1,14 @@
+{
+  "tools": {
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "gcc": "/usr/bin/gcc",
+    "nasm": null,
+    "sdl2-config": null,
+    "xvfb-run": null,
+    "Xvfb": null
+  },
+  "runtimeSearch": "rg --files --follow --hidden --no-ignore for runtime.json and bbcsdl under /workspace and /tmp; no SDL runtime pack found",
+  "originalSourceSha256": "5335986f03dd2aadea60d29b0968983647aa0feab7f8ff8dff46c17c08e9ebc9",
+  "localReplays": 0,
+  "reason": "No reusable SDL runtime pack or Xvfb tools available; no exact local execution attempted"
+}

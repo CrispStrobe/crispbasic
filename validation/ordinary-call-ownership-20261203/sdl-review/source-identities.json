@@ -1,0 +1,200 @@
+{
+  "refs": {
+    "pr68": "66702a9752eaadaca0d5d6897bb91c6982ac85bc",
+    "pr70": "47be323222056a31318ad55e1043de703ad9e3d0"
+  },
+  "inputs": [
+    {
+      "path": "sdl/launcher.c",
+      "pr68": {
+        "blob": "0ebb0a660471b6f2f55c34ea423a8341091000f6",
+        "sha256": "f1d37fe5f508687723bd4f82558524944e470f8f46048b88465238a774a1a806",
+        "bytes": 8791
+      },
+      "pr70": {
+        "blob": "0ebb0a660471b6f2f55c34ea423a8341091000f6",
+        "sha256": "f1d37fe5f508687723bd4f82558524944e470f8f46048b88465238a774a1a806",
+        "bytes": 8791
+      },
+      "identical": true
+    },
+    {
+      "path": "sdl/patch-upstream.mjs",
+      "pr68": {
+        "blob": "bcc01bdc6203aa67e883d26b5dd9e6edbaee1dfd",
+        "sha256": "4a4882a18bcf5a0c8b774ece38afa0236ce7e2dccfbcfd2e670fa8fa5ddf3673",
+        "bytes": 3196
+      },
+      "pr70": {
+        "blob": "bcc01bdc6203aa67e883d26b5dd9e6edbaee1dfd",
+        "sha256": "4a4882a18bcf5a0c8b774ece38afa0236ce7e2dccfbcfd2e670fa8fa5ddf3673",
+        "bytes": 3196
+      },
+      "identical": true
+    },
+    {
+      "path": "sdl/source-loader.h",
+      "pr68": {
+        "blob": "f2a9da4dcdb89e62cd910959f8b55bb8caecb357",
+        "sha256": "ac0daf2cfb03c4c73fef05f89f0e73c64be45dfd0fb0773675b2e9775363c773",
+        "bytes": 5988
+      },
+      "pr70": {
+        "blob": "f2a9da4dcdb89e62cd910959f8b55bb8caecb357",
+        "sha256": "ac0daf2cfb03c4c73fef05f89f0e73c64be45dfd0fb0773675b2e9775363c773",
+        "bytes": 5988
+      },
+      "identical": true
+    },
+    {
+      "path": "sdl/upstream.lock.json",
+      "pr68": {
+        "blob": "b667bdb52e5d656776e42a11a23cd148864772e1",
+        "sha256": "4da430ee083d3c22de53e92efc50beed1983ad5421f479e69903630034261d69",
+        "bytes": 4787
+      },
+      "pr70": {
+        "blob": "b667bdb52e5d656776e42a11a23cd148864772e1",
+        "sha256": "4da430ee083d3c22de53e92efc50beed1983ad5421f479e69903630034261d69",
+        "bytes": 4787
+      },
+      "identical": true
+    },
+    {
+      "path": "scripts/build-sdl-native.mjs",
+      "pr68": {
+        "blob": "4a2f4ee07a28d4468c4f61d12e08a8181d4f9bfc",
+        "sha256": "7164f35af54b9367cf405b3282aebadf63cb7dcee51e12eb37aeac62fb18d813",
+        "bytes": 7570
+      },
+      "pr70": {
+        "blob": "4a2f4ee07a28d4468c4f61d12e08a8181d4f9bfc",
+        "sha256": "7164f35af54b9367cf405b3282aebadf63cb7dcee51e12eb37aeac62fb18d813",
+        "bytes": 7570
+      },
+      "identical": true
+    },
+    {
+      "path": "scripts/native-targets.mjs",
+      "pr68": {
+        "blob": "c19df63b896a670081fc1c7b44448bcec21ba27b",
+        "sha256": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832",
+        "bytes": 2113
+      },
+      "pr70": {
+        "blob": "c19df63b896a670081fc1c7b44448bcec21ba27b",
+        "sha256": "5c6abd8fbbcb9837554e0cd6a5df65bbaf6ceeff7378589ec6d6676665e49832",
+        "bytes": 2113
+      },
+      "identical": true
+    },
+    {
+      "path": "scripts/sdl-native-targets.mjs",
+      "pr68": {
+        "blob": "4d7261a2185536768b94b4ed7a9808a4d5a759c1",
+        "sha256": "dd48aee009195a10c64d7503e192700fb2057cdb006c94ed94ba298b866225f6",
+        "bytes": 2006
+      },
+      "pr70": {
+        "blob": "4d7261a2185536768b94b4ed7a9808a4d5a759c1",
+        "sha256": "dd48aee009195a10c64d7503e192700fb2057cdb006c94ed94ba298b866225f6",
+        "bytes": 2006
+      },
+      "identical": true
+    },
+    {
+      "path": "src/bundle-sdl.mjs",
+      "pr68": {
+        "blob": "1719e6b4dc761132d70e9679451d7a73655b74c5",
+        "sha256": "9c546edce04cd17a45cdbdb211675c6671d619c557440f76a7e284f456951cfb",
+        "bytes": 14616
+      },
+      "pr70": {
+        "blob": "1719e6b4dc761132d70e9679451d7a73655b74c5",
+        "sha256": "9c546edce04cd17a45cdbdb211675c6671d619c557440f76a7e284f456951cfb",
+        "bytes": 14616
+      },
+      "identical": true
+    },
+    {
+      "path": "src/source.mjs",
+      "pr68": {
+        "blob": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7",
+        "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+        "bytes": 6903
+      },
+      "pr70": {
+        "blob": "8e7c2a5ae4eeb3684e6b349c9be994d4dd0fdba7",
+        "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0",
+        "bytes": 6903
+      },
+      "identical": true
+    },
+    {
+      "path": "src/bundle-paths.mjs",
+      "pr68": {
+        "blob": "861d4fe41e9506f79c3f1ad0822fa084d653ec9a",
+        "sha256": "0cfc55b1765200d0b9d92e244ef0733ec38fab37f4999c85032a24900cb4b463",
+        "bytes": 725
+      },
+      "pr70": {
+        "blob": "861d4fe41e9506f79c3f1ad0822fa084d653ec9a",
+        "sha256": "0cfc55b1765200d0b9d92e244ef0733ec38fab37f4999c85032a24900cb4b463",
+        "bytes": 725
+      },
+      "identical": true
+    },
+    {
+      "path": "tests/bundle-sdl.test.mjs",
+      "pr68": {
+        "blob": "21c03a636d40808edf3a7825b00e97dfef2b210b",
+        "sha256": "9759124864a1985440ca39b4457341898fec001bfd5c379b92ba46fd2edcfe2e",
+        "bytes": 9622
+      },
+      "pr70": {
+        "blob": "21c03a636d40808edf3a7825b00e97dfef2b210b",
+        "sha256": "9759124864a1985440ca39b4457341898fec001bfd5c379b92ba46fd2edcfe2e",
+        "bytes": 9622
+      },
+      "identical": true
+    },
+    {
+      "path": "tests/vdu-replay-sdl.test.mjs",
+      "pr68": {
+        "blob": "7ee2becbe88e0610b0739323a89a4f4d09c13e40",
+        "sha256": "7f690f826bd1075f87467d2fee320f893b1a0ca36cfdd0bcb5aae3353ddccac7",
+        "bytes": 8078
+      },
+      "pr70": {
+        "blob": "7ee2becbe88e0610b0739323a89a4f4d09c13e40",
+        "sha256": "7f690f826bd1075f87467d2fee320f893b1a0ca36cfdd0bcb5aae3353ddccac7",
+        "bytes": 8078
+      },
+      "identical": true
+    },
+    {
+      "path": ".github/workflows/sdl-bundles.yml",
+      "pr68": {
+        "blob": "e02c46d742b3367718f157c0a5fbc23e01ebd4c3",
+        "sha256": "5553eaf04740d7c44505f1e97a3479865e18bc2fb45136ef93b22e067b7a75fd",
+        "bytes": 15632
+      },
+      "pr70": {
+        "blob": "e02c46d742b3367718f157c0a5fbc23e01ebd4c3",
+        "sha256": "5553eaf04740d7c44505f1e97a3479865e18bc2fb45136ef93b22e067b7a75fd",
+        "bytes": 15632
+      },
+      "identical": true
+    }
+  ],
+  "commands": {
+    "build:sdl:native": {
+      "pr68": "node scripts/build-sdl-native.mjs",
+      "pr70": "node scripts/build-sdl-native.mjs"
+    },
+    "test:bundle:sdl-native": {
+      "pr68": "node --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs",
+      "pr70": "node --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs"
+    }
+  }
+}

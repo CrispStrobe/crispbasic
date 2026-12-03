@@ -1,0 +1,885 @@
+{
+  "observedAt": "2026-12-03 07:29:24 UTC",
+  "main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "prs": [
+    {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+      "number": 72,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Why\n\nCaught failures in ordinary PROC/FN arguments retain evaluated values and saved parameter bindings. The unchanged original program grows from 4 live allocations after one failure to 76 after 25 in both generated profiles. A separate RETURN copyback failure retains staged values and abandoned FN results; its original grows from 2 to 26 allocations. Review also found that the compiler incorrectly allowed a callee LOCAL handler to intercept copyback errors.\n\n## Changes\n\n- Continue the complete #70 history, preserving #68 scalar-structure cleanup, #69 standalone Wasm handlers and the present-null array correction.\n- Use the existing pending-call ownership path for every nonempty user-defined parameter list when error trapping is present. Preserve argument order, partial reverse binding and caller side effects.\n- Give RETURN values and an FN result their own temporary ownership record until copyback succeeds. Release untransferred values on error.\n- Keep FN result-expression errors under the callee handler, then expire that handler before copyback while retaining the call frame for ownership cleanup. Completed caller writes and current formal values remain observable.\n- Add 41 fixed entry/return programs to native/WASM parity, the portable suite already selected on both Windows CPUs, and sanitizer/allocation checks. Keep all 34 target boundaries and the original failing programs.\n- Update PLAN.md and COMPILER.md with the exact contract and remaining expression-temporary follow-up. Interpreter inputs and the shared C runtime are unchanged.\n\n## Saved validation\n\nCurrent candidate: `bd3932f32b246d5347fd8be89799923f3a764a46`; exact tree: `571e3f1c130760b0039112f4f5c3088d06a84535`; integration base at intake: `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`.\n\n- Original argument-failure allocation counts: 4/76 before, 1/1 after, for one/25 failures in both profiles.\n- Original RETURN copyback allocation counts: 2/26 before, 2/2 after.\n- Independent final copyback/handler review: 82 sanitizer executions across original probes and portable companions, exact native/WASM output and constant ownership.\n- 272 representative program/target emission or refusal comparisons remain byte-identical to #70.\n- Focused ownership suite: 123 passed, no skips. Complete local source/compiler/native/WASM/corpus checks are running; final receipts will be saved separately without relabeling historical runs.\n\nThe local sanitizer diagnostics use ASan/UBSan with independent allocation counters; they do not replace the required hosted LeakSanitizer/platform gates. Thirteen portable overflow companions use exact integer 4294967296; original 1E100 review sources are preserved.\n\n## Integration gate and remaining limits\n\nKeep `hold` until all 26 selected jobs execute successfully on this exact candidate against current main and the trusted integration checks pass. Earlier component successes do not qualify this tree. Preserve #70's original Linux x64 SDL failure (job 144066990594): its embedded ON ERROR fixture exited 1 with empty streams; the cause remains undiagnosed. The new gate must execute that unchanged path.\n\nA pre-existing string temporary leak inside a single compound argument expression remains open (2/26 allocations after call-entry cleanup). Its unchanged original and before/after evidence are preserved; this PR closes call-boundary ownership, not that broader expression lifetime task. No release or downstream supplier repin is included. The separate shared EM/64-bit documentation branch remains independent.",
+      "title": "Fix ordinary call and RETURN ownership while preserving error-handler scope",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "head": "work/scalar-call-cleanup-20261203",
+      "head_sha": "bd3932f32b246d5347fd8be89799923f3a764a46",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "247d54cd99b9c87d47beb416e4734c5c986d330e",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-03T07:28:34Z",
+      "updated_at": "2026-12-03T07:28:42Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 23,
+      "changed_files": 25,
+      "additions": 1251,
+      "deletions": 78,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+      "display_title": "Fix ordinary call and RETURN ownership while preserving error-handler scope"
+    },
+    {
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+      "number": 71,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## Why\n\nThe shared ACK, Cowgol and CrispBASIC programme needs explicit implementation ownership and acceptance criteria. The current documentation also mixes older platform descriptions with newer compiler and debugger capabilities.\n\n## Changes\n\n- Add `docs/ack-em-roadmap.md` with common SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs, local ownership, dependencies and negative controls.\n- Extend PLAN, ACK-INTEGRATION, architecture and the documentation index, preserving existing implementation history and the separate qualified downstream pin.\n- Scope compact C89 → ACK EM44 first, separately qualified EM22, then shared semantic lowering and a rich direct EM runtime.\n- Distinguish exact 64-bit arithmetic from wider word/pointer/image models and native 64-bit targets; define consumer adoption after the corresponding ACK gates.\n- Refresh the package and repository READMEs with current route, profile and debugger boundaries. Preserve all runnable examples and the complete workflow/CI/integration/release/licence policy suffix.\n\n## Scope\n\nThis is a Markdown-only change. It adds no compiler backend, target, runtime or supplier repin. Current repairs in #68–#70 retain their own ownership, histories and qualification requirements. All new implementation checkboxes remain open.\n\n## Validation\n\n- Original file bytes match inspected base `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`.\n- All 18 canonical task IDs are covered.\n- Checked 107 planning-document and 104 README relative-link paths.\n- Preserved all 15 README fenced examples byte-for-byte.\n- Verified that `.github/README.md` from “Build and test” onward is byte-identical.\n- Independent planning and README reviews found no actionable issues; whitespace and conflict-marker checks passed.\n- No execution tests were run locally for this documentation-only update. Hosted baseline qualification follows the unchanged integration policy.\n\n## Companion work\n\n- [Cowgol PR #59](https://github.com/CrispStrobe/cowgol/pull/59)\n- [ACK planning branch](https://github.com/CrispStrobe/ack/tree/docs/shared-em-64bit-roadmap-20261203)\n",
+      "title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "head": "docs/shared-em-64bit-roadmap-20261203",
+      "head_sha": "74380c1b856c11efbe19cc7432fcb3d50e8ea30c",
+      "head_repo_id": 1475824201,
+      "head_repo_full_name": "CrispStrobe/crispbasic",
+      "merge_commit_sha": "f5f41c1406c59a23b137ee829d8621ff0514a9a2",
+      "user": {
+        "login": "CrispStrobe",
+        "name": "CrispStrobe",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "id": 154636388
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-03T07:27:06Z",
+      "updated_at": "2026-12-03T07:27:06Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 2,
+      "changed_files": 7,
+      "additions": 827,
+      "deletions": 127,
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+      "display_title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation"
+    }
+  ],
+  "issues": [
+    {
+      "issue": {
+        "id": 6763200257,
+        "url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+        "title": "Fix ordinary call and RETURN ownership while preserving error-handler scope",
+        "issue_number": 72,
+        "body": "## Why\n\nCaught failures in ordinary PROC/FN arguments retain evaluated values and saved parameter bindings. The unchanged original program grows from 4 live allocations after one failure to 76 after 25 in both generated profiles. A separate RETURN copyback failure retains staged values and abandoned FN results; its original grows from 2 to 26 allocations. Review also found that the compiler incorrectly allowed a callee LOCAL handler to intercept copyback errors.\n\n## Changes\n\n- Continue the complete #70 history, preserving #68 scalar-structure cleanup, #69 standalone Wasm handlers and the present-null array correction.\n- Use the existing pending-call ownership path for every nonempty user-defined parameter list when error trapping is present. Preserve argument order, partial reverse binding and caller side effects.\n- Give RETURN values and an FN result their own temporary ownership record until copyback succeeds. Release untransferred values on error.\n- Keep FN result-expression errors under the callee handler, then expire that handler before copyback while retaining the call frame for ownership cleanup. Completed caller writes and current formal values remain observable.\n- Add 41 fixed entry/return programs to native/WASM parity, the portable suite already selected on both Windows CPUs, and sanitizer/allocation checks. Keep all 34 target boundaries and the original failing programs.\n- Update PLAN.md and COMPILER.md with the exact contract and remaining expression-temporary follow-up. Interpreter inputs and the shared C runtime are unchanged.\n\n## Saved validation\n\nCurrent candidate: `bd3932f32b246d5347fd8be89799923f3a764a46`; exact tree: `571e3f1c130760b0039112f4f5c3088d06a84535`; integration base at intake: `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`.\n\n- Original argument-failure allocation counts: 4/76 before, 1/1 after, for one/25 failures in both profiles.\n- Original RETURN copyback allocation counts: 2/26 before, 2/2 after.\n- Independent final copyback/handler review: 82 sanitizer executions across original probes and portable companions, exact native/WASM output and constant ownership.\n- 272 representative program/target emission or refusal comparisons remain byte-identical to #70.\n- Focused ownership suite: 123 passed, no skips. Complete local source/compiler/native/WASM/corpus checks are running; final receipts will be saved separately without relabeling historical runs.\n\nThe local sanitizer diagnostics use ASan/UBSan with independent allocation counters; they do not replace the required hosted LeakSanitizer/platform gates. Thirteen portable overflow companions use exact integer 4294967296; original 1E100 review sources are preserved.\n\n## Integration gate and remaining limits\n\nKeep `hold` until all 26 selected jobs execute successfully on this exact candidate against current main and the trusted integration checks pass. Earlier component successes do not qualify this tree. Preserve #70's original Linux x64 SDL failure (job 144066990594): its embedded ON ERROR fixture exited 1 with empty streams; the cause remains undiagnosed. The new gate must execute that unchanged path.\n\nA pre-existing string temporary leak inside a single compound argument expression remains open (2/26 allocations after call-entry cleanup). Its unchanged original and before/after evidence are preserved; this PR closes call-boundary ownership, not that broader expression lifetime task. No release or downstream supplier repin is included. The separate shared EM/64-bit documentation branch remains independent.",
+        "state": "open",
+        "user": {
+          "login": "CrispStrobe",
+          "name": "CrispStrobe",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "id": 154636388
+        },
+        "assignees": null,
+        "labels": [
+          {
+            "name": "ci:compiler",
+            "color": "4266A8",
+            "description": "Run an optional CI qualification tier"
+          },
+          {
+            "name": "hold",
+            "color": "ededed",
+            "description": null
+          }
+        ],
+        "milestone": null,
+        "state_reason": null,
+        "comments": 0,
+        "created_at": "2026-12-03T07:28:34Z",
+        "updated_at": "2026-12-03T07:28:42Z",
+        "closed_at": null,
+        "display_url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+        "display_title": "Fix ordinary call and RETURN ownership while preserving error-handler scope"
+      },
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+      "title": "Fix ordinary call and RETURN ownership while preserving error-handler scope",
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+      "display_title": "Fix ordinary call and RETURN ownership while preserving error-handler scope"
+    },
+    {
+      "issue": {
+        "id": 6763179081,
+        "url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+        "title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation",
+        "issue_number": 71,
+        "body": "## Why\n\nThe shared ACK, Cowgol and CrispBASIC programme needs explicit implementation ownership and acceptance criteria. The current documentation also mixes older platform descriptions with newer compiler and debugger capabilities.\n\n## Changes\n\n- Add `docs/ack-em-roadmap.md` with common SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs, local ownership, dependencies and negative controls.\n- Extend PLAN, ACK-INTEGRATION, architecture and the documentation index, preserving existing implementation history and the separate qualified downstream pin.\n- Scope compact C89 → ACK EM44 first, separately qualified EM22, then shared semantic lowering and a rich direct EM runtime.\n- Distinguish exact 64-bit arithmetic from wider word/pointer/image models and native 64-bit targets; define consumer adoption after the corresponding ACK gates.\n- Refresh the package and repository READMEs with current route, profile and debugger boundaries. Preserve all runnable examples and the complete workflow/CI/integration/release/licence policy suffix.\n\n## Scope\n\nThis is a Markdown-only change. It adds no compiler backend, target, runtime or supplier repin. Current repairs in #68–#70 retain their own ownership, histories and qualification requirements. All new implementation checkboxes remain open.\n\n## Validation\n\n- Original file bytes match inspected base `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`.\n- All 18 canonical task IDs are covered.\n- Checked 107 planning-document and 104 README relative-link paths.\n- Preserved all 15 README fenced examples byte-for-byte.\n- Verified that `.github/README.md` from “Build and test” onward is byte-identical.\n- Independent planning and README reviews found no actionable issues; whitespace and conflict-marker checks passed.\n- No execution tests were run locally for this documentation-only update. Hosted baseline qualification follows the unchanged integration policy.\n\n## Companion work\n\n- [Cowgol PR #59](https://github.com/CrispStrobe/cowgol/pull/59)\n- [ACK planning branch](https://github.com/CrispStrobe/ack/tree/docs/shared-em-64bit-roadmap-20261203)\n",
+        "state": "open",
+        "user": {
+          "login": "CrispStrobe",
+          "name": "CrispStrobe",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "id": 154636388
+        },
+        "assignees": null,
+        "labels": null,
+        "milestone": null,
+        "state_reason": null,
+        "comments": 0,
+        "created_at": "2026-12-03T07:27:06Z",
+        "updated_at": "2026-12-03T07:27:06Z",
+        "closed_at": null,
+        "display_url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+        "display_title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation"
+      },
+      "url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+      "title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation",
+      "display_url": "https://github.com/CrispStrobe/crispbasic/pull/71",
+      "display_title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation"
+    }
+  ],
+  "runs": {
+    "pr72": {
+      "workflow_runs": [
+        {
+          "id": 47058239159,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 244,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239159/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239159/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47058239279,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 241,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239279/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239279/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47058239353,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 228,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239353/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239353/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47058239260,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 906,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239260/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239260/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47058239274,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 904,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239274/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239274/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47058239130,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 897,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239130/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058239130/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47058235029,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 896,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235029/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235029/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47058235038,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 903,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235038/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235038/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47058235006,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 240,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235006/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235006/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47058235067,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 227,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235067/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235067/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47058234979,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 243,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058234979/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058234979/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47058235023,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 905,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235023/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058235023/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47058226363,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 904,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226363/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226363/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47058226361,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 242,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226361/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226361/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47058226401,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 226,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226401/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226401/logs",
+          "workflow_id": 436074524
+        },
+        {
+          "id": 47058226550,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 239,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226550/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226550/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47058226339,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 902,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226339/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226339/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47058226421,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 895,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226421/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058226421/logs",
+          "workflow_id": 433995985
+        }
+      ]
+    },
+    "pr71": {
+      "workflow_runs": [
+        {
+          "id": 47058031977,
+          "name": "Direct CrispBASIC target qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 241,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031977/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031977/logs",
+          "workflow_id": 434974432
+        },
+        {
+          "id": 47058031872,
+          "name": "Full BBCSDL executable and offline page bundles",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 893,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031872/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031872/logs",
+          "workflow_id": 433995985
+        },
+        {
+          "id": 47058031847,
+          "name": "Compact CrispBASIC CPU qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 238,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031847/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031847/logs",
+          "workflow_id": 435001293
+        },
+        {
+          "id": 47058031931,
+          "name": "CrispBASIC native and WASM runtimes",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 902,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031931/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031931/logs",
+          "workflow_id": 433915507
+        },
+        {
+          "id": 47058031867,
+          "name": "CrispBASIC ARM CPU emulation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 900,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031867/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031867/logs",
+          "workflow_id": 433915509
+        },
+        {
+          "id": 47058031818,
+          "name": "Windows WebAssembly toolchain qualification",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 225,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031818/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47058031818/logs",
+          "workflow_id": 436074524
+        }
+      ]
+    }
+  },
+  "reviews71": {
+    "reviews": []
+  },
+  "changedFiles71": {
+    "filenames": [
+      ".github/README.md",
+      "ACK-INTEGRATION.md",
+      "ARCHITECTURE.md",
+      "PLAN.md",
+      "README.md",
+      "docs/README.md",
+      "docs/ack-em-roadmap.md"
+    ]
+  },
+  "threads71": {
+    "review_threads": []
+  },
+  "liveRefs": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63\trefs/heads/main\nf5f41c1406c59a23b137ee829d8621ff0514a9a2\trefs/pull/71/merge\n247d54cd99b9c87d47beb416e4734c5c986d330e\trefs/pull/72/merge\n",
+  "jobs": [
+    {
+      "run": 47058239353,
+      "jobs": [
+        {
+          "id": 144086943684,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239353,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058239260,
+      "jobs": [
+        {
+          "id": 144086943713,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086944089,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086944174,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086944177,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086944234,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086946186,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058239260,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058239274,
+      "jobs": [
+        {
+          "id": 144086943544,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239274,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943851,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239274,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058239130,
+      "jobs": [
+        {
+          "id": 144086943216,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943557,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943591,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943611,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943637,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943639,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943709,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086943877,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058239130,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058235023,
+      "jobs": [
+        {
+          "id": 144086930064,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086930497,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086931608,
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086931848,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086931887,
+          "name": "Compiled BASIC on ${{ matrix.target }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086932175,
+          "name": "Native compiled C on Windows x64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086932287,
+          "name": "Native ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086932662,
+          "name": "Native compiled C on macOS ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086932878,
+          "name": "Native compiled C on Windows ARM64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086933220,
+          "name": "Portable CLI ${{ matrix.runner }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058235023,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058226363,
+      "jobs": [
+        {
+          "id": 144086898873,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086899374,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086899497,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901241,
+          "name": "Compiled BASIC on ${{ matrix.target }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901329,
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901528,
+          "name": "Portable CLI ${{ matrix.runner }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901613,
+          "name": "Native compiled C on Windows x64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901622,
+          "name": "Native ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086901893,
+          "name": "Native compiled C on Windows ARM64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086902041,
+          "name": "Native compiled C on macOS ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058226363,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "run": 47058031931,
+      "jobs": [
+        {
+          "id": 144086233814,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086234268,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086234419,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236019,
+          "name": "Compiled BASIC on ${{ matrix.target }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236120,
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236273,
+          "name": "Native ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236299,
+          "name": "Native compiled C on Windows x64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236311,
+          "name": "Native compiled C on Windows ARM64",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236374,
+          "name": "Native compiled C on macOS ${{ matrix.arch }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144086236987,
+          "name": "Portable CLI ${{ matrix.runner }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47058031931,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    }
+  ]
+}

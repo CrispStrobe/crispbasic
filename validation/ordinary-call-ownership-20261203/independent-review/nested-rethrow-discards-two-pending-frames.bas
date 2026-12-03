@@ -1,0 +1,15 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+ON ERROR LOCAL ENDPROC
+PROCtake(STRING$(128,"x"),FNinner("nested"))
+ENDPROC
+DEF FNinner(t$)
+ON ERROR LOCAL RESTORE ERROR:ERROR 77,"rethrown"
+PROCtake(STRING$(128,"y"),1 DIV 0)
+=0
+DEF PROCtake(t$,n%)
+ENDPROC

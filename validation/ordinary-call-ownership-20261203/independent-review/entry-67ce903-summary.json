@@ -1,0 +1,150 @@
+{
+  "commit": "67ce9034509a02958480d6ccb5d7b3af1b4b3292",
+  "sources": 18,
+  "summary": [
+    {
+      "name": "ordinary-scalar-argument-residual",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "early-string-type-rejection",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "retained-string-array-later-failure",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "retained-array-type-rejection",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        1,
+        1
+      ],
+      "binary64": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "partial-binding-string-before-integer-failure",
+      "matchesOracle": true
+    },
+    {
+      "name": "partial-binding-array-before-integer-failure",
+      "matchesOracle": true
+    },
+    {
+      "name": "side-effects-on-saved-formal",
+      "matchesOracle": true
+    },
+    {
+      "name": "zero-arg-nested-handler-preserves-outer",
+      "matchesOracle": true
+    },
+    {
+      "name": "parameterized-nested-handler-preserves-outer",
+      "matchesOracle": true
+    },
+    {
+      "name": "nested-rethrow-discards-two-pending-frames",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "return-element-owner-before-index-failure",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "return-element-owner-before-body-failure",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        2
+      ],
+      "binary64": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "recursive-nested-handlers",
+      "matchesOracle": true
+    },
+    {
+      "name": "crossed-return-success",
+      "matchesOracle": true
+    },
+    {
+      "name": "duplicate-formal-success",
+      "preservedCompileRefusal": true
+    },
+    {
+      "name": "ordinary-array-return-null",
+      "matchesOracle": true
+    },
+    {
+      "name": "return-copyback-failure-residual",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        26
+      ],
+      "binary64": [
+        2,
+        26
+      ]
+    },
+    {
+      "name": "inside-argument-expression-residual",
+      "matchesOracle": true,
+      "native-bbcsdl": [
+        2,
+        26
+      ],
+      "binary64": [
+        2,
+        26
+      ]
+    }
+  ]
+}

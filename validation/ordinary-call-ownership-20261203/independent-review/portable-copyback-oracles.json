@@ -1,0 +1,249 @@
+[
+  {
+    "name": "return-copyback-failure-residual-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$,n%\na$=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(a$,n%)\nENDPROC\nDEF PROCtake(RETURN p$,RETURN q)\np$=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "return-copyback-failure-residual",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "return-array-copyback-before-later-conversion-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$(),n%\nDIM a$(0)\na$(0)=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(a$(),n%)\nENDPROC\nDEF PROCtake(RETURN p$(),RETURN q)\np$(0)=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "return-array-copyback-before-later-conversion",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "function-string-result-before-copyback-error-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\ns$=FNtake$(n%)\nENDPROC\nDEF FNtake$(RETURN q)\nq=4294967296\n=STRING$(128,\"fn-result\")\n",
+    "original": "function-string-result-before-copyback-error",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "completed-reverse-string-copyback-before-failure-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$,n%\na$=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(n%,a$)\nENDPROC\nDEF PROCtake(RETURN q,RETURN p$)\np$=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "completed-reverse-string-copyback-before-failure",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "own-local-handler-recovers-copyback-portable",
+    "source": "a$=\"caller\":n%=1\nON ERROR PRINT REPORT$:END\nPROCtake(a$,n%)\nPRINT a$;\":\";n%\nEND\nDEF PROCtake(RETURN p$,RETURN q)\nON ERROR LOCAL q=2:ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "own-local-handler-recovers-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "Number too big\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "Number too big\r\n"
+      }
+    ],
+    "output": "Number too big\r\n"
+  },
+  {
+    "name": "own-local-handler-recovers-function-copyback-portable",
+    "source": "n%=1\nON ERROR PRINT REPORT$:END\ns$=FNtake$(n%)\nPRINT s$;\":\";n%\nEND\nDEF FNtake$(RETURN q)\nON ERROR LOCAL q=2:=\"handled\"\nq=4294967296\n=\"abandoned\"\n",
+    "original": "own-local-handler-recovers-function-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "Number too big\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "Number too big\r\n"
+      }
+    ],
+    "output": "Number too big\r\n"
+  },
+  {
+    "name": "copyback-error-partial-state-portable",
+    "source": "a$=\"caller\":n%=1:p$=\"formal\":q=3\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q:END\nPROCtake(n%,a$)\nEND\nDEF PROCtake(RETURN q,RETURN p$)\np$=\"written\":q=4294967296\nENDPROC\n",
+    "original": "copyback-error-partial-state",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:written:1:written:4.2949673E9\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:written:1:written:4.2949673E9\r\n"
+      }
+    ],
+    "output": "20:written:1:written:4.2949673E9\r\n"
+  },
+  {
+    "name": "nested-function-result-before-inner-copyback-error-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"outer\"),FNfail$(n%))\nENDPROC\nDEF FNfail$(RETURN q)\nq=4294967296\n=STRING$(128,\"inner\")\nDEF PROCtake(p$,t$)\nENDPROC\n",
+    "original": "nested-function-result-before-inner-copyback-error",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "global-handler-copyback-rethrow-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\ns$=FNtake$(n%)\nENDPROC\nDEF FNtake$(RETURN q)\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"copyback\"\nq=4294967296\n=STRING$(128,\"result\")\n",
+    "original": "global-handler-copyback-rethrow",
+    "allocation": true,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      }
+    ],
+    "output": "done\r\n"
+  },
+  {
+    "name": "handler-state-no-copyback-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-no-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+  },
+  {
+    "name": "handler-state-body-local-and-handler-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-body-local-and-handler",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+  },
+  {
+    "name": "handler-state-partial-copyback-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(n%,a$)\nEND\nDEF PROCtake(RETURN q,RETURN p$)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-partial-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:result:1:result:4.2949673E9:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:result:1:result:4.2949673E9:outer\r\n"
+      }
+    ],
+    "output": "20:result:1:result:4.2949673E9:outer\r\n"
+  },
+  {
+    "name": "handler-state-function-result-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\ns$=FNtake$(a$,n%)\nEND\nDEF FNtake$(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":=\"wrong\"\np$=\"result\":q=4294967296\n=\"abandoned\"\n",
+    "original": "handler-state-function-result",
+    "allocation": false,
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n"
+  }
+]

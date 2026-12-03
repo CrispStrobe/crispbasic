@@ -1,0 +1,8 @@
+ON ERROR PRINT REPORT$:END
+PROCtake(a$())
+PRINT ;DIM(a$())
+END
+DEF PROCtake(RETURN p$())
+DIM p$(0)
+p$(0)="x"
+ENDPROC

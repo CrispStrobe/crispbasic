@@ -1,0 +1,19 @@
+{
+  "name": "workflow-complete",
+  "command": [
+    "node",
+    "--test",
+    ".github/tests/auto-merge.test.mjs",
+    ".github/tests/release-workflow.test.mjs",
+    ".github/tests/sdl-macos-distribution.test.mjs",
+    ".github/tests/windows-wasm-workflow.test.mjs"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "47d9b37b1a85206b4e90fd4af07975acf1e4c432",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:33:45.474183+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 1.1455867860004219,
+  "finishedAt": "2026-12-03T07:33:46.619796+00:00"
+}

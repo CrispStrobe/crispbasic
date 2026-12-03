@@ -1,0 +1,23 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @crispstrobe/crispbasic@0.1.0-dev.8 verify:release
+> node scripts/verify-release.mjs --json --require-clean-git
+
+{
+  "schemaVersion": 1,
+  "scope": "source-package-inventory",
+  "lifecycleScripts": "disabled",
+  "status": "passed",
+  "name": "@crispstrobe/crispbasic",
+  "version": "0.1.0-dev.8",
+  "license": "BSD-3-Clause",
+  "changelogPresent": true,
+  "gitClean": true,
+  "pack": {
+    "filename": "crispstrobe-crispbasic-0.1.0-dev.8.tgz",
+    "entryCount": 915,
+    "size": 8401899,
+    "unpackedSize": 16447488
+  },
+  "errors": []
+}

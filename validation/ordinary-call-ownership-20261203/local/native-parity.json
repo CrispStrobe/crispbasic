@@ -1,0 +1,16 @@
+{
+  "name": "native-parity",
+  "command": [
+    "npm",
+    "run",
+    "test:compiler:parity"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "30911e1152416b394be956e0ac655cbb707031ed",
+  "tree": "571e3f1c130760b0039112f4f5c3088d06a84535",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:27:36.401257+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 228.0287460290001,
+  "finishedAt": "2026-12-03T07:31:24.430038+00:00"
+}

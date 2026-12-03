@@ -1,0 +1,436 @@
+[
+  {
+    "name": "return-copyback-failure-residual-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$,n%\na$=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(a$,n%)\nENDPROC\nDEF PROCtake(RETURN p$,RETURN q)\np$=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "return-copyback-failure-residual",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "64e7ac542852b4ce62808e48c420d74fc5ff3b629cac3e85cfd680b5c69ec7ed"
+  },
+  {
+    "name": "return-array-copyback-before-later-conversion-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$(),n%\nDIM a$(0)\na$(0)=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(a$(),n%)\nENDPROC\nDEF PROCtake(RETURN p$(),RETURN q)\np$(0)=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "return-array-copyback-before-later-conversion",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "a9442cbdf0957017cf0ff6cda15d14774fe252c64bc798cc96179a0e80b70a64"
+  },
+  {
+    "name": "function-string-result-before-copyback-error-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\ns$=FNtake$(n%)\nENDPROC\nDEF FNtake$(RETURN q)\nq=4294967296\n=STRING$(128,\"fn-result\")\n",
+    "original": "function-string-result-before-copyback-error",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "ee9611e796a252d694ec5576e6291efb7868a1688a0d3d13581f061043a526ec"
+  },
+  {
+    "name": "completed-reverse-string-copyback-before-failure-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a$,n%\na$=\"caller\":n%=1\nON ERROR LOCAL ENDPROC\nPROCtake(n%,a$)\nENDPROC\nDEF PROCtake(RETURN q,RETURN p$)\np$=STRING$(128,\"result\"):q=4294967296\nENDPROC\n",
+    "original": "completed-reverse-string-copyback-before-failure",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "cf1bc456a9b9cb4b841f0f1ca8dfeb0eb51f4fbe906fe394a80959cde04d70ae"
+  },
+  {
+    "name": "own-local-handler-recovers-copyback-portable",
+    "source": "a$=\"caller\":n%=1\nON ERROR PRINT REPORT$:END\nPROCtake(a$,n%)\nPRINT a$;\":\";n%\nEND\nDEF PROCtake(RETURN p$,RETURN q)\nON ERROR LOCAL q=2:ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "own-local-handler-recovers-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "Number too big\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "Number too big\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "Number too big\r\n",
+    "sourceSha256": "52b17fa4b4ba757eb2bfc95e91c9af2e4029c57aaa6449566b154cc19d454554"
+  },
+  {
+    "name": "own-local-handler-recovers-function-copyback-portable",
+    "source": "n%=1\nON ERROR PRINT REPORT$:END\ns$=FNtake$(n%)\nPRINT s$;\":\";n%\nEND\nDEF FNtake$(RETURN q)\nON ERROR LOCAL q=2:=\"handled\"\nq=4294967296\n=\"abandoned\"\n",
+    "original": "own-local-handler-recovers-function-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "Number too big\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "Number too big\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "Number too big\r\n",
+    "sourceSha256": "b535928dd38c1548e7005550dedaada2dc88b5cafd505a2972434a987ca46973"
+  },
+  {
+    "name": "copyback-error-partial-state-portable",
+    "source": "a$=\"caller\":n%=1:p$=\"formal\":q=3\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q:END\nPROCtake(n%,a$)\nEND\nDEF PROCtake(RETURN q,RETURN p$)\np$=\"written\":q=4294967296\nENDPROC\n",
+    "original": "copyback-error-partial-state",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:written:1:written:4.2949673E9\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:written:1:written:4.2949673E9\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "20:written:1:written:4.2949673E9\r\n",
+    "sourceSha256": "e4508a3fbdb45b44e92c3adefb22b273252200b7c0900c788f64ac7ff24be58f"
+  },
+  {
+    "name": "nested-function-result-before-inner-copyback-error-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"outer\"),FNfail$(n%))\nENDPROC\nDEF FNfail$(RETURN q)\nq=4294967296\n=STRING$(128,\"inner\")\nDEF PROCtake(p$,t$)\nENDPROC\n",
+    "original": "nested-function-result-before-inner-copyback-error",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "3f8a7ed3d21a1f8665e23991fa8e343b820a719529fc8899e4b776c0f77f9a49"
+  },
+  {
+    "name": "global-handler-copyback-rethrow-portable",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL n%\nn%=1\nON ERROR LOCAL ENDPROC\ns$=FNtake$(n%)\nENDPROC\nDEF FNtake$(RETURN q)\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"copyback\"\nq=4294967296\n=STRING$(128,\"result\")\n",
+    "original": "global-handler-copyback-rethrow",
+    "allocation": true,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=2\n"
+      }
+    ],
+    "output": "done\r\n",
+    "sourceSha256": "d7426e11c24b7b74d53cabaf18c2f1784746849b0068de334e1cb5685753e339"
+  },
+  {
+    "name": "handler-state-no-copyback-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-no-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n",
+    "sourceSha256": "cfaf370b1c8691ac8c6fc201ca18a6bb45eead8184eb90a8ed5f1e8644648a0a"
+  },
+  {
+    "name": "handler-state-body-local-and-handler-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-body-local-and-handler",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n",
+    "sourceSha256": "0fc8f6dfd3c04c7c9d74ec62887a385282b2bd3ccecdcc74c7c046824070b1ce"
+  },
+  {
+    "name": "handler-state-partial-copyback-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(n%,a$)\nEND\nDEF PROCtake(RETURN q,RETURN p$)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=4294967296\nENDPROC\n",
+    "original": "handler-state-partial-copyback",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:result:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:result:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "20:result:1:result:4.2949673E9:outer\r\n",
+    "sourceSha256": "1065d47fee1b543636f298f3117aeacd0e4896be20a9cdbed240be18c077eb88"
+  },
+  {
+    "name": "handler-state-function-result-portable",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\ns$=FNtake$(a$,n%)\nEND\nDEF FNtake$(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":=\"wrong\"\np$=\"result\":q=4294967296\n=\"abandoned\"\n",
+    "original": "handler-state-function-result",
+    "allocation": false,
+    "runs": [
+      {
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "20:actual:1:result:4.2949673E9:outer\r\n",
+        "stderr": ""
+      }
+    ],
+    "output": "20:actual:1:result:4.2949673E9:outer\r\n",
+    "sourceSha256": "9e21c5decc426abce5973facf5c31ee65f236a2ba82c28c3c9e57498f67b937b"
+  }
+]

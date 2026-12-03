@@ -1,0 +1,66 @@
+[
+  {
+    "name": "handler-state-no-copyback",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\np$=\"result\":q=1E100\nENDPROC\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      }
+    ]
+  },
+  {
+    "name": "handler-state-body-local-and-handler",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(a$,n%)\nEND\nDEF PROCtake(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=1E100\nENDPROC\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      }
+    ]
+  },
+  {
+    "name": "handler-state-partial-copyback",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\nPROCtake(n%,a$)\nEND\nDEF PROCtake(RETURN q,RETURN p$)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":ENDPROC\np$=\"result\":q=1E100\nENDPROC\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:result:1:result:1E100:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:result:1:result:1E100:outer\r\n"
+      }
+    ]
+  },
+  {
+    "name": "handler-state-function-result",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT ;ERR;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$:END\ns$=FNtake$(a$,n%)\nEND\nDEF FNtake$(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL PRINT \"wrong-local\":=\"wrong\"\np$=\"result\":q=1E100\n=\"abandoned\"\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "20:actual:1:result:1E100:outer\r\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1190 @@
+changed in both
+  base   100644 d02987f09ffdebe9036881a97190f8352433eccd .github/README.md
+  our    100644 11b0d0aedb2229672e4ec2de88dc41727fa84fa4 .github/README.md
+  their  100644 3596a776a462d788cea10b12544e33eb86030481 .github/README.md
+@@ -1,18 +1,10 @@
+-# CrispBASIC
++# CrispBASIC repository workflow
+ 
+-CrispBASIC is a BBC BASIC-compatible runtime built on the pinned
+-[BBCSDL](https://github.com/rtrussell/BBCSDL) interpreter by R. T. Russell. It
+-uses the original tokenizer and executor in two backends: a native Linux
+-process, and a restricted WebAssembly worker for browsers and Node. It also
+-provides a deterministic simulation bridge to logical pins and simulated time,
+-which [Brickwright](https://github.com/CrispStrobe/brickwright) uses to run
+-BASIC against its circuit simulator.
+-
+-It also provides full SDL executable/offline-page bundling and an independent
+-BBC BASIC-to-C99 compiler. Compiler and bundler changes are developed here;
+-Brickwright stages a pinned compiler revision into its existing C workflow.
+-
+-The package documentation starts at the [package README](../README.md) and [documentation index](../docs/README.md).
++This guide covers builds, qualification, integration and releases. Start with
++the [package README](../README.md) for running, compiling and distributing
++BASIC, and the [documentation index](../docs/README.md) for detailed contracts.
++CrispBASIC owns its interpreter adapters, independent C99/compact-C89 compiler,
++bundlers and host interfaces; Brickwright adopts a pinned package revision.
+ 
+ This repository is the source of truth. Brickwright vendors it unmodified at the
+ `crispbasic` commit in its `vendor-pins.json` (`scripts/sync-crispbasic.mjs`,
+@@ -23,21 +15,23 @@
+ 
+ ## Routes
+ 
+-These are summarised from [PORTABILITY.md](../PORTABILITY.md), which has the
+-details and the exact qualification runs.
+-
+-| Route | Host | Build needs |
+-| --- | --- | --- |
+-| Native CLI and Node session API | Linux x86-64, ARM64, ARMv7 hard-float | Node 22+, Git, GCC/binutils, NASM (x64) |
+-| Cross-built ARM executables under QEMU ([CPU-EMULATION.md](../CPU-EMULATION.md)) | x86-64 Linux host, emulated Cortex-A7/A53 | cross GCC, sysroot, `qemu-user` |
+-| Restricted WASM in a browser worker | any modern browser | Emscripten 3.1.64 (build only) |
+-| Portable WASM CLI and Node worker | Linux, macOS, Windows | the built `.mjs`/`.wasm` only |
+-| Simulation bridge ([SIMULATION.md](../SIMULATION.md)) | WASM worker plus a host adapter | as for WASM |
+-| Brickwright Code tab and Circuit ([BRICKWRIGHT.md](../BRICKWRIGHT.md)) | Brickwright | Brickwright's build |
+-| Full SDL native bundles ([SDL-BUNDLING.md](../SDL-BUNDLING.md)) | Linux x64, ARM64, ARMv7 with NEON | Matching GCC, SDL2/ttf/net, NASM on x64 |
+-| Full SDL offline page ([SDL-WEB.md](../SDL-WEB.md)) | Isolated browser page served on loopback | Emscripten 3.1.64; all runtime assets embedded |
+-| Independent C99 compilation ([COMPILER.md](../COMPILER.md)) | Native, Pico, Arduino Uno | GCC, pico-sdk or qualified AVR GCC14/libf7 |
+-| [PicoBB interpreter](../docs/picobb.md) | RP2040 console firmware plus portable BASIC library | Locked PicoBB sources/SDK/ARM toolchain; consumer machine tests |
++Use the owning guides for current platforms, toolchain prerequisites and
++qualification scope. Logical boards, generated artifacts and executed targets
++are separate capabilities; this workflow guide does not duplicate their inventories.
++
++| Route | Owning contract |
++| --- | --- |
++| Native BBCSDL and restricted WASM sessions/CLI | [Portability](../PORTABILITY.md), [CLI](../CLI.md), [CPU emulation](../CPU-EMULATION.md) |
++| Independent C99 compilation: native, MCU/SDK, freestanding, Linux and WASM | [Compiler language](../COMPILER.md), [target catalog](../COMPILATION-TARGETS.md), [MCU execution](../COMPILING-BOARDS.md) |
++| Compact C89 compilation for historical-machine targets | [Target catalog and toolchains](../COMPILATION-TARGETS.md), [ACK integration](../ACK-INTEGRATION.md) |
++| Full SDL native/offline web and headless bundles | [Native SDL](../SDL-BUNDLING.md), [offline HTML](../SDL-WEB.md), [headless](../BUNDLING.md), [platform matrix](../PLATFORM-SUPPORT.md) |
++| Compiled WASM application host and shared SDL graphics | [Compiled WASM](../COMPILED-WASM.md), [graphics](../GRAPHICS.md) |
++| Simulation and Brickwright integration | [Simulation](../SIMULATION.md), [logical boards](../BOARD-TARGETS.md), [Brickwright](../BRICKWRIGHT.md) |
++| PicoBB interpreter on RP2040 | [PicoBB firmware/library route](../docs/picobb.md) |
++
++The [active plan](../PLAN.md) and [shared roadmap](../docs/ack-em-roadmap.md)
++scope future EM and 64-bit work. Those planned routes do not change the
++qualification and integration policy below.
+ 
+ Native execution keeps host access. The restricted session WASM backend has no
+ filesystem, process, network, native-call or arbitrary JavaScript interface.
+merged
+  result 100644 71c538c32d271e76994c7ebd7aa89250fe2818da ACK-INTEGRATION.md
+  our    100644 ae4dfee47bacbbe6b02346469c03b209e1667fc4 ACK-INTEGRATION.md
+@@ -1,5 +1,23 @@
+ # CrispBASIC and the ACK integration plan
+ 
++## Current development scope — 2026-12-03
++
++This plan now includes first-class ACK EM output and the shared wide-integer
++programme. The detailed, dependency-ordered scope is in
++[ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md), using the same
++SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs as the owning ACK and Cowgol plans.
++Those additions are planned work; the current package retains the interpreter,
++independent C99 and explicit compact C89 routes documented below.
++
++The source baseline for this update is `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`
++(merged #67). Open #68–#70 own the current call-cleanup, standalone-WASM and
++present-null-binding repairs; reconcile their live state before new emitter
++work. The [active PLAN intake](PLAN.md#active-intake-and-next-work) records
++their responsibilities. The qualified downstream adoption below still pins
++`944b88cc`; a new plan or supplier merge does not update that package.
++
++### Recorded consumer status
++
+ Status, 2026-12-02: compact C89/ACK compilation is implemented. The downstream
+ dialect and source-preservation boundary in
+ [Brickwright PR #2039](https://github.com/CrispStrobe/brickwright/pull/2039)
+@@ -345,15 +363,65 @@
+ candidate revisions. That evidence does not establish physical-device
+ execution, vendor BK ROM execution or support for arbitrary BBC BASIC input.
+ 
+-## Further compatibility work
++## Planned EM output and richer compatibility
+ 
+-Broader C89/ACK coverage needs a concrete supported program and an explicit
+-runtime/memory contract for the new feature. Preserve existing compact and
+-C99 outcomes, compare actual guest execution with the matching interpreter
+-reference and independently expected results, and retain source/toolchain/
+-artifact identities. Allocation, floating point, richer strings, dynamic
+-scope and peripheral support must each be designed and qualified; a C
+-frontend accepting their generated syntax is insufficient.
++| Stage | Owner / prerequisites | Completion boundary |
++| --- | --- | --- |
++| [EM01](docs/ack-em-roadmap.md#ownership-and-the-shared-task-ids) | ACK owns external EM/object, word/pointer, runtime and host contracts | Versioned producer/consumer rules and validators are agreed before enabling new output |
++| [EM03](docs/ack-em-roadmap.md#em03): compact bridge | CrispBASIC, using the existing parser and C89 runtime | Real EM44 emission, assembly/linking and execution; EM22 follows with separate capacity/stack checks |
++| [EM04](docs/ack-em-roadmap.md#em04): rich direct EM | CrispBASIC, with ACK helper/runtime support | Shared semantic lowering and an executed BBC-compatible runtime for strings, arrays, scope, errors, exact integers and binary64 |
++| [EM05](docs/ack-em-roadmap.md#em05): browser delivery | ACK stages/package, CrispBASIC adapter, Brickwright consumer | Every necessary stage ships and executes in actual workers; a browser frontend alone is not the toolchain |
++| [EM06](docs/ack-em-roadmap.md#em06): native/foreign calls | ACK backends plus each language/runtime owner | Target-specific startup/ABI and bidirectional fixed-width/buffer-wrapper execution, with explicit ownership |
++
++The compact bridge retains the existing checked signed32 contract, mapped
++refusals and raw-byte console behavior. CP/M/DOS-specific adapters cannot be
++relabelled as a generic EM host. Each stage records its own artifact identity;
++textual EM, linked EM executables, full-interpreter execution and compact-VM
++execution remain distinct results.
++
++The rich compiler's binary64 profile still has exact tagged signed64 integers.
++Changing C syntax to C89, or emitting EM directly, does not remove that runtime
++requirement. EM04 must share evaluation-order, binding-capture, temporary
++ownership, unwind and source-location decisions with the current C backend.
++Runtime functions for strings, arrays, structures, dynamic LOCAL/PRIVATE,
++PROC/FN/RETURN, DATA/input and ERR/ERL/REPORT$ require actual qualification.
++No step routes BBC source through the ACK BASIC frontend.
++
++### Wide values, machine models and native 64-bit targets
++
++ACK's W64-1 work supplies exact signed/unsigned64 compiler/runtime operations
++or qualified software helpers on declared existing models. W64-2 separately
++defines versioned 64-bit word/pointer/address models, layouts and artifacts.
++W64-3 supplies real native backends and OS/ABI runtimes, beginning with Linux
++x86-64/AArch64; macOS and Windows remain distinct target/distribution routes.
++[W64-4](docs/ack-em-roadmap.md#w64-4) is CrispBASIC's adoption and qualification
++lane. None of these capabilities follows from running the compiler on a
++64-bit host, and no existing signed32 profile is silently widened.
++
++Acceptance includes full-width arithmetic/conversion/formatting, values above
++2^53 through session/debugger boundaries, layout and relocation checks,
++cross-model rejection, ownership/resource failures, actual native/VM outputs
++and independent consumer adoption. Extended floating precision is a separate
++named profile; a binary64 runtime does not establish native x87 parity.
++
++### Shared infrastructure and acceptance
++
++SC01–SC08 scope shared target/capability metadata, console/time/GPIO/graphics
++and lifecycle contracts, independent semantic vectors and benchmarks,
++authenticated providers and staged outputs, deterministic/relocated packages,
++production-versus-optional dependency policy, source stepping, exact-source
++and artifact receipts, supplier adoption and current-status documentation.
++The [task definitions](docs/ack-em-roadmap.md#sc01) supply owners,
++prerequisites and negative controls. Existing useful reference tools remain
++explicitly optional; default production replacements require working output
++and provenance before a policy-complete claim.
++
++Preserve existing compact and C99 outcomes, compare actual guest execution
++with the matching interpreter reference and independently expected results,
++and retain source/toolchain/artifact identities. Host-C versus WASM-reference
++parity does not replace execution of an emitted WASM or EM package. The exact
++consumer compiler/runtime assets require their own checks after a deliberate
++pin update; the historical adoption evidence above remains unchanged.
+ 
+ If the intended semantics cannot fit a target, retain the refusal or define
+ a separately named profile. An ACK backend does not establish full BBC BASIC
+@@ -366,5 +434,9 @@
+ pseudocode/BBC generators and reverse-reader contracts. Brickwright owns editor
+ state, engine selection and integration. `stc-compiler` retains its existing
+ MCU toolchains; `ack` owns retro compiler changes; `brickwright-media-lab` and
+-`bw-board` retain sample and machine evidence. Coordinate exact source adoption
+-through the existing [repository process](.github/README.md).
++`bw-board` retain sample and machine evidence. ACK owns its EM contract,
++toolchain, helpers, machine models and native backends; Cowgol owns its
++independent direct EM backend. The shared roadmap coordinates interfaces and
++fixtures without transferring BBC language semantics into those projects.
++Coordinate exact source adoption through the existing
++[repository process](.github/README.md).
+merged
+  result 100644 d26e5c45ef0dba51faefe45048604ff8d9841de8 ARCHITECTURE.md
+  our    100644 fcee732253f5a207e30065856ad800b25c7dc0fd ARCHITECTURE.md
+@@ -19,6 +19,10 @@
+ 
+ The [documentation index](docs/README.md) links the authoritative contracts.
+ 
++The [ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md) scopes
++additional compiler backends and shared infrastructure. Its EM and ACK 64-bit
++work is planned; it does not change the implemented routes in this table.
++
+ The native process was the first executable vertical slice. It proves
+ source preparation, genuine upstream execution, byte-oriented output,
+ runtime diagnostics and controlled lifetime without coupling the project to
+@@ -292,28 +296,68 @@
+ 
+ ### 4. Independent compiler and additional embedded profiles
+ 
+-Proposed profiles are Full, Embedded and Minimal. They share syntax while
+-advertising validated feature/resource differences. Usable memory, SDK
+-overhead, strings, arrays, recursion and timing need measurement on each
+-target. Future ESP32/STM32/micro:bit ports remain unvalidated until firmware
+-and physical or sufficiently faithful emulated tests exist.
+-
+-The independent compiler already implements a documented structured subset
+-with mapped refusals. It emits C99 plus a small runtime, not the upstream
+-interpreter, and its target adapters build native executables and real Pico
+-and Arduino Uno firmware. The original source parser and generator live in
+-`src/compiler/`; `src/compiler-targets.mjs` invokes the selected toolchain.
+-Generated output is tested against the matching native or WASM BBCSDL
+-numeric profile. The board verifier checks UART bytes, pin traces and
+-diagnostics on actual firmware in MCU adapters.
+-
+-Broader embedded profiles, additional device adapters, and debugger hosts beyond
+-the native process protocol require their own implementation and qualification. Do not
+-promise that full BBC BASIC fits a tiny target. Differential testing needs
+-fixed anchors and independent implementations; running the same BBCSDL
+-core twice is not independent compiler evidence. See [COMPILER.md](COMPILER.md),
++The implemented profiles are `native-bbcsdl`, `binary64`, `extended` and the
++bounded `portable-integer` C89 profile. The shared parser and original
++generators are in `src/compiler/`; target adapters invoke real C toolchains.
++The [34-route catalog](COMPILATION-TARGETS.md) includes native applications,
++Pico/AVR firmware, PlatformIO micro:bit/ESP8266/STM32/PyBadge/ESP32-family
++firmware packages, freestanding and Linux cross targets, WASM and thirteen
++compact historical-machine routes. These are compiler-route contracts, not
++identical language/peripheral support on every machine.
++
++SDK packaging checks actual image layout and resource budgets. Selected
++AVR/RP2040 machine adapters execute real firmware and check UART, pins,
++timing and diagnostics. Other artifact-build results do not imply physical
++boot or peripheral execution. Broader embedded profiles require measured
++runtime, stack/heap and device capabilities before being advertised.
++
++Generated host C is compared with matching native or WASM BBCSDL semantic
++profiles. Those comparisons and actual emitted WASM/CPU execution are separate
++qualification axes. Fixed expected anchors remain necessary; native and WASM
++builds of the same upstream interpreter are not independent language
++implementations. See [COMPILER.md](COMPILER.md),
+ [COMPILING-BOARDS.md](COMPILING-BOARDS.md) and [AUDITING.md](AUDITING.md).
+ 
++### 5. Planned ACK EM backend and runtime
++
++[EM03](docs/ack-em-roadmap.md#em03) first exposes the existing compact C89
++lowering through ACK C to EM44, with a neutral console adapter and actual
++assembly/link/execution gates. EM22 follows separately. Exporting an EM object
++does not establish an executable VM package or support on every native ACK
++target. The current compact ACK machine routes continue with their existing
++startup and packaging contracts.
++
++[EM04](docs/ack-em-roadmap.md#em04) adds common semantic lowering and a direct
++EM emitter. The shared layer must preserve evaluation order, dynamic
++binding capture, owned temporaries, normal/error cleanup and physical/BASIC
++source coordinates across both C and EM backends. The existing parser is
++reused; BBC strings, arrays, structures, LOCAL/PRIVATE, PROC/FN/RETURN and
++error semantics remain CrispBASIC's runtime responsibility.
++
++The rich binary64 profile also needs exact tagged signed64 integers. ACK's
++W64-1 helper/toolchain work supplies that capability before it is assumed by
++the new runtime. W64-2 word/pointer/address models and W64-3 native 64-bit
++backends are separate deliverables; [W64-4](docs/ack-em-roadmap.md#w64-4)
++qualifies their adoption here. No path silently substitutes 32-bit integers
++or binary64 storage for exact wide values. Extended precision has a separate
++profile and acceptance gate.
++
++### 6. Shared infrastructure without shared language semantics
++
++The [SC01–SC08 tasks](docs/ack-em-roadmap.md#sc01) define capability metadata,
++host/lifecycle and graphics contracts, independent semantic regression vectors
++and benchmarks, provider/output/package integrity, dependency policy,
++source-level stepping, artifact/consumer qualification and generated status
++documentation. ACK and Cowgol retain their own language/runtime decisions.
++Each integration uses explicit versions and adapters, with negative controls
++for incompatible profiles and missing host capabilities.
++
++EM05 packages the complete browser pipeline and validates the shipped
++worker/editor assets; EM06 qualifies native and mixed-language ABI routes.
++Neither changes the current POSIX-only compiled debugger boundary. Existing
++source maps and debugger concepts can be reused, but EM/WASM/interpreter
++stepping needs its own hooks, transports and actual execution evidence.
++
+ ## Repository and dependency boundaries
+ 
+ This standalone repository is the source of truth for the package originally
+changed in both
+  base   100644 fddd3eb6ec17cb156e8d92f6972d4631cc6b19ac PLAN.md
+  our    100644 47ff8750a8f61589ce229d09ef318e6be5e07d80 PLAN.md
+  their  100644 69d268d3cbb5c94a08f9a3e2a3b8c32afada6db2 PLAN.md
+@@ -7,6 +7,41 @@
+ 
+ ## Current Status — 2026-12-03
+ 
++### Active intake and next work
++
++The implementation baseline for this planning update is
++[`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63),
++the actual merge of [#67](https://github.com/CrispStrobe/crispbasic/pull/67).
++Its 26 selected hosted jobs qualified candidate `d8b3d04` against `327213a`
++and the tested tree `c170cb80`; the
++[immutable final proof](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/hosted-final/README.md)
++retains the actual checkouts and historical policy observation. The source
++branch was restored to its original head. This records existing evidence;
++the planning change does not constitute a new compiler qualification.
++
++At this intake the following implementation PRs are open. Check their live
++heads and integration state before starting another lane, and preserve the
++original counterexamples and histories rather than duplicate their fixes.
++
++| Existing lane | Current responsibility / boundary |
++| --- | --- |
++| [#68](https://github.com/CrispStrobe/crispbasic/pull/68), `66702a9` | Scalar-structure call ownership cleanup and a narrowly scoped integration-policy repair; complete fresh current-base qualification remains required |
++| [#69](https://github.com/CrispStrobe/crispbasic/pull/69), `df8625c` | Standalone WASM error handlers without unsupported JavaScript invoke imports; its original program and implementation are also preserved in #70 |
++| [#70](https://github.com/CrispStrobe/crispbasic/pull/70), `47be323` | Composes #68/#69 with present-null array bindings and actual-WASM matrix coverage; held pending complete qualification, with residual DATA/null-reference and ordinary-scalar-call behavior still explicit |
++
++Supplier `main`, the external-corpus pin, a release and the deployed consumer
++are separate states. The recorded downstream supplier remains `944b88cc`;
++none of the work above or the roadmap below implies its repin or a release.
++
++The newly scoped [ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md)
++defines the complete cross-repository programme under common SC01–SC08,
++EM01–EM06 and W64-1–W64-4 IDs. Priorities 15–18 below index CrispBASIC's
++implementation responsibilities. Scope the interfaces and acceptance first;
++EM targets, direct EM lowering and ACK wide-model support are planned work,
++not capabilities added by this documentation change.
++
++### Qualified #63–#66 history
++
+ [PR #63](https://github.com/CrispStrobe/crispbasic/pull/63) merged as
+ `3fb9f583dd0a52ffe9f0ea53e405934f3d78f348` after its complete 26-job gate.
+ It preserves #60 (`59f3079e`), debugger CLI #61 (`07ef930b`), release verifier
+@@ -80,6 +115,7 @@
+ independent review, retaining all nine original full `ERR`/`ERL`/`REPORT$`
+ probes. Native/WASM anchors, portable native executions, all-target boundaries
+ and repeated-error ownership checks passed within the recorded gate. The
++<<<<<<< .our
+ initial December 3 intake found no open PR and no additional unintegrated
+ production work among the preserved branch heads. The subsequent array lookup
+ and numeric DATA continuation #67 is now merged, as recorded below. New compiler
+@@ -210,6 +246,14 @@
+ temporary residual below remains open. Complete current-head/current-main
+ hosted qualification, existing component holds and downstream supplier pins
+ remain unchanged; this checkpoint is not a release or a qualified new supplier.
++=======
++intake at the #66 integration found no open PR and no additional unintegrated
++production work among those preserved branch heads. The subsequent array/DATA
++continuation is merged as #67; the current #68–#70 lanes are recorded above.
++New compiler changes require their own complete current-head/current-base
++qualification. No release or downstream repin is implied; the separately
++qualified downstream supplier remains `944b88cc`.
++>>>>>>> .their
+ 
+ ### Preserved implementation and qualification history
+ 
+@@ -322,9 +366,11 @@
+ [The combined integration #60](https://github.com/CrispStrobe/crispbasic/pull/60)
+ preserves these five source histories and their subsequent repairs. Its latest
+ clock-oracle and SDL pixel-settling follow-ups are preserved in #63 alongside
+-the newer #61/#62 proposals. These integrations and #66 are now on main;
+-continue from qualified merge `327213a` rather than reopening component proposals.
+-The checkpoint branches retain the reviewed source trees, and the separate
++the newer #61/#62 proposals. These integrations and #66 were on main at the
++qualified `327213a` checkpoint. Current work must start from the live main and
++open lanes in the active intake above, preserving the integrated histories
++rather than reopening component proposals. The checkpoint branches retain
++the reviewed source trees, and the separate
+ `evidence/next-wave-integration-20261202` branch retains before/after failures,
+ oracle provenance and qualification receipts. No release or downstream repin
+ is implied by creating or reviewing the candidate.
+@@ -1118,6 +1164,10 @@
+   - [ ] Annotated tag created and verified against published package metadata.
+ 
+ ### Priority 12: Structured BBCSDL Binary `PRINT#` / `INPUT#` File Records
++- **Implementation status**: the native opt-in record codec and its reviewed
++  repairs are preserved through merged #63/#65. Do not recreate #57. The
++  checklist below is retained as explicit replay scope for a new release or
++  consumer adoption; current source support does not repin either consumer.
+ - **Scope**: Extend opt-in `--allow-file-io` (`native` only, strictly refused
+   by default) to support the pinned native BBCSDL default on-disk `PRINT#` and
+   `INPUT#` format: untagged five-byte numeric records and forward string bytes
+@@ -1141,6 +1191,10 @@
+   - [ ] `COMPILER.md` updated with exact binary record compatibility rules.
+ 
+ ### Priority 13: Source-Level Debugging & Stepping Protocol
++- **Shared continuation**: [SC06](docs/ack-em-roadmap.md#sc06) owns the
++  cross-language debugger contract and the separate EM/WASM/interpreter
++  adapters. Preserve the implemented native slice and route new work through
++  that scoped lane instead of creating a second competing protocol.
+ - **Scope**: Define an explicit, clean-room source-level debugging/stepping
+   protocol (breakpoints by physical/BASIC line, step-over/step-into, read-only
+   variable inspection, and clean cancellation) across the WASM/native session
+@@ -1184,6 +1238,12 @@
+         do not infer those capabilities from the native compiler implementation.
+ 
+ ### Priority 14: Deferred ACK C89 Profile & Next-Wave Corpus Compatibility
++- **Scope clarification**: the existing compact C89/ACK machine routes are
++  implemented. New first-class EM targets belong to
++  [EM03](docs/ack-em-roadmap.md#em03), and the richer runtime/direct backend
++  to [EM04](docs/ack-em-roadmap.md#em04); neither is a silent broadening of
++  this profile. Reconcile open #68–#70 before modifying their emitter,
++  ownership or standalone-WASM surfaces.
+ - **Merged continuation error-line correction in #65**: independent review
+   of #64 preserved a numbered expression split after `DIV`, including a blank
+   physical record. Both pinned interpreters report `ERR=18, ERL=70`; both
+@@ -1215,7 +1275,7 @@
+   sanitizer/ownership tests retain their existing gates. Baselines and later
+   evidence are kept on `evidence/error-identity-parity-20261202`; source
+   branches are checkpoints within #66, not additional integration candidates.
+-- **December 3 array/DATA continuation**: starting from qualified main `327213a`,
++- **Merged December 3 array/DATA continuation (#67)**: starting from qualified main `327213a`,
+   `work/array-error-parity-20261203` composes the runtime and DATA checkpoint
+   branches. String DIM bounds/query axes and ordinary/member-array subscripts
+   now raise error 6 and release rejected strings; incompatible re-DIM raises
+@@ -1232,6 +1292,7 @@
+   operands join the existing pending cleanup only when required, including
+   composition with staged structure-array calls. The original failing sources
+   remain byte-identical; 140 new fixed programs accompany native/WASM reference,
++<<<<<<< .our
+   portable native/Windows and sanitizer/ownership checks. The new composed
+   candidate requires its own complete current-head/current-main hosted gate;
+   #66's successes are its baseline, not its qualification.
+@@ -1249,6 +1310,15 @@
+   repeated-error allocation checks and all 34 target boundaries are retained.
+ - **Preserved residuals outside this continuation**: bare-LOCAL left-dot and
+   some right-null-dot programs fault in the native reference and report 6 in WASM; they remain
++=======
++  portable native/Windows and sanitizer/ownership checks. Its own complete
++  26-job current-base hosted gate passed before the merge `d9d2bca` recorded
++  in the active intake. Those results do not qualify the newer #68–#70 trees.
++- **Preserved residuals outside this continuation**: present-null whole-array
++  SWAP remains rejected where the references can exchange the bindings;
++  left-null dot operands still report 14 instead of 16. Some right-null-dot
++  programs fault in the native reference and report 6 in WASM; they remain
++>>>>>>> .their
+   evidence, not successful parity anchors. Numeric DATA containing a bare
+   decimal point, incomplete exponent suffixes (`1E`, `1E+`) or an unclosed
+   array operand retains older parsing/first-error differences. Empty whole-array
+@@ -1362,3 +1432,82 @@
+         boundaries.
+   - [ ] External corpus qualification lock refreshed cleanly with zero
+         regressions across all existing anchors and all 34 target routes.
++
++## Priority 15: Explicit compact ACK EM targets (EM03)
++
++**Owner:** CrispBASIC; **prerequisites:** ACK's EM01 contract, SC01 metadata,
++existing compact language/target guarantees and current-PR reconciliation.
++The detailed [EM03 scope and acceptance](docs/ack-em-roadmap.md#em03) is
++authoritative for this new lane.
++
++- [ ] Reuse the compact C89 lowering with a neutral console adapter; add
++      explicit EM44 emission, real assembly/linking and full-runner execution.
++- [ ] Preserve checked signed32, source maps, current static/GOSUB limits and
++      positioned refusals. Compare actual artifacts with host C and independent
++      anchors, including arithmetic, arrays, byte I/O and failing executions.
++- [ ] Reject wrong providers, unresolved or truncated images and mismatched
++      word/pointer/runtime profiles before replacing an output.
++- [ ] Add and qualify EM22 separately with its smaller address/stack budgets.
++      A compact-EMVM route requires its own opcode/runtime admission.
++- [ ] Record the exact ACK/runtime pin and complete shipped browser stages
++      through EM05/SC07. An emitted EM file alone is not a runnable application.
++
++## Priority 16: Shared lowering and rich direct EM runtime (EM04)
++
++**Owner:** CrispBASIC, with ACK runtime/ABI support; **prerequisites:** EM01,
++EM03, SC03/SC07 and exact-wide-integer support from W64-1 or qualified helpers.
++See [EM04](docs/ack-em-roadmap.md#em04).
++
++- [ ] Extract common semantic lowering for evaluation order, dynamic bindings,
++      owned temporaries, normal/error cleanup and source positions while
++      preserving existing C output where behavior is unchanged.
++- [ ] Add a direct EM emitter and qualify rich strings, arrays, structures,
++      PROC/FN/LOCAL/PRIVATE/RETURN, DATA/input and exact ERR/ERL/REPORT$ in
++      bounded slices. Preserve and adopt #68–#70 instead of rewriting their
++      fixes, and retain later residuals as independent controls.
++- [ ] Preserve exact tagged signed64 integers and binary64 behavior; C89
++      syntax conversion or a direct emitter cannot substitute for missing
++      arithmetic/runtime support. Define extended precision separately.
++- [ ] Compare actual EM executions with independent fixed anchors, current
++      C output and the matching BBCSDL references, including resource and
++      ownership failures. Unsupported cells remain explicit refusals.
++
++## Priority 17: Shared infrastructure and consumer delivery (SC01–SC08, EM05–EM06)
++
++**Owners:** each supplier owns its implementation; Brickwright and the external
++corpus own their consumer gates. The linked tasks include prerequisites,
++negative controls and completion evidence; they are scoped work, not new
++claims about current packages.
++
++| Task | CrispBASIC continuation |
++| --- | --- |
++| [SC01](docs/ack-em-roadmap.md#sc01) | Version target, profile, ABI, resource and evidence metadata; reconcile ACK/Cowgol references without collapsing logical boards into executable targets |
++| [SC02](docs/ack-em-roadmap.md#sc02) | Share console/time/GPIO/graphics/session conformance and fresh-state/cancellation rules through language adapters |
++| [SC03](docs/ack-em-roadmap.md#sc03) | Share semantic regression vectors and comparable benchmarks; separate host-C/reference parity from emitted-artifact execution |
++| [SC04](docs/ack-em-roadmap.md#sc04) | Authenticate providers, stage outputs, preserve prior files on failure, reproduce builds and execute relocated extracted packages |
++| [SC05](docs/ack-em-roadmap.md#sc05) | Inventory default/optional/reference tools and linked payloads; replace remaining default copyleft dependencies with qualified permitted alternatives |
++| [SC06](docs/ack-em-roadmap.md#sc06) | Extend the existing debugger into shared source-stepper contracts and separately qualified EM/WASM/interpreter hosts |
++| [SC07](docs/ack-em-roadmap.md#sc07) | Bind receipts to actual source and artifact execution; refresh supplier/corpus/editor pins only through independent consumer qualification |
++| [SC08](docs/ack-em-roadmap.md#sc08) | Generate current support/status from catalogs and receipts, keeping historic evidence and planned features distinct |
++| [EM05](docs/ack-em-roadmap.md#em05) | Deliver all browser compiler/assembler/linker/runtime stages and run the exact package in production workers/editor |
++| [EM06](docs/ack-em-roadmap.md#em06) | Qualify selected native outputs and explicit mixed-language ABI wrappers, including memory and ownership limits |
++
++## Priority 18: ACK 64-bit support and CrispBASIC adoption (W64-1–W64-4)
++
++**Owners:** ACK owns arithmetic/toolchain helpers (W64-1), separately versioned
++word/pointer/address models (W64-2) and native backends (W64-3); CrispBASIC owns
++its language/runtime and consumer-facing adoption (W64-4). See
++[the local adoption scope](docs/ack-em-roadmap.md#w64-4) and the
++[canonical ACK roadmap](https://github.com/CrispStrobe/ack/blob/docs/shared-em-64bit-roadmap-20261203/doc/SHARED-TOOLCHAIN-ROADMAP.md).
++
++- [ ] Adopt exact signed/unsigned64 arithmetic, constants, conversions and
++      formatting without narrowing BBC values or changing the compact signed32
++      profile. Validate values above 2^53 through computation and transport.
++- [ ] Keep wider values, wider pointers/addresses and native 64-bit output as
++      separate named capabilities. Reject mixed-model objects/runtime archives
++      and qualify descriptor layout, alignment, overflow and memory limits.
++- [ ] Qualify ACK's delivered Linux x86-64/AArch64 output first; macOS and
++      Windows formats, startup, ABI and distribution remain separate gates.
++- [ ] Repeat semantic/artifact/debugger/package/editor checks on each adopted
++      model. Do not advertise all-target 64-bit support from a hosted compiler
++      build or from an existing 64-bit C99 value alone.
+merged
+  result 100644 cce0c401f7ea6218d7a9c4dc77194b2862f5f3af README.md
+  our    100644 54ae8fae5c7631564bc5a25a7fe0c65be688471c README.md
+@@ -1,39 +1,38 @@
+ # CrispBASIC
+ 
+-**A BBC BASIC-compatible runtime, independent compiler, and application toolchain for modern computers, the web, and embedded systems.**
++**Run BBC BASIC, compile independent applications, and build for native computers, browsers and small machines.**
+ 
+-CrispBASIC is an open-source programming system for writing new software in BASIC, not just running historical programs. Write ordinary structured BBC BASIC, run it directly, distribute it as a standalone application, or compile a supported subset into C and native machine code. A portable digital-I/O and timing interface connects programs to logical devices, electrical circuit simulation and supported MCU runtimes.
++CrispBASIC provides two independent language implementations: a hosted
++interpreter using the real [BBCSDL](https://github.com/rtrussell/BBCSDL)
++tokenizer and executor, and an original compiler with C99 and compact C89
++generators. Write structured BBC BASIC, run it directly, package it with the
++interpreter, or compile a supported language profile into native code.
+ 
+-The project has two deliberately independent language implementations: a hosted interpreter based on the real [BBCSDL](https://github.com/rtrussell/BBCSDL) engine, and an original BASIC compiler developed here, with C99 and compact C89 code generators. The interpreter is also a reference for differential testing of the compiler. We aim for observable BBC BASIC semantics, not simply syntax that looks like BASIC.
++The CLI, session APIs, application bundlers and digital-I/O interfaces work
++independently. [Brickwright](https://github.com/CrispStrobe/brickwright), where
++CrispBASIC originated, adds an editor, electrical simulation and CAD integration.
++Compiler compatibility is checked against pinned BBCSDL implementations and
++fixed expected results, including exact bytes, numeric behavior and errors.
+ 
+-CrispBASIC originated within [Brickwright](https://github.com/CrispStrobe/brickwright), which remains an important integration and test environment. The compiler, runtime, CLI, bundler and simulation interfaces are independently usable; they do not require the Brickwright GUI.
++## Choose a route
+ 
+-## What makes CrispBASIC different
+-
+-- **Run real BBC BASIC.** Native Linux processes and restricted WebAssembly workers use the upstream tokenizer and executor. Our host adapters provide source maps, raw VDU byte streams, interactive input, structured errors, cancellation, and bounded execution sessions.
+-- **Compile BASIC, rather than package an interpreter.** Our independent lexer, parser, C99 code generator and support runtime translate a documented language subset. Generated programs contain compiled control flow and functions, not a BASIC parser, evaluator or bytecode dispatch loop.
+-- **Distribute applications.** Produce Linux executables, macOS ARM64/x64 `.app` ZIPs (with optional Developer ID signing/notarization hooks), or Windows x64/ARM64 executables containing the full SDL interpreter and program. The web route produces a single offline HTML application with WASM, JavaScript, source, resources and notices. Explicit headless bundles are available too.
+-- **Share the SDL graphics path.** Stream compiled WASM output — or opt-in native compiled graphics on Linux/macOS (`--allow-native-graphics`) — into the full SDL renderer, with ordered `POINT`/`TINT`/`POS`/`VPOS`/`GET(x,y)`/`WIDTH(string$)` queries, keyboard/mouse input, waits, `SOUND` and `ENVELOPE`. Captured VDU output can also use `render` for a viewer or offline web page. [The shared interface, supported operations and target boundaries are explicit](GRAPHICS.md).
+-- **Compile for modern and historical machines.** The [34 compiler targets](COMPILATION-TARGETS.md) cover native hosts, AVR, RP2040, Espressif, STM32, micro:bit, PyBadge, WASM, Linux cross targets, CP/M, DOS, BBC/Eater 6502, FUZIX, BK, Atari TOS and CP/M-68K. Small targets use an explicit checked-integer profile.
+-- **Use the compiler and compiled WASM in browser applications.** Browser code can discover every compiler target and generate its C. The [portable application host](COMPILED-WASM.md) executes generated WASI and Brickwright WASM in Node or browser workers, with exact byte I/O, fresh state, cancellation and all 18 logical board profiles. Final C compilation still uses the selected external toolchain.
+-- **Connect software to physical-computing models.** The opt-in simulation bridge supports 18 named logical controller profiles, deterministic pin and clock traces, and custom host adapters. Brickwright can connect it to its electrical solver and CAD motor/physics world.
+-- **Test compatibility against real implementations.** Compare generated programs with pinned native and WASM BBCSDL, including numeric behavior, string operations, error locations, exact output bytes and GPIO traces. Record unsupported features rather than silently accepting different semantics.
+-
+-## Choose an execution or distribution route
+-
+-| Route | What executes | Targets |
++| Goal | Route | Current scope |
+ | --- | --- | --- |
+-| Native CLI (default) | Real BBCSDL in a headless process | Linux x86-64, ARM64, ARMv7 hard-float |
+-| `--backend wasm` | Real BBCSDL in a restricted WASM worker | Browser and Node; qualified portable CLI on Linux, macOS and Windows |
+-| `bundle` | Original BASIC source plus full SDL interpreter | Native Linux executables; single offline HTML application |
+-| `bundle --profile headless` | Original source plus restricted/console interpreter | Native console executable; restricted single-file web page |
+-| `compile` | Independently generated C99 and support runtime | Native executable or C source |
+-| `compile --target pico` / `arduino-uno` | Generated C and a real MCU cross toolchain | Pico UF2/ELF/BIN; Uno HEX/ELF |
+-| `compile --target NAME` | CrispBASIC C99 or compact C89 plus the selected C toolchain | [Target-specific firmware and OS executables](COMPILATION-TARGETS.md) |
+-| Browser `compileSource` and `createCompiledWasmSession` | Shared compiler catalog/C generation; portable WASI command host | C for all 34 targets; execution of built WASM applications and 18 logical profiles |
+-| PicoBB | Unmodified pinned PicoBB firmware executing BASIC plus our library | RP2040 console interpreter |
+-
+-The [platform support matrix](PLATFORM-SUPPORT.md), [portability guide](PORTABILITY.md) and [compiler specification](COMPILER.md) define the exact platform, language and host boundaries. A logical GPIO target is **not** a firmware target, and a successful build is not proof of execution on a physical board.
++| Run BASIC in a native console | Default CLI or native session API | BBCSDL in a Linux x86-64, ARM64 or ARMv7 hard-float process |
++| Run BASIC in a bounded worker | `--backend wasm` or WASM session API | Restricted BBCSDL in browsers and Node; portable CLI on Linux, macOS and Windows |
++| Distribute a graphical application | `bundle` | Source plus full SDL interpreter: Linux executables, macOS ARM64/x64 `.app` ZIPs, Windows x64/ARM64 executables, or a single offline HTML application |
++| Distribute a console application | `bundle --profile headless` | Source plus a console interpreter, or a restricted single-file web page |
++| Compile an independent program | `compile` / `compile --target NAME` | Generated C99 or compact C89 plus a selected external toolchain; [34 target routes](COMPILATION-TARGETS.md) |
++| Embed the compiler or run compiled WASM | `compileSource` / `createCompiledWasmSession` | C generation for every target; execution of built WASI and Brickwright WASM applications in Node/browser workers |
++| Use digital pins and simulated time | Simulation host or compiled firmware | 18 logical controller profiles; separately qualified MCU compiler/execution routes |
++| Run an interpreter on RP2040 | [PicoBB](docs/picobb.md) | Pinned console firmware plus the portable BASIC library |
++
++The compiler catalog covers modern hosts, AVR/RP2040 and SDK board families,
++WASM, Linux cross targets and thirteen compact historical-machine routes.
++Each target has its own language, memory, peripheral and toolchain contract.
++Logical GPIO simulation, artifact builds, CPU execution and physical hardware
++are separate qualification stages. See [platform support](PLATFORM-SUPPORT.md),
++[portability](PORTABILITY.md) and the [compiler specification](COMPILER.md).
+ 
+ ## Try it
+ 
+@@ -109,7 +108,8 @@
+ 
+ ### Compile to C and native code
+ 
+-Choose `compile` when you want independent generated C rather than an interpreter in your executable.
++Choose `compile` to generate C and a support runtime containing the program's
++compiled control flow and functions.
+ 
+ ```sh
+ mkdir -p .build
+@@ -120,9 +120,21 @@
+ gcc -std=c99 -O2 .build/structured.c -lm -o .build/structured
+ ```
+ 
+-The compiler supports typed numeric and string variables, arrays (including whole-array copies/arithmetic, matrix dot product `.`, and `RETURN` array parameters), user-defined structures and structure arrays (including `s{()}` parameters and `DIM(s{()})` queries), procedures and functions (including recursion, dynamic `LOCAL` and persistent `PRIVATE` scope, and single-line `DEF FN`), structured loops, conditionals, `GOTO`/`GOSUB`/`RETURN`/`ON`, scoped `ON ERROR` / `ON ERROR LOCAL` / `ERR` / `ERL` / `REPORT$`, `DATA`/`READ`/`RESTORE`, multi-segment `INPUT` prompts, `PRINT` `TAB`/`SPC` tabulation, string operations, maths, and VDU/graphics commands that emit bytes. Native builds can explicitly opt in to byte-stream and default binary-record file I/O (`--allow-file-io`, including `PRINT#`/`INPUT#`) and, on Linux/macOS, the native compiled SDL graphics pipe host (`--allow-native-graphics`); both remain refused by default. It preserves target-specific numeric and conversion behavior rather than relying on C's accidental overflow or rounding behavior.
++The C99 profile supports typed numbers and byte strings; arrays and structures;
++recursive PROC/FN calls with dynamic `LOCAL`, persistent `PRIVATE` and `RETURN`
++parameters; structured control flow and supported jumps; scoped errors;
++DATA/input; formatting; maths; and VDU/graphics output. The
++[language contract](COMPILER.md) specifies supported forms, numeric profiles
++and positioned refusals. Native builds can opt in to byte-stream and binary
++record file I/O with `--allow-file-io`, including `PRINT#`/`INPUT#`.
++
++The compact `portable-integer` profile is a separate, smaller language:
++checked signed32 arithmetic, static arrays, supported loops and static-target
++jumps, literal byte strings and console output. It has no heap strings,
++real arithmetic, PROC/FN or scoped error handlers. Its static-data and GOSUB
++limits are explicit in the [target guide](COMPILATION-TARGETS.md).
+ 
+-It is **not a full BBCSDL replacement**: unsupported constructs receive mapped diagnostics. Compiled VDU output can be displayed through the [shared SDL replay route](GRAPHICS.md):
++Compiled VDU output can be displayed through the [shared SDL replay route](GRAPHICS.md):
+ 
+ ```sh
+ node bin/crispbasic.mjs compile examples/compiler/graphics.bas -o .build/graphics
+@@ -131,7 +143,12 @@
+ node bin/crispbasic.mjs serve .build/graphics.html
+ ```
+ 
+-Replay displays captured bytes. The browser `createSDLStream` API also displays bytes from a running compiled WASM worker and answers interactive requests through the same SDL host. Both WASM compiler targets — and Linux/macOS `native` builds opting in via `--allow-native-graphics` — support pixel/cursor/character/width queries, keyboard/mouse input, waits and sound through the [typed graphics ABI](docs/compiled-graphics-abi.md). Consult [COMPILER.md](COMPILER.md) for the actual subset and numeric profiles, and [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) for native Windows/macOS and architecture qualification.
++Replay displays captured bytes. The browser `createSDLStream` API also
++connects a running compiled WASM worker to the same SDL host. Both WASM
++compiler targets, and Linux/macOS native programs opting in with
++`--allow-native-graphics`, support ordered pixel/cursor/character/width
++queries, keyboard/mouse input, waits and sound through the
++[typed graphics ABI](docs/compiled-graphics-abi.md).
+ 
+ ### Debug a compiled program
+ 
+@@ -148,8 +165,9 @@
+ values. Program input comes from `--input FILE`, leaving the terminal for
+ debug commands. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+ describes scripting, limits and process cleanup. This initial debugger covers
+-compiled native POSIX programs; Windows, WASM and interpreter debugging remain
+-outside its supported routes.
++compiled native POSIX C99 programs with scalar inspection. Arrays/structures,
++combined native graphics/debug sessions, Windows, WASM, interpreter and compact
++debugging require separate work in the [shared roadmap](docs/ack-em-roadmap.md#sc06).
+ 
+ ### Compile to microcontroller firmware
+ 
+@@ -270,7 +288,9 @@
+ 
+ ## Compatibility and qualification
+ 
+-Our goal is observable correctness across independently implemented execution paths. The actual BBCSDL interpreter is the language reference, not an approximation or an expected output generated by the compiler under test.
++Compatibility means observable behavior across independently implemented
++execution paths. Pinned BBCSDL provides the language reference; fixed expected
++results and original counterexamples preserve independent anchors.
+ 
+ - The [repository audit](AUDITING.md) inventories every tracked BASIC program, including tokenized inputs, plus shared fixtures. It compares native and binary64 C output with their corresponding real interpreter references, records supported outcomes and explicit refusals, and checks compiler generation for Pico and Uno.
+ - Native/WASM interpreter parity, source/token boundaries and source-mapped errors have separate tests. The interpreter paths share an upstream core; the independent compiler provides a distinct implementation to compare.
+@@ -278,6 +298,14 @@
+ - Board qualification uses real toolchains and two cold boots of actual firmware per fixture in MCU adapters, comparing UART output, numeric behavior, error prefixes and GPIO transitions. See [COMPILING-BOARDS.md](COMPILING-BOARDS.md).
+ - Builds and receipts retain revisions, digests, tool identities and validation scope. Missing required artifacts fail the relevant qualification gate.
+ 
++Semantic profile comparisons and artifact execution have different scopes.
++For example, `test:compiler:wasm-parity` compares generated host C with the
++WASM BBCSDL reference; it does not execute every generated WASM artifact.
++Actual WASM, native, compact-CPU and MCU package executions have their own
++gates. Supplier main, a qualified consumer pin and a release are also distinct.
++The [active plan](PLAN.md#active-intake-and-next-work) records current repairs
++and integration boundaries, including call ownership and standalone-WASM errors.
++
+ ### Test suites
+ 
+ ```sh
+@@ -311,20 +339,32 @@
+ - Full SDL web/native bundles have a different host contract from the restricted session. Native SDL needs system libraries and drivers; ARMv7 SDL requires NEON. Browser facilities remain subject to the upstream WASM host's documented limits.
+ - Source is UTF-8 text with representable Latin-1 contents; numbered and unnumbered statements must not be mixed. Source maps retain physical lines. Text takes precedence over binary in automatic file detection; explicit byte-array APIs can preserve tokenized semantics. The independent compiler rejects tokenized input. See [CLI.md](CLI.md) and [COMPILER.md](COMPILER.md).
+ - Logical pins, electrical networks, emulated MCU instructions and physical hardware are distinct environments. MCU evidence is simulation/qualification evidence, not a claim of physical-board testing. The portable library currently covers digital I/O and timing, not arbitrary peripherals.
+-- Source-level debugging and the deferred [ACK compatibility work](ACK-INTEGRATION.md) remain separate development tasks.
+-
+-## How the pieces fit
+ 
+-| Component | Purpose |
+-| --- | --- |
+-| `src/source.mjs` | Source preparation and physical-line mapping |
+-| `src/native-session.mjs`, `native/` | Native host and process lifecycle |
+-| `src/wasm-session.mjs`, `src/wasm-worker.mjs`, `wasm/` | Restricted WASM host and worker lifecycle |
+-| `src/compiler/`, `src/compiler-targets.mjs` | Independent compiler, runtime and target toolchains |
+-| `src/bundle.mjs` | Application bundling |
+-| `src/simulation-host.mjs`, `src/simulation-protocol.mjs`, `src/board-targets.mjs` | Logical device and simulation contracts |
+-| [`pico/`](pico) | PicoBB library, source lock and qualification fixtures |
+-| `upstream.lock.json`, `scripts/`, `tests/` | Reproducible inputs, builds and compatibility checks |
++## Planned ACK EM and shared toolchain work
++
++Existing compact C89 routes already use ACK for selected native targets.
++First-class EM output and the richer EM runtime are **planned**, with scoped
++owners, dependencies and acceptance tests in the
++[shared roadmap](docs/ack-em-roadmap.md) and [PLAN.md](PLAN.md):
++
++- **Compact EM first (EM03):** reuse C89 lowering through ACK C, then assemble,
++  link and execute EM44. Qualify EM22 separately with its smaller memory model.
++- **Rich EM later (EM04):** share semantic lowering with the C backend and
++  implement a direct emitter/runtime for BBC strings, arrays, scope, errors,
++  exact integers and binary64. BBC source keeps its own language semantics.
++- **Wide integers and targets (W64-1–W64-4):** adopt exact 64-bit arithmetic
++  support, separately versioned word/pointer models and native 64-bit backends.
++  Existing C99 tagged signed64 values do not establish ACK 64-bit support;
++  the compact signed32 profile remains explicit. Extended floating precision
++  requires its own profile and evidence.
++- **Shared infrastructure (SC01–SC08, EM05–EM06):** capability metadata, host
++  and debugger contracts, semantic vectors/benchmarks, provider identity,
++  reproducible and relocated packages, dependency policy, exact-artifact
++  receipts, complete browser toolchains and qualified native/foreign calls.
++
++The [ACK integration plan](ACK-INTEGRATION.md) records current consumer pins
++and dialect/source-preservation boundaries. These plans add no new usable
++EM command, machine model or target claim to the current package.
+ 
+ ## Documentation
+ 
+@@ -341,8 +381,7 @@
+ | Host portability and CPU emulation | [PORTABILITY.md](PORTABILITY.md), [CPU-EMULATION.md](CPU-EMULATION.md) |
+ | Verification | [AUDITING.md](AUDITING.md), [VALIDATION.md](VALIDATION.md) |
+ | Consumer integration and repository coordination | [BRICKWRIGHT.md](BRICKWRIGHT.md), [.github/README.md](.github/README.md), [ACK-INTEGRATION.md](ACK-INTEGRATION.md) |
+-
+-For the earlier extended session API examples and detailed command reference, see the [previous README snapshot](https://github.com/CrispStrobe/crispbasic/blob/3cf0ec84/README.md).
++| Source debugging and planned shared work | [Debugger protocol](docs/debug-protocol.md), [ACK EM and shared roadmap](docs/ack-em-roadmap.md), [PLAN.md](PLAN.md) |
+ 
+ ## Provenance and naming
+ 
+merged
+  result 100644 034da0d5ae5c8995d6608f5d90409543644f4894 docs/README.md
+  our    100644 ffc92ea77cb16b795fbde7efb1922884078ade67 docs/README.md
+@@ -1,6 +1,6 @@
+ # CrispBASIC documentation
+ 
+-CrispBASIC combines an embeddable BBCSDL-based interpreter, an independent BASIC-to-C99 compiler, standalone application bundlers and portable physical-computing interfaces. The root-level manuals remain the authoritative specifications; this directory groups the reading paths and documents routes that did not previously have their own guide.
++CrispBASIC combines an embeddable BBCSDL-based interpreter, independent BASIC-to-C99/compact-C89 compilation, standalone application bundlers and portable physical-computing interfaces. The root-level manuals remain the authoritative specifications; this directory groups the reading paths and documents routes that did not previously have their own guide.
+ 
+ All standalone shell commands below and in the linked manuals are relative to the CrispBASIC checkout unless a guide explicitly calls for the Brickwright checkout or another dependency.
+ 
+@@ -16,11 +16,12 @@
+ | Package a graphical BASIC application | [Linux SDL bundles](../SDL-BUNDLING.md), [offline HTML bundles](../SDL-WEB.md) |
+ | Package a console application | [Headless bundles](../BUNDLING.md) |
+ | Cross-build or execute on an emulated Linux CPU | [Host portability](../PORTABILITY.md), [CPU emulation](../CPU-EMULATION.md) |
+-| Compile real MCU firmware | [Pico and Uno compiler targets](../COMPILING-BOARDS.md) |
++| Compile real MCU firmware | [All compiler targets and SDK routes](../COMPILATION-TARGETS.md), [selected firmware execution gates](../COMPILING-BOARDS.md) |
+ | Run BASIC on the PicoBB interpreter on RP2040 | [PicoBB interpreter route](picobb.md) |
+ | Control simulated digital devices without the GUI | [Simulation contract](../SIMULATION.md), [named board targets](../BOARD-TARGETS.md) |
+ | Connect BASIC to an electrical circuit, canvas or robot | [Brickwright integration](../BRICKWRIGHT.md), [board solver adapter](../BOARD-SIMULATION.md), [CAD robot example](../examples/cad-robot/README.md) |
+ | Translate between portable BASIC and pseudocode | [Generator contract](../GENERATOR.md) |
++| Work on planned ACK EM output and shared 64-bit support | [Detailed shared roadmap](ack-em-roadmap.md), [active work plan](../PLAN.md), [ACK integration boundary](../ACK-INTEGRATION.md) |
+ 
+ ## Architecture and compatibility
+ 
+@@ -34,7 +35,8 @@
+ - [Validation records](../VALIDATION.md): historical runs, exact source identities and observed results.
+ - [MCU execution evidence](../COMPILING-BOARDS.md): firmware vs reference output, cold boots, pins, timing and memory limitations.
+ - [Repository CI and release workflow](../.github/README.md): baseline checks, opt-in qualification, immutable supplier adoption and release staging.
+-- [ACK integration boundary](../ACK-INTEGRATION.md): separate dialects and deferred C compatibility work.
++- [ACK integration boundary](../ACK-INTEGRATION.md): existing compact C89 routes, separate dialects and planned EM/runtime adoption.
++- [ACK EM and shared toolchain roadmap](ack-em-roadmap.md): scoped SC01–SC08, EM01–EM06 and W64-1–W64-4 work, owners, prerequisites, completion evidence and negative controls; these are planned capabilities.
+ - [Third-party notices](../THIRD-PARTY-NOTICES.md): upstream and toolchain provenance.
+ 
+ For a new feature, first identify the route that owns it. Add a language fixture or source-mapped refusal test when semantics change; add host tests for capabilities and lifecycle changes; qualify the actual artifact for a new platform. Record source and toolchain identities, output and exit status, and explicit limitations. Do not equate source preparation, C generation, linking, logical simulation, CPU execution and physical hardware testing.
+added in remote
+  their  100644 905f7fa841258a7e38a366b8178a0420e50fb6d1 docs/ack-em-roadmap.md
+@@ -0,0 +1,420 @@
++# ACK EM and shared toolchain roadmap
++
++Status: scoped work, 2026-12-03. This document adds a development programme;
++it does not add an EM target, an ACK-compatible rich runtime, a new debugger,
++or a 64-bit machine model to the current package.
++
++The inspected implementation baseline is
++[`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63),
++the merge of [#67](https://github.com/CrispStrobe/crispbasic/pull/67).
++The separately qualified external-corpus and Brickwright supplier remains
++`944b88cc20b0e32944dd66f010fce2d395cec4c1`. Re-read live refs and PRs before
++implementation; these recorded identities are an intake snapshot.
++
++## Ownership and the shared task IDs
++
++The canonical cross-repository task IDs are shared with
++[ACK's roadmap](https://github.com/CrispStrobe/ack/blob/docs/shared-em-64bit-roadmap-20261203/doc/SHARED-TOOLCHAIN-ROADMAP.md)
++and [Cowgol's roadmap](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/doc/ack-em-roadmap.md).
++The linked branch records the coordinated planning change. Each repository
++owns its implementation and qualification; a checked item in another
++repository does not establish support here.
++
++| Work | Owning implementation | CrispBASIC responsibility |
++| --- | --- | --- |
++| SC01–SC08 | All three suppliers; Brickwright owns its consumers | Adopt shared metadata, tests and host contracts while preserving BBC semantics and existing APIs |
++| EM01 | ACK | Consume the versioned external EM, runtime and profile contract; supply compiler requirements and negative fixtures |
++| EM02 | Cowgol | Use its direct-backend experience and shared fixtures; do not compile BASIC through Cowgol |
++| EM03 | CrispBASIC | Compact C89 → ACK C → EM44, then separately qualified EM22 |
++| EM04 | CrispBASIC, with ACK runtime/ABI support | Shared semantic lowering, direct EM emission and a qualified rich BBC-compatible runtime |
++| EM05 | ACK packaging plus each supplier and Brickwright | Complete browser stage delivery and actual compiled-application execution |
++| EM06 | ACK backends plus each language/runtime owner | Native output and explicitly specified mixed-language calls |
++| W64-1 | ACK toolchain/runtime/VM owners | Exact wide-integer requirements and cross-language regression inputs |
++| W64-2 | ACK data-model, image and runtime owners | Explicit adoption of separately versioned word/pointer/address models |
++| W64-3 | ACK native backend/runtime owners | Qualify CrispBASIC output on delivered Linux x86-64/AArch64 routes; macOS/Windows remain separate ABI routes |
++| W64-4 | CrispBASIC and Cowgol; Brickwright owns editor adoption | Exact values, serialization, profiles, debugger displays and consumer qualification |
++
++Preserve independent language implementations. Shared EM and infrastructure
++do not make BBC BASIC, ACK BASIC, Cowgol, C, Pascal or Modula-2 interchangeable.
++No step translates BBC source to ACK BASIC or changes the existing interpreter
++and C99/compact language contracts without explicit qualification.
++
++## Implementation order and existing work
++
++1. **P0: reconcile current repairs and specify interfaces.** Preserve #67 and
++   the original probes. At this intake, [#68](https://github.com/CrispStrobe/crispbasic/pull/68)
++   owns scalar-structure call cleanup and its policy repair;
++   [#69](https://github.com/CrispStrobe/crispbasic/pull/69) owns standalone-WASM
++   longjmp selection; [#70](https://github.com/CrispStrobe/crispbasic/pull/70)
++   composes those histories with present-null binding work and actual-WASM
++   coverage. Inspect their live state and preserve their histories rather
++   than recreate overlapping fixes. Their existence is not completed
++   current-base qualification. Agree EM01, SC01 and receipt fields first.
++2. **P1: deliver the bounded EM03 vertical slice.** Emit, assemble/link and
++   execute compact EM44 with the real ACK tools and runtime. Establish exact
++   artifact execution, source maps and output-preserving failure before
++   extending language coverage. Run the independent SC03/SC07 anchors.
++3. **P2: qualify EM22, distribution and consumers.** Complete the smaller
++   memory model separately, SC04/SC05 package and dependency work, and EM05
++   browser stages. SC02/SC06 host/debug contracts may proceed independently.
++4. **P3: deliver EM04 in semantic slices.** Extract shared lowering without
++   changing existing C output, then implement the direct EM backend and rich
++   runtime. Exact 64-bit arithmetic requires W64-1 or qualified software
++   helpers; binary64 is not an integer substitute. Strings, arrays,
++   structures, scope, errors and host I/O each need their own acceptance.
++5. **P4: adopt expanded models and native backends.** Follow W64-2/W64-3 with
++   W64-4 and EM06 qualification. Keep 64-bit values, 64-bit pointers and
++   native 64-bit instruction sets as distinct capabilities. Extended
++   precision is a separate declared profile, not an implied binary64 upgrade.
++
++Release preparation and existing Priority 14 semantic repairs in
++[PLAN.md](../PLAN.md) continue independently. These tasks do not weaken the
++current merge policy, reinterpret old receipts or repin a consumer merely
++because a new supplier revision exists.
++
++## EM03
++
++**Compact C89 bridge — owner: CrispBASIC; prerequisites: EM01, SC01 and the
++existing compact language contract. Priority: P1, followed by EM22 at P2.**
++
++### Implementation scope
++
++- Reuse `parseCompilerSource`, `generateCompactC` and the checked signed32
++  runtime in `src/compiler/compact.mjs`. Add an explicit EM target/driver and
++  neutral byte-console adapter rather than relabel a CP/M or DOS image.
++- First use EM44, with its declared word/pointer/long widths and selected ACK
++  C implementation. The current CLI can generate a generic compact host C
++  translation unit, but a first-class EM target and its qualification are
++  still unimplemented.
++- Deliver separately identified stages: generated C; textual or compact EM
++  object as defined by EM01; linked executable image; actual runner result.
++  An emitted `.e` file does not establish a runnable package.
++- Preserve the current subset: signed32 values, checked operators, static
++  arrays, supported structured control flow, static-target GOTO/GOSUB/ON,
++  literal byte strings and console formatting. Preserve its 32-entry GOSUB
++  bound and 32 KiB static-data ceiling until a separately named profile is
++  qualified. PROC/FN, heap strings, real arithmetic, INPUT, DATA/READ, scoped
++  error handlers and unsupported peripherals retain positioned refusals.
++- Retain physical/BASIC source coordinates and original source identity in
++  metadata. Do not silently use C line numbers as BASIC debugger positions.
++- Add EM22 only after EM44 execution succeeds. Keep 16-bit address-space,
++  stack, linked-image and runtime limits explicit while computing signed32
++  values with the required multiword operations/helpers.
++
++### Completion and negative controls
++
++- [ ] Real ACK C, assembler and linker produce authenticated EM44 artifacts;
++      the full supported ACK runner executes the unchanged compact corpus.
++- [ ] Exact stdout/stderr/exit results agree with independent anchors and the
++      existing host-C compact implementation. Include signed minima,
++      multiplication/division boundaries, shift counts, descending loops,
++      repeated DIM, invalid indices, GOSUB exhaustion, NUL/high bytes and CRLF.
++- [ ] Unsupported source forms fail before publishing an output. A failed
++      build, wrong provider, truncated image, unresolved symbol or incompatible
++      word/pointer profile leaves the previous output intact.
++- [ ] The receipt distinguishes emission, linking and execution and binds
++      the actual source, toolchain, runtime libraries and runner identities.
++- [ ] EM22 repeats those gates with independent capacity, stack and
++      cross-model refusals; EM44 success alone cannot close this checkbox.
++- [ ] Any compact-EMVM route is separately admitted against its actual opcode,
++      integer, float, monitor-call and memory support. Full `em_int`
++      qualification does not qualify the compact VM.
++
++Likely implementation surfaces: `src/compiler/compact.mjs`,
++`src/compiler/compact-platforms.mjs`, `src/compiler-target-catalog.mjs`,
++`src/compiler-compact-targets.mjs`, a dedicated EM driver/validator,
++`tests/compiler-compact*.test.mjs` and the target/package documentation.
++The ACK supplier lock in `scripts/install-ack-c.sh` requires a deliberate,
++qualified refresh; its older pin must not be changed as incidental cleanup.
++
++## EM04
++
++**Shared lowering and rich EM runtime — owner: CrispBASIC; prerequisites:
++EM01, EM03, current semantic repairs, SC03/SC07 and W64-1 where needed.
++Priority: P3.**
++
++### Shared lowering before a second backend
++
++The parser already produces a common representation. The current C99
++generator also performs semantic work, including evaluation order, dynamic
++binding capture, call staging and error-cursor updates. Extract that work into
++an explicitly tested lowering layer used by C and EM. Model owned/borrowed
++values, pending arguments, normal return versus error cleanup, aliasing,
++type/range conversions, source coordinates and host effects before emission.
++
++Preserve the current C backend and use it as an independent execution path.
++Move one coherent operation family at a time; require unchanged generated C
++where the refactor has no intended semantic effect. Do not put BBC-specific
++type or scope rules into ACK's generic EM implementation.
++
++### Runtime and numeric contract
++
++The full compiled language needs explicit runtime implementations for byte
++strings, dynamic arrays, structures, PROC/FN calls, recursive dynamic LOCAL
++scope, PRIVATE persistence, RETURN arguments, DATA, input, formatting and
++scoped errors. Generic allocation and libc calls do not implement those
++semantics. A direct EM emitter may call ACK-compatible C/EM support routines;
++that design must be compared with a bounded C89-runtime adaptation before
++duplicating an entire runtime.
++
++The existing binary64 profile still retains exact tagged signed64 integers.
++Current EM44 has no automatic 64-bit C integer guarantee, and the full EM
++interpreter's currently admitted integer operations are narrower than its
++binary64 floating operations. Plan W64-1/helper support explicitly. Never
++replace exact integers with JavaScript Number, 32-bit long or binary64 real
++storage merely to make a frontend accept the program.
++
++Preserve all of the following before advertising the rich profile:
++
++- Exact signed/unsigned helper arithmetic, comparisons, shifts, conversions,
++  decimal parsing/printing, constants and full-width bit patterns; BBC's
++  documented integer/real promotion and typed-destination rules remain its
++  language contract.
++- Binary64 rounding, signed zero, subnormals, math/range failures and
++  reference-specific error identity. Native x87/extended behavior is a
++  separate later profile with explicit representation and oracle evidence.
++- Argument order and captured bindings, including failures in later scalar,
++  array, structure and RETURN arguments; zero retained-allocation growth
++  across repeated caught failures.
++- ON ERROR/LOCAL/OFF, ERR/ERL/REPORT$, source continuations and cleanup before
++  nonlocal control transfer. A VM trap or setjmp/longjmp primitive alone is
++  insufficient. Preserve original failures from #63–#70 and any later
++  ordinary-scalar-call residual instead of substituting easier fixtures.
++- Explicit host functions for console, clocks, files, GPIO and graphics.
++  Unsupported hosts continue to refuse those operations; runtime/GUI
++  facilities are not inferred from EM instruction acceptance.
++
++### Completion and negative controls
++
++- [ ] Shared lowering passes existing native and WASM-reference semantic
++      suites and unchanged compact refusal checks; nonsemantic moves preserve
++      generated C/source maps or explain each intended difference.
++- [ ] Direct EM executes fixed and external-corpus originals through the
++      declared runner, independently compared with existing C and BBCSDL.
++      Record unsupported constructs individually, not as passing executions.
++- [ ] Each runtime slice includes successful and failing execution,
++      ownership/lifetime controls, exact errors and resource exhaustion.
++- [ ] Wide-integer and binary64 capability checks reject insufficient
++      frontends, helpers, runtimes or VMs. Values above 2^53 and boundary
++      bit patterns survive computation, transport and inspection exactly.
++- [ ] The rich profile is advertised only for the target/runner cells that
++      passed actual execution; compact and extended profiles remain explicit.
++
++## EM05
++
++**Browser stage delivery — ACK owns its stages/package; CrispBASIC owns its
++compiler adapter; Brickwright owns editor integration. Priority: P2/P3;
++prerequisites: EM01/EM03, SC02, SC04 and SC07.**
++
++- [ ] Specify and ship every needed stage, including any EM assembler,
++      optimizer, linker, runtime archive and executable runner. A browser-safe
++      BASIC-to-C or BASIC-to-EM frontend alone is not an offline build chain.
++- [ ] Execute the exact shipped package through real Node and browser workers;
++      verify imports, URLs/MIME, versions, notices and no undeclared host
++      tools/network dependency. Keep the full EM interpreter and compact VM
++      as distinct runner capabilities.
++- [ ] Preserve authored BBC source, dialect choice, source maps, input and
++      cancellation through editor save/restore and target changes. Do not
++      reinterpret BBC BASIC as ACK BASIC on route selection.
++- [ ] Prove fresh state after success, compiler failure, timeout, malformed
++      output and cancellation; stale replies cannot mutate a new session.
++      Include the existing standalone-WASM handler counterexample where that
++      route is part of the composed package, without duplicating #69/#70.
++
++## EM06
++
++**Native outputs and mixed-language ABI — ACK owns backend/runtime delivery;
++CrispBASIC owns its lowering and wrappers. Priority: P2 for selected existing
++targets, P4 for new 64-bit targets; prerequisites: EM01/EM03 or EM04 and SC07.**
++
++- [ ] Qualify selected EM-generated native applications using the actual
++      target startup, object/archive format, linker and OS/board adapter.
++      An EM program does not automatically work on every ACK target.
++- [ ] Specify scalar widths, signedness, parameter/result passing, stack
++      alignment, symbols, register preservation and error propagation for
++      mixed calls. Begin with fixed-width scalars and explicit byte-buffer
++      lengths. BBC string/array/structure descriptors require wrappers and
++      ownership rules; they are not foreign-language ABI structs by default.
++- [ ] Execute cross-language calls in both directions with independent expected
++      results. Include wrong-model, malformed-length, nested-call and error
++      cleanup controls; retain each language's overflow and scope behavior.
++- [ ] Measure linked code/data/stack requirements and preserve existing small
++      target capacity refusals. Native output on one CPU/OS is not evidence
++      for another ABI or for physical hardware.
++
++## W64-4
++
++**Wide-integer and model adoption — owner: CrispBASIC; ACK owns W64-1/2/3;
++Brickwright owns consumer adoption. Priority: P3/P4.**
++
++| Dependency | CrispBASIC work and acceptance |
++| --- | --- |
++| W64-1: exact 64-bit values on existing models | Consume qualified arithmetic/helper and frontend support; test signed minimum/maximum, unsigned high bit, shifts 0/31/32/63, divide/remainder boundaries, parsing, formatting, constant folding and integer/real conversions. Preserve exact values in descriptors and debugger/session transports. |
++| W64-2: 64-bit word/pointer/address models | Define a separately named profile and versioned artifacts; validate layout/alignment/relocations, size/address overflow and memory limits. Reject cross-model objects/runtime archives before execution. Exact 64-bit values alone do not enable 64-bit pointers. |
++| W64-3: native 64-bit outputs | Adopt ACK's qualified Linux x86-64 and AArch64 routes after startup, libc/runtime, objects and ABI are delivered. macOS Mach-O/signing and Windows PE/ABI/package execution require their own gates. Running a 32-bit compiler on a 64-bit host is not native 64-bit output. |
++
++- [ ] Freeze the language contract for each wider profile before enabling it;
++      preserve `portable-integer` signed32 and existing C99 numeric behavior.
++- [ ] Run wide-value cross-model regressions through native and browser hosts;
++      serialization uses exact strings/bytes/BigInt-aware boundaries, never
++      an implicit lossy JSON number conversion.
++- [ ] Qualify runtime allocation, descriptor sizes, source debugging, package
++      relocation and consumer assets on each delivered model.
++- [ ] Record explicit exclusions for targets that cannot provide the requested
++      representation or fit the runtime. No blanket all-target 64-bit claim.
++
++## SC01
++
++**Capability/target/profile schema — joint suppliers; local owner: CrispBASIC
++compiler catalog and host maintainers. Priority: P0/P1.**
++
++- [ ] Version a common description of source language/profile, frontend and
++      backend, word/pointer/numeric widths, artifact format, startup/OS ABI,
++      console/clock/GPIO/graphics/file/debug capabilities and resource limits.
++- [ ] Represent emission, compilation, linking, actual VM/CPU execution,
++      consumer integration and physical-board evidence independently, with
++      revision-bound receipts. Current 34 compiler routes and 18 logical
++      board profiles must not collapse into one support count.
++- [ ] Reconcile `compiler-platforms/target-reference.json`,
++      `src/compiler/sdk-boards.json`, the target catalog and ACK installer
++      pins against owning suppliers; retain explicit aliases and ABI
++      differences. Wrong target/profile pairs fail closed in schema and tests.
++
++## SC02
++
++**Host ABI and lifecycle conformance — joint suppliers; local owner:
++CrispBASIC session, graphics and simulation maintainers. Priority: P1/P2.**
++
++- [ ] Specify common console bytes, input, exit/errors, cancellation, clocks,
++      GPIO latch/read distinctions and typed graphics requests as versioned
++      capability contracts. Preserve language-specific adapters and current
++      revisioned CrispBASIC graphics/simulation APIs.
++- [ ] Share conformance fixtures for fresh state, process/worker cleanup,
++      timeout of non-yielding loops, output/request limits, duplicate replies,
++      disposal and late side effects. Keep host limits outside BASIC handlers.
++- [ ] Validate unsupported host operations, malformed values, byte payloads
++      and ordering before effects. Clock/GPIO simulation must not be reported
++      as MCU instruction execution or physical-board evidence.
++
++## SC03
++
++**Semantic regression catalogue and comparable benchmarks — joint compiler
++owners; CrispBASIC owns BBC expectations. Priority: P1 onwards.**
++
++- [ ] Share problem descriptions, source provenance and independent vectors
++      for integer/float boundaries, decimal conversion, byte I/O, arrays,
++      calling conventions, errors, cleanup and loader failures. Each language
++      has its own source and expected semantics; do not impose BBC behavior
++      on C/Cowgol or copy compiler-produced expected output as an oracle.
++- [ ] Keep semantic profile parity separate from emitted-artifact execution.
++      `test:compiler:wasm-parity` currently compares generated host C with the
++      WASM BBCSDL reference; it does not execute every generated WASM artifact.
++      Add representative error/ownership/I/O cases to actual packaged runs.
++- [ ] Measure cold startup, compile time, generated code/data size, peak
++      memory/stack and execution time on identical declared tasks and targets.
++      Record tool versions, optimization, sample counts and uncertainty;
++      distinguish frontend/runtime/package costs and preserve raw results.
++- [ ] Use independent compiler/assembler/VM references where useful, with
++      optional reference tools classified under SC05. Preserve counterexamples
++      and negative controls; reference crashes are not successful anchors.
++
++## SC04
++
++**Provider identity, output preservation and reproducible packages — joint
++build/package owners. Priority: P1/P2.**
++
++- [ ] Record the actual compiler/assembler/linker/provider path, version and
++      digest; reject incompatible providers rather than silently fall back.
++      Check input/output aliases, validate staged artifacts and atomically
++      publish only after success, retaining previous output on failure.
++- [ ] Repeat builds in clean, independent directories with recorded inputs,
++      seeds, archive order, modes and timestamps. Separate deterministic
++      generated source/object/image claims from normalized archive claims;
++      differing receipts/signatures do not become unexplained byte matches.
++- [ ] Execute extracted packages after moving them to a new directory without
++      source/build trees or accidental installed dependencies. Validate assets,
++      notices, runtime archives and actual command entry points on each host.
++- [ ] Preserve producer-owned bootstrap/rebuild proofs where applicable and
++      adopt verified artifacts, not unpublished mutable build directories.
++      Corruption, missing files, stale helpers and unsuccessful long→short
++      rebuilds must fail without leaving apparently valid output.
++
++## SC05
++
++**Dependency policy by production path — joint suppliers; local owner:
++CrispBASIC build/runtime maintainers. Priority: P0 inventory, P2 replacement.**
++
++- [ ] Inventory each frontend, compiler, assembler, linker, SDK, linked helper,
++      runtime archive and shipped payload by source/version/license and role:
++      default production, explicit optional build, test/reference or distributed.
++- [ ] Apply the requested policy: normal production paths use permitted
++      permissive components; GPL/copyleft tools remain explicit optional
++      build/reference paths. Record and replace remaining default dependencies
++      with proven alternatives before declaring the policy complete.
++- [ ] Audit current external GCC/AVR GCC, SDCC, FCC, cc65, ACK, PlatformIO SDK
++      and Emscripten/Clang routes individually, including linked support and
++      redistribution terms. Original BSD source and a non-vendored tool do
++      not by themselves prove the whole production path meets the policy.
++- [ ] Keep useful independent oracles optional, preserve upstream notices and
++      source identities, and require byte/behavior/resource parity before
++      switching a default provider. License classification does not substitute
++      for working output, and a passing output does not settle provenance.
++
++## SC06
++
++**Source debugger and stepper protocol — joint suppliers; CrispBASIC owns its
++hooks, Brickwright owns the Code-tab UI. Priority: P2 onwards.**
++
++- [ ] Build on the implemented POSIX native C99 debugger and preserve its
++      physical/BASIC line selection, step/next/out, scalar inspection,
++      cancellation and unchanged non-debug output.
++- [ ] Agree versioned source locations, stop reasons, call/frame identity,
++      exact values and capability discovery; add EM, WASM and interpreter
++      adapters separately. Define arrays/structures, pause/reset and combined
++      graphics/debug transport explicitly rather than infer them from run/stop.
++- [ ] Exercise scoped errors, recursion, cancelled inspection, malformed
++      packets, byte strings and integers above 2^53. Verify the actual editor
++      stepper against shipped supplier assets and retain unsupported-platform
++      refusals until their transports are qualified.
++
++## SC07
++
++**Exact-source/artifact qualification and supplier adoption — joint suppliers;
++external corpus/Brickwright own their integration gates. Priority: P0 onwards.**
++
++- [ ] Standardize receipts for source commit/tree, dirty-input hashes, manifest,
++      toolchain/runtime/provider identities, actual output bytes, stage,
++      runner/host, budgets and successful/failed/skipped scope.
++- [ ] Bind each selected CI job to its immutable initial checkout and actual
++      tested head/base/tree. Missing prerequisites and required skipped jobs
++      remain failures; earlier or mutable PR metadata cannot qualify new code.
++- [ ] Authenticate downloaded/extracted artifact bytes and execute the exact
++      consumer package. Track supplier main, release, corpus pin, consumer
++      pin and deployed editor as separate states, with regression preservation
++      and source-draft restoration tests on each deliberate adoption.
++- [ ] Refresh ACK/Cowgol reference locks only through reviewed adoption with
++      unchanged anchors, capacities and previous acceptance sets. Preserve
++      private corpus provenance without publishing its sources or derivatives.
++
++## SC08
++
++**Generated current-status documentation — joint suppliers; local owner:
++CrispBASIC documentation/catalog maintainers. Priority: P1/P2.**
++
++- [ ] Produce concise current capability tables from versioned catalogs and
++      verified receipts, retaining commit/date/scope. Keep historical receipts
++      immutable and link them instead of restating their results as current.
++- [ ] Validate agreement between README, PLAN, ACK-INTEGRATION, architecture,
++      target/platform guides and package metadata. Planned EM/64-bit routes
++      must not appear as available commands or completed support.
++- [ ] Keep developer plans actionable with owner, prerequisites, completion
++      evidence and residuals. Use separate counts for source tests, semantic
++      comparisons, artifacts and executions; overlapping suites are not added.
++
++## Completion record for future implementations
++
++Each implementation should record the canonical task ID, exact source and
++base, affected capabilities, independent baseline/counterexample, commands,
++artifact identities and actual executions, preserved limitations, and the
++owning consumer's adoption status. The existing qualification and merge policy
++still applies. This planning change leaves every implementation checkbox open.

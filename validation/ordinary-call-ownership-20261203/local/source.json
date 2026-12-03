@@ -1,0 +1,15 @@
+{
+  "name": "source",
+  "command": [
+    "npm",
+    "test"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "30911e1152416b394be956e0ac655cbb707031ed",
+  "tree": "571e3f1c130760b0039112f4f5c3088d06a84535",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:27:36.416303+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 76.73348900499877,
+  "finishedAt": "2026-12-03T07:28:53.149846+00:00"
+}

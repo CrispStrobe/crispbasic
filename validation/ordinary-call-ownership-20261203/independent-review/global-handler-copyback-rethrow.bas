@@ -1,0 +1,15 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL n%
+n%=1
+ON ERROR LOCAL ENDPROC
+s$=FNtake$(n%)
+ENDPROC
+DEF FNtake$(RETURN q)
+ON ERROR LOCAL RESTORE ERROR:ERROR 77,"copyback"
+q=1E100
+=STRING$(128,"result")

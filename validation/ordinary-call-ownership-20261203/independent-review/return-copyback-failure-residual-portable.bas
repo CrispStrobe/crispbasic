@@ -1,0 +1,14 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL a$,n%
+a$="caller":n%=1
+ON ERROR LOCAL ENDPROC
+PROCtake(a$,n%)
+ENDPROC
+DEF PROCtake(RETURN p$,RETURN q)
+p$=STRING$(128,"result"):q=4294967296
+ENDPROC

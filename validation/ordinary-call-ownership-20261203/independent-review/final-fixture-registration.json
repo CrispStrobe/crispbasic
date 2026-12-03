@@ -1,0 +1,63 @@
+{
+  "entry": 24,
+  "returns": 17,
+  "total": 41,
+  "allocationProbes": 20,
+  "expectedCoreTests": 123,
+  "originalEntryByteIdentical": true,
+  "originalReturnByteIdentical": true,
+  "portableCompanions": [
+    {
+      "name": "return-copyback-failure-residual-portable",
+      "match": true
+    },
+    {
+      "name": "return-array-copyback-before-later-conversion-portable",
+      "match": true
+    },
+    {
+      "name": "function-string-result-before-copyback-error-portable",
+      "match": true
+    },
+    {
+      "name": "completed-reverse-string-copyback-before-failure-portable",
+      "match": true
+    },
+    {
+      "name": "own-local-handler-recovers-copyback-portable",
+      "match": true
+    },
+    {
+      "name": "own-local-handler-recovers-function-copyback-portable",
+      "match": true
+    },
+    {
+      "name": "copyback-error-partial-state-portable",
+      "match": true
+    },
+    {
+      "name": "nested-function-result-before-inner-copyback-error-portable",
+      "match": true
+    },
+    {
+      "name": "global-handler-copyback-rethrow-portable",
+      "match": true
+    },
+    {
+      "name": "handler-state-no-copyback-portable",
+      "match": true
+    },
+    {
+      "name": "handler-state-body-local-and-handler-portable",
+      "match": true
+    },
+    {
+      "name": "handler-state-partial-copyback-portable",
+      "match": true
+    },
+    {
+      "name": "handler-state-function-result-portable",
+      "match": true
+    }
+  ]
+}

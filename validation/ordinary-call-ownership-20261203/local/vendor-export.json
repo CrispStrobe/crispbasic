@@ -1,0 +1,15 @@
+{
+  "name": "vendor-export",
+  "command": [
+    "node",
+    ".github/scripts/check-vendor-export.mjs"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "47d9b37b1a85206b4e90fd4af07975acf1e4c432",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:33:45.496699+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 26.26888856699952,
+  "finishedAt": "2026-12-03T07:34:11.765611+00:00"
+}

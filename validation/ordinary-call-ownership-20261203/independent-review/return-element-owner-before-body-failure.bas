@@ -1,0 +1,15 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL a$()
+DIM a$(0)
+a$(0)=STRING$(128,"x")
+ON ERROR LOCAL ENDPROC
+PROCtake(a$(0))
+ENDPROC
+DEF PROCtake(RETURN t$)
+ERROR 99,"body"
+ENDPROC

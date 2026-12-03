@@ -1,0 +1,9 @@
+a$="caller":n%=1
+ON ERROR PRINT REPORT$:END
+PROCtake(a$,n%)
+PRINT a$;":";n%
+END
+DEF PROCtake(RETURN p$,RETURN q)
+ON ERROR LOCAL q=2:ENDPROC
+p$="result":q=4294967296
+ENDPROC

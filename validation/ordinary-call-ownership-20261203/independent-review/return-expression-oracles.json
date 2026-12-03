@@ -1,0 +1,34 @@
+[
+  {
+    "name": "return-expression-local",
+    "source": "n%=1\nON ERROR PRINT \"outer:\";REPORT$:END\ns$=FNtake$(n%)\nPRINT s$;\":\";n%\nEND\nDEF FNtake$(RETURN q)\nON ERROR LOCAL q=2:=\"handled\"\n=FNbad$\nDEF FNbad$\nERROR 99,\"expression\"\n=\"\"\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "handled:2\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "handled:2\r\n"
+      }
+    ]
+  },
+  {
+    "name": "return-expression-local-scope",
+    "source": "a$=\"actual\":n%=1:p$=\"formal\":q=3:l$=\"outer\"\nON ERROR PRINT \"outer:\";REPORT$:END\ns$=FNtake$(a$,n%)\nPRINT s$;\":\";a$;\":\";n%;\":\";p$;\":\";q;\":\";l$\nEND\nDEF FNtake$(RETURN p$,RETURN q)\nLOCAL l$\nl$=\"inside\"\nON ERROR LOCAL p$=\"handled\":q=2:=p$\n=FNbad$\nDEF FNbad$\nERROR 99,\"expression\"\n=\"\"\n",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "handled:handled:2:formal:3:outer\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "handled:handled:2:formal:3:outer\r\n"
+      }
+    ]
+  }
+]

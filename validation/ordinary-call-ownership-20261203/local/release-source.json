@@ -1,0 +1,19 @@
+{
+  "name": "release-source",
+  "command": [
+    "npm",
+    "run",
+    "verify:release",
+    "--",
+    "--json",
+    "--require-clean-git"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "47d9b37b1a85206b4e90fd4af07975acf1e4c432",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:33:45.487959+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 2.6761644540001726,
+  "finishedAt": "2026-12-03T07:33:48.164148+00:00"
+}

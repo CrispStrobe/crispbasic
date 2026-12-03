@@ -1,0 +1,17 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL a$()
+DIM a$(0)
+a$(0)=STRING$(128,"x")
+ON ERROR LOCAL ENDPROC
+PROCtake(a$(FNfail))
+ENDPROC
+DEF FNfail
+ERROR 99,"index"
+=0
+DEF PROCtake(RETURN t$)
+ENDPROC

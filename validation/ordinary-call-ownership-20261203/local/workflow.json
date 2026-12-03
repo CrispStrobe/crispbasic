@@ -1,0 +1,18 @@
+{
+  "name": "workflow",
+  "command": [
+    "node",
+    "--test",
+    ".github/tests/auto-merge.test.mjs",
+    ".github/tests/release-workflow.test.mjs",
+    ".github/tests/windows-arm64-compiler.test.mjs"
+  ],
+  "cwd": "/workspace/scratch/feec7adc560f/crispbasic",
+  "commit": "47d9b37b1a85206b4e90fd4af07975acf1e4c432",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244",
+  "gitStatus": "",
+  "startedAt": "2026-12-03T07:33:20.280142+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 1.0765548030012724,
+  "finishedAt": "2026-12-03T07:33:21.356726+00:00"
+}

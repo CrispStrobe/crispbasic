@@ -1,0 +1,12 @@
+[
+  {
+    "numericProfile": "native-bbcsdl",
+    "identical": true,
+    "generatedSha256": "995f20d48a2329c826de170e328a3f884af1da8b885df8075535678f3fe0ec29"
+  },
+  {
+    "numericProfile": "binary64",
+    "identical": true,
+    "generatedSha256": "dd0c7882092d9f167a92a85c3f61075bc534fdb3efdff67bb58be00c8157f236"
+  }
+]

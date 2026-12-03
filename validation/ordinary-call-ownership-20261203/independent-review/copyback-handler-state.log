@@ -1,0 +1,4 @@
+handler-state-no-copyback [{"backend":"native","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"},{"backend":"wasm","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"}]
+handler-state-body-local-and-handler [{"backend":"native","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"},{"backend":"wasm","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"}]
+handler-state-partial-copyback [{"backend":"native","status":"completed","output":"20:result:1:result:1E100:outer\r\n"},{"backend":"wasm","status":"completed","output":"20:result:1:result:1E100:outer\r\n"}]
+handler-state-function-result [{"backend":"native","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"},{"backend":"wasm","status":"completed","output":"20:actual:1:result:1E100:outer\r\n"}]
