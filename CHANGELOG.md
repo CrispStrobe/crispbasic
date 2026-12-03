@@ -11,6 +11,17 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **Standalone Wasm error handlers**: preserves PR #69's conditional native
+  Wasm longjmp support for Emscripten builds. The original local/global handler
+  program now runs through production direct/worker hosts and is required in
+  the existing portable and browser qualification matrices. Nontrapping builds
+  and the separate direct clang/WASI contract remain unchanged.
+- **Existing empty array bindings**: whole-array `SWAP` preserves matching
+  declared types, descriptor/string ownership and null bindings. A present-null
+  left matrix operand reports `Syntax error` at the correct continued record,
+  releasing pending values without committing the destination. Thirty-nine
+  independently anchored programs preserve the original counterexamples and
+  distinguish these bindings from unqualified bare LOCAL markers.
 - **Scalar-structure call cleanup**: trapped errors during argument evaluation
   or reverse parameter binding release saved formals and evaluated actuals for
   calls with scalar structure parameters. The original repeated DATA failure

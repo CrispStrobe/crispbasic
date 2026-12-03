@@ -53,6 +53,23 @@ and reserves 512 bytes for stack; that
 reservation is not proof that an arbitrary recursive or allocation-heavy
 program fits the board.
 
+### Standalone WebAssembly error handlers
+
+For `wasm32-wasi` and `wasm32-brickwright`, Emscripten builds of generated
+programs using BASIC error trapping select native Wasm exceptions and
+`SUPPORT_LONGJMP=wasm`. This keeps `ON ERROR` and `ON ERROR LOCAL` transfers
+inside the standalone module, without JavaScript `invoke_*` imports.
+Nontrapping builds retain their existing flags and import contract.
+
+`npm run verify:compiled-wasm` and `npm run test:compiled-wasm:browser` require
+the local/global handler program on both targets alongside all 28 earlier
+applications. The existing direct/worker, five-host artifact-reuse and
+Chromium/Firefox/WebKit gates execute the resulting 30-application matrix.
+The separate direct clang/WASI qualification retains its 28 nontrapping
+applications; this change does not add a clang setjmp/longjmp implementation.
+Current-candidate hosted qualification with pinned Emscripten 3.1.64 remains
+required; local execution with another toolchain version is separate evidence.
+
 ## Source debugging
 
 `compileSource(source, {target: 'native', debug: true})` adds the version-1
@@ -716,8 +733,19 @@ Failed whole-array operand resolution releases staged values and the retained
 destination without committing a partial result; earlier operand effects
 remain observable. String bounds, axes and indexes release rejected ownership.
 
-Present-null whole-array SWAP and null dot operands remain separate gaps;
-the native reference faults for some right-null-dot programs. Exact
+Whole-array `SWAP` can exchange an existing empty binding with a dimensioned
+array, another empty binding or itself. Declared element types must match;
+a type error leaves both bindings unchanged. Failed lookup still does not
+create a missing name. The existing LOCAL/PRIVATE/formal-array SWAP refusals
+remain in force.
+
+An existing empty binding on the left of matrix `.` reports error 16
+(`Syntax error`), retaining the right operand's closing BASIC record without
+evaluating later operands or changing the destination. This covers bindings
+created by failed declaration/write, PRIVATE and RETURN destinations. A bare
+LOCAL marker has different reference behavior and is outside this correction;
+native crashes and WASM disagreements for LOCAL or right-null dot operands
+remain diagnostic evidence, not successful parity anchors. Exact
 counterexamples, qualification scope and remaining DATA parser limits are in
 [PLAN Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
 

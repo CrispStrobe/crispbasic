@@ -15,11 +15,14 @@ import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
 import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
-const args = process.argv.slice(2);
-if (args.length && (args.length !== 2 || args[0] !== '--directory')) {
-    throw new TypeError('Usage: node scripts/test-compiled-wasm-browser.mjs [--directory DIR]');
+const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
+for (let index = 2; index < process.argv.length; ++index) {
+    const option = process.argv[index];
+    if (option === '--error-trapping') options.errorTrapping = true;
+    else if (option === '--directory' && process.argv[index + 1]) options.directory = process.argv[++index];
+    else throw new TypeError('Usage: node scripts/test-compiled-wasm-browser.mjs [--error-trapping] [--directory DIR]');
 }
-const directory = await realpath(resolve(root, args[1] || '.build/compiled-wasm-applications'));
+const directory = await realpath(resolve(root, options.directory));
 function contained(base, filename) {
     const path = relative(base, filename);
     return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path);
@@ -35,11 +38,13 @@ const manifest = JSON.parse(manifestBytes);
 assert.equal(manifest.schemaVersion, 1, 'compiled application manifest schema');
 assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length, 'manifest has actual application fixtures');
 const requiredFixtureIds = [
-    ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit'].flatMap(name =>
+    ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
+        ...(options.errorTrapping ? ['error-trapping'] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, 28, 'the qualification requires ten console and eighteen board applications');
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 30 : 28,
+    'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
 const ids = new Set();

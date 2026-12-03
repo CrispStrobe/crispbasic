@@ -152,6 +152,29 @@ gate under the currently trusted policy. The earlier #67 successes and
 superseded #68 scheduling checkpoints remain historical evidence; they do not
 qualify the new candidate. No release or downstream repin is included.
 
+### Standalone Wasm and null-binding follow-through
+
+The subsequent intake reviewed all 145 remote branch heads. Besides #68 and
+its included checkpoints, the only new production proposal was
+[PR #69](https://github.com/CrispStrobe/crispbasic/pull/69),
+`df8625c955c7e3c7b87cea988fa611dcc63217f6`. Its standalone Emscripten fix is
+preserved through `db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f`, with the original
+local/global error fixture additionally required in production direct/worker,
+portable artifact-reuse and all three browser-engine gates. The 28 existing
+application fixtures remain intact; the requested trapping matrix contains 30.
+Local Emscripten 4.0.23 execution passes, while pinned 3.1.64 and browser
+execution remain part of the required hosted gate. The direct clang/WASI
+qualification keeps its existing nontrapping scope.
+
+`work/wasm-array-followthrough-20261203` composes that history with #68 and
+the independently reviewed null-binding correction below. Thirty-nine fixed
+programs retain the six safe original #67 review sources and additional
+type/value/cursor cases. The initial counterexamples and subsequent independent
+reviews are preserved on `evidence/null-array-bindings-20261203`. Existing
+source heads are checkpoints, not additional proposals to merge independently.
+The combined candidate requires its own complete current-head/current-main
+qualification. No release or downstream supplier repin is implied.
+
 ### Preserved implementation and qualification history
 
 Independent native/WASM review also exposed an older error-scope defect: the
@@ -1176,10 +1199,20 @@ continues to apply.
   portable native/Windows and sanitizer/ownership checks. The new composed
   candidate requires its own complete current-head/current-main hosted gate;
   #66's successes are its baseline, not its qualification.
-- **Preserved residuals outside this continuation**: present-null whole-array
-  SWAP remains rejected where the references can exchange the bindings;
-  left-null dot operands still report 14 instead of 16. Some right-null-dot
-  programs fault in the native reference and report 6 in WASM; they remain
+- **Present-null binding continuation**: whole-array SWAP now exchanges
+  existing null bindings while checking declared types, retaining values and
+  transferring complete descriptors. Both-null and self swaps work; unknown
+  names preserve their earlier context-dependent failures. A present-null
+  left matrix operand reports error 16 and the right operand's closing record,
+  with staged values and the retained destination released before error
+  transfer. Failed declarations/writes, PRIVATE and RETURN-created bindings
+  are covered. The separate bare LOCAL marker retains its previous behavior;
+  independent review caught and corrected an overbroad initial implementation.
+  All six safe original sources remain byte-identical. Thirty-nine fixed
+  programs run in native/WASM reference, portable/Windows and sanitizer suites;
+  repeated-error allocation checks and all 34 target boundaries are retained.
+- **Preserved residuals outside this continuation**: bare-LOCAL left-dot and
+  some right-null-dot programs fault in the native reference and report 6 in WASM; they remain
   evidence, not successful parity anchors. Numeric DATA containing a bare
   decimal point, incomplete exponent suffixes (`1E`, `1E+`) or an unclosed
   array operand retains older parsing/first-error differences. Empty whole-array
@@ -1188,6 +1221,14 @@ continues to apply.
   No complete array/DATA error parity claim is made. The observed unstable
   reference string state after initializer overflow must not become a fixed
   garbage-byte anchor.
+- **Ordinary-call ownership residual**: independent review of #68 preserved
+  `PROCtake(STRING$(128,"x"),1 DIV 0)` inside a repeatedly called LOCAL error
+  handler. Both interpreters complete, but main `d9d2bca` and #68 retain 4
+  allocations after one failure and 76 after 25 in both generated profiles.
+  Calls without structure formals do not select the separately corrected
+  pending-call cleanup. The original source and before/after observations are
+  preserved in the follow-through evidence; this is a pre-existing, separate
+  ownership gap, not an introduced regression or a completed fix.
 - **Scalar-structure ownership continuation**: the original failing later
   argument in `PROCtake(s{},FNread)` is preserved byte-for-byte, together with
   the earlier allocation evidence on `327213a` and #67. The corrected caller
