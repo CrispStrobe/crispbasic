@@ -8,13 +8,43 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 7499,
-      "sha256": "a3db755686c297dabe12fe2e709f649333bf50334e1d10435f2eafb7c5ecb5b5"
+      "bytes": 8098,
+      "sha256": "4e8ef72055940aa982bf019cd48446b4efa9b080c21132c2f5eaf9676351178e"
     },
     {
       "path": "export-publication.py",
       "bytes": 1808,
       "sha256": "5d9f77196ef9f5ceb43871b63dfe25b642fd98216547ff6316df3f3dd8b4138c"
+    },
+    {
+      "path": "hosted/final-current-head/README.md",
+      "bytes": 3538,
+      "sha256": "18a9d1e4e35d1013f3c1ee1697c428f6469c85e06fb747f39ac7e4da56e8a9c9"
+    },
+    {
+      "path": "hosted/final-current-head/SHA256SUMS",
+      "bytes": 422,
+      "sha256": "c71ecb8ad91ce3b3f027970beb57eb8da2ebd6ba4569f8a91a18187d9fbd49b4"
+    },
+    {
+      "path": "hosted/final-current-head/branch-heads.tsv",
+      "bytes": 13488,
+      "sha256": "32530419821de1aff06132099acfd0c9906935c76ba4571ba9968873e8a78a72"
+    },
+    {
+      "path": "hosted/final-current-head/qualification-snapshot.json",
+      "bytes": 16281,
+      "sha256": "094aa0311c260faef00e410179f8245a32ed53bfef5bb94b5e71ee53790c1fc7"
+    },
+    {
+      "path": "hosted/final-current-head/summary.json",
+      "bytes": 6038,
+      "sha256": "3e1af47b31b1b056c0c592f5a4c505dc59d1ed03db87692a1bf3600c59c27fff"
+    },
+    {
+      "path": "hosted/final-current-head/trusted-main-policy.mjs",
+      "bytes": 23328,
+      "sha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3"
     },
     {
       "path": "hosted/matrix-072924.json",
@@ -230,6 +260,11 @@
       "path": "independent-review/entry-nontrapping-identity.log",
       "bytes": 66,
       "sha256": "d9ae4a959c2078c8ad3baa84db6317268fe33ec151b2147fb9a562dd6836c43d"
+    },
+    {
+      "path": "independent-review/final-composition-review.json",
+      "bytes": 4395,
+      "sha256": "4ebef6e8120bdf398976576dcf4bb8ab91f537d09febb80194fce14d9a214605"
     },
     {
       "path": "independent-review/final-fixture-registration.json",

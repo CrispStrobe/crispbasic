@@ -19,7 +19,7 @@ No release or downstream supplier pin was changed.
 The remaining allocations are live report/current bindings. Constant counts
 establish that these repeated failure paths do not retain abandoned ownership;
 they do not assert that every error-expression path in the compiler is leak-free.
-The original allocation-growth reproducers remain byte-identical in
+The two allocation-growth reproducers in the table remain byte-identical in
 `independent-review/` and the registered regressions. Twenty-four entry cases and seventeen RETURN cases
 produce 41 fixed fixtures. Thirteen portable overflow companions are included
 within those 41, using exact integer `4294967296`; the original `1E100` probes
@@ -39,7 +39,8 @@ source/registration review. Generated C and executable scratch directories are
 excluded because they can be reproduced from the identified compiler and sources.
 
 - Entry-only review: 52 sanitized generated executions with exact reference
-  outputs and constant ownership after correction.
+  outputs. Focused call-entry probes retain constant ownership; adjacent
+  copyback and expression-temporary residuals are recorded separately.
 - Final copyback/handler review: 44 sanitized generated executions across
   sixteen original probes, plus 38 across thirteen portable companions.
 - Eight representative sources across all 34 targets: 272 identical generated
@@ -110,6 +111,14 @@ checks do not qualify the new composition. Holds remain until that gate and
 review complete. Hosted snapshots are observations, not a replay of every raw
 API page and both complete integration preflights. No candidate merge policy
 was used to qualify its own integration.
+
+The final current-head snapshot in `hosted/final-current-head/` verifies
+`922e49e` against main `d9d2bca` and test merge `9744f3b`: 17 selected jobs are
+queued and nine dependent jobs have not yet been created. None has completed,
+so this candidate has no initial-checkout log proof or successful hosted gate
+yet. All five component/composition PRs remain held, and the 152-head inventory
+retains all prior branches. This snapshot is pending qualification, not a
+successful integration preflight.
 
 ## Remaining bounded follow-up
 

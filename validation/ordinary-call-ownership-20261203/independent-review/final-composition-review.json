@@ -1,0 +1,99 @@
+{
+  "verdict": "PASS for documentation-only composition, retained production scope, open roadmap status and copied independent evidence. Evidence-summary wording corrections reported and accepted by root; no production edit required.",
+  "testedLocalCommit": "30911e1152416b394be956e0ac655cbb707031ed",
+  "composedLocalCommit": "47d9b37b1a85206b4e90fd4af07975acf1e4c432",
+  "publishedCommit": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "tree": "da7f6fbb104409e54c462ffaed2be13c8c2e5244",
+  "localPublishedTreesMatch": true,
+  "diff": {
+    "onlyMarkdown": true,
+    "changedFileCount": 8,
+    "files": [
+      {
+        "path": ".github/README.md",
+        "sha256": "64e91a69c29eea5999f6859824ccd1e87da6b8427df8783fe1478b616617e110"
+      },
+      {
+        "path": "ACK-INTEGRATION.md",
+        "sha256": "08575ba64a849e847c8a8aca2a847f47d4383820aee74f42f2f273f327aee6b7"
+      },
+      {
+        "path": "ARCHITECTURE.md",
+        "sha256": "888707088d09a823af7c2e78147df74d4c0552102638ef8c1f696d4eb9d098df"
+      },
+      {
+        "path": "COMPILER.md",
+        "sha256": "ce24882fc445f96edd3747edb14b09ecf501fc28eab37ba40a7e7b8e621d21ab"
+      },
+      {
+        "path": "PLAN.md",
+        "sha256": "16993c4843639a11ba3e9848024c6374f52ea22b37ddbf2bb610bc43f9fe3807"
+      },
+      {
+        "path": "README.md",
+        "sha256": "00fe9f082b1b024e4559b9dc4f5d3d7f03baf59cb0a7b8ce13425c57bf3cbfe9"
+      },
+      {
+        "path": "docs/README.md",
+        "sha256": "e59647dd5945168d0a8ed7bd86187a7144fd86a0fd6fb1de1bb2500488a7de0c"
+      },
+      {
+        "path": "docs/ack-em-roadmap.md",
+        "sha256": "774d834f2477262ff945ae3027b727097d61aba627733e4e04547d3406ccedbc"
+      }
+    ],
+    "allExecutableTestConfigurationBytesUnchanged": true,
+    "gitDiffCheckPassed": true
+  },
+  "compilerSourceSha256": "262e1c40026cd08ed57cfb9063f4b181461f2fb494e49e906940d9d8a7cf0a76",
+  "roadmapCheckboxes": {
+    "PLAN_priorities15through18": {
+      "open": 13,
+      "checked": 0
+    },
+    "detailedACKEMRoadmap": {
+      "open": 51,
+      "checked": 0
+    }
+  },
+  "scopeReview": {
+    "emAndW64CapabilitiesRemainPlanned": true,
+    "ordinaryCallAndRETURNFixWordingAccurate": true,
+    "genericWithinArgumentExpressionLeakStillOpen": true,
+    "remainingLiveAllocationsOneVs25": [
+      2,
+      26
+    ],
+    "earlierScalarRETURNAndFixtureCountWordingRecommendationsResolved": true
+  },
+  "copiedEvidence": {
+    "path": "validation/ordinary-call-ownership-20261203/independent-review",
+    "manifestEntryCount": 89,
+    "manifestsByteIdentical": true,
+    "allOriginalAndCopiedBytesMatchManifest": true,
+    "mismatches": [],
+    "note": "This new composition receipt was written after verifying the 89-entry package; root will include it in the final overall evidence manifest."
+  },
+  "evidenceReadmeReview": {
+    "path": "validation/ordinary-call-ownership-20261203/README.md",
+    "observedSha256": "4e8ef72055940aa982bf019cd48446b4efa9b080c21132c2f5eaf9676351178e",
+    "correctionsReported": [
+      {
+        "issue": "Entry-only 52-execution summary must not imply constant allocation counts for adjacent residuals included in those 52 runs.",
+        "replacement": "52 sanitized generated executions with exact reference outputs; focused call-entry probes retain constant ownership, with adjacent residuals recorded separately."
+      },
+      {
+        "issue": "Registered-original statement should identify the two allocation-growth reproducers in the table; additional original 1E100 probes remain evidence-only while their portable companions are registered.",
+        "replacement": "The two allocation-growth reproducers in the table remain byte-identical in independent-review and the registered regressions."
+      }
+    ],
+    "rootAcknowledgedCorrections": true,
+    "correctionApplication": "Root owns the final evidence README edit; this receipt records the issue and scoped review outcome, not a subsequent independently re-read README."
+  },
+  "qualificationLimits": [
+    "No broad tests were rerun for this read-only composition review.",
+    "Unchanged executable/test/configuration bytes preserve the scope of recorded local results, not current-head hosted qualification.",
+    "Complete current-head/current-main hosted 26-job gate, sanitizer and SDL execution remain required.",
+    "No release or downstream supplier adoption is established."
+  ]
+}

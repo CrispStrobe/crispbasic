@@ -1,0 +1,206 @@
+{
+  "observedAt": "2026-12-03 07:39:15 UTC",
+  "main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "head": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "testMerge": "9744f3b61eac4a1e725fccbe2f056414589389aa",
+  "hold": true,
+  "labels": [
+    "ci:compiler",
+    "hold"
+  ],
+  "selectedJobs": 26,
+  "counts": {
+    "queued": 17,
+    "not-created": 9
+  },
+  "checkoutProofCount": 0,
+  "checkoutProofReason": "No completed selected jobs exist at this snapshot; no job log is accepted or relabelled as successful execution.",
+  "trustedPolicyCommit": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "trustedPolicySha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3",
+  "matrix": [
+    {
+      "key": ".github/workflows/ci.yml: source",
+      "run": 47059033822,
+      "job": 144089578578,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: imported-history",
+      "run": 47059033822,
+      "job": 144089579108,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: board-targets",
+      "run": 47059033822,
+      "job": 144089578784,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native x64",
+      "run": 47059033822,
+      "job": 144089578909,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native arm64",
+      "run": 47059033822,
+      "job": 144089578910,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: wasm",
+      "run": 47059033822,
+      "job": 144089578999,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "status": "not-created"
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "run": 47059034042,
+      "job": 144089565616,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "run": 47059034042,
+      "job": 144089565166,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "run": 47059033827,
+      "job": 144089564790,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "run": 47059033827,
+      "job": 144089564660,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "run": 47059033827,
+      "job": 144089564690,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "run": 47059033827,
+      "job": 144089564744,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "run": 47059033827,
+      "job": 144089564800,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "run": 47059033827,
+      "job": 144089564821,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "run": 47059033827,
+      "job": 144089564719,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "run": 47059033827,
+      "job": 144089564327,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "key": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "run": 47059033858,
+      "job": 144089564768,
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "branches": {
+    "count": 152,
+    "added": [
+      {
+        "ref": "refs/heads/fix/ordinary-scalar-call-cleanup-20261203",
+        "sha": "6b995453adbcf1280fedb023eecda3f0828eb929"
+      },
+      {
+        "ref": "refs/heads/work/scalar-call-cleanup-20261203",
+        "sha": "922e49eda9bb80baedc3c45d9f947145b1ef601d"
+      }
+    ],
+    "advanced": [
+      {
+        "ref": "refs/heads/docs/shared-em-64bit-roadmap-20261203",
+        "before": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+        "sha": "74380c1b856c11efbe19cc7432fcb3d50e8ea30c"
+      }
+    ],
+    "removed": []
+  },
+  "eligibility": "not eligible: held, all current selected jobs queued or not yet created",
+  "limitations": "Connector-normalized run/job records; this is a read-only status and expected-matrix receipt, not a complete paginated two-preflight integration-policy replay.",
+  "observedMain": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "liveTestMerge": "9744f3b61eac4a1e725fccbe2f056414589389aa",
+  "headMatchesExpected": true,
+  "mainMatchesExpected": true,
+  "testMergeMatchesConnector": true,
+  "branchHeadMatchesPR": true
+}

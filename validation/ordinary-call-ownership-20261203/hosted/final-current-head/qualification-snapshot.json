@@ -1,0 +1,433 @@
+{
+  "observedAt": "2026-12-03 07:39:15 UTC",
+  "repository": "CrispStrobe/crispbasic",
+  "expectedHead": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "expectedMain": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "candidate": {
+    "url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+    "number": 72,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": false,
+    "body": "## Why\n\nCaught failures in ordinary PROC/FN arguments retain evaluated values and saved parameter bindings. The unchanged original program grows from 4 live allocations after one failure to 76 after 25 in both generated profiles. A separate RETURN copyback failure retains staged values and abandoned FN results; its original grows from 2 to 26 allocations. Review also found that the compiler incorrectly allowed a callee LOCAL handler to intercept copyback errors.\n\n## Changes\n\n- Continue the complete #70 history, preserving #68 scalar-structure cleanup, #69 standalone Wasm handlers and the present-null array correction.\n- Use the existing pending-call ownership path for every nonempty user-defined parameter list when error trapping is present. Preserve argument order, partial reverse binding and caller side effects.\n- Give RETURN values and an FN result their own temporary ownership record until copyback succeeds. Release untransferred values on error.\n- Keep FN result-expression errors under the callee handler, then expire that handler before copyback while retaining the call frame for ownership cleanup. Completed caller writes and current formal values remain observable.\n- Add 41 fixed entry/return programs to native/WASM parity, the portable suite already selected on both Windows CPUs, and sanitizer/allocation checks. Keep all 34 target boundaries and the original failing programs.\n- Update PLAN.md and COMPILER.md with the exact contract and remaining expression-temporary follow-up. Interpreter inputs and the shared C runtime are unchanged.\n\n## Saved validation\n\nCurrent candidate: `bd3932f32b246d5347fd8be89799923f3a764a46`; exact tree: `571e3f1c130760b0039112f4f5c3088d06a84535`; integration base at intake: `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`.\n\n- Original argument-failure allocation counts: 4/76 before, 1/1 after, for one/25 failures in both profiles.\n- Original RETURN copyback allocation counts: 2/26 before, 2/2 after.\n- Independent final copyback/handler review: 82 sanitizer executions across original probes and portable companions, exact native/WASM output and constant ownership.\n- 272 representative program/target emission or refusal comparisons remain byte-identical to #70.\n- Focused ownership suite: 123 passed, no skips. Complete local source/compiler/native/WASM/corpus checks are running; final receipts will be saved separately without relabeling historical runs.\n\nThe local sanitizer diagnostics use ASan/UBSan with independent allocation counters; they do not replace the required hosted LeakSanitizer/platform gates. Thirteen portable overflow companions use exact integer 4294967296; original 1E100 review sources are preserved.\n\n## Integration gate and remaining limits\n\nKeep `hold` until all 26 selected jobs execute successfully on this exact candidate against current main and the trusted integration checks pass. Earlier component successes do not qualify this tree. Preserve #70's original Linux x64 SDL failure (job 144066990594): its embedded ON ERROR fixture exited 1 with empty streams; the cause remains undiagnosed. The new gate must execute that unchanged path.\n\nA pre-existing string temporary leak inside a single compound argument expression remains open (2/26 allocations after call-entry cleanup). Its unchanged original and before/after evidence are preserved; this PR closes call-boundary ownership, not that broader expression lifetime task. No release or downstream supplier repin is included. The separate shared EM/64-bit documentation branch remains independent.",
+    "title": "Fix ordinary call and RETURN ownership while preserving error-handler scope",
+    "base": "main",
+    "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "head": "work/scalar-call-cleanup-20261203",
+    "head_sha": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+    "head_repo_id": 1475824201,
+    "head_repo_full_name": "CrispStrobe/crispbasic",
+    "merge_commit_sha": "9744f3b61eac4a1e725fccbe2f056414589389aa",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-03T07:28:34Z",
+    "updated_at": "2026-12-03T07:34:22Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 26,
+    "changed_files": 30,
+    "additions": 2083,
+    "deletions": 200,
+    "display_url": "https://github.com/CrispStrobe/crispbasic/pull/72",
+    "display_title": "Fix ordinary call and RETURN ownership while preserving error-handler scope"
+  },
+  "openPRs": [
+    {
+      "number": 72,
+      "title": "Fix ordinary call and RETURN ownership while preserving error-handler scope",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "work/scalar-call-cleanup-20261203",
+      "head_sha": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "labels": [
+        {
+          "name": "ci:compiler",
+          "color": "4266A8",
+          "description": "Run an optional CI qualification tier"
+        },
+        {
+          "name": "hold",
+          "color": "ededed",
+          "description": null
+        }
+      ]
+    },
+    {
+      "number": 71,
+      "title": "Scope ACK EM and 64-bit adoption; refresh compiler documentation",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "docs/shared-em-64bit-roadmap-20261203",
+      "head_sha": "74380c1b856c11efbe19cc7432fcb3d50e8ea30c",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "labels": [
+        {
+          "name": "hold",
+          "color": "ededed",
+          "description": null
+        }
+      ]
+    },
+    {
+      "number": 70,
+      "title": "Complete standalone Wasm handlers and present-null array bindings",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "work/wasm-array-followthrough-20261203",
+      "head_sha": "47be323222056a31318ad55e1043de703ad9e3d0",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "labels": [
+        {
+          "name": "ci:compiler",
+          "color": "4266A8",
+          "description": "Run an optional CI qualification tier"
+        },
+        {
+          "name": "hold",
+          "color": "ededed",
+          "description": null
+        }
+      ]
+    },
+    {
+      "number": 69,
+      "title": "Preserve BASIC error handlers in standalone Wasm output",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "fix/standalone-wasm-on-error",
+      "head_sha": "df8625c955c7e3c7b87cea988fa611dcc63217f6",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "labels": [
+        {
+          "name": "hold",
+          "color": "ededed",
+          "description": null
+        }
+      ]
+    },
+    {
+      "number": 68,
+      "title": "Complete error-parity integration and scalar-structure call cleanup",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "work/scalar-structure-ownership-20261203",
+      "head_sha": "66702a9752eaadaca0d5d6897bb91c6982ac85bc",
+      "base": "main",
+      "base_sha": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+      "labels": [
+        {
+          "name": "ci:compiler",
+          "color": "4266A8",
+          "description": "Run an optional CI qualification tier"
+        },
+        {
+          "name": "hold",
+          "color": "ededed",
+          "description": null
+        }
+      ]
+    }
+  ],
+  "reviews72": {
+    "reviews": []
+  },
+  "threads72": {
+    "review_threads": []
+  },
+  "statuses72": {
+    "statuses": []
+  },
+  "liveRefs": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63\trefs/heads/main\n9744f3b61eac4a1e725fccbe2f056414589389aa\trefs/pull/72/merge\n",
+  "runs": [
+    {
+      "id": 47059034042,
+      "name": "CrispBASIC ARM CPU emulation",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 907,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059034042/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059034042/logs",
+      "workflow_id": 433915509,
+      "jobs": [
+        {
+          "id": 144089565166,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059034042,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089565616,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059034042,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 47059033827,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 900,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033827/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033827/logs",
+      "workflow_id": 433995985,
+      "jobs": [
+        {
+          "id": 144089564327,
+          "name": "Full SDL single offline HTML page",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564660,
+          "name": "Full SDL linux-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564690,
+          "name": "Full SDL ARMv7 CPU execution",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564719,
+          "name": "Full native SDL windows-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564744,
+          "name": "Full native SDL macos-arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564790,
+          "name": "Full SDL linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564800,
+          "name": "Full native SDL macos-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089564821,
+          "name": "Full native SDL windows-x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033827,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 47059033858,
+      "name": "Windows WebAssembly toolchain qualification",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 230,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033858/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033858/logs",
+      "workflow_id": 436074524,
+      "jobs": [
+        {
+          "id": 144089564768,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033858,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 47059033681,
+      "name": "Direct CrispBASIC target qualification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 246,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033681/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033681/logs",
+      "workflow_id": 434974432,
+      "jobs": [
+        {
+          "id": 144089565163,
+          "name": "linux",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47059033681,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089566098,
+          "name": "sdk",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47059033681,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089566430,
+          "name": "wasm",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47059033681,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089615540,
+          "name": "riscv32",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47059033681,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 47059033822,
+      "name": "CrispBASIC native and WASM runtimes",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 909,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033822/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033822/logs",
+      "workflow_id": 433915507,
+      "jobs": [
+        {
+          "id": 144089578578,
+          "name": "source",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089578784,
+          "name": "board-targets",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089578909,
+          "name": "Native x64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089578910,
+          "name": "Native arm64",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089578999,
+          "name": "wasm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144089579108,
+          "name": "imported-history",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47059033822,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 47059033786,
+      "name": "Compact CrispBASIC CPU qualification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 243,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033786/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47059033786/logs",
+      "workflow_id": 435001293,
+      "jobs": [
+        {
+          "id": 144089566924,
+          "name": "compact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47059033786,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    }
+  ]
+}
