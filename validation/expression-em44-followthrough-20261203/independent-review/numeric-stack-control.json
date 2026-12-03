@@ -1,0 +1,20 @@
+[
+  {
+    "target": "native",
+    "emissionMatchesAfterIntendedErrorIdentityNormalization": true,
+    "sourceMapsMatch": true,
+    "expressionGuardCount": 0
+  },
+  {
+    "target": "wasm32-wasi",
+    "emissionMatchesAfterIntendedErrorIdentityNormalization": true,
+    "sourceMapsMatch": true,
+    "expressionGuardCount": 0
+  },
+  {
+    "target": "arduino-uno",
+    "emissionMatchesAfterIntendedErrorIdentityNormalization": true,
+    "sourceMapsMatch": true,
+    "expressionGuardCount": 0
+  }
+]

@@ -1,0 +1,17 @@
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary preserves early builtin conversion and skips later effects (685.63688ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary preserves STRING$ count type error before later effects (669.340657ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary preserves INSTR position type error identity (573.181513ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary retains a continued builtin closing error record (590.583184ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary preserves early builtin conversion and skips later effects (757.945211ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary preserves STRING$ count type error before later effects (758.460495ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary preserves INSTR position type error identity (663.84292ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary retains a continued builtin closing error record (606.512963ms)
+✔ expression temporary ownership retains all C99 and compact target boundaries (26.234346ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5524.787767

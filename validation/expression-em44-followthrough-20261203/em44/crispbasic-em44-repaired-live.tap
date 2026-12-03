@@ -1,0 +1,113 @@
+TAP version 13
+# Subtest: EM44 rejects the original accepted 12-byte truncated header and every section truncation
+ok 1 - EM44 rejects the original accepted 12-byte truncated header and every section truncation
+  ---
+  duration_ms: 12.192165
+  type: 'test'
+  ...
+# Subtest: EM44 checks version, unresolved references, reserved fields and text/procedure bounds
+ok 2 - EM44 checks version, unresolved references, reserved fields and text/procedure bounds
+  ---
+  duration_ms: 4.66982
+  type: 'test'
+  ...
+# Subtest: EM44 validates all data initializer forms and bounds repeated data without expansion
+ok 3 - EM44 validates all data initializer forms and bounds repeated data without expansion
+  ---
+  duration_ms: 4.345698
+  type: 'test'
+  ...
+# Subtest: EM44 preserves the original image when its companion destination is a directory
+ok 4 - EM44 preserves the original image when its companion destination is a directory
+  ---
+  duration_ms: 84.177435
+  type: 'test'
+  ...
+# Subtest: EM44 refuses direct, hard-link and symbolic-link source companions before running a provider
+ok 5 - EM44 refuses direct, hard-link and symbolic-link source companions before running a provider
+  ---
+  duration_ms: 14.461968
+  type: 'test'
+  ...
+# Subtest: EM44 failed export, link and malformed-image validation preserve both old outputs
+ok 6 - EM44 failed export, link and malformed-image validation preserve both old outputs
+  ---
+  duration_ms: 270.761666
+  type: 'test'
+  ...
+# Subtest: EM44 publishes matching image and EM companions while preserving existing file modes
+ok 7 - EM44 publishes matching image and EM companions while preserving existing file modes
+  ---
+  duration_ms: 84.470498
+  type: 'test'
+  ...
+# Subtest: EM44 rolls back both output paths when the primary-image rename fails after companion publication
+ok 8 - EM44 rolls back both output paths when the primary-image rename fails after companion publication
+  ---
+  duration_ms: 282.283399
+  type: 'test'
+  ...
+# Subtest: em44 is a compact portable-integer target with an exported-EM companion
+ok 9 - em44 is a compact portable-integer target with an exported-EM companion
+  ---
+  duration_ms: 6.692364
+  type: 'test'
+  ...
+# Subtest: EM44 load images and exported EM are validated before publication
+ok 10 - EM44 load images and exported EM are validated before publication
+  ---
+  duration_ms: 6.064359
+  type: 'test'
+  ...
+# Subtest: live: exported EM runs identically on em_int, linux386 and the host compact build
+    # Subtest: compact-cross fixture
+    ok 1 - compact-cross fixture
+      ---
+      duration_ms: 397.080358
+      type: 'test'
+      ...
+    # Subtest: arrays, signed DIV/MOD, 32-bit limits and GOSUB
+    ok 2 - arrays, signed DIV/MOD, 32-bit limits and GOSUB
+      ---
+      duration_ms: 207.275226
+      type: 'test'
+      ...
+    # Subtest: checked multiplication overflow
+    ok 3 - checked multiplication overflow
+      ---
+      duration_ms: 160.786831
+      type: 'test'
+      ...
+    # Subtest: checked addition overflow at the boundary
+    ok 4 - checked addition overflow at the boundary
+      ---
+      duration_ms: 157.697303
+      type: 'test'
+      ...
+    # Subtest: division by zero
+    ok 5 - division by zero
+      ---
+      duration_ms: 136.47125
+      type: 'test'
+      ...
+    # Subtest: array bounds
+    ok 6 - array bounds
+      ---
+      duration_ms: 140.866743
+      type: 'test'
+      ...
+    1..6
+ok 11 - live: exported EM runs identically on em_int, linux386 and the host compact build
+  ---
+  duration_ms: 1210.768493
+  type: 'test'
+  ...
+1..11
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1409.964909

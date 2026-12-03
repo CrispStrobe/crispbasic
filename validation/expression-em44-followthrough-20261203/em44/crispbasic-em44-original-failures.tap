@@ -1,0 +1,167 @@
+TAP version 13
+# Subtest: EM44 rejects the original accepted 12-byte truncated header and every section truncation
+not ok 1 - EM44 rejects the original accepted 12-byte truncated header and every section truncation
+  ---
+  duration_ms: 3.40958
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:31:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: EM44 checks version, unresolved references, reserved fields and text/procedure bounds
+not ok 2 - EM44 checks version, unresolved references, reserved fields and text/procedure bounds
+  ---
+  duration_ms: 0.718995
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:41:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception: flags'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:53:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: EM44 validates all data initializer forms and bounds repeated data without expansion
+not ok 3 - EM44 validates all data initializer forms and bounds repeated data without expansion
+  ---
+  duration_ms: 1.958496
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 24
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 24
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:66:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: EM44 preserves the original image when its companion destination is a directory
+not ok 4 - EM44 preserves the original image when its companion destination is a directory
+  ---
+  duration_ms: 85.599146
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '�\x0E\x00\x00\x00\x00\x03\x00\x04\x00\x04\x00\x00\x00\x00\x00\x04\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\b\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02\x00\x00\x00\x00\x00\x00\x00\x00'
+    - 'ORIGINAL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ORIGINAL'
+  actual: '�\x0E\x00\x00\x00\x00\x03\x00\x04\x00\x04\x00\x00\x00\x00\x00\x04\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\b\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02\x00\x00\x00\x00\x00\x00\x00\x00'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:113:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: EM44 refuses direct, hard-link and symbolic-link source companions before running a provider
+not ok 5 - EM44 refuses direct, hard-link and symbolic-link source companions before running a provider
+  ---
+  duration_ms: 7.863939
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /source/. Input:
+    
+    'CompilerBuildError: /tmp/crispbasic-em44-output-jaP4hO/unavailable-provider: spawn /tmp/crispbasic-em44-output-jaP4hO/unavailable-provider ENOENT'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: '/tmp/crispbasic-em44-output-jaP4hO/unavailable-provider: spawn /tmp/crispbasic-em44-output-jaP4hO/unavailable-provider ENOENT'
+  stack: |-
+    failure (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/src/compiler-compact-targets.mjs:23:26)
+    ChildProcess.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/src/compiler-compact-targets.mjs:58:48)
+    ChildProcess.wrapper (node:events:639:12)
+    ChildProcess.emit (node:events:514:28)
+    ChildProcess._handle.onexit (node:internal/child_process:322:12)
+    onErrorNT (node:internal/child_process:554:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:133:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: EM44 failed export, link and malformed-image validation preserve both old outputs
+not ok 6 - EM44 failed export, link and malformed-image validation preserve both old outputs
+  ---
+  duration_ms: 181.023409
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:141:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:148:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: EM44 publishes matching image and EM companions while preserving existing file modes
+not ok 7 - EM44 publishes matching image and EM companions while preserving existing file modes
+  ---
+  duration_ms: 70.080409
+  type: 'test'
+  location: '/workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:155:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    420 !== 384
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 384
+  actual: 420
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/5c4d9f5f7de0/em44-hardening/tests/compiler-em44-output.test.mjs:166:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 476.250942

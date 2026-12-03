@@ -1,0 +1,20 @@
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary guards a mixed FN result before a failing sibling (613.533564ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary guards an unsuffixed string FN before an unknown result (654.752162ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary preserves mixed FN string and numeric success paths (561.135919ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary preserves inferred numeric dollar FN arithmetic (555.376935ms)
+✔ expression temporary retains no abandoned ownership native-bbcsdl: expression temporary guards a mixed FN result before a failing sibling (1281.858381ms)
+✔ expression temporary retains no abandoned ownership native-bbcsdl: expression temporary guards an unsuffixed string FN before an unknown result (1374.403837ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary guards a mixed FN result before a failing sibling (629.775885ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary guards an unsuffixed string FN before an unknown result (592.41611ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary preserves mixed FN string and numeric success paths (585.293239ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary preserves inferred numeric dollar FN arithmetic (373.695128ms)
+✔ expression temporary retains no abandoned ownership binary64: expression temporary guards a mixed FN result before a failing sibling (1283.510452ms)
+✔ expression temporary retains no abandoned ownership binary64: expression temporary guards an unsuffixed string FN before an unknown result (1205.798174ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9883.232218

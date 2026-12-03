@@ -1,0 +1,121 @@
+make: Entering directory '/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack'
+Environment changed --- regenerating
+AB
+loading build.py
+loading build/config.py
+Building plats: linux386 em44
+loading lang/cem/cemcom.ansi/build.py
+loading build/c.py
+loading build/utils.py
+loading build/toolchain.py
+loading util/LLgen/build.py
+loading util/cmisc/build.py
+loading h/build.py
+loading modules/h/build.py
+loading modules/src/system/build.py
+loading modules/src/data/build.py
+loading modules/src/string/build.py
+loading modules/src/alloc/build.py
+loading modules/src/em_code/build.py
+loading modules/src/em_data/build.py
+loading modules/src/em_mes/build.py
+loading modules/src/flt_arith/build.py
+loading modules/src/idf/build.py
+loading modules/src/input/build.py
+loading lang/cem/cpp.ansi/build.py
+loading lang/basic/src/build.py
+loading lang/fortran/comp/build.py
+loading build/yacc.py
+loading lang/m2/comp/build.py
+loading lang/m2/include/build.py
+loading lang/occam/comp/build.py
+loading lang/pc/comp/build.py
+loading lang/pc/include/build.py
+loading util/ack/build.py
+loading util/amisc/build.py
+loading modules/src/object/build.py
+loading util/arch/build.py
+loading util/ego/build.py
+loading build/pkg.py
+loading util/ego/ra/build.py
+loading util/ego/share/build.py
+Error materialising Target('util/ego/+libconfig'): <function package at 0x7f7b685c1f80>
+Arguments: {'self': Target('util/ego/+libconfig'), 'name': 'util/ego/+libconfig', 'package': 'libconfig', 'fallback': None, 'dir': '/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/util/ego/+libconfig'}
+Error materialising Target('util/ego/share/+share'): <function clibrary at 0x7f7b688a67a0>
+Arguments: {'self': Target('util/ego/share/+share'), 'name': '+share', 'srcs': [Target('util/ego/share/+classdefs_h'), Target('util/ego/share/+pop_push_h'), Target('util/ego/share/debug.c'), Target('util/ego/share/global.c'), Target('util/ego/share/files.c'), Target('util/ego/share/go.c'), Target('util/ego/share/mach.c'), Target('util/ego/share/map.c'), Target('util/ego/share/utils.c'), Target('util/ego/share/get.c'), Target('util/ego/share/put.c'), Target('util/ego/share/alloc.c'), Target('util/ego/share/lset.c'), Target('util/ego/share/cset.c'), Target('util/ego/share/parser.c'), Target('util/ego/share/stack_chg.c'), Target('util/ego/share/locals.c'), Target('util/ego/share/init_glob.c'), Target('util/ego/share/alloc.h'), Target('util/ego/share/cset.h'), Target('util/ego/share/debug.h'), Target('util/ego/share/def.h'), Target('util/ego/share/files.h'), Target('util/ego/share/get.h'), Target('util/ego/share/global.h'), Target('util/ego/share/go.h'), Target('util/ego/share/mach.h'), Target('util/ego/share/init_glob.h'), Target('util/ego/share/locals.h'), Target('util/ego/share/lset.h'), Target('util/ego/share/map.h'), Target('util/ego/share/parser.h'), Target('util/ego/share/put.h'), Target('util/ego/share/stack_chg.h'), Target('util/ego/share/types.h'), Target('util/ego/share/utils.h')]}
+Error materialising Target('util/ego/ra/+ra'): <function cprogram at 0x7f7b688a6d40>
+Arguments: {'self': Target('util/ego/ra/+ra'), 'name': '+ra', 'srcs': [Target('util/ego/ra/ra_allocl.c'), Target('util/ego/ra/ra_aux.c'), Target('util/ego/ra/ra.c'), Target('util/ego/ra/ra_interv.c'), Target('util/ego/ra/ra_items.c'), Target('util/ego/ra/ra_lifet.c'), Target('util/ego/ra/ra_pack.c'), Target('util/ego/ra/ra_profits.c'), Target('util/ego/ra/ra_xform.c'), Target('util/ego/ra/+itemtab_h'), Target('util/ego/ra/ra_allocl.h'), Target('util/ego/ra/ra_aux.h'), Target('util/ego/ra/ra.h'), Target('util/ego/ra/ra_interv.h'), Target('util/ego/ra/ra_items.h'), Target('util/ego/ra/ra_lifet.h'), Target('util/ego/ra/ra_pack.h'), Target('util/ego/ra/ra_profits.h'), Target('util/ego/ra/ra_xform.h')]}
+Error materialising Target('util/ego/+all'): <function export at 0x7f7b689716c0>
+Arguments: {'self': Target('util/ego/+all'), 'name': '+all'}
+Error materialising Target('+common'): <function export at 0x7f7b689716c0>
+Arguments: {'self': Target('+common'), 'name': '+common', 'items': {}}
+Traceback (most recent call last):
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 818, in <module>
+    main()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 808, in main
+    t.materialise()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 398, in materialise
+    raise e
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 362, in materialise
+    v = t.convert(v, self)
+        ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 499, in convert
+    return [target.targetof(x) for x in flatten(value)]
+            ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 417, in targetof
+    return targetof(value, self.cwd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 490, in targetof
+    t.materialise()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 398, in materialise
+    raise e
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 362, in materialise
+    v = t.convert(v, self)
+        ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 506, in convert
+    output = {k: target.targetof(v) for k, v in value.items()}
+                 ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 417, in targetof
+    return targetof(value, self.cwd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 490, in targetof
+    t.materialise()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 398, in materialise
+    raise e
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 362, in materialise
+    v = t.convert(v, self)
+        ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 499, in convert
+    return [target.targetof(x) for x in flatten(value)]
+            ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 417, in targetof
+    return targetof(value, self.cwd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 490, in targetof
+    t.materialise()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 398, in materialise
+    raise e
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 362, in materialise
+    v = t.convert(v, self)
+        ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 499, in convert
+    return [target.targetof(x) for x in flatten(value)]
+            ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 417, in targetof
+    return targetof(value, self.cwd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 490, in targetof
+    t.materialise()
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 398, in materialise
+    raise e
+  File "/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack/build/ab.py", line 393, in materialise
+    self.callback(**cbargs)
+  File "build/pkg.py", line 70, in package
+    _package(self, name, package, fallback, TargetPkgConfig)
+  File "build/pkg.py", line 52, in _package
+    assert fallback, f"Required package '{package}' not installed"
+           ^^^^^^^^
+AssertionError: Required package 'libconfig' not installed
+build/ab.mk:138: /workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/build.targets: No such file or directory
+make: *** [build/ab.mk:132: /workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/build.targets] Error 1
+make: Leaving directory '/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack'

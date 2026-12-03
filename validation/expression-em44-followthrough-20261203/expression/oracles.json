@@ -1,0 +1,796 @@
+[
+  {
+    "name": "expression temporary preserves the original nested argument failure",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\")+FNfail$)\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\nDEF PROCtake(t$)\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "fa4a83d323778f6f83d8b4477352c8c14c8723d4e65a559cc6d0159d69c24429",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases an assignment operand before a failed FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\")+FNfail$\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "99a41bdb3d57faa8179434eb40af7a196a7be3866a13fb16012543919b933866",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases completed and nested concatenation operands",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=(STRING$(128,\"x\")+\"y\")+(STRING$(128,\"z\")+FNfail$)\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "a7d7caadd03060999120cca50ab8dd29c7b5c7b54492638be0e5b2c3a83c74b4",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases a comparison operand before a failed FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=STRING$(128,\"x\")=FNfail$\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "2ea6ac5fdea735e8b7984f52e2c08ef8a47ccdb9977bf682182cb4f7553c97e6",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases both mismatched concatenation operands",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\")+1\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "32f3307f1ed5e25ce58136de7e3b42d0cb31940b1e9f853a2b7c033a99bbbc0a",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases a rejected comparison string operand",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=1=STRING$(128,\"x\")\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "d9ad830a61bd9fd93b87fb8e9852e3b308ebf0a0a3d4a388e403424bfbd73b28",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases LEFT$ text before a failed length FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=LEFT$(STRING$(128,\"x\"),FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "90c048a4e951cf1032d495dcf73ab41ba3e49a1468805e382c26945a70da8355",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases RIGHT$ text before a failed length FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=RIGHT$(STRING$(128,\"x\"),FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "1da6cdf4405d5d82afeb2f34ecdbdc95e541170d24d756da4178a645549668ce",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases MID$ text before a failed start FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=MID$(STRING$(128,\"x\"),FNfail,2)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "d498cfc654c3379da73af435ab77c8c7575f25bd6f52734c448c4d63f4d54a70",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases MID$ text before a failed length FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=MID$(STRING$(128,\"x\"),2,FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "8cb951d6be64c26009750e4af06f997bfba3df9d3ca66a47853a040b5025ed12",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases INSTR text before a failed needle FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=INSTR(STRING$(128,\"x\"),FNfail$)\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "934252712d776c19d2045f8121255cc0b13d519587bdcc4a0581903f61d36a5e",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases both INSTR strings before a failed start FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=INSTR(STRING$(128,\"x\"),STRING$(64,\"x\"),FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "9453c19dc1d1376be33a8c07778ecc31834a1f1b7283483ec4d346ab1488152b",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases two retained aliases without freeing their live binding",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\"):n%=INSTR(s$,s$,FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "ad550f3f6710652dd72611b1acc5ec7ba23692b1e62d561bc363ccdb4e2b3bc0",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary consumes two retained aliases exactly once on success",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\"):n%=INSTR(s$,s$,1)\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "66087f41f019d4c290356f702e2d65f69c8cf5f21abf664c452c67a7a7bbd7a9",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases a retained binary alias after a failed FN",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\"):s$=s$+FNfail$\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "224d1d8eca1bde49e4937fece984ada20c4d89fe55db2b58f45477c8a8ac9d09",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases both strings rejected by LEFT$ length conversion",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=LEFT$(STRING$(128,\"x\"),STRING$(64,\"y\"))\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "01ce3e6f9af9274a6f2ee5981d1d06fe8500f0ae264c528680a44111e41f4e6e",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases MID$ strings rejected by early start conversion",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=MID$(STRING$(128,\"x\"),STRING$(64,\"y\"),1)\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "3586cc98fe67be5fd78da488bbed87dc6cb939e0920524a76322cb46d7771b19",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases all INSTR strings rejected by position conversion",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nn%=INSTR(STRING$(128,\"x\"),STRING$(64,\"x\"),STRING$(32,\"y\"))\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "60cc5df140c7bfbc7093e0425fe8454124642cda9f73cea85a284eb719a40154",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases STRING$ data rejected by length capacity",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(2147483647,STRING$(2,\"x\"))\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "3d12552d0c92a175fd02eb50cc73a73a1bf0fc1aa6d8d9b21b771320d0da8e3a",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases a rejected STRING$ count before text evaluation",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(STRING$(128,\"x\"),\"y\")\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "b424b249746023ce79978e41bd85c1fee5b9237fb69e7334272cb12d4606b013",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves two pending strings across a nested rethrow",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=STRING$(128,\"x\")+FNrethrow$\nENDPROC\nDEF FNrethrow$\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"rethrown\"\nn%=INSTR(STRING$(128,\"x\"),STRING$(64,\"x\"),FNfail)\n=\"\"\nDEF FNfail\nERROR 99,\"inner\"\n=0\n",
+    "output": "done\r\n",
+    "sourceSha256": "6fdcc19d5b231d845fe035514e82e7e9888876d62dd80cb83878ea5587c31d0a",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary releases an owned function result expression on error",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=FNvalue$\nENDPROC\nDEF FNvalue$\n=STRING$(128,\"x\")+FNfail$\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "c5d8a85d335f33783b2a3d11c8219ce4a5476f5a66d92317d49086fddf5c1d8c",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary guards a mixed FN result before a failing sibling",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=FNmixed(1)+FNfail$\nENDPROC\nDEF FNmixed(n%)\nIF n% THEN =STRING$(128,\"x\")\n=7\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "572edec2ee723769efc2f654ba0bff508127a626d08246d59097763e4b907af0",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary guards an unsuffixed string FN before an unknown result",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=FNtext+FNunknown\nENDPROC\nDEF FNtext\n=STRING$(128,\"x\")\nDEF FNunknown\nERROR 99,\"inner\"\n=FNunknown\n",
+    "output": "done\r\n",
+    "sourceSha256": "389a0f27bba59d9fa617a515716fcb2f6a384bac987e3ca59063013d9e2c1e06",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary transfers a successful builtin result to failed outer operand cleanup",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=MID$(STRING$(128,\"x\"),2,64)+FNfail$\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "076dc26907f0fd94fd5ccc7d9a62ba61bed26c4c3e18a37a6385c41bd9a5eccb",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves early builtin conversion and skips later effects",
+    "source": "side%=0\nON ERROR PRINT ;ERR;\":\";side%:END\ns$=MID$(STRING$(128,\"x\"),STRING$(64,\"y\"),FNside)\nEND\nDEF FNside\nside%+=1\n=1\n",
+    "output": "6:0\r\n",
+    "sourceSha256": "bd63f683c9579310bd6a47f30ff2fe67c03e081e99a06793a932c1784c84faba",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "6:0\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "6:0\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves binary evaluation before type rejection",
+    "source": "side%=0\nON ERROR PRINT ;ERR;\":\";side%:END\ns$=STRING$(128,\"x\")+FNside\nEND\nDEF FNside\nside%+=1\n=1\n",
+    "output": "6:1\r\n",
+    "sourceSha256": "8ff67111a85476050b5cbefbe8a051e7428740c5c00c7fdd57a425556d43872b",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "6:1\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "6:1\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves STRING$ count type error before later effects",
+    "source": "side%=0\nON ERROR PRINT ;ERR;\":\";REPORT$;\":\";side%:END\ns$=STRING$(STRING$(128,\"x\"),FNside$)\nEND\nDEF FNside$\nside%+=1\n=\"y\"\n",
+    "output": "6:Type mismatch:0\r\n",
+    "sourceSha256": "410c5e859b7a352fb59fa75de68b612adce8b58c50916eabda74111ed917271f",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "6:Type mismatch:0\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "6:Type mismatch:0\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves INSTR position type error identity",
+    "source": "ON ERROR PRINT ;ERR;\":\";REPORT$:END\nn%=INSTR(STRING$(128,\"x\"),STRING$(64,\"x\"),STRING$(32,\"y\"))\nEND\n",
+    "output": "6:Type mismatch\r\n",
+    "sourceSha256": "69a8c0073143d56a412e0932f4d39428c22081c27f0fb7662c841f1d525afe12",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "6:Type mismatch\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "6:Type mismatch\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary retains outer values through a nested LOCAL handler",
+    "source": "s$=\"caller\"\nPRINT \"prefix-\"+FNsafe$(\"inside\")\nPRINT s$\nEND\nDEF FNsafe$(s$)\nON ERROR LOCAL =s$+\"-caught\"\nERROR 99,\"local\"\n=\"wrong\"\n",
+    "output": "prefix-inside-caught\r\ncaller\r\n",
+    "sourceSha256": "781c63c610ce59383654a521c01bb018e78a4d40153e2cc8762625714ca4b6e6",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "prefix-inside-caught\r\ncaller\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "prefix-inside-caught\r\ncaller\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary retains builtin text through a nested LOCAL handler",
+    "source": "PRINT LEFT$(\"abcdef\",FNsafe)\nEND\nDEF FNsafe\nON ERROR LOCAL =3\nERROR 99,\"local\"\n=0\n",
+    "output": "abc\r\n",
+    "sourceSha256": "cf723f7e448d9837e7e34fe2e9ce006b707ea81bd02f204e3e03236af86fd12f",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "abc\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "abc\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves mixed FN string and numeric success paths",
+    "source": "ON ERROR PRINT REPORT$:END\nPRINT FNmixed(1)+\"y\"\nPRINT ;FNmixed(0)+1\nEND\nDEF FNmixed(n%)\nIF n% THEN =\"x\"\n=7\n",
+    "output": "xy\r\n8\r\n",
+    "sourceSha256": "591c8328511d3bd6fad0c2c015296d9a26d89bd36a7d83314fc711ec61420f3e",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "xy\r\n8\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "xy\r\n8\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves inferred numeric dollar FN arithmetic",
+    "source": "ON ERROR PRINT REPORT$:END\nPRINT ;FNnumeric$+3\nEND\nDEF FNnumeric$=2\n",
+    "output": "5\r\n",
+    "sourceSha256": "b062b1c84daa592eea8423b8487aaa64014bedf3de5669dc929a1ee8611674cc",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "5\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "5\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary preserves normal recursive success and cleanup",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=FNwalk$(4)\nENDPROC\nDEF FNwalk$(n%)\nON ERROR LOCAL =\"leaf\"\nIF n%=0 THEN ERROR 99,\"local\"\n=\"[\"+FNwalk$(n%-1)+\"]\"\n",
+    "output": "done\r\n",
+    "sourceSha256": "bc74bf579e43bea03ab92f8e7ffb4259a6c740f98450d65ac589a83e5ded6797",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary transfers completed repeated string operations once",
+    "allocationProbe": true,
+    "allocationIterations": 25,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\ns$=LEFT$(STRING$(128,\"x\"),64)+MID$(\"abc\",2,2)\nn%=INSTR(s$,\"bc\",1)\nENDPROC\n",
+    "output": "done\r\n",
+    "sourceSha256": "df5c6dcad845b64a8ea4efbc3339e363e96f8d7def9c745fe71ebb7500ec2c86",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary retains the callee BASIC error record",
+    "source": "10 text$=\"saved\"\n20 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$;\":\";text$:END\n30 PROCtake(STRING$(128,\"x\")+FNfail$)\n40 END\n100 DEF FNfail$\n110 ERROR 99,\"inside\"\n120 =\"\"\n200 DEF PROCtake(text$)\n210 ENDPROC\n",
+    "output": "99:110:inside:saved\r\n",
+    "sourceSha256": "3ba9337686bef05da0d49bfffb09be8147d0b560fc4a1c68040dc20980cbdbe5",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "99:110:inside:saved\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "99:110:inside:saved\r\n",
+        "matches": true
+      }
+    ]
+  },
+  {
+    "name": "expression temporary retains a continued builtin closing error record",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 s$=LEFT$(STRING$(128,\"x\"),\\\n30 \\STRING$(64,\"y\"))\n40 END\n",
+    "output": "6:30:Type mismatch\r\n",
+    "sourceSha256": "fa36432bf5a59f192dfdedcf775d6e0fb0176c82fb827353292f426474213b2f",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n",
+        "matches": true
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n",
+        "matches": true
+      }
+    ]
+  }
+]

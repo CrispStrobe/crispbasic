@@ -1,0 +1,20 @@
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary releases two retained aliases without freeing their live binding (591.777292ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary consumes two retained aliases exactly once on success (653.239545ms)
+✔ expression temporary ownership under ASan/UBSan native-bbcsdl: expression temporary releases a retained binary alias after a failed FN (563.858088ms)
+✔ expression temporary retains no abandoned ownership native-bbcsdl: expression temporary releases two retained aliases without freeing their live binding (1213.255331ms)
+✔ expression temporary retains no abandoned ownership native-bbcsdl: expression temporary consumes two retained aliases exactly once on success (1447.784171ms)
+✔ expression temporary retains no abandoned ownership native-bbcsdl: expression temporary releases a retained binary alias after a failed FN (1113.984276ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary releases two retained aliases without freeing their live binding (709.873865ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary consumes two retained aliases exactly once on success (637.302775ms)
+✔ expression temporary ownership under ASan/UBSan binary64: expression temporary releases a retained binary alias after a failed FN (540.584209ms)
+✔ expression temporary retains no abandoned ownership binary64: expression temporary releases two retained aliases without freeing their live binding (1104.653761ms)
+✔ expression temporary retains no abandoned ownership binary64: expression temporary consumes two retained aliases exactly once on success (1188.48526ms)
+✔ expression temporary retains no abandoned ownership binary64: expression temporary releases a retained binary alias after a failed FN (1250.243747ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11370.80277

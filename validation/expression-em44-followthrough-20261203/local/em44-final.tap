@@ -1,0 +1,26 @@
+✔ EM44 rejects the original accepted 12-byte truncated header and every section truncation (28.06404ms)
+✔ EM44 checks version, unresolved references, reserved fields and text/procedure bounds (26.457578ms)
+✔ EM44 validates all data initializer forms and bounds repeated data without expansion (1.828695ms)
+✔ EM44 preserves the original image when its companion destination is a directory (258.927215ms)
+✔ EM44 refuses direct, hard-link and symbolic-link source companions before running a provider (73.689082ms)
+✔ EM44 failed export, link and malformed-image validation preserve both old outputs (903.336429ms)
+✔ EM44 publishes matching image and EM companions while preserving existing file modes (261.965436ms)
+✔ EM44 rolls back both output paths when the primary-image rename fails after companion publication (1784.558046ms)
+✔ em44 is a compact portable-integer target with an exported-EM companion (37.755743ms)
+✔ EM44 load images and exported EM are validated before publication (14.816767ms)
+▶ live: exported EM runs identically on em_int, linux386 and the host compact build
+  ✔ compact-cross fixture (1178.139209ms)
+  ✔ arrays, signed DIV/MOD, 32-bit limits and GOSUB (987.602904ms)
+  ✔ checked multiplication overflow (926.08921ms)
+  ✔ checked addition overflow at the boundary (900.912624ms)
+  ✔ division by zero (930.143822ms)
+  ✔ array bounds (1205.195046ms)
+✔ live: exported EM runs identically on em_int, linux386 and the host compact build (6175.872036ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6806.674339

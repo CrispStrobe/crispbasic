@@ -1,0 +1,352 @@
+{
+  "baseline": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "candidate": "561481178dc394845c97de39e22a84e43b2157c9",
+  "diagnostic": "ASan/UBSan with leak detection disabled for the known ptrace host; independent allocation counts; not full-strength hosted LeakSanitizer qualification",
+  "results": [
+    {
+      "name": "outer-alias-survives-global-replacement-and-local-recovery",
+      "residual": false,
+      "sourceSha256": "d531a8898e46251ebdd7a2672d0958a6dd8bb363aff59dbecb770940f3e492a6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "aaaaaaaachanged:changed\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "aaaaaaaachanged:changed\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "comparison-keeps-old-allocation-after-alias-rebinding",
+      "residual": false,
+      "sourceSha256": "c0a394b0501ab1a10f0515da999a80c83bbb3be2fe7e3af277848c86857b0ef6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "-1:changed\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "-1:changed\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "builtin-keeps-two-values-through-later-local-handler",
+      "residual": false,
+      "sourceSha256": "32529589a3ed353d6ff7aebb976e42682b2de6e77ea475547fc723ede8970592",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "5:new\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "5:new\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "handler-expression-rethrows-with-report-alias",
+      "residual": false,
+      "sourceSha256": "ea762a0923386155646829ee835c525b0581112b1272f5530808c47e743e00d6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "completed-numeric-subexpression-pops-nested-string-guard",
+      "residual": false,
+      "sourceSha256": "53cbd6e7cb2c6e48bf32929f0ae396570eb0019f884aa57d8babbdcb6840127f",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    }
+  ]
+}

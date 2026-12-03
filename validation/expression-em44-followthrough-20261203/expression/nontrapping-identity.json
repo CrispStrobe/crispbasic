@@ -1,0 +1,429 @@
+{
+  "normalization": {
+    "old": "else if (!strncmp(message, \"type mismatch\", 13)) { code = 6; text = \"Type mismatch\"; }",
+    "added": "else if (!strncmp(message, \"type mismatch\", 13) || !strcmp(message, \"number required\")) { code = 6; text = \"Type mismatch\"; }",
+    "reason": "Explicit caught integer-conversion type-error identity; inside CB_HAS_ERROR_TRAPPING. Nontrapping emitter output remains identical."
+  },
+  "records": [
+    {
+      "name": "keyword delimiters preserve legal variable names",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "4d405444028814d1d250b519dde42cfa0686d6addf5a7786b8587397eea607e0",
+      "candidateSha256": "3be7669144e6d6f80f5d100c7e55e87e79475a89cf0f8415813757d6c2ab21f1"
+    },
+    {
+      "name": "keyword delimiters preserve legal variable names",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ab2e56d9b56abb90392b0041602a4155054cf2d91a1784804e9ad8d675d69d05",
+      "candidateSha256": "4066827a823d064f4121cd4ae6e7d90bceb0b872664d60b8641f947433540c75"
+    },
+    {
+      "name": "default numeric storage preserves exact integer values",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "4ff9ce315ad4a435fb46a6bd837c45d28c2e64ab9a13d7522970f82e15ddef32",
+      "candidateSha256": "184ec27ba4c0346fe82c3e1ae32cd345f498f43d8f7c748bed5778bdaaf330de"
+    },
+    {
+      "name": "default numeric storage preserves exact integer values",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "87c3dbf5d6602db45824b9888d9f59a18f16b84839df54785932f98896ac4fcc",
+      "candidateSha256": "bd47b5bae2eee3e044008b996d408e440d347828daaceb8e3c66656e59feb067"
+    },
+    {
+      "name": "VAL preserves exact integer tags and explicit real syntax",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "1458f9eaeeacab2eeef7d6b6df63c3d95b48f95c937a777b06bb20d7be9cc831",
+      "candidateSha256": "335356af1ae3c054df9f03f6170fa7c2cb73cf54f6895caf372f1e4c07cf09bb"
+    },
+    {
+      "name": "VAL preserves exact integer tags and explicit real syntax",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "0cdd2d7af8b9c322b8accf6a0eeb168e6ecb2c4d3d79cece2e15fc079dbc8c1f",
+      "candidateSha256": "809457572e98ab01c99953972583ed77f2da1f95e2d1c880432c3ee0abd4d70d"
+    },
+    {
+      "name": "decimal source and VAL share BBC digit scaling and exponent conversion",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "6837df395111670fcf8563024734feda3c0da0767ff36704e97ed27eeeeb0f13",
+      "candidateSha256": "fc47027495ceec4b98b8c09bc01d942bdb8b8a1cad3ac180baf8a3588606cadd"
+    },
+    {
+      "name": "decimal source and VAL share BBC digit scaling and exponent conversion",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "53d722e49652196292f978886f67db2f4c1d74084412d0767eb472e0cfd27297",
+      "candidateSha256": "3b7938440313c3f3cbe4a6aa53c590f56c065dc2ca64a5976c13ec411db3bb47"
+    },
+    {
+      "name": "scalar types and numeric print fields",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "fc381a0386af71fc651268d2c651a0cb8a2d2b84a1cacc4f9b45486cb3bb1800",
+      "candidateSha256": "56f5c110102a445e97f89f052fbd6514e01c85ad70771341f97d8bb35cff0a5f"
+    },
+    {
+      "name": "scalar types and numeric print fields",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "585e9a67c9c71b6386c278d8a5fb98e9465dd36f3c54ec2c0bff263c8cbad3ea",
+      "candidateSha256": "7a4662c083df268db4879a952eb150b3e9d29aefb86455446e32163805011b34"
+    },
+    {
+      "name": "integer arithmetic and signed division",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "134436a8b84977a75342350d37fad50e9c786daffbec81a5ce66d6bfc77286bb",
+      "candidateSha256": "9fcc3e5b1147481978959c11f733ad97d50a899fdccf3364b5603da57c9132c3"
+    },
+    {
+      "name": "integer arithmetic and signed division",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "875d11a7eedc285e6ffce9ef0aa7404caa1eb559a050887843af14f4cb88c944",
+      "candidateSha256": "13151fcd277212363d23ef850190baefff1a057834ba4bdc495dcf6548919e92"
+    },
+    {
+      "name": "FOR WHILE REPEAT and CASE",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "2ea5820480ec295ecbbfe2ec04470201c1ad4dda031b422414f33df4e7dbbab1",
+      "candidateSha256": "866fb2061db76af506d9cf17e79b45bfdbfcfabeefaa16558c5d890fa7ef81a8"
+    },
+    {
+      "name": "FOR WHILE REPEAT and CASE",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "84973beca5e9b56860fa562ae33e4a6a1930b4ff920acd1ea1d626746ca5b90b",
+      "candidateSha256": "518d0e9334d02cf3015b37ae23d530534a453f5190aab6f941c5fe013e232535"
+    },
+    {
+      "name": "FOR post-test entry and evaluated bounds",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "8fd19e7a879c85b745ad0c41f8208ac208293046f03bf975fbf29f8758fe9711",
+      "candidateSha256": "e8a67870778002375f287e25f9ab66d0c0b5c2bc311f691090edf90c3ff161fc"
+    },
+    {
+      "name": "FOR post-test entry and evaluated bounds",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "b989f461af69897d637919d53a0ba0b3e0534fa81c79903b8c3bf609b24b3676",
+      "candidateSha256": "ef48fc60c63554b0a918d8c12312beb455060057f7a8753aef0e5538344dddf9"
+    },
+    {
+      "name": "nested block and inline conditionals",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "1950faf9673693eb2f81f7d1558efddc289334f8ed0f8d0baa1e79589239a20c",
+      "candidateSha256": "9d0a58a41919e86426d412882ad8aed8b82775b62384fc41675a49cda849fa39"
+    },
+    {
+      "name": "nested block and inline conditionals",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ca8bf67bf81c0c5475c48ba40ccb7bcaa3947d8a4c07dae563e888eb6d7c0915",
+      "candidateSha256": "a6e41530fe5ca3bea18c77b44def85ba5d0418b17ccf732908ef239a601f1ede"
+    },
+    {
+      "name": "dynamic LOCAL and parameter restoration",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ba9339ee8365d44dc960173d8c88e3d8c17160951134c2417e56ba0446b434f1",
+      "candidateSha256": "4a848af052933a710ea2ce7a6f8545466bba3544df44c325749732c33f6ad0c1"
+    },
+    {
+      "name": "dynamic LOCAL and parameter restoration",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "5ab2967ee812d328e33bd268c51b31787658b1db887ff7f126845167a3e6c809",
+      "candidateSha256": "55483500e7938829291f7ce44baa3cf1a6073c813370a4d4b6395ad22712bdb0"
+    },
+    {
+      "name": "recursive functions and string returns",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "83645c69108c9b0d4fd133edc079e2dcefc78828ccd4c46d7afadf5e8bbb010f",
+      "candidateSha256": "986f6a0a1d71ffaf05da1b0acd4da896324c62c888ea5a740eb3b5343f2d3d14"
+    },
+    {
+      "name": "recursive functions and string returns",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "d859be26da9267b2944ef1e5dc6bf36934b9f7f76c00d98bffb68bc535775204",
+      "candidateSha256": "78f97df605119fafdea16d3582d220d1f559fe2b52dbdb9c0ab3dbe55365e32c"
+    },
+    {
+      "name": "left to right effects and CASE evaluates once",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "fa794756af515fa718894580fb9f46c8f5027ad0eb26a2367ce78e9b0c57da7e",
+      "candidateSha256": "7b07016ca3879f55038b744e6374404c17f554f16070501c5f091f72e49f4558"
+    },
+    {
+      "name": "left to right effects and CASE evaluates once",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "8001409762ebf9165d0fe6737f04550b821a504d7dcb5eb55fd0a751b9fb47d9",
+      "candidateSha256": "d7fab7745ea9afe9302146c3f5dcad7cbb0533d9bd0a5de871398cfeba12e3d2"
+    },
+    {
+      "name": "multidimensional arrays and inclusive bounds",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "53c273d2f2c9f7c370435d6d12cd2302a33de013fc9ea6acdbe56215b6c04d06",
+      "candidateSha256": "8e74f52144668b2453181b3c1ef58b4d921a0b19dc8f3cb64921928e3d56fe48"
+    },
+    {
+      "name": "multidimensional arrays and inclusive bounds",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "81eb5ac34961d3c7754f7786430132526535ee3c6d62a50709ec7654af43c04e",
+      "candidateSha256": "8293d66b1cb511ecfb143fd11907cfdc9b93f4656672a4865ac0d716010204c5"
+    },
+    {
+      "name": "string bytes slicing search and conversion",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "65200ba78b4a7ed781b1601ec35c9d788b4b54420950edc9bbce8285afa31358",
+      "candidateSha256": "8cd2d4922fdf9b0f372ba730ca2827d6deca5502356ebf718b52887384f286c0"
+    },
+    {
+      "name": "string bytes slicing search and conversion",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "46460a7ab33ced5da67e11c321583c6b529d78668e8ae5fb7dd29b084c247503",
+      "candidateSha256": "bb99e9aa7748c7a6f10e68f3135a7445a3ec912f32b27e468d5971aa98f8bb0f"
+    },
+    {
+      "name": "mathematical functions",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "564e7ac80d74b84f977b91aac50d6c4e403945ea2958e8fd123c9abdd1d98156",
+      "candidateSha256": "867d2771c75a90117e464cfd3042fa4e4123b75f681bbf68fe5a98260dd249d9"
+    },
+    {
+      "name": "mathematical functions",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "319335e5fce4f5671a374450be2af04f200f444f88f01fe9f25bd7a4292b127a",
+      "candidateSha256": "825e334e15c9efac78003d1865c7a911b29c332103e203a1a1b7152897992446"
+    },
+    {
+      "name": "TIME assignment and centiseconds",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "a1a7d5ea73ded322c0e71c8055d828e5c407cca833c0ceffa8d82d2ec5466fdc",
+      "candidateSha256": "1296d9f21fc740f9fefad90050a4475cfcb2c90a7e60558f1440c6e6d68b5e09"
+    },
+    {
+      "name": "TIME assignment and centiseconds",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ed220414a9d5bd870eea7300a7c368f92e9bcf445d35f63743cbd80b748201a0",
+      "candidateSha256": "8faaee7524e9c927d7f6a063d71d60ba97cba8f0df63355f4070ae441ce16ee4"
+    },
+    {
+      "name": "line INPUT and numeric INPUT",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "1d40aa391f72cd227050d9765bc9f914c159a89ac1d5de80e76a6225687c0b64",
+      "candidateSha256": "399eb36fb2fcd39320847aadb93bbc957b1ef63aeff235fd2a3f750caef9f6dd"
+    },
+    {
+      "name": "line INPUT and numeric INPUT",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "f2271014a390779862ef6713cddd6e2ecb2b3c60e4ddb4fea46ecfd1b9640a60",
+      "candidateSha256": "812753b7d7bb3c951f9aba9d868ab9a29edf098ae0f14f44121713ccea63da54"
+    },
+    {
+      "name": "INPUT LINE preserves commas",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "a257ae59727c24b1501455f54fd0f339353a79c720d493bdab62599c55f4ba0e",
+      "candidateSha256": "14b185ff33c4bd7aad52fe40c401c2da4896e4a35226ac779b2d34607c64b766"
+    },
+    {
+      "name": "INPUT LINE preserves commas",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "a8ce143241c79b45eaa6d8c33bbc7f88a681cf926eab8991ffc5c47e01a3094e",
+      "candidateSha256": "9457de26703a5bdc5488e0e132e60dd7c51f9e0bf42707bba23b8b562528c742"
+    },
+    {
+      "name": "INPUT prompt punctuation preserves question marks",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "2dec9bf74240017a6cc685db048b64c13819de2e8080ee06c12504a84cee1e70",
+      "candidateSha256": "81ecc3ad93fe0d62a5d3d024e38eacd76c9afeed1ea227e966de121bd152c7fc"
+    },
+    {
+      "name": "INPUT prompt punctuation preserves question marks",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "6c06e70f2e1f80f14b5b12c5c0ad86b601ac2e03362e5e6aaef86967f4fcb9a6",
+      "candidateSha256": "f6d3818f20116c3234b6e0853dec9070dc9b0cc672cfa044f0ab9e3d77528347"
+    },
+    {
+      "name": "numbered compact source",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "9b57256208296ca457e238a5c47d0585d834d3edf9fbf0b083ec09e6187be2f0",
+      "candidateSha256": "9d6f2ea36c501458bb312c751da184f0acee3c1d9bfea3a32374f4d114171751"
+    },
+    {
+      "name": "numbered compact source",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "0a54009bcb1788c5782854dbb5923c946795220b4e218beb228dcae7ee19d913",
+      "candidateSha256": "eadaea20a44ae148769206ddc12d80a30b46ca723fffc8215cea1da750cbf919"
+    },
+    {
+      "name": "embedded NUL string comparison",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "70e09d3375210b7ab82ade28d1e0838e962f3cf01ba9a662e99e414b02954d0d",
+      "candidateSha256": "fe0d6b3843237a7b4e60e57c9f61592ab82d60bf71b99965bf28b4b7b87735b0"
+    },
+    {
+      "name": "embedded NUL string comparison",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "5fa198a3a07650e06916594ce32d9e469767bfa2dc0c1ce272100d53f598a4e7",
+      "candidateSha256": "268ab773319ff5f31a59a4460eeae3867192da38af58cfd9ec5ee379be3f4735"
+    },
+    {
+      "name": "empty program",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "e45343ed23a41930848971a395dc1c19e7c6305c4651f94c8795c2b308e2121a",
+      "candidateSha256": "75f479eaba5cc85dbe11f9232a2823b121814959788a70bf25dad5ca813d82b1"
+    },
+    {
+      "name": "empty program",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "e86120f7d8bb5342e48ff876c83eff704260693ce9a21e199f4405d03641a284",
+      "candidateSha256": "ea4ab1c00a4eb49b9cd5b6c8423e90082aadb0edf547a9d46edffe0aa288a767"
+    },
+    {
+      "name": "seeded RND integer results and parameter conversion",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "7e3c8a3d4335be21b6e7db9a6592f6ea54739ff344499fffc2e05781cfa4b89e",
+      "candidateSha256": "554df97209f2ca42a0e646f3848cf0add94b7527927214b09e45a13269100806"
+    },
+    {
+      "name": "seeded RND integer results and parameter conversion",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "0310340b6d32500cc189eee15941c4e393fbf032f0209072a40ef918a070d322",
+      "candidateSha256": "28cb24f967c37a4bb7d760e029f1f7bbe0da4c19410513ea8ab635bad6911582"
+    },
+    {
+      "name": "signed zero retains numeric profile semantics",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "c3dea25fcf519c5a62e7ea9a8bbb064f98301e12e06c7968f0f03abdf08897e8",
+      "candidateSha256": "8f59f2aa7a785d7b4d0c3e2d248923927da30d64819e5492f64d538ea61c3555"
+    },
+    {
+      "name": "signed zero retains numeric profile semantics",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "fc35fba6f95c5f9f7f49ea2408a19ba61b7c053328eb8344f4c2ea27edde68a5",
+      "candidateSha256": "00b02de7c745f373d1847b65abaf798b711d55f6eefaed14cdabde7b624b95d7"
+    },
+    {
+      "name": "integer exponentiation preserves arithmetic tags and order",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ec6f8469becea8c01f6a74f6b591da9db5c3784bc37a5049b1243375aecc5e2b",
+      "candidateSha256": "6f6d129fdfcb36394a25bb1340feff5931fe5d4da0baffb3777c46ec32acd54c"
+    },
+    {
+      "name": "integer exponentiation preserves arithmetic tags and order",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "9997bfa1ff06f9754f242b0b500d9e1a3b6cada8b3b50d1f8c519b5d1fee044c",
+      "candidateSha256": "a12fb9df97a7275467ed74510a9b97a459b4f12de0005a7c9f8d9e12f3d83bdb"
+    },
+    {
+      "name": "fresh numeric zeros and double storage normalization",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "feb1164148aa29f75da512a647bd50661ee57c576e394c4efec1c16afd778386",
+      "candidateSha256": "2dea540b21c6082962a55885f13a144a8d3d3a0ef25b19f83dfe5fa86a6b1b42"
+    },
+    {
+      "name": "fresh numeric zeros and double storage normalization",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "01c24d5939c4f2da6d0194323676955554abee477d988c033ccf0c8cfea4cf96",
+      "candidateSha256": "80109185b3519654301e733bd61dae77421daddf7b7e79b21e18c410d83c6678"
+    },
+    {
+      "name": "integer results from builtins retain exact tags",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "6f3301992ce3abe87fce29b2686a07b3f808ec2e72691f4da2105d858e6806cd",
+      "candidateSha256": "22fe11023fb26d3101da5cb4aaa5bf8c63f8cb873d491da478519bb675e98bcc"
+    },
+    {
+      "name": "integer results from builtins retain exact tags",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "df7a1dd3477879ca2164552140db3c6b91f13b533767c70409a973b39024632d",
+      "candidateSha256": "77edc525e9f972a42b04287a7dfd9e96224b5d9d95be5c214b347174eec9a801"
+    },
+    {
+      "name": "shifts retain int64 intermediates and default result widths",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "5bd9349839086a059894365e7fa2bb7f3d1bf75e68d15e3d1a757ccd512bb18f",
+      "candidateSha256": "cf746b774a02081477e28cac6c6e907ad31dd0d926b5fa1a6030dfb7181de549"
+    },
+    {
+      "name": "shifts retain int64 intermediates and default result widths",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "d66fa48e11788451aaad20deb52dccb435d073408920267606f26782492f131c",
+      "candidateSha256": "17a08f3fe1db6d502d71bcf54aaee2f8f2e7d2fc8e99b9ab7e39759eb7ecbc22"
+    },
+    {
+      "name": "integer assignment truncates in-range fractional boundaries",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "ae3550ff66e4613c8d07fb684c32a3841938cf299de265c6ce7db8e88626bd53",
+      "candidateSha256": "8a40ff844b5e84a75eda98c045c02a41b0e8cea5ca2b0e6283cec5c36ea987bb"
+    },
+    {
+      "name": "integer assignment truncates in-range fractional boundaries",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "0e3f5d5a49c1ac42355730260c3eb15d21f9c74e951d9002644b85e5260f3780",
+      "candidateSha256": "a2ccca7487447f248600bbe8346de37973bb4df389bd7d877619d6db97f3c334"
+    },
+    {
+      "name": "FOR exact positive and negative integer bounds terminate",
+      "numericProfile": "native-bbcsdl",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "66b1b7a623f743a6a89d1bb7e6029b40ee9be788c6666be8203406b36f4c8ce2",
+      "candidateSha256": "b0565ca21e146e27cd09aea1d5952c70b6150f5369838d46c7bcd7c43db6f5f1"
+    },
+    {
+      "name": "FOR exact positive and negative integer bounds terminate",
+      "numericProfile": "binary64",
+      "identicalAfterIntendedRuntimeMapping": true,
+      "previousSha256": "a7e1860b371fadd507309f9102dd7f0f9676c999c0ee41d937fe76c8cb88f9b2",
+      "candidateSha256": "1b3c5e400c73bd7b8206063840eae68ca75b97be93c40d0a7d86a14ab66c58ad"
+    }
+  ]
+}

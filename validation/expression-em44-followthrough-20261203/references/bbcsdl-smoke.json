@@ -1,0 +1,54 @@
+[
+  {
+    "backend": "native",
+    "result": {
+      "status": "completed",
+      "backend": "bbcsdl-native",
+      "output": {
+        "0": 32,
+        "1": 32,
+        "2": 32,
+        "3": 32,
+        "4": 32,
+        "5": 32,
+        "6": 32,
+        "7": 32,
+        "8": 52,
+        "9": 50,
+        "10": 13,
+        "11": 10
+      },
+      "text": "        42\r\n",
+      "diagnostics": "",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 12
+    }
+  },
+  {
+    "backend": "wasm",
+    "result": {
+      "status": "completed",
+      "backend": "bbcsdl-wasm",
+      "output": {
+        "0": 32,
+        "1": 32,
+        "2": 32,
+        "3": 32,
+        "4": 32,
+        "5": 32,
+        "6": 32,
+        "7": 32,
+        "8": 52,
+        "9": 50,
+        "10": 13,
+        "11": 10
+      },
+      "text": "        42\r\n",
+      "diagnostics": "",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 143
+    }
+  }
+]

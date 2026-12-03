@@ -1,0 +1,263 @@
+make: Entering directory '/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack'
+Environment changed --- regenerating
+AB
+loading build.py
+loading build/config.py
+Building plats: linux386 em44
+loading lang/cem/cemcom.ansi/build.py
+loading build/c.py
+loading build/utils.py
+loading build/toolchain.py
+loading util/LLgen/build.py
+loading util/cmisc/build.py
+loading h/build.py
+loading modules/h/build.py
+loading modules/src/system/build.py
+loading modules/src/data/build.py
+loading modules/src/string/build.py
+loading modules/src/alloc/build.py
+loading modules/src/em_code/build.py
+loading modules/src/em_data/build.py
+loading modules/src/em_mes/build.py
+loading modules/src/flt_arith/build.py
+loading modules/src/idf/build.py
+loading modules/src/input/build.py
+loading lang/cem/cpp.ansi/build.py
+loading lang/basic/src/build.py
+loading lang/fortran/comp/build.py
+loading build/yacc.py
+loading lang/m2/comp/build.py
+loading lang/m2/include/build.py
+loading lang/occam/comp/build.py
+loading lang/pc/comp/build.py
+loading lang/pc/include/build.py
+loading util/ack/build.py
+loading util/amisc/build.py
+loading modules/src/object/build.py
+loading util/arch/build.py
+loading util/ego/build.py
+loading build/pkg.py
+loading util/ego/ra/build.py
+loading util/ego/share/build.py
+loading util/led/build.py
+loading util/misc/build.py
+loading modules/src/read_em/build.py
+loading util/opt/build.py
+loading plat/linux386/build.py
+loading build/ack.py
+loading mach/proto/ncg/build.py
+loading util/ncgg/build.py
+loading plat/build.py
+loading mach/proto/as/build.py
+loading mach/i386/ncg/build.py
+loading plat/linux386/include/build.py
+loading plat/linux/include/build.py
+loading plat/linux386/libsys/build.py
+loading build/archive.py
+loading lang/cem/libcc.ansi/headers/build.py
+loading mach/i386/libend/build.py
+loading mach/i386/libem/build.py
+loading lang/cem/libcc.ansi/build.py
+loading lang/basic/lib/build.py
+loading lang/fortran/lib/build.py
+loading lang/m2/libm2/build.py
+loading lang/pc/libpc/build.py
+loading lang/occam/lib/build.py
+loading lang/occam/headers/build.py
+loading lang/a68s/build.py
+loading lang/a68s/runtime.py
+loading lang/a68s/models.py
+loading util/int/build.py
+loading modules/src/em_hostio/build.py
+loading plat/em44/build.py
+loading plat/em44/libsys/build.py
+loading plat/em/include/build.py
+loading util/ass/build.py
+loading plat/em44/include/build.py
+loading mach/em22/libend/build.py
+loading examples/build.py
+loading mach/i51/build.py
+[1/2377] RULE h/+em_path
+[2/2377] RULE h/+local
+[3/2377] CHEADERS modules/src/system/+system_hdr
+[4/2377] CHEADERS modules/src/data/+data_hdr
+[5/2377] CHEADERS modules/src/string/+string_hdr
+[6/2377] CHEADERS modules/src/alloc/+alloc_hdr
+[7/2377] CHEADERS h/+h_hdr
+[8/2377] CC modules/src/data/+data/modules/src/data/warnings.c
+[9/2377] CC modules/src/data/+data/modules/src/data/astring.c
+[10/2377] CC modules/src/data/+data/modules/src/data/array.c
+[11/2377] CC modules/src/data/+data/modules/src/data/imap.c
+[12/2377] CC modules/src/data/+data/modules/src/data/smap.c
+[13/2377] CC modules/src/data/+data/modules/src/data/pmap.c
+[14/2377] CC modules/src/data/+data/modules/src/data/stringlist.c
+[15/2377] GENFILE modules/src/em_data/+em_spec_h
+[16/2377] GENFILE modules/src/em_data/+em_pseu_h
+[17/2377] CC modules/src/string/+string/modules/src/string/bts2str.c
+[18/2377] GENFILE modules/src/em_data/+em_mnem_h
+[19/2377] LIB modules/src/data/+data_lib
+[20/2377] CC modules/src/string/+string/modules/src/string/long2str.c
+[21/2377] LIB modules/src/string/+string_lib
+[22/2377] CC modules/src/system/+system/modules/src/system/basename.c
+[23/2377] CC modules/src/system/+system/modules/src/system/filesize.c
+[24/2377] CC modules/src/system/+system/modules/src/system/strndup.c
+[25/2377] CC modules/src/system/+system/modules/src/system/maketempfile.c
+[26/2377] CC modules/src/system/+system/modules/src/system/setbinarymode.c
+[27/2377] RULE modules/src/em_code/+em_codeek_h
+[28/2377] CHEADERS modules/h/+h_hdr
+[29/2377] GENFILE modules/src/em_data/+em_flag_c
+[30/2377] GENFILE modules/src/em_data/+em_pseu_c
+[31/2377] GENFILE modules/src/em_data/+em_mnem_c
+[32/2377] CC modules/src/system/+system/modules/src/system/tmpdir.c
+[33/2377] CC modules/src/system/+system/modules/src/system/syssystem.c
+[34/2377] CHEADERS modules/src/em_data/+em_data_hdr
+[35/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/cclass.c
+[36/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/alloc.c
+[37/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/Lpars.c
+[38/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/check.c
+[39/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/global.c
+[40/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/LLgen.c
+[41/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/main.c
+[42/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/machdep.c
+[43/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/compute.c
+[44/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/reach.c
+[45/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/name.c
+[46/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/sets.c
+[47/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/utils.c
+[48/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/gencode.c
+[49/2377] LIB modules/src/system/+system_lib
+[50/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/savegram.c
+[51/2377] HOSTCC util/LLgen/+LLgen/util/LLgen/src/tokens.c
+[52/2377] CC modules/src/alloc/+alloc/modules/src/alloc/st_alloc.c
+[53/2377] CC modules/src/alloc/+alloc/modules/src/alloc/std_alloc.c
+[54/2377] CC modules/src/em_data/+em_data/modules/src/em_data/+em_flag_c/flag.c
+[55/2377] CC modules/src/em_data/+em_data/modules/src/em_data/em_ptyp.c
+[56/2377] HOSTCC util/cmisc/+tabgen/util/cmisc/tabgen.c
+[57/2377] CC modules/src/em_data/+em_data/modules/src/em_data/+em_mnem_c/mnem.c
+[58/2377] CC modules/src/em_data/+em_data/modules/src/em_data/+em_pseu_c/pseu.c
+[59/2377] CHEADERS modules/src/em_code/+headers_hdr
+[60/2377] LIB modules/src/alloc/+alloc_lib
+[61/2377] LIB modules/src/em_data/+em_data_lib
+[62/2377] HOSTCLINK util/LLgen/+LLgen
+[63/2377] HOSTCLINK util/cmisc/+tabgen
+[64/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhdlb.c
+[65/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhcst.c
+[66/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/C_out.c
+[67/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhdnam.c
+[68/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhfcon.c
+[69/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhicon.c
+[70/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhilb.c
+[71/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhpnam.c
+[72/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crcst.c
+[73/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/bhucon.c
+[74/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crdlb.c
+[75/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crdnam.c
+[76/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crilb.c
+[77/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crscon.c
+[78/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crpnam.c
+[79/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/crxcon.c
+[80/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/cst.c
+[81/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/dfdlb.c
+[82/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/dfdnam.c
+[83/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/dlb.c
+[84/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/dfilb.c
+[85/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/dnam.c
+[86/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/endarg.c
+[87/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/end.c
+[88/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/exc.c
+[89/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/failed.c
+[90/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/fcon.c
+[91/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/em.c
+[92/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/icon.c
+[93/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/getid.c
+[94/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/ilb.c
+[95/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/internerr.c
+[96/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/msstart.c
+[97/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/msend.c
+[98/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/op.c
+[99/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/opcst.c
+[100/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/insert.c
+[101/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/opdnam.c
+[102/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/opdlb.c
+[103/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/opilb.c
+[104/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/opnarg.c
+[105/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/oppnam.c
+[106/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/pro.c
+[107/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/pronarg.c
+[108/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/psdlb.c
+[109/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/pnam.c
+[110/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/psdnam.c
+[111/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/pspnam.c
+[112/2377] CHEADERS modules/src/flt_arith/+flt_arith_hdr
+[113/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/scon.c
+[114/2377] RULE lang/cem/cpp.ansi/+tokenfile-g
+[115/2377] CHEADERS modules/src/input/+input_hdr
+[116/2377] CC modules/src/em_code/+lib_k/modules/src/em_code/ucon.c
+[117/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_emx.c
+[118/2377] LIB modules/src/em_code/+lib_k_lib
+[119/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_com.c
+[120/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_ego.c
+[121/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_err.c
+[122/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_flt.c
+[123/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_opt.c
+[124/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_par.c
+[125/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_gto.c
+[126/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_reg.c
+[127/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_src.c
+[128/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_std.c
+[129/2377] CC modules/src/em_mes/+em_mes/modules/src/em_mes/C_ms_stb.c
+[130/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_ar2flt.c
+[131/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_flt2ar.c
+[132/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_modf.c
+[133/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_div.c
+[134/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/b64_add.c
+[135/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_cmp.c
+[136/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_add.c
+[137/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_mul.c
+[138/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_nrm.c
+[139/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_umin.c
+[140/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/b64_sft.c
+[141/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_str2fl.c
+[142/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_rnd.c
+[143/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/split.c
+[144/2377] CC modules/src/input/+input/modules/src/input/AtEoIF.c
+[145/2377] CHEADERS modules/src/idf/+idf_hdr
+[146/2377] RULE lang/cem/cpp.ansi/+allocd_macro
+[147/2377] CC modules/src/flt_arith/+flt_arith/modules/src/flt_arith/flt_chk.c
+[148/2377] RULE lang/cem/cpp.ansi/+allocd_replace
+[149/2377] LLGEN lang/cem/cpp.ansi/+llgen
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 1: (Warning) terminal IDENTIFIER not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 2: (Warning) terminal STRING not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 3: (Warning) terminal FILESPECIFIER not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 5: (Warning) terminal PLUSAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 6: (Warning) terminal MINAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 7: (Warning) terminal TIMESAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 8: (Warning) terminal DIVAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 9: (Warning) terminal MODAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 10: (Warning) terminal LEFTAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 11: (Warning) terminal RIGHTAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 12: (Warning) terminal ANDAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 13: (Warning) terminal XORAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 14: (Warning) terminal ORAB not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 17: (Warning) terminal PLUSPLUS not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 18: (Warning) terminal MINMIN not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 19: (Warning) terminal ARROW not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 26: (Warning) terminal ELLIPSIS not used
+"/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g", line 27: (Warning) terminal ERRONEOUS not used
+/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+llgen/tokenfile.c
+/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+llgen/expression.c
+/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+llgen/Lpars.h
+/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/lang/cem/cpp.ansi/+llgen/Lpars.c
+[150/2377] RULE lang/cem/cpp.ansi/+next-c
+[151/2377] TABGEN lang/cem/cpp.ansi/+tabgen
+[152/2377] CC modules/src/input/+input/modules/src/input/AtEoIT.c
+[153/2377] BISON util/opt/+bison
+FAILED: /workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/util/opt/+bison/bison.c /workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/util/opt/+bison/bison.h 
+sh /workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/build/util/opt/+bison/rule-22ea6ce9415701fd95ed81a30eefb4a820c21747.sh
+bison: m4 subprocess failed: No such file or directory
+[154/2377] RULE lang/cem/cpp.ansi/+symbol2str-c
+[155/2377] FLEX util/opt/+flex
+[156/2377] HOSTCC util/ego/share/+makecldef/util/ego/share/makecldef.c
+ninja: build stopped: subcommand failed.
+make: *** [build/ab.mk:142: +compiler] Error 1
+make: Leaving directory '/workspace/scratch/5c4d9f5f7de0/reference-review/ack-em/src/ack'

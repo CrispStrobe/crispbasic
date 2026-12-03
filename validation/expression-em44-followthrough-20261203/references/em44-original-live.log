@@ -1,0 +1,18 @@
+✔ em44 is a compact portable-integer target with an exported-EM companion (5.997253ms)
+✔ EM44 load images and exported EM are validated before publication (4.449721ms)
+▶ live: exported EM runs identically on em_int, linux386 and the host compact build
+  ✔ compact-cross fixture (249.091577ms)
+  ✔ arrays, signed DIV/MOD, 32-bit limits and GOSUB (191.520562ms)
+  ✔ checked multiplication overflow (175.145244ms)
+  ✔ checked addition overflow at the boundary (157.467738ms)
+  ✔ division by zero (154.574617ms)
+  ✔ array bounds (149.772644ms)
+✔ live: exported EM runs identically on em_int, linux386 and the host compact build (1086.611061ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1225.786898

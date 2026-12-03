@@ -1,0 +1,224 @@
+# Expression ownership and EM44 follow-through — 2026-12-03
+
+This initial evidence checkpoint records the preserved PR/branch intake, a
+bounded expression-ownership correction, the separately reviewed EM44 image
+and output-publication repair, and the completed local checks available at
+capture. It does **not** establish complete hosted qualification, a merge to
+main, a release, a downstream repin, or a deployed editor.
+
+## Source and publication identities
+
+The intake main is `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`. The expression
+baseline is PR #72, `922e49eda9bb80baedc3c45d9f947145b1ef601d`. The intake
+retains #68–#72 through their existing ancestry and composes the newer compact
+EM44 pilot from #73 rather than independently recreating those changes.
+
+| Local checkpoint | Published checkpoint | Scope |
+| --- | --- | --- |
+| `75beb12d` | `751d2c76` | Expression operand staging and caught integer-conversion type identity |
+| `7f0e2b4e` | `e966b2d8` | Initial 33 expression fixtures and ownership checks |
+| `56148117` | `127ba538` | Conservative numeric guard selection and four FN inference controls |
+| `e6ff4984` | `87fb34f0` | EM44 complete-image validation and paired-output rollback |
+| `5988a709` | `4ec63727` | Complete composed implementation and test registration |
+
+[publication.json](publication.json) contains every full SHA and verifies equal
+Git trees for each local/published pair. Git Data API publication changed the
+commit identities, not their trees. The complete local qualification source
+has tree `bec644b2c18a620e3fceaa6e222e18dc9525158c`.
+
+The candidate at this checkpoint is
+`25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2`, tree
+`4230528c8b86ce3eb556ae98c0903d8e25417d1c`. Its only differences from
+`4ec63727` are `ACK-INTEGRATION.md`, `COMPILER.md`, `PLAN.md` and
+`docs/ack-em-roadmap.md`. [The qualification input manifest](local/qualification-source.json)
+binds the implementation and test bytes. The independent review separately
+checks the final candidate's compiler hashes against its frozen expression
+checkpoint in [source-identities.json](independent-review/source-identities.json).
+
+## Exact expression counterexample and correction
+
+[The original source](expression/inside-argument-expression-residual.bas) is
+preserved byte-for-byte, with SHA-256
+`fa4a83d323778f6f83d8b4477352c8c14c8723d4e65a559cc6d0159d69c24429`.
+Its failing expression is `PROCtake(STRING$(128,"x")+FNfail$)` inside a repeated
+LOCAL error handler. Both native and WASM BBCSDL complete with `done\r\n`.
+
+| Generated profile | Baseline allocations, one / 25 failures | Final repair allocations, one / 25 |
+| --- | ---: | ---: |
+| `native-bbcsdl` | 2 / 26 | 1 / 1 |
+| `binary64` | 2 / 26 | 1 / 1 |
+
+[Baseline](expression/baseline.json) and
+[final replay](expression/candidate-final.json) preserve source, output,
+status and independent allocation counts. The remaining allocation is the
+last error report. Earlier binary operands and multi-argument string-builtin
+values now join the existing pending-cleanup chain until the operation
+consumes them successfully. Nested LOCAL handlers preserve outer values;
+outward errors and rethrows release the abandoned values. Successful calls
+unlink their records without releasing the already-consumed inputs.
+
+Existing FN result inference suppresses binary guards only when **both**
+operands have the exact numeric result mask. Unknown/no-result and mixed
+masks remain guarded. This preserves the numeric path's stack and emitted
+body. All 37 final fixtures have independent native and WASM anchors:
+**74 completed reference executions**, recorded in
+[oracles.json](expression/oracles.json).
+
+Adjacent original probes exposed an older integer-conversion diagnostic:
+`number required` reached the generic error 255 mapping. The narrow mapping
+correction produces BBC error **6 / Type mismatch**, preserving conversion
+order, skipped later effects and continued BASIC error locations. Unhandled
+runtime diagnostics are unchanged.
+
+Raw generated C is **not globally byte-identical**: the shared trapped-error
+mapping line intentionally changes. The 60 nontrapping corpus/profile
+comparisons and eight trapping numeric controls have identical generated C
+and source maps after normalizing only that recorded line. Their full hashes
+and the exact normalization are retained in
+[nontrapping-identity.json](expression/nontrapping-identity.json) and
+[numeric-identity.json](expression/numeric-identity.json). The independent
+numeric control also covers native, WASM and Arduino Uno emission; this is
+emission evidence, not new device execution.
+
+## Independent ownership review and remaining defects
+
+[The independent review](independent-review/README.md) contains eight
+additional in-scope programs, 32 O2 ASan/UBSan executions, exact reference
+comparisons, 1/1 allocation counts and empty pending chains. Its three
+additional residual probes contribute 24 sanitized baseline/candidate runs.
+All original BASIC programs, both executed runner scripts, the interrupted
+trace, resumed records and complete results are retained.
+
+The review found no new double release or pending-chain lifetime defect in
+the guarded paths. It also preserves older consumer leaks outside this
+bounded correction:
+
+- A single-argument `ABS(STRING$(128,"x"))` rejection retains 2 / 26
+  allocations before and after the patch in both profiles. Its independent
+  [original source](expression/single-builtin-argument-residual.bas),
+  [baseline](expression/single-builtin-baseline.json) and
+  [candidate](expression/single-builtin-candidate.json) remain intact.
+- Unary rejection inside a larger expression improves from 3 / 51 to 2 / 26
+  because the outer operand is released; the unary consumer still retains
+  its own rejected string.
+- Single-argument CHR$ conversion and numeric assignment of an owned FN
+  string result retain their older 2 / 26 allocation growth.
+
+These observations prevent a general claim that all expression or runtime
+ownership paths are leak-free. No failed original was converted into a
+successful ownership anchor by changing its source or expected outcome.
+
+## EM44 repair and actual execution
+
+The [original failing controls](em44/crispbasic-em44-original-failures.tap)
+retain the accepted truncated image and output-preservation failures that
+motivated hardening. The repair validates complete EM44 sections, unresolved
+references, versions/reserved fields, text/procedure bounds and initializer
+records; it bounds repeated data without allocating the expanded image.
+
+Publication validates staged image and exported-EM companions before
+replacing either old output. Direct, symbolic-link and hard-link aliases to
+source files are refused before provider execution. Directory destinations,
+provider/link failures, malformed images and a forced primary-image rename
+failure preserve or restore the original pair and file modes.
+
+[The repaired live run](em44/crispbasic-em44-repaired-live.tap) and
+[the root composed replay](local/em44-final.tap) each pass **17 tests with no
+skips**. Six unchanged programs execute through host compact C, exported EM
+assembled/linked/run through `em_int`, and the same exported EM linked to
+Linux386 and run under qemu-i386. Earlier tests without the installed provider
+explicitly skipped the live case; those receipts are preserved separately and
+are not counted as executions.
+
+The exact ACK pin is `13eee468bcae3f8374efb3413ed8f4cd4b340a1b`.
+[Reference preparation](references/README.md) and
+[ACK build provenance](references/ack-em-build-provenance.json) preserve the
+installed-file identities, prerequisite adjustments and all failed installer
+attempts. This establishes the bounded local compact pilot, not rich BBC
+BASIC EM support, EM22, browser delivery, native 64-bit support, physical
+hardware qualification or the complete hosted platform gate.
+
+## Completed local checks at this capture
+
+Counts overlap; do not add them into a single total. The complete source
+manifest names local `5988a709` / published `4ec63727`; the final candidate
+adds only the four documented Markdown changes. The vendor export explicitly
+identifies final tree `4230528c`.
+
+| Check | Recorded result and scope |
+| --- | --- |
+| Final expression core registration | 129 tests, all 129 recorded successful inside the complete compiler log |
+| Full compiler suite | 1,929 tests: **1,889 passed, 38 explicit skips, two failures**; complete original log retained |
+| Debugger transcript targeted replay | The unchanged originally failing test passes **1/1**; no assertion or budget was changed |
+| Native interpreter/compiler differential replay | **1,397 / 1,397**, zero skips |
+| Source/package replay | **402 / 402**, zero skips |
+| Workflow contracts | **107 / 107**, zero skips |
+| Exact consumer export | **899 files** verified at tree `4230528c`; exported source suite **402 / 402** |
+| EM44 local live gate | **17 / 17**, zero skips |
+
+The two complete-compiler failures are the debugger transcript mismatch and
+the unchanged full-strength LeakSanitizer failure under this execution host's
+ptrace environment. The first now has a successful unchanged targeted
+replay; the original failure remains preserved. The local LeakSanitizer
+failure is not treated as qualification. The new ownership diagnostics use
+ASan/UBSan with leak detection disabled plus independent allocation counting;
+they do not replace the required unmodified hosted sanitizer gate.
+
+The first source/native/WASM attempts are retained under `local/interrupted/`
+as **incomplete original attempts**, not passing totals. Native terminated
+with exit 7; WASM ended with exit 1 without a footer; the stalled source chain
+was cancelled with exit 130. The independent review records a contemporaneous
+shared `ENOSPC` failure. This does not establish an assertion diagnosis for
+each truncated log. Completed unchanged retries have their own receipts.
+WASM replay and repository corpus work were still running at this capture;
+this checkpoint makes no final claims for them.
+
+The implementation lane also retains earlier focused/draft attempts and
+intermediate fixture counts. `core-first.log.gz` includes draft probe issues;
+`core-final.log` predates the appended alias/inference controls. These are
+historical development records. The complete composed compiler log is the
+source for all 129 final registered core successes.
+
+## Hosted intake is historical, not final candidate qualification
+
+[The read-only intake report](intake/README.md), raw job logs, full metadata,
+[checkout proofs](intake/checkout-proofs.json) and remote head inventory are
+preserved. At intake #72 had 14 of its 26 required jobs successful, with
+immutable checkout evidence for test merge `9744f3b6`; other required jobs
+were queued or absent. #73's compact lane did not substitute for the required
+compiler qualification. Neither state qualifies this newly composed head.
+
+The original PR #70 Linux SDL failure remains undiagnosed. The unchanged
+fixture later passed in #72; that execution is retained without relabeling
+it a diagnosis or claiming the earlier issue fixed. All required selected
+jobs must qualify the exact current candidate and main base before merge.
+Root will append the final current-head hosted receipt separately.
+
+## Archive integrity and replay
+
+[MANIFEST.json](MANIFEST.json) records every captured file's original path,
+raw length/hash, storage encoding and stored length/hash. Large logs and the
+two largest metadata snapshots use deterministic gzip with `mtime=0`; their
+complete decompressed bytes are preserved without semantic truncation.
+`SHA256SUMS` indexes every archive file except itself. Run:
+
+```sh
+python3 verify-evidence.py
+sha256sum -c SHA256SUMS
+```
+
+Verification reads inert data and does not execute archived probes. Original
+probe scripts are retained verbatim, including their recorded scratch paths.
+For replay, create fresh checkouts of the recorded published references and
+adapt a **copy** of the runner's paths to those checkouts and fingerprinted
+BBCSDL/ACK builds. In particular, the independent runners expect baseline
+and candidate compiler checkouts; their omitted source trees can be recreated
+from `922e49e` and published `127ba538`. The final source hash comparison
+establishes that these compiler inputs match the reviewed final candidate.
+
+This compact archive deliberately excludes compiler/interpreter binaries,
+full baseline/candidate source trees, generated-C directories, vendor trees
+and installed toolchains. The independent review's original README describes
+those original local locations; its references are not claims that those
+large trees are embedded here. Existing repository tests and exact source
+commits supply the reproducible implementation.

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "baseline": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "mainAtIntake": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "mappings": [
+    {
+      "localCommit": "75beb12d2540e5a41eca4490e6a139e4761035af",
+      "publishedCommit": "751d2c76a440d490188e06f4b86b99f53e6f83fb",
+      "localTree": "597b325230bbb097f43df4d6ecec113881502a80",
+      "publishedTree": "597b325230bbb097f43df4d6ecec113881502a80"
+    },
+    {
+      "localCommit": "7f0e2b4ecc857db1e70657ef8eef5dfc75dde63f",
+      "publishedCommit": "e966b2d8453f427789a00114972125eadd494492",
+      "localTree": "17278eb5c5a09c89298807ad5eee0845dfcff826",
+      "publishedTree": "17278eb5c5a09c89298807ad5eee0845dfcff826"
+    },
+    {
+      "localCommit": "561481178dc394845c97de39e22a84e43b2157c9",
+      "publishedCommit": "127ba538ed70442cf674648f7843942bbf3856ea",
+      "localTree": "b5f96618b3b1f53479e1c1a23c37b0b71b4cec31",
+      "publishedTree": "b5f96618b3b1f53479e1c1a23c37b0b71b4cec31"
+    },
+    {
+      "localCommit": "e6ff49848fffb97e21f7f42c5b28f0d859fdce6f",
+      "publishedCommit": "87fb34f0fc524f6ccef938463efb4c81ba1feea9",
+      "localTree": "d57c4418734b62ecafcfe56227f6728e6579ec3b",
+      "publishedTree": "d57c4418734b62ecafcfe56227f6728e6579ec3b"
+    },
+    {
+      "localCommit": "5988a709773ca2624db407ca6179a543faac94ea",
+      "publishedCommit": "4ec63727e42804b9bf9ae5cbbfd6792c0ce75358",
+      "localTree": "bec644b2c18a620e3fceaa6e222e18dc9525158c",
+      "publishedTree": "bec644b2c18a620e3fceaa6e222e18dc9525158c"
+    }
+  ],
+  "qualificationSource": {
+    "localCommit": "5988a709773ca2624db407ca6179a543faac94ea",
+    "publishedCommit": "4ec63727e42804b9bf9ae5cbbfd6792c0ce75358",
+    "tree": "bec644b2c18a620e3fceaa6e222e18dc9525158c"
+  },
+  "candidate": {
+    "commit": "25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2",
+    "tree": "4230528c8b86ce3eb556ae98c0903d8e25417d1c",
+    "onlyChangesFromQualificationSource": [
+      "ACK-INTEGRATION.md",
+      "COMPILER.md",
+      "PLAN.md",
+      "docs/ack-em-roadmap.md"
+    ]
+  },
+  "explanation": "Git Data API publication changes commit identity but each mapped tree is identical. The final candidate adds only the four listed Markdown changes to the complete local qualification source."
+}

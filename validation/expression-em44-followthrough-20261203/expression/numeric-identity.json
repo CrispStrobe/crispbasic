@@ -1,0 +1,66 @@
+[
+  {
+    "name": "arithmetic",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;(2+3)*(4-1) DIV 2\nEND\n",
+    "numericProfile": "native-bbcsdl",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "2f1f1f828c5946bcbd6d7bbf799a937e6853e0bce7680ff816c163b8f70c1050",
+    "candidateSha256": "c1a41dc7ac3bc75fd78f68cfa8cbdf1aba0751336473c47846893428fda42df6"
+  },
+  {
+    "name": "arithmetic",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;(2+3)*(4-1) DIV 2\nEND\n",
+    "numericProfile": "binary64",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "ba7f683a619f9d6a1779a96939426755ff011aed8e61f7c89e24c09ad34b14a7",
+    "candidateSha256": "e930c80e0e58a228412e00cbce9378c8b8be15846d2fa94c3b229429f48843e2"
+  },
+  {
+    "name": "numeric-dollar-function",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;FNnumeric$+3\nEND\nDEF FNnumeric$=2\n",
+    "numericProfile": "native-bbcsdl",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "1885ea79a8f9a58f2311403f23a446492f0367be38fa00e2aa3a123d82efad34",
+    "candidateSha256": "1cd2ce8ef12c2e0bb1090cb63a1a1858cafae0e7b10e83d41a6061b6e8f6678b"
+  },
+  {
+    "name": "numeric-dollar-function",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;FNnumeric$+3\nEND\nDEF FNnumeric$=2\n",
+    "numericProfile": "binary64",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "5dabb5971899c9ec155c1dbd2d6b3abddc358299a835521228fafc53bd16f635",
+    "candidateSha256": "a0e80ec1ad83c2d2178201983dcba49658aaf826dc62d377d3be8a7207d99689"
+  },
+  {
+    "name": "recursive-numeric-function",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;FNfactorial(4)\nEND\nDEF FNfactorial(n%)\nIF n%<2 THEN =1\n=n%*FNfactorial(n%-1)\n",
+    "numericProfile": "native-bbcsdl",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "0a54d29ae403d257742787c760a002deb72c6734820d5f1627a795aa65d9c6e5",
+    "candidateSha256": "5e1c17a9101b2a74709d993ba6d6380c91553bdded1a99c0bfeb1d74584f9c44"
+  },
+  {
+    "name": "recursive-numeric-function",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;FNfactorial(4)\nEND\nDEF FNfactorial(n%)\nIF n%<2 THEN =1\n=n%*FNfactorial(n%-1)\n",
+    "numericProfile": "binary64",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "66dc7a1d9b9e26554f5c003e234dda0f1fcda55c7faab09140359e1d7583066c",
+    "candidateSha256": "fe4a01e20414886b81cb0c647b6156194a55b11d420b5e2016a992dcfbde70d6"
+  },
+  {
+    "name": "numeric-local-error",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;(1+2)*FNsafe\nEND\nDEF FNsafe\nON ERROR LOCAL =7\nERROR 99,\"caught\"\n=0\n",
+    "numericProfile": "native-bbcsdl",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "15bece012a4f26b5cb905b95e6beb2aaa946fb08a83ee103dd878c9e895e9d7a",
+    "candidateSha256": "449acf675d0c1f5e506c3103f4bfcefa2e627d38384bcc8391564e274e12c793"
+  },
+  {
+    "name": "numeric-local-error",
+    "source": "ON ERROR PRINT ERR:END\nPRINT ;(1+2)*FNsafe\nEND\nDEF FNsafe\nON ERROR LOCAL =7\nERROR 99,\"caught\"\n=0\n",
+    "numericProfile": "binary64",
+    "identicalAfterIntendedRuntimeMapping": true,
+    "previousSha256": "9de1a2ef921dcd7a577e68d9849128870bda03c5bbbbd79b743b1ff6d860d8ef",
+    "candidateSha256": "abd46483cfe80710cbd033dc4084f375858c9aeabf7cf93a8ebcc60395ede5ac"
+  }
+]

@@ -1,0 +1,170 @@
+﻿2026-12-03T09:16:50.8899714Z Current runner version: '2.338.2'
+2026-12-03T09:16:50.8921936Z ##[group]Runner Image Provisioner
+2026-12-03T09:16:50.8922737Z Hosted Compute Agent
+2026-12-03T09:16:50.8923360Z Version: 20261111.635
+2026-12-03T09:16:50.8923937Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:16:50.8924618Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:16:50.8925291Z Worker ID: {61316bda-d9d4-49e6-a8eb-f8636089b6e8}
+2026-12-03T09:16:50.8926050Z Region: eastus3
+2026-12-03T09:16:50.8926930Z Cloud: Azure
+2026-12-03T09:16:50.8927442Z ##[endgroup]
+2026-12-03T09:16:50.8928961Z ##[group]Operating System
+2026-12-03T09:16:50.8929541Z Ubuntu
+2026-12-03T09:16:50.8930017Z 24.04.5
+2026-12-03T09:16:50.8930536Z LTS
+2026-12-03T09:16:50.8931009Z ##[endgroup]
+2026-12-03T09:16:50.8931495Z ##[group]Runner Image
+2026-12-03T09:16:50.8932097Z Image: ubuntu-24.04
+2026-12-03T09:16:50.8932602Z Version: 20261122.23.1
+2026-12-03T09:16:50.8933766Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T09:16:50.8935107Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T09:16:50.8935987Z ##[endgroup]
+2026-12-03T09:16:50.8937301Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:16:50.8939442Z Contents: read
+2026-12-03T09:16:50.8939983Z Metadata: read
+2026-12-03T09:16:50.8940561Z ##[endgroup]
+2026-12-03T09:16:50.8942472Z Secret source: Actions
+2026-12-03T09:16:50.8943371Z Cache mode: write
+2026-12-03T09:16:50.8943988Z Prepare workflow directory
+2026-12-03T09:16:50.9269644Z Prepare all required actions
+2026-12-03T09:16:50.9339229Z Getting action download info
+2026-12-03T09:16:51.2697053Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T09:16:51.4828330Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-03T09:16:51.6646130Z Complete job name: board-targets
+2026-12-03T09:16:51.7545729Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-03T09:16:51.7547009Z with:
+2026-12-03T09:16:51.7547529Z   repository: CrispStrobe/crispbasic
+2026-12-03T09:16:51.7551556Z   token: ***
+2026-12-03T09:16:51.7552063Z   ssh-strict: true
+2026-12-03T09:16:51.7552558Z   ssh-user: git
+2026-12-03T09:16:51.7553054Z   persist-credentials: true
+2026-12-03T09:16:51.7553620Z   clean: true
+2026-12-03T09:16:51.7554115Z   sparse-checkout-cone-mode: true
+2026-12-03T09:16:51.7554683Z   fetch-depth: 1
+2026-12-03T09:16:51.7555163Z   fetch-tags: false
+2026-12-03T09:16:51.7555654Z   show-progress: true
+2026-12-03T09:16:51.7556159Z   lfs: false
+2026-12-03T09:16:51.7556610Z   submodules: false
+2026-12-03T09:16:51.7557407Z   set-safe-directory: true
+2026-12-03T09:16:51.7557965Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:16:51.7558843Z ##[endgroup]
+2026-12-03T09:16:52.1172809Z Syncing repository: CrispStrobe/crispbasic
+2026-12-03T09:16:52.1175378Z ##[group]Getting Git version info
+2026-12-03T09:16:52.1176485Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-12-03T09:16:52.1178089Z [command]/usr/bin/git version
+2026-12-03T09:16:52.1223345Z git version 2.56.1
+2026-12-03T09:16:52.1242873Z ##[endgroup]
+2026-12-03T09:16:52.1257308Z Temporarily overriding HOME='/home/runner/work/_temp/48a6a7bc-1896-4dfd-bb8d-974853972e46' before making global git config changes
+2026-12-03T09:16:52.1260270Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:16:52.1262718Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-03T09:16:52.1304671Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-12-03T09:16:52.1312790Z ##[group]Initializing the repository
+2026-12-03T09:16:52.1314580Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-12-03T09:16:52.1410448Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T09:16:52.1412067Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T09:16:52.1413248Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T09:16:52.1414074Z hint: call:
+2026-12-03T09:16:52.1414555Z hint:
+2026-12-03T09:16:52.1415367Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T09:16:52.1416050Z hint:
+2026-12-03T09:16:52.1417242Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T09:16:52.1419312Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T09:16:52.1420865Z hint:
+2026-12-03T09:16:52.1421769Z hint: 	git branch -m <name>
+2026-12-03T09:16:52.1422714Z hint:
+2026-12-03T09:16:52.1424075Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T09:16:52.1426413Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-12-03T09:16:52.1430256Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-03T09:16:52.1472854Z ##[endgroup]
+2026-12-03T09:16:52.1474543Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:16:52.1481096Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T09:16:52.1510352Z ##[endgroup]
+2026-12-03T09:16:52.1511187Z ##[group]Setting up auth
+2026-12-03T09:16:52.1521382Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:16:52.1575436Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T09:16:52.1934097Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:16:52.1967184Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T09:16:52.2178639Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:16:52.2215823Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T09:16:52.2391700Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T09:16:52.2427544Z ##[endgroup]
+2026-12-03T09:16:52.2439462Z ##[group]Fetching the repository
+2026-12-03T09:16:52.2441075Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9744f3b61eac4a1e725fccbe2f056414589389aa:refs/remotes/pull/72/merge
+2026-12-03T09:16:52.7687211Z From https://github.com/CrispStrobe/crispbasic
+2026-12-03T09:16:52.7691138Z  * [new ref]         9744f3b61eac4a1e725fccbe2f056414589389aa -> pull/72/merge
+2026-12-03T09:16:52.7698162Z ##[endgroup]
+2026-12-03T09:16:52.7700662Z ##[group]Determining the checkout info
+2026-12-03T09:16:52.7703919Z ##[endgroup]
+2026-12-03T09:16:52.7705863Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T09:16:52.7756064Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:16:52.7782322Z ##[group]Checking out the ref
+2026-12-03T09:16:52.7784683Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/72/merge
+2026-12-03T09:16:52.8399145Z Note: switching to 'refs/remotes/pull/72/merge'.
+2026-12-03T09:16:52.8400214Z 
+2026-12-03T09:16:52.8401024Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T09:16:52.8403011Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T09:16:52.8404933Z state without impacting any branches by switching back to a branch.
+2026-12-03T09:16:52.8406066Z 
+2026-12-03T09:16:52.8407053Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T09:16:52.8409718Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T09:16:52.8411194Z 
+2026-12-03T09:16:52.8411642Z   git switch -c <new-branch-name>
+2026-12-03T09:16:52.8412317Z 
+2026-12-03T09:16:52.8412892Z Or undo this operation with:
+2026-12-03T09:16:52.8413793Z 
+2026-12-03T09:16:52.8414295Z   git switch -
+2026-12-03T09:16:52.8414929Z 
+2026-12-03T09:16:52.8415889Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T09:16:52.8417458Z 
+2026-12-03T09:16:52.8419055Z HEAD is now at 9744f3b Merge 922e49eda9bb80baedc3c45d9f947145b1ef601d into d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63
+2026-12-03T09:16:52.8424265Z ##[endgroup]
+2026-12-03T09:16:52.8452613Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T09:16:52.8476133Z 9744f3b61eac4a1e725fccbe2f056414589389aa
+2026-12-03T09:16:52.8858426Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-03T09:16:52.8860051Z with:
+2026-12-03T09:16:52.8860897Z   node-version: 22
+2026-12-03T09:16:52.8861826Z   always-auth: false
+2026-12-03T09:16:52.8862803Z   check-latest: false
+2026-12-03T09:16:52.8872366Z   token: ***
+2026-12-03T09:16:52.8873243Z ##[endgroup]
+2026-12-03T09:16:53.0290961Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-03T09:16:53.0294966Z (node:2328) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T09:16:53.0299633Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T09:16:53.0303347Z ##[group]Environment details
+2026-12-03T09:16:53.3792264Z node: v22.23.5
+2026-12-03T09:16:53.3793691Z npm: 10.9.9
+2026-12-03T09:16:53.3794571Z yarn: 1.22.22
+2026-12-03T09:16:53.3796123Z ##[endgroup]
+2026-12-03T09:16:53.3997239Z ##[group]Run set -euo pipefail
+2026-12-03T09:16:53.3998469Z [36;1mset -euo pipefail[0m
+2026-12-03T09:16:53.3999693Z [36;1mPIN=$(node -p "require('./pins.json')['bw-board']")[0m
+2026-12-03T09:16:53.4002107Z [36;1mgit clone --quiet --filter=blob:none --no-checkout https://github.com/CrispStrobe/bw-board.git "$RUNNER_TEMP/bw-board"[0m
+2026-12-03T09:16:53.4004530Z [36;1mgit -C "$RUNNER_TEMP/bw-board" sparse-checkout set src[0m
+2026-12-03T09:16:53.4006113Z [36;1mgit -C "$RUNNER_TEMP/bw-board" checkout --quiet "$PIN"[0m
+2026-12-03T09:16:53.4007869Z [36;1mtest "$(git -C "$RUNNER_TEMP/bw-board" rev-parse HEAD)" = "$PIN"[0m
+2026-12-03T09:16:53.4048453Z shell: /usr/bin/bash -e {0}
+2026-12-03T09:16:53.4049447Z ##[endgroup]
+2026-12-03T09:16:54.9455981Z ##[group]Run node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
+2026-12-03T09:16:54.9456961Z [36;1mnode scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"[0m
+2026-12-03T09:16:54.9482242Z shell: /usr/bin/bash -e {0}
+2026-12-03T09:16:54.9482547Z ##[endgroup]
+2026-12-03T09:16:55.0441344Z CrispBASIC target catalog matches bw-board 7deea79d756af130ac8ec44c1a52b140a44eeb70
+2026-12-03T09:16:55.0587779Z Post job cleanup.
+2026-12-03T09:16:55.1936290Z (node:2430) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T09:16:55.1937347Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T09:16:55.2140106Z Post job cleanup.
+2026-12-03T09:16:55.3051968Z [command]/usr/bin/git version
+2026-12-03T09:16:55.3098920Z git version 2.56.1
+2026-12-03T09:16:55.3145738Z Temporarily overriding HOME='/home/runner/work/_temp/4fae9c36-3650-47d1-ae18-dc06bc8e7101' before making global git config changes
+2026-12-03T09:16:55.3147892Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:16:55.3152628Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-03T09:16:55.3190603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:16:55.3222337Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T09:16:55.3476540Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:16:55.3532137Z http.https://github.com/.extraheader
+2026-12-03T09:16:55.3559396Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T09:16:55.3629335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T09:16:55.3885826Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:16:55.3946870Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T09:16:55.4343395Z Cleaning up orphan processes
+2026-12-03T09:16:55.4800705Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,20 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL s$,r$,n%
+ON ERROR LOCAL PROCrecord:ENDPROC
+r$=STRING$(8,"a")+FNinner$
+ENDPROC
+DEF PROCrecord
+IF i%=1 THEN PRINT ;ERR;":";REPORT$
+ENDPROC
+DEF FNinner$
+ON ERROR LOCAL RESTORE ERROR:=REPORT$+FNfail$
+ERROR 98,"first"
+=""
+DEF FNfail$
+ERROR 99,"fail"
+=""

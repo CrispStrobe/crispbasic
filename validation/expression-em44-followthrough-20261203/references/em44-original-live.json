@@ -1,0 +1,38 @@
+{
+  "command": "ACK_EM_ROOT=<prefix> ACK_EM=<prefix>/bin/ack QEMU_I386=<qemu> LD_LIBRARY_PATH=<prefix>/host-libs CRISPBASIC_REQUIRE_COMPACT_CROSS=1 node --test tests/compiler-em44.test.mjs",
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0,
+  "fixturesExecuted": 6,
+  "routes": [
+    "host compact C",
+    "exported .e linked to EM44 and run through em_int",
+    "same exported .e linked to linux386 and run through qemu-i386"
+  ],
+  "sourceHeadAtReceipt": "5a14b3cf141affeb439c4134c6085f02cb60f9be",
+  "originalPR73Head": "7d3d6370862513012b6d1232331fcb354ccf403d",
+  "originalPR73TestAndTargetCatalogUnchanged": true,
+  "installerFollowup": "Root corrected only the usage-message script name while reference preparation was in progress; installer build semantics unchanged. Build-time installer hash retained separately.",
+  "sourceFiles": [
+    {
+      "path": "tests/compiler-em44.test.mjs",
+      "sha256": "84ba7f9c8cf40335b87e7061f70013f47c70b1dcac78046763ae295b1f9b2f2c"
+    },
+    {
+      "path": "src/compiler-targets.mjs",
+      "sha256": "bee45b12fe86f770af567f0d17cc3f3c9c77bd722549474d1dd62f3fc6b99a8f"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "sha256": "2d4602240565b0fc207793f5d91723d11ab7524d6ac261f68d4809aa8a9a3039"
+    },
+    {
+      "path": "scripts/install-ack-em.sh",
+      "sha256": "40a9f99b0b12b99ba3ee6eeb395c0ae5e4b66c9cb68c63b2d839be98a1f4f9a4"
+    },
+    {
+      "path": "compiler-platforms/retro/em44.c",
+      "sha256": "f090368da89c95e3dc42a4b26e608a5c2efaedc90fee24f1c3e6a8325511b07c"
+    }
+  ]
+}

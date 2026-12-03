@@ -1,0 +1,18 @@
+{
+  "localReviewedCheckpoint": "561481178dc394845c97de39e22a84e43b2157c9",
+  "rootHeadAtComparison": "25f888b6b51c64e4c1c97d4cefc8af8a833c9ab2",
+  "files": [
+    {
+      "path": "src/compiler/index.mjs",
+      "reviewedSha256": "927900f172ec92850f2a68ac0103cdf0c4b44848a78ce2a7226c3b568b41d1c1",
+      "rootCurrentSha256": "927900f172ec92850f2a68ac0103cdf0c4b44848a78ce2a7226c3b568b41d1c1",
+      "identical": true
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "reviewedSha256": "8bd5fceda3ffafa497219ffc82903c7d43ff0d51deb8bfd17e56585103e9de0d",
+      "rootCurrentSha256": "8bd5fceda3ffafa497219ffc82903c7d43ff0d51deb8bfd17e56585103e9de0d",
+      "identical": true
+    }
+  ]
+}

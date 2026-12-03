@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: STC89C52RC stores runtime counters in direct RAM and preserves large physical line numbers
+ok 1 - STC89C52RC stores runtime counters in direct RAM and preserves large physical line numbers
+  ---
+  duration_ms: 82.360465
+  type: 'test'
+  ...
+# Subtest: compact C89 preserves post-test FOR, IF, WHILE, REPEAT, CASE and EXIT behavior
+ok 2 - compact C89 preserves post-test FOR, IF, WHILE, REPEAT, CASE and EXIT behavior
+  ---
+  duration_ms: 303.864098
+  type: 'test'
+  ...
+# Subtest: static inclusive arrays retain values on repeat DIM and nested indexing is correct
+ok 3 - static inclusive arrays retain values on repeat DIM and nested indexing is correct
+  ---
+  duration_ms: 314.784471
+  type: 'test'
+  ...
+# Subtest: an independent door-toggle program executes static arrays, NOT and inline IF
+ok 4 - an independent door-toggle program executes static arrays, NOT and inline IF
+  ---
+  duration_ms: 304.20331
+  type: 'test'
+  ...
+# Subtest: signed arithmetic, bit operators and integer builtins execute without C undefined behavior
+ok 5 - signed arithmetic, bit operators and integer builtins execute without C undefined behavior
+  ---
+  duration_ms: 172.022512
+  type: 'test'
+  ...
+# Subtest: PRINT retains nine significant digits, CRLF, semicolons, commas, bytes and hexadecimal
+ok 6 - PRINT retains nine significant digits, CRLF, semicolons, commas, bytes and hexadecimal
+  ---
+  duration_ms: 179.575678
+  type: 'test'
+  ...
+# Subtest: compact integer output matches the independently executing native BBC BASIC interpreter
+ok 7 - compact integer output matches the independently executing native BBC BASIC interpreter # SKIP native interpreter unavailable
+  ---
+  duration_ms: 0.435939
+  type: 'test'
+  ...
+# Subtest: nested inline IF advances to the next ELSE clause without accidental fallthrough
+ok 8 - nested inline IF advances to the next ELSE clause without accidental fallthrough
+  ---
+  duration_ms: 102.384273
+  type: 'test'
+  ...
+# Subtest: signed32 overflow is explicit for 2147483647 + 1
+ok 9 - signed32 overflow is explicit for 2147483647 + 1
+  ---
+  duration_ms: 192.398248
+  type: 'test'
+  ...
+# Subtest: signed32 overflow is explicit for -2147483648 - 1
+ok 10 - signed32 overflow is explicit for -2147483648 - 1
+  ---
+  duration_ms: 170.368822
+  type: 'test'
+  ...
+# Subtest: signed32 overflow is explicit for 50000 * 50000
+ok 11 - signed32 overflow is explicit for 50000 * 50000
+  ---
+  duration_ms: 207.390027
+  type: 'test'
+  ...
+# Subtest: signed32 overflow is explicit for -2147483648 DIV -1
+ok 12 - signed32 overflow is explicit for -2147483648 DIV -1
+  ---
+  duration_ms: 209.287887
+  type: 'test'
+  ...
+# Subtest: signed32 overflow is explicit for ABS(-2147483648)
+ok 13 - signed32 overflow is explicit for ABS(-2147483648)
+  ---
+  duration_ms: 228.930753
+  type: 'test'
+  ...
+# Subtest: compact runtime refuses division by zero
+ok 14 - compact runtime refuses division by zero
+  ---
+  duration_ms: 187.001843
+  type: 'test'
+  ...
+# Subtest: compact runtime refuses division by zero
+ok 15 - compact runtime refuses division by zero
+  ---
+  duration_ms: 164.723933
+  type: 'test'
+  ...
+# Subtest: compact runtime refuses subscript out of range
+ok 16 - compact runtime refuses subscript out of range
+  ---
+  duration_ms: 184.688156
+  type: 'test'
+  ...
+# Subtest: compact runtime refuses array not dimensioned
+ok 17 - compact runtime refuses array not dimensioned
+  ---
+  duration_ms: 162.836709
+  type: 'test'
+  ...
+# Subtest: compact runtime refuses shift count must be 0..31
+ok 18 - compact runtime refuses shift count must be 0..31
+  ---
+  duration_ms: 158.841534
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for PRINT 1.25
+ok 19 - compact profile emits a positioned diagnostic for PRINT 1.25
+  ---
+  duration_ms: 1.074794
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for PRINT 1E2
+ok 20 - compact profile emits a positioned diagnostic for PRINT 1E2
+  ---
+  duration_ms: 0.187808
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for PRINT 2147483648
+ok 21 - compact profile emits a positioned diagnostic for PRINT 2147483648
+  ---
+  duration_ms: 0.168823
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for PRINT 1/2
+ok 22 - compact profile emits a positioned diagnostic for PRINT 1/2
+  ---
+  duration_ms: 0.194621
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for PRINT SQR(81)
+ok 23 - compact profile emits a positioned diagnostic for PRINT SQR(81)
+  ---
+  duration_ms: 0.239164
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for s$="text"
+ok 24 - compact profile emits a positioned diagnostic for s$="text"
+  ---
+  duration_ms: 0.213937
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for x%%=1
+ok 25 - compact profile emits a positioned diagnostic for x%%=1
+  ---
+  duration_ms: 0.217844
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for DIM a%(8192)
+ok 26 - compact profile emits a positioned diagnostic for DIM a%(8192)
+  ---
+  duration_ms: 0.171558
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for n%=4
+ok 27 - compact profile emits a positioned diagnostic for n%=4
+  ---
+  duration_ms: 0.286241
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for DIM a%(1)
+ok 28 - compact profile emits a positioned diagnostic for DIM a%(1)
+  ---
+  duration_ms: 0.245776
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for INPUT x%
+ok 29 - compact profile emits a positioned diagnostic for INPUT x%
+  ---
+  duration_ms: 0.310696
+  type: 'test'
+  ...
+# Subtest: compact profile emits a positioned diagnostic for END
+ok 30 - compact profile emits a positioned diagnostic for END
+  ---
+  duration_ms: 0.71154
+  type: 'test'
+  ...
+# Subtest: every pinned reference application target resolves to an independent CrispBASIC compiler route
+ok 31 - every pinned reference application target resolves to an independent CrispBASIC compiler route
+  ---
+  duration_ms: 5.557106
+  type: 'test'
+  ...
+# Subtest: all 34 canonical routes compile the same BASIC source through the existing parser and own C generators
+ok 32 - all 34 canonical routes compile the same BASIC source through the existing parser and own C generators
+  ---
+  duration_ms: 79.408586
+  type: 'test'
+  ...
+# Subtest: CLI preserves BASIC sources that collide with native build-directory files
+ok 33 - CLI preserves BASIC sources that collide with native build-directory files
+  ---
+  duration_ms: 404.360716
+  type: 'test'
+  ...
+# Subtest: CLI protects BASIC sources from all firmware companion outputs before writing C
+ok 34 - CLI protects BASIC sources from all firmware companion outputs before writing C
+  ---
+  duration_ms: 1497.02629
+  type: 'test'
+  ...
+# Subtest: CLI protects sources from firmware build scratch files and the CMake build tree
+ok 35 - CLI protects sources from firmware build scratch files and the CMake build tree
+  ---
+  duration_ms: 866.484133
+  type: 'test'
+  ...
+# Subtest: C builder refuses firmware companions that would replace its C source
+ok 36 - C builder refuses firmware companions that would replace its C source
+  ---
+  duration_ms: 38.221095
+  type: 'test'
+  ...
+# Subtest: source protection resolves directory aliases and hard-linked file aliases
+ok 37 - source protection resolves directory aliases and hard-linked file aliases
+  ---
+  duration_ms: 273.170461
+  type: 'test'
+  ...
+# Subtest: C builder still builds an existing build-directory program.c without replacing it
+ok 38 - C builder still builds an existing build-directory program.c without replacing it
+  ---
+  duration_ms: 62.050307
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 3534.090064

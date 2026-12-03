@@ -1,0 +1,946 @@
+{
+  "baseline": "922e49eda9bb80baedc3c45d9f947145b1ef601d",
+  "candidate": "561481178dc394845c97de39e22a84e43b2157c9",
+  "diagnostic": "ASan/UBSan with leak detection disabled for the known ptrace host; independent allocation counts; not full-strength hosted LeakSanitizer qualification",
+  "results": [
+    {
+      "name": "outer-alias-survives-global-replacement-and-local-recovery",
+      "residual": false,
+      "sourceSha256": "d531a8898e46251ebdd7a2672d0958a6dd8bb363aff59dbecb770940f3e492a6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "aaaaaaaachanged:changed\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "aaaaaaaachanged:changed\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "aaaaaaaachanged:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "comparison-keeps-old-allocation-after-alias-rebinding",
+      "residual": false,
+      "sourceSha256": "c0a394b0501ab1a10f0515da999a80c83bbb3be2fe7e3af277848c86857b0ef6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "-1:changed\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "-1:changed\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "-1:changed\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "builtin-keeps-two-values-through-later-local-handler",
+      "residual": false,
+      "sourceSha256": "32529589a3ed353d6ff7aebb976e42682b2de6e77ea475547fc723ede8970592",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "5:new\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "5:new\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "5:new\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "handler-expression-rethrows-with-report-alias",
+      "residual": false,
+      "sourceSha256": "ea762a0923386155646829ee835c525b0581112b1272f5530808c47e743e00d6",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "completed-numeric-subexpression-pops-nested-string-guard",
+      "residual": false,
+      "sourceSha256": "53cbd6e7cb2c6e48bf32929f0ae396570eb0019f884aa57d8babbdcb6840127f",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "three-deep-local-recovery-preserves-caller-operands",
+      "residual": false,
+      "sourceSha256": "1b6870382bc14832df786b2fb6e706d2cb10af958cfeb4a6e808091fb4f6b135",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "prefixabc\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "prefixabc\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/three-deep-local-recovery-preserves-caller-operands-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "prefixabc\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/three-deep-local-recovery-preserves-caller-operands-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "prefixabc\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/three-deep-local-recovery-preserves-caller-operands-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "prefixabc\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/three-deep-local-recovery-preserves-caller-operands-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "prefixabc\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "consumed-concatenation-aliases-then-later-failure",
+      "residual": false,
+      "sourceSha256": "ad8bf47bc357a904b9e5950b2245ef9d32a5e1c09891f2b3f3e602567945b98b",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "99:fail\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/consumed-concatenation-aliases-then-later-failure-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/consumed-concatenation-aliases-then-later-failure-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/consumed-concatenation-aliases-then-later-failure-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/consumed-concatenation-aliases-then-later-failure-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "99:fail\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "single-argument-consuming-sqr-inside-guard-fails",
+      "residual": false,
+      "sourceSha256": "07164b3abf5a6fe94c9ceb0637e6256d888ff18c8e32043deed6fc7871d64bf4",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/single-argument-consuming-sqr-inside-guard-fails-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/single-argument-consuming-sqr-inside-guard-fails-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/single-argument-consuming-sqr-inside-guard-fails-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/single-argument-consuming-sqr-inside-guard-fails-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=1;pending=0\n",
+          "live": 1,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "residual-owned-unary-operand-inside-guard",
+      "residual": true,
+      "sourceSha256": "8ca4a30d0ced883eee6aba77a92c34ea03da6c1462fc424fd6fe92c099473441",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-baseline-native-bbcsdl-1",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=3;pending=0\n",
+          "live": 3,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-baseline-native-bbcsdl-25",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=51;pending=0\n",
+          "live": 51,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-baseline-binary64-1",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=3;pending=0\n",
+          "live": 3,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-baseline-binary64-25",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=51;pending=0\n",
+          "live": 51,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-unary-operand-inside-guard-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "residual-single-chr-rejection",
+      "residual": true,
+      "sourceSha256": "b97bb74aec1200ddba4168038e1bd48e98cd511b911063bb0dda5ced59728742",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-baseline-native-bbcsdl-1",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "255:number required\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": false
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-baseline-native-bbcsdl-25",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "255:number required\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": false
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-baseline-binary64-1",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "255:number required\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": false
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-baseline-binary64-25",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "255:number required\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": false
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-single-chr-rejection-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    },
+    {
+      "name": "residual-owned-string-result-assignment",
+      "residual": true,
+      "sourceSha256": "93d4dd2a118fbc10c4722d47670acc9ae6159bfcc06c913d0795a37246b70042",
+      "references": [
+        {
+          "backend": "native",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        },
+        {
+          "backend": "wasm",
+          "status": "completed",
+          "exitCode": 0,
+          "text": "6:Type mismatch\r\ndone\r\n"
+        }
+      ],
+      "runs": [
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-baseline-native-bbcsdl-1",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-baseline-native-bbcsdl-25",
+          "variant": "baseline",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-baseline-binary64-1",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-baseline-binary64-25",
+          "variant": "baseline",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-candidate-native-bbcsdl-1",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-candidate-native-bbcsdl-25",
+          "variant": "candidate",
+          "numericProfile": "native-bbcsdl",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-candidate-binary64-1",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 1,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=2;pending=0\n",
+          "live": 2,
+          "pending": 0,
+          "referenceMatch": true
+        },
+        {
+          "directory": "/tmp/crispbasic-expression-review-5c4d9f5f7de0/residual-owned-string-result-assignment-candidate-binary64-25",
+          "variant": "candidate",
+          "numericProfile": "binary64",
+          "iterations": 25,
+          "status": 0,
+          "signal": null,
+          "stdout": "6:Type mismatch\r\ndone\r\n",
+          "stderr": "review-live=26;pending=0\n",
+          "live": 26,
+          "pending": 0,
+          "referenceMatch": true
+        }
+      ]
+    }
+  ]
+}

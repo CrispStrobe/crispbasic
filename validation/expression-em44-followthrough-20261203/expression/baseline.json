@@ -1,0 +1,48 @@
+{
+  "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\")+FNfail$)\nENDPROC\nDEF FNfail$\nERROR 99,\"inner\"\n=\"\"\nDEF PROCtake(t$)\nENDPROC\n",
+  "sourceSha256": "fa4a83d323778f6f83d8b4477352c8c14c8723d4e65a559cc6d0159d69c24429",
+  "runs": [
+    {
+      "backend": "native",
+      "status": "completed",
+      "output": "done\r\n"
+    },
+    {
+      "backend": "wasm",
+      "status": "completed",
+      "output": "done\r\n"
+    },
+    {
+      "numericProfile": "native-bbcsdl",
+      "iterations": 1,
+      "status": 0,
+      "signal": null,
+      "stdout": "done\r\n",
+      "stderr": "live=2\n"
+    },
+    {
+      "numericProfile": "native-bbcsdl",
+      "iterations": 25,
+      "status": 0,
+      "signal": null,
+      "stdout": "done\r\n",
+      "stderr": "live=26\n"
+    },
+    {
+      "numericProfile": "binary64",
+      "iterations": 1,
+      "status": 0,
+      "signal": null,
+      "stdout": "done\r\n",
+      "stderr": "live=2\n"
+    },
+    {
+      "numericProfile": "binary64",
+      "iterations": 25,
+      "status": 0,
+      "signal": null,
+      "stdout": "done\r\n",
+      "stderr": "live=26\n"
+    }
+  ]
+}
