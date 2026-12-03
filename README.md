@@ -22,13 +22,14 @@ fixed expected results, including exact bytes, numeric behavior and errors.
 | Run BASIC in a bounded worker | `--backend wasm` or WASM session API | Restricted BBCSDL in browsers and Node; portable CLI on Linux, macOS and Windows |
 | Distribute a graphical application | `bundle` | Source plus full SDL interpreter: Linux executables, macOS ARM64/x64 `.app` ZIPs, Windows x64/ARM64 executables, or a single offline HTML application |
 | Distribute a console application | `bundle --profile headless` | Source plus a console interpreter, or a restricted single-file web page |
-| Compile an independent program | `compile` / `compile --target NAME` | Generated C99 or compact C89 plus a selected external toolchain; [34 target routes](COMPILATION-TARGETS.md) |
+| Compile an independent program | `compile` / `compile --target NAME` | Generated C99 or compact C89 plus a selected external toolchain; [35 target routes](COMPILATION-TARGETS.md), including the EM44 pilot |
 | Embed the compiler or run compiled WASM | `compileSource` / `createCompiledWasmSession` | C generation for every target; execution of built WASI and Brickwright WASM applications in Node/browser workers |
 | Use digital pins and simulated time | Simulation host or compiled firmware | 18 logical controller profiles; separately qualified MCU compiler/execution routes |
 | Run an interpreter on RP2040 | [PicoBB](docs/picobb.md) | Pinned console firmware plus the portable BASIC library |
 
 The compiler catalog covers modern hosts, AVR/RP2040 and SDK board families,
-WASM, Linux cross targets and thirteen compact historical-machine routes.
+WASM, Linux cross targets, thirteen compact historical-machine routes and
+the compact EM44 interpreter pilot.
 Each target has its own language, memory, peripheral and toolchain contract.
 Logical GPIO simulation, artifact builds, CPU execution and physical hardware
 are separate qualification stages. See [platform support](PLATFORM-SUPPORT.md),
@@ -340,15 +341,19 @@ See [BRICKWRIGHT.md](BRICKWRIGHT.md), [BOARD-SIMULATION.md](BOARD-SIMULATION.md)
 - Source is UTF-8 text with representable Latin-1 contents; numbered and unnumbered statements must not be mixed. Source maps retain physical lines. Text takes precedence over binary in automatic file detection; explicit byte-array APIs can preserve tokenized semantics. The independent compiler rejects tokenized input. See [CLI.md](CLI.md) and [COMPILER.md](COMPILER.md).
 - Logical pins, electrical networks, emulated MCU instructions and physical hardware are distinct environments. MCU evidence is simulation/qualification evidence, not a claim of physical-board testing. The portable library currently covers digital I/O and timing, not arbitrary peripherals.
 
-## Planned ACK EM and shared toolchain work
+## Compact EM44 and further ACK work
 
-Existing compact C89 routes already use ACK for selected native targets.
-First-class EM output and the richer EM runtime are **planned**, with scoped
-owners, dependencies and acceptance tests in the
+Existing compact C89 routes use ACK for selected native targets. The `em44`
+pilot exports readable EM and links that same module with ACK's C runtime
+for execution in the full `em_int` interpreter. It keeps the checked signed32
+compact language profile. Its compiler/compact qualification remains separate
+from the earlier 34-target receipts and from downstream adoption.
+
+Further EM and wide-model work has scoped owners, dependencies and acceptance tests in the
 [shared roadmap](docs/ack-em-roadmap.md) and [PLAN.md](PLAN.md):
 
-- **Compact EM first (EM03):** reuse C89 lowering through ACK C, then assemble,
-  link and execute EM44. Qualify EM22 separately with its smaller memory model.
+- **Compact EM (EM03):** complete EM44 artifact, corpus, provider and packaging
+  qualification. Qualify EM22 separately with its smaller memory model.
 - **Rich EM later (EM04):** share semantic lowering with the C backend and
   implement a direct emitter/runtime for BBC strings, arrays, scope, errors,
   exact integers and binary64. BBC source keeps its own language semantics.
@@ -363,8 +368,8 @@ owners, dependencies and acceptance tests in the
   receipts, complete browser toolchains and qualified native/foreign calls.
 
 The [ACK integration plan](ACK-INTEGRATION.md) records current consumer pins
-and dialect/source-preservation boundaries. These plans add no new usable
-EM command, machine model or target claim to the current package.
+and dialect/source-preservation boundaries. The EM44 pilot does not deliver
+the rich EM runtime, EM22, browser EM stages or a 64-bit machine model.
 
 ## Documentation
 

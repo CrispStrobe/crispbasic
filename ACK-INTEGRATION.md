@@ -6,13 +6,14 @@ This plan now includes first-class ACK EM output and the shared wide-integer
 programme. The detailed, dependency-ordered scope is in
 [ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md), using the same
 SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs as the owning ACK and Cowgol plans.
-Those additions are planned work; the current package retains the interpreter,
-independent C99 and explicit compact C89 routes documented below.
+The compact EM44 pilot is now preserved from #73 in the #74 continuation.
+The richer EM runtime, EM22 and wide-model adoption remain planned work;
+the interpreter, C99 and compact C89 contracts below remain explicit.
 
 The source baseline for this update is `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`
-(merged #67). The active #72 composition preserves #68–#71, including
-call/RETURN cleanup, standalone-WASM, present-null bindings and this shared
-roadmap. Reconcile its live qualification state before new emitter work. The [active PLAN intake](PLAN.md#active-intake-and-next-work) records
+(merged #67). The active #74 composition preserves #72 (#68–#71) and the #73 EM44 pilot,
+including call/RETURN cleanup, standalone-WASM, present-null bindings and this
+shared roadmap. Reconcile its live qualification state before new emitter work. The [active PLAN intake](PLAN.md#active-intake-and-next-work) records
 their responsibilities. The qualified downstream adoption below still pins
 `944b88cc`; a new plan or supplier merge does not update that package.
 
@@ -45,7 +46,7 @@ may initially be under review.
 | Route | Existing contract | Relationship to ACK |
 | --- | --- | --- |
 | Interpret or bundle BBC BASIC | The pinned BBCSDL C interpreter runs in native processes or restricted WASM workers. Bundling includes the interpreter and program. | This remains the BBC-compatible language/runtime route. ACK BASIC is a different dialect and cannot silently replace it. |
-| Compile the qualified BBC subset | The independent parser/generators emit C99 or bounded C89 and an original support runtime, then use the selected C toolchain for the [34 application targets](COMPILATION-TARGETS.md). | ACK's C frontend builds the explicit compact profile for CP/M 8080, DOS, UNIX V7 and BK. It is not a general backend for the broader C99 output, and ACK BASIC is never invoked. |
+| Compile the qualified BBC subset | The independent parser/generators emit C99 or bounded C89 and an original support runtime, then use the selected C toolchain for the [35 application targets](COMPILATION-TARGETS.md). | ACK's C frontend builds the explicit compact profile for CP/M 8080, DOS, UNIX V7 and BK. It is not a general backend for the broader C99 output, and ACK BASIC is never invoked. |
 
 See [the compiler contract](COMPILER.md),
 [board compilation](COMPILING-BOARDS.md), [bundling](BUNDLING.md), and

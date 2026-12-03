@@ -1,8 +1,9 @@
 # ACK EM and shared toolchain roadmap
 
-Status: scoped work, 2026-12-03. This document adds a development programme;
-it does not add an EM target, an ACK-compatible rich runtime, a new debugger,
-or a 64-bit machine model to the current package.
+Status: implementation in progress, 2026-12-03. The compact EM44 pilot from
+#73 is preserved with the current compiler repairs in #74. Its presence does
+not complete EM03 qualification or add a rich EM runtime, an EM debugger,
+EM22, browser stages or a 64-bit machine model.
 
 The inspected implementation baseline is
 [`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63),
@@ -49,9 +50,10 @@ and C99/compact language contracts without explicit qualification.
    composes those histories with present-null binding work and actual-WASM
    coverage. [#72](https://github.com/CrispStrobe/crispbasic/pull/72) now
    preserves #68–#71, adds ordinary-call and RETURN ownership/handler repairs,
-   and retains the separate nested-expression temporary residual. Inspect
-   its live state and preserve these histories rather than recreate overlapping
-   fixes. Its existence is not completed current-base qualification.
+   and retains the separate nested-expression temporary residual. #74 now
+   preserves #72 and the #73 EM44 pilot, and addresses expression ownership
+   and artifact/output integrity. Inspect its live state and preserve these
+   histories; a candidate is not completed current-base qualification.
    Agree EM01, SC01 and receipt fields first.
 2. **P1: deliver the bounded EM03 vertical slice.** Emit, assemble/link and
    execute compact EM44 with the real ACK tools and runtime. Establish exact
@@ -421,4 +423,5 @@ Each implementation should record the canonical task ID, exact source and
 base, affected capabilities, independent baseline/counterexample, commands,
 artifact identities and actual executions, preserved limitations, and the
 owning consumer's adoption status. The existing qualification and merge policy
-still applies. This planning change leaves every implementation checkbox open.
+still applies. The acceptance checkboxes remain open until their full recorded scope is qualified;
+the initial EM44 pilot is an implementation checkpoint, not completion of EM03.

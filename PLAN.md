@@ -29,7 +29,26 @@ original counterexamples and histories rather than duplicate their fixes.
 | [#69](https://github.com/CrispStrobe/crispbasic/pull/69), `df8625c` | Standalone WASM error handlers without unsupported JavaScript invoke imports; its original program and implementation are also preserved in #70 |
 | [#70](https://github.com/CrispStrobe/crispbasic/pull/70), `47be323` | Composes #68/#69 with present-null array bindings and actual-WASM matrix coverage; held pending complete qualification, with residual DATA/null-reference and ordinary-scalar-call behavior still explicit |
 | [#71](https://github.com/CrispStrobe/crispbasic/pull/71), `74380c1` | Shared EM/64-bit roadmap and README refresh; preserved in #72, with every new implementation checkbox still open |
-| [#72](https://github.com/CrispStrobe/crispbasic/pull/72) | Active composition of #68–#71 plus ordinary-call and RETURN ownership/handler repairs; held for its own complete current-head/current-main qualification. Nested expression temporary ownership remains separate |
+| [#72](https://github.com/CrispStrobe/crispbasic/pull/72), `922e49e` | Preserves #68–#71 plus ordinary-call and RETURN ownership/handler repairs; included unchanged in #74. Its incomplete hosted gate does not qualify the new composition |
+| [#73](https://github.com/CrispStrobe/crispbasic/pull/73), `7d3d637` | Compact EM44 pilot and STC ROM-size repair; original history is preserved in #74. EM image validation and companion-output publication need the intake repairs below |
+| [#74](https://github.com/CrispStrobe/crispbasic/pull/74) | Active composition of #72/#73, continuing nested expression temporary ownership and EM44 output integrity; held pending its complete compiler and compact-target qualification |
+
+The December 3 follow-through preserves both exact source heads in checkpoint
+`07c368ecbdc3f962b669c60c087592861fb90237`. Only `ACK-INTEGRATION.md` needed a
+text conflict resolution; both its pilot and shared-roadmap sections remain.
+The initial composed source/package suite passes all 402 tests without skips.
+Review reproduced two EM44 publication defects: a 12-byte header was accepted
+as a load image, and a failed `.e` companion publication could replace an
+existing `.em` image. Preserve those failures while repairing structural
+validation and output preservation. The original expression-temporary leak
+under Priority 14 remains the independent compiler continuation.
+
+The current catalog has 35 targets: the previous 34 routes plus the EM44
+pilot. This is separate from the historical 34-target supplier/corpus evidence
+below. Final #74 qualification requires all 26 compiler jobs and the compact
+execution job on its actual current head and base; previous-head successes
+do not establish that result. The earlier intermittent Linux SDL failure is
+still undiagnosed, although all #72 SDL jobs passed on their verified checkout.
 
 Supplier `main`, the external-corpus pin, a release and the deployed consumer
 are separate states. The recorded downstream supplier remains `944b88cc`;
@@ -39,8 +58,9 @@ The newly scoped [ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md)
 defines the complete cross-repository programme under common SC01–SC08,
 EM01–EM06 and W64-1–W64-4 IDs. Priorities 15–18 below index CrispBASIC's
 implementation responsibilities. Scope the interfaces and acceptance first;
-EM targets, direct EM lowering and ACK wide-model support are planned work,
-not capabilities added by this documentation change.
+The compact EM44 pilot is now preserved from #73. Direct EM lowering, EM22,
+the rich EM runtime and ACK wide-model adoption remain planned work; the
+pilot's presence does not complete their acceptance checklists.
 
 ### Qualified #63–#66 history
 
@@ -1425,6 +1445,14 @@ continues to apply.
 existing compact language/target guarantees and current-PR reconciliation.
 The detailed [EM03 scope and acceptance](docs/ack-em-roadmap.md#em03) is
 authoritative for this new lane.
+
+The initial EM44 implementation from #73 exports readable `.e`, links that
+same module with ACK's C runtime into `.em`, and compares real `em_int`,
+linux386 and host-C executions. Its separate installer pins ACK
+`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`; the older compact C-target pin
+remains unchanged. #74 preserves this pilot and addresses its invalid-image
+and partial-publication failures. The broader corpus, provider, packaging,
+EM22 and browser requirements below remain explicit acceptance work.
 
 - [ ] Reuse the compact C89 lowering with a neutral console adapter; add
       explicit EM44 emission, real assembly/linking and full-runner execution.
