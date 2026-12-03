@@ -88,6 +88,37 @@ own complete current-head/current-base qualification. No release or downstream
 repin is implied; the separately qualified downstream supplier remains
 `944b88cc`.
 
+### December 3 integration continuation
+
+[PR #67](https://github.com/CrispStrobe/crispbasic/pull/67), candidate
+`d8b3d04fb40d4ac763aed95e39ee4ed907f29c55`, preserves the array and numeric DATA
+continuation described under Priority 14. The new intake found no competing
+production branch. An additional independent review compared 48 programs
+against both pinned references and both corresponding generated profiles,
+with 96 successful comparisons and no introduced mismatch.
+
+`work/scalar-structure-ownership-20261203` continues that exact history and
+repairs the separately preserved scalar-structure call ownership leak. The
+original `PROCtake(s{},FNread)` program remains unchanged. Its live allocation
+count grew from 10 after one caught failure to 58 after 25 on both profiles;
+the corrected compiler retains 8 in both runs. The caller and callee now select
+the existing pending-call cleanup for scalar structures as well as whole
+structure arrays. The runtime cleanup and interpreter inputs are unchanged.
+Sixteen fixed programs cover argument failures, partial reverse binding,
+RETURN destinations, nested handlers, recursion and normal return. They run
+in the native/WASM structure suites and the portable compiler suite selected
+by both Windows compiler jobs. Repeated-error allocation checks run under
+ASan/UBSan, and all 34 target boundaries remain explicit.
+
+The intake also found a merge-policy blocker in #67's earlier canceled run:
+an optional `release` job with no executed steps remained a veto after newer
+PR runs correctly skipped it. PR events cannot select that release job. The
+original cancellation and trusted policy result are preserved; the current
+continuation requires a separately reviewed policy repair and its own complete
+current-head/current-main gate. #67 remains on hold until integration through
+the composed candidate; its earlier qualification does not qualify new code.
+No release or downstream repin is included.
+
 ### Preserved implementation and qualification history
 
 Independent native/WASM review also exposed an older error-scope defect: the
@@ -1121,13 +1152,18 @@ continues to apply.
   array operand retains older parsing/first-error differences. Empty whole-array
   DATA and continued SWAP retain their explicit compile refusals. Original
   sources and unchanged-baseline comparisons remain in independent review.
-  A failing later argument in a scalar-structure call such as
-  `PROCtake(s{},FNread)` can still retain saved formals: independent allocation
-  probes reproduce the same growth on `327213a` and this continuation. It does
-  not select the separately qualified whole-structure-array staging path.
   No complete array/DATA error parity claim is made. The observed unstable
   reference string state after initializer overflow must not become a fixed
   garbage-byte anchor.
+- **Scalar-structure ownership continuation**: the original failing later
+  argument in `PROCtake(s{},FNread)` is preserved byte-for-byte, together with
+  the earlier allocation evidence on `327213a` and #67. The corrected caller
+  and callee select the existing pending cleanup for scalar structure
+  parameters, releasing saved formals and evaluated actuals when argument
+  evaluation or reverse binding fails. Normal RETURN copyback, earlier
+  side effects, partial reverse bindings and handler checkpoints keep their
+  reference behavior. This repair requires the composed candidate's complete
+  hosted gate before integration; it does not close the other residuals above.
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
   recorded eight real access violations in caught file-error fixtures. Native
   MinGW x64 trapping programs now select the supported plain-C jump mode before

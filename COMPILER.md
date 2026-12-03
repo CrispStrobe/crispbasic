@@ -560,7 +560,9 @@ error behavior.
 `LOCAL items{()}` saves the caller's binding and creates an undimensioned local
 binding. A subsequent `DIM` can allocate a different shape; returning restores
 the saved binding. Calls evaluate actuals from left to right and bind formals
-in reverse order. A trapped failure during argument evaluation or binding
+in reverse order. Calls with scalar structure or whole structure-array
+parameters retain their saved bindings and evaluated actuals in the pending
+call cleanup until binding completes. A trapped failure during argument evaluation or binding
 releases staged ownership while retaining the side effects and partial
 bindings that BBCSDL exposes. Successfully bound calls restore saved formal
 bindings on normal return. A trapped error discards saves beyond its handler
@@ -853,8 +855,8 @@ Malformed numeric DATA is diagnosed when the failing portion is reached by
 grouping close raises `Missing )`. Earlier variable, array, arithmetic and type
 errors retain precedence. An invalid separator is diagnosed at the next read
 position. Finished or unfinished string operands are released when a deferred
-parse error abandons the expression, including a READ inside a staged
-structure-array call. String READ behavior and later cursor restoration remain
+parse error abandons the expression, including a READ inside a staged scalar
+structure or structure-array call. String READ behavior and later cursor restoration remain
 separate. Bare decimal points, incomplete exponent suffixes and malformed
 unclosed array operands retain the explicit residual limits in PLAN; this is
 not a claim of complete malformed-DATA compatibility.
