@@ -390,5 +390,21 @@
     "bytes": 542,
     "capturedAt": "2026-12-03T06:00:51.817635+00:00",
     "status": "completed; composed tree6516f610; docs-only79734e9 came later"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/final-integration-review.md",
+    "file": "independent-review/final-integration-review.md",
+    "sha256": "e4a86e9ac40166f1ddf371a2cff1e4634540fe3810fc41754f3b0e7540e392c8",
+    "bytes": 7119,
+    "capturedAt": "2026-12-03T06:06:06.640037+00:00",
+    "status": "completed final independent integration review of66702a9 against actualmaind9d2bca"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/final-integration-identity.json",
+    "file": "independent-review/final-integration-identity.json",
+    "sha256": "d451093aec5ff8f71a12aeac84665827f789a2929282c167f0acc368a9d603f4",
+    "bytes": 1073,
+    "capturedAt": "2026-12-03T06:06:06.640176+00:00",
+    "status": "completed final independent integration review of66702a9 against actualmaind9d2bca"
   }
 ]

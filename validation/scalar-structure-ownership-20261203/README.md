@@ -145,12 +145,28 @@ the candidate policy is not used to qualify its own integration.
 | SDL | [47047059969](https://github.com/CrispStrobe/crispbasic/actions/runs/47047059969) |
 | Windows WASM | [47047060040](https://github.com/CrispStrobe/crispbasic/actions/runs/47047060040) |
 
-The initial observation has **17 queued selected jobs and nine dependent jobs
-not yet created**. No selected job has completed, and no immutable successful
+The final observation for this checkpoint has **17 queued selected jobs and
+nine dependent jobs not yet created**, with **zero observed failed jobs**.
+No selected job has completed, and no immutable successful
 checkout identity is available yet. The gate remains pending; all 26 executed
 successes and their current-merge checkout identities are required. The compact
 connector responses are preserved as returned and are not represented as full
 REST snapshots or completed integration preflights.
+
+`checkpoint-status.json` and `summarize-checkpoint.mjs` map the authenticated
+latest job snapshots to the unchanged trusted policy's required-job inventory.
+The authenticated issue snapshot confirms both `ci:compiler` and `hold`.
+`final-live-refs.txt` independently confirms actual main, the current candidate,
+the test merge, and the restored #67 source branch at exact original head
+`d8b3d04`. No evidence-collection step merged or changed PR labels.
+
+The completed final independent integration review and machine-readable
+identity are preserved under `independent-review/final-integration-review.md`
+and `final-integration-identity.json`. They find no additional code,
+composition, inventory or documentation blocker in `66702a9`, and explicitly
+retain the pending hosted gate and local LeakSanitizer limitation. Queued or
+not-yet-created jobs are scheduling states, not failures or successful
+qualification.
 
 ## Reproduction and integrity
 

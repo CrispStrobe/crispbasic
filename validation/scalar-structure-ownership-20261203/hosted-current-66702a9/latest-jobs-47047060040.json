@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-12-03T06:06:04.019Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": 144049344981,
+          "name": "Windows x64 builds and executes WebAssembly",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047060040,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "isError": false
+  }
+}

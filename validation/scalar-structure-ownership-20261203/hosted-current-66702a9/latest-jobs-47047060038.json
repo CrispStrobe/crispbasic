@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-12-03T06:06:03.418Z",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": 144049344539,
+          "name": "linux-armv7 on cortex-a7",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047060038,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144049344990,
+          "name": "linux-arm64 on cortex-a53",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47047060038,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "isError": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate": "66702a9752eaadaca0d5d6897bb91c6982ac85bc",
+  "tree": "85144d2f74cfdb992e5bec266637a5ae58a3f93e",
+  "parents": [
+    "79734e9ac1417b6d95bdb350d01211aa5eeeaa88",
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63"
+  ],
+  "main": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "mainParents": [
+    "327213a483cbf32cc7450bca300b26ceae20a1de",
+    "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55"
+  ],
+  "mainTree": "c170cb8072a886f93152a733885be9f0726b9fa3",
+  "preservedAncestors": [
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "f58c68b237264f61f5c2a299f742c6db8390cb6d",
+    "34a7e382cf0f8634cd84166f17824e71130b6377",
+    "34ce40bb21a5ad87341563a6285ad58b577bd536",
+    "79734e9ac1417b6d95bdb350d01211aa5eeeaa88"
+  ],
+  "changesSincePreviousReview": [
+    "CHANGELOG.md",
+    "PLAN.md"
+  ],
+  "productionTestsPackageLocksMatch": "34a7e382cf0f8634cd84166f17824e71130b6377",
+  "policyFilesMatch": "34ce40bb21a5ad87341563a6285ad58b577bd536",
+  "workflowsUnchangedFrom": "327213a483cbf32cc7450bca300b26ceae20a1de"
+}
