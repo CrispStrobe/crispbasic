@@ -394,11 +394,25 @@ export async function runAutoMerge({api, repo, policySha, targetSha = '', eventN
     return {merged: false};
 }
 
-function githubApi(endpoint, options = {}) {
+export function githubApi(endpoint, options = {}, execute = execFileSync) {
     const args = ['api', endpoint, '--method', options.method || 'GET'];
     if (options.body) args.push('--input', '-');
-    const output = execFileSync('gh', args, {encoding: 'utf8',
-        input: options.body ? JSON.stringify(options.body) : undefined, maxBuffer: 32 * 1024 * 1024});
+    const execution = {encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
+        input: options.body ? JSON.stringify(options.body) : undefined, maxBuffer: 32 * 1024 * 1024};
+    let output;
+    try {
+        output = execute('gh', args, execution);
+    } catch (error) {
+        // Newer gh refuses escaped non-JSON text even when stdout is a pipe.
+        // Only retry its exact refusal for an immutable job-log read. Older gh
+        // never emits this refusal, so it never receives the unsupported flag.
+        // Both streams stay captured; downloaded text is never terminal output.
+        if (options.responseType !== 'text' || (options.method || 'GET') !== 'GET' || options.body ||
+            !/^repos\/[\w.-]+\/[\w.-]+\/actions\/jobs\/[1-9]\d*\/logs$/.test(endpoint) ||
+            error.status !== 1 || error.signal !== null || error.stdout !== '' ||
+            error.stderr !== 'the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway\n') throw error;
+        output = execute('gh', [...args, '--allow-escape-sequences'], execution);
+    }
     return options.responseType === 'text' ? output : JSON.parse(output);
 }
 

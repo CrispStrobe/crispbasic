@@ -1,9 +1,10 @@
 // Only fake API responses are used. These tests never dispatch or merge a PR.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {checkoutShaFromLog, collectPages, evaluateEvidence, expectedJobs, ineligibleReason, runAutoMerge, workflows}
+import {checkoutShaFromLog, collectPages, evaluateEvidence, expectedJobs, githubApi, ineligibleReason, runAutoMerge, workflows}
     from '../scripts/auto-merge.mjs';
 
 const repo = 'CrispStrobe/crispbasic';
@@ -97,6 +98,130 @@ function fakeApi(evidence, options = {}) {
     return {api, writes, reads, messages, run: () => runAutoMerge({api, repo, policySha: base,
         log: message => messages.push(message), ...options.invocation})};
 }
+
+const jobLogEndpoint = `repos/${repo}/actions/jobs/123/logs`;
+const escapedTextRefusal = () => Object.assign(new Error('captured gh refusal'), {status: 1, signal: null,
+    stdout: '', stderr: 'the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway\n'});
+
+test('gh captures unmodified escaped job logs on old and new CLI versions without terminal output', () => {
+    const raw = checkoutLog() + '\x1b[32mordinary candidate output\x1b[0m\n\x1b]8;;https://example.invalid\x07link\x1b]8;;\x07\n';
+    for (const guarded of [false, true]) {
+        const calls = [];
+        const execute = (command, args, options) => {
+            calls.push([...args]);
+            assert.equal(command, 'gh');
+            assert.deepEqual(options.stdio, ['pipe', 'pipe', 'pipe']);
+            assert.equal(options.encoding, 'utf8');
+            assert.equal(options.maxBuffer, 32 * 1024 * 1024);
+            assert.equal(options.input, undefined);
+            if (guarded && calls.length === 1) throw escapedTextRefusal();
+            return raw;
+        };
+        const captured = githubApi(jobLogEndpoint, {responseType: 'text'}, execute);
+        assert.equal(captured, raw);
+        assert.equal(checkoutShaFromLog(captured, repo, 42), merge);
+        const first = ['api', jobLogEndpoint, '--method', 'GET'];
+        assert.deepEqual(calls, guarded ? [first, [...first, '--allow-escape-sequences']] : [first]);
+    }
+});
+
+test('real child-process stderr and escaped response bytes stay inside the adapter', () => {
+    const raw = checkoutLog() + '\x1b[32muntrusted output\x1b[0m\n';
+    const code = `
+        import assert from 'node:assert/strict';
+        import {execFileSync} from 'node:child_process';
+        import {githubApi} from ${JSON.stringify(new URL('../scripts/auto-merge.mjs', import.meta.url).href)};
+        const raw = ${JSON.stringify(raw)};
+        let calls = 0;
+        const captured = githubApi(${JSON.stringify(jobLogEndpoint)}, {responseType: 'text'}, (command, args, options) => {
+            const child = ++calls === 1
+                ? ${JSON.stringify(`process.stderr.write(${JSON.stringify(escapedTextRefusal().stderr)}); process.exit(1);`)}
+                : 'process.stdout.write(' + JSON.stringify(raw) + ')';
+            return execFileSync(process.execPath, ['-e', child], options);
+        });
+        assert.equal(calls, 2);
+        assert.equal(captured, raw);
+        assert.throws(() => githubApi(${JSON.stringify(jobLogEndpoint)}, {responseType: 'text'}, (command, args, options) =>
+            execFileSync(process.execPath, ['-e', 'process.stderr.write(' + JSON.stringify(raw) + '); process.exit(1)'], options)));
+    `;
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', code], {encoding: 'utf8'});
+    assert.equal(child.status, 0, child.stderr);
+    assert.equal(child.signal, null);
+    assert.equal(child.stdout, '');
+    assert.equal(child.stderr, '');
+});
+
+test('captured escapes cannot conceal an invalid checkout identity', () => {
+    const raw = checkoutLog().replace(`${merge}\n`, `\x1b[32m${merge}\x1b[0m\n`);
+    let calls = 0;
+    const captured = githubApi(jobLogEndpoint, {responseType: 'text'}, () => {
+        if (++calls === 1) throw escapedTextRefusal();
+        return raw;
+    });
+    assert.equal(captured, raw);
+    assert.throws(() => checkoutShaFromLog(captured, repo, 42), /checkout|SHA/i);
+});
+
+test('gh only retries the exact isolated CLI refusal, never other transport failures', () => {
+    const failures = [
+        {status: 2}, {signal: 'SIGTERM'}, {signal: undefined}, {stdout: 'partial log'},
+        {stderr: 'gh: Not Found (HTTP 404)\n'}, {stderr: 'unknown flag: --allow-escape-sequences\n'},
+        {stderr: `warning\n${escapedTextRefusal().stderr}`},
+        {stderr: `${escapedTextRefusal().stderr}candidate diagnostic\n`},
+        {code: 'ENOBUFS', status: null, signal: 'SIGTERM'}
+    ];
+    for (const fields of failures) {
+        const failure = Object.assign(escapedTextRefusal(), fields);
+        let calls = 0;
+        assert.throws(() => githubApi(jobLogEndpoint, {responseType: 'text'}, () => {
+            calls++;
+            throw failure;
+        }), error => error === failure);
+        assert.equal(calls, 1);
+    }
+});
+
+test('gh does not enable escapes for JSON, arbitrary text, request bodies or mutations', () => {
+    for (const [endpoint, request] of [
+        [jobLogEndpoint, {}], [jobLogEndpoint, {responseType: 'json'}],
+        [`repos/${repo}/readme`, {responseType: 'text'}],
+        [jobLogEndpoint, {responseType: 'text', method: 'PUT'}],
+        [jobLogEndpoint, {responseType: 'text', body: {sha: head}}],
+        [jobLogEndpoint + '?other=true', {responseType: 'text'}]
+    ]) {
+        const failure = escapedTextRefusal();
+        let calls = 0;
+        assert.throws(() => githubApi(endpoint, request, () => { calls++; throw failure; }), error => error === failure);
+        assert.equal(calls, 1);
+    }
+});
+
+test('failed escaped-log retries propagate without a third attempt or parser fallback', () => {
+    for (const failure of [escapedTextRefusal(), Object.assign(new Error('expired log'), {status: 1,
+        stdout: '', stderr: 'gh: Not Found (HTTP 404)\n'})]) {
+        let calls = 0;
+        assert.throws(() => githubApi(jobLogEndpoint, {responseType: 'text'}, () => {
+            if (++calls === 1) throw escapedTextRefusal();
+            throw failure;
+        }), error => error === failure);
+        assert.equal(calls, 2);
+    }
+});
+
+test('gh JSON reads and head-leased writes retain their original request and response bytes', () => {
+    const body = {sha: head, merge_method: 'merge'};
+    for (const request of [{}, {method: 'PUT', body}]) {
+        const result = githubApi(`repos/${repo}/pulls/42/merge`, request, (command, args, options) => {
+            assert.equal(command, 'gh');
+            assert.deepEqual(args, ['api', `repos/${repo}/pulls/42/merge`, '--method', request.method || 'GET',
+                ...(request.body ? ['--input', '-'] : [])]);
+            assert.deepEqual(options.stdio, ['pipe', 'pipe', 'pipe']);
+            assert.equal(options.input, request.body ? JSON.stringify(body) : undefined);
+            return JSON.stringify({merged: true, sha: merge});
+        });
+        assert.deepEqual(result, {merged: true, sha: merge});
+    }
+});
 
 test('Markdown-only PR requires all three successful baseline executions', () => {
     const evidence = proof();

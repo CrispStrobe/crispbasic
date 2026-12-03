@@ -169,8 +169,12 @@ first pinned checkout must identify this repository, fetch and check out the
 correct PR merge ref, and report the current test-merge SHA. Later SDK checkouts
 and candidate output cannot supply this identity. Missing, expired, malformed
 or over-32-MiB logs leave the gate unqualified; the policy reads inert text and
-never executes downloaded content. Successful siblings from a failed-job-only
-retry must each satisfy the same check. Parsed completed-job identities are
+never executes downloaded content. Both GitHub CLI output streams are captured.
+If a newer CLI refuses terminal escapes in a job log, the policy retries only
+that exact read refusal once with `--allow-escape-sequences`; older clients do
+not receive the new option. The captured bytes still pass the same checkout
+proof parser, without escape removal or log printing. Successful siblings from a
+failed-job-only retry must each satisfy the same check. Parsed completed-job identities are
 cached only within one invocation, while run/job states and all other gates
 are read again in the second preflight.
 
