@@ -1620,7 +1620,7 @@ claims about current packages.
 word/pointer/address models (W64-2) and native backends (W64-3); CrispBASIC owns
 its language/runtime and consumer-facing adoption (W64-4). See
 [the local adoption scope](docs/ack-em-roadmap.md#w64-4) and the
-[canonical ACK roadmap](https://github.com/CrispStrobe/ack/blob/docs/shared-em-64bit-roadmap-20261203/doc/SHARED-TOOLCHAIN-ROADMAP.md).
+[canonical ACK roadmap](https://github.com/CrispStrobe/ack/blob/2612c9cf4bfbfa1fa141f4253556fedfd5f61237/doc/SHARED-TOOLCHAIN-ROADMAP.md).
 
 - [ ] Adopt exact signed/unsigned64 arithmetic, constants, conversions and
       formatting without narrowing BBC values or changing the compact signed32

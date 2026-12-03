@@ -151,6 +151,8 @@ jobs:
         run: npm run build:sdl:native
       - name: Execute native source and relocated applications with exact graphics and audio checks
         run: node .github/scripts/verify-desktop-sdl.mjs
+      - name: Keep IDE child programs isolated from parent launch overrides
+        run: node --test tests/sdl-child-launch.test.mjs
       - name: Verify native packaging contracts
         run: node --test tests/sdl-desktop.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
       - name: Compare compiled native graphics on macOS with the pinned SDL renderer

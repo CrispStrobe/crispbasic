@@ -52,7 +52,7 @@
     "build:sdl:native": "node scripts/build-sdl-native.mjs",
     "build:sdl:web": "node scripts/build-sdl-web.mjs",
     "run:sdl": "node scripts/run-sdl-native.mjs",
-    "test:bundle:sdl-native": "node --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs",
+    "test:bundle:sdl-native": "node --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs tests/sdl-child-launch.test.mjs",
     "test:bundle:sdl-web": "node scripts/test-sdl-web-browser.mjs",
     "test:external-corpus:parity": "CRISPBASIC_TEST_EXTERNAL_ORACLES=1 node --test tests/external-corpus-audit.test.mjs",
     "audit:external": "node scripts/audit-external-corpus.mjs",
@@ -69,7 +69,8 @@
     "test:compiler:graphics-native": "node --test tests/compiler-native-graphics-options.test.mjs tests/compiler-native-graphics-host.test.mjs",
     "test:compiler:sdl-native": "node --test tests/native-sdl-graphics.test.mjs tests/compiled-native-sdl.test.mjs tests/sdl-launcher-signal.test.mjs",
     "run:compiled:sdl": "node scripts/run-compiled-sdl-native.mjs",
-    "verify:release": "node scripts/verify-release.mjs"
+    "verify:release": "node scripts/verify-release.mjs",
+    "audit:ide": "node scripts/audit-ide.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
