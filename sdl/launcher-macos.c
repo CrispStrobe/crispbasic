@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
         int c; while ((c = fgetc(file)) != EOF) putchar(c);
         int result = ferror(file) ? 125 : 0; fclose(file); return result;
     }
-    if (snprintf(descriptor, sizeof(descriptor), "%s/../Resources/program/entrypoint", canonical) >= (int)sizeof(descriptor)) return 125;
+    if (snprintf(descriptor, sizeof(descriptor), "%s/../Resources/crispbasic/entrypoint", canonical) >= (int)sizeof(descriptor)) return 125;
     FILE *entry_file = fopen(descriptor, "rb");
     if (entry_file) {
         int valid = crisp_sdl_read_entry(entry_file, entry, sizeof(entry));

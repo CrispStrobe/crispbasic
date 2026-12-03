@@ -103,7 +103,7 @@ test('native Linux SDLIDE package preserves binary identity, relocates and runs 
             const application = await bundleSDLIDE({runtimePack: stage.path, output: join(directory, 'original package'), target: target.name});
             const packageBytes = await readFile(application.path);
             const embedded = archiveEntries(packageBytes);
-            assert.deepEqual(embedded.get('program/entrypoint'), Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/examples/tools/SDLIDE.bbc\n'));
+            assert.deepEqual(embedded.get('crispbasic/entrypoint'), Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/examples/tools/SDLIDE.bbc\n'));
             assert.deepEqual(embedded.get('runtime/examples/tools/SDLIDE.bbc'), original, 'Embedded editor must remain byte-identical');
             assert.equal(embedded.has('program/main.bas'), false, 'No prepared or renamed replacement editor may be shipped');
             for (const file of stageReceipt.files) {
@@ -120,7 +120,7 @@ test('native Linux SDLIDE package preserves binary identity, relocates and runs 
             await rename(application.path, relocated);
             await nonexistent(application.path);
             record.package = {bytes: packageBytes.length, sha256: digest(packageBytes), relocated,
-                entryDescriptor: embedded.get('program/entrypoint').toString('utf8'),
+                entryDescriptor: embedded.get('crispbasic/entrypoint').toString('utf8'),
                 unchangedEditorSha256: digest(original), embeddedFiles: embedded.size,
                 inputRuntimeReceiptSha256: digest(stagedReceiptBytes)};
             const environment = {...process.env, SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER || 'offscreen',

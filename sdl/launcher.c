@@ -4,6 +4,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <sys/prctl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,7 +18,7 @@
 #include "launch-entry.h"
 static const unsigned char marker[16] = "CRISPSDLBNDL1";
 static volatile sig_atomic_t child_pid;
-static void forward_signal(int signo) { if (child_pid > 0) kill((pid_t)child_pid, signo); }
+static void forward_signal(int signo) { if (child_pid) kill((pid_t)child_pid, signo); }
 static uint32_t u32(const unsigned char *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
@@ -123,7 +124,7 @@ int main(int argc, char **argv) {
     if (fseeko(file, total - 32 - (off_t)metadata - (off_t)payload, SEEK_SET) ||
         !extract(file, payload, directory)) goto fail;
     fclose(file); file = NULL;
-    if (asprintf(&entry_file, "%s/program/entrypoint", directory) < 0) goto fail;
+    if (asprintf(&entry_file, "%s/crispbasic/entrypoint", directory) < 0) goto fail;
     file = fopen(entry_file, "rb");
     if (file) {
         if (!crisp_sdl_read_entry(file, entry, sizeof(entry))) goto fail;
@@ -134,6 +135,14 @@ int main(int argc, char **argv) {
         asprintf(&libraries, "%s/runtime%s%s", directory,
             getenv("LD_LIBRARY_PATH") ? ":" : "", getenv("LD_LIBRARY_PATH") ? getenv("LD_LIBRARY_PATH") : "") < 0) goto fail;
     if (strlen(source) > 240) { fprintf(stderr, "CrispBASIC: TMPDIR path is too long for the SDL host\n"); goto fail; }
+    if (binary) {
+        struct stat source_info;
+        if (lstat(source, &source_info) || !S_ISREG(source_info.st_mode)) goto fail;
+        /* SDLIDE may quit while its asynchronously launched BASIC program is
+         * still using libraries/resources from this extraction. Adopt those
+         * descendants so cleanup follows the complete application lifetime. */
+        if (prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)) goto fail;
+    }
     working_directory = getcwd(NULL, 0);
     if (!working_directory) goto fail;
     /* Explicit emulator argv for cross-target qualification, without a shell. */
@@ -171,6 +180,7 @@ int main(int argc, char **argv) {
     sigaction(SIGINT, &action, NULL); sigaction(SIGTERM, &action, NULL); sigaction(SIGHUP, &action, NULL);
     pid_t child = fork();
     if (!child) {
+        if (binary && setpgid(0, 0)) _exit(126);
         signal(SIGINT, SIG_DFL); signal(SIGTERM, SIG_DFL); signal(SIGHUP, SIG_DFL);
         sigprocmask(SIG_SETMASK, &original_mask, NULL);
         if (binary) unsetenv("CRISP_BASIC_SOURCE");
@@ -183,13 +193,26 @@ int main(int argc, char **argv) {
         perror("CrispBASIC SDL runtime"); _exit(126);
     }
     free(arguments);
-    if (child > 0) child_pid = child;
+    if (child > 0) {
+        if (binary && setpgid(child, child) && errno != EACCES && errno != ESRCH) {
+            kill(child, SIGKILL);
+            sigprocmask(SIG_SETMASK, &original_mask, NULL);
+            while (waitpid(child, NULL, 0) < 0 && errno == EINTR) {}
+            goto fail;
+        }
+        child_pid = binary ? -child : child;
+    }
     sigprocmask(SIG_SETMASK, &original_mask, NULL);
     if (child < 0) goto fail;
     int status;
     while (waitpid(child, &status, 0) < 0) if (errno != EINTR) goto fail;
-    child_pid = 0;
     result = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+    if (binary) {
+        pid_t descendant;
+        do { descendant = waitpid(-1, &status, 0); } while (descendant > 0 || (descendant < 0 && errno == EINTR));
+        if (descendant < 0 && errno != ECHILD) result = 125;
+    }
+    child_pid = 0;
     goto done;
 fail:
     fprintf(stderr, "CrispBASIC: invalid full SDL bundle or failed extraction/launch\n");

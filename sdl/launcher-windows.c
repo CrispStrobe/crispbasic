@@ -131,6 +131,20 @@ static int argument(wchar_t *command,size_t *used,const wchar_t *value) {
     }
     command[n++]=L'"';command[n]=0;*used=n;return 1;
 }
+static int wait_for_ide_descendants(HANDLE job) {
+    // SDLIDE may quit while a program it launched still uses this extraction.
+    // Ordinary job completion-port notifications are not guaranteed, so query
+    // the job's actual active count instead of waiting indefinitely for a
+    // possibly lost ACTIVE_PROCESS_ZERO packet. The job remains kill-on-close
+    // if this launcher is aborted or querying its owned job fails.
+    for (;;) {
+        JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting={0};
+        if(!QueryInformationJobObject(job,JobObjectBasicAccountingInformation,
+            &accounting,sizeof(accounting),NULL))return 0;
+        if(!accounting.ActiveProcesses)return 1;
+        Sleep(25);
+    }
+}
 int wmain(int argc,wchar_t **argv) {
     wchar_t executable[32768],directory[32768]={0},runtime[32768],source[32768],cwd[32768],command[32768],descriptor[32768];
     char entry[CRISP_SDL_ENTRY_CAPACITY]="program/main.bas";
@@ -149,7 +163,7 @@ int wmain(int argc,wchar_t **argv) {
     if(!private_directory(directory))goto fail;created=1;
     if(_fseeki64(file,total-32-(int64_t)metadata-(int64_t)payload,SEEK_SET) || !extract(file,payload,directory))goto fail;
     fclose(file);file=NULL;
-    if(!path_join(descriptor,directory,L"program/entrypoint"))goto fail;
+    if(!path_join(descriptor,directory,L"crispbasic/entrypoint"))goto fail;
     file=_wfopen(descriptor,L"rb");
     if(file) {
         if(!crisp_sdl_read_entry(file,entry,sizeof(entry)))goto fail;
@@ -177,8 +191,15 @@ int wmain(int argc,wchar_t **argv) {
         TerminateProcess(process.hProcess,126);CloseHandle(process.hThread);CloseHandle(process.hProcess);CloseHandle(job);goto fail;
     }
     CloseHandle(process.hThread);DWORD status;
-    if(WaitForSingleObject(process.hProcess,INFINITE)==WAIT_OBJECT_0 && GetExitCodeProcess(process.hProcess,&status))result=(int)status;
-    CloseHandle(process.hProcess);CloseHandle(job);goto done;
+    int exited=WaitForSingleObject(process.hProcess,INFINITE)==WAIT_OBJECT_0 && GetExitCodeProcess(process.hProcess,&status);
+    if(exited)result=(int)status;
+    // Release our reference to the exited parent before querying active job
+    // members. Preserve its status; a child's result must not replace it.
+    CloseHandle(process.hProcess);
+    if(binary && exited && !wait_for_ide_descendants(job)) {
+        DWORD error=GetLastError();CloseHandle(job);SetLastError(error);result=125;goto fail;
+    }
+    CloseHandle(job);goto done;
 fail:
     fprintf(stderr,"CrispBASIC: invalid full SDL bundle or failed extraction/launch (Windows %lu)\n",GetLastError());
 done:

@@ -68,6 +68,7 @@ jobs:
             .build/sdl-cli.json
             .build/native-sdl-qualification/
             .build/ide-stage-qualification/
+            .build/ide-bundle-qualification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -113,6 +114,7 @@ jobs:
             .build/hello-linux-armv7
             .build/sdl-cli.json
             .build/ide-stage-qualification/
+            .build/ide-bundle-qualification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -158,7 +160,12 @@ jobs:
       - name: Keep IDE child programs isolated from parent launch overrides
         run: node --test tests/sdl-child-launch.test.mjs
       - name: Verify native packaging contracts
-        run: node --test tests/sdl-desktop.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
+        run: node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-entry-launcher.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
+      - name: Keep packaged Windows IDE resources until descendants finish
+        if: runner.os == 'Windows'
+        env:
+          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
+        run: node --test tests/sdl-launcher-windows-lifetime.test.mjs
       - name: Compare compiled native graphics on macOS with the pinned SDL renderer
         if: runner.os == 'macOS'
         env:

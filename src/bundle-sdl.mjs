@@ -115,6 +115,10 @@ export async function packageSDLApplication(application, {
     };
     for (const file of receipt.files) {
         const path = validatePath(file.path), input = join(pack, path);
+        if (Object.hasOwn(file, 'executable') && typeof file.executable !== 'boolean')
+            throw new Error('Invalid SDL runtime executable flag: ' + path);
+        if (path === configuration.runtime && file.executable !== true)
+            throw new Error('SDL runtime must be marked executable: ' + path);
         if (!isFileWithinDirectory(await canonical(pack), await canonical(input))) throw new Error('SDL runtime entry escapes runtime pack');
         if ((await stat(input)).size > maximum) throw new Error('SDL runtime file exceeds 512 MiB: ' + path);
         const bytes = await readFile(input); inputs.push(input);
@@ -132,7 +136,7 @@ export async function packageSDLApplication(application, {
     if (runtimeEntry) {
         const entry = entries.find(entry => entry.path === 'runtime/' + runtimeEntry);
         if (!entry || !entry.bytes.equals(Buffer.from(program))) throw new Error('SDL runtime entry does not match the selected program');
-        add({path: 'program/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n'), executable: false});
+        add({path: 'crispbasic/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n'), executable: false});
     } else add({path: 'program/main.bas', bytes: program, executable: false});
     const resources = [];
     for (const asset of assets) {
@@ -162,6 +166,7 @@ export async function packageSDLApplication(application, {
         ...(configuration.platform === 'darwin' ? {macAppSigning: process.platform === 'darwin' ?
             `${signing.mode}-resource-sealed` : 'unsealed-cross-host', notarizationRequested: Boolean(signing.notarizationProfile)} : {}),
         extraction: {privateDirectory: configuration.platform !== 'darwin', cleanupAfterExit: configuration.platform !== 'darwin',
+            ...(runtimeEntry && configuration.platform !== 'darwin' ? {waitsForOwnedDescendants: true, exitStatus: 'original editor process'} : {}),
             parent: configuration.platform === 'darwin' ? 'Unzip the persistent .app package' : configuration.platform === 'win32' ? 'TMPDIR or Windows user temporary directory' : 'TMPDIR or /tmp', callerWorkingDirectory: 'preserved',
             applicationResources: '@dir$', executableTemporaryFiles: true},
         capabilities: {graphics: true, graphicsReadback: true, sound: true, envelope: true, mouse: true,
@@ -192,7 +197,7 @@ export async function packageSDLApplication(application, {
             {path: prefix + 'MacOS/launcher', bytes: launcher, executable: true},
             {path: prefix + 'Resources/bundle.json', bytes: Buffer.from(JSON.stringify(metadata, null, 2) + '\n')},
             ...entries.map(entry => ({...entry, path: prefix + (entry.path === 'runtime/' + configuration.runtime ?
-                'MacOS/' + configuration.runtime : entry.path.startsWith('runtime/') ?
+                'MacOS/' + configuration.runtime : entry.path.startsWith('runtime/') && (runtimeEntry || entry.path.startsWith('runtime/lib/')) ?
                     'Resources/' + entry.path.slice('runtime/'.length) : 'Resources/' + entry.path)})),
             ...(runtimeEntry ? [{path: prefix + 'Resources/bbcsdl', symlink: '../MacOS/bbcsdl'}] : [])
         ];

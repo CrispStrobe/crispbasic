@@ -7,6 +7,7 @@
 #define _GNU_SOURCE
 #include <SDL.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +19,8 @@ static unsigned frames, last_command_frame;
 static unsigned long long titled_at, last_command;
 static long command_offset;
 static char capture_name[40];
+static char pending_title[4096];
+static int title_pending;
 
 static unsigned long long milliseconds(void) {
     struct timespec time;
@@ -41,7 +44,36 @@ static int has_argument(const char *path) {
     return found;
 }
 static int active(void) {
-    if (eligible < 0) eligible = has_argument(getenv("CRISP_IDE_TEST_ORIGINAL"));
+    if (eligible >= 0) return eligible;
+    const char *gate = getenv("CRISP_IDE_TEST_PROCESS_GATE");
+    if (!gate) {
+        eligible = has_argument(getenv("CRISP_IDE_TEST_ORIGINAL"));
+        return eligible;
+    }
+    /* A package extracts to an unpredictable private directory. The verifier
+     * first proves descendant PID, executable identity and every extracted
+     * resource hash, then atomically publishes this exact PID/argv gate.
+     * Before that proof the helper may only remember a title, never inject
+     * input or capture pixels. Descendant BASIC programs cannot use the gate. */
+    FILE *file = fopen(gate, "rb");
+    if (!file) return 0;
+    char content[8192];
+    size_t count = fread(content, 1, sizeof(content) - 1, file);
+    int extra = fgetc(file);
+    fclose(file);
+    content[count] = 0;
+    const char header[] = "CRISP_IDE_TEST_PROCESS_V1\n";
+    if (extra != EOF || count < sizeof(header) || strncmp(content, header, sizeof(header) - 1)) {
+        eligible = 0; return 0;
+    }
+    errno = 0;
+    char *end;
+    long selected = strtol(content + sizeof(header) - 1, &end, 10);
+    if (errno || selected <= 0 || *end != '\n') { eligible = 0; return 0; }
+    char *path = end + 1, *newline = strchr(path, '\n');
+    if (!newline || newline[1] || !*path) { eligible = 0; return 0; }
+    *newline = 0;
+    eligible = selected == (long)getpid() && has_argument(path);
     return eligible;
 }
 static void record_at(const char *environment, const char *kind, const char *detail) {
@@ -54,6 +86,16 @@ static void record_at(const char *environment, const char *kind, const char *det
 }
 static void record(const char *kind, const char *detail) {
     record_at("CRISP_IDE_TEST_LOG", kind, detail);
+}
+static void publish_title(void) {
+    if (!title_pending) return;
+    title_pending = 0;
+    record("TITLE", pending_title);
+    const char *expected = getenv("CRISP_IDE_TEST_DOCUMENT");
+    if (expected && strstr(pending_title, expected) && strstr(pending_title, " - SDLIDE version ")) {
+        title_seen = 1;
+        titled_at = milliseconds();
+    }
 }
 /* Passive exit observer for exactly the generated child file. No child
  * event injection, memory changes, output rewriting, or status replacement.
@@ -71,13 +113,9 @@ void SDL_SetWindowTitle(SDL_Window *window, const char *title) {
     static void (*original)(SDL_Window *, const char *);
     if (!original) original = dlsym(RTLD_NEXT, "SDL_SetWindowTitle");
     original(window, title);
+    if (snprintf(pending_title, sizeof(pending_title), "%s", title) < (int)sizeof(pending_title)) title_pending = 1;
     if (!active()) return;
-    record("TITLE", title);
-    const char *expected = getenv("CRISP_IDE_TEST_DOCUMENT");
-    if (expected && strstr(title, expected) && strstr(title, " - SDLIDE version ")) {
-        title_seen = 1;
-        titled_at = milliseconds();
-    }
+    publish_title();
 }
 static int hexadecimal(int character) {
     if (character >= '0' && character <= '9') return character - '0';
@@ -123,6 +161,7 @@ void SDL_PumpEvents(void) {
     if (!original) original = dlsym(RTLD_NEXT, "SDL_PumpEvents");
     original();
     if (!active()) return;
+    publish_title();
     unsigned long long now = milliseconds();
     if (!ready && title_seen && frames >= 2 && now - titled_at >= 300) {
         ready = 1;

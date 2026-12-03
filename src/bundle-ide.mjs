@@ -15,6 +15,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifestPath = 'notices/ide/resources.lock.json';
 const baseReceiptPath = 'notices/ide/base-runtime.json';
+function executable(entry) {
+    if (Object.hasOwn(entry, 'executable') && typeof entry.executable !== 'boolean')
+        throw new Error('Invalid executable flag in IDE runtime inventory: ' + entry.path);
+    return entry.executable === true;
+}
 
 async function ordinaryFile(pack, path) {
     validateSDLAssetPath(path);
@@ -73,10 +78,11 @@ export async function bundleSDLIDE({runtimePack, output, target, overwrite = fal
         if (expected.has(entry.path)) {
             const previous = expected.get(entry.path);
             if (previous.sha256 !== entry.sha256 || previous.bytes !== entry.bytes ||
-                Boolean(previous.executable) !== Boolean(entry.executable))
+                executable(previous) !== executable(entry))
                 throw new Error('IDE resource conflicts with its original runtime: ' + entry.path);
             return;
         }
+        executable(entry);
         expected.set(entry.path, entry);
     };
     for (const entry of baseFiles) add(entry);
@@ -88,7 +94,7 @@ export async function bundleSDLIDE({runtimePack, output, target, overwrite = fal
     for (const entry of stageFiles) {
         const original = expected.get(entry.path);
         if (!original || seen.has(entry.path) || entry.sha256 !== original.sha256 || entry.bytes !== original.bytes ||
-            Boolean(entry.executable) !== Boolean(original.executable))
+            executable(entry) !== executable(original))
             throw new Error('IDE runtime inventory mismatch: ' + entry.path);
         seen.add(entry.path);
         const bytes = await ordinaryFile(pack, entry.path);
