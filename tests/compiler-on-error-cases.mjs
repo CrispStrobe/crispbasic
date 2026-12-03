@@ -7,6 +7,7 @@ import {errorLineCases} from './compiler-error-line-cases.mjs';
 import {errorIdentityCases} from './compiler-error-identity-cases.mjs';
 import {arrayErrorCases} from './compiler-array-error-cases.mjs';
 import {arrayLookupCases} from './compiler-array-lookup-cases.mjs';
+import {scalarArgumentCases} from './compiler-scalar-argument-cases.mjs';
 
 export const onErrorCases = [
     {
@@ -645,7 +646,7 @@ export const onErrorUncaughtCases = [
 export function registerCompilerOnError({name, createSession, numericProfile = 'native-bbcsdl',
     armv7Native = false, binary64Arithmetic = numericProfile === 'binary64'}) {
     for (const fixture of [...onErrorCases, ...onErrorScopeCases, ...errorLineCases, ...errorIdentityCases,
-        ...arrayErrorCases, ...arrayLookupCases]) {
+        ...arrayErrorCases, ...arrayLookupCases, ...scalarArgumentCases]) {
         test(`compiler ON ERROR / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());
