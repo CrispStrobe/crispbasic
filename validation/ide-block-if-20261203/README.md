@@ -80,3 +80,49 @@ operation diagnostic. Original references report Missing \\ (55) on partial
 record entry. This checkpoint deliberately refuses that operation instead of
 claiming its partial-record semantics. Fresh C execution of the correction,
 complete local regression suites and hosted qualification remain required.
+
+## Independent review of the final source
+
+The evidence history `ff7603c` is preserved as a parent of the final
+composition. All reviewed source and fixture Git blobs match the composed
+candidate; later documentation/evidence changes add no executable changes.
+
+[The independent review](offline-review/README.md) loads exact GitHub modules
+in an isolated V8 engine, with only module import/export transport adapted.
+It records 1,406 fixture/route attempts: 1,091 C emissions, 315 expected compact
+refusals and no unexpected exceptions. All 38 corresponding baseline native
+compilations still refuse. Static and computed jump checks include GOTO,
+GOSUB, ON tables and targeted RETURN. Ten ordinary control programs retain
+370 byte-identical baseline/candidate emission or refusal outcomes.
+
+The exact synchronous core callbacks pass 27 checks. The 105 asynchronous
+callbacks requiring native compilation/execution are explicitly not executed.
+These are JavaScript compiler, source-map, refusal and generated-text checks;
+they do not establish C, generated-WASM, browser or sanitizer execution.
+
+The [fresh unchanged-IDE audit](offline-review/ide-audit-offline.json) verifies
+both locked original byte hashes, retains unchanged prepared-source hashes,
+and attempts all 74 routes. Every attempt refuses and zero C is emitted.
+SDLIDE now first reaches the inline continued IF at 1880:67 instead of the
+block condition at 1866:67. TouchIDE remains at continued ON, 397:64. This is
+an equivalent in-memory audit with explicit transport provenance, not a claim
+that the interrupted filesystem audit command completed.
+
+The [original jump counterexample](original-jump-counterexample.json) is also
+preserved from the observation transcript. Its unavailable raw local log is
+not represented as a newly recovered or successful execution receipt.
+
+## Remaining execution gate
+
+The source and tests are ready for the existing hosted qualification, selected
+with `ci:compiler` and `ci:compact`. There is no local full-suite pass for the
+final composition. When execution is available, first run the focused core,
+native-reference and WASM-reference files, then the existing source, workflow,
+compiler, parity and corpus gates. The actual generated-WASM verifier and real
+browser jobs must execute the new fixed anchors. Missing or interrupted runs
+remain unqualified; the trusted merge policy and every prior test stay intact.
+
+The next language slice is SDLIDE's continued inline condition at 1880:67.
+Its true/false physical-record skipping and inline statement/ELSE behavior
+need independent anchors before admission. Event registration/delivery,
+raw memory/layout, SYS/ABI and complete unchanged-IDE execution remain open.
