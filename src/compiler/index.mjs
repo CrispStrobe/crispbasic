@@ -400,9 +400,10 @@ function tokenize(prepared, {dataExpression = false} = {}) {
         column: 1
     });
     if (dataExpression) return result;
-    // Keep each token's original physical position. Only conventional paired
-    // continuations are joined, and never the structural forms whose skipped
-    // branches BBC BASIC scans by physical record rather than with nxt().
+    // Keep each token's original physical position. Conventional paired
+    // expression continuations may also form a complete block-IF header when
+    // THEN is the exact end of its final physical record. Other structural
+    // forms retain their separate physical-record scanning boundary.
     const tokens = [], group = [];
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
@@ -415,10 +416,21 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
                     exponent, prepared.filename, 'unsupported-continuation');
-            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value));
+            const first = group[0], last = group.at(-2);
+            const blockIf = first.kind === 'keyword' && first.value === 'IF' &&
+                last?.kind === 'keyword' && last.value === 'THEN' &&
+                group.at(-1)?.kind === 'eol' &&
+                prepared.lines.find(record => record.line === last.line).text.length ===
+                    last.column - 1 + last.value.length &&
+                !group.some(t => t.kind === 'operator' && t.value === ':') &&
+                !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
+                    t !== first && t !== last);
+            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
+                !(blockIf && (t === first || t === last)));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
+            if (blockIf) first.continuedBlockIf = true;
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
@@ -1248,8 +1260,10 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
-            this.error('continued statements are limited to assignments, PRINT, DIM and PROC calls', t, 'unsupported-continuation');
+        if (t.continued && !(t.continuedBlockIf || t.kind === 'name' ||
+            (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
+            this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and complete block-IF conditions',
+                t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && this.take('CLOSE')) {
