@@ -1,0 +1,109 @@
+﻿2026-12-03T05:43:06.8039530Z Current runner version: '2.338.2'
+2026-12-03T05:43:06.8057140Z ##[group]Runner Image Provisioner
+2026-12-03T05:43:06.8057830Z Hosted Compute Agent
+2026-12-03T05:43:06.8058230Z Version: 20261111.635
+2026-12-03T05:43:06.8058740Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T05:43:06.8059350Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T05:43:06.8060050Z Worker ID: {e4c74d60-6c5a-49db-b4bc-b2ebbc66c304}
+2026-12-03T05:43:06.8060610Z Region: westus
+2026-12-03T05:43:06.8061000Z Cloud: MacCloud
+2026-12-03T05:43:06.8061450Z ##[endgroup]
+2026-12-03T05:43:06.8062500Z ##[group]Operating System
+2026-12-03T05:43:06.8063000Z macOS
+2026-12-03T05:43:06.8063360Z 15.8.2
+2026-12-03T05:43:06.8063730Z 24H232
+2026-12-03T05:43:06.8064090Z ##[endgroup]
+2026-12-03T05:43:06.8064630Z ##[group]Runner Image
+2026-12-03T05:43:06.8065130Z Image: macos-15-arm64
+2026-12-03T05:43:06.8065560Z Version: 20261130.0572.1
+2026-12-03T05:43:06.8066540Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261130.0572/images/macos/macos-15-arm64-Readme.md
+2026-12-03T05:43:06.8067720Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261130.0572
+2026-12-03T05:43:06.8068480Z ##[endgroup]
+2026-12-03T05:43:06.8069890Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T05:43:06.8071830Z Contents: read
+2026-12-03T05:43:06.8072360Z Metadata: read
+2026-12-03T05:43:06.8072770Z ##[endgroup]
+2026-12-03T05:43:06.8074510Z Secret source: Actions
+2026-12-03T05:43:06.8075140Z Cache mode: write
+2026-12-03T05:43:06.8075710Z Prepare workflow directory
+2026-12-03T05:43:06.8410930Z Prepare all required actions
+2026-12-03T05:43:06.8473100Z Getting action download info
+2026-12-03T05:43:07.4129460Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T05:43:07.7041640Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-03T05:43:07.8907170Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-03T05:43:08.4185590Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T05:43:08.7836010Z Complete job name: Portable CLI macos-15
+2026-12-03T05:43:08.8635340Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-03T05:43:08.8636580Z with:
+2026-12-03T05:43:08.8636980Z   repository: CrispStrobe/crispbasic
+2026-12-03T05:43:08.8642390Z   token: ***
+2026-12-03T05:43:08.8642760Z   ssh-strict: true
+2026-12-03T05:43:08.8643140Z   ssh-user: git
+2026-12-03T05:43:08.8643510Z   persist-credentials: true
+2026-12-03T05:43:08.8643940Z   clean: true
+2026-12-03T05:43:08.8644320Z   sparse-checkout-cone-mode: true
+2026-12-03T05:43:08.8644800Z   fetch-depth: 1
+2026-12-03T05:43:08.8645160Z   fetch-tags: false
+2026-12-03T05:43:08.8645560Z   show-progress: true
+2026-12-03T05:43:08.8646100Z   lfs: false
+2026-12-03T05:43:08.8646500Z   submodules: false
+2026-12-03T05:43:08.8646950Z   set-safe-directory: true
+2026-12-03T05:43:08.8647400Z   allow-unsafe-pr-checkout: false
+2026-12-03T05:43:08.8648360Z ##[endgroup]
+2026-12-03T05:43:09.4210730Z Syncing repository: CrispStrobe/crispbasic
+2026-12-03T05:43:09.4213070Z ##[group]Getting Git version info
+2026-12-03T05:43:09.4214590Z Working directory is '/Users/runner/work/crispbasic/crispbasic'
+2026-12-03T05:43:09.4216270Z [command]/opt/homebrew/bin/git version
+2026-12-03T05:43:09.4870630Z git version 2.56.1
+2026-12-03T05:43:09.4898460Z ##[endgroup]
+2026-12-03T05:43:09.4914680Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/01bb1c7e-97aa-48d8-ba6e-7e71e49d037c/.gitconfig'
+2026-12-03T05:43:09.4935300Z Temporarily overriding HOME='/Users/runner/work/_temp/01bb1c7e-97aa-48d8-ba6e-7e71e49d037c' before making global git config changes
+2026-12-03T05:43:09.4939520Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:43:09.4945730Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/crispbasic/crispbasic
+2026-12-03T05:43:09.5083840Z Deleting the contents of '/Users/runner/work/crispbasic/crispbasic'
+2026-12-03T05:43:09.5089680Z ##[group]Initializing the repository
+2026-12-03T05:43:09.5095800Z [command]/opt/homebrew/bin/git init /Users/runner/work/crispbasic/crispbasic
+2026-12-03T05:43:09.5657100Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T05:43:09.5660790Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T05:43:09.5663450Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T05:43:09.5665460Z hint: call:
+2026-12-03T05:43:09.5667010Z hint:
+2026-12-03T05:43:09.5668400Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T05:43:09.5670630Z hint:
+2026-12-03T05:43:09.5672590Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T05:43:09.5675550Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T05:43:09.5677790Z hint:
+2026-12-03T05:43:09.5678800Z hint: 	git branch -m <name>
+2026-12-03T05:43:09.5680860Z hint:
+2026-12-03T05:43:09.5683010Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T05:43:09.5686450Z Initialized empty Git repository in /Users/runner/work/crispbasic/crispbasic/.git/
+2026-12-03T05:43:09.5712130Z [command]/opt/homebrew/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-03T05:43:09.6044630Z ##[endgroup]
+2026-12-03T05:43:09.6046750Z ##[group]Disabling automatic garbage collection
+2026-12-03T05:43:09.6061100Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-03T05:43:09.6191580Z ##[endgroup]
+2026-12-03T05:43:09.6194350Z ##[group]Setting up auth
+2026-12-03T05:43:09.6201450Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:43:09.6334420Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T05:43:09.8356080Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:43:09.8455690Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T05:43:09.9890910Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:43:10.0012850Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T05:43:10.1417740Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T05:43:10.1536410Z ##[endgroup]
+2026-12-03T05:43:10.1539150Z ##[group]Fetching the repository
+2026-12-03T05:43:10.1553350Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a:refs/remotes/pull/67/merge
+2026-12-03T05:43:11.2526770Z From https://github.com/CrispStrobe/crispbasic
+2026-12-03T05:43:11.2553890Z  * [new ref]         6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a -> pull/67/merge
+2026-12-03T05:43:11.2558370Z ##[endgroup]
+2026-12-03T05:43:11.2559650Z ##[group]Determining the checkout info
+2026-12-03T05:43:11.2560770Z ##[endgroup]
+2026-12-03T05:43:11.2561650Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-03T05:43:11.2696380Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T05:43:11.2826670Z ##[group]Checking out the ref
+2026-12-03T05:43:11.2829880Z [command]/opt/homebrew/bin/git checkout --progress --force refs/remotes/pull/67/merge
+2026-12-03T05:43:11.5402690Z HEAD is now at 6a85860 Merge d8b3d04fb40d4ac763aed95e39ee4ed907f29c55 into 327213a483cbf32cc7450bca300b26ceae20a1de
+2026-12-03T05:43:11.5479040Z ##[endgroup]
+2026-12-03T05:43:11.5522880Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-03T05:43:11.5599910Z 6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a
+2026-12-03T05:43:11.6102790Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

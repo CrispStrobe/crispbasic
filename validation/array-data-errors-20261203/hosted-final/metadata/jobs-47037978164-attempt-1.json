@@ -1,0 +1,32 @@
+{
+  "jobs": [
+    {
+      "id": 144018890424,
+      "run_id": 47037978164,
+      "workflow_name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47037978164",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDHeuA",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144018890424",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037978164/job/144018890424",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:48:46Z",
+      "started_at": "2026-12-03T04:48:46Z",
+      "completed_at": "2026-12-03T04:48:45Z",
+      "name": "${{ matrix.target }} on ${{ matrix.cpu }}",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144018890424",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "total_count": 1
+}

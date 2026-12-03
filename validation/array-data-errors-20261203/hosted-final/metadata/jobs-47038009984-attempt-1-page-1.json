@@ -1,0 +1,32 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 144019039411,
+      "run_id": 47038009984,
+      "workflow_name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038009984",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDQksw",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144019039411",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009984/job/144019039411",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:49:08Z",
+      "started_at": "2026-12-03T04:49:08Z",
+      "completed_at": "2026-12-03T04:49:01Z",
+      "name": "Windows x64 builds and executes WebAssembly",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144019039411",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

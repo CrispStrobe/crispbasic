@@ -1,0 +1,113 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 144019015540,
+      "run_id": 47038016002,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDPHdA",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144019015540",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016002/job/144019015540",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": "2026-12-03T04:49:04Z",
+      "name": "riscv32",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144019015540",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 144019015989,
+      "run_id": 47038016002,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDPJNQ",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144019015989",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016002/job/144019015989",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": "2026-12-03T04:49:04Z",
+      "name": "sdk",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144019015989",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 144019057455,
+      "run_id": 47038016002,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDRrLw",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144019057455",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016002/job/144019057455",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:49:11Z",
+      "started_at": "2026-12-03T04:49:11Z",
+      "completed_at": "2026-12-03T04:49:04Z",
+      "name": "wasm",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144019057455",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 144019068801,
+      "run_id": 47038016002,
+      "workflow_name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/runs/47038016002",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_dKSc8AAAAhiDSXgQ",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/jobs/144019068801",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016002/job/144019068801",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-03T04:49:12Z",
+      "started_at": "2026-12-03T04:49:12Z",
+      "completed_at": "2026-12-03T04:49:04Z",
+      "name": "linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/crispbasic/check-runs/144019068801",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

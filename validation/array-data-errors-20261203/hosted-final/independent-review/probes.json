@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "data-(s$+1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (s$+1\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-(1+s$",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (1+s$\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data--(s$+1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA -(s$+1\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-s$+(1/0+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA s$+(1/0+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-(1/0)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (1/0)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,1+)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,1+)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,1,1+)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,1,1+)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:100:Missing )\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:100:Missing )\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,1/0)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,1/0)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(\"x\",1+)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(\"x\",1+)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(1/0,1+)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(1/0,1+)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,0)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,0)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,0)+(missing+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,0)+(missing+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-s$+(a(0,0)+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA s$+(a(0,0)+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-(s$+s$)+(a(0,0)+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (s$+s$)+(a(0,0)+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-1<(s$+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA 1<(s$+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-s$+(-1/0+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA s$+(-1/0+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "18:100:Division by zero\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "18:100:Division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-s$*(1+)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA s$*(1+)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-s$+1*",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA s$+1*\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-1+2*",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA 1+2*\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(,0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(,0)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,,0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,,0)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a(0,0,)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a(0,0,)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:100:Missing )\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "27:100:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:100:Missing )\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-a((,0))",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA a((,0))\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-missing(,0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA missing(,0)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-((1+))",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA ((1+))\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "16:100:Syntax error\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "16:100:Syntax error\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-((s$+1)+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA ((s$+1)+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-(1)+2)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (1)+2)\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "3\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "3\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "3\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "3\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-(s$+\"x\")+3+",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA (s$+\"x\")+3+\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:100:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:100:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "data-\"x\"+(\"y\"+(missing+))",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):s$=\"abc\"\n30 READ n%:PRINT ;n%\n40 END\n100 DATA \"x\"+(\"y\"+(missing+))\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "26:100:No such variable\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-a(0)=1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 a(0)=1\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-a(0,0)=1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 a(0,0)=1\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-a(0,0,1)=1",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 a(0,0,1)=1\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "27:30:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:30:Missing )\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "27:30:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:30:Missing )\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=a(0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=a(0)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=a(0,0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=a(0,0)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=a(0,0,1)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=a(0,0,1)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "27:30:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:30:Missing )\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "27:30:Missing )\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "27:30:Missing )\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=a(0,\"x\")",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=a(0,\"x\")\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-DIM a(1,1)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 DIM a(1,1)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-DIM a(1,\"x\")",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 DIM a(1,\"x\")\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-DIM a(1,1,1)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 DIM a(1,1,1)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "10:30:Bad DIM statement\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "10:30:Bad DIM statement\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "10:30:Bad DIM statement\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "10:30:Bad DIM statement\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-DIM a(1)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 DIM a(1)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "10:30:Bad DIM statement\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "10:30:Bad DIM statement\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "10:30:Bad DIM statement\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "10:30:Bad DIM statement\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=DIM(a(),\"x\")",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=DIM(a(),\"x\")\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "6:30:Type mismatch\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "6:30:Type mismatch\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-SWAP a(0),b",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 SWAP a(0),b\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-SWAP b,a(0)",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 SWAP b,a(0)\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "5:30:Missing ,\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "5:30:Missing ,\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=SUM(a())",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=SUM(a())\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=SUM a()",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=SUM a()\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=MOD(a())",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=MOD(a())\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "id": "array-x=MOD a()",
+    "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1,1):b=2\n30 x=MOD a()\n40 PRINT \"done\"\n50 END\n",
+    "native-bbcsdl": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    },
+    "binary64": {
+      "ref": {
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      "candidate": {
+        "status": 0,
+        "signal": null,
+        "output": "done\r\n",
+        "stderr": ""
+      }
+    }
+  }
+]

@@ -1,0 +1,261 @@
+﻿2026-12-03T05:33:48.9432399Z Current runner version: '2.338.2'
+2026-12-03T05:33:48.9460927Z ##[group]Runner Image Provisioner
+2026-12-03T05:33:48.9461860Z Hosted Compute Agent
+2026-12-03T05:33:48.9462859Z Version: 20261111.635
+2026-12-03T05:33:48.9463738Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T05:33:48.9464730Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T05:33:48.9465600Z Worker ID: {979be493-1a78-44b5-a4ea-163e6107eead}
+2026-12-03T05:33:48.9466528Z Region: eastus2
+2026-12-03T05:33:48.9467257Z Cloud: Azure
+2026-12-03T05:33:48.9467951Z ##[endgroup]
+2026-12-03T05:33:48.9469793Z ##[group]Operating System
+2026-12-03T05:33:48.9470554Z Ubuntu
+2026-12-03T05:33:48.9471251Z 24.04.5
+2026-12-03T05:33:48.9471889Z LTS
+2026-12-03T05:33:48.9472800Z ##[endgroup]
+2026-12-03T05:33:48.9473590Z ##[group]Runner Image
+2026-12-03T05:33:48.9474397Z Image: ubuntu-24.04
+2026-12-03T05:33:48.9475252Z Version: 20261122.23.1
+2026-12-03T05:33:48.9476891Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T05:33:48.9479043Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T05:33:48.9480228Z ##[endgroup]
+2026-12-03T05:33:48.9481665Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T05:33:48.9484106Z Contents: read
+2026-12-03T05:33:48.9484911Z Metadata: read
+2026-12-03T05:33:48.9485585Z ##[endgroup]
+2026-12-03T05:33:48.9488122Z Secret source: Actions
+2026-12-03T05:33:48.9489337Z Cache mode: write
+2026-12-03T05:33:48.9490254Z Prepare workflow directory
+2026-12-03T05:33:48.9857905Z Prepare all required actions
+2026-12-03T05:33:48.9940600Z Getting action download info
+2026-12-03T05:33:49.4058440Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T05:33:49.5917305Z Complete job name: imported-history
+2026-12-03T05:33:49.6647225Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-03T05:33:49.6648112Z with:
+2026-12-03T05:33:49.6648516Z   fetch-depth: 0
+2026-12-03T05:33:49.6648942Z   repository: CrispStrobe/crispbasic
+2026-12-03T05:33:49.6652467Z   token: ***
+2026-12-03T05:33:49.6652872Z   ssh-strict: true
+2026-12-03T05:33:49.6653265Z   ssh-user: git
+2026-12-03T05:33:49.6653658Z   persist-credentials: true
+2026-12-03T05:33:49.6654086Z   clean: true
+2026-12-03T05:33:49.6654476Z   sparse-checkout-cone-mode: true
+2026-12-03T05:33:49.6654929Z   fetch-tags: false
+2026-12-03T05:33:49.6655334Z   show-progress: true
+2026-12-03T05:33:49.6655750Z   lfs: false
+2026-12-03T05:33:49.6656122Z   submodules: false
+2026-12-03T05:33:49.6656518Z   set-safe-directory: true
+2026-12-03T05:33:49.6657043Z   allow-unsafe-pr-checkout: false
+2026-12-03T05:33:49.6657745Z ##[endgroup]
+2026-12-03T05:33:49.9018932Z Syncing repository: CrispStrobe/crispbasic
+2026-12-03T05:33:49.9021446Z ##[group]Getting Git version info
+2026-12-03T05:33:49.9022882Z Working directory is '/home/runner/work/crispbasic/crispbasic'
+2026-12-03T05:33:49.9024159Z [command]/usr/bin/git version
+2026-12-03T05:33:49.9097239Z git version 2.56.1
+2026-12-03T05:33:49.9126847Z ##[endgroup]
+2026-12-03T05:33:49.9149262Z Temporarily overriding HOME='/home/runner/work/_temp/312eca5e-ea64-4e60-956d-3ac212fbcb57' before making global git config changes
+2026-12-03T05:33:49.9152894Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:33:49.9156147Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/crispbasic/crispbasic
+2026-12-03T05:33:49.9213275Z Deleting the contents of '/home/runner/work/crispbasic/crispbasic'
+2026-12-03T05:33:49.9217655Z ##[group]Initializing the repository
+2026-12-03T05:33:49.9222568Z [command]/usr/bin/git init /home/runner/work/crispbasic/crispbasic
+2026-12-03T05:33:49.9388062Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T05:33:49.9390487Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T05:33:49.9414115Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T05:33:49.9416506Z hint: call:
+2026-12-03T05:33:49.9417633Z hint:
+2026-12-03T05:33:49.9419019Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T05:33:49.9420799Z hint:
+2026-12-03T05:33:49.9422668Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T05:33:49.9425374Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T05:33:49.9427588Z hint:
+2026-12-03T05:33:49.9428791Z hint: 	git branch -m <name>
+2026-12-03T05:33:49.9430084Z hint:
+2026-12-03T05:33:49.9431858Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T05:33:49.9444225Z Initialized empty Git repository in /home/runner/work/crispbasic/crispbasic/.git/
+2026-12-03T05:33:49.9448821Z [command]/usr/bin/git remote add origin https://github.com/CrispStrobe/crispbasic
+2026-12-03T05:33:49.9545381Z ##[endgroup]
+2026-12-03T05:33:49.9547542Z ##[group]Disabling automatic garbage collection
+2026-12-03T05:33:49.9549658Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T05:33:49.9563001Z ##[endgroup]
+2026-12-03T05:33:49.9565072Z ##[group]Setting up auth
+2026-12-03T05:33:49.9566998Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:33:49.9605266Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T05:33:50.0028329Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:33:50.0071389Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T05:33:50.0326713Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:33:50.0365638Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T05:33:50.0568396Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T05:33:50.0610771Z ##[endgroup]
+2026-12-03T05:33:50.0612546Z ##[group]Fetching the repository
+2026-12-03T05:33:50.0623628Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a:refs/remotes/pull/67/merge
+2026-12-03T05:33:52.8688358Z From https://github.com/CrispStrobe/crispbasic
+2026-12-03T05:33:52.8690097Z  * [new branch]      audit/bbcsdl-compatibility-20261128      -> origin/audit/bbcsdl-compatibility-20261128
+2026-12-03T05:33:52.8691052Z  * [new branch]      audit/compiler-semantics-20261128        -> origin/audit/compiler-semantics-20261128
+2026-12-03T05:33:52.8692069Z  * [new branch]      audit/parser-syntax-20261128             -> origin/audit/parser-syntax-20261128
+2026-12-03T05:33:52.8693536Z  * [new branch]      audit/repository-corpus-20261128         -> origin/audit/repository-corpus-20261128
+2026-12-03T05:33:52.8694786Z  * [new branch]      brickwright-macos-intake                 -> origin/brickwright-macos-intake
+2026-12-03T05:33:52.8695804Z  * [new branch]      brickwright-mirror                       -> origin/brickwright-mirror
+2026-12-03T05:33:52.8696886Z  * [new branch]      ci/scoped-qualification-20261129         -> origin/ci/scoped-qualification-20261129
+2026-12-03T05:33:52.8698195Z  * [new branch]      codex/ack-language-plan-20261129         -> origin/codex/ack-language-plan-20261129
+2026-12-03T05:33:52.8699492Z  * [new branch]      diagnostic/crisp-win-record              -> origin/diagnostic/crisp-win-record
+2026-12-03T05:33:52.8700983Z  * [new branch]      docs/changelog-and-v2-roadmap-20261202   -> origin/docs/changelog-and-v2-roadmap-20261202
+2026-12-03T05:33:52.8703117Z  * [new branch]      docs/matrix-qualification-followthrough-20261202 -> origin/docs/matrix-qualification-followthrough-20261202
+2026-12-03T05:33:52.8704755Z  * [new branch]      docs/qualified-main-followthrough-20261202 -> origin/docs/qualified-main-followthrough-20261202
+2026-12-03T05:33:52.8706267Z  * [new branch]      docs/qualified-target-gates-20261201     -> origin/docs/qualified-target-gates-20261201
+2026-12-03T05:33:52.8707892Z  * [new branch]      docs/readme-refresh-20261202             -> origin/docs/readme-refresh-20261202
+2026-12-03T05:33:52.8709692Z  * [new branch]      docs/roadmap-record-qualification-review-20261202 -> origin/docs/roadmap-record-qualification-review-20261202
+2026-12-03T05:33:52.8711128Z  * [new branch]      evidence/array-data-errors-20261203      -> origin/evidence/array-data-errors-20261203
+2026-12-03T05:33:52.8712619Z  * [new branch]      evidence/combined-qualification-20261202 -> origin/evidence/combined-qualification-20261202
+2026-12-03T05:33:52.8714016Z  * [new branch]      evidence/compiled-sdl-interaction-20261130 -> origin/evidence/compiled-sdl-interaction-20261130
+2026-12-03T05:33:52.8715441Z  * [new branch]      evidence/compiler-followthrough-20261202 -> origin/evidence/compiler-followthrough-20261202
+2026-12-03T05:33:52.8716762Z  * [new branch]      evidence/compiler-main-boards-20261128   -> origin/evidence/compiler-main-boards-20261128
+2026-12-03T05:33:52.8718291Z  * [new branch]      evidence/compiler-target-qualification-20261129-39c727fe -> origin/evidence/compiler-target-qualification-20261129-39c727fe
+2026-12-03T05:33:52.8719818Z  * [new branch]      evidence/continuation-error-lines-20261202 -> origin/evidence/continuation-error-lines-20261202
+2026-12-03T05:33:52.8721410Z  * [new branch]      evidence/continuation-followthrough-20261202 -> origin/evidence/continuation-followthrough-20261202
+2026-12-03T05:33:52.8722840Z  * [new branch]      evidence/debug-basic-lines-20261202      -> origin/evidence/debug-basic-lines-20261202
+2026-12-03T05:33:52.8724186Z  * [new branch]      evidence/debug-release-followthrough-20261202 -> origin/evidence/debug-release-followthrough-20261202
+2026-12-03T05:33:52.8725450Z  * [new branch]      evidence/error-identity-parity-20261202  -> origin/evidence/error-identity-parity-20261202
+2026-12-03T05:33:52.8726635Z  * [new branch]      evidence/file-record-oracle-20261202     -> origin/evidence/file-record-oracle-20261202
+2026-12-03T05:33:52.8727790Z  * [new branch]      evidence/file-record-reconciliation-20261202 -> origin/evidence/file-record-reconciliation-20261202
+2026-12-03T05:33:52.8729057Z  * [new branch]      evidence/independent-targets-20261129-344c1b4 -> origin/evidence/independent-targets-20261129-344c1b4
+2026-12-03T05:33:52.8729987Z  * [new branch]      evidence/matrix-destinations-20261202    -> origin/evidence/matrix-destinations-20261202
+2026-12-03T05:33:52.8730722Z  * [new branch]      evidence/next-wave-integration-20261202  -> origin/evidence/next-wave-integration-20261202
+2026-12-03T05:33:52.8731616Z  * [new branch]      evidence/sdl-live-platforms-20261130     -> origin/evidence/sdl-live-platforms-20261130
+2026-12-03T05:33:52.8732739Z  * [new branch]      feat/bundle-c99-compiler                 -> origin/feat/bundle-c99-compiler
+2026-12-03T05:33:52.8733762Z  * [new branch]      feat/compiler-array-initializers-20261130 -> origin/feat/compiler-array-initializers-20261130
+2026-12-03T05:33:52.8734925Z  * [new branch]      feat/compiler-array-parameters-20261130  -> origin/feat/compiler-array-parameters-20261130
+2026-12-03T05:33:52.8736046Z  * [new branch]      feat/compiler-array-reductions-20261130  -> origin/feat/compiler-array-reductions-20261130
+2026-12-03T05:33:52.8737065Z  * [new branch]      feat/compiler-continuations-20261130     -> origin/feat/compiler-continuations-20261130
+2026-12-03T05:33:52.8738172Z  * [new branch]      feat/compiler-return-parameters-20261130 -> origin/feat/compiler-return-parameters-20261130
+2026-12-03T05:33:52.8739281Z  * [new branch]      feat/cowgol-target-parity-20261129       -> origin/feat/cowgol-target-parity-20261129
+2026-12-03T05:33:52.8740459Z  * [new branch]      feat/debug-basic-lines-20261202          -> origin/feat/debug-basic-lines-20261202
+2026-12-03T05:33:52.8741482Z  * [new branch]      feat/shared-graphics-platforms-20261130  -> origin/feat/shared-graphics-platforms-20261130
+2026-12-03T05:33:52.8742764Z  * [new branch]      feat/standalone-board-target-pins        -> origin/feat/standalone-board-target-pins
+2026-12-03T05:33:52.8743704Z  * [new branch]      fix/array-runtime-types-20261203         -> origin/fix/array-runtime-types-20261203
+2026-12-03T05:33:52.8744398Z  * [new branch]      fix/auto-merge-qualification-20261201    -> origin/fix/auto-merge-qualification-20261201
+2026-12-03T05:33:52.8745100Z  * [new branch]      fix/bbc-extension-parity-20261202        -> origin/fix/bbc-extension-parity-20261202
+2026-12-03T05:33:52.8745756Z  * [new branch]      fix/byte-swap-slice-20261128             -> origin/fix/byte-swap-slice-20261128
+2026-12-03T05:33:52.8746403Z  * [new branch]      fix/ci-five-board-fixtures-20261128      -> origin/fix/ci-five-board-fixtures-20261128
+2026-12-03T05:33:52.8747122Z  * [new branch]      fix/cli-text-binary-routing-20261128     -> origin/fix/cli-text-binary-routing-20261128
+2026-12-03T05:33:52.8747850Z  * [new branch]      fix/compiler-format-control-20261128     -> origin/fix/compiler-format-control-20261128
+2026-12-03T05:33:52.8748624Z  * [new branch]      fix/compiler-function-result-types-20261129 -> origin/fix/compiler-function-result-types-20261129
+2026-12-03T05:33:52.8749371Z  * [new branch]      fix/compiler-main-parity-20261128        -> origin/fix/compiler-main-parity-20261128
+2026-12-03T05:33:52.8750073Z  * [new branch]      fix/compiler-string-semantics-20261129   -> origin/fix/compiler-string-semantics-20261129
+2026-12-03T05:33:52.8750953Z  * [new branch]      fix/compiler-validation-20261128         -> origin/fix/compiler-validation-20261128
+2026-12-03T05:33:52.8751647Z  * [new branch]      fix/compiler-vector-return-20261202      -> origin/fix/compiler-vector-return-20261202
+2026-12-03T05:33:52.8752610Z  * [new branch]      fix/continuation-error-lines-20261202    -> origin/fix/continuation-error-lines-20261202
+2026-12-03T05:33:52.8753333Z  * [new branch]      fix/corpus-parity-and-bbc-extensions     -> origin/fix/corpus-parity-and-bbc-extensions
+2026-12-03T05:33:52.8754063Z  * [new branch]      fix/corpus-target-qualification-20261129 -> origin/fix/corpus-target-qualification-20261129
+2026-12-03T05:33:52.8754798Z  * [new branch]      fix/data-error-identities-20261202       -> origin/fix/data-error-identities-20261202
+2026-12-03T05:33:52.8755457Z  * [new branch]      fix/data-syntax-errors-20261203          -> origin/fix/data-syntax-errors-20261203
+2026-12-03T05:33:52.8756103Z  * [new branch]      fix/debug-cli-lifecycle-20261202         -> origin/fix/debug-cli-lifecycle-20261202
+2026-12-03T05:33:52.8756787Z  * [new branch]      fix/debug-session-contract-20261202      -> origin/fix/debug-session-contract-20261202
+2026-12-03T05:33:52.8757482Z  * [new branch]      fix/error-identity-portable-20261202     -> origin/fix/error-identity-portable-20261202
+2026-12-03T05:33:52.8758202Z  * [new branch]      fix/error-parity-followthrough-20261202  -> origin/fix/error-parity-followthrough-20261202
+2026-12-03T05:33:52.8758887Z  * [new branch]      fix/error-scope-discard-20261202         -> origin/fix/error-scope-discard-20261202
+2026-12-03T05:33:52.8759577Z  * [new branch]      fix/hardware-wasm-selection-20261129     -> origin/fix/hardware-wasm-selection-20261129
+2026-12-03T05:33:52.8760306Z  * [new branch]      fix/host-file-io-contract-20261201       -> origin/fix/host-file-io-contract-20261201
+2026-12-03T05:33:52.8760950Z  * [new branch]      fix/immutable-ci-base-20261202           -> origin/fix/immutable-ci-base-20261202
+2026-12-03T05:33:52.8761624Z  * [new branch]      fix/matrix-dot-dest-shapes-20261202      -> origin/fix/matrix-dot-dest-shapes-20261202
+2026-12-03T05:33:52.8762435Z  * [new branch]      fix/mingw-error-unwind-20261202          -> origin/fix/mingw-error-unwind-20261202
+2026-12-03T05:33:52.8763278Z  * [new branch]      fix/portable-compiler-allocation-test    -> origin/fix/portable-compiler-allocation-test
+2026-12-03T05:33:52.8764005Z  * [new branch]      fix/private-string-bindings-20261202     -> origin/fix/private-string-bindings-20261202
+2026-12-03T05:33:52.8764686Z  * [new branch]      fix/refuse-native-file-io-20261128       -> origin/fix/refuse-native-file-io-20261128
+2026-12-03T05:33:52.8765343Z  * [new branch]      fix/release-integrity-20261129           -> origin/fix/release-integrity-20261129
+2026-12-03T05:33:52.8766006Z  * [new branch]      fix/release-lifecycle-npm10-20261202     -> origin/fix/release-lifecycle-npm10-20261202
+2026-12-03T05:33:52.8766735Z  * [new branch]      fix/release-package-verification-20261202 -> origin/fix/release-package-verification-20261202
+2026-12-03T05:33:52.8767654Z  * [new branch]      fix/restore-error-profile-20261202       -> origin/fix/restore-error-profile-20261202
+2026-12-03T05:33:52.8768782Z  * [new branch]      fix/runtime-error-identities-20261202    -> origin/fix/runtime-error-identities-20261202
+2026-12-03T05:33:52.8769946Z  * [new branch]      fix/sdl-launcher-portable-tests-20261202 -> origin/fix/sdl-launcher-portable-tests-20261202
+2026-12-03T05:33:52.8771205Z  * [new branch]      fix/sdl-launcher-signal-race-20261202    -> origin/fix/sdl-launcher-signal-race-20261202
+2026-12-03T05:33:52.8772438Z  * [new branch]      fix/structure-redim-20261202             -> origin/fix/structure-redim-20261202
+2026-12-03T05:33:52.8773442Z  * [new branch]      fix/thorough-audit-remediation           -> origin/fix/thorough-audit-remediation
+2026-12-03T05:33:52.8774600Z  * [new branch]      integration/all-worktrees-picobb-20261129 -> origin/integration/all-worktrees-picobb-20261129
+2026-12-03T05:33:52.8776120Z  * [new branch]      integration/brickwright-compiler-20261130 -> origin/integration/brickwright-compiler-20261130
+2026-12-03T05:33:52.8777233Z  * [new branch]      integration/crispbasic-20261129          -> origin/integration/crispbasic-20261129
+2026-12-03T05:33:52.8778095Z  * [new branch]      main                                     -> origin/main
+2026-12-03T05:33:52.8778862Z  * [new branch]      pin/board-ata-revision                   -> origin/pin/board-ata-revision
+2026-12-03T05:33:52.8779806Z  * [new branch]      pin/qualified-board-ata-cpm              -> origin/pin/qualified-board-ata-cpm
+2026-12-03T05:33:52.8781133Z  * [new branch]      qualification/compiler-array-parameters-evidence-20261130 -> origin/qualification/compiler-array-parameters-evidence-20261130
+2026-12-03T05:33:52.8782926Z  * [new branch]      qualification/compiler-return-parameters-evidence-20261130 -> origin/qualification/compiler-return-parameters-evidence-20261130
+2026-12-03T05:33:52.8784324Z  * [new branch]      qualification/desktop-native-20261201    -> origin/qualification/desktop-native-20261201
+2026-12-03T05:33:52.8785253Z  * [new branch]      switchover                               -> origin/switchover
+2026-12-03T05:33:52.8786384Z  * [new branch]      test/compiler-extension-boards-20261128  -> origin/test/compiler-extension-boards-20261128
+2026-12-03T05:33:52.8787264Z  * [new branch]      test/debug-record-integration-20261202   -> origin/test/debug-record-integration-20261202
+2026-12-03T05:33:52.8787956Z  * [new branch]      tests/file-record-oracle-20261202        -> origin/tests/file-record-oracle-20261202
+2026-12-03T05:33:52.8788636Z  * [new branch]      validation/compiler-array-cpus-20261130  -> origin/validation/compiler-array-cpus-20261130
+2026-12-03T05:33:52.8789397Z  * [new branch]      validation/compiler-array-firmware-20261130 -> origin/validation/compiler-array-firmware-20261130
+2026-12-03T05:33:52.8790191Z  * [new branch]      validation/compiler-array-initializers-20261130 -> origin/validation/compiler-array-initializers-20261130
+2026-12-03T05:33:52.8791003Z  * [new branch]      validation/compiler-array-reductions-20261130 -> origin/validation/compiler-array-reductions-20261130
+2026-12-03T05:33:52.8791975Z  * [new branch]      validation/compiler-continuations-20261130 -> origin/validation/compiler-continuations-20261130
+2026-12-03T05:33:52.8792892Z  * [new branch]      validation/compiler-sdk-20261130         -> origin/validation/compiler-sdk-20261130
+2026-12-03T05:33:52.8793598Z  * [new branch]      validation/desktop-graphics-closure-20261201 -> origin/validation/desktop-graphics-closure-20261201
+2026-12-03T05:33:52.8794383Z  * [new branch]      validation/desktop-graphics-integration-20261201 -> origin/validation/desktop-graphics-integration-20261201
+2026-12-03T05:33:52.8795175Z  * [new branch]      validation/graphics-query-audit-20261201 -> origin/validation/graphics-query-audit-20261201
+2026-12-03T05:33:52.8796240Z  * [new branch]      wip/native-file-records-20261128         -> origin/wip/native-file-records-20261128
+2026-12-03T05:33:52.8797219Z  * [new branch]      work/all-platforms-20261130              -> origin/work/all-platforms-20261130
+2026-12-03T05:33:52.8797887Z  * [new branch]      work/array-error-parity-20261203         -> origin/work/array-error-parity-20261203
+2026-12-03T05:33:52.8798508Z  * [new branch]      work/cli-debugger-20261202               -> origin/work/cli-debugger-20261202
+2026-12-03T05:33:52.8799105Z  * [new branch]      work/cli-opt-in-flags-20261201           -> origin/work/cli-opt-in-flags-20261201
+2026-12-03T05:33:52.8799749Z  * [new branch]      work/combined-qualification-20261202     -> origin/work/combined-qualification-20261202
+2026-12-03T05:33:52.8800436Z  * [new branch]      work/compiled-sdl-interaction-20261130   -> origin/work/compiled-sdl-interaction-20261130
+2026-12-03T05:33:52.8801151Z  * [new branch]      work/compiler-bare-if-and-time-str-20261202 -> origin/work/compiler-bare-if-and-time-str-20261202
+2026-12-03T05:33:52.8802009Z  * [new branch]      work/compiler-continued-dim-20261201     -> origin/work/compiler-continued-dim-20261201
+2026-12-03T05:33:52.8802971Z  * [new branch]      work/compiler-file-record-reconciliation-20261202 -> origin/work/compiler-file-record-reconciliation-20261202
+2026-12-03T05:33:52.8803742Z  * [new branch]      work/compiler-file-records-20261202      -> origin/work/compiler-file-records-20261202
+2026-12-03T05:33:52.8804411Z  * [new branch]      work/compiler-followthrough-20261202     -> origin/work/compiler-followthrough-20261202
+2026-12-03T05:33:52.8805066Z  * [new branch]      work/compiler-graphics-20261130          -> origin/work/compiler-graphics-20261130
+2026-12-03T05:33:52.8805740Z  * [new branch]      work/compiler-lang-enhancements-20261201 -> origin/work/compiler-lang-enhancements-20261201
+2026-12-03T05:33:52.8806475Z  * [new branch]      work/compiler-language-integration-20261202 -> origin/work/compiler-language-integration-20261202
+2026-12-03T05:33:52.8807180Z  * [new branch]      work/compiler-multi-input-20261201       -> origin/work/compiler-multi-input-20261201
+2026-12-03T05:33:52.8807985Z  * [new branch]      work/compiler-qualification-20261201     -> origin/work/compiler-qualification-20261201
+2026-12-03T05:33:52.8809119Z  * [new branch]      work/consumer-adoption-notes-20261201    -> origin/work/consumer-adoption-notes-20261201
+2026-12-03T05:33:52.8810195Z  * [new branch]      work/debug-protocol-20261202             -> origin/work/debug-protocol-20261202
+2026-12-03T05:33:52.8811317Z  * [new branch]      work/debug-release-followthrough-20261202 -> origin/work/debug-release-followthrough-20261202
+2026-12-03T05:33:52.8812642Z  * [new branch]      work/desktop-sdl-20261130                -> origin/work/desktop-sdl-20261130
+2026-12-03T05:33:52.8813698Z  * [new branch]      work/error-identity-parity-20261202      -> origin/work/error-identity-parity-20261202
+2026-12-03T05:33:52.8814756Z  * [new branch]      work/graphics-queries-20261201           -> origin/work/graphics-queries-20261201
+2026-12-03T05:33:52.8815919Z  * [new branch]      work/native-artifact-validation-20261130 -> origin/work/native-artifact-validation-20261130
+2026-12-03T05:33:52.8817018Z  * [new branch]      work/native-graphics-host-20261201       -> origin/work/native-graphics-host-20261201
+2026-12-03T05:33:52.8818274Z  * [new branch]      work/native-sdl-compiled-20261201        -> origin/work/native-sdl-compiled-20261201
+2026-12-03T05:33:52.8819328Z  * [new branch]      work/next-wave-integration-20261202      -> origin/work/next-wave-integration-20261202
+2026-12-03T05:33:52.8820310Z  * [new branch]      work/on-proc-20261201                    -> origin/work/on-proc-20261201
+2026-12-03T05:33:52.8821213Z  * [new branch]      work/platform-ci-20261130                -> origin/work/platform-ci-20261130
+2026-12-03T05:33:52.8822342Z  * [new branch]      work/print-tabulation-20261201           -> origin/work/print-tabulation-20261201
+2026-12-03T05:33:52.8823312Z  * [new branch]      work/private-def-20261201                -> origin/work/private-def-20261201
+2026-12-03T05:33:52.8824322Z  * [new branch]      work/release-verify-script-20261202      -> origin/work/release-verify-script-20261202
+2026-12-03T05:33:52.8825442Z  * [new branch]      work/sdl-platform-continuation-20261130  -> origin/work/sdl-platform-continuation-20261130
+2026-12-03T05:33:52.8826672Z  * [new branch]      work/wasm-platforms-20261130             -> origin/work/wasm-platforms-20261130
+2026-12-03T05:33:52.8827435Z  * [new branch]      work/whole-array-expressions-20261201    -> origin/work/whole-array-expressions-20261201
+2026-12-03T05:33:52.8828096Z  * [new branch]      work/windows-wasm-tools-20261130         -> origin/work/windows-wasm-tools-20261130
+2026-12-03T05:33:52.8828657Z  * [new ref]         6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a -> pull/67/merge
+2026-12-03T05:33:52.8829780Z ##[endgroup]
+2026-12-03T05:33:52.8830198Z ##[group]Determining the checkout info
+2026-12-03T05:33:52.8830645Z ##[endgroup]
+2026-12-03T05:33:52.8830915Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T05:33:52.8831866Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T05:33:52.8832957Z ##[group]Checking out the ref
+2026-12-03T05:33:52.8833360Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/67/merge
+2026-12-03T05:33:52.9506874Z Note: switching to 'refs/remotes/pull/67/merge'.
+2026-12-03T05:33:52.9507331Z 
+2026-12-03T05:33:52.9507673Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T05:33:52.9508265Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T05:33:52.9508761Z state without impacting any branches by switching back to a branch.
+2026-12-03T05:33:52.9509031Z 
+2026-12-03T05:33:52.9509244Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T05:33:52.9509715Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T05:33:52.9510009Z 
+2026-12-03T05:33:52.9510142Z   git switch -c <new-branch-name>
+2026-12-03T05:33:52.9510330Z 
+2026-12-03T05:33:52.9510500Z Or undo this operation with:
+2026-12-03T05:33:52.9510680Z 
+2026-12-03T05:33:52.9510795Z   git switch -
+2026-12-03T05:33:52.9510933Z 
+2026-12-03T05:33:52.9511188Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T05:33:52.9511485Z 
+2026-12-03T05:33:52.9511838Z HEAD is now at 6a85860 Merge d8b3d04fb40d4ac763aed95e39ee4ed907f29c55 into 327213a483cbf32cc7450bca300b26ceae20a1de
+2026-12-03T05:33:52.9528246Z ##[endgroup]
+2026-12-03T05:33:52.9575190Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T05:33:52.9604137Z 6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a
+2026-12-03T05:33:52.9869053Z ##[group]Run git merge-base --is-ancestor 7626346440b7dad4691b2e9e782ad2bf3e1e083e HEAD
