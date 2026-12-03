@@ -79,16 +79,19 @@ test('full SDL consumes launch overrides before an IDE starts a child program', 
     await writeFile(child, childProgram());
     await writeFile(join(f.parent, 'command.txt'), childCommand(child) + '\n');
     const guard = join(f.directory, 'parent-entered.bin');
+    // getenv returns a pointer. On ARMv7, %% would also retain the undefined
+    // high return register r1; receive only the target's actual pointer width.
+    const pointer = target.architecture === 'arm' ? 'value%' : 'value%%';
     const body = [
         `f%=OPENIN("${guard}")`,
         'IF f% CLOSE#f%:PRINT "WRONG_PARENT_SOURCE":QUIT 41',
         `f%=OPENOUT("${guard}"):BPUT#f%,1:CLOSE#f%`,
-        ...overrides.flatMap(name => [`SYS "getenv", "${name}" TO value%%`, `PRINT "${name}=";value%%`]),
+        ...overrides.flatMap(name => [`SYS "getenv", "${name}" TO ${pointer}`, `PRINT "${name}=";${pointer}`]),
         ...(target.platform === 'win32' ? ['DIM buffer%% 4', ...overrides.flatMap(name => [
             `SYS "GetEnvironmentVariableA", "${name}", buffer%%, 4 TO value%`, `PRINT "OS_${name}=";value%`
         ])] : []),
-        'SYS "getenv", "CRISP_BASIC_IDE_USER_SENTINEL" TO value%%',
-        'IF value%% THEN SYS "strcmp",value%%,"retained" TO same%:PRINT "USER_MATCH=";same% ELSE PRINT "USER_MISSING"',
+        `SYS "getenv", "CRISP_BASIC_IDE_USER_SENTINEL" TO ${pointer}`,
+        `IF ${pointer} THEN SYS "strcmp",${pointer},"retained" TO same%:PRINT "USER_MATCH=";same% ELSE PRINT "USER_MISSING"`,
         'f%=OPENIN(@dir$+"command.txt"):command$=GET$#f%:CLOSE#f%',
         'SYS "system",command$ TO status%',
         'PRINT "CHILD_STATUS=";status%',
