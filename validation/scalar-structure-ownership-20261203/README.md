@@ -22,9 +22,13 @@ identities and the two-file documentation diff are preserved in `identity/`.
 PR #67's implementation and histories remain prerequisites. Its independent
 [final hosted evidence](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/hosted-final/README.md)
 records all 26 successful selected jobs and the separate trusted-policy veto
-caused by an older zero-step cancelled release placeholder. Those successes
-do not qualify this new compiler change. A new complete current-head/current-base
-hosted gate is required for the composed continuation.
+caused by an older zero-step cancelled release placeholder at that observation.
+During later intake, live Git showed PR #67 had concurrently merged as
+`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`, with exact parents `327213a` and
+`d8b3d04` and the previously tested tree `c170cb8`. This evidence collector did
+not perform or attribute that concurrent merge. The historical policy replay
+remains an honest earlier snapshot. Those #67 successes do not qualify the new
+compiler change; a complete current-head/current-base hosted gate is required.
 
 ## Preserved original ownership counterexample
 
@@ -66,6 +70,16 @@ Counts below overlap.
 | Complete compiler suite | 1,307 passed, 1 failed, 35 explicit local platform/tool skips | 1 |
 | Repository execution corpus | 97 programs, 170 compiled executions, 154 exact comparisons, zero failures | 0 |
 
+After the reviewed policy composition at
+`6516f610680a58858dd8bb9016fc4011d650bdf8` (tree
+`feea02c180fa2b8d7fb0a96f1a23c1b9b632675b`), the final workflow-policy suite
+passed **106 tests without failures/skips**. The exact consumer export verified
+**889 tracked files** and passed all **402 source tests**. The source-package
+inventory passed with clean Git and **911 entries**. These receipts belong to
+the composition tree, before the next PLAN/CHANGELOG-only commit `79734e9`;
+they do not claim an exact export of later documentation bytes. Production
+code, tests, package exports and interpreter inputs remained unchanged.
+
 The complete compiler suite **did not pass locally**. Its sole failed debugger
 test reports LeakSanitizer's fatal ptrace incompatibility before debugger startup.
 The test and debug/runtime implementation remain unchanged from PR #67, whose
@@ -90,10 +104,26 @@ nontrapping/non-structure generated-C comparisons remained byte-identical.
 
 `scope-review/merge-policy-before.log` and `merge-policy-after.log` preserve the
 separate release-placeholder policy regression before and after repair, including
-the original failures. The narrow policy continuation and final composed tree
-will be recorded separately when integrated. This evidence checkpoint does not
+the original failures. The narrow policy continuation is preserved at
+`34ce40bb21a5ad87341563a6285ad58b577bd536`; exact proposed policy bytes and its
+diff remain in `identity/`. This evidence checkpoint does not
 claim that candidate policy code is already trusted main, clear any hold,
 perform a merge, publish a release or repin a downstream consumer.
+
+## Reconciled concurrent main advance
+
+The first current-candidate scheduling snapshot used head `79734e9`.
+Its connector PR metadata still reported old base `327213a`, while the fetched
+test merge `c71afed397a37b7699307741497984433f47ded0` actually has ordered
+parents **`d9d2bca`, `79734e9`**, and live `refs/heads/main` also identifies
+`d9d2bca`. The exact Git observations and original connector responses are
+preserved under `hosted-initial-79734e9/`.
+
+The continuation is being reconciled with that actual main ancestry and its
+status documentation corrected. The `79734e9` snapshot is a scheduling/intake
+record only. It is not accepted as qualification for the subsequent head;
+the new candidate must receive its own complete 26-job gate and immutable
+checkout verification against the actual integration base.
 
 ## Reproduction and integrity
 

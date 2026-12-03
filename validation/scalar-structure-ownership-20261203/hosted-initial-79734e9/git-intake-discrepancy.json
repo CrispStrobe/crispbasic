@@ -1,0 +1,7 @@
+{
+  "observedAt": "2026-12-03T06:01:58.053141+00:00",
+  "liveMain": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63\trefs/heads/main",
+  "testMerge": "c71afed397a37b7699307741497984433f47ded0 b2b548b53747cd918905ce005860dee782d0e254 d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63 79734e9ac1417b6d95bdb350d01211aa5eeeaa88",
+  "actualMainCommit": "commit d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63\nMerge: 327213a d8b3d04\nAuthor:     CrispStrobe <154636388+CrispStrobe@users.noreply.github.com>\nAuthorDate: Thu Dec 3 06:53:45 2026 +0100\nCommit:     GitHub <noreply@github.com>\nCommitDate: Thu Dec 3 06:53:45 2026 +0100\n\n    Merge pull request #67 from CrispStrobe/work/array-error-parity-20261203\n    \n    compiler: preserve array and numeric DATA error semantics\n",
+  "actualMainParentsTree": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63 c170cb8072a886f93152a733885be9f0726b9fa3 327213a483cbf32cc7450bca300b26ceae20a1de d8b3d04fb40d4ac763aed95e39ee4ed907f29c55"
+}

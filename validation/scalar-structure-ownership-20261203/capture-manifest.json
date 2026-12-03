@@ -366,5 +366,29 @@
     "bytes": 8398,
     "capturedAt": "2026-12-03T05:57:26.577213+00:00",
     "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/final-workflows.log",
+    "file": "local-final/final-workflows.log",
+    "sha256": "35d813e92f4c9c859d532d7b0d39161b2f6407f7319ce36554e79bc90bac6f7f",
+    "bytes": 9132,
+    "capturedAt": "2026-12-03T06:00:51.817256+00:00",
+    "status": "completed; composed tree6516f610; docs-only79734e9 came later"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/final-consumer-export.log",
+    "file": "local-final/final-consumer-export.log",
+    "sha256": "ee9720b59efa393bb727198e8ffc17a0fdfcdcc8debc585e8ac9fb56115124de",
+    "bytes": 38785,
+    "capturedAt": "2026-12-03T06:00:51.817522+00:00",
+    "status": "completed; composed tree6516f610; docs-only79734e9 came later"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/final-package-inventory.json",
+    "file": "local-final/final-package-inventory.json",
+    "sha256": "af637d98c23aa7f0374f67e90b6fa24046fa52972f642dc47cef22075ff55784",
+    "bytes": 542,
+    "capturedAt": "2026-12-03T06:00:51.817635+00:00",
+    "status": "completed; composed tree6516f610; docs-only79734e9 came later"
   }
 ]

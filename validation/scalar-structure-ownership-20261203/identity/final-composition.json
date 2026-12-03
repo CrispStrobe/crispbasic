@@ -1,0 +1,26 @@
+{
+  "codeAndTests": "34a7e382cf0f8634cd84166f17824e71130b6377",
+  "policyContinuation": "34ce40bb21a5ad87341563a6285ad58b577bd536",
+  "composition": "6516f610680a58858dd8bb9016fc4011d650bdf8",
+  "compositionTree": "feea02c180fa2b8d7fb0a96f1a23c1b9b632675b",
+  "finalCandidate": "79734e9ac1417b6d95bdb350d01211aa5eeeaa88",
+  "finalCandidateTree": "b2b548b53747cd918905ce005860dee782d0e254",
+  "currentMain": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "testMerge": "c71afed397a37b7699307741497984433f47ded0",
+  "testMergeParents": [
+    "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "79734e9ac1417b6d95bdb350d01211aa5eeeaa88"
+  ],
+  "testMergeTree": "b2b548b53747cd918905ce005860dee782d0e254",
+  "codeTestPackageAndInterpreterInputsUnchangedFromStartingRevision": true,
+  "latestDocumentationOnlyChanges": [
+    "CHANGELOG.md",
+    "PLAN.md"
+  ],
+  "consumerExportAndPackageInventorySource": "6516f610680a58858dd8bb9016fc4011d650bdf8",
+  "PR": 68,
+  "intendedBaseFromTask": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "connectorReportedBase": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "integrationIdentityAccepted": false,
+  "reason": "Live Git main and test-merge first parent identify d9d2bca, while the connector still reports the earlier327213a base. Root intake reconciliation pending."
+}

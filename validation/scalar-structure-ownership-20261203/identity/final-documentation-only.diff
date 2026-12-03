@@ -1,0 +1,35 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cb32b6e..d799124 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -85,8 +85,11 @@ The merged BASIC-line debugger continuation in
+ [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64) includes #63's
+ follow-up for native ARM `RESTORE ERROR`: binary64 storage no longer selects
+ the explicit WASM profile's catchable error semantics. The subsequent #65 and
+-#66 gates qualify their exact integration trees, as recorded in PLAN. Each
+-new continuation requires its own current-head/current-base gate. Release
++#66 gates qualify their exact integration trees, as recorded in PLAN. The array
++and DATA continuation #67, scalar-structure cleanup and narrowly reviewed
++release-placeholder policy repair are preserved in
++[PR #68](https://github.com/CrispStrobe/crispbasic/pull/68). Its complete
++current-head/current-base qualification remains required. Release
+ publication and downstream supplier adoption remain separate work.
+ 
+ ### Added — Independent C99 & Compact C89 Compiler
+diff --git a/PLAN.md b/PLAN.md
+index 184eda6..d1a0ab1 100644
+--- a/PLAN.md
++++ b/PLAN.md
+@@ -134,6 +134,12 @@ comparisons across 97 programs, with zero failures. The full compiler suite
+ records 1,307 passes, 35 explicit tool/platform skips and the unchanged local
+ LeakSanitizer/ptrace failure in the debugger test. That failure is preserved;
+ the full-strength hosted sanitizer gate remains required. These counts overlap.
++[The immutable local evidence](https://github.com/CrispStrobe/crispbasic/blob/564b38c4fb7b6e93d62ae2837b6a0f0b20bd509a/validation/scalar-structure-ownership-20261203/README.md)
++preserves the original sources, before/after ownership counts, interpreter
++fingerprints and independent reviews. The exact composed source export verifies
++889 tracked files and passes all 402 source tests; source-package verification
++passes with clean Git and 911 npm inventory entries. Neither check publishes
++a release or advances a consumer pin.
+ 
+ The composed candidate requires its own complete current-head/current-main
+ gate under the currently trusted policy. #67 remains on hold until integration
