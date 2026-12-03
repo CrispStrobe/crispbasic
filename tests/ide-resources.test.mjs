@@ -169,6 +169,22 @@ test('IDE staging rejects path aliases, traversal and tampered embedded notices'
     });
 });
 
+test('IDE staging reserves generated receipt names for target filesystems before publication', async t => {
+    // The fixture targets Windows even on a case-sensitive build host. Both
+    // files and directories that alias runtime.json would corrupt the staged
+    // receipt when this directory is moved to the target filesystem.
+    for (const path of ['runtime.json', 'RUNTIME.JSON', 'Runtime.Json',
+        'runtime.json/child.bin', 'RUNTIME.JSON/child.bin']) await t.test(path, async t => {
+        const f = await fixture(t);
+        f.lock.files.push({...f.lock.files[1], path});
+        await f.saveLock();
+        await assert.rejects(stageIDEResources(f), /runtime receipt/);
+        await missing(f.output);
+        assert.equal(await readFile(join(f.runtimePack, 'runtime.json'), 'utf8'), f.receiptBytes);
+        assert.ok(!(await readdir(f.directory)).some(name => name.includes('-stage-') || name.endsWith('.stage-lock')));
+    });
+});
+
 test('concurrent IDE stages publish only one verified directory and remove their temporary files', async t => {
     const f = await fixture(t);
     const outcomes = await Promise.allSettled([stageIDEResources(f), stageIDEResources(f)]);

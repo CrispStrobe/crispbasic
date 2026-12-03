@@ -124,8 +124,12 @@ export async function stageIDEResources({upstream, runtimePack, output,
     let total = 0;
     const add = (file, allowIdentical = false) => {
         validate(file.path);
-        if (file.path === 'runtime.json') throw new Error('IDE resources cannot replace the runtime receipt');
         const name = configuration.platform === 'linux' ? file.path : file.path.normalize('NFC').toLowerCase();
+        // runtime.json is generated after the inventory is copied. Reserve
+        // its target-filesystem spelling and directory prefix now, including
+        // when a Windows/macOS stage is built on a case-sensitive host.
+        if (name === 'runtime.json' || name.startsWith('runtime.json/'))
+            throw new Error('IDE resources cannot replace or contain the runtime receipt path: ' + file.path);
         if (names.has(name)) {
             const existing = files.get(names.get(name));
             if (allowIdentical && existing.path === file.path && existing.bytes.equals(file.bytes)) return;
