@@ -10,6 +10,8 @@ import {compilerPlatform} from '../src/compiler/platform.mjs';
 import {isEmscriptenCommand, resolveToolCommand} from '../src/toolchain-command.mjs';
 import {extendedCompilerPlatform} from '../src/compiler/extended-platforms.mjs';
 import {buildExtendedCompiledC, listExtendedCompilerTargets, resolveExtendedCompilerTarget, verifyCompiledWasm} from '../src/compiler-extended-targets.mjs';
+import {runCompiledWasm} from '../src/compiled-wasm.mjs';
+import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
 
 const wasmCompiler = process.env.WASI_CC || (process.env.WASI_SDK_PATH && path.join(process.env.WASI_SDK_PATH, 'bin', 'clang')) || process.env.EMCC || 'emcc';
 const avrCompiler = process.env.AVR_CC || 'avr-gcc';
@@ -152,6 +154,18 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.equal(run.status, 0, run.stderr);
         assert.equal(JSON.parse(run.stderr).status, 0);
         assert.equal(run.stdout, '6:130:Type mismatch\r\n6:20:Type mismatch\r\n');
+        const application = await readFile(output);
+        const session = createCompiledWasmSession({timeoutMs: 10000});
+        t.after(() => session.dispose());
+        for (let boot = 0; boot < 2; ++boot) {
+            for (const result of [await runCompiledWasm(application), await session.run(application)]) {
+                assert.equal(result.exitCode, 0);
+                assert.equal(result.text, '6:130:Type mismatch\r\n6:20:Type mismatch\r\n');
+                assert.deepEqual([...result.stderr], []);
+                assert.equal(result.memoryBytes, 16 * 1024 * 1024);
+            }
+            assert.equal(session.state, 'idle');
+        }
     });
 }
 

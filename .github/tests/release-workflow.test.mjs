@@ -435,3 +435,17 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /\.build\/sdl-interaction-\*\.json/);
     assert.match(web, /\.build\/sdl-interactive-applications\//);
 });
+
+test('standalone Wasm handlers require portable and browser execution in the selected Emscripten gates', () => {
+    const scripts = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).scripts;
+    assert.match(scripts['verify:compiled-wasm'], /verify-compiled-wasm\.mjs --error-trapping\b/);
+    assert.match(scripts['test:compiled-wasm:browser'], /test-compiled-wasm-browser\.mjs --error-trapping\b/);
+    const wasm = jobBlock(workflow, 'wasm');
+    assert.match(wasm, /npm run verify:compiled-wasm/);
+    assert.match(wasm, /CRISPBASIC_BROWSER=firefox npm run test:compiled-wasm:browser/);
+    assert.match(wasm, /CRISPBASIC_BROWSER=webkit npm run test:compiled-wasm:browser/);
+    assert.match(jobBlock(workflow, 'portable-cli'), /verify-compiled-wasm\.mjs --reuse --error-trapping/);
+    const windows = jobBlock(readFileSync(new URL('../workflows/windows-wasm.yml', import.meta.url), 'utf8'), 'windows-wasm');
+    assert.match(windows, /CRISPBASIC_REQUIRE_WASM_TOOLCHAIN: '1'/);
+    assert.match(windows, /npm run verify:compiled-wasm/);
+});
