@@ -8,7 +8,7 @@ EM22, browser stages or a 64-bit machine model.
 The IDE continuation is tracked separately in
 [PLAN Priority 20](../PLAN.md#priority-20-full-ide-execution-packaging-and-compilation-boundaries)
 and [PR #78](https://github.com/CrispStrobe/crispbasic/pull/78). It preserves the
-merged #74 and frozen #76 histories, adds byte-preserving native IDE launch and
+merged #74 and #76 histories, adds byte-preserving native IDE launch and
 a verified SDLIDE development stage, and records Linux editing-lifecycle
 evidence. Complete IDE packages remain part of Priority 19 delivery. The
 separate EM22 candidate [#77](https://github.com/CrispStrobe/crispbasic/pull/77)

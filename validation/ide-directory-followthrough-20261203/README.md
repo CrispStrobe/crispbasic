@@ -22,6 +22,31 @@ checkout identities unavailable even though their jobs succeeded. This is a
 log-transport compatibility defect, not permission to omit checkout evidence.
 The successful test matrix and unsuccessful integration gate remain distinct.
 
+That blocker was then resolved for #76 by supplying inert connector reads to
+the **unmodified trusted policy** from `a46472e`. It made 58 fresh GET requests,
+checked all 26 original job logs, repeated the mutable evidence snapshot and
+reached its final head-leased merge request without an exception to the policy.
+The transport intercepted that request as a proposal. After a further final
+head/base/eligibility check, the same leased merge was submitted through the
+GitHub connector: #76 merged as `b02dd75685aba91f65fcfc053bca9053a0338a0e`,
+with the exact tested tree `22fb7cd70b9c4acd673e60600a9b1891123195ac`.
+#75 is now closed and recorded merged through the included exact history.
+
+[`trusted-pr76-qualification/summary.json`](trusted-pr76-qualification/summary.json)
+and the complete evidence archive preserve the untouched policy, transport,
+58 responses and 26 full logs. The proposal correctly remains `merged: false`;
+[`integration.json`](trusted-pr76-qualification/integration.json) separately
+attests the subsequent actual operation. No candidate policy code was executed
+with merge authority. The new candidate's qualification is still separate.
+
+The continuation also repairs the CLI adapter: both streams are captured and
+only the exact known refusal on an immutable text job-log GET is retried once
+with `--allow-escape-sequences`. Older clients never receive the flag. All
+bytes, parser checks, current-base/head gates and status/review vetoes remain
+intact. Seven new regressions include real subprocess proof of zero terminal
+output. All 114 workflow tests pass; the primary-source findings and limits
+are in `job-log-transport-repair.json`.
+
 #76 contains #75's exact `1b193be` documentation history. The EM22 implementation
 in #77 remains separate: no target/provider pin is changed here. A fresh audit
 after its catalog addition would have 74 attempts; the present 72-attempt
@@ -146,7 +171,7 @@ still need bounded compiler/runtime work.
 | --- | --- | --- |
 | Portable source suite | 452 passed, no skips | `source-tests.log` |
 | Native SDL suite, including relocated IDE stage | 25 passed, no skips | `native-sdl-tests.log`, `native-ide-stage-linux-x64.json` |
-| Repository workflow policy | 107 passed, no skips | `workflow-tests.log` |
+| Repository workflow policy | 114 passed, no skips | `workflow-tests.log` |
 | Independent compiler suite | 2,091 passed, 38 explicit skips, one local LeakSanitizer/ptrace failure | `compiler-tests.log` |
 | Native compiler parity | 1,433 passed, no skips | `native-compiler-parity.log` |
 | Restricted WASM compiler parity | 1,324 passed, no skips | `wasm-compiler-parity.log` |

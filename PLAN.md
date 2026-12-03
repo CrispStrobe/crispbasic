@@ -19,6 +19,15 @@ the trusted current-base merge policy still apply to this new continuation.
 not acquire checkout logs because the newer GitHub CLI refuses their terminal
 escape sequences. The preserved gate log identifies that transport defect;
 successful jobs do not replace the required immutable checkout proof.
+The unmodified trusted `a46472e` policy subsequently verified all 26 original
+checkout logs and both fresh evidence snapshots through a read-only connector
+transport. After final head/base checks, #76 was merged with its exact head
+lease as `b02dd75685aba91f65fcfc053bca9053a0338a0e`, tree `22fb7cd7`.
+#75 is also recorded merged through that preserved ancestry. #78 includes this
+new main and the narrow conditional GitHub CLI log-capture repair; all 114
+workflow contracts pass. Its changed source still requires its own full
+current-head/current-main qualification. The complete original-policy proof
+and actual integration result are retained separately in the evidence.
 
 The direct native SDL runner now loads validated tokenized bytes through the
 native loader. This repairs the unchanged chooser's quoted UTF-8/C1 failure

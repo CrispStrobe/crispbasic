@@ -32,6 +32,12 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   without injection. Screenshots, successful replays and earlier harness
   failures remain in the validation record; other-host GUI and installed-IDE
   qualification remain separate.
+- **Qualification job-log capture**: newer GitHub CLI versions can refuse
+  terminal escapes even in piped job logs, leaving all otherwise successful
+  checkout proofs unavailable. The adapter captures both streams and retries
+  only that exact immutable log-read refusal once with the supported opt-in.
+  Older clients retain their original invocation. Raw log bytes, checkout
+  identity parsing, repeated preflights and all merge gates remain unchanged.
 - **IDE child processes**: native SDL startup consumes and clears its four
   launch-only environment overrides before BASIC executes. A program launched
   by the IDE now loads its own source and directory, while the parent retains
