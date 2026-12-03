@@ -918,11 +918,12 @@ class Parser {
                 return node;
             }
             const hasArgs = !!this.take('('),
+                indexStartLine = hasArgs ? this.token.line : undefined,
                 args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
                     ? this.callArgument() : this.expression()) : [];
             if (!this.dataExpression && t.value.startsWith('FN'))
                 return {kind: 'call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
-            return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, t};
+            return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
         // malformed primary in the expression so earlier reads/arithmetic
@@ -1840,6 +1841,12 @@ function dataErrorOrder(node) {
     return node;
 }
 
+function hasDeferredDataError(node) {
+    if (!node || typeof node !== 'object') return false;
+    if (node.kind === 'data-error') return true;
+    return Object.entries(node).some(([key, value]) => key !== 't' && hasDeferredDataError(value));
+}
+
 // DATA is text until a READ chooses its interpretation. Build the possible
 // source cursor transitions now; generated C never parses BASIC at run time.
 function dataStates(parser) {
@@ -2306,11 +2313,38 @@ class Generator {
             }
             case 'unary': {
                 const v = this.expression(e.value);
+                if (this.deferredDataErrors)
+                    this.emit(`if (${v}.string) { cb_release(${v}); cb_fail("type mismatch: number required"); }`);
                 return this.temp(`cb_unary(${cstring(e.op)}, ${v})`);
             }
             case 'binary': {
-                const left = this.expression(e.left),
-                    right = this.expression(e.right);
+                const left = this.expression(e.left);
+                let pending, owner;
+                if (this.deferredDataErrors) {
+                    // A later DATA primary can fail before cb_binary takes
+                    // ownership. Register this unfinished left value with the
+                    // existing error-checkpoint cleanup, including failures
+                    // earlier than the deferred syntax error itself.
+                    this.hasStagedStructCalls = true;
+                    pending = this.fresh('data_pending');
+                    owner = this.fresh('data_operand');
+                    this.emit(`cb_pending_argument ${owner} = {0}; ${owner}.kind = 1; ${owner}.value.scalar = ${left};`);
+                    this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, &${owner}, 1u}; cb_pending_top = &${pending};`);
+                }
+                const right = this.expression(e.right);
+                if (pending) {
+                    // Hand both values to cb_binary exactly once. Catchable
+                    // string/type checks happen before that transfer so an
+                    // abandoned operation cannot retain either argument.
+                    const stringOperation = ['+', '=', '<>', '<', '>', '<=', '>='].includes(e.op);
+                    const typeError = stringOperation ? `${left}.string != ${right}.string`
+                        : `${left}.string || ${right}.string`;
+                    this.emit(`${owner}.kind = 0; cb_pending_top = ${pending}.prev;`);
+                    this.emit(`if (${typeError}) { cb_release(${left}); cb_release(${right}); cb_fail("type mismatch in DATA expression"); }`);
+                    if (e.op === '+') {
+                        this.emit(`if (${left}.string && (${left}.text->length + ${right}.text->length < ${left}.text->length || ${left}.text->length + ${right}.text->length > SIZE_MAX - sizeof(cb_string) - 1)) { cb_release(${left}); cb_release(${right}); cb_fail("string too long"); }`);
+                    }
+                }
                 return this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
             }
             case 'builtin': {
@@ -3606,7 +3640,9 @@ class Generator {
                 this.emit('} else {');
                 this.indent++;
                 if (state.expression) {
+                    this.deferredDataErrors = this.parser.hasErrorTrapping && hasDeferredDataError(state.expression);
                     const value = this.expression(state.expression);
+                    this.deferredDataErrors = false;
                     this.emit(`cb_set(target, ${value});`);
                     this.emit(`cb_data_pos = ${state.numericNext < 0 ? 'SIZE_MAX' : state.numericNext};`);
                 } else this.emit('cb_fail("invalid numeric DATA expression");');
