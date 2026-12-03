@@ -811,6 +811,9 @@ static int cb_truth(cb_value value){
     yes=cb_as_int64(value)!=0;cb_release(value);return yes;
 }
 static cb_value cb_unary(const char *operation,cb_value value) {
+    /* Unary evaluation consumes its input. The numeric inspectors also serve
+     * borrowed/staged values, so rejected ownership must end here instead. */
+    if(value.string){cb_release(value);cb_fail("type mismatch: number required");}
     long double n=cb_number(value);
     if(!strcmp(operation,"NOT")){int64_t i=cb_as_int64(value);cb_release(value);return cb_integer_value(~i);}
     if(value.integer){int64_t i=value.whole;cb_release(value);if(!strcmp(operation,"+")||i==0)return cb_integer_value(i);if(i!=INT64_MIN)return cb_integer_value(-i);}

@@ -2432,7 +2432,14 @@ class Generator {
                     STRING$: ['cb_as_int64'],
                     INSTR: ['cb_text', 'cb_text']
                 };
-                const expressionOwner = e.args.length > 1 ? this.pendingExpressionValues(e.args.length) : null;
+                // Single-argument consumers can fail while converting an
+                // owned string too (including VAL overflow). SQR already
+                // releases its rejected input in the runtime; never register
+                // that same ownership here. Proven numeric inputs need no
+                // string cleanup and preserve their existing generated body.
+                const needsOwner = e.args.length > 1 || (e.args.length === 1 && e.name !== 'SQR' &&
+                    expressionTypes(e.args[0], this.parser.functionTypes) !== NUMBER_RESULT);
+                const expressionOwner = needsOwner ? this.pendingExpressionValues(e.args.length) : null;
                 const values = e.args.map((argument, index) => {
                     const value = this.expression(argument);
                     this.stageExpressionValue(expressionOwner, index, value);
@@ -2447,8 +2454,8 @@ class Generator {
                 const result = this.temp(
                     `cb_builtin(${cstring(e.name)}, ${e.args.length}, ${values[0] ?? 'cb_number_value(0)'}, ${values[1] ?? 'cb_number_value(0)'}, ${values[2] ?? 'cb_number_value(0)'}, ${e.hex ? 1 : 0})`
                 );
-                // Multi-argument builtins consume inputs together at their
-                // successful return; conversion failures still own them here.
+                // Builtins consume these inputs at their successful return;
+                // conversion failures still own them here.
                 this.consumedExpressionValues(expressionOwner);
                 return result;
             }
@@ -2886,11 +2893,24 @@ class Generator {
                 const p = time ? null : this.pointer(s.variable, {createArray: true});
                 if (!time) this.emit(`cb_ensure(${p});`);
                 let value = this.expression(s.value);
+                let mayOwn = expressionTypes(s.value, this.parser.functionTypes) !== NUMBER_RESULT;
                 if (s.op !== '=') {
+                    mayOwn ||= !time && expressionTypes(s.variable, this.parser.functionTypes) !== NUMBER_RESULT;
+                    const operands = mayOwn ? this.pendingExpressionValues(2) : null;
+                    this.stageExpressionValue(operands, 0, value);
                     const old = this.temp(time ? 'cb_time_get()' : `cb_get(${p})`);
+                    this.stageExpressionValue(operands, 1, old);
                     value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    this.consumedExpressionValues(operands);
                 }
+                // cb_set also receives staged call/RETURN values, whose
+                // existing owners must remain responsible on failure. Guard
+                // the ordinary assignment's result until this store consumes
+                // it instead of changing that shared helper's contract.
+                const stored = mayOwn ? this.pendingExpressionValues(1) : null;
+                this.stageExpressionValue(stored, 0, value);
                 this.emit(time ? `cb_time_set(${value});` : `cb_set(${p}, ${value});`);
+                this.consumedExpressionValues(stored);
                 break;
             }
             case 'array-assign': {
