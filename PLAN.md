@@ -7,6 +7,56 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-03
 
+### Native SDLIDE package continuation
+
+[#79](https://github.com/CrispStrobe/crispbasic/pull/79) continues the frozen
+#78 head `9d802f3497dc347d0bfa4a6e320c2103281eda3b`. Intake re-read this plan,
+the shared roadmap, recent PRs and all 166 remote heads, keeping the EM22 lane
+separate. Remote checkpoints `6fff688` and `7a5253b` preserve that implementation
+incrementally. All 26 selected #78 jobs subsequently passed with verified
+immutable checkout identities against historical main `b02dd756`. Meanwhile,
+#77 merged independently as `8f705a6630ce8d3eb77e12cefaecfeae9452aefa`.
+The unmodified trusted policy correctly stopped on the changed live main,
+despite stale PR base metadata. #79 now preserves both exact histories and
+the actual main merge. Its combined tree requires fresh current-head/current-main
+qualification with `ci:compiler` and `ci:compact` (27 selected jobs); the older
+#78 results do not authorize its integration. Original logs and the rejection
+are retained in the [qualification record](validation/ide-packaging-20261203/pr78-qualification/README.md).
+
+`bundle:ide` now verifies the complete locked stage and embeds the original
+tokenized `SDLIDE.bbc` under its actual name. A bounded explicit native entry
+descriptor preserves its arguments without passing the IDE through the generic
+text bundler. An actual packaged run exposed premature extraction cleanup after
+the editor exited while its child still needed resources. Linux now adopts and
+waits for its owned descendants, forwards signals to their group and preserves
+the editor's status. Windows has the matching job-lifetime repair and a real
+native regression selected in its CI jobs; local Linux does not establish
+Windows execution. Malformed executable flags and a generic macOS namespace
+collision found independently are repaired with original failing regressions.
+
+The macOS IDE layout keeps executable code in `Contents/MacOS` and libraries,
+examples and notices in `Contents/Resources`. One generated, validated relative
+symlink satisfies the original editor's library-relative child-runtime lookup.
+Native signing, resource-seal tampering, ZIP round-trip and relocation tests are
+selected on macOS. Portable archive checks are not a substitute for that gate
+or for complete IDE interaction on an M1 or Intel Mac.
+
+The unchanged editor passes 16 checks through a relocated Linux x64 executable:
+verified original editor and every extracted resource, real edit/exact save/F9,
+independently observed child status, editor return/normal quit/preferences, and
+an uninstrumented second saved-file run with extraction cleanup. The direct
+stage retains its separate 13-check result. A fresh diagnostic Linux host build
+and the original failures/repairs are retained in the
+[package evidence](validation/ide-packaging-20261203/README.md). Local dependency
+provenance, offscreen rendering and command-line document opening still limit
+that evidence. File pickers, debugger/add-ins, complete other-OS GUI workflows,
+credentialed signing and versioned delivery remain open. The integrated EM22
+main has 36 compiler catalog routes, including 15 compact routes. The refreshed
+unchanged-IDE audit makes 74 attempts (two IDEs, 36 targets plus native binary64):
+all refuse, with no emitted C and the same first diagnostics. The packaging work
+adds no independent compiler implementation or provider-pin changes beyond
+preserving actual main. Earlier status sections are historical snapshots.
+
 ### SDLIDE directory and byte-preserving launch follow-through
 
 [#78](https://github.com/CrispStrobe/crispbasic/pull/78) continues the frozen
@@ -1815,6 +1865,16 @@ than invent a second release or qualification contract.
 - [x] Pin and audit unchanged SDLIDE/TouchIDE blobs against every compiler
       catalog target and native binary64. Record first refusals as diagnostic
       evidence, not a complete feature inventory or linked IDE build.
+- [x] Package the exact locked SDLIDE stage with its original tokenized entry
+      identity, validated launcher capability, complete inventory and preserved
+      generic application namespace. Keep corruption/output-preservation tests.
+- [x] Reproduce and repair Linux package cleanup while an IDE child still uses
+      resources; preserve editor status and process-group signal behavior.
+      Select corresponding real Windows job-lifetime checks without inferring
+      their result from local Linux execution.
+- [x] Implement the macOS IDE code/resource layout and narrow internal child
+      runtime link. Select native signing, seal, archive and relocation checks;
+      implementation and portable tests do not complete native GUI qualification.
 - [ ] Qualify the exact changed native SDL sources on all seven supported host
       targets and the layered web build. Reuse existing hosted jobs and retain
       immutable checkout, output and failure receipts. Existing #74 runtime
@@ -1833,16 +1893,21 @@ than invent a second release or qualification contract.
       separately from direct SDLIDE launch.
       The bounded Linux x64 path now passes all 13 interaction checks, including
       exact save bytes, observed child status, parent quit and a second run.
+      The relocated executable adds verified extraction/resource identity and
+      cleanup for both invocations, passing all 16 packaged checks. Installed
+      startup/run tests are selected on native Linux x64/ARM64; ARMv7 retains
+      its QEMU stage check with packaged child execution separate.
       The unchanged chooser now renders through native byte transport; chooser
       selection, child failures, menus and other-OS IDE workflows remain open.
 - [ ] Deliver interpreter-backed IDE packages through Priority 19 only after
       resource closure and installed execution pass. Qualify browser file and
       process behavior separately; native mobile build support and real mobile
       browser coverage need their own evidence.
-      Preserve the original `SDLIDE.bbc` argument identity. For macOS, qualify
-      a signed resource layout supporting both library-relative examples and
-      child executable lookup; do not reintroduce the reverted all-data-under-
-      `Contents/MacOS` exploration without proper distribution evidence.
+      The dedicated package route now preserves the original `SDLIDE.bbc`
+      argument identity. Qualify its implemented macOS resource layout and
+      compatibility link on native macOS with strict signing, then complete
+      intended-OS IDE workflows and the versioned distribution gate. Do not
+      infer release delivery from local packages or expiring CI artifacts.
 - [ ] Scope independent whole-IDE compilation from the preserved originals:
       anonymous/raw structure layout, continued ON/events, SYS/ABI and pointer
       semantics, dynamic INSTALL/RUN/CHAIN/EVAL, libraries and host services.

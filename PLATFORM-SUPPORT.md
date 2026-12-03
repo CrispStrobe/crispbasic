@@ -78,12 +78,25 @@ Safari/device qualification remain separate work.
 
 The BASIC-written IDE has a separate [build and execution status](docs/ide-build-status.md).
 `stage:ide` assembles a verified SDLIDE development directory for a built native
-runtime. Linux x64 has recorded unchanged-editor open/edit/save/run/return/quit
-and saved-file reopen evidence. The other native hosts retain their existing
-SDL application evidence; complete IDE interaction and installed packages must
-be qualified separately. Whole-IDE independent C compilation is still refused
-on every audited target. The detailed guide records both the successful path
-and the remaining launcher, resource-layout and compiler gaps.
+runtime; `bundle:ide` packages that exact stage with the unchanged `SDLIDE.bbc`
+entry identity. Linux x64 has recorded 16 checks through a relocated executable:
+open/edit/exact-save/run/return/quit, an uninstrumented saved-file reopen/run,
+resource verification and cleanup. The direct stage retains its separate
+13-check evidence. These offscreen/software-rendering checks open documents by
+command-line path; native window-manager, file-picker, debugger and add-in
+workflows remain separate.
+
+The macOS IDE layout places code in `Contents/MacOS`, resources in
+`Contents/Resources`, and one validated internal compatibility link for the
+original editor's child-runtime lookup. Native signing/relocation tests and
+Windows descendant-lifetime tests are selected in the changed candidate's
+existing SDL jobs. Local Linux structural checks do not qualify macOS signing,
+Windows execution or complete IDE interaction on those hosts. Linux ARM64
+selects installed startup/run/cleanup checks; ARMv7 retains its QEMU stage
+startup check, with installed child execution explicitly separate. Every changed
+candidate still needs its own hosted qualification. Whole-IDE independent C
+compilation remains refused on every audited target. See the
+[package evidence](validation/ide-packaging-20261203/README.md).
 
 ## From implemented hosts to downloadable releases
 

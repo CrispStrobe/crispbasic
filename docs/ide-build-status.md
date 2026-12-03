@@ -2,18 +2,21 @@
 
 Status: 3 December 2026.
 
-CrispBASIC can build the native BBCSDL graphical host and use it to run the
-upstream BASIC-written SDLIDE. A fresh Linux x64 build has opened the unchanged
-SDLIDE, edited and saved a file, run it, returned to the editor, quit cleanly,
-and reopened and run the saved file. The independent
-BASIC-to-C compiler cannot yet compile the complete SDLIDE or TouchIDE.
+CrispBASIC can build the native BBCSDL graphical host, stage the unchanged
+BASIC-written SDLIDE and package that stage with `bundle:ide`. The recorded
+Linux x64 directory and relocated-package workflows pass 13 and 16 checks:
+open, edit, exact save, run, return to the editor, normal quit and uninstrumented
+reopen/run. [PR #79](https://github.com/CrispStrobe/crispbasic/pull/79) adds this
+package route while retaining the directory route. Native macOS/Windows package
+qualification remains open. The independent BASIC-to-C compiler still refuses
+the complete SDLIDE and TouchIDE.
 
 Three separate deliverables matter here:
 
 | Deliverable | Current position |
 | --- | --- |
 | Native graphical interpreter | Buildable for the seven native targets below; existing SDL application gates exercise their host and packaging contracts. |
-| IDE running on that interpreter | A verified development resource stage and real Linux x64 open/edit/save/run/return/quit/reopen evidence are available. Full installed-package, debugger/add-in and per-platform GUI qualification remain open. |
+| IDE running on that interpreter | A verified development directory and native package route preserve the original SDLIDE bytes. Linux x64 has recorded directory and relocated-package editing-lifecycle evidence; full menus, debugger/add-ins, other-OS installed execution and release delivery remain open. |
 | IDE compiled independently to C/native code | Both unchanged IDEs are refused on every audited compiler route. Embedding the interpreter with BASIC source does not establish this capability. |
 
 The [source lock](../ide/upstream.lock.json) identifies SDLIDE and TouchIDE at
@@ -31,13 +34,13 @@ for each cell.
 
 | Target | Graphical host and application format | IDE-specific evidence or next gate |
 | --- | --- | --- |
-| `linux-x64` | ELF host; self-extracting application | Fresh local host build; relocated unchanged SDLIDE startup/clean quit; 13 checks for open/edit/save/run/return/quit and independent saved-file reopen/run. File menus, debugger and add-ins remain separate. |
+| `linux-x64` | ELF host; self-extracting application | Fresh local host build; 13 recorded directory checks and 16 relocated-package checks for unchanged SDLIDE open/edit/save/run/return/quit and uninstrumented saved-file reopen/run, with package resource-lifetime and cleanup checks. Native window-manager behavior, file menus, debugger and add-ins remain separate. |
 | `linux-arm64` | AArch64 ELF; self-extracting application | Existing native SDL application gate; the new relocated IDE startup/clean-quit test is selected here. Current candidate execution and broader GUI qualification remain separate. |
 | `linux-armv7` | ARMv7 hard-float ELF; SDL audio requires NEON | Existing QEMU execution gate also selects the new relocated IDE startup/clean-quit test. Current candidate execution, full GUI and physical-device evidence remain separate. |
-| `macos-arm64` | ARM64 Mach-O; `.app.zip` | Appropriate native target for an M1 Mac with ARM64 Node/toolchain. Existing native SDL gate; full IDE execution remains separate. |
-| `macos-x64` | Intel Mach-O; `.app.zip` | Existing Intel SDL gate; full IDE execution remains separate. |
-| `windows-x64` | x64 PE; self-extracting `.exe` | Existing native Windows SDL gate; full IDE execution remains separate. |
-| `windows-arm64` | ARM64 PE; self-extracting `.exe` | Native LLVM-MinGW route and ARM64 SDL gate; full IDE execution remains separate. |
+| `macos-arm64` | ARM64 Mach-O; `.app.zip` | M1/native ARM64 route; package code now puts IDE libraries/examples in Resources and retains a link to the signed runtime in MacOS. Native sealing/archive verification of this layout and installed IDE GUI execution remain required. |
+| `macos-x64` | Intel Mach-O; `.app.zip` | The same package layout is implemented for Intel; native signing, relocation and IDE interaction require their own execution evidence. |
+| `windows-x64` | x64 PE; self-extracting `.exe` | Original-entry packaging and child Job Object lifetime are implemented; native Windows package execution, job membership/termination and IDE GUI qualification remain required. |
+| `windows-arm64` | ARM64 PE; self-extracting `.exe` | Native LLVM-MinGW runtime route and the same package implementation; ARM64 execution must qualify the new launcher, child-job lifetime and installed IDE workflow. |
 | `web` | Full SDL WASM runtime and an isolated HTML application | Existing graphical runtime/browser gates; no full SDLIDE/TouchIDE browser qualification from these checks. |
 
 Linux/macOS/Windows native host support does not establish a native Android or
@@ -134,32 +137,100 @@ The unchanged chooser selects FreeSans, so it remains separate from the
 DejaVu-based SDLIDE stage. Its direct-runner transport repair has its own
 unchanged-source screenshot and byte/error-record regressions.
 
-## Remaining standalone IDE package work
+## Package the unchanged SDLIDE
 
-A complete IDE `.app.zip` or self-extracting executable is still a separate
-step. The general `crispbasic bundle --profile sdl` command preserves its
-existing application contract; it does not yet turn this stage into a supported
-whole-IDE package.
+`npm run bundle:ide` packages the checked-in SDLIDE resource closure as a native
+development application. It verifies the complete stage again, preserves the
+original binary `SDLIDE.bbc` and its argument identity, and uses the native
+binary loader. The general `crispbasic bundle --profile sdl` command retains
+its normal application contract. Whole-IDE independent compilation is not part
+of either packaging route.
 
-Two concrete contracts must be repaired together:
+For a complete build/stage/package sequence on an M1 Mac, use native ARM64
+Node/tools and the prerequisites above:
 
-- **Entrypoint identity:** generic launchers use `program/main.bas`. Unmodified
-  SDLIDE parses its arguments around the literal `SDLIDE.bbc` filename. A
-  complete package must preserve its logical filename and arguments.
-- **macOS resource layout and child programs:** current apps place `lib/`
-  beside the executable but other runtime resources under `Resources/runtime`.
-  SDLIDE uses both `@lib$+"../examples/..."` and `@lib$+"../bbcsdl"`. A corrected
-  layout must satisfy both paths and native strict signing, archive and
-  relocation checks. Moving all data under `Contents/MacOS` was tried as an
-  archive-layout probe, then reverted because it is not a qualified signing/
-  distribution solution. Its original failure and exploratory patch remain in
-  the [follow-through evidence](../validation/ide-directory-followthrough-20261203/README.md).
+```sh
+CRISP_BASIC_TARGET=macos-arm64 npm run build:sdl:native
+npm run stage:ide -- --upstream .build/BBCSDL \
+  --runtime-pack .build/sdl/native/macos-arm64/runtime \
+  --output .build/ide/macos-arm64
+npm run bundle:ide -- --runtime-pack .build/ide/macos-arm64 \
+  --target macos-arm64 --output .build/CrispBASIC-IDE-macos-arm64.app.zip
+```
 
-The original upstream Create Application tool also assumes different dynamic
-libraries/frameworks and template downloads. It needs its own integration;
-shipping an incompatible menu helper would not establish a working package.
-Versioned releases, credentialed signing/notarization and complete interaction
-coverage on each OS remain Priority 19/20 acceptance work.
+Both output paths must be new. If the directory already exists from an earlier
+build, choose a new stage name and pass that name to `bundle:ide`. The runtime
+must be rebuilt for the new program-entry launcher before staging: an older
+launcher is refused. The command accepts only the unchanged checked-in resource
+manifest and its verified runtime inventory; custom stages retain separate
+package qualification. The [directory launch command above](#stage-and-run-the-pinned-sdlide)
+remains available before or after creating the package. The ZIP contains
+`CrispBASIC.app`; extract it to a persistent location before launching it. Its
+display title is CrispBASIC IDE. Native execution of this new IDE layout still
+needs the Mac-specific checks described below.
+
+For an already built and staged Linux x64 runtime, the equivalent package step
+is:
+
+```sh
+npm run bundle:ide -- --runtime-pack .build/ide/linux-x64 \
+  --target linux-x64 --output .build/CrispBASIC-IDE-linux-x64
+```
+
+### Resources and child-program lifetime
+
+The unchanged editor parses arguments around the literal `SDLIDE.bbc` name.
+The IDE package preserves that name and the original tokenized bytes, instead
+of preparing a replacement `program/main.bas`. The package's separate
+`crispbasic/entrypoint` descriptor leaves ordinary application assets named
+`entrypoint` available to the general bundler.
+
+Linux IDE packages extract to a private temporary directory. They retain that
+directory until the editor and its launched descendants have exited, preserving
+the editor's own exit status. This matters when the original `-r -a` options
+launch a program and then close the editor: the child can still need bundled
+libraries or resources. The installed-package regression reproduced a missing
+resource before the lifetime repair and passes after it, including a delayed
+child read and repeated relocated execution. Windows implements the analogous
+ownership through a Job Object; native Windows execution must still qualify
+job membership, termination and the complete IDE workflow.
+
+The macOS IDE app keeps executable code in `Contents/MacOS` and places libraries,
+examples, fonts and other IDE data in `Contents/Resources`. In particular,
+`Resources/lib` and `Resources/examples` preserve the editor's library-relative
+resource lookup. The controlled internal link
+`Resources/bbcsdl -> ../MacOS/bbcsdl` preserves its child-executable lookup while
+the actual runtime remains in the code directory. The archive/signing code
+checks this one internal link and the extracted bytes. This replaces the earlier
+reverted all-data-under-MacOS experiment; native signing, archive relocation and
+actual installed-IDE interaction remain gates for both Mac architectures.
+
+### macOS signing and distribution
+
+On macOS, with no signing environment overrides, packaging applies an **ad-hoc
+signature and resource seal**. The bundler verifies the runtime, signs the app,
+verifies it with strict/deep checks, extracts the produced ZIP and verifies the
+restored signature, file contents and internal link. Any failure prevents a
+successful distribution result. A cross-host archive is explicitly recorded as
+`unsealed-cross-host`; it does not establish these native macOS checks.
+
+**Developer ID distribution** is a separate explicit configuration. Set
+`CRISP_BASIC_MACOS_SIGN_IDENTITY` to the intended Developer ID Application
+identity when building the runtime and packaging the app; the signed runtime
+must use the same identity and hardened-runtime contract. The optional keychain
+and entitlements settings remain those documented in
+[SDL-BUNDLING.md](../SDL-BUNDLING.md). Notarization additionally requires an
+explicit `CRISP_BASIC_MACOS_NOTARIZE_PROFILE`; the existing path submits the
+archive, checks acceptance, staples the app and verifies the restored package.
+An ad-hoc seal is not a Developer ID or notarization result. Neither the new
+layout nor the Linux GUI evidence establishes credentialed macOS distribution.
+
+The package still has the development inventory's declared exclusions. Upstream
+Create Application assumes different dynamic libraries/frameworks and template
+downloads and remains excluded. Printing, offline help, arbitrary user add-ins
+and the chooser retain their separate boundaries. Versioned releases and full
+menu/debugger/add-in interaction on every OS remain Priority 19/20 acceptance
+work.
 
 ## What the real build and run exposed
 
@@ -195,9 +266,56 @@ and generated child paths. It does not modify BASIC or production runtime
 code. It is not a macOS/Windows or full-menu qualification. Two retained harness
 failures established the editor's exact save formatting and the need to wait
 between injected events; neither is presented as an interpreter repair.
-Independent review also reproduced and repaired a verifier-only process cleanup
-hang. Stream completion is now bounded, surviving descendants are cleaned up,
-and the final verifier again passes all 13 checks on the fresh runtime.
+The directory verifier's earlier stream-lifetime repair and its regressions
+remain in the preserved history; the recorded directory replay passes all
+13 checks on the fresh runtime.
+
+The [package continuation](../validation/ide-packaging-20261203/linux/gui-README.md)
+adds a recorded **16-check relocated-package replay**. It verifies the original
+editor and all 48 extracted runtime resources before permitting any input events,
+then performs the editing lifecycle above. Both invocations remove their private
+extraction directories and preserve package bytes. The first child's actual
+exit code is observed independently; the second invocation uses no preload
+helper or injected events. Run that package mode with:
+
+```sh
+node scripts/verify-ide-linux.mjs \
+  --runtime-pack "$PWD/.build/ide/linux-x64" \
+  --bundle "$PWD/.build/CrispBASIC-IDE-linux-x64" \
+  --sdl-include /usr/include/SDL2 \
+  --output .build/ide-package-interaction-linux-x64
+```
+
+The verifier copies the executable to its own relocated path and uses a private
+temporary directory. Its process selection proves the actual parent chain back
+to the spawned launcher and gates the exact editor PID/argument only after
+checking the extracted bytes. The initial attempt relied on an optional procfs
+child-list interface absent in this executor and failed before injecting input;
+that failure, the repair and the successful replay are all preserved. Reports
+bind results to exact verifier/helper/runtime/package hashes. Independent review
+then reproduced a failure-cleanup gap when a TERM-resistant runtime descendant
+used a separate process group. Cleanup now proves owned process identities and
+ancestry, rediscovers groups during its grace period and escalates nested groups
+before the wrapper. Four focused lifecycle tests and the actual-launcher replay
+pass. The [final package replay](../validation/ide-packaging-20261203/linux/gui-package-head/report.json)
+again passes all 16 checks using the repaired verifier and the final package.
+
+Use ordinary filesystem paths for runtime qualification. The pinned non-Windows
+interpreter routes every `/dev`-prefixed path to device channels, including
+ordinary files under `/dev/shm`; a retained bounded probe demonstrates different
+pointer/EOF behavior for those files. That pre-existing limitation caused one
+trial suite to fail. The final 39-test native SDL suite passes under `/tmp`
+without changing runtime code or test assertions. The
+[original failure and diagnosis](../validation/ide-packaging-20261203/validation/native-shm-path-probe/README.md)
+remain part of the evidence.
+
+These recorded runs use SDL offscreen/software rendering and command-line
+document opening. They do not establish native window-manager or file-picker
+behavior, debugger/add-in interaction, concurrent instances or another OS.
+The complete current-head/current-main hosted gate remains necessary for PR #79.
+Its native macOS/Windows SDL jobs retain the actual IDE development archive or
+executable, verified stage and package receipts alongside the runtime. These are
+candidate CI artifacts with retention limits, not versioned public releases.
 
 The native resource test is separate: `npm run test:ide:stage-native` checks
 relocation, isolated user/temp paths, unchanged SDLIDE startup and original
@@ -205,7 +323,7 @@ relocation, isolated user/temp paths, unchanged SDLIDE startup and original
 whose receipts are uploaded with the runtime artifacts. macOS/Windows skip
 that test explicitly until their OS-profile isolation is qualified.
 
-Four production gaps were repaired across the two continuations:
+Four production gaps were repaired across the earlier two continuations:
 
 - The direct SDL runner previously decoded every file as UTF-8. #76 repaired
   file selection; the next continuation preserves validated binary bytes
@@ -246,9 +364,12 @@ npm run --silent audit:ide -- --upstream .build/BBCSDL > .build/ide-audit.json
 
 The [audit script](../scripts/audit-ide.mjs) verifies each locked binary's size
 and SHA-256, decodes it outside the independent compiler, and attempts C
-generation for all 35 catalog targets plus native `binary64`: **72 attempts,
-72 refusals, no emitted C**. Native probes enable the existing file-I/O and
-graphics opt-ins. Both IDEs pass interpreter source preparation.
+generation for all 36 current catalog targets plus native `binary64`: **74
+attempts, 74 refusals, no emitted C**. This refreshed
+[audit](../validation/ide-packaging-20261203/validation/ide-audit-current-main.json)
+includes the independently merged EM22 route; the earlier 35-target/72-attempt
+receipt remains historical evidence. Native probes enable the existing file-I/O
+and graphics opt-ins. Both IDEs pass interpreter source preparation.
 
 | Unchanged program | First compiler refusal |
 | --- | --- |

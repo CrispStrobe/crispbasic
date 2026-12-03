@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {observeProcess, stopOwnedProcess, waitForProcessClose} from '../scripts/ide-process-lifecycle.mjs';
+import {observeProcess, registerOwnedProcessGroup, stopOwnedProcess, waitForProcessClose} from '../scripts/ide-process-lifecycle.mjs';
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -66,4 +66,71 @@ test('cleanup kills a TERM-resistant descendant after leader and output streams 
         assert.deepEqual(await waitForProcessClose(result, 1000), {code: 0, signal: null});
     } finally { await stopOwnedProcess(result, {grace: 100, closeTimeout: 1000}); }
     await assertStopped(result.descendantPid);
+});
+
+async function separateRuntimeGroup() {
+    const runtimeCode = `
+        process.on('SIGTERM', () => {});
+        process.send('ready');
+        setInterval(() => {}, 1000);
+        setTimeout(() => process.exit(98), 8000);
+    `;
+    const wrapperCode = `
+        const {spawn} = require('node:child_process');
+        const runtime = spawn(process.execPath, ['-e', ${JSON.stringify(runtimeCode)}], {
+            detached: true, stdio: ['ignore', 'inherit', 'inherit', 'ipc']
+        });
+        process.on('SIGTERM', () => { try { process.kill(-runtime.pid, 'SIGTERM'); } catch {} });
+        runtime.once('message', () => {
+            process.stdout.write(JSON.stringify({pid: runtime.pid}) + '\\n');
+            runtime.disconnect();
+        });
+        runtime.once('exit', () => process.exit(23));
+        setTimeout(() => process.exit(99), 8000);
+    `;
+    const result = observeProcess(spawn(process.execPath, ['-e', wrapperCode], {detached: true}));
+    let stdout = '';
+    result.child.stdout.on('data', chunk => { stdout += chunk; }); result.child.stderr.resume();
+    const end = Date.now() + 5000;
+    while (Date.now() < end && !stdout.includes('\n')) await delay(10);
+    try {
+        assert.ok(stdout.includes('\n'), 'Fixture separate runtime group is ready');
+        const pid = JSON.parse(stdout).pid, stat = await readFile(`/proc/${pid}/stat`, 'utf8');
+        const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+        assert.equal(Number(fields[1]), result.child.pid, 'Runtime is an observed child of the owned wrapper');
+        assert.equal(Number(fields[2]), pid, 'Runtime uses its own process group');
+        assert.notEqual(pid, result.child.pid);
+        result.runtime = {pid, processGroup: pid, processStartTicks: fields[19]};
+        return result;
+    } catch (error) { await stopOwnedProcess(result); throw error; }
+}
+
+for (const registered of [false, true]) test('cleanup stops a TERM-resistant separate runtime group ' +
+    (registered ? 'after explicit verified registration' : 'by discovering owned ancestry before cleanup'),
+{skip: process.platform !== 'linux', timeout: 10000}, async () => {
+    const result = await separateRuntimeGroup();
+    try {
+        if (registered) {
+            await assert.rejects(registerOwnedProcessGroup(result, {...result.runtime,
+                processStartTicks: String(BigInt(result.runtime.processStartTicks) + 1n)}), /not an observed descendant/);
+            const stat = await readFile(`/proc/${process.pid}/stat`, 'utf8');
+            const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+            await assert.rejects(registerOwnedProcessGroup(result, {pid: process.pid,
+                processGroup: Number(fields[2]), processStartTicks: fields[19]}), /not an observed descendant/);
+            await registerOwnedProcessGroup(result, result.runtime);
+        }
+        await stopOwnedProcess(result, {grace: 100, closeTimeout: 1000});
+        await assertStopped(result.runtime.pid);
+        await waitForProcessClose(result, 100);
+    } finally {
+        // Keep a failing regression bounded even on the original broken helper.
+        // This is the exact fixture group whose identity we observed above.
+        try {
+            const stat = await readFile(`/proc/${result.runtime.pid}/stat`, 'utf8');
+            const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+            if (fields[19] === result.runtime.processStartTicks && Number(fields[2]) === result.runtime.processGroup)
+                process.kill(-result.runtime.processGroup, 'SIGKILL');
+        } catch (error) { if (!['ENOENT', 'ESRCH'].includes(error.code)) throw error; }
+        await stopOwnedProcess(result, {grace: 100, closeTimeout: 1000});
+    }
 });

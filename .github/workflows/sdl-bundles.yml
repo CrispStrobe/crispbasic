@@ -45,6 +45,12 @@ jobs:
           SDL_RENDER_DRIVER: software
           SDL_AUDIODRIVER: dummy
         run: xvfb-run -a npm run test:bundle:sdl-native
+      - name: Exercise unchanged SDLIDE through a relocated Linux x64 package
+        if: matrix.target == 'linux-x64'
+        run: |
+          npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/ide-package-stage
+          npm run bundle:ide -- --runtime-pack .build/ide-package-stage --output .build/CrispBASIC-IDE-linux-x64
+          node scripts/verify-ide-linux.mjs --runtime-pack .build/ide-package-stage --bundle .build/CrispBASIC-IDE-linux-x64 --sdl-include /usr/include/SDL2 --output .build/ide-package-interaction
       - name: Exercise the default CLI profile
         run: |
           node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs
@@ -69,6 +75,9 @@ jobs:
             .build/native-sdl-qualification/
             .build/ide-stage-qualification/
             .build/ide-bundle-qualification/
+            .build/ide-package-stage/
+            .build/CrispBASIC-IDE-linux-x64
+            .build/ide-package-interaction/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -128,12 +137,16 @@ jobs:
         include:
           - runner: macos-15
             target: macos-arm64
+            ideExtension: .app.zip
           - runner: macos-15-intel
             target: macos-x64
+            ideExtension: .app.zip
           - runner: windows-2025
             target: windows-x64
+            ideExtension: .exe
           - runner: windows-11-arm
             target: windows-arm64
+            ideExtension: .exe
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -160,12 +173,18 @@ jobs:
       - name: Keep IDE child programs isolated from parent launch overrides
         run: node --test tests/sdl-child-launch.test.mjs
       - name: Verify native packaging contracts
-        run: node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-entry-launcher.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
+        env:
+          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
+        run: node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
       - name: Keep packaged Windows IDE resources until descendants finish
         if: runner.os == 'Windows'
         env:
           CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
         run: node --test tests/sdl-launcher-windows-lifetime.test.mjs
+      - name: Preserve the actual native IDE development package and receipts
+        run: |
+          node scripts/stage-ide.mjs --upstream .build/BBCSDL --runtime-pack .build/sdl/native/${{ matrix.target }}/runtime --output .build/ide-stage/${{ matrix.target }} > .build/ide-stage-${{ matrix.target }}.json
+          node scripts/bundle-ide.mjs --runtime-pack .build/ide-stage/${{ matrix.target }} --target ${{ matrix.target }} --output .build/CrispBASIC-IDE-${{ matrix.target }}${{ matrix.ideExtension }} > .build/ide-bundle-${{ matrix.target }}.json
       - name: Compare compiled native graphics on macOS with the pinned SDL renderer
         if: runner.os == 'macOS'
         env:
@@ -183,6 +202,10 @@ jobs:
             .build/sdl/native/${{ matrix.target }}/runtime/
             .build/sdl-desktop-qualification/
             .build/native-sdl-qualification/
+            .build/ide-stage/
+            .build/ide-stage-*.json
+            .build/ide-bundle-*.json
+            .build/CrispBASIC-IDE-*
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

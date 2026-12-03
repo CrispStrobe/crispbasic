@@ -9,6 +9,33 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+### Native SDLIDE package continuation
+
+- **Verified IDE packages**: `bundle:ide` consumes the exact locked resource
+  stage and preserves the unchanged tokenized `SDLIDE.bbc` entry and arguments.
+  Native launchers accept a bounded explicit binary-entry descriptor; generic
+  text application behavior and asset names remain intact. Old launcher packs,
+  corrupt or altered inventories, nonboolean executable flags and symlink
+  inputs are refused before output publication.
+- **Owned child lifetime**: Linux self-extracting IDE packages retain their
+  resources through adopted descendants, forward signals to their process
+  group and preserve the original editor exit status. Windows uses the job's
+  active process count for the corresponding lifetime; its real native process
+  regression is selected in Windows CI. The original Linux premature-cleanup
+  failure and repaired execution are both preserved.
+- **macOS IDE resource layout**: code remains in `Contents/MacOS`; IDE data
+  resides under `Contents/Resources`. A narrowly validated internal symlink
+  supports the original child-runtime lookup. Signing and ZIP handling retain
+  that link and reject unsupported aliases. Generic runtime subtrees preserve
+  their namespace, with SDL libraries in their library-relative resource path.
+  Native signature/resource-seal qualification remains an explicit hosted gate.
+- **Installed interaction evidence**: the relocated Linux x64 executable
+  passes 16 checks through original SDLIDE, including exact editing/save/run,
+  editor return, clean quit, an uninstrumented reopen/run, every extracted
+  resource and both extraction cleanups. The existing direct stage passes its
+  separate 13 checks. The complete package replay is selected in the existing
+  Linux x64 SDL job; per-platform full GUI and versioned delivery remain open.
+
 ### IDE launch and build qualification
 
 - **Tokenized IDE input**: the direct native SDL runner reads `.bbc` bytes and
@@ -57,6 +84,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **EM22 compact target**: `em22` mirrors `em44` on ACK's 16-bit EM model
+  (`-mem22`, exported `mes 2,2,2` EM companion, EM22 load-image validation
+  with cross-model refusal) and runs on `em_int` in the compact qualification
+  tier, including signed-32 boundary programs on a 16-bit-`int` target.
 - **Consuming-value cleanup**: rejected unary strings, potentially owning
   single-argument builtin inputs and ordinary/compound stores release their
   values before caught-error transfer. Existing SQR, call and RETURN ownership

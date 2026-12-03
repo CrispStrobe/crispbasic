@@ -8,7 +8,7 @@ import {appendFile, chmod, copyFile, mkdir, mkdtemp, readFile, readdir, realpath
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {observeProcess, stopOwnedProcess, waitForProcessClose} from './ide-process-lifecycle.mjs';
+import {observeProcess, registerOwnedProcessGroup, stopOwnedProcess, waitForProcessClose} from './ide-process-lifecycle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const options = {};
@@ -205,6 +205,7 @@ try {
         await waitFor('exact descendant editor and every extracted runtime resource verified before events', async () => {
             const selection = await verifyExtractedEditor(first, extraction, receipt, locked);
             if (!selection) return false;
+            await registerOwnedProcessGroup(first, selection);
             report.packagedEditor = selection;
             const gate = `CRISP_IDE_TEST_PROCESS_V1\n${selection.pid}\n${selection.filename}\n`;
             await writeFile(processGate + '.pending', gate, {flag: 'wx'});
