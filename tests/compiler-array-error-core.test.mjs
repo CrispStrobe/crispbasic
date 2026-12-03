@@ -43,8 +43,13 @@ test('array error paths retain the explicit C99 and compact target boundaries', 
     for (const fixture of arrayErrorCases.filter(fixture => selected.has(fixture.id))) {
         for (const target of listCompilerTargets()) {
             if (target.numericProfile === 'portable-integer') {
+                // Compact discovery checks a DIM constant before emitting the
+                // handler refusal; retain that earlier source-mapped boundary.
+                const line = fixture.id === 'dim-string' ? 2 : 1;
+                const column = fixture.id === 'dim-string' ? 9 : 2;
                 assert.throws(() => compileSource(fixture.source, {target: target.id}), error =>
-                    error instanceof CompileError && error.code === 'target-profile' && error.line === 1);
+                    error instanceof CompileError && error.code === 'target-profile' &&
+                    error.line === line && error.column === column);
             } else {
                 assert.equal(compileSource(fixture.source, {target: target.id}).metadata.target, target.id);
             }
