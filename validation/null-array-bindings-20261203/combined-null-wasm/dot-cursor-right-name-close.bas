@@ -1,0 +1,12 @@
+10 ON ERROR GOTO 40
+20 DIM a(-1)
+30 END
+40 DIM b(1,1),c(1,1)
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 c()=a().\
+65 \b(\
+70 \)
+80 END
+100 DEF FNside
+110 PRINT "side"
+120 =1

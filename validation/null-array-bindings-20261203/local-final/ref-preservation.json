@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-12-03T06:50:13.968285+00:00",
+  "originalHeads": 145,
+  "currentHeads": 149,
+  "missingOriginalHeads": [],
+  "changedOriginalHeads": [],
+  "addedHeads": [
+    {
+      "branch": "evidence/null-array-bindings-20261203",
+      "sha": "fe77c1e8b153a43abe963d5ffb9ba117fba6bf38"
+    },
+    {
+      "branch": "work/null-array-bindings-20261203",
+      "sha": "9a2d36fc38bb0d3cdc0809f80777ec3ac43e441a"
+    },
+    {
+      "branch": "work/standalone-wasm-followthrough-20261203",
+      "sha": "db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f"
+    },
+    {
+      "branch": "work/wasm-array-followthrough-20261203",
+      "sha": "47be323222056a31318ad55e1043de703ad9e3d0"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+10 ON ERROR GOTO 40
+20 DIM a$(-1)
+30 END
+40 DIM b$(1):b$()=STRING$(8,"x")
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 FOR i%=1 TO 25
+70 SWAP a$(),b$()
+80 SWAP a$(),b$()
+90 NEXT
+100 PRINT ;b$(0);":";b$(1)
+110 PRINT ;DIM(a$())
+120 END

@@ -1,0 +1,147 @@
+{
+  "status": "passed",
+  "compilerRevision": "47be323222056a31318ad55e1043de703ad9e3d0",
+  "compilerTree": "1d199b5e3debb8d30513c80ffd6c553915d1d06e",
+  "toolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+  "host": {
+    "platform": "linux",
+    "architecture": "x64",
+    "node": "v24.22.3"
+  },
+  "sourceInputs": [
+    {
+      "path": "src/compiler/index.mjs",
+      "sha256": "f773998895099d4d4453366730c50e8b12c8b63e43a0f9f81a0cd5cb44cdd9ec"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "sha256": "4ff10390417c303bf96e780ec899e800fd317ea6bc9d43f2747794469fe4ce44"
+    },
+    {
+      "path": "src/compiler-extended-targets.mjs",
+      "sha256": "ec14941b90db5e2827b722519bdf9f6a6f5af74e0387e88d4282c02da7a7dc16"
+    },
+    {
+      "path": "tests/compiler-array-lookup-cases.mjs",
+      "sha256": "e41256ce7d12a4f1b18086e80e26b80f493df94635397cfea2d7bbe2c1ac00b2"
+    }
+  ],
+  "fixtures": 2,
+  "builds": 4,
+  "executions": 8,
+  "records": [
+    {
+      "id": "wasm32-wasi-swap-null-roundtrip-strings",
+      "target": "wasm32-wasi",
+      "fixtureId": "swap-null-roundtrip-strings",
+      "sourceSha256": "d680aab5e0750ad31409350ba3645046a08dd285f6feb92a17ad668cef588828",
+      "cSha256": "a413d79f04a03df618c642dbf0da9e010abce06e4ae640181c43346944ebb808",
+      "wasmSha256": "a06844bf314bcfcf873f087e0c20d41a89f95ca477b378a3aa9645aa8ace391e",
+      "wasmBytes": 27977,
+      "expected": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+      "executions": [
+        {
+          "route": "direct",
+          "exitCode": 0,
+          "stdoutBase64": "eHh4eHh4eHg6eHh4eHh4eHgNCjE0OjExMDpCYWQgdXNlIG9mIGFycmF5DQo=",
+          "text": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        },
+        {
+          "route": "worker",
+          "exitCode": 0,
+          "stdoutBase64": "eHh4eHh4eHg6eHh4eHh4eHgNCjE0OjExMDpCYWQgdXNlIG9mIGFycmF5DQo=",
+          "text": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        }
+      ]
+    },
+    {
+      "id": "wasm32-brickwright-swap-null-roundtrip-strings",
+      "target": "wasm32-brickwright",
+      "fixtureId": "swap-null-roundtrip-strings",
+      "sourceSha256": "d680aab5e0750ad31409350ba3645046a08dd285f6feb92a17ad668cef588828",
+      "cSha256": "f7bbf393c1ae1455ca2fc22b56d156cba8f25d1b06abea71eb723b9ea09ed871",
+      "wasmSha256": "a06844bf314bcfcf873f087e0c20d41a89f95ca477b378a3aa9645aa8ace391e",
+      "wasmBytes": 27977,
+      "expected": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+      "executions": [
+        {
+          "route": "direct",
+          "exitCode": 0,
+          "stdoutBase64": "eHh4eHh4eHg6eHh4eHh4eHgNCjE0OjExMDpCYWQgdXNlIG9mIGFycmF5DQo=",
+          "text": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        },
+        {
+          "route": "worker",
+          "exitCode": 0,
+          "stdoutBase64": "eHh4eHh4eHg6eHh4eHh4eHgNCjE0OjExMDpCYWQgdXNlIG9mIGFycmF5DQo=",
+          "text": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        }
+      ]
+    },
+    {
+      "id": "wasm32-wasi-dot-cursor-right-name-close",
+      "target": "wasm32-wasi",
+      "fixtureId": "dot-cursor-right-name-close",
+      "sourceSha256": "22d8e2f06ba853cbdd23740d05601030a83cbebefbb170403777a29c15bd08ad",
+      "cSha256": "b2bebee6e52264f65c6d81e2f642793b4893326437b069bb1b3355cdbc5938b2",
+      "wasmSha256": "b60890e6e74b3fecf2361d858df2b17b92e0b9b9be32bc653dc8309e01995789",
+      "wasmBytes": 39830,
+      "expected": "16:70:Syntax error\r\n",
+      "executions": [
+        {
+          "route": "direct",
+          "exitCode": 0,
+          "stdoutBase64": "MTY6NzA6U3ludGF4IGVycm9yDQo=",
+          "text": "16:70:Syntax error\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        },
+        {
+          "route": "worker",
+          "exitCode": 0,
+          "stdoutBase64": "MTY6NzA6U3ludGF4IGVycm9yDQo=",
+          "text": "16:70:Syntax error\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        }
+      ]
+    },
+    {
+      "id": "wasm32-brickwright-dot-cursor-right-name-close",
+      "target": "wasm32-brickwright",
+      "fixtureId": "dot-cursor-right-name-close",
+      "sourceSha256": "22d8e2f06ba853cbdd23740d05601030a83cbebefbb170403777a29c15bd08ad",
+      "cSha256": "8352d6b178da1054e49a2803596b3eb1e3cf658fa42d78b502ad3ecc8be4ebf7",
+      "wasmSha256": "b60890e6e74b3fecf2361d858df2b17b92e0b9b9be32bc653dc8309e01995789",
+      "wasmBytes": 39830,
+      "expected": "16:70:Syntax error\r\n",
+      "executions": [
+        {
+          "route": "direct",
+          "exitCode": 0,
+          "stdoutBase64": "MTY6NzA6U3ludGF4IGVycm9yDQo=",
+          "text": "16:70:Syntax error\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        },
+        {
+          "route": "worker",
+          "exitCode": 0,
+          "stdoutBase64": "MTY6NzA6U3ludGF4IGVycm9yDQo=",
+          "text": "16:70:Syntax error\r\n",
+          "stderrBase64": "",
+          "memoryBytes": 16777216
+        }
+      ]
+    }
+  ],
+  "scope": "Focused composed null-array runtime plus standalone error-transfer execution; local Emscripten4.0.23 only. Hosted pinned3.1.64/browser gates remain separate."
+}

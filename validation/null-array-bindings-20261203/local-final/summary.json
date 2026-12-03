@@ -1,0 +1,86 @@
+{
+  "observedAt": "2026-12-03T06:48:43.023758+00:00",
+  "remoteCommit": "47be323222056a31318ad55e1043de703ad9e3d0",
+  "localExecutionCommit": "d48f70ae4df77c8e8032095d5f5dac97247afa36",
+  "sourceTree": "1d199b5e3debb8d30513c80ffd6c553915d1d06e",
+  "suites": {
+    "source": {
+      "tests": 402,
+      "pass": 402,
+      "fail": 0,
+      "skipped": 0
+    },
+    "workflow": {
+      "tests": 107,
+      "pass": 107,
+      "fail": 0,
+      "skipped": 0
+    },
+    "compiler": {
+      "tests": 1509,
+      "pass": 1478,
+      "fail": 1,
+      "skipped": 30
+    },
+    "native-parity": {
+      "tests": 1319,
+      "pass": 1319,
+      "fail": 0,
+      "skipped": 0
+    },
+    "wasm-parity": {
+      "tests": 1210,
+      "pass": 1210,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "compilerFailure": {
+    "test": "compiled debug session supports breakpoints, step, next, stepOut, inspect, and clean exit under ASan/UBSan",
+    "message": "LeakSanitizer has encountered a fatal error; LeakSanitizer does not work under ptrace (strace, gdb, etc)",
+    "classification": "Same execution-host limitation preserved in prior checkpoints; full-strength test remains unchanged and required in hosted qualification."
+  },
+  "vendorExport": {
+    "schemaVersion": 1,
+    "sourceTree": "1d199b5e3debb8d30513c80ffd6c553915d1d06e",
+    "excludedPrefixes": [
+      ".github/",
+      "tools/"
+    ],
+    "verifiedFiles": 889,
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 0
+  },
+  "sourcePackage": {
+    "schemaVersion": 1,
+    "scope": "source-package-inventory",
+    "lifecycleScripts": "disabled",
+    "status": "passed",
+    "name": "@crispstrobe/crispbasic",
+    "version": "0.1.0-dev.8",
+    "license": "BSD-3-Clause",
+    "changelogPresent": true,
+    "gitClean": true,
+    "pack": {
+      "filename": "crispstrobe-crispbasic-0.1.0-dev.8.tgz",
+      "entryCount": 911,
+      "size": 8381355,
+      "unpackedSize": 16378695
+    },
+    "errors": []
+  },
+  "corpusSummary": {
+    "prepared": 97,
+    "emitted": 340,
+    "expectedRefusals": 48,
+    "interpreterExecutions": 156,
+    "unavailableNativePinReferences": 38,
+    "compiledExecutions": 170,
+    "exactComparisons": 154,
+    "failures": 0
+  },
+  "qualification": "Local evidence only. PR #70 remains on hold pending its complete hosted current-head/current-main gate."
+}

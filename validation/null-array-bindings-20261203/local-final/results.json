@@ -1,0 +1,38 @@
+[
+  {
+    "name": "source",
+    "exitCode": 0,
+    "seconds": 26.513,
+    "log": "source.log"
+  },
+  {
+    "name": "workflow",
+    "exitCode": 0,
+    "seconds": 1.071,
+    "log": "workflow.log"
+  },
+  {
+    "name": "compiler",
+    "exitCode": 1,
+    "seconds": 364.54,
+    "log": "compiler.log"
+  },
+  {
+    "name": "native-parity",
+    "exitCode": 0,
+    "seconds": 189.355,
+    "log": "native-parity.log"
+  },
+  {
+    "name": "wasm-parity",
+    "exitCode": 0,
+    "seconds": 230.178,
+    "log": "wasm-parity.log"
+  },
+  {
+    "name": "corpus",
+    "exitCode": 0,
+    "seconds": 65.552,
+    "log": "corpus.log"
+  }
+]

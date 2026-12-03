@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "target": "wasm32-brickwright",
+  "backend": "c99",
+  "toolchain": "wasi-sdk-or-emscripten",
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/a38c0ef607c8/combined-null-wasm-evidence/wasm32-brickwright-dot-cursor-right-name-close.wasm",
+      "bytes": 39830,
+      "sha256": "b60890e6e74b3fecf2361d858df2b17b92e0b9b9be32bc653dc8309e01995789",
+      "format": "wasm"
+    }
+  ],
+  "resources": {
+    "linearMemoryBytes": 16777216,
+    "stackBytes": 65536,
+    "memoryGrowth": false,
+    "numericFormat": "binary64"
+  },
+  "abi": {
+    "imports": [
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "clock_time_get",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "proc_exit",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_close",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_write",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_seek",
+        "kind": "function"
+      }
+    ],
+    "memoryBytes": 16777216
+  },
+  "commands": [
+    {
+      "executable": "/workspace/scratch/c6ef72d47d2f/deps/emsdk/upstream/emscripten/emcc",
+      "args": [
+        "-std=c99",
+        "-Os",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-sSTANDALONE_WASM=1",
+        "-sALLOW_MEMORY_GROWTH=0",
+        "-sABORTING_MALLOC=0",
+        "-sINITIAL_MEMORY=16777216",
+        "-sSTACK_SIZE=65536",
+        "-sERROR_ON_UNDEFINED_SYMBOLS=0",
+        "-sWARN_ON_UNDEFINED_SYMBOLS=0",
+        "-fwasm-exceptions",
+        "-sSUPPORT_LONGJMP=wasm",
+        "program.c",
+        "-lm",
+        "-o",
+        "program.wasm"
+      ]
+    }
+  ],
+  "validation": {
+    "status": "build-only",
+    "simulator": "not-run",
+    "hardware": "not-run"
+  }
+}

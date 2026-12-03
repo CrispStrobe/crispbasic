@@ -102,3 +102,46 @@ with the 35 existing platform/tool skips, 1,280 native parity checks without
 skips, and the full-strength sanitizer test. No failure or independent veto
 was observed; hold and incomplete qualification remained. This snapshot does
 not establish later PR or merge status.
+
+## Complete local suite results for the combined tree
+
+`local-final/` retains the actual commands, runner, raw logs, corpus receipt,
+structured summary and SHA-256 manifest for source tree `1d199b5e`. The command
+runner started at local commit `d48f70a`; publication `47be323` has the exact
+same tree. The later corpus and consumer-export checks identify the remote
+commit/tree directly. No source file changed during these executions.
+
+| Check | Result |
+| --- | --- |
+| Source/package tests | 402 passed, zero failures or skips |
+| Workflow contracts | 107 passed, zero failures or skips |
+| Native compiler/reference parity | 1,319 passed, zero failures or skips |
+| WASM-reference/compiler parity | 1,210 passed, zero failures or skips |
+| Full compiler suite | 1,478 passed; one unchanged local LeakSanitizer/ptrace host failure; 30 explicit tool/platform skips |
+| Repository execution corpus | 97 programs, 170 compiled executions, 154 exact comparisons, zero unexpected failures |
+| Exact consumer source export | 889 tracked files verified; all 402 exported source tests passed |
+| Source-package verification | Clean Git; 911 npm inventory entries; no errors or publication |
+
+The full compiler failure remains exactly the debug-session sanitizer test:
+LeakSanitizer reports a fatal execution-host error and that it cannot work
+under ptrace. Its original assertions and leak-detection configuration were
+not changed. Both selected #68 native hosted jobs passed this full-strength
+test, but their earlier source tree does not qualify #70. The new candidate's
+complete hosted gate remains mandatory.
+
+The runner limits concurrent test files to two and executes the original
+suite inventories, adding the same time-string file used by
+`test:compiler:parity`. It explicitly requires the locally available Wasm
+toolchain; the recorded Emscripten 4.0.23 executions do not stand in for the
+pinned 3.1.64 gate. Counts overlap across suites and are not an additive total.
+
+`combined-null-wasm/` checks the concrete interaction of both corrections:
+the unchanged `swap-null-roundtrip-strings` and `dot-cursor-right-name-close`
+anchors each build for both standalone targets with native Wasm longjmp,
+then execute in both production direct and worker hosts. All four builds and
+eight exact-output executions pass on `47be323`, without skips, using local
+Emscripten 4.0.23. Sources, build commands, harness and execution results are
+preserved. The raw SHA-256 record also identifies the generated C/Wasm files
+used during execution; those reproducible intermediate binaries are not
+included in this durable record. No additional compiler source change was
+needed and these checks do not expand the claimed toolchain/browser scope.
