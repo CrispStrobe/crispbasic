@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-03",
+  "pr": 76,
+  "head": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+  "tree": "22fb7cd70b9c4acd673e60600a9b1891123195ac",
+  "base": "a46472e6835824469250a5584f7e8c3cb4f4f70a",
+  "previousHead": "751210245711c880f53e04dcd2ccb6df919bd36d",
+  "change": "Only tests/sdl-child-launch.test.mjs receives C pointers at target width",
+  "originalArmV7Job": {
+    "id": 144291450278,
+    "run": 47117255834,
+    "conclusion": "success",
+    "scope": "Original candidate passed; this correction removes an unspecified ABI dependency rather than claiming an observed failure"
+  },
+  "localRecheck": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fullHostedGate": "Fresh current-head/current-base qualification pending",
+  "additionalFinding": {
+    "source": "unchanged upstream bbcsdl.bbc chooser",
+    "refusal": "source-control-byte at physical59:32",
+    "cause": "Quoted UTF-8 punctuation becomes C1 bytes under existing Latin-1 transport policy",
+    "directRuntime": "Original tokenized binary reaches chooser; four-second observation then signal stop, no natural completion or selection claim",
+    "scope": "Pre-existing interpreter transport limit; source/decoder rules unchanged; future work explicit"
+  }
+}
