@@ -72,19 +72,38 @@ int main(void) { atexit(report_allocations); return cb_example_main(); }
             // must not grow with abandoned DATA-expression frames.
             assert.equal(counts[1], counts[0], data);
         }
+        // Both transient ownership layers must be popped once when DATA
+        // fails inside a later FN actual, after a structure-array argument
+        // has already been retained by the existing call staging.
+        const fixture = dataSyntaxCases.find(item => item.id === 'repeated-data-inside-structure-argument');
+        const combinedCounts = [];
+        for (const iterations of [1, 25]) {
+            const source = fixture.source.replace('TO 3:', `TO ${iterations}:`);
+            const run = await sanitized(t, source, numericProfile, {preamble, harness});
+            assert.equal(run.stdout.toString('latin1'),
+                '26:400:No such variable\r\n'.repeat(iterations) + 'retained:done\r\n');
+            assert.match(run.stderr.toString(), /^\d+\n$/);
+            combinedCounts.push(Number(run.stderr.toString()));
+        }
+        assert.equal(combinedCounts[1], combinedCounts[0], 'composed DATA and call staging');
     });
 }
 
 test('numeric DATA syntax retains all C99 target and compact refusal boundaries', () => {
     for (const target of listCompilerTargets()) {
-        for (const fixture of dataSyntaxCases.slice(0, 2)) {
+        for (const fixture of [...dataSyntaxCases.slice(0, 2),
+            dataSyntaxCases.find(item => item.id === 'two-owned-before-unknown')]) {
             if (target.numericProfile === 'portable-integer') {
+                // Compact discovery diagnoses this fixture's string binding
+                // before its statement walk reaches the ON ERROR boundary.
+                const line = fixture.id === 'two-owned-before-unknown' ? 2 : 1;
                 assert.throws(() => compileSource(fixture.source, {target: target.id}), error =>
-                    error instanceof CompileError && error.code === 'target-profile' && error.line === 1);
+                    error instanceof CompileError && error.code === 'target-profile' && error.line === line);
             } else {
                 const result = compileSource(fixture.source, {target: target.id});
                 assert.equal(result.metadata.target, target.id);
-                assert.deepEqual(result.sourceMap, {10: 1, 20: 2, 30: 3, 40: 4, 100: 5});
+                if (fixture.id === 'data-empty' || fixture.id === 'data-invalid')
+                    assert.deepEqual(result.sourceMap, {10: 1, 20: 2, 30: 3, 40: 4, 100: 5});
             }
         }
     }

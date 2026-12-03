@@ -290,5 +290,17 @@ export const dataSyntaxCases = [
         "name": "numeric DATA syntax: nested-type-before-syntax",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 DIM a(1):s$=\"abc\"\n30 READ x\n40 END\n100 DATA s$+(s$+1)+\n",
         "output": "6:100:Type mismatch\r\n"
+    },
+    {
+        "id": "pending-data-inside-structure-argument",
+        "name": "numeric DATA syntax: pending-data-inside-structure-argument",
+        "source": "10 DIM a{(0) text$}\n20 a{(0)}.text$=\"retained\"\n30 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n40 PROCp(a{()},FNbad)\n50 END\n100 DEF PROCp(items{()},n%)\n110 PRINT \"unexpected\"\n120 ENDPROC\n200 DEF FNbad\n210 READ n%\n220 =n%\n300 DATA \"x\"+missing+\n",
+        "output": "26:300:No such variable\r\n"
+    },
+    {
+        "id": "repeated-data-inside-structure-argument",
+        "name": "numeric DATA syntax: repeated-data-inside-structure-argument",
+        "source": "10 DIM a{(0) text$}:a{(0)}.text$=\"retained\"\n20 FOR i%=1 TO 3:PROCouter:NEXT\n30 PRINT a{(0)}.text$;\":done\"\n40 END\n100 DEF PROCouter\n110 ON ERROR LOCAL PRINT ;ERR;\":\";ERL;\":\";REPORT$:ENDPROC\n120 PROCp(a{()},FNbad)\n130 ENDPROC\n200 DEF PROCp(items{()},n%)\n210 PRINT \"unexpected\"\n220 ENDPROC\n300 DEF FNbad\n310 READ n%\n320 =n%\n400 DATA \"x\"+missing+\n",
+        "output": "26:400:No such variable\r\n26:400:No such variable\r\n26:400:No such variable\r\nretained:done\r\n"
     }
 ];
