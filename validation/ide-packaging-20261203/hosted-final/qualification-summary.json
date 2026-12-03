@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/crispbasic",
+  "pullRequest": 79,
+  "candidateHead": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+  "qualifiedBase": "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+  "qualifiedTestMerge": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+  "qualifiedTree": "8cd671dbfaceea604693a071b2de7c431dd8702b",
+  "labels": [
+    "ci:compiler",
+    "ci:compact"
+  ],
+  "requiredJobs": 27,
+  "successfulRequiredJobs": 27,
+  "trustedPolicySourceCommit": "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+  "trustedPolicySha256": "bd1f12ececb983c0ba6057072a54fdd1c1037e06fb069b2af518ac2aacb384ac",
+  "policyReportSha256": "e25197c2fc465da26075bfda33c62e577003b8bf00bcd97bb88b25d608ca1b77",
+  "freshGETRequests": 77,
+  "immutableCheckoutLogs": 35,
+  "independentProofReview": "passed",
+  "gateProposalSentByQualifier": false,
+  "actualMerge": "7d4e5a5e2db456eb9a9e294c439541b0afc4c173",
+  "actualMergeParents": [
+    "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+    "4bc2457a0206d443a9162d075f424fe5dc2192d6"
+  ],
+  "actualMergeTree": "8cd671dbfaceea604693a071b2de7c431dd8702b",
+  "pr79": {
+    "state": "closed",
+    "merged": true,
+    "mergedAt": "2026-12-03T18:59:03Z",
+    "head": "4bc2457a0206d443a9162d075f424fe5dc2192d6"
+  },
+  "pr78": {
+    "state": "closed",
+    "merged": true,
+    "mergedAt": "2026-12-03T18:59:05Z",
+    "head": "9d802f3497dc347d0bfa4a6e320c2103281eda3b",
+    "mergeCommit": "9d802f3497dc347d0bfa4a6e320c2103281eda3b"
+  },
+  "sourceWorktreeClean": true,
+  "preservedAncestors": {
+    "4bc2457a0206d443a9162d075f424fe5dc2192d6": true,
+    "9d802f3497dc347d0bfa4a6e320c2103281eda3b": true,
+    "8f705a6630ce8d3eb77e12cefaecfeae9452aefa": true,
+    "b02dd75685aba91f65fcfc053bca9053a0338a0e": true
+  },
+  "archive": "complete-evidence.tar.xz",
+  "archiveSha256": "35177ba3645bb852c8d499b960d12909011973e1b4912f5d8f3ee7e3629e1414",
+  "linuxGuiChecks": 16,
+  "independentLinuxArtifactChecks": 66,
+  "nativeMacSigningArchiveGates": "passed",
+  "windowsNativeLifetimeGates": "passed",
+  "fullOriginalIdeGui": "qualified only for the bounded Linux x64 offscreen/package workflow",
+  "independentBasicToCCompilationOfWholeIde": "still outside supported compiler subset"
+}

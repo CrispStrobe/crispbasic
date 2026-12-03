@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-03T19:07:39.598931+00:00",
+  "repositoryPrefix": "validation/ide-packaging-20261203/hosted-final",
+  "intendedBranch": "evidence/ide-package-qualification-20261203",
+  "baseCommit": "7d4e5a5e2db456eb9a9e294c439541b0afc4c173",
+  "baseTree": "8cd671dbfaceea604693a071b2de7c431dd8702b",
+  "selfHashExcluded": true,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 66,
+      "sha256": "49390fd1da6dbe2c202bae45fb37066bf94ef9b0bead2a7b8836e574c7a7aba9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10303,
+      "sha256": "e6a2c358e57024e292d66782b0469a8e3d376be70a45b58dab7cfccb113a0904"
+    },
+    {
+      "path": "actual-integration.json",
+      "bytes": 53772,
+      "sha256": "549e8a084cce08b04d16746572bc1a975c7db9b4fe0f8e3b69b241c618434aa7"
+    },
+    {
+      "path": "archive-manifest.json",
+      "bytes": 150853,
+      "sha256": "e3ca79e2ecab16bcaeb9c56e90d18dfdb30e34b480f66344170663b9c08b35af"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2608,
+      "sha256": "fa1661fb516ea701d7df458185a25c193499212530ed77eb332fb73bb47244a6"
+    },
+    {
+      "path": "complete-evidence.tar.xz",
+      "bytes": 3196892,
+      "sha256": "35177ba3645bb852c8d499b960d12909011973e1b4912f5d8f3ee7e3629e1414"
+    },
+    {
+      "path": "independent-proof-review.json",
+      "bytes": 54825,
+      "sha256": "3e380056155ca886c2e2a1dda21d744328a90d449592595751ee31424ea4f373"
+    },
+    {
+      "path": "linux-gui-returned.png",
+      "bytes": 19212,
+      "sha256": "04eea9670ac65e23c39bf3e11cf8eba5f38ab7717c9fc83319388d9936db95fd"
+    },
+    {
+      "path": "linux-inspection.md",
+      "bytes": 2844,
+      "sha256": "27814b8b0e4dd02740f57259f0541deb6e7e20638f5cf6f38c200c3930836c93"
+    },
+    {
+      "path": "local-integration.json",
+      "bytes": 557,
+      "sha256": "06171ea73d9ba1d00a59ff8e72dae9b620388c973501f0ad2eaf44652f99d6cb"
+    },
+    {
+      "path": "m1-inspection.md",
+      "bytes": 6813,
+      "sha256": "95978e51fe4d245d1930a3eb8d951570c6f7b9e7dff6c0e38ebc07d4418fbf5b"
+    },
+    {
+      "path": "qualification-summary.json",
+      "bytes": 2213,
+      "sha256": "c6ddd74149ee0c9c8e1a750a5511139f8b27d2476d820addbf7e9da4c4ea7b60"
+    },
+    {
+      "path": "retry-diagnostics.json",
+      "bytes": 4458,
+      "sha256": "2323e86ca0a481d1d5c52f2b94c778e42362fe1282fb39ffefed7f994147bd3b"
+    },
+    {
+      "path": "selected-job-test-results.json",
+      "bytes": 84657,
+      "sha256": "da0b47cc6a2ab7f1b066d139dee1c53f2236c74baa56078327ac27b798ccbc08"
+    },
+    {
+      "path": "trusted-policy-report.json",
+      "bytes": 36982,
+      "sha256": "e25197c2fc465da26075bfda33c62e577003b8bf00bcd97bb88b25d608ca1b77"
+    }
+  ],
+  "allArchiveEntriesVerified": true,
+  "archiveBytes": 3196892,
+  "archiveSha256": "35177ba3645bb852c8d499b960d12909011973e1b4912f5d8f3ee7e3629e1414"
+}

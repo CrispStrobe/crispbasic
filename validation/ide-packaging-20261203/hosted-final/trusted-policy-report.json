@@ -1,0 +1,925 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T18:53:33.430Z",
+  "repository": "CrispStrobe/crispbasic",
+  "policy": {
+    "policyCommit": "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+    "sourcePath": ".github/scripts/auto-merge.mjs",
+    "bytes": 24468,
+    "sha256": "bd1f12ececb983c0ba6057072a54fdd1c1037e06fb069b2af518ac2aacb384ac",
+    "sourceUrl": "https://github.com/CrispStrobe/crispbasic/blob/8f705a6630ce8d3eb77e12cefaecfeae9452aefa/.github/scripts/auto-merge.mjs"
+  },
+  "transport": "Fresh GitHub connector GET per policy API request; full UTF-8 response text preserved. Final PUT captured locally and refused.",
+  "targetSha": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+  "merged": false,
+  "requests": [
+    {
+      "sequence": 1,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/ref/heads/main",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:33.437Z",
+      "receivedAt": "2026-12-03T18:53:39.679Z",
+      "responseBytes": 342,
+      "responseSha256": "f60ac8bcc00f61a70da3a38f386caa528a981767a48d0ff9a845f0d41187b0a0",
+      "responseFile": "001.response.json"
+    },
+    {
+      "sequence": 2,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls?state=open&base=main&per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:39.680Z",
+      "receivedAt": "2026-12-03T18:53:42.309Z",
+      "responseBytes": 43704,
+      "responseSha256": "3b5c16812fecf374fdf362abced6887d230f54b5273a376af7bc734fdbe9fe93",
+      "responseFile": "002.response.json"
+    },
+    {
+      "sequence": 3,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:42.311Z",
+      "receivedAt": "2026-12-03T18:53:44.710Z",
+      "responseBytes": 21194,
+      "responseSha256": "55b97150ee5ba88b9c33f156d6d50aa613cc1fa8e01da90a90932cc19d85baa1",
+      "responseFile": "003.response.json"
+    },
+    {
+      "sequence": 4,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/ref/heads/main",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:44.712Z",
+      "receivedAt": "2026-12-03T18:53:47.147Z",
+      "responseBytes": 342,
+      "responseSha256": "f60ac8bcc00f61a70da3a38f386caa528a981767a48d0ff9a845f0d41187b0a0",
+      "responseFile": "004.response.json"
+    },
+    {
+      "sequence": 5,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/commits/82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:47.148Z",
+      "receivedAt": "2026-12-03T18:53:49.654Z",
+      "responseBytes": 2691,
+      "responseSha256": "c10d9e1393873b2da02b43b40222fd9c103eef4f9a45a5b9ee97a8172efbbefc",
+      "responseFile": "005.response.json"
+    },
+    {
+      "sequence": 6,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:49.656Z",
+      "receivedAt": "2026-12-03T18:53:53.287Z",
+      "responseBytes": 500935,
+      "responseSha256": "a9dcab92648a6ee06d91b8d5ec4d9a6f0109c869e19cb3289b653fc54699feb5",
+      "responseFile": "006.response.json"
+    },
+    {
+      "sequence": 7,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=2",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:53.290Z",
+      "receivedAt": "2026-12-03T18:53:56.331Z",
+      "responseBytes": 460219,
+      "responseSha256": "428edd44d1e22e8e18faf5ac683384768e606660c2c67794bc063b8d3183fba4",
+      "responseFile": "007.response.json"
+    },
+    {
+      "sequence": 8,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=3",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:56.334Z",
+      "receivedAt": "2026-12-03T18:53:59.140Z",
+      "responseBytes": 181745,
+      "responseSha256": "34de58f8f75d9d45948e92d291d8cb61de456ffc4c0025a5e66bbe0e07f7d40e",
+      "responseFile": "008.response.json"
+    },
+    {
+      "sequence": 9,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=4",
+      "options": {},
+      "requestedAt": "2026-12-03T18:53:59.141Z",
+      "receivedAt": "2026-12-03T18:54:02.365Z",
+      "responseBytes": 703484,
+      "responseSha256": "953c299cb30d6fd5c2726918e18736fc8c05d436945773e761c9a117026857d2",
+      "responseFile": "009.response.json"
+    },
+    {
+      "sequence": 10,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs?head_sha=4bc2457a0206d443a9162d075f424fe5dc2192d6&per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:02.371Z",
+      "receivedAt": "2026-12-03T18:54:05.173Z",
+      "responseBytes": 121937,
+      "responseSha256": "bebba79bf44e6366ebd79d27d534176a9d217cd086edf25bd26aed2fa0be0214",
+      "responseFile": "010.response.json"
+    },
+    {
+      "sequence": 11,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831498/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:05.178Z",
+      "receivedAt": "2026-12-03T18:54:08.517Z",
+      "responseBytes": 5216,
+      "responseSha256": "87c27e4e240dd2af7364dac908ca0993eb0a6803df7bd6fd05709010454fcc4b",
+      "responseFile": "011.response.json"
+    },
+    {
+      "sequence": 12,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451144767/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:08.518Z",
+      "receivedAt": "2026-12-03T18:54:11.804Z",
+      "responseBytes": 152379,
+      "responseSha256": "5786dbf4fd1f2e86782d32a9f078ad856f231028957e4b610e3f71703ac706a9",
+      "responseFile": "012.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 13,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831368/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:11.809Z",
+      "receivedAt": "2026-12-03T18:54:14.463Z",
+      "responseBytes": 3096,
+      "responseSha256": "b41345d418c478731a0c535bc900fea256f71bb5043136489661ad49305c5813",
+      "responseFile": "013.response.json"
+    },
+    {
+      "sequence": 14,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451144346/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:14.463Z",
+      "receivedAt": "2026-12-03T18:54:20.147Z",
+      "responseBytes": 2596097,
+      "responseSha256": "96d371cac6db172aea1310a241821d0f452629ef91841c31b8d042ec82a8ba8a",
+      "responseFile": "014.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 15,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831275/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:20.200Z",
+      "receivedAt": "2026-12-03T18:54:22.612Z",
+      "responseBytes": 3649,
+      "responseSha256": "7c59e6b322bd09406ccee8e8803e0d6d791bc4afc36837035346f6bc73214cd2",
+      "responseFile": "015.response.json"
+    },
+    {
+      "sequence": 16,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831180/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:22.613Z",
+      "receivedAt": "2026-12-03T18:54:25.705Z",
+      "responseBytes": 27278,
+      "responseSha256": "7fd30ebf772ed226ac48d285249bcd8ba5a7ab8ef8adcf915f705606a76f3225",
+      "responseFile": "016.response.json"
+    },
+    {
+      "sequence": 17,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451373397/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:25.706Z",
+      "receivedAt": "2026-12-03T18:54:28.921Z",
+      "responseBytes": 116041,
+      "responseSha256": "709fc6dd6cfaa5703e9bdb242606a70b055347f34dd90c15eb59b5eb9ab376b1",
+      "responseFile": "017.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 18,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451374021/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:28.923Z",
+      "receivedAt": "2026-12-03T18:54:32.177Z",
+      "responseBytes": 178597,
+      "responseSha256": "6fb5289e3394c9838d6aa0b64efca2a9e944d8e5c15b5c00a5b1d300620cfb33",
+      "responseFile": "018.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 19,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451374196/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:32.179Z",
+      "receivedAt": "2026-12-03T18:54:35.599Z",
+      "responseBytes": 211246,
+      "responseSha256": "4f70b9559aec5996092d33d211586e555fde1e955a42019aa38c1569e67ce196",
+      "responseFile": "019.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 20,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451374209/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:35.603Z",
+      "receivedAt": "2026-12-03T18:54:38.799Z",
+      "responseBytes": 247453,
+      "responseSha256": "b33c0414b23e6229b18bc64aad8f52709796c4da6eae5990c7b516498bacbc21",
+      "responseFile": "020.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 21,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451374872/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:38.802Z",
+      "receivedAt": "2026-12-03T18:54:42.123Z",
+      "responseBytes": 145519,
+      "responseSha256": "318ce4dcca11327df9fc86c7f660d81a53706b359a86bb0fd894b615fa423c30",
+      "responseFile": "021.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 22,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451374982/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:42.126Z",
+      "receivedAt": "2026-12-03T18:54:45.325Z",
+      "responseBytes": 140401,
+      "responseSha256": "31fb1104449ab0a4610809cb07df2f01d883de094be74200227400d707d3c0f9",
+      "responseFile": "022.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 23,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451375222/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:45.327Z",
+      "receivedAt": "2026-12-03T18:54:48.635Z",
+      "responseBytes": 175982,
+      "responseSha256": "ca940b216c502daba19fabe691e841a8fe7d4048f4729259abd4e78c81b4cb2d",
+      "responseFile": "023.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 24,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831180/attempts/2/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:54:48.641Z",
+      "receivedAt": "2026-12-03T18:54:52.253Z",
+      "responseBytes": 30645,
+      "responseSha256": "3b5e1cb64de5acfbf633a12c9826679eb087f6e101a074e3e6fbbeb318251b12",
+      "responseFile": "024.response.json"
+    },
+    {
+      "sequence": 25,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485247964/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:52.254Z",
+      "receivedAt": "2026-12-03T18:54:55.697Z",
+      "responseBytes": 168740,
+      "responseSha256": "280af858da877d42137fcc3487eea045a78c505334dfcfdbd454199fb4451814",
+      "responseFile": "025.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 26,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485249828/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:55.699Z",
+      "receivedAt": "2026-12-03T18:54:59.031Z",
+      "responseBytes": 116041,
+      "responseSha256": "709fc6dd6cfaa5703e9bdb242606a70b055347f34dd90c15eb59b5eb9ab376b1",
+      "responseFile": "026.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 27,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485250353/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:54:59.035Z",
+      "receivedAt": "2026-12-03T18:55:02.340Z",
+      "responseBytes": 175982,
+      "responseSha256": "ca940b216c502daba19fabe691e841a8fe7d4048f4729259abd4e78c81b4cb2d",
+      "responseFile": "027.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 28,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485334932/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:02.344Z",
+      "receivedAt": "2026-12-03T18:55:05.607Z",
+      "responseBytes": 211246,
+      "responseSha256": "4f70b9559aec5996092d33d211586e555fde1e955a42019aa38c1569e67ce196",
+      "responseFile": "028.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 29,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485342067/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:05.610Z",
+      "receivedAt": "2026-12-03T18:55:08.864Z",
+      "responseBytes": 178597,
+      "responseSha256": "6fb5289e3394c9838d6aa0b64efca2a9e944d8e5c15b5c00a5b1d300620cfb33",
+      "responseFile": "029.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 30,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485343720/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:08.867Z",
+      "receivedAt": "2026-12-03T18:55:12.223Z",
+      "responseBytes": 145519,
+      "responseSha256": "318ce4dcca11327df9fc86c7f660d81a53706b359a86bb0fd894b615fa423c30",
+      "responseFile": "030.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 31,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485359683/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:12.225Z",
+      "receivedAt": "2026-12-03T18:55:15.992Z",
+      "responseBytes": 247453,
+      "responseSha256": "b33c0414b23e6229b18bc64aad8f52709796c4da6eae5990c7b516498bacbc21",
+      "responseFile": "031.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 32,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144485362285/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:15.996Z",
+      "receivedAt": "2026-12-03T18:55:19.546Z",
+      "responseBytes": 140401,
+      "responseSha256": "31fb1104449ab0a4610809cb07df2f01d883de094be74200227400d707d3c0f9",
+      "responseFile": "032.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 33,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831307/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:55:19.549Z",
+      "receivedAt": "2026-12-03T18:55:22.146Z",
+      "responseBytes": 7277,
+      "responseSha256": "d7d2ce9738de4916fcf6d31fa73ec716930ac3c06e47f44bbf265b28cb9436c5",
+      "responseFile": "033.response.json"
+    },
+    {
+      "sequence": 34,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451336023/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:22.147Z",
+      "receivedAt": "2026-12-03T18:55:25.974Z",
+      "responseBytes": 1108070,
+      "responseSha256": "24fb2b5c3c6e63d7ff4e76b14b9e44ba21b19bf6f7bd1dd842a80c0b71fea0b0",
+      "responseFile": "034.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 35,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831307/attempts/2/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:55:25.996Z",
+      "receivedAt": "2026-12-03T18:55:28.663Z",
+      "responseBytes": 7276,
+      "responseSha256": "accfc8a7a0c6fce8d05447d87b2db274e8afd54ca7883b0667bff9c501dbb237",
+      "responseFile": "035.response.json"
+    },
+    {
+      "sequence": 36,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144486980993/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:28.665Z",
+      "receivedAt": "2026-12-03T18:55:32.689Z",
+      "responseBytes": 1104491,
+      "responseSha256": "dd7a79ce409572f098197a3d1bc9136a314deeb8f882aac6fd7bd13bc7e98f87",
+      "responseFile": "036.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 37,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144486984037/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:32.710Z",
+      "receivedAt": "2026-12-03T18:55:36.562Z",
+      "responseBytes": 1108070,
+      "responseSha256": "24fb2b5c3c6e63d7ff4e76b14b9e44ba21b19bf6f7bd1dd842a80c0b71fea0b0",
+      "responseFile": "037.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 38,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831584/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:55:36.582Z",
+      "receivedAt": "2026-12-03T18:55:39.586Z",
+      "responseBytes": 50560,
+      "responseSha256": "0bb0bd638be3803560202e88e834e655dd92767113c59d3ccb1b5c8f29b8c006",
+      "responseFile": "038.response.json"
+    },
+    {
+      "sequence": 39,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451162684/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:39.586Z",
+      "receivedAt": "2026-12-03T18:55:43.974Z",
+      "responseBytes": 1993809,
+      "responseSha256": "79208b348c8c9db7caff3acabef96edfe42d506f1e3634d76d2d370c330b3250",
+      "responseFile": "039.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 40,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451163298/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:44.017Z",
+      "receivedAt": "2026-12-03T18:55:47.617Z",
+      "responseBytes": 428176,
+      "responseSha256": "ca90bb8fe8c6580f1de2adfa793166b3f25877279296f55049ccf247176ece36",
+      "responseFile": "040.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 41,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451163346/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:47.623Z",
+      "receivedAt": "2026-12-03T18:55:51.918Z",
+      "responseBytes": 1997223,
+      "responseSha256": "406834ecaf1b7d7715eb28cd97f7f659aa8b5cbaffa60ca29b53c8cf58623613",
+      "responseFile": "041.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 42,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451163504/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:51.947Z",
+      "receivedAt": "2026-12-03T18:55:54.979Z",
+      "responseBytes": 13607,
+      "responseSha256": "a4e3a78f8d128352e2053349ac585cc2c14e836e4e00ba820c494d5feb1d739a",
+      "responseFile": "042.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 43,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451163948/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:54.982Z",
+      "receivedAt": "2026-12-03T18:55:58.776Z",
+      "responseBytes": 34223,
+      "responseSha256": "67375b71d52e6b581084b04eadd1561a56488a01898b7338969e51fa6ede1318",
+      "responseFile": "043.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 44,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144451192511/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:55:58.781Z",
+      "receivedAt": "2026-12-03T18:56:02.458Z",
+      "responseBytes": 920403,
+      "responseSha256": "d900e63895400c4039f686f0a42601a4bc701adbd2da21073062cbd82f4402d6",
+      "responseFile": "044.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 45,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542027/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:02.477Z",
+      "receivedAt": "2026-12-03T18:56:06.320Z",
+      "responseBytes": 424788,
+      "responseSha256": "c6c2668074c7aeede70a538a10801256fd003696ec9fc501271c042db19affcd",
+      "responseFile": "045.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 46,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542148/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:06.328Z",
+      "receivedAt": "2026-12-03T18:56:10.184Z",
+      "responseBytes": 1503507,
+      "responseSha256": "6dc1b5c9e0fe1713f692f06c7aaf1f73a68a85f207df51b0bdeeaa366a165749",
+      "responseFile": "046.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 47,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542153/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:10.217Z",
+      "receivedAt": "2026-12-03T18:56:14.557Z",
+      "responseBytes": 1501234,
+      "responseSha256": "d30f6701bb36faa6f8893a34cdb6d97311182e91a9b6bb48c99ec92fd7b1e553",
+      "responseFile": "047.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 48,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542156/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:14.584Z",
+      "receivedAt": "2026-12-03T18:56:17.714Z",
+      "responseBytes": 67040,
+      "responseSha256": "dbce7f8604330bb47ddc27d115b590c4bac4e27aaf5f6c6e407ceef313f2d3db",
+      "responseFile": "048.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 49,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542170/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:17.716Z",
+      "receivedAt": "2026-12-03T18:56:21.475Z",
+      "responseBytes": 420909,
+      "responseSha256": "d0dfe447edc0156a6a85d67aad4d9f2bcb399e43b3e4ff9cff0388362bd7a1bd",
+      "responseFile": "049.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 50,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542233/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:21.481Z",
+      "receivedAt": "2026-12-03T18:56:24.887Z",
+      "responseBytes": 67702,
+      "responseSha256": "9c7af032ae32dcaa7288827dff32f1932b97082d2786fb98bc6e11852d605e88",
+      "responseFile": "050.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 51,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542237/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:24.888Z",
+      "receivedAt": "2026-12-03T18:56:28.193Z",
+      "responseBytes": 67695,
+      "responseSha256": "fb9baa8b8d573a1955ecc53e8ddc021d35317ed8895731ec164f882b8e966329",
+      "responseFile": "051.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 52,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542341/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:28.195Z",
+      "receivedAt": "2026-12-03T18:56:31.597Z",
+      "responseBytes": 67095,
+      "responseSha256": "eb3d751c6e643f99b50438bcdae995671a91d7881cd0c3f9e9c4af05d6d84fe2",
+      "responseFile": "052.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 53,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/jobs/144478542371/logs",
+      "options": {
+        "responseType": "text"
+      },
+      "requestedAt": "2026-12-03T18:56:31.599Z",
+      "receivedAt": "2026-12-03T18:56:34.930Z",
+      "responseBytes": 67731,
+      "responseSha256": "7632e570ea7786534d20af292ac849771d174bb449161d165836fd7ab806f9a7",
+      "responseFile": "053.response.log",
+      "parsedCheckoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f"
+    },
+    {
+      "sequence": 54,
+      "endpoint": "repos/CrispStrobe/crispbasic/commits/4bc2457a0206d443a9162d075f424fe5dc2192d6/check-runs?filter=all&per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:34.931Z",
+      "receivedAt": "2026-12-03T18:56:38.566Z",
+      "responseBytes": 209789,
+      "responseSha256": "6c9f6a42e46b619e62611abf4be1d82382ecdecf35b5aaff83bf35415888f601",
+      "responseFile": "054.response.json"
+    },
+    {
+      "sequence": 55,
+      "endpoint": "repos/CrispStrobe/crispbasic/commits/4bc2457a0206d443a9162d075f424fe5dc2192d6/statuses?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:38.571Z",
+      "receivedAt": "2026-12-03T18:56:41.157Z",
+      "responseBytes": 2,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "responseFile": "055.response.json"
+    },
+    {
+      "sequence": 56,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/reviews?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:41.157Z",
+      "receivedAt": "2026-12-03T18:56:44.073Z",
+      "responseBytes": 2,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "responseFile": "056.response.json"
+    },
+    {
+      "sequence": 57,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:44.077Z",
+      "receivedAt": "2026-12-03T18:56:46.873Z",
+      "responseBytes": 21194,
+      "responseSha256": "55b97150ee5ba88b9c33f156d6d50aa613cc1fa8e01da90a90932cc19d85baa1",
+      "responseFile": "057.response.json"
+    },
+    {
+      "sequence": 58,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/ref/heads/main",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:46.874Z",
+      "receivedAt": "2026-12-03T18:56:49.365Z",
+      "responseBytes": 342,
+      "responseSha256": "f60ac8bcc00f61a70da3a38f386caa528a981767a48d0ff9a845f0d41187b0a0",
+      "responseFile": "058.response.json"
+    },
+    {
+      "sequence": 59,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/commits/82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:49.366Z",
+      "receivedAt": "2026-12-03T18:56:52.016Z",
+      "responseBytes": 2691,
+      "responseSha256": "c10d9e1393873b2da02b43b40222fd9c103eef4f9a45a5b9ee97a8172efbbefc",
+      "responseFile": "059.response.json"
+    },
+    {
+      "sequence": 60,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:52.016Z",
+      "receivedAt": "2026-12-03T18:56:55.225Z",
+      "responseBytes": 500935,
+      "responseSha256": "a9dcab92648a6ee06d91b8d5ec4d9a6f0109c869e19cb3289b653fc54699feb5",
+      "responseFile": "060.response.json"
+    },
+    {
+      "sequence": 61,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=2",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:55.230Z",
+      "receivedAt": "2026-12-03T18:56:58.058Z",
+      "responseBytes": 460219,
+      "responseSha256": "428edd44d1e22e8e18faf5ac683384768e606660c2c67794bc063b8d3183fba4",
+      "responseFile": "061.response.json"
+    },
+    {
+      "sequence": 62,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=3",
+      "options": {},
+      "requestedAt": "2026-12-03T18:56:58.063Z",
+      "receivedAt": "2026-12-03T18:57:00.777Z",
+      "responseBytes": 181745,
+      "responseSha256": "34de58f8f75d9d45948e92d291d8cb61de456ffc4c0025a5e66bbe0e07f7d40e",
+      "responseFile": "062.response.json"
+    },
+    {
+      "sequence": 63,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/files?per_page=100&page=4",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:00.779Z",
+      "receivedAt": "2026-12-03T18:57:03.863Z",
+      "responseBytes": 703484,
+      "responseSha256": "953c299cb30d6fd5c2726918e18736fc8c05d436945773e761c9a117026857d2",
+      "responseFile": "063.response.json"
+    },
+    {
+      "sequence": 64,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs?head_sha=4bc2457a0206d443a9162d075f424fe5dc2192d6&per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:03.869Z",
+      "receivedAt": "2026-12-03T18:57:06.617Z",
+      "responseBytes": 121937,
+      "responseSha256": "bebba79bf44e6366ebd79d27d534176a9d217cd086edf25bd26aed2fa0be0214",
+      "responseFile": "064.response.json"
+    },
+    {
+      "sequence": 65,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831498/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:06.620Z",
+      "receivedAt": "2026-12-03T18:57:09.268Z",
+      "responseBytes": 5216,
+      "responseSha256": "87c27e4e240dd2af7364dac908ca0993eb0a6803df7bd6fd05709010454fcc4b",
+      "responseFile": "065.response.json"
+    },
+    {
+      "sequence": 66,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831368/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:09.269Z",
+      "receivedAt": "2026-12-03T18:57:11.965Z",
+      "responseBytes": 3096,
+      "responseSha256": "b41345d418c478731a0c535bc900fea256f71bb5043136489661ad49305c5813",
+      "responseFile": "066.response.json"
+    },
+    {
+      "sequence": 67,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831275/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:11.965Z",
+      "receivedAt": "2026-12-03T18:57:15.107Z",
+      "responseBytes": 3649,
+      "responseSha256": "7c59e6b322bd09406ccee8e8803e0d6d791bc4afc36837035346f6bc73214cd2",
+      "responseFile": "067.response.json"
+    },
+    {
+      "sequence": 68,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831180/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:15.108Z",
+      "receivedAt": "2026-12-03T18:57:18.153Z",
+      "responseBytes": 27278,
+      "responseSha256": "7fd30ebf772ed226ac48d285249bcd8ba5a7ab8ef8adcf915f705606a76f3225",
+      "responseFile": "068.response.json"
+    },
+    {
+      "sequence": 69,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831180/attempts/2/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:18.154Z",
+      "receivedAt": "2026-12-03T18:57:22.005Z",
+      "responseBytes": 30645,
+      "responseSha256": "3b5e1cb64de5acfbf633a12c9826679eb087f6e101a074e3e6fbbeb318251b12",
+      "responseFile": "069.response.json"
+    },
+    {
+      "sequence": 70,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831307/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:22.009Z",
+      "receivedAt": "2026-12-03T18:57:25.045Z",
+      "responseBytes": 7277,
+      "responseSha256": "d7d2ce9738de4916fcf6d31fa73ec716930ac3c06e47f44bbf265b28cb9436c5",
+      "responseFile": "070.response.json"
+    },
+    {
+      "sequence": 71,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831307/attempts/2/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:25.048Z",
+      "receivedAt": "2026-12-03T18:57:27.996Z",
+      "responseBytes": 7276,
+      "responseSha256": "accfc8a7a0c6fce8d05447d87b2db274e8afd54ca7883b0667bff9c501dbb237",
+      "responseFile": "071.response.json"
+    },
+    {
+      "sequence": 72,
+      "endpoint": "repos/CrispStrobe/crispbasic/actions/runs/47161831584/attempts/1/jobs?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:27.997Z",
+      "receivedAt": "2026-12-03T18:57:31.228Z",
+      "responseBytes": 50560,
+      "responseSha256": "0bb0bd638be3803560202e88e834e655dd92767113c59d3ccb1b5c8f29b8c006",
+      "responseFile": "072.response.json"
+    },
+    {
+      "sequence": 73,
+      "endpoint": "repos/CrispStrobe/crispbasic/commits/4bc2457a0206d443a9162d075f424fe5dc2192d6/check-runs?filter=all&per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:31.229Z",
+      "receivedAt": "2026-12-03T18:57:34.415Z",
+      "responseBytes": 209789,
+      "responseSha256": "6c9f6a42e46b619e62611abf4be1d82382ecdecf35b5aaff83bf35415888f601",
+      "responseFile": "073.response.json"
+    },
+    {
+      "sequence": 74,
+      "endpoint": "repos/CrispStrobe/crispbasic/commits/4bc2457a0206d443a9162d075f424fe5dc2192d6/statuses?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:34.417Z",
+      "receivedAt": "2026-12-03T18:57:37.006Z",
+      "responseBytes": 2,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "responseFile": "074.response.json"
+    },
+    {
+      "sequence": 75,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/reviews?per_page=100&page=1",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:37.006Z",
+      "receivedAt": "2026-12-03T18:57:39.657Z",
+      "responseBytes": 2,
+      "responseSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "responseFile": "075.response.json"
+    },
+    {
+      "sequence": 76,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:39.663Z",
+      "receivedAt": "2026-12-03T18:57:46.514Z",
+      "responseBytes": 21194,
+      "responseSha256": "55b97150ee5ba88b9c33f156d6d50aa613cc1fa8e01da90a90932cc19d85baa1",
+      "responseFile": "076.response.json"
+    },
+    {
+      "sequence": 77,
+      "endpoint": "repos/CrispStrobe/crispbasic/git/ref/heads/main",
+      "options": {},
+      "requestedAt": "2026-12-03T18:57:46.516Z",
+      "receivedAt": "2026-12-03T18:57:49.052Z",
+      "responseBytes": 342,
+      "responseSha256": "f60ac8bcc00f61a70da3a38f386caa528a981767a48d0ff9a845f0d41187b0a0",
+      "responseFile": "077.response.json"
+    },
+    {
+      "sequence": 78,
+      "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/merge",
+      "options": {
+        "method": "PUT",
+        "body": {
+          "sha": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+          "merge_method": "merge"
+        }
+      },
+      "requestedAt": "2026-12-03T18:57:49.054Z",
+      "interceptedAt": "2026-12-03T18:57:49.054Z",
+      "transportInvoked": false
+    }
+  ],
+  "policyLog": [],
+  "proposedRequest": {
+    "sequence": 78,
+    "endpoint": "repos/CrispStrobe/crispbasic/pulls/79/merge",
+    "options": {
+      "method": "PUT",
+      "body": {
+        "sha": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+        "merge_method": "merge"
+      }
+    },
+    "requestedAt": "2026-12-03T18:57:49.054Z",
+    "interceptedAt": "2026-12-03T18:57:49.054Z",
+    "transportInvoked": false
+  },
+  "status": "qualified-merge-proposal",
+  "completedAt": "2026-12-03T18:57:49.054Z",
+  "sourceStillMatches": true,
+  "transportHarnessSha256": "76e5d208bd8a3782c92d31ee5f0d571afad23424890ee2ca0db537afaffef02a"
+}

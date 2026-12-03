@@ -1,0 +1,16 @@
+{
+  "currentHead": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+  "remoteMain": "7d4e5a5e2db456eb9a9e294c439541b0afc4c173",
+  "mergeParents": [
+    "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+    "4bc2457a0206d443a9162d075f424fe5dc2192d6"
+  ],
+  "mergeTree": "8cd671dbfaceea604693a071b2de7c431dd8702b",
+  "clean": true,
+  "ancestors": {
+    "4bc2457a0206d443a9162d075f424fe5dc2192d6": true,
+    "9d802f3497dc347d0bfa4a6e320c2103281eda3b": true,
+    "8f705a6630ce8d3eb77e12cefaecfeae9452aefa": true,
+    "b02dd75685aba91f65fcfc053bca9053a0338a0e": true
+  }
+}

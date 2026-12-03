@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "scope": "CI development artifacts, not versioned release or notarization qualification. Exact per-artifact expiries apply.",
+  "linux": {
+    "metadata": {
+      "id": 15756077385,
+      "name": "crispbasic-full-sdl-linux-x64-82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "size_in_bytes": 8655384,
+      "digest": "sha256:49df2cecf851b4149b1cbd87a13e29ff6141117c90a7307519d72282e6a59568",
+      "expired": false,
+      "created_at": "2026-12-03T17:46:56Z",
+      "updated_at": "2026-12-03T17:46:56Z",
+      "expires_at": "2026-12-17T17:46:53Z",
+      "workflow_run": {
+        "id": 47161831180,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/ide-packaging-20261203",
+        "head_sha": "4bc2457a0206d443a9162d075f424fe5dc2192d6"
+      },
+      "repository": "CrispStrobe/crispbasic",
+      "workflowRunId": 47161831180,
+      "jobId": 144451374196,
+      "downloadTool": "github_download_workflow_artifact",
+      "rawJobLog": {
+        "path": "original-linux-x64-job.log",
+        "bytes": 211246,
+        "sha256": "4f70b9559aec5996092d33d211586e555fde1e955a42019aa38c1569e67ce196"
+      },
+      "expectedCandidateHead": "4bc2457a0206d443a9162d075f424fe5dc2192d6",
+      "expectedTestMerge": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "expectedTree": "8cd671dbfaceea604693a071b2de7c431dd8702b"
+    },
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/artifacts/15756077385"
+  },
+  "macosArm64": {
+    "metadata": {
+      "id": 15760470132,
+      "name": "crispbasic-native-sdl-macos-arm64-82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "size_in_bytes": 7862395,
+      "url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15760470132",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/crispbasic/actions/artifacts/15760470132/zip",
+      "expired": false,
+      "created_at": "2026-12-03T18:29:45Z",
+      "expires_at": "2027-01-02T18:29:42Z",
+      "updated_at": "2026-12-03T18:29:45Z",
+      "digest": "sha256:675d5f9d70b869452c33da10b2303105e53a77c6cb13ff840eb9cdbc432d8113",
+      "workflow_run": {
+        "id": 47161831180,
+        "repository_id": 1475824201,
+        "head_repository_id": 1475824201,
+        "head_branch": "work/ide-packaging-20261203",
+        "head_sha": "4bc2457a0206d443a9162d075f424fe5dc2192d6"
+      }
+    },
+    "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/artifacts/15760470132",
+    "minimumMacOS": "15.0",
+    "signing": "ad-hoc",
+    "notarized": false
+  }
+}

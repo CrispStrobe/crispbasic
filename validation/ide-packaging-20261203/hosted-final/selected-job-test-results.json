@@ -1,0 +1,2358 @@
+{
+  "schemaVersion": 1,
+  "scope": "Exact original selected-job logs; repeated suites/hosts are listed separately, not deduplicated into one total.",
+  "jobs": [
+    {
+      "runId": 47161831498,
+      "runAttempt": 1,
+      "jobId": 144451144767,
+      "name": ".github/workflows/windows-wasm.yml: Windows x64 builds and executes WebAssembly",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831498/job/144451144767",
+      "log": "repaired-4bc2457/trusted/012.response.log",
+      "logBytes": 152379,
+      "logSha256": "5786dbf4fd1f2e86782d32a9f078ad856f231028957e4b610e3f71703ac706a9",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/toolchain-command.test.mjs",
+          "logLine": 468,
+          "tests": 21,
+          "suites": 0,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 172.8539
+        },
+        {
+          "step": "node --test --test-name-pattern=\"WASM|WASI|WebAssembly|wasm\" tests/compiler-extended-targets.test.mjs",
+          "logLine": 533,
+          "tests": 7,
+          "suites": 0,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 6943.4403
+        },
+        {
+          "step": "node --test tests/wasm-runtime.test.mjs tests/wasm-cli.test.mjs tests/wasm-policy.test.mjs",
+          "logLine": 1335,
+          "tests": 129,
+          "suites": 0,
+          "pass": 129,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 8503.5896
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 1760,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3685.2999
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831368,
+      "runAttempt": 1,
+      "jobId": 144451144346,
+      "name": ".github/workflows/compact-targets.yml: compact",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831368/job/144451144346",
+      "log": "repaired-4bc2457/trusted/014.response.log",
+      "logBytes": 2596097,
+      "logSha256": "96d371cac6db172aea1310a241821d0f452629ef91841c31b8d042ec82a8ba8a",
+      "tapSummaries": [
+        {
+          "step": "mkdir -p .build/compact-proof",
+          "logLine": 25558,
+          "tests": 139,
+          "suites": 0,
+          "pass": 139,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5757.295905
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485249828,
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485249828",
+      "log": "repaired-4bc2457/trusted/026.response.log",
+      "logBytes": 116041,
+      "logSha256": "709fc6dd6cfaa5703e9bdb242606a70b055347f34dd90c15eb59b5eb9ab376b1",
+      "tapSummaries": [
+        {
+          "step": "xvfb-run -a npm run test:bundle:sdl-native",
+          "logLine": 1199,
+          "tests": 39,
+          "suites": 0,
+          "pass": 39,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 9124.631655
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs",
+          "logLine": 1275,
+          "tests": 10,
+          "suites": 0,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 395.165719
+        },
+        {
+          "step": "xvfb-run -a npm run test:compiler:sdl-native",
+          "logLine": 1378,
+          "tests": 13,
+          "suites": 0,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5343.631248
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485342067,
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL ARMv7 CPU execution",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485342067",
+      "log": "repaired-4bc2457/trusted/029.response.log",
+      "logBytes": 178597,
+      "logSha256": "6fb5289e3394c9838d6aa0b64efca2a9e944d8e5c15b5c00a5b1d300620cfb33",
+      "tapSummaries": [
+        {
+          "step": "xvfb-run -a npm run test:bundle:sdl-native",
+          "logLine": 1928,
+          "tests": 39,
+          "suites": 0,
+          "pass": 38,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 43032.258078
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1844,
+          "text": "ok 15 - native Linux SDLIDE package preserves binary identity, relocates and runs twice without its input stage # SKIP This installed SDLIDE child-execution gate requires native Linux and XDG_DATA_HOME isolation; emulated child launching, macOS and Windows require their separate qualification"
+        }
+      ]
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485334932,
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL linux-x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485334932",
+      "log": "repaired-4bc2457/trusted/028.response.log",
+      "logBytes": 211246,
+      "logSha256": "4f70b9559aec5996092d33d211586e555fde1e955a42019aa38c1569e67ce196",
+      "tapSummaries": [
+        {
+          "step": "xvfb-run -a npm run test:bundle:sdl-native",
+          "logLine": 1188,
+          "tests": 39,
+          "suites": 0,
+          "pass": 39,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 9931.469726
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs",
+          "logLine": 1710,
+          "tests": 10,
+          "suites": 0,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 250.699582
+        },
+        {
+          "step": "xvfb-run -a npm run test:compiler:sdl-native",
+          "logLine": 1813,
+          "tests": 13,
+          "suites": 0,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4829.224114
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485359683,
+      "name": ".github/workflows/sdl-bundles.yml: Full SDL single offline HTML page",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485359683",
+      "log": "repaired-4bc2457/trusted/031.response.log",
+      "logBytes": 247453,
+      "logSha256": "b33c0414b23e6229b18bc64aad8f52709796c4da6eae5990c7b516498bacbc21",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 1913,
+          "tests": 23,
+          "suites": 0,
+          "pass": 23,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1642.077487
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2018,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 17193.895109
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2123,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 25064.043821
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2228,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 20736.786221
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2274,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 9666.996377
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2320,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 13023.880945
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2366,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 12337.44269
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2520,
+          "tests": 23,
+          "suites": 0,
+          "pass": 23,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 6829.217539
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2536,
+          "tests": 1,
+          "suites": 0,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 321.413473
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2630,
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 45637.022723
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2724,
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 86018.761381
+        },
+        {
+          "step": "node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs",
+          "logLine": 2818,
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 48723.75263
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485343720,
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485343720",
+      "log": "repaired-4bc2457/trusted/030.response.log",
+      "logBytes": 145519,
+      "logSha256": "318ce4dcca11327df9fc86c7f660d81a53706b359a86bb0fd894b615fa423c30",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/sdl-child-launch.test.mjs",
+          "logLine": 1138,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1755.1121
+        },
+        {
+          "step": "node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 1438,
+          "tests": 47,
+          "suites": 0,
+          "pass": 42,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 5,
+          "todo": 0,
+          "duration_ms": 9367.4577
+        },
+        {
+          "step": "node --test tests/sdl-launcher-windows-lifetime.test.mjs",
+          "logLine": 1494,
+          "tests": 4,
+          "suites": 0,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1397.1594
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1276,
+          "text": "ok 11 - the compatibility link survives real ZIP extraction and moving the whole app # SKIP macOS ZIP symlink extraction is qualified on POSIX hosts"
+        },
+        {
+          "logLine": 1282,
+          "text": "ok 12 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 1372,
+          "text": "ok 27 - native entry descriptor rejects truncation, path escapes, controls and trailing data # SKIP POSIX native launcher checks require Linux or macOS"
+        },
+        {
+          "logLine": 1378,
+          "text": "ok 28 - Linux binary package retains resources after editor exit and preserves the editor status # SKIP Linux subreaper topology"
+        },
+        {
+          "logLine": 1384,
+          "text": "ok 29 - Linux binary package forwards termination to descendants after the editor has exited # SKIP Linux subreaper topology"
+        }
+      ]
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485247964,
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485247964",
+      "log": "repaired-4bc2457/trusted/025.response.log",
+      "logBytes": 168740,
+      "logSha256": "280af858da877d42137fcc3487eea045a78c505334dfcfdbd454199fb4451814",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/sdl-child-launch.test.mjs",
+          "logLine": 1262,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5744.69775
+        },
+        {
+          "step": "node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 1567,
+          "tests": 48,
+          "suites": 0,
+          "pass": 46,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 2,
+          "todo": 0,
+          "duration_ms": 8381.554834
+        },
+        {
+          "step": "npm run test:compiler:sdl-native",
+          "logLine": 1673,
+          "tests": 13,
+          "suites": 0,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 15844.178958
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1507,
+          "text": "ok 28 - Linux binary package retains resources after editor exit and preserves the editor status # SKIP Linux subreaper topology"
+        },
+        {
+          "logLine": 1513,
+          "text": "ok 29 - Linux binary package forwards termination to descendants after the editor has exited # SKIP Linux subreaper topology"
+        }
+      ]
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485362285,
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL windows-x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485362285",
+      "log": "repaired-4bc2457/trusted/032.response.log",
+      "logBytes": 140401,
+      "logSha256": "31fb1104449ab0a4610809cb07df2f01d883de094be74200227400d707d3c0f9",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/sdl-child-launch.test.mjs",
+          "logLine": 1113,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1200.9035
+        },
+        {
+          "step": "node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 1413,
+          "tests": 47,
+          "suites": 0,
+          "pass": 42,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 5,
+          "todo": 0,
+          "duration_ms": 7966.2555
+        },
+        {
+          "step": "node --test tests/sdl-launcher-windows-lifetime.test.mjs",
+          "logLine": 1463,
+          "tests": 4,
+          "suites": 0,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1365.1608
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1251,
+          "text": "ok 11 - the compatibility link survives real ZIP extraction and moving the whole app # SKIP macOS ZIP symlink extraction is qualified on POSIX hosts"
+        },
+        {
+          "logLine": 1257,
+          "text": "ok 12 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 1347,
+          "text": "ok 27 - native entry descriptor rejects truncation, path escapes, controls and trailing data # SKIP POSIX native launcher checks require Linux or macOS"
+        },
+        {
+          "logLine": 1353,
+          "text": "ok 28 - Linux binary package retains resources after editor exit and preserves the editor status # SKIP Linux subreaper topology"
+        },
+        {
+          "logLine": 1359,
+          "text": "ok 29 - Linux binary package forwards termination to descendants after the editor has exited # SKIP Linux subreaper topology"
+        }
+      ]
+    },
+    {
+      "runId": 47161831180,
+      "runAttempt": 2,
+      "jobId": 144485250353,
+      "name": ".github/workflows/sdl-bundles.yml: Full native SDL macos-x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831180/job/144485250353",
+      "log": "repaired-4bc2457/trusted/027.response.log",
+      "logBytes": 175982,
+      "logSha256": "ca940b216c502daba19fabe691e841a8fe7d4048f4729259abd4e78c81b4cb2d",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/sdl-child-launch.test.mjs",
+          "logLine": 1307,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 7661.597073
+        },
+        {
+          "step": "node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 1612,
+          "tests": 48,
+          "suites": 0,
+          "pass": 46,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 2,
+          "todo": 0,
+          "duration_ms": 13184.843047
+        },
+        {
+          "step": "npm run test:compiler:sdl-native",
+          "logLine": 1718,
+          "tests": 13,
+          "suites": 0,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 29107.675909
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1552,
+          "text": "ok 28 - Linux binary package retains resources after editor exit and preserves the editor status # SKIP Linux subreaper topology"
+        },
+        {
+          "logLine": 1558,
+          "text": "ok 29 - Linux binary package forwards termination to descendants after the editor has exited # SKIP Linux subreaper topology"
+        }
+      ]
+    },
+    {
+      "runId": 47161831307,
+      "runAttempt": 2,
+      "jobId": 144486980993,
+      "name": ".github/workflows/cpu-emulation.yml: linux-armv7 on cortex-a7",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831307/job/144486980993",
+      "log": "repaired-4bc2457/trusted/036.response.log",
+      "logBytes": 1104491,
+      "logSha256": "dd7a79ce409572f098197a3d1bc9136a314deeb8f882aac6fd7bd13bc7e98f87",
+      "tapSummaries": [
+        {
+          "step": "npm test",
+          "logLine": 3145,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 12825.97486
+        },
+        {
+          "step": "npm test",
+          "logLine": 3839,
+          "tests": 114,
+          "suites": 0,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 371.380722
+        },
+        {
+          "step": "npm test",
+          "logLine": 6656,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 13938.921003
+        },
+        {
+          "step": "npm run test:native",
+          "logLine": 7223,
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3953.768125
+        },
+        {
+          "step": "python3 scripts/run-compiler-cpu-tests.py --target linux-armv7 \\",
+          "logLine": 15824,
+          "tests": 1430,
+          "suites": 0,
+          "pass": 1430,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 199231.318266
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1837,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 5348,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        }
+      ]
+    },
+    {
+      "runId": 47161831307,
+      "runAttempt": 2,
+      "jobId": 144486984037,
+      "name": ".github/workflows/cpu-emulation.yml: linux-arm64 on cortex-a53",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831307/job/144486984037",
+      "log": "repaired-4bc2457/trusted/037.response.log",
+      "logBytes": 1108070,
+      "logSha256": "24fb2b5c3c6e63d7ff4e76b14b9e44ba21b19bf6f7bd1dd842a80c0b71fea0b0",
+      "tapSummaries": [
+        {
+          "step": "npm test",
+          "logLine": 3167,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 14437.840428
+        },
+        {
+          "step": "npm test",
+          "logLine": 3861,
+          "tests": 114,
+          "suites": 0,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 369.495981
+        },
+        {
+          "step": "npm test",
+          "logLine": 6678,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 12667.611633
+        },
+        {
+          "step": "npm run test:native",
+          "logLine": 7252,
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3280.732414
+        },
+        {
+          "step": "python3 scripts/run-compiler-cpu-tests.py --target linux-arm64 \\",
+          "logLine": 15853,
+          "tests": 1430,
+          "suites": 0,
+          "pass": 1430,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 188567.908704
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1859,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 5370,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451162684,
+      "name": ".github/workflows/ci.yml: Native x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451162684",
+      "log": "repaired-4bc2457/trusted/039.response.log",
+      "logBytes": 1993809,
+      "logSha256": "79208b348c8c9db7caff3acabef96edfe42d506f1e3634d76d2d370c330b3250",
+      "tapSummaries": [
+        {
+          "step": "npm test",
+          "logLine": 3039,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 17905.775694
+        },
+        {
+          "step": "npm test",
+          "logLine": 3733,
+          "tests": 114,
+          "suites": 0,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 567.750448
+        },
+        {
+          "step": "npm test",
+          "logLine": 6550,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 17110.131329
+        },
+        {
+          "step": "npm run test:native",
+          "logLine": 7101,
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2111.554785
+        },
+        {
+          "step": "npm run test:compiler",
+          "logLine": 19954,
+          "tests": 2139,
+          "suites": 0,
+          "pass": 2100,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 39,
+          "todo": 0,
+          "duration_ms": 401143.476612
+        },
+        {
+          "step": "npm run test:compiler",
+          "logLine": 28570,
+          "tests": 1433,
+          "suites": 0,
+          "pass": 1433,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 161990.310586
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1731,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 5242,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 10930,
+          "text": "ok 636 - real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes # SKIP ACK C and an independent DOS CPU emulator are required"
+        },
+        {
+          "logLine": 10984,
+          "text": "ok 645 - live: exported EM22 runs on em_int with exact output, status and host agreement # SKIP set ACK_EM_ROOT to an ACK build with em22 and em_int"
+        },
+        {
+          "logLine": 11050,
+          "text": "ok 656 - live: exported EM runs identically on em_int, linux386 and the host compact build # SKIP set ACK_EM_ROOT to an ACK build with em44 and em_int"
+        },
+        {
+          "logLine": 16792,
+          "text": "ok 1613 - real binary64 firmware builds for arduino-nano with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16798,
+          "text": "ok 1614 - real binary64 firmware builds for arduino-mega with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16804,
+          "text": "ok 1615 - real binary64 firmware builds for atmega168p with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16810,
+          "text": "ok 1616 - ATmega168P rejects an oversized real ELF before replacing an existing HEX # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16816,
+          "text": "ok 1617 - real wasm32-wasi command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16822,
+          "text": "ok 1618 - real wasm32-wasi command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16828,
+          "text": "ok 1619 - real wasm32-brickwright command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16834,
+          "text": "ok 1620 - real wasm32-brickwright command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16840,
+          "text": "ok 1621 - Brickwright WASM uses independent typed host callbacks and refuses missing hosts # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16846,
+          "text": "ok 1622 - WASI console GPIO reports an execution failure instead of simulated hardware # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16852,
+          "text": "ok 1623 - unexpected WASM imports and invalid memory bounds cannot replace an existing artifact # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 17320,
+          "text": "ok 1701 - direct cross API accepts an existing build-directory C input without replacing it # SKIP"
+        },
+        {
+          "logLine": 17326,
+          "text": "ok 1702 - RP2040 binary64 C99 builds validated ELF and raw SRAM image # SKIP"
+        },
+        {
+          "logLine": 17332,
+          "text": "ok 1703 - actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic # SKIP"
+        },
+        {
+          "logLine": 17338,
+          "text": "ok 1704 - actual RP2040 execution exposes GPIO writes, toggle and blocking delay # SKIP"
+        },
+        {
+          "logLine": 17344,
+          "text": "ok 1705 - actual RP2040 bounds errors return failure instead of a successful halt # SKIP"
+        },
+        {
+          "logLine": 17350,
+          "text": "ok 1706 - RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds # SKIP"
+        },
+        {
+          "logLine": 17356,
+          "text": "ok 1707 - actual RV32 binary64 machine code matches the independent host C output # SKIP"
+        },
+        {
+          "logLine": 17362,
+          "text": "ok 1708 - actual RV32 runtime bounds failures cannot count as execution success # SKIP"
+        },
+        {
+          "logLine": 17374,
+          "text": "ok 1710 - amigacpm directly compiles and executes array/control flow on its CPU # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17380,
+          "text": "ok 1711 - ataritos directly compiles and executes array/control flow on its CPU # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17386,
+          "text": "ok 1712 - bk10dx directly compiles and executes array/control flow on its CPU # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17392,
+          "text": "ok 1713 - unixv7 directly compiles and executes array/control flow on its CPU # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17398,
+          "text": "ok 1714 - amigacpm signed32 arithmetic agrees with the real BBC interpreter # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17404,
+          "text": "ok 1715 - ataritos signed32 arithmetic agrees with the real BBC interpreter # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17410,
+          "text": "ok 1716 - bk10dx signed32 arithmetic agrees with the real BBC interpreter # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17416,
+          "text": "ok 1717 - unixv7 signed32 arithmetic agrees with the real BBC interpreter # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17422,
+          "text": "ok 1718 - amigacpm rejects arithmetic failures explicitly at runtime # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17428,
+          "text": "ok 1719 - ataritos rejects arithmetic failures explicitly at runtime # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17434,
+          "text": "ok 1720 - bk10dx rejects arithmetic failures explicitly at runtime # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17440,
+          "text": "ok 1721 - unixv7 rejects arithmetic failures explicitly at runtime # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17446,
+          "text": "ok 1722 - TOS packer requires retained relocations and rejects misaligned fixups # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17452,
+          "text": "ok 1723 - BK packer rejects unresolved ACK objects and a stack-overlapping image # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17470,
+          "text": "ok 1726 - the UnixV7 CPU oracle aligns its initial stack for both filename lengths # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17476,
+          "text": "ok 1727 - BK startup reports its EIS ROM prerequisite before running on an unsupported machine # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17848,
+          "text": "ok 1789 - Windows reports its unqualified native descriptor boundary before spawn # SKIP Windows-only boundary"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451163298,
+      "name": ".github/workflows/ci.yml: source",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451163298",
+      "log": "repaired-4bc2457/trusted/040.response.log",
+      "logBytes": 428176,
+      "logSha256": "ca90bb8fe8c6580f1de2adfa793166b3f25877279296f55049ccf247176ece36",
+      "tapSummaries": [
+        {
+          "step": "npm test",
+          "logLine": 2951,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 13999.590212
+        },
+        {
+          "step": "node --test .github/tests/*.test.mjs",
+          "logLine": 3649,
+          "tests": 114,
+          "suites": 0,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 388.303457
+        },
+        {
+          "step": "node .github/scripts/check-vendor-export.mjs",
+          "logLine": 6470,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 12527.46688
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1643,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 5162,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451163346,
+      "name": ".github/workflows/ci.yml: Native arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451163346",
+      "log": "repaired-4bc2457/trusted/041.response.log",
+      "logBytes": 1997223,
+      "logSha256": "406834ecaf1b7d7715eb28cd97f7f659aa8b5cbaffa60ca29b53c8cf58623613",
+      "tapSummaries": [
+        {
+          "step": "npm test",
+          "logLine": 3036,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 17208.88697
+        },
+        {
+          "step": "npm test",
+          "logLine": 3730,
+          "tests": 114,
+          "suites": 0,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 510.961943
+        },
+        {
+          "step": "npm test",
+          "logLine": 6547,
+          "tests": 466,
+          "suites": 0,
+          "pass": 465,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 16880.71611
+        },
+        {
+          "step": "npm run test:native",
+          "logLine": 7105,
+          "tests": 87,
+          "suites": 0,
+          "pass": 87,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1774.140517
+        },
+        {
+          "step": "npm run test:compiler",
+          "logLine": 19958,
+          "tests": 2139,
+          "suites": 0,
+          "pass": 2100,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 39,
+          "todo": 0,
+          "duration_ms": 337047.852377
+        },
+        {
+          "step": "npm run test:compiler",
+          "logLine": 28574,
+          "tests": 1433,
+          "suites": 0,
+          "pass": 1433,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 131577.761569
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 1728,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 5239,
+          "text": "ok 233 - native macOS seals the compatibility link and verifies it after archiving and relocation # SKIP native codesign and ditto require macOS"
+        },
+        {
+          "logLine": 10934,
+          "text": "ok 636 - real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes # SKIP ACK C and an independent DOS CPU emulator are required"
+        },
+        {
+          "logLine": 10988,
+          "text": "ok 645 - live: exported EM22 runs on em_int with exact output, status and host agreement # SKIP set ACK_EM_ROOT to an ACK build with em22 and em_int"
+        },
+        {
+          "logLine": 11054,
+          "text": "ok 656 - live: exported EM runs identically on em_int, linux386 and the host compact build # SKIP set ACK_EM_ROOT to an ACK build with em44 and em_int"
+        },
+        {
+          "logLine": 16796,
+          "text": "ok 1613 - real binary64 firmware builds for arduino-nano with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16802,
+          "text": "ok 1614 - real binary64 firmware builds for arduino-mega with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16808,
+          "text": "ok 1615 - real binary64 firmware builds for atmega168p with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16814,
+          "text": "ok 1616 - ATmega168P rejects an oversized real ELF before replacing an existing HEX # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 16820,
+          "text": "ok 1617 - real wasm32-wasi command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16826,
+          "text": "ok 1618 - real wasm32-wasi command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16832,
+          "text": "ok 1619 - real wasm32-brickwright command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16838,
+          "text": "ok 1620 - real wasm32-brickwright command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16844,
+          "text": "ok 1621 - Brickwright WASM uses independent typed host callbacks and refuses missing hosts # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16850,
+          "text": "ok 1622 - WASI console GPIO reports an execution failure instead of simulated hardware # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 16856,
+          "text": "ok 1623 - unexpected WASM imports and invalid memory bounds cannot replace an existing artifact # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 17324,
+          "text": "ok 1701 - direct cross API accepts an existing build-directory C input without replacing it # SKIP"
+        },
+        {
+          "logLine": 17330,
+          "text": "ok 1702 - RP2040 binary64 C99 builds validated ELF and raw SRAM image # SKIP"
+        },
+        {
+          "logLine": 17336,
+          "text": "ok 1703 - actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic # SKIP"
+        },
+        {
+          "logLine": 17342,
+          "text": "ok 1704 - actual RP2040 execution exposes GPIO writes, toggle and blocking delay # SKIP"
+        },
+        {
+          "logLine": 17348,
+          "text": "ok 1705 - actual RP2040 bounds errors return failure instead of a successful halt # SKIP"
+        },
+        {
+          "logLine": 17354,
+          "text": "ok 1706 - RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds # SKIP"
+        },
+        {
+          "logLine": 17360,
+          "text": "ok 1707 - actual RV32 binary64 machine code matches the independent host C output # SKIP"
+        },
+        {
+          "logLine": 17366,
+          "text": "ok 1708 - actual RV32 runtime bounds failures cannot count as execution success # SKIP"
+        },
+        {
+          "logLine": 17378,
+          "text": "ok 1710 - amigacpm directly compiles and executes array/control flow on its CPU # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17384,
+          "text": "ok 1711 - ataritos directly compiles and executes array/control flow on its CPU # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17390,
+          "text": "ok 1712 - bk10dx directly compiles and executes array/control flow on its CPU # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17396,
+          "text": "ok 1713 - unixv7 directly compiles and executes array/control flow on its CPU # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17402,
+          "text": "ok 1714 - amigacpm signed32 arithmetic agrees with the real BBC interpreter # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17408,
+          "text": "ok 1715 - ataritos signed32 arithmetic agrees with the real BBC interpreter # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17414,
+          "text": "ok 1716 - bk10dx signed32 arithmetic agrees with the real BBC interpreter # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17420,
+          "text": "ok 1717 - unixv7 signed32 arithmetic agrees with the real BBC interpreter # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17426,
+          "text": "ok 1718 - amigacpm rejects arithmetic failures explicitly at runtime # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17432,
+          "text": "ok 1719 - ataritos rejects arithmetic failures explicitly at runtime # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17438,
+          "text": "ok 1720 - bk10dx rejects arithmetic failures explicitly at runtime # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17444,
+          "text": "ok 1721 - unixv7 rejects arithmetic failures explicitly at runtime # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17450,
+          "text": "ok 1722 - TOS packer requires retained relocations and rejects misaligned fixups # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17456,
+          "text": "ok 1723 - BK packer rejects unresolved ACK objects and a stack-overlapping image # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17474,
+          "text": "ok 1726 - the UnixV7 CPU oracle aligns its initial stack for both filename lengths # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17480,
+          "text": "ok 1727 - BK startup reports its EIS ROM prerequisite before running on an unsupported machine # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 17852,
+          "text": "ok 1789 - Windows reports its unqualified native descriptor boundary before spawn # SKIP Windows-only boundary"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451163504,
+      "name": ".github/workflows/ci.yml: board-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451163504",
+      "log": "repaired-4bc2457/trusted/042.response.log",
+      "logBytes": 13607,
+      "logSha256": "a4e3a78f8d128352e2053349ac585cc2c14e836e4e00ba820c494d5feb1d739a",
+      "tapSummaries": [],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451163948,
+      "name": ".github/workflows/ci.yml: imported-history",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451163948",
+      "log": "repaired-4bc2457/trusted/043.response.log",
+      "logBytes": 34223,
+      "logSha256": "67375b71d52e6b581084b04eadd1561a56488a01898b7338969e51fa6ede1318",
+      "tapSummaries": [],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144451192511,
+      "name": ".github/workflows/ci.yml: wasm",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144451192511",
+      "log": "repaired-4bc2457/trusted/044.response.log",
+      "logBytes": 920403,
+      "logSha256": "d900e63895400c4039f686f0a42601a4bc701adbd2da21073062cbd82f4402d6",
+      "tapSummaries": [
+        {
+          "step": "npm run test:wasm",
+          "logLine": 3146,
+          "tests": 225,
+          "suites": 0,
+          "pass": 225,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 15054.44831
+        },
+        {
+          "step": "npm run test:parity",
+          "logLine": 3230,
+          "tests": 11,
+          "suites": 0,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 841.883074
+        },
+        {
+          "step": "npm run test:compiler:wasm-parity",
+          "logLine": 11192,
+          "tests": 1324,
+          "suites": 0,
+          "pass": 1324,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 191992.204064
+        },
+        {
+          "step": "npm run test:external-corpus:parity",
+          "logLine": 11300,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2007.374149
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 11500,
+          "tests": 18,
+          "suites": 0,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 10587.748084
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 11586,
+          "tests": 12,
+          "suites": 0,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3256.564182
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 11840,
+          "tests": 40,
+          "suites": 0,
+          "pass": 40,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 9289.671571
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 12094,
+          "tests": 40,
+          "suites": 0,
+          "pass": 40,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 22901.918832
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 12348,
+          "tests": 40,
+          "suites": 0,
+          "pass": 40,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 15716.59545
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 12394,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4989.003597
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 12440,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 7960.35094
+        },
+        {
+          "step": "npm run test:browser",
+          "logLine": 12486,
+          "tests": 6,
+          "suites": 0,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 6630.778743
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542027,
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows ARM64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542027",
+      "log": "repaired-4bc2457/trusted/045.response.log",
+      "logBytes": 424788,
+      "logSha256": "c6c2668074c7aeede70a538a10801256fd003696ec9fc501271c042db19affcd",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs",
+          "logLine": 5505,
+          "tests": 889,
+          "suites": 0,
+          "pass": 888,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 340418.5871
+        },
+        {
+          "step": "node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 5629,
+          "tests": 18,
+          "suites": 0,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 380.1267
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 5007,
+          "text": "ok 807 - regular-file checks follow symlinks and reject device aliases # SKIP"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542148,
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542148",
+      "log": "repaired-4bc2457/trusted/046.response.log",
+      "logBytes": 1503507,
+      "logSha256": "6dc1b5c9e0fe1713f692f06c7aaf1f73a68a85f207df51b0bdeeaa366a165749",
+      "tapSummaries": [
+        {
+          "step": "set -o pipefail",
+          "logLine": 13014,
+          "tests": 2139,
+          "suites": 0,
+          "pass": 2097,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 42,
+          "todo": 0,
+          "duration_ms": 457549.843583
+        },
+        {
+          "step": "set -o pipefail",
+          "logLine": 20981,
+          "tests": 1324,
+          "suites": 0,
+          "pass": 1324,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 187876.521834
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 2610,
+          "text": "ok 406 - compact integer output matches the independently executing native BBC BASIC interpreter # SKIP native interpreter unavailable"
+        },
+        {
+          "logLine": 3990,
+          "text": "ok 636 - real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes # SKIP ACK C and an independent DOS CPU emulator are required"
+        },
+        {
+          "logLine": 4044,
+          "text": "ok 645 - live: exported EM22 runs on em_int with exact output, status and host agreement # SKIP set ACK_EM_ROOT to an ACK build with em22 and em_int"
+        },
+        {
+          "logLine": 4110,
+          "text": "ok 656 - live: exported EM runs identically on em_int, linux386 and the host compact build # SKIP set ACK_EM_ROOT to an ACK build with em44 and em_int"
+        },
+        {
+          "logLine": 9852,
+          "text": "ok 1613 - real binary64 firmware builds for arduino-nano with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9858,
+          "text": "ok 1614 - real binary64 firmware builds for arduino-mega with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9864,
+          "text": "ok 1615 - real binary64 firmware builds for atmega168p with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9870,
+          "text": "ok 1616 - ATmega168P rejects an oversized real ELF before replacing an existing HEX # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9876,
+          "text": "ok 1617 - real wasm32-wasi command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9882,
+          "text": "ok 1618 - real wasm32-wasi command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9888,
+          "text": "ok 1619 - real wasm32-brickwright command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9894,
+          "text": "ok 1620 - real wasm32-brickwright command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9900,
+          "text": "ok 1621 - Brickwright WASM uses independent typed host callbacks and refuses missing hosts # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9906,
+          "text": "ok 1622 - WASI console GPIO reports an execution failure instead of simulated hardware # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9912,
+          "text": "ok 1623 - unexpected WASM imports and invalid memory bounds cannot replace an existing artifact # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 10380,
+          "text": "ok 1701 - direct cross API accepts an existing build-directory C input without replacing it # SKIP"
+        },
+        {
+          "logLine": 10386,
+          "text": "ok 1702 - RP2040 binary64 C99 builds validated ELF and raw SRAM image # SKIP"
+        },
+        {
+          "logLine": 10392,
+          "text": "ok 1703 - actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic # SKIP"
+        },
+        {
+          "logLine": 10398,
+          "text": "ok 1704 - actual RP2040 execution exposes GPIO writes, toggle and blocking delay # SKIP"
+        },
+        {
+          "logLine": 10404,
+          "text": "ok 1705 - actual RP2040 bounds errors return failure instead of a successful halt # SKIP"
+        },
+        {
+          "logLine": 10410,
+          "text": "ok 1706 - RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds # SKIP"
+        },
+        {
+          "logLine": 10416,
+          "text": "ok 1707 - actual RV32 binary64 machine code matches the independent host C output # SKIP"
+        },
+        {
+          "logLine": 10422,
+          "text": "ok 1708 - actual RV32 runtime bounds failures cannot count as execution success # SKIP"
+        },
+        {
+          "logLine": 10434,
+          "text": "ok 1710 - amigacpm directly compiles and executes array/control flow on its CPU # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10440,
+          "text": "ok 1711 - ataritos directly compiles and executes array/control flow on its CPU # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10446,
+          "text": "ok 1712 - bk10dx directly compiles and executes array/control flow on its CPU # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10452,
+          "text": "ok 1713 - unixv7 directly compiles and executes array/control flow on its CPU # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10458,
+          "text": "ok 1714 - amigacpm signed32 arithmetic agrees with the real BBC interpreter # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10464,
+          "text": "ok 1715 - ataritos signed32 arithmetic agrees with the real BBC interpreter # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10470,
+          "text": "ok 1716 - bk10dx signed32 arithmetic agrees with the real BBC interpreter # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10476,
+          "text": "ok 1717 - unixv7 signed32 arithmetic agrees with the real BBC interpreter # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10482,
+          "text": "ok 1718 - amigacpm rejects arithmetic failures explicitly at runtime # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10488,
+          "text": "ok 1719 - ataritos rejects arithmetic failures explicitly at runtime # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10494,
+          "text": "ok 1720 - bk10dx rejects arithmetic failures explicitly at runtime # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10500,
+          "text": "ok 1721 - unixv7 rejects arithmetic failures explicitly at runtime # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10506,
+          "text": "ok 1722 - TOS packer requires retained relocations and rejects misaligned fixups # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10512,
+          "text": "ok 1723 - BK packer rejects unresolved ACK objects and a stack-overlapping image # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10530,
+          "text": "ok 1726 - the UnixV7 CPU oracle aligns its initial stack for both filename lengths # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10536,
+          "text": "ok 1727 - BK startup reports its EIS ROM prerequisite before running on an unsupported machine # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10668,
+          "text": "ok 1749 - generated graphics code executes all operations under ASan/UBSan # SKIP Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host"
+        },
+        {
+          "logLine": 10908,
+          "text": "ok 1789 - Windows reports its unqualified native descriptor boundary before spawn # SKIP Windows-only boundary"
+        },
+        {
+          "logLine": 12234,
+          "text": "ok 2010 - every SDK adapter preserves the full C99 program stdout against real native BBC BASIC # SKIP native interpreter unavailable"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542153,
+      "name": ".github/workflows/ci.yml: Native compiled C on macOS x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542153",
+      "log": "repaired-4bc2457/trusted/047.response.log",
+      "logBytes": 1501234,
+      "logSha256": "d30f6701bb36faa6f8893a34cdb6d97311182e91a9b6bb48c99ec92fd7b1e553",
+      "tapSummaries": [
+        {
+          "step": "set -o pipefail",
+          "logLine": 13013,
+          "tests": 2139,
+          "suites": 0,
+          "pass": 2097,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 42,
+          "todo": 0,
+          "duration_ms": 601489.989864
+        },
+        {
+          "step": "set -o pipefail",
+          "logLine": 20980,
+          "tests": 1324,
+          "suites": 0,
+          "pass": 1324,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 215534.408214
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 2609,
+          "text": "ok 406 - compact integer output matches the independently executing native BBC BASIC interpreter # SKIP native interpreter unavailable"
+        },
+        {
+          "logLine": 3989,
+          "text": "ok 636 - real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes # SKIP ACK C and an independent DOS CPU emulator are required"
+        },
+        {
+          "logLine": 4043,
+          "text": "ok 645 - live: exported EM22 runs on em_int with exact output, status and host agreement # SKIP set ACK_EM_ROOT to an ACK build with em22 and em_int"
+        },
+        {
+          "logLine": 4109,
+          "text": "ok 656 - live: exported EM runs identically on em_int, linux386 and the host compact build # SKIP set ACK_EM_ROOT to an ACK build with em44 and em_int"
+        },
+        {
+          "logLine": 9851,
+          "text": "ok 1613 - real binary64 firmware builds for arduino-nano with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9857,
+          "text": "ok 1614 - real binary64 firmware builds for arduino-mega with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9863,
+          "text": "ok 1615 - real binary64 firmware builds for atmega168p with bounded resources # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9869,
+          "text": "ok 1616 - ATmega168P rejects an oversized real ELF before replacing an existing HEX # SKIP AVR binary64 compiler unavailable"
+        },
+        {
+          "logLine": 9875,
+          "text": "ok 1617 - real wasm32-wasi command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9881,
+          "text": "ok 1618 - real wasm32-wasi command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9887,
+          "text": "ok 1619 - real wasm32-brickwright command executes independent BASIC string, number and control flow # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9893,
+          "text": "ok 1620 - real wasm32-brickwright command handles BASIC ON ERROR with standalone Emscripten Wasm # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9899,
+          "text": "ok 1621 - Brickwright WASM uses independent typed host callbacks and refuses missing hosts # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9905,
+          "text": "ok 1622 - WASI console GPIO reports an execution failure instead of simulated hardware # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 9911,
+          "text": "ok 1623 - unexpected WASM imports and invalid memory bounds cannot replace an existing artifact # SKIP WASI compiler unavailable"
+        },
+        {
+          "logLine": 10379,
+          "text": "ok 1701 - direct cross API accepts an existing build-directory C input without replacing it # SKIP"
+        },
+        {
+          "logLine": 10385,
+          "text": "ok 1702 - RP2040 binary64 C99 builds validated ELF and raw SRAM image # SKIP"
+        },
+        {
+          "logLine": 10391,
+          "text": "ok 1703 - actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic # SKIP"
+        },
+        {
+          "logLine": 10397,
+          "text": "ok 1704 - actual RP2040 execution exposes GPIO writes, toggle and blocking delay # SKIP"
+        },
+        {
+          "logLine": 10403,
+          "text": "ok 1705 - actual RP2040 bounds errors return failure instead of a successful halt # SKIP"
+        },
+        {
+          "logLine": 10409,
+          "text": "ok 1706 - RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds # SKIP"
+        },
+        {
+          "logLine": 10415,
+          "text": "ok 1707 - actual RV32 binary64 machine code matches the independent host C output # SKIP"
+        },
+        {
+          "logLine": 10421,
+          "text": "ok 1708 - actual RV32 runtime bounds failures cannot count as execution success # SKIP"
+        },
+        {
+          "logLine": 10433,
+          "text": "ok 1710 - amigacpm directly compiles and executes array/control flow on its CPU # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10439,
+          "text": "ok 1711 - ataritos directly compiles and executes array/control flow on its CPU # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10445,
+          "text": "ok 1712 - bk10dx directly compiles and executes array/control flow on its CPU # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10451,
+          "text": "ok 1713 - unixv7 directly compiles and executes array/control flow on its CPU # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10457,
+          "text": "ok 1714 - amigacpm signed32 arithmetic agrees with the real BBC interpreter # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10463,
+          "text": "ok 1715 - ataritos signed32 arithmetic agrees with the real BBC interpreter # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10469,
+          "text": "ok 1716 - bk10dx signed32 arithmetic agrees with the real BBC interpreter # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10475,
+          "text": "ok 1717 - unixv7 signed32 arithmetic agrees with the real BBC interpreter # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10481,
+          "text": "ok 1718 - amigacpm rejects arithmetic failures explicitly at runtime # SKIP amigacpm compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10487,
+          "text": "ok 1719 - ataritos rejects arithmetic failures explicitly at runtime # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10493,
+          "text": "ok 1720 - bk10dx rejects arithmetic failures explicitly at runtime # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10499,
+          "text": "ok 1721 - unixv7 rejects arithmetic failures explicitly at runtime # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10505,
+          "text": "ok 1722 - TOS packer requires retained relocations and rejects misaligned fixups # SKIP ataritos compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10511,
+          "text": "ok 1723 - BK packer rejects unresolved ACK objects and a stack-overlapping image # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10529,
+          "text": "ok 1726 - the UnixV7 CPU oracle aligns its initial stack for both filename lengths # SKIP unixv7 compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10535,
+          "text": "ok 1727 - BK startup reports its EIS ROM prerequisite before running on an unsupported machine # SKIP bk10dx compiler/CPU oracle unavailable"
+        },
+        {
+          "logLine": 10667,
+          "text": "ok 1749 - generated graphics code executes all operations under ASan/UBSan # SKIP Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host"
+        },
+        {
+          "logLine": 10907,
+          "text": "ok 1789 - Windows reports its unqualified native descriptor boundary before spawn # SKIP Windows-only boundary"
+        },
+        {
+          "logLine": 12233,
+          "text": "ok 2010 - every SDK adapter preserves the full C99 program stdout against real native BBC BASIC # SKIP native interpreter unavailable"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542156,
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542156",
+      "log": "repaired-4bc2457/trusted/048.response.log",
+      "logBytes": 67040,
+      "logSha256": "dbce7f8604330bb47ddc27d115b590c4bac4e27aaf5f6c6e407ceef313f2d3db",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "logLine": 245,
+          "tests": 16,
+          "suites": 0,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3978.137564
+        },
+        {
+          "step": "node --test tests/release-verify.test.mjs",
+          "logLine": 379,
+          "tests": 20,
+          "suites": 0,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 36670.302231
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 803,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5558.524186
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542170,
+      "name": ".github/workflows/ci.yml: Native compiled C on Windows x64",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542170",
+      "log": "repaired-4bc2457/trusted/049.response.log",
+      "logBytes": 420909,
+      "logSha256": "d0dfe447edc0156a6a85d67aad4d9f2bcb399e43b3e4ff9cff0388362bd7a1bd",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs",
+          "logLine": 5502,
+          "tests": 889,
+          "suites": 0,
+          "pass": 888,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0,
+          "duration_ms": 743242.7414
+        },
+        {
+          "step": "node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs",
+          "logLine": 5626,
+          "tests": 18,
+          "suites": 0,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 257.1927
+        }
+      ],
+      "explicitSkips": [
+        {
+          "logLine": 5004,
+          "text": "ok 807 - regular-file checks follow symlinks and reject device aliases # SKIP"
+        }
+      ]
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542233,
+      "name": ".github/workflows/ci.yml: Portable CLI windows-2025",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542233",
+      "log": "repaired-4bc2457/trusted/050.response.log",
+      "logBytes": 67702,
+      "logSha256": "9c7af032ae32dcaa7288827dff32f1932b97082d2786fb98bc6e11852d605e88",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "logLine": 243,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2545.0517
+        },
+        {
+          "step": "node --test tests/release-verify.test.mjs",
+          "logLine": 377,
+          "tests": 20,
+          "suites": 0,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 25379.2581
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 801,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3275.4425
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542237,
+      "name": ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542237",
+      "log": "repaired-4bc2457/trusted/051.response.log",
+      "logBytes": 67695,
+      "logSha256": "fb9baa8b8d573a1955ecc53e8ddc021d35317ed8895731ec164f882b8e966329",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "logLine": 262,
+          "tests": 16,
+          "suites": 0,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2032.685703
+        },
+        {
+          "step": "node --test tests/release-verify.test.mjs",
+          "logLine": 396,
+          "tests": 20,
+          "suites": 0,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 12907.479014
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 820,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3133.214129
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542341,
+      "name": ".github/workflows/ci.yml: Portable CLI macos-15",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542341",
+      "log": "repaired-4bc2457/trusted/052.response.log",
+      "logBytes": 67095,
+      "logSha256": "eb3d751c6e643f99b50438bcdae995671a91d7881cd0c3f9e9c4af05d6d84fe2",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "logLine": 246,
+          "tests": 16,
+          "suites": 0,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1710.651917
+        },
+        {
+          "step": "node --test tests/release-verify.test.mjs",
+          "logLine": 380,
+          "tests": 20,
+          "suites": 0,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 11711.746167
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 804,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3548.077167
+        }
+      ],
+      "explicitSkips": []
+    },
+    {
+      "runId": 47161831584,
+      "runAttempt": 1,
+      "jobId": 144478542371,
+      "name": ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSha": "82c62fd565be5c3accc45264ffd7fe9252b2fd4f",
+      "jobUrl": "https://github.com/CrispStrobe/crispbasic/actions/runs/47161831584/job/144478542371",
+      "log": "repaired-4bc2457/trusted/053.response.log",
+      "logBytes": 67731,
+      "logSha256": "7632e570ea7786534d20af292ac849771d174bb449161d165836fd7ab806f9a7",
+      "tapSummaries": [
+        {
+          "step": "node --test tests/cli-options.test.mjs tests/wasm-cli.test.mjs",
+          "logLine": 243,
+          "tests": 15,
+          "suites": 0,
+          "pass": 15,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3217.335
+        },
+        {
+          "step": "node --test tests/release-verify.test.mjs",
+          "logLine": 377,
+          "tests": 20,
+          "suites": 0,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 36961.5641
+        },
+        {
+          "step": "npm run test:compiled-wasm",
+          "logLine": 801,
+          "tests": 64,
+          "suites": 0,
+          "pass": 64,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 3437.1601
+        }
+      ],
+      "explicitSkips": []
+    }
+  ]
+}
