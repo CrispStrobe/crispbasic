@@ -2446,11 +2446,12 @@ class Generator {
                     argument.t, 'unsupported-return-string-side-effect');
         }
         const returned = new Map(), owners = [];
-        // A scalar structure actual also retains ownership before later
-        // arguments run. Keep it and the saved formals on the existing pending
-        // chain until the callee has completed reverse parameter binding.
+        // Every parameter list captures saved bindings before evaluating its
+        // actuals. Keep these snapshots and completed actual values on the
+        // pending chain until reverse binding transfers ownership to the callee.
+        // A zero-argument call owns neither captures nor actual values.
         const stagedStructCall = this.parser.hasErrorTrapping &&
-            def?.params.some(parameter => parameter.struct || parameter.structArray);
+            def?.params.length > 0;
         let scope, pending, argumentsOwner;
         if (def) {
             scope = this.fresh('parameters');
@@ -3596,7 +3597,7 @@ class Generator {
             this.frameInfo = defInfo;
             const isFn = def.name.startsWith('FN');
             const stagedStructCall = this.parser.hasErrorTrapping &&
-                def.params.some(parameter => parameter.struct || parameter.structArray);
+                def.params.length > 0;
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
                     `${p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
