@@ -8,7 +8,7 @@ dispatch loop.
 
 The established C99 profile is described below. Small systems also have an
 explicit checked-integer C89 profile. The [compilation target guide](COMPILATION-TARGETS.md)
-lists all 34 targets, toolchains, formats, numeric profiles and boundaries.
+lists all 35 targets, toolchains, formats, numeric profiles and boundaries.
 Both code generators belong to CrispBASIC and share its parser; compilation
 does not pass through another language compiler.
 

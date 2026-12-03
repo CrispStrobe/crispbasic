@@ -299,10 +299,10 @@ stubs; the explicit `mode: 'crispbasic'` emits the supported library calls.
 The implemented profiles are `native-bbcsdl`, `binary64`, `extended` and the
 bounded `portable-integer` C89 profile. The shared parser and original
 generators are in `src/compiler/`; target adapters invoke real C toolchains.
-The [34-route catalog](COMPILATION-TARGETS.md) includes native applications,
+The [35-route catalog](COMPILATION-TARGETS.md) includes native applications,
 Pico/AVR firmware, PlatformIO micro:bit/ESP8266/STM32/PyBadge/ESP32-family
 firmware packages, freestanding and Linux cross targets, WASM and thirteen
-compact historical-machine routes. These are compiler-route contracts, not
+compact historical-machine routes plus the EM44 pilot. These are compiler-route contracts, not
 identical language/peripheral support on every machine.
 
 SDK packaging checks actual image layout and resource budgets. Selected
@@ -318,14 +318,15 @@ builds of the same upstream interpreter are not independent language
 implementations. See [COMPILER.md](COMPILER.md),
 [COMPILING-BOARDS.md](COMPILING-BOARDS.md) and [AUDITING.md](AUDITING.md).
 
-### 5. Planned ACK EM backend and runtime
+### 5. Compact ACK EM44 and planned richer runtime
 
-[EM03](docs/ack-em-roadmap.md#em03) first exposes the existing compact C89
-lowering through ACK C to EM44, with a neutral console adapter and actual
-assembly/link/execution gates. EM22 follows separately. Exporting an EM object
-does not establish an executable VM package or support on every native ACK
-target. The current compact ACK machine routes continue with their existing
-startup and packaging contracts.
+[EM03](docs/ack-em-roadmap.md#em03) now has a compact EM44 pilot using the
+existing C89 lowering, ACK C, a neutral console adapter and actual
+assembly/link/execution gates. Its broader qualification remains explicit;
+EM22 follows separately. Exporting an EM object does not establish a complete
+VM distribution or support on every native ACK target. The current compact
+ACK machine routes continue with their existing startup and packaging
+contracts.
 
 [EM04](docs/ack-em-roadmap.md#em04) adds common semantic lowering and a direct
 EM emitter. The shared layer must preserve evaluation order, dynamic

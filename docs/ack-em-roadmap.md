@@ -89,9 +89,9 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
   runtime in `src/compiler/compact.mjs`. Add an explicit EM target/driver and
   neutral byte-console adapter rather than relabel a CP/M or DOS image.
 - First use EM44, with its declared word/pointer/long widths and selected ACK
-  C implementation. The current CLI can generate a generic compact host C
-  translation unit, but a first-class EM target and its qualification are
-  still unimplemented.
+  C implementation. The preserved `em44` pilot now exports readable EM and
+  links/runs it with the pinned ACK tools. Broader corpus, provider, packaging
+  and complete hosted qualification remain required by the checklist below.
 - Deliver separately identified stages: generated C; textual or compact EM
   object as defined by EM01; linked executable image; actual runner result.
   An emitted `.e` file does not establish a runnable package.
@@ -280,7 +280,7 @@ compiler catalog and host maintainers. Priority: P0/P1.**
       console/clock/GPIO/graphics/file/debug capabilities and resource limits.
 - [ ] Represent emission, compilation, linking, actual VM/CPU execution,
       consumer integration and physical-board evidence independently, with
-      revision-bound receipts. Current 34 compiler routes and 18 logical
+      revision-bound receipts. Current 35 compiler routes and 18 logical
       board profiles must not collapse into one support count.
 - [ ] Reconcile `compiler-platforms/target-reference.json`,
       `src/compiler/sdk-boards.json`, the target catalog and ACK installer
