@@ -134,6 +134,12 @@ comparisons across 97 programs, with zero failures. The full compiler suite
 records 1,307 passes, 35 explicit tool/platform skips and the unchanged local
 LeakSanitizer/ptrace failure in the debugger test. That failure is preserved;
 the full-strength hosted sanitizer gate remains required. These counts overlap.
+[The immutable local evidence](https://github.com/CrispStrobe/crispbasic/blob/564b38c4fb7b6e93d62ae2837b6a0f0b20bd509a/validation/scalar-structure-ownership-20261203/README.md)
+preserves the original sources, before/after ownership counts, interpreter
+fingerprints and independent reviews. The exact composed source export verifies
+889 tracked files and passes all 402 source tests; source-package verification
+passes with clean Git and 911 npm inventory entries. Neither check publishes
+a release or advances a consumer pin.
 
 The composed candidate requires its own complete current-head/current-main
 gate under the currently trusted policy. #67 remains on hold until integration

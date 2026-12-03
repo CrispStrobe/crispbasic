@@ -85,8 +85,11 @@ The merged BASIC-line debugger continuation in
 [PR #64](https://github.com/CrispStrobe/crispbasic/pull/64) includes #63's
 follow-up for native ARM `RESTORE ERROR`: binary64 storage no longer selects
 the explicit WASM profile's catchable error semantics. The subsequent #65 and
-#66 gates qualify their exact integration trees, as recorded in PLAN. Each
-new continuation requires its own current-head/current-base gate. Release
+#66 gates qualify their exact integration trees, as recorded in PLAN. The array
+and DATA continuation #67, scalar-structure cleanup and narrowly reviewed
+release-placeholder policy repair are preserved in
+[PR #68](https://github.com/CrispStrobe/crispbasic/pull/68). Its complete
+current-head/current-base qualification remains required. Release
 publication and downstream supplier adoption remain separate work.
 
 ### Added — Independent C99 & Compact C89 Compiler
