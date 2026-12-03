@@ -1092,17 +1092,38 @@ continues to apply.
   sanitizer/ownership tests retain their existing gates. Baselines and later
   evidence are kept on `evidence/error-identity-parity-20261202`; source
   branches are checkpoints within #66, not additional integration candidates.
-- **Preserved residual errors outside #66**: string-valued DIM bounds/query
-  axes and existing-array string subscripts can still report 255 instead of 6;
-  changed-shape re-DIM reports 14 instead of 10; empty/invalid numeric DATA can
-  report 255 instead of 16. Unknown arrays in SWAP, DIM queries, reductions and
-  whole-array right-hand sides/dot operands retain additional pre-existing
-  first-error mismatches. A continued undefined-array write preserves its old
-  error 14 but reports record 20 instead of the references' record 70. Original
-  sources and unchanged-baseline comparisons remain in the independent review;
-  no complete array-error parity claim is made. The observed unstable reference
-  string state after initializer overflow is retained as evidence and must not
-  be converted into a fixed garbage-byte anchor.
+- **December 3 array/DATA continuation**: starting from qualified main `327213a`,
+  `work/array-error-parity-20261203` composes the runtime and DATA checkpoint
+  branches. String DIM bounds/query axes and ordinary/member-array subscripts
+  now raise error 6 and release rejected strings; incompatible re-DIM raises
+  error 10 without replacing the live shape or values. Too few/many element
+  subscripts preserve their exact separator errors and evaluation order.
+  Unknown arrays in SWAP, DIM queries, reductions and whole-array operands
+  preserve their context-dependent error identities, name existence and early
+  failure before index/axis effects. A continued undefined write advances to
+  its first subscript token before error 14 without evaluating that expression.
+  Failed whole-array operands release the staging buffer, staged strings and
+  retained destination without committing a partial result.
+  Numeric DATA defers malformed-primary/grouping failures until READ reaches
+  them, preserving earlier variable/arithmetic/type failures. DATA-owned
+  operands join the existing pending cleanup only when required, including
+  composition with staged structure-array calls. The original failing sources
+  remain byte-identical; 136 new fixed programs accompany native/WASM reference,
+  portable native/Windows and sanitizer/ownership checks. The new composed
+  candidate requires its own complete current-head/current-main hosted gate;
+  #66's successes are its baseline, not its qualification.
+- **Preserved residuals outside this continuation**: present-null whole-array
+  SWAP remains rejected where the references can exchange the bindings;
+  left-null dot operands still report 14 instead of 16. Some right-null-dot
+  programs fault in the native reference and report 6 in WASM; they remain
+  evidence, not successful parity anchors. Numeric DATA containing a bare
+  decimal point, incomplete exponent suffixes (`1E`, `1E+`) or an unclosed
+  array operand retains older parsing/first-error differences. Empty whole-array
+  DATA and continued SWAP retain their explicit compile refusals. Original
+  sources and unchanged-baseline comparisons remain in independent review.
+  No complete array/DATA error parity claim is made. The observed unstable
+  reference string state after initializer overflow must not become a fixed
+  garbage-byte anchor.
 - **Windows qualification repair in #63**: the preceding #60 Windows x64 run
   recorded eight real access violations in caught file-error fixtures. Native
   MinGW x64 trapping programs now select the supported plain-C jump mode before
