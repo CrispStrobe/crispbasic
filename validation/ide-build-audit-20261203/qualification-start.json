@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-03T13:36:37Z",
+  "pr": 76,
+  "head": "751210245711c880f53e04dcd2ccb6df919bd36d",
+  "base": "a46472e6835824469250a5584f7e8c3cb4f4f70a",
+  "testMerge": "2ee090b1e23814a33e53757dfbd2318524c48a74",
+  "tree": "87e6dc41be5b0296cb12f010eef6a1306038debd",
+  "expectedJobs": 26,
+  "labels": [
+    "ci:compiler",
+    "hold"
+  ],
+  "runs": {
+    "ci": 47117255229,
+    "sdl": 47117255834,
+    "armCpu": 47117255295,
+    "windowsWasm": 47117255043
+  },
+  "qualification": "pending, not passed",
+  "vendorExport": {
+    "sourceTree": "87e6dc41be5b0296cb12f010eef6a1306038debd",
+    "verifiedFiles": 908,
+    "tests": 417,
+    "passed": 417,
+    "failed": 0,
+    "skipped": 0,
+    "logSha256": "a7746689e82e1fbc8868a553d94ca4358ff6024023d1c99638cb601cd92d58a1"
+  }
+}
