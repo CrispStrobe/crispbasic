@@ -28,10 +28,11 @@ jobs:
       - name: Install C tools and CPU simulator dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm m4 lua5.4 libconfig-dev pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu libc6-dev-m68k-cross
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex gawk nasm m4 lua5.4 libconfig-dev pkg-config patch cc65 sdcc sdcc-ucsim gcc-m68k-linux-gnu libc6-dev-m68k-cross qemu-user
       - name: Build the pinned direct C toolchains
         run: |
           sh scripts/install-ack-c.sh "$GITHUB_WORKSPACE/.build/toolchains/ack"
+          sh scripts/install-ack-em.sh "$GITHUB_WORKSPACE/.build/toolchains/ack-em"
           sh scripts/install-fcc6303.sh "$GITHUB_WORKSPACE/.build/toolchains/fcc"
       - name: Build independent CPU execution tools and the BBC language reference
         env:
@@ -42,10 +43,11 @@ jobs:
           bash scripts/build-dos-emulator.sh "$GITHUB_WORKSPACE/.build/dos-emulator"
           npm run build:native
           echo "CRISPBASIC_UCSIM51=$(command -v ucsim_51 || command -v s51)" >> "$GITHUB_ENV"
-      - name: Require actual compilation and CPU execution on all thirteen compact targets
+      - name: Require actual compilation and CPU execution on all fourteen compact targets
         env:
           ACK: ${{ github.workspace }}/.build/toolchains/ack/bin/ack
           ACK_ROOT: ${{ github.workspace }}/.build/toolchains/ack
+          ACK_EM_ROOT: ${{ github.workspace }}/.build/toolchains/ack-em
           FUZIX_CC: ${{ github.workspace }}/.build/toolchains/fcc/bin/fcc
           CRISPBASIC_REQUIRE_COMPACT_CROSS: '1'
           CRISPBASIC_COMPACT_EMULATORS: ${{ github.workspace }}/.build/compact-emulators
@@ -59,7 +61,7 @@ jobs:
         run: |
           mkdir -p .build/compact-proof
           set -o pipefail
-          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs | tee .build/compact-proof/tests.tap
+          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs tests/compiler-em44.test.mjs | tee .build/compact-proof/tests.tap
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -67,6 +69,7 @@ jobs:
           path: |
             .build/compact-proof/
             .build/toolchains/ack/toolchain-provenance.json
+            .build/toolchains/ack-em/toolchain-provenance.json
             .build/toolchains/fcc/toolchain-provenance.json
             .build/legacy-emulators/manifest.json
             .build/dos-emulator/manifest.json
