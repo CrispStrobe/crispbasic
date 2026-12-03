@@ -26,6 +26,7 @@ fixed expected results, including exact bytes, numeric behavior and errors.
 | Embed the compiler or run compiled WASM | `compileSource` / `createCompiledWasmSession` | C generation for every target; execution of built WASI and Brickwright WASM applications in Node/browser workers |
 | Use digital pins and simulated time | Simulation host or compiled firmware | 18 logical controller profiles; separately qualified MCU compiler/execution routes |
 | Run an interpreter on RP2040 | [PicoBB](docs/picobb.md) | Pinned console firmware plus the portable BASIC library |
+| Run the upstream BASIC IDE or check whether it compiles | [IDE build and compilation status](docs/ide-build-status.md) | Full SDL runtime route; original SDLIDE launch and Run checked on Linux x64; independent compilation still refuses both full IDE sources |
 
 The compiler catalog covers modern hosts, AVR/RP2040 and SDK board families,
 WASM, Linux cross targets, thirteen compact historical-machine routes and
