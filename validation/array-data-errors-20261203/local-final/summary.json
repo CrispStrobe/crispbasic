@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "tree": "c170cb8072a886f93152a733885be9f0726b9fa3",
+  "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "candidateCleanAfterRuns": true,
+  "suites": [
+    {
+      "name": "source",
+      "command": "npm test",
+      "exitCode": 0,
+      "counts": {
+        "tests": 402,
+        "suites": 0,
+        "pass": 402,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 53033.404079
+      },
+      "sha256": "b352e1cd43efac14d50a32884a307e4a7bc8f734c66c03a421b0e78501c2fdb8"
+    },
+    {
+      "name": "workflow-policy",
+      "command": "node --test .github/tests/*.test.mjs",
+      "exitCode": 0,
+      "counts": {
+        "tests": 99,
+        "suites": 0,
+        "pass": 99,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 3799.306756
+      },
+      "sha256": "e962f4503bbfab566baf5a65300efe77cec2ea1d9e029a309d44f2380b2fe693"
+    },
+    {
+      "name": "full-compiler",
+      "command": "npm run test:compiler",
+      "exitCode": 1,
+      "counts": {
+        "tests": 1310,
+        "suites": 0,
+        "pass": 1274,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 35,
+        "todo": 0,
+        "duration_ms": 186411.055846
+      },
+      "sha256": "570cae8f9e8c9b4c068d504b4c1a9b2f6d3ff35db835c0aa02e09b5dc6e1173c"
+    },
+    {
+      "name": "native-parity",
+      "command": "npm run test:compiler:parity",
+      "exitCode": 0,
+      "counts": {
+        "tests": 1264,
+        "suites": 0,
+        "pass": 1264,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 139047.927128
+      },
+      "sha256": "aaac8d5695b56d65b6f9bc48614e4fcfdc43e9cee7da950e0c2e46311a2c4b93"
+    },
+    {
+      "name": "wasm-parity",
+      "command": "npm run test:compiler:wasm-parity",
+      "exitCode": 0,
+      "counts": {
+        "tests": 1155,
+        "suites": 0,
+        "pass": 1155,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 115324.843394
+      },
+      "sha256": "acfcf25ca43c04b78dad3ff02fb2941de5d12e3b71a1024f8358884ada837034"
+    },
+    {
+      "name": "corpus",
+      "command": "npm run audit:corpus",
+      "exitCode": 0,
+      "counts": {},
+      "sha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e"
+    },
+    {
+      "name": "consumer-export",
+      "command": "node .github/scripts/check-vendor-export.mjs",
+      "exitCode": 0,
+      "counts": {
+        "tests": 402,
+        "suites": 0,
+        "pass": 402,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 29190.402888
+      },
+      "sha256": "09fe5f236ab43929b76b65cc5baaa76c6e24d71d162c48990b093fcbd43c451f"
+    },
+    {
+      "name": "release-inventory",
+      "command": "npm run verify:release -- --json --require-clean-git",
+      "exitCode": 0,
+      "counts": {},
+      "sha256": "3d64abdeedbaedbf9a9ec130efcdf7855097dabaa3f07f9565f9d14fc76b3ef7"
+    }
+  ],
+  "compilerFailure": "One unsuppressed debugger test cannot execute LeakSanitizer under host ptrace; baseline/candidate targeted reproduction recorded separately. Do not treat full compiler suite as passed.",
+  "hostedQualification": "Pending26 selected jobs and exact checkout identity validation; see hosted checkpoint when available.",
+  "releaseInventoryIsSourcePackageOnly": true
+}

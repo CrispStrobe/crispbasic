@@ -1,0 +1,56 @@
+[
+  {
+    "name": "source",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 0,
+    "seconds": 53.486
+  },
+  {
+    "name": "workflow-policy",
+    "command": [
+      "node",
+      "--test",
+      ".github/tests/auto-merge.test.mjs",
+      ".github/tests/release-workflow.test.mjs",
+      ".github/tests/sdl-macos-distribution.test.mjs",
+      ".github/tests/windows-wasm-workflow.test.mjs"
+    ],
+    "exitCode": 0,
+    "seconds": 3.988
+  },
+  {
+    "name": "corpus",
+    "command": [
+      "npm",
+      "run",
+      "audit:corpus"
+    ],
+    "exitCode": 0,
+    "seconds": 108.059
+  },
+  {
+    "name": "consumer-export",
+    "command": [
+      "node",
+      ".github/scripts/check-vendor-export.mjs"
+    ],
+    "exitCode": 0,
+    "seconds": 36.639
+  },
+  {
+    "name": "release-inventory",
+    "command": [
+      "npm",
+      "run",
+      "verify:release",
+      "--",
+      "--json",
+      "--require-clean-git"
+    ],
+    "exitCode": 0,
+    "seconds": 2.261
+  }
+]

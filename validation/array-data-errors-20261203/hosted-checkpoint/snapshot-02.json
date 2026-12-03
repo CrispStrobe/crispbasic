@@ -1,0 +1,244 @@
+{
+  "observed": "2026-12-03T04:52:18.088Z",
+  "pr": {
+    "state": "open",
+    "head": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+    "merge": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "draft": false
+  },
+  "jobs": [
+    {
+      "id": 144019021173,
+      "name": "source",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019021225,
+      "name": "board-targets",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019021349,
+      "name": "Native x64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019021424,
+      "name": "wasm",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019021585,
+      "name": "Native arm64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019021790,
+      "name": "imported-history",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038016127,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014233,
+      "name": "linux-armv7 on cortex-a7",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015925,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014537,
+      "name": "linux-arm64 on cortex-a53",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015925,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014030,
+      "name": "Full SDL single offline HTML page",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014295,
+      "name": "Full native SDL windows-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014302,
+      "name": "Full native SDL macos-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014321,
+      "name": "Full SDL linux-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014353,
+      "name": "Full native SDL macos-x64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014490,
+      "name": "Full native SDL windows-x64",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 7
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "pending",
+          "conclusion": null,
+          "number": 9
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "pending",
+          "conclusion": null,
+          "number": 10
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "pending",
+          "conclusion": null,
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "pending",
+          "conclusion": null,
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "pending",
+          "conclusion": null,
+          "number": 22
+        }
+      ]
+    },
+    {
+      "id": 144019014565,
+      "name": "Full SDL ARMv7 CPU execution",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019014586,
+      "name": "Full SDL linux-x64",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015988,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 144019012379,
+      "name": "Windows x64 builds and executes WebAssembly",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47038015766,
+      "logs_url": null,
+      "steps": null
+    }
+  ]
+}

@@ -1,0 +1,1946 @@
+{
+  "observed": "2026-12-03T04:56:53.805Z",
+  "pr": {
+    "number": 67,
+    "state": "open",
+    "draft": false,
+    "mergeable": true,
+    "head": {
+      "label": "CrispStrobe:work/array-error-parity-20261203",
+      "ref": "work/array-error-parity-20261203",
+      "repo": {
+        "id": 1475824201,
+        "node_id": "R_kgDOV_dKSQ",
+        "name": "crispbasic",
+        "full_name": "CrispStrobe/crispbasic",
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "private": false,
+        "fork": false,
+        "archived": false,
+        "disabled": false,
+        "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+        "homepage": "",
+        "language": "JavaScript",
+        "visibility": "public",
+        "is_template": false,
+        "topics": [],
+        "forks_count": 0,
+        "forks": 0,
+        "stargazers_count": 0,
+        "watchers_count": 0,
+        "watchers": 0,
+        "open_issues_count": 1,
+        "open_issues": 1,
+        "size": 94179,
+        "default_branch": "main",
+        "has_issues": true,
+        "has_projects": true,
+        "has_wiki": true,
+        "has_pages": false,
+        "has_downloads": false,
+        "has_discussions": false,
+        "has_pull_requests": true,
+        "pushed_at": "2026-12-03T04:54:47Z",
+        "created_at": "2026-11-28T17:21:33Z",
+        "updated_at": "2026-11-28T17:39:05Z",
+        "allow_forking": true,
+        "web_commit_signoff_required": false,
+        "pull_request_creation_policy": "all",
+        "license": {
+          "key": "bsd-3-clause",
+          "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+          "url": "https://api.github.com/licenses/bsd-3-clause",
+          "spdx_id": "BSD-3-Clause",
+          "node_id": "MDc6TGljZW5zZTU="
+        },
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+        "html_url": "https://github.com/CrispStrobe/crispbasic",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+        "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+        "git_url": "git://github.com/CrispStrobe/crispbasic.git",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+        "ssh_url": "git@github.com:CrispStrobe/crispbasic.git",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+        "clone_url": "https://github.com/CrispStrobe/crispbasic.git",
+        "mirror_url": null,
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+        "svn_url": "https://github.com/CrispStrobe/crispbasic"
+      },
+      "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "user": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    },
+    "base": {
+      "label": "CrispStrobe:main",
+      "ref": "main",
+      "repo": {
+        "id": 1475824201,
+        "node_id": "R_kgDOV_dKSQ",
+        "name": "crispbasic",
+        "full_name": "CrispStrobe/crispbasic",
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "private": false,
+        "fork": false,
+        "archived": false,
+        "disabled": false,
+        "description": "CrispBASIC: BBCSDL-fork for native Linux, WASM browser/Node, and Brickwright circuit simulation",
+        "homepage": "",
+        "language": "JavaScript",
+        "visibility": "public",
+        "is_template": false,
+        "topics": [],
+        "forks_count": 0,
+        "forks": 0,
+        "stargazers_count": 0,
+        "watchers_count": 0,
+        "watchers": 0,
+        "open_issues_count": 1,
+        "open_issues": 1,
+        "size": 94179,
+        "default_branch": "main",
+        "has_issues": true,
+        "has_projects": true,
+        "has_wiki": true,
+        "has_pages": false,
+        "has_downloads": false,
+        "has_discussions": false,
+        "has_pull_requests": true,
+        "pushed_at": "2026-12-03T04:54:47Z",
+        "created_at": "2026-11-28T17:21:33Z",
+        "updated_at": "2026-11-28T17:39:05Z",
+        "allow_forking": true,
+        "web_commit_signoff_required": false,
+        "pull_request_creation_policy": "all",
+        "license": {
+          "key": "bsd-3-clause",
+          "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+          "url": "https://api.github.com/licenses/bsd-3-clause",
+          "spdx_id": "BSD-3-Clause",
+          "node_id": "MDc6TGljZW5zZTU="
+        },
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+        "html_url": "https://github.com/CrispStrobe/crispbasic",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/crispbasic/{archive_format}{/ref}",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/crispbasic/branches{/branch}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/crispbasic/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/comments{/number}",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/crispbasic/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/crispbasic/contributors",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/crispbasic/deployments",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/crispbasic/downloads",
+        "events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/events",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/forks",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/tags{/sha}",
+        "git_url": "git://github.com/CrispStrobe/crispbasic.git",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/crispbasic/issues{/number}",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/crispbasic/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels{/name}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/crispbasic/languages",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/crispbasic/merges",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/crispbasic/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/crispbasic/notifications{?since,all,participating}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls{/number}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/crispbasic/releases{/id}",
+        "ssh_url": "git@github.com:CrispStrobe/crispbasic.git",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/stargazers",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/crispbasic/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/crispbasic/subscription",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/crispbasic/tags",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/crispbasic/teams",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/crispbasic/git/trees{/sha}",
+        "clone_url": "https://github.com/CrispStrobe/crispbasic.git",
+        "mirror_url": null,
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/crispbasic/hooks",
+        "svn_url": "https://github.com/CrispStrobe/crispbasic"
+      },
+      "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+      "user": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    },
+    "merge_commit_sha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "labels": [
+      {
+        "id": 13271398490,
+        "node_id": "LA_kwDOV_dKSc8AAAADFwl4Wg",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels/ci:compiler",
+        "name": "ci:compiler",
+        "description": "Run an optional CI qualification tier",
+        "color": "4266A8",
+        "default": false,
+        "archived_at": null,
+        "archived_by": null
+      },
+      {
+        "id": 13304993057,
+        "node_id": "LA_kwDOV_dKSc8AAAADGQoVIQ",
+        "url": "https://api.github.com/repos/CrispStrobe/crispbasic/labels/hold",
+        "name": "hold",
+        "description": null,
+        "color": "ededed",
+        "default": false,
+        "archived_at": null,
+        "archived_by": null
+      }
+    ]
+  },
+  "actualMain": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "runs": [
+    {
+      "id": 47038015988,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038015925,
+      "name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038016127,
+      "name": "CrispBASIC native and WASM runtimes",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:06Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038016002,
+      "name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/direct-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:05Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016002",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038015562,
+      "name": "Compact CrispBASIC CPU qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/compact-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:10Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015562",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038015766,
+      "name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/windows-wasm.yml",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:54:27Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038012005,
+      "name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:08Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038012005",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038011730,
+      "name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/windows-wasm.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:03Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038011730",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038011853,
+      "name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/direct-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:03Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038011853",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038012283,
+      "name": "CrispBASIC native and WASM runtimes",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:02Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038012283",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038012182,
+      "name": "Compact CrispBASIC CPU qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/compact-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:03Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038012182",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038011787,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:02Z",
+      "updated_at": "2026-12-03T04:49:03Z",
+      "run_started_at": "2026-12-03T04:49:02Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038011787",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009984,
+      "name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/windows-wasm.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:02Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009984",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009873,
+      "name": "CrispBASIC native and WASM runtimes",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:01Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009873",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009849,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:02Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009849",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009778,
+      "name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:02Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009778",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009746,
+      "name": "Compact CrispBASIC CPU qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/compact-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:09Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009746",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47038009720,
+      "name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/direct-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:49:01Z",
+      "updated_at": "2026-12-03T04:49:09Z",
+      "run_started_at": "2026-12-03T04:49:01Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038009720",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037979855,
+      "name": "Windows WebAssembly toolchain qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/windows-wasm.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:46Z",
+      "updated_at": "2026-12-03T04:48:47Z",
+      "run_started_at": "2026-12-03T04:48:46Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037979855",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037978084,
+      "name": "Compact CrispBASIC CPU qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/compact-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:45Z",
+      "updated_at": "2026-12-03T04:48:56Z",
+      "run_started_at": "2026-12-03T04:48:45Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037978084",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037977893,
+      "name": "CrispBASIC native and WASM runtimes",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:45Z",
+      "updated_at": "2026-12-03T04:49:05Z",
+      "run_started_at": "2026-12-03T04:48:45Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037977893",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037977818,
+      "name": "Full BBCSDL executable and offline page bundles",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/sdl-bundles.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:45Z",
+      "updated_at": "2026-12-03T04:48:46Z",
+      "run_started_at": "2026-12-03T04:48:45Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037977818",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037978164,
+      "name": "CrispBASIC ARM CPU emulation",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/cpu-emulation.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:45Z",
+      "updated_at": "2026-12-03T04:48:46Z",
+      "run_started_at": "2026-12-03T04:48:45Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037978164",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 47037977923,
+      "name": "Direct CrispBASIC target qualification",
+      "head_branch": "work/array-error-parity-20261203",
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "path": ".github/workflows/direct-targets.yml",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-03T04:48:45Z",
+      "updated_at": "2026-12-03T04:48:46Z",
+      "run_started_at": "2026-12-03T04:48:45Z",
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47037977923",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/crispbasic/pulls/67",
+          "id": 5620183167,
+          "number": 67,
+          "head": {
+            "ref": "work/array-error-parity-20261203",
+            "sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+            "repo": {
+              "id": 1475824201,
+              "url": "https://api.github.com/repos/CrispStrobe/crispbasic",
+              "name": "crispbasic"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144019021173,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "source",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021173"
+    },
+    {
+      "id": 144019021225,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "board-targets",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021225"
+    },
+    {
+      "id": 144019021349,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Native x64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021349"
+    },
+    {
+      "id": 144019021424,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "wasm",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021424"
+    },
+    {
+      "id": 144019021585,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Native arm64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:05Z",
+      "started_at": "2026-12-03T04:49:05Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021585"
+    },
+    {
+      "id": 144019021790,
+      "run_id": 47038016127,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "imported-history",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:06Z",
+      "started_at": "2026-12-03T04:49:06Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127/job/144019021790"
+    },
+    {
+      "id": 144019014233,
+      "run_id": 47038015925,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "linux-armv7 on cortex-a7",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925/job/144019014233"
+    },
+    {
+      "id": 144019014537,
+      "run_id": 47038015925,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "linux-arm64 on cortex-a53",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925/job/144019014537"
+    },
+    {
+      "id": 144019014030,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full SDL single offline HTML page",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014030"
+    },
+    {
+      "id": 144019014295,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full native SDL windows-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "windows-11-arm"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014295"
+    },
+    {
+      "id": 144019014302,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full native SDL macos-arm64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "macos-15"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014302"
+    },
+    {
+      "id": 144019014321,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full SDL linux-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:53:11Z",
+      "completed_at": "2026-12-03T04:54:19Z",
+      "runner_id": 1000542017,
+      "runner_name": "GitHub Actions 1000542017",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T04:53:11Z",
+          "completed_at": "2026-12-03T04:53:12Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T04:53:12Z",
+          "completed_at": "2026-12-03T04:53:13Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T04:53:13Z",
+          "completed_at": "2026-12-03T04:53:16Z"
+        },
+        {
+          "name": "Install the SDL host and software display dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T04:53:16Z",
+          "completed_at": "2026-12-03T04:53:50Z"
+        },
+        {
+          "name": "Build the pinned full host and launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T04:53:50Z",
+          "completed_at": "2026-12-03T04:54:05Z"
+        },
+        {
+          "name": "Compare real SDL source and embedded application bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T04:54:05Z",
+          "completed_at": "2026-12-03T04:54:10Z"
+        },
+        {
+          "name": "Exercise the default CLI profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T04:54:10Z",
+          "completed_at": "2026-12-03T04:54:11Z"
+        },
+        {
+          "name": "Compare compiled native graphics with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T04:54:11Z",
+          "completed_at": "2026-12-03T04:54:16Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-03T04:54:16Z",
+          "completed_at": "2026-12-03T04:54:17Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T04:54:17Z",
+          "completed_at": "2026-12-03T04:54:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-03T04:54:17Z",
+          "completed_at": "2026-12-03T04:54:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-03T04:54:17Z",
+          "completed_at": "2026-12-03T04:54:17Z"
+        }
+      ],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014321"
+    },
+    {
+      "id": 144019014353,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full native SDL macos-x64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014353"
+    },
+    {
+      "id": 144019014490,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full native SDL windows-x64",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:50:01Z",
+      "completed_at": "2026-12-03T04:53:06Z",
+      "runner_id": 1000541998,
+      "runner_name": "GitHub Actions 1000541998",
+      "labels": [
+        "windows-2025"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T04:50:02Z",
+          "completed_at": "2026-12-03T04:50:02Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T04:50:02Z",
+          "completed_at": "2026-12-03T04:50:07Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T04:50:07Z",
+          "completed_at": "2026-12-03T04:50:11Z"
+        },
+        {
+          "name": "Install native macOS assembler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-03T04:50:11Z",
+          "completed_at": "2026-12-03T04:50:11Z"
+        },
+        {
+          "name": "Install pinned native Windows assembler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T04:50:11Z",
+          "completed_at": "2026-12-03T04:50:13Z"
+        },
+        {
+          "name": "Install the pinned native Windows ARM64 LLVM-MinGW toolchain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-03T04:50:13Z",
+          "completed_at": "2026-12-03T04:50:13Z"
+        },
+        {
+          "name": "Build full native SDL and its complete pinned static dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T04:50:13Z",
+          "completed_at": "2026-12-03T04:52:54Z"
+        },
+        {
+          "name": "Execute native source and relocated applications with exact graphics and audio checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T04:52:54Z",
+          "completed_at": "2026-12-03T04:53:00Z"
+        },
+        {
+          "name": "Verify native packaging contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-03T04:53:00Z",
+          "completed_at": "2026-12-03T04:53:02Z"
+        },
+        {
+          "name": "Compare compiled native graphics on macOS with the pinned SDL renderer",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-03T04:53:02Z",
+          "completed_at": "2026-12-03T04:53:02Z"
+        },
+        {
+          "name": "Retain native runtime packs and execution receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-03T04:53:02Z",
+          "completed_at": "2026-12-03T04:53:04Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-03T04:53:04Z",
+          "completed_at": "2026-12-03T04:53:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-03T04:53:04Z",
+          "completed_at": "2026-12-03T04:53:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-03T04:53:05Z",
+          "completed_at": "2026-12-03T04:53:05Z"
+        }
+      ],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014490"
+    },
+    {
+      "id": 144019014565,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full SDL ARMv7 CPU execution",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014565"
+    },
+    {
+      "id": 144019014586,
+      "run_id": 47038015988,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Full SDL linux-x64",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:49:04Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": [],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014586"
+    },
+    {
+      "id": 144019012379,
+      "run_id": 47038015766,
+      "head_sha": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "name": "Windows x64 builds and executes WebAssembly",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "started_at": "2026-12-03T04:54:27Z",
+      "completed_at": null,
+      "runner_id": 1000542024,
+      "runner_name": "GitHub Actions 1000542024",
+      "labels": [
+        "windows-2025"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T04:54:27Z",
+          "completed_at": "2026-12-03T04:54:28Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T04:54:28Z",
+          "completed_at": "2026-12-03T04:54:35Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T04:54:35Z",
+          "completed_at": "2026-12-03T04:54:40Z"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T04:54:40Z",
+          "completed_at": "2026-12-03T04:54:40Z"
+        },
+        {
+          "name": "Check out the pinned SDK installer in a path containing spaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T04:54:40Z",
+          "completed_at": "2026-12-03T04:54:44Z"
+        },
+        {
+          "name": "Install the pinned Windows Emscripten SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T04:54:44Z",
+          "completed_at": "2026-12-03T04:55:05Z"
+        },
+        {
+          "name": "Build the restricted interpreter through the Windows batch entry point",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T04:55:05Z",
+          "completed_at": "2026-12-03T04:55:14Z"
+        },
+        {
+          "name": "Require all shell-free resolver contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T04:55:14Z",
+          "completed_at": "2026-12-03T04:55:14Z"
+        },
+        {
+          "name": "Require actual WASM toolchain tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-03T04:55:14Z",
+          "completed_at": "2026-12-03T04:55:18Z"
+        },
+        {
+          "name": "Execute the freshly built restricted interpreter and CLI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-03T04:55:18Z",
+          "completed_at": "2026-12-03T04:55:25Z"
+        },
+        {
+          "name": "Build both application routes and compare two executions with fixed bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-03T04:55:25Z",
+          "completed_at": "2026-12-03T04:55:31Z"
+        },
+        {
+          "name": "Require production compiled application host and worker contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-03T04:55:31Z",
+          "completed_at": "2026-12-03T04:55:36Z"
+        },
+        {
+          "name": "Execute production compiled application hosts and every logical board profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-03T04:55:36Z",
+          "completed_at": "2026-12-03T04:55:58Z"
+        },
+        {
+          "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 14,
+          "started_at": "2026-12-03T04:55:58Z",
+          "completed_at": null
+        },
+        {
+          "name": "Verify the full SDL build, tool provenance, input freshness and retained notices",
+          "status": "pending",
+          "conclusion": null,
+          "number": 15,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Preserve compiler commands, complete binaries and execution receipts",
+          "status": "pending",
+          "conclusion": null,
+          "number": 16,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Check out the pinned SDK installer in a path containing spaces",
+          "status": "pending",
+          "conclusion": null,
+          "number": 29,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "pending",
+          "conclusion": null,
+          "number": 30,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "pending",
+          "conclusion": null,
+          "number": 31,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "pending",
+          "conclusion": null,
+          "number": 32,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "html_url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766/job/144019012379"
+    }
+  ]
+}

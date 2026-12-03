@@ -1,0 +1,124 @@
+{
+  "observed": "2026-12-03T04:56:53.805Z",
+  "repository": "CrispStrobe/crispbasic",
+  "pr": 67,
+  "url": "https://github.com/CrispStrobe/crispbasic/pull/67",
+  "head": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "actualMain": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "syntheticMerge": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+  "tree": "c170cb8072a886f93152a733885be9f0726b9fa3",
+  "labels": [
+    "ci:compiler",
+    "hold"
+  ],
+  "selectedJobCount": 26,
+  "passed": 2,
+  "running": 1,
+  "queued": 14,
+  "notCreated": [
+    ".github/workflows/ci.yml: Portable CLI ubuntu-24.04-arm",
+    ".github/workflows/ci.yml: Portable CLI macos-15",
+    ".github/workflows/ci.yml: Portable CLI macos-15-intel",
+    ".github/workflows/ci.yml: Portable CLI windows-2025",
+    ".github/workflows/ci.yml: Portable CLI windows-11-arm",
+    ".github/workflows/ci.yml: Native compiled C on macOS arm64",
+    ".github/workflows/ci.yml: Native compiled C on macOS x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows x64",
+    ".github/workflows/ci.yml: Native compiled C on Windows ARM64"
+  ],
+  "failures": [],
+  "successful": [
+    {
+      "id": 144019014321,
+      "name": "Full SDL linux-arm64",
+      "runId": 47038015988,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014321",
+      "createdAt": "2026-12-03T04:49:04Z",
+      "startedAt": "2026-12-03T04:53:11Z",
+      "completedAt": "2026-12-03T04:54:19Z",
+      "checkout": {
+        "jobId": 144019014321,
+        "checkoutSha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+        "expected": true,
+        "excerptSha256": "c852584544b883bf5ae04bf8337da229945196045db740ec1e10f322bfce02f7"
+      }
+    },
+    {
+      "id": 144019014490,
+      "name": "Full native SDL windows-x64",
+      "runId": 47038015988,
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988/job/144019014490",
+      "createdAt": "2026-12-03T04:49:04Z",
+      "startedAt": "2026-12-03T04:50:01Z",
+      "completedAt": "2026-12-03T04:53:06Z",
+      "checkout": {
+        "jobId": 144019014490,
+        "checkoutSha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+        "expected": true,
+        "excerptSha256": "b0477226ca5944a28e6bb23e3b4d8c68bb11b5e9c9f6be15a6eb816365fc818b"
+      }
+    }
+  ],
+  "runningJobs": [
+    {
+      "id": 144019012379,
+      "name": "Windows x64 builds and executes WebAssembly",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766/job/144019012379",
+      "createdAt": "2026-12-03T04:49:04Z",
+      "startedAt": "2026-12-03T04:54:27Z",
+      "currentStep": {
+        "name": "Build the full SDL WebAssembly host through all three Windows Python entry points",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 14,
+        "started_at": "2026-12-03T04:55:58Z",
+        "completed_at": null
+      }
+    }
+  ],
+  "runs": [
+    {
+      "id": 47038015988,
+      "path": ".github/workflows/sdl-bundles.yml",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:04Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988"
+    },
+    {
+      "id": 47038015925,
+      "path": ".github/workflows/cpu-emulation.yml",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:04Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925"
+    },
+    {
+      "id": 47038016127,
+      "path": ".github/workflows/ci.yml",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:49:06Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127"
+    },
+    {
+      "id": 47038015766,
+      "path": ".github/workflows/windows-wasm.yml",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-03T04:49:04Z",
+      "run_started_at": "2026-12-03T04:49:04Z",
+      "updated_at": "2026-12-03T04:54:27Z",
+      "url": "https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766"
+    }
+  ],
+  "qualificationComplete": false,
+  "disposition": "Hold remains; 24 selected jobs are pending or not yet created. No complete hosted qualification or merge claimed."
+}

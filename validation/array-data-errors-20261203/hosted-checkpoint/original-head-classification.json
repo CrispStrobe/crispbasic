@@ -1,0 +1,176 @@
+{
+  "baselineMain": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "originalHeads": 134,
+  "nonAncestorHeads": 27,
+  "counts": {
+    "historical-windows-diagnostic": 1,
+    "evidence-only": 22,
+    "superseded-matrix-proposal": 1,
+    "historical-desktop-qualification": 3
+  },
+  "rows": [
+    {
+      "ref": "refs/heads/diagnostic/crisp-win-record",
+      "sha": "f1a0ca7411bdfe7e2e6e1a3a6fb0835a94c66668",
+      "category": "historical-windows-diagnostic",
+      "reason": "Opt-in setjmp/file-record reproducer for failures fixed through #63; no unfinished production lane."
+    },
+    {
+      "ref": "refs/heads/evidence/combined-qualification-20261202",
+      "sha": "b578fdc2513b0a5959622d7169cbc6c41c53b256",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/compiled-sdl-interaction-20261130",
+      "sha": "c931259de5361698117beeefed6e98d8d2708ba5",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/compiler-followthrough-20261202",
+      "sha": "fcc8b8e9818de3998e88cb6325267a7a5cfc10f9",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/continuation-error-lines-20261202",
+      "sha": "d2bae485c117a428e49b659400c29ae9af71ea69",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/continuation-followthrough-20261202",
+      "sha": "6d058907436865b15b64f4d1c2dae4341eb963ff",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/debug-basic-lines-20261202",
+      "sha": "d7316ee8d5e11a1cfd709713fe14eb8e265c871e",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/debug-release-followthrough-20261202",
+      "sha": "67836831557eaa374d3ed0ed92c0177bc0f7e726",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/error-identity-parity-20261202",
+      "sha": "6c9e451cc6e2cc21b12bf84da6f0d3022bafd563",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/file-record-oracle-20261202",
+      "sha": "1514268f56a7ea6e05084596d856e725fe5e4f5f",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/file-record-reconciliation-20261202",
+      "sha": "4ccf7eccdcef1b7bec20e507790ff9654aa5dc6a",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/independent-targets-20261129-344c1b4",
+      "sha": "7e300428efef5d153f16c168a5e1f4c97b9a863b",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/matrix-destinations-20261202",
+      "sha": "b7e6da3835f0b6d1e04b16ed6a0865ccae4cb1f7",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/next-wave-integration-20261202",
+      "sha": "08c2c640e59de51bfa3cdee94f951d0ecc856413",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/evidence/sdl-live-platforms-20261130",
+      "sha": "10c0ef052a64626a269dfd4df034514e7f7b9f8f",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/fix/matrix-dot-dest-shapes-20261202",
+      "sha": "7f17d77ed3ca408f5659eaaa794edfdb292cbe47",
+      "category": "superseded-matrix-proposal",
+      "reason": "PR #54 was superseded by qualified #53; importing its narrower runtime would restore removed restrictions."
+    },
+    {
+      "ref": "refs/heads/qualification/compiler-array-parameters-evidence-20261130",
+      "sha": "fa05f3f2f95d33e6b4c61d9854be41ef6ba5532a",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/qualification/desktop-native-20261201",
+      "sha": "ee0c5aa84f949f770ba1371a9b6ef8d1182ebfcf",
+      "category": "historical-desktop-qualification",
+      "reason": "Synthetic desktop qualification/evidence composition; implementation already integrated."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-array-cpus-20261130",
+      "sha": "fa59e466915ff3e27f5d04b3d9515ba1f7ddbe66",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-array-firmware-20261130",
+      "sha": "f17f5645c57c8fcabb6987e6d2779f96d55c3cba",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-array-initializers-20261130",
+      "sha": "f7fb8b5d69bbddcf9755477f877bf8a5ea32c7b1",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-array-reductions-20261130",
+      "sha": "c40860cab987ffd6f0598a8c1f522cc05ccf69e7",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-continuations-20261130",
+      "sha": "72d28ffcc24fdae71ef7147b9d45c46586b959b0",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/compiler-sdk-20261130",
+      "sha": "7f4186708b66e73c9477a31fa7418772265fac82",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    },
+    {
+      "ref": "refs/heads/validation/desktop-graphics-closure-20261201",
+      "sha": "15515e18d93afea198285a5999b88144a071f35d",
+      "category": "historical-desktop-qualification",
+      "reason": "Historical composed candidate and qualification receipts; implementation already integrated."
+    },
+    {
+      "ref": "refs/heads/validation/desktop-graphics-integration-20261201",
+      "sha": "81bd3765cc8b4a667f6c8734a9cd427523e6819c",
+      "category": "historical-desktop-qualification",
+      "reason": "Historical composition predates current Windows CMake path normalization; do not merge its older snapshot."
+    },
+    {
+      "ref": "refs/heads/validation/graphics-query-audit-20261201",
+      "sha": "4501aaa1d15a5dd997003df7fd77dee69f2573c8",
+      "category": "evidence-only",
+      "reason": "Preserved qualification/evidence receipt head; no additional production implementation to merge."
+    }
+  ],
+  "conclusion": "No recent unintegrated production lane overlapped the Priority14 array/DATA error continuation. Preserve these source/evidence refs; do not merge historical snapshots merely because they are not ancestors."
+}

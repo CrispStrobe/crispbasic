@@ -1,0 +1,76 @@
+{
+  "head": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "fullSuite": {
+    "tests": 1310,
+    "pass": 1274,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 35,
+    "todo": 0
+  },
+  "fullLogSha256": "570cae8f9e8c9b4c068d504b4c1a9b2f6d3ff35db835c0aa02e09b5dc6e1173c",
+  "skipGroups": {
+    "DOS ACK/compiler and CPU prerequisites": 1,
+    "AVR binary64 compiler": 4,
+    "WASI compiler": 5,
+    "ARM/RP2040 compiler/runtime prerequisites": 5,
+    "RV32 compiler/libc/runtime prerequisites": 3,
+    "Legacy compiler/CPU prerequisites": 16,
+    "Windows-only boundary on Linux": 1
+  },
+  "skippedTests": [
+    "\ufe63 real direct 8086 MZ executes signed arithmetic, arrays, formatting and exact CRLF bytes (0.116817ms) # ACK C and an independent DOS CPU emulator are required",
+    "\ufe63 real binary64 firmware builds for arduino-nano with bounded resources (0.654465ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real binary64 firmware builds for arduino-mega with bounded resources (0.249182ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real binary64 firmware builds for atmega168p with bounded resources (0.189912ms) # AVR binary64 compiler unavailable",
+    "\ufe63 ATmega168P rejects an oversized real ELF before replacing an existing HEX (0.241058ms) # AVR binary64 compiler unavailable",
+    "\ufe63 real wasm32-wasi command executes independent BASIC string, number and control flow (0.756103ms) # WASI compiler unavailable",
+    "\ufe63 real wasm32-brickwright command executes independent BASIC string, number and control flow (0.622355ms) # WASI compiler unavailable",
+    "\ufe63 Brickwright WASM uses independent typed host callbacks and refuses missing hosts (0.302772ms) # WASI compiler unavailable",
+    "\ufe63 WASI console GPIO reports an execution failure instead of simulated hardware (0.152773ms) # WASI compiler unavailable",
+    "\ufe63 unexpected WASM imports and invalid memory bounds cannot replace an existing artifact (0.11277ms) # WASI compiler unavailable",
+    "\ufe63 direct cross API accepts an existing build-directory C input without replacing it (0.291431ms) # SKIP",
+    "\ufe63 RP2040 binary64 C99 builds validated ELF and raw SRAM image (0.098763ms) # SKIP",
+    "\ufe63 actual RP2040 machine code preserves strings, arrays, loops and binary64 arithmetic (0.086981ms) # SKIP",
+    "\ufe63 actual RP2040 execution exposes GPIO writes, toggle and blocking delay (0.087292ms) # SKIP",
+    "\ufe63 actual RP2040 bounds errors return failure instead of a successful halt (0.116767ms) # SKIP",
+    "\ufe63 RV32 C99 binary64 builds a real 4 MiB console image with checked load bounds (0.170226ms) # SKIP",
+    "\ufe63 actual RV32 binary64 machine code matches the independent host C output (0.093343ms) # SKIP",
+    "\ufe63 actual RV32 runtime bounds failures cannot count as execution success (0.079377ms) # SKIP",
+    "\ufe63 amigacpm directly compiles and executes array/control flow on its CPU (7.866483ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos directly compiles and executes array/control flow on its CPU (0.47375ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx directly compiles and executes array/control flow on its CPU (0.15674ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 directly compiles and executes array/control flow on its CPU (0.126415ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 amigacpm signed32 arithmetic agrees with the real BBC interpreter (0.311278ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos signed32 arithmetic agrees with the real BBC interpreter (0.116576ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx signed32 arithmetic agrees with the real BBC interpreter (0.179804ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 signed32 arithmetic agrees with the real BBC interpreter (0.10769ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 amigacpm rejects arithmetic failures explicitly at runtime (0.500699ms) # amigacpm compiler/CPU oracle unavailable",
+    "\ufe63 ataritos rejects arithmetic failures explicitly at runtime (0.774377ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 bk10dx rejects arithmetic failures explicitly at runtime (0.169775ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 unixv7 rejects arithmetic failures explicitly at runtime (0.116967ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 TOS packer requires retained relocations and rejects misaligned fixups (0.278958ms) # ataritos compiler/CPU oracle unavailable",
+    "\ufe63 BK packer rejects unresolved ACK objects and a stack-overlapping image (0.160809ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 the UnixV7 CPU oracle aligns its initial stack for both filename lengths (0.34475ms) # unixv7 compiler/CPU oracle unavailable",
+    "\ufe63 BK startup reports its EIS ROM prerequisite before running on an unsupported machine (0.159056ms) # bk10dx compiler/CPU oracle unavailable",
+    "\ufe63 Windows reports its unqualified native descriptor boundary before spawn (0.125914ms) # Windows-only boundary"
+  ],
+  "selectedTestReplays": {
+    "baseline": {
+      "exitCode": 1,
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0,
+      "logSha256": "d3afd866e1492de7fb2f13e20f046c940648b9804ae383f3cdacd01937996ffb"
+    },
+    "candidate": {
+      "exitCode": 1,
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0,
+      "logSha256": "a6386ee11af187a5106eecd6b0fa8236f3674a7affb13146c92d7fe368975825"
+    }
+  }
+}

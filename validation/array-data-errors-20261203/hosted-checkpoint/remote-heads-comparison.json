@@ -1,0 +1,15 @@
+{
+  "before": 134,
+  "current": 139,
+  "missing": {},
+  "changed": {},
+  "added": {
+    "refs/heads/evidence/array-data-errors-20261203": "3b7cbfc936d2ebf58763265769d1788d98724d62",
+    "refs/heads/fix/array-runtime-types-20261203": "8f4c67ca455c802ee62a453c19150a29bafade90",
+    "refs/heads/fix/data-syntax-errors-20261203": "8a6cb85070718284a6faa963ae640ea3a1fae551",
+    "refs/heads/work/array-error-parity-20261203": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "refs/heads/work/error-identity-parity-20261202": "7a369686e543efa925f0a9147a6b313cd18fe38e"
+  },
+  "originalInventorySha256": "2f5c979cf8e4c8729e89e6faf59d260a9dbd0a2d4ec4ed8c1302270f57383786",
+  "currentInventorySha256": "437ebc31dae66bac7a0a2ace419db64140a120d15355ef78440203da94a63935"
+}

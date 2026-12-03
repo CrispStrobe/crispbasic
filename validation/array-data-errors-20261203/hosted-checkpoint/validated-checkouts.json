@@ -1,0 +1,14 @@
+[
+  {
+    "jobId": 144019014321,
+    "checkoutSha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "expected": true,
+    "excerptSha256": "c852584544b883bf5ae04bf8337da229945196045db740ec1e10f322bfce02f7"
+  },
+  {
+    "jobId": 144019014490,
+    "checkoutSha": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "expected": true,
+    "excerptSha256": "b0477226ca5944a28e6bb23e3b4d8c68bb11b5e9c9f6be15a6eb816365fc818b"
+  }
+]

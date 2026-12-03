@@ -1,0 +1,34 @@
+{
+  "repository": "CrispStrobe/crispbasic",
+  "pr": 67,
+  "url": "https://github.com/CrispStrobe/crispbasic/pull/67",
+  "head": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "base": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "syntheticMerge": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+  "tree": "c170cb8072a886f93152a733885be9f0726b9fa3",
+  "labels": [
+    "ci:compiler",
+    "hold"
+  ],
+  "policySourceCommit": "327213a483cbf32cc7450bca300b26ceae20a1de",
+  "policySha256": "b1df068c3267fd3ba9b2b8a9ceb836f9c69fd187f2f551ac376df30da2447bd3",
+  "selectedRuns": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "id": 47038016127
+    },
+    {
+      "path": ".github/workflows/cpu-emulation.yml",
+      "id": 47038015925
+    },
+    {
+      "path": ".github/workflows/sdl-bundles.yml",
+      "id": 47038015988
+    },
+    {
+      "path": ".github/workflows/windows-wasm.yml",
+      "id": 47038015766
+    }
+  ],
+  "expectedJobs": 26
+}

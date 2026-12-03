@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "ASAN_OPTIONS": null,
+    "LSAN_OPTIONS": null,
+    "UBSAN_OPTIONS": null
+  },
+  "node": "v24.22.3",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "identities": {
+    "baseline": {
+      "head": "327213a483cbf32cc7450bca300b26ceae20a1de",
+      "files": {
+        "tests/compiler-debug-session.test.mjs": "46808b201305a5450d035a8b3cfad4dbe42e88b9",
+        "src/compiled-debug-session.mjs": "93227039965313049586a732cbd3ec23a58a0d7d",
+        "src/debug-protocol.mjs": "22ada9b1574b007aa008b4f5d7ccc38c602a1887"
+      }
+    },
+    "candidate": {
+      "head": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+      "files": {
+        "tests/compiler-debug-session.test.mjs": "46808b201305a5450d035a8b3cfad4dbe42e88b9",
+        "src/compiled-debug-session.mjs": "93227039965313049586a732cbd3ec23a58a0d7d",
+        "src/debug-protocol.mjs": "22ada9b1574b007aa008b4f5d7ccc38c602a1887"
+      }
+    }
+  },
+  "debugRuntime": {
+    "unchanged": true,
+    "sha256": "460be64a8cb1a8833adbdc3cb489919156a471ba6de11c48b51149aa9b0cd6ba"
+  }
+}

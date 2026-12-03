@@ -1,0 +1,22 @@
+[
+  {
+    "name": "native-parity",
+    "command": [
+      "npm",
+      "run",
+      "test:compiler:parity"
+    ],
+    "exitCode": 0,
+    "seconds": 139.953
+  },
+  {
+    "name": "wasm-parity",
+    "command": [
+      "npm",
+      "run",
+      "test:compiler:wasm-parity"
+    ],
+    "exitCode": 0,
+    "seconds": 115.58
+  }
+]

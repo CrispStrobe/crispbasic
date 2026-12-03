@@ -25,10 +25,63 @@ core suites retain sanitizer, allocation and target-boundary checks.
 
 ## Evidence status
 
-This initial evidence checkpoint records implementation and independent local
-review. Full current-candidate local suites and all 26 hosted jobs are running.
+The final local checks below ran on the exact candidate above, which remained
+clean after the runs. All 26 selected hosted jobs still need qualification.
 No pending or skipped hosted job is a qualification pass. `hold` remains on the
 PR until its complete current-head/current-main gate is established.
+
+| Check | Result |
+| --- | --- |
+| Source tests | 402 passed, zero failures/skips |
+| Workflow policy | 99 passed, zero failures/skips |
+| Native interpreter/compiler parity | 1,264 passed, zero failures/skips |
+| WASM interpreter/compiler parity | 1,155 passed, zero failures/skips |
+| Full compiler | 1,274 passed, one failed, 35 skipped; exit 1 |
+| Corpus audit | 97 programs, 340 emissions, 170 compiled executions, 154 exact comparisons; zero failures |
+| Consumer export | 888 files verified; its source tests passed 402/402 |
+| Source package inventory | Passed with clean Git; 910 package entries |
+
+`local-final/` preserves complete logs, exit codes and content hashes. The full
+compiler suite is **not a local pass**. Its sole failed debugger test reaches
+LeakSanitizer's fatal ptrace diagnostic before starting a debugger session.
+The exact unsuppressed test fails identically on baseline `327213a` and this
+candidate; the test, debugger host, protocol and debug runtime are unchanged.
+`compiler-host/` preserves both original failure logs and file identities.
+No test or sanitizer option was weakened. Of the 35 skips, 34 require missing
+cross-compilers/CPU runtimes and one is a Windows-only boundary on Linux.
+These are local limitations, not qualification of those targets. The required
+hosted jobs remain responsible for their full compiler/sanitizer and CPU gates.
+
+The source package inventory is not a release or an execution receipt. The
+native/WASM parity commands execute generated host C against those two pinned
+interpreter references; they do not prove execution of generated WASM.
+
+`final-integration-review.md` independently checks the exact candidate's
+documentation, fixture count, Windows registration and composition with the
+delivered DATA component. It found no blocking integration issue. The portable
+suite selects 203 fixed programs in each numeric profile, 406 executions in all;
+its required Windows executions remain part of the pending hosted gate.
+
+### Hosted checkpoint
+
+At **2026-12-03 04:56:53 UTC**, **2 of 26** selected jobs had passed: Linux
+ARM64 SDL and Windows x64 SDL. Windows WASM was running, 14 jobs were queued
+without an assigned runner, and nine dependent jobs had not been created.
+No hosted failure was visible. Both successful jobs' first pinned checkout
+logs validate synthetic merge `6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a`,
+whose ordered parents are actual main `327213a` and candidate `d8b3d04` and
+whose tree is the exact candidate tree above. This is a partial checkpoint,
+not completed qualification or authorization to merge.
+
+The selected workflow runs are [CI](https://github.com/CrispStrobe/crispbasic/actions/runs/47038016127),
+[CPU parity](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015925),
+[SDL](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015988) and
+[Windows WASM](https://github.com/CrispStrobe/crispbasic/actions/runs/47038015766).
+`hosted-checkpoint/` preserves raw snapshots, the trusted policy/inventory,
+validated checkout excerpts and digests, and the original/current branch
+inventory. All 134 original remote heads remained unchanged in that read;
+the 139 observed heads include the four new implementation/evidence branches
+and restored #66 source branch. Later status must be read from GitHub again.
 
 The interim combined focus passed **818 tests, zero failures/skips** before
 the final test-only additions. The separate lookup core passed **120 tests**
@@ -103,3 +156,14 @@ mapping records connect those commits to identical remotely stored trees.
 Historical ad hoc probe scripts retain their original working paths. Their
 JSON records preserve the exact programs and outputs; the checked-in fixed
 suites above provide the portable reproduction path.
+
+## Next integration step
+
+Resume at PR #67 before starting another overlapping implementation. Re-read
+its current head, actual main base, labels and reviews, then qualify every
+selected job against that pair using the trusted default-branch policy and
+each successful job's first pinned checkout log. Queued or skipped jobs and
+older-head successes do not count. Keep the existing hold until the full gate
+is established, then follow the repository's merge policy and preserve the
+source branch at its qualified head. If the base advances, qualify the new
+pair before merging. Do not independently merge this evidence branch.
