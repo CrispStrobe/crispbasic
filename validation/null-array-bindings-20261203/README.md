@@ -95,7 +95,7 @@ checkout proofs. Extract with `tar -xzf intake-and-pr68-monitor.tar.gz` and
 follow `intake/README.md` and `intake/monitor/README.md`; the top-level README
 copies are provided for direct review.
 
-At the last captured #68 observation (2026-12-03 06:39:20 UTC), nine of its
+At the earlier #68 observation (2026-12-03 06:39:20 UTC), nine of its
 26 required jobs had passed, two were running, six queued and nine dependent
 jobs not yet created. Native x64 and ARM64 both passed all 1,308 compiler tests
 with the 35 existing platform/tool skips, 1,280 native parity checks without
@@ -145,3 +145,27 @@ preserved. The raw SHA-256 record also identifies the generated C/Wasm files
 used during execution; those reproducible intermediate binaries are not
 included in this durable record. No additional compiler source change was
 needed and these checks do not expand the claimed toolchain/browser scope.
+
+## Final hosted scheduling and branch preservation
+
+`intake-followthrough.tar.gz` and its archive SHA-256 receipt preserve the
+final 14-file monitoring record; `intake-followthrough-README.md` is the
+readable index. At **2026-12-03 06:52:25 UTC**, #68 had 13 required successes,
+four queued jobs and nine dependent jobs not yet created, with no failures.
+All thirteen completed jobs have immutable first-checkout proofs for test
+merge `3bf3f21`. #70 had 17 selected jobs queued and nine dependent jobs not
+yet created, with no current selected passes or failures. Its test merge is
+`520efb87382b5a491c1fd7aabb539c4152839666`, with ordered parents actual main
+`d9d2bca` and current candidate `47be323`, and exact source tree `1d199b5e`.
+Both 26-job gates remain incomplete and both candidates retain `hold`.
+Earlier draft/cancelled scheduling is preserved separately and is not
+relabeled as current qualification. Monitoring stopped after this snapshot.
+
+`local-final/ref-preservation.json` verifies all 145 original branch heads
+are unchanged in the 06:50:13 UTC remote snapshot. The only four additional
+heads are this evidence branch and the three documented source checkpoints.
+Every source checkpoint is incrementally saved on GitHub, and the original
+#68 and #69 commits remain ancestors of #70. The latest policy snapshot uses
+unchanged trusted-main policy and grants no merge, release or downstream
+adoption. A later integration decision must recheck the then-current head,
+main, test merge, complete required jobs and independent vetoes.
