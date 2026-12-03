@@ -21,11 +21,11 @@ implementation; these recorded identities are an intake snapshot.
 ## Ownership and the shared task IDs
 
 The canonical cross-repository task IDs are shared with
-[ACK's roadmap](https://github.com/CrispStrobe/ack/blob/docs/shared-em-64bit-roadmap-20261203/doc/SHARED-TOOLCHAIN-ROADMAP.md)
-and [Cowgol's roadmap](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/doc/ack-em-roadmap.md).
-The linked branch records the coordinated planning change. Each repository
-owns its implementation and qualification; a checked item in another
-repository does not establish support here.
+[ACK's roadmap](https://github.com/CrispStrobe/ack/blob/2612c9cf4bfbfa1fa141f4253556fedfd5f61237/doc/SHARED-TOOLCHAIN-ROADMAP.md)
+and [Cowgol's roadmap](https://github.com/CrispStrobe/cowgol/blob/d10f5e7b98b9cf56972b0c9b218be891e17881ae/doc/ack-em-roadmap.md).
+These immutable checkpoints record the coordinated delivery scope. Each
+repository keeps later implementation and qualification state in its current
+PLAN; a checked item in another repository does not establish support here.
 
 | Work | Owning implementation | CrispBASIC responsibility |
 | --- | --- | --- |
