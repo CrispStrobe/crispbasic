@@ -85,8 +85,8 @@ test('ordinary call ownership retains all C99 and compact target boundaries', ()
     for (const target of listCompilerTargets()) {
         if (target.numericProfile === 'portable-integer') {
             assert.throws(() => compileSource(fixture.source, {target: target.id, filename: 'scalar-arguments.bas'}),
-                error => error instanceof CompileError && error.code === 'target-profile' && error.line === 1 &&
-                    error.basicLine === 10 && error.filename === 'scalar-arguments.bas');
+                error => error instanceof CompileError && error.code === 'target-profile' && error.line === 5 &&
+                    error.basicLine === 100 && error.filename === 'scalar-arguments.bas');
         } else {
             const result = compileSource(fixture.source, {target: target.id});
             assert.equal(result.metadata.target, target.id);
