@@ -1,0 +1,13 @@
+{
+  "testStartingCommit": "34a7e382cf0f8634cd84166f17824e71130b6377",
+  "testStartingTree": "083866a170af942c5cf52833176b3736b15d149c",
+  "documentationCommit": "3b88eac37fac2221c9d248c2f158d83a4f55e1ce",
+  "documentationTree": "56ee6a7ca2128de45b4d49496d73f37ed048b07f",
+  "subsequentChangedFiles": [
+    "COMPILER.md",
+    "PLAN.md"
+  ],
+  "codeAndTestsUnchangedByDocumentationCommit": true,
+  "previousPR67Candidate": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+  "previousQualifiedMain": "327213a483cbf32cc7450bca300b26ceae20a1de"
+}

@@ -1,0 +1,21 @@
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: native-bbcsdl (19625.435474ms)
+✔ caught DATA syntax errors release finished string operands: native-bbcsdl (12065.76079ms)
+✔ numeric DATA syntax preserves error order and source records under ASan/UBSan: binary64 (18934.222044ms)
+✔ caught DATA syntax errors release finished string operands: binary64 (11579.208129ms)
+✔ numeric DATA syntax retains all C99 target and compact refusal boundaries (44.205672ms)
+✔ deferred DATA errors preserve explicit indirection, continuation and whole-array refusals (1.40034ms)
+✔ structures emit on all 21 C99 targets and explicitly refuse all 13 compact targets (30.080929ms)
+✔ raw memory layout and pointer indirection on structures fail closed with forbidden-feature (0.854056ms)
+✔ FN calls in structure member declarations fail with exact source locations on every target (48.237806ms)
+✔ whole structure-array references fail with mapped diagnostics outside their supported contexts (34.445154ms)
+✔ ASan/UBSan checks memory access across LOCAL, PRIVATE, copy, SWAP, and structure arrays with strings (1896.004686ms)
+✔ structure-array query syntax preserves source-mapped refusal on every target (3.173713ms)
+✔ structure-array queries and staged arguments preserve allocations under ASan/UBSan (38945.123225ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62391.198594

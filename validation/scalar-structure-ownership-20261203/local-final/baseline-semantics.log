@@ -1,0 +1,40 @@
+✔ compiler structs / BBCSDL WASM: scalar structure call preserves the original nested DATA failure (734.669987ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases earlier array and string actuals after a later error (671.19726ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases unbound actuals when reverse conversion fails (569.751789ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases snapshots after partial reverse binding (525.162983ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases a retained RETURN array after a failed subscript (560.568489ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases RETURN destination ownership after a body error (556.752124ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases snapshots when its first actual fails (523.327736ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases an earlier retained structure before an unknown one (486.655219ms)
+✔ compiler structs / BBCSDL WASM: scalar structure conversion failure retains reverse-bound scalar values (378.765031ms)
+✔ compiler structs / BBCSDL WASM: scalar structure conversion failure retains bound references and RETURN values (528.339233ms)
+✔ compiler structs / BBCSDL WASM: scalar structure actual errors preserve preceding changes to formal globals (434.048269ms)
+✔ compiler structs / BBCSDL WASM: nested LOCAL handlers preserve pending scalar structure calls (409.999696ms)
+✔ compiler structs / BBCSDL WASM: nested structure-array handlers preserve pending scalar structure ownership (493.966244ms)
+✔ compiler structs / BBCSDL WASM: scalar structure success preserves RETURN copyback and caller bindings (558.37132ms)
+✔ compiler structs / BBCSDL WASM: recursive scalar structure functions preserve caller pending ownership (530.682911ms)
+✔ compiler structs / BBCSDL WASM: numbered scalar structure calls retain the failing DATA record (383.000736ms)
+✔ compiler structs / BBCSDL native: scalar structure call preserves the original nested DATA failure (562.210029ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases earlier array and string actuals after a later error (763.431326ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases unbound actuals when reverse conversion fails (535.536099ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases snapshots after partial reverse binding (513.61747ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases a retained RETURN array after a failed subscript (485.783614ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases RETURN destination ownership after a body error (446.164988ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases snapshots when its first actual fails (432.527108ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases an earlier retained structure before an unknown one (444.868741ms)
+✔ compiler structs / BBCSDL native: scalar structure conversion failure retains reverse-bound scalar values (292.191942ms)
+✔ compiler structs / BBCSDL native: scalar structure conversion failure retains bound references and RETURN values (389.718652ms)
+✔ compiler structs / BBCSDL native: scalar structure actual errors preserve preceding changes to formal globals (374.445631ms)
+✔ compiler structs / BBCSDL native: nested LOCAL handlers preserve pending scalar structure calls (358.634984ms)
+✔ compiler structs / BBCSDL native: nested structure-array handlers preserve pending scalar structure ownership (418.95656ms)
+✔ compiler structs / BBCSDL native: scalar structure success preserves RETURN copyback and caller bindings (410.568629ms)
+✔ compiler structs / BBCSDL native: recursive scalar structure functions preserve caller pending ownership (494.269552ms)
+✔ compiler structs / BBCSDL native: numbered scalar structure calls retain the failing DATA record (296.665693ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8514.181504

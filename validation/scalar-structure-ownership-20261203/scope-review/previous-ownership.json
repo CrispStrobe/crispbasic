@@ -1,0 +1,218 @@
+[
+  {
+    "version": "baseline",
+    "variant": "scalar-only",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-only",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-only",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-only",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-structure",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 10,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-structure",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 58,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-structure",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 10,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "scalar-structure",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 58,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "structure-array",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "structure-array",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "structure-array",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "baseline",
+    "variant": "structure-array",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-only",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-only",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-only",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-only",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 RESTORE 400:READ n%\n130 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 5,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-structure",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 10,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-structure",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 58,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-structure",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 10,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "scalar-structure",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocations": 58,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "structure-array",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "structure-array",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "structure-array",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  },
+  {
+    "version": "candidate",
+    "variant": "structure-array",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{(0) text$}:s{(0)}.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{()},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{()},n%)\n310 ENDPROC\n400 DATA s$+(a$(missing+)+\"x\")\n",
+    "allocations": 11,
+    "stdout": "done\r\n"
+  }
+]

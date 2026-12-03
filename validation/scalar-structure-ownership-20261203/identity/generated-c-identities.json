@@ -1,0 +1,66 @@
+[
+  {
+    "file": "scope-review/generated/baseline-native-bbcsdl-1.c",
+    "sourceSha256": "525e2a621760de865373098bb886db9cdea20d986ce976318529e58986998ce8",
+    "emittedCSha256": "0e1e6e42268c95efb1504ec4f069780e9ace23d539c84a9954d79ff738e878fe",
+    "completeFixtureSha256": "b33de4066334ca934ea22c6f147f8aa17dfa63dce63d331da45e233439bd5d29",
+    "compilerCommit": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/baseline-native-bbcsdl-25.c",
+    "sourceSha256": "78dc6cf3dd3510d2e1f8f332ec36b7f98159dd0ae3105df6b4b8e4bbfc161527",
+    "emittedCSha256": "0f7836f82de86ad17e0216f076bf25b9af28201bd83f47357e269d57e5d5270c",
+    "completeFixtureSha256": "bb6a800097ad62284f61f89d11ae70364a78c2cf9bb9579f33bdff7662dae60a",
+    "compilerCommit": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/baseline-binary64-1.c",
+    "sourceSha256": "525e2a621760de865373098bb886db9cdea20d986ce976318529e58986998ce8",
+    "emittedCSha256": "4b356a3f6cbc0647c2578a1ce34221104523b80766dca4fcc160b0ab616c6bc0",
+    "completeFixtureSha256": "4758d84cd20cc2a10c70b074ee079a78e1d7f270712920697b6b2318529f1a56",
+    "compilerCommit": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/baseline-binary64-25.c",
+    "sourceSha256": "78dc6cf3dd3510d2e1f8f332ec36b7f98159dd0ae3105df6b4b8e4bbfc161527",
+    "emittedCSha256": "7b42ea64bd7ed0e35860b4f8e2db909fa6449452c4567231498f636d59dbd1da",
+    "completeFixtureSha256": "771a8e6b6d590be15d30f2155159462a676424a9a6b4e51ed9566feae938b897",
+    "compilerCommit": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/candidate-native-bbcsdl-1.c",
+    "sourceSha256": "525e2a621760de865373098bb886db9cdea20d986ce976318529e58986998ce8",
+    "emittedCSha256": "deb5fde077048ef7048f96edcaa5732c24bfc14a79d0bd6e65eac12b0f00d70a",
+    "completeFixtureSha256": "3d2e724cce9ff16e9479f53c5377a37723f55fc9aa96b7ee984c38f330fe82bc",
+    "compilerCommit": "34a7e382cf0f8634cd84166f17824e71130b6377",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/candidate-native-bbcsdl-25.c",
+    "sourceSha256": "78dc6cf3dd3510d2e1f8f332ec36b7f98159dd0ae3105df6b4b8e4bbfc161527",
+    "emittedCSha256": "1ef1723b6f17b52b1503454d221e18ba3877d64b7a589d7a48a9187c348f40f5",
+    "completeFixtureSha256": "6cfcc0966c6c4e48bc617646208044decf32d3f3fefd4a5dfa9ba4af50773b2a",
+    "compilerCommit": "34a7e382cf0f8634cd84166f17824e71130b6377",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/candidate-binary64-1.c",
+    "sourceSha256": "525e2a621760de865373098bb886db9cdea20d986ce976318529e58986998ce8",
+    "emittedCSha256": "ccedd3a0f852fbd6125f520e61ccefa7f807286e54e7886813bbf228a4ba074f",
+    "completeFixtureSha256": "a9465c7bd94c57254795ca75d82456d2462977a1c9688c11cd5b5090c4231e22",
+    "compilerCommit": "34a7e382cf0f8634cd84166f17824e71130b6377",
+    "exactGeneratedCFound": true
+  },
+  {
+    "file": "scope-review/generated/candidate-binary64-25.c",
+    "sourceSha256": "78dc6cf3dd3510d2e1f8f332ec36b7f98159dd0ae3105df6b4b8e4bbfc161527",
+    "emittedCSha256": "7c15f5ebbfb472a556ebcd23fce0eed8432a9b76acf2177eddedec26d7eda903",
+    "completeFixtureSha256": "dd22f7d031aec3cd683110641d7faaced8bdbe273f4b8999dab556be9b5387e9",
+    "compilerCommit": "34a7e382cf0f8634cd84166f17824e71130b6377",
+    "exactGeneratedCFound": true
+  }
+]

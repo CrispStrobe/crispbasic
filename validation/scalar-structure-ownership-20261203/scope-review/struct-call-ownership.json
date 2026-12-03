@@ -1,0 +1,66 @@
+[
+  {
+    "version": "baseline",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 10
+  },
+  {
+    "version": "baseline",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 58
+  },
+  {
+    "version": "baseline",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 10
+  },
+  {
+    "version": "baseline",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 58
+  },
+  {
+    "version": "candidate",
+    "profile": "native-bbcsdl",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 8
+  },
+  {
+    "version": "candidate",
+    "profile": "native-bbcsdl",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 8
+  },
+  {
+    "version": "candidate",
+    "profile": "binary64",
+    "count": 1,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 1:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 8
+  },
+  {
+    "version": "candidate",
+    "profile": "binary64",
+    "count": 25,
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "stdout": "done\r\n",
+    "liveAllocations": 8
+  }
+]

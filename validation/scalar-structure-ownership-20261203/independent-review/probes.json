@@ -1,0 +1,326 @@
+{
+  "out": [
+    {
+      "id": "normal-duplicate-formals",
+      "source": "DIM s{text$},t{text$},p{text$}\ns.text$=\"s\":t.text$=\"t\":p.text$=\"p\"\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nPROCuse(s{},t{})\nPRINT s.text$;\":\";t.text$;\":\";p.text$\nEND\nDEF PROCuse(p{},p{})\nPRINT p.text$\np.text$+=\"!\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "s\r\ns!:t:p\r\n"
+        },
+        "candidate": {
+          "compileError": "main.bas:7:5: duplicate parameter"
+        },
+        "baseline": {
+          "compileError": "main.bas:7:5: duplicate parameter"
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "s\r\ns!:t:p\r\n"
+        },
+        "candidate": {
+          "compileError": "main.bas:7:5: duplicate parameter"
+        },
+        "baseline": {
+          "compileError": "main.bas:7:5: duplicate parameter"
+        }
+      }
+    },
+    {
+      "id": "nested-owned-string-result",
+      "source": "DIM s{text$}\ns.text$=\"kept\"\nON ERROR PRINT REPORT$:END\nPROCuse(s{},FNtext$(s{}))\nPRINT s.text$\nEND\nDEF FNtext$(p{})\n=p.text$+\"!\"\nDEF PROCuse(q{},x$)\nPRINT q.text$;\":\";x$\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "kept:kept!\r\nkept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "kept:kept!\r\nkept\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "kept:kept!\r\nkept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "kept:kept!\r\nkept\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "inner-caught-then-outer-actual-error",
+      "source": "DIM s{text$}\ns.text$=\"kept\"\nON ERROR PRINT ;ERR;\":\";REPORT$;\":\";s.text$:END\nPROCuse(s{},FNsafe(s{}),1 DIV 0)\nEND\nDEF FNsafe(p{})\nON ERROR LOCAL =7\nERROR 99,\"inner\"\n=0\nDEF PROCuse(q{},x%,y%)\nPRINT \"unexpected\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "18:Division by zero:kept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "18:Division by zero:kept\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "18:Division by zero:kept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "18:Division by zero:kept\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "nested-rethrow",
+      "source": "DIM s{text$}\ns.text$=\"kept\"\nON ERROR PRINT ;ERR;\":\";REPORT$;\":\";s.text$:END\nPROCuse(s{},FNbad(s{}))\nEND\nDEF FNbad(p{})\nON ERROR LOCAL RESTORE ERROR:ERROR 88,\"outer\"\nERROR 99,\"inner\"\n=0\nDEF PROCuse(q{},x%)\nPRINT \"unexpected\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "88:outer:kept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "88:outer:kept\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "88:outer:kept\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "88:outer:kept\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "mixed-scalar-array-success",
+      "source": "DIM s{text$},a{(0) text$},v$(0)\ns.text$=\"s\":a{(0)}.text$=\"a\":v$(0)=\"v\"\nON ERROR PRINT REPORT$:END\nPROCuse(s{},a{()},v$())\nPRINT s.text$;\":\";a{(0)}.text$;\":\";v$(0)\nEND\nDEF PROCuse(p{},q{()},w$())\np.text$+=\"!\":q{(0)}.text$+=\"!\":w$(0)+=\"!\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "s!:a!:v!\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "s!:a!:v!\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "s!:a!:v!\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "s!:a!:v!\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "mixed-scalar-array-later-failure",
+      "source": "DIM s{text$},a{(0) text$},v$(0)\ns.text$=\"s\":a{(0)}.text$=\"a\":v$(0)=\"v\"\nON ERROR PRINT ;ERR;\":\";s.text$;\":\";a{(0)}.text$;\":\";v$(0):END\nPROCuse(s{},a{()},v$(),1 DIV 0)\nEND\nDEF PROCuse(p{},q{()},w$(),n%)\nPRINT \"unexpected\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "18:s:a:v\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "18:s:a:v\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "18:s:a:v\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "18:s:a:v\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "nested-same-formal",
+      "source": "DIM s{text$},p{text$}\ns.text$=\"s\":p.text$=\"p\"\nON ERROR PRINT ;ERR;\":\";s.text$;\":\";p.text$:END\nPROCuse(s{},FNsafe(s{}))\nPRINT s.text$;\":\";p.text$\nEND\nDEF FNsafe(p{})\nON ERROR LOCAL =7\np.text$+=\"!\"\nERROR 99,\"inner\"\n=0\nDEF PROCuse(p{},n%)\nPRINT ;n%;\":\";p.text$\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "7:s!\r\ns!:p\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "7:s!\r\ns!:p\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "7:s!\r\ns!:p\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "7:s!\r\ns!:p\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "recursive-global-error",
+      "source": "DIM s{text$},p{text$}\ns.text$=\"s\":p.text$=\"p\"\nON ERROR PRINT ;ERR;\":\";s.text$;\":\";p.text$:END\nPRINT FNwalk(s{},4)\nEND\nDEF FNwalk(p{},n%)\nIF n%=0 THEN ERROR 77,\"leaf\"\n=FNwalk(p{},n%-1)+1\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "77:s:s\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "77:s:s\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "77:s:s\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "77:s:s\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "local-handler-inside-argument-after-partial-binding",
+      "source": "DIM s{text$},p{text$}\ns.text$=\"s\":p.text$=\"p\"\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nPROCuse(s{},FNsafe(s{}))\nPRINT s.text$;\":\";p.text$\nEND\nDEF FNsafe(p{})\nON ERROR LOCAL =7\nPROCfail(4294967296,p{},\"bound\")\n=0\nDEF PROCfail(n%,q{},text$)\nENDPROC\nDEF PROCuse(q{},n%)\nPRINT ;n%;\":\";q.text$;\":\";text$\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "7:s:bound\r\ns:p\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "7:s:bound\r\ns:p\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "7:s:bound\r\ns:p\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "7:s:bound\r\ns:p\r\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "return-array-normal",
+      "source": "DIM s{text$},v$(0),w$(0)\ns.text$=\"s\":v$(0)=\"v\":w$(0)=\"w\"\nON ERROR PRINT REPORT$:END\nPROCuse(s{},v$())\nPRINT s.text$;\":\";v$(0);\":\";w$(0)\nEND\nDEF PROCuse(p{},RETURN w$())\np.text$+=\"!\":w$(0)+=\"!\"\nENDPROC\n",
+      "native-bbcsdl": {
+        "ref": {
+          "status": "completed",
+          "output": "s!:v!:w\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "s!:v!:w\r\n",
+          "stderr": ""
+        }
+      },
+      "binary64": {
+        "ref": {
+          "status": "completed",
+          "output": "s!:v!:w\r\n"
+        },
+        "candidate": {
+          "status": 0,
+          "signal": null,
+          "output": "s!:v!:w\r\n",
+          "stderr": ""
+        }
+      }
+    }
+  ],
+  "identities": [
+    {
+      "i": 0,
+      "profile": "native-bbcsdl",
+      "same": true
+    },
+    {
+      "i": 0,
+      "profile": "binary64",
+      "same": true
+    },
+    {
+      "i": 1,
+      "profile": "native-bbcsdl",
+      "same": true
+    },
+    {
+      "i": 1,
+      "profile": "binary64",
+      "same": true
+    },
+    {
+      "i": 2,
+      "profile": "native-bbcsdl",
+      "same": true
+    },
+    {
+      "i": 2,
+      "profile": "binary64",
+      "same": true
+    },
+    {
+      "i": 3,
+      "profile": "native-bbcsdl",
+      "same": true
+    },
+    {
+      "i": 3,
+      "profile": "binary64",
+      "same": true
+    }
+  ]
+}

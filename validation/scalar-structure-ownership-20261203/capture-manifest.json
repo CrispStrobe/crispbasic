@@ -1,0 +1,370 @@
+[
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/baseline-semantics.log",
+    "file": "local-interim/baseline-semantics.log",
+    "sha256": "8be375456ea1a9ed2a99c63e67df48c3579985761d955a4b89e5b548d7da4e7b",
+    "bytes": 4134,
+    "capturedAt": "2026-12-03T05:56:52.146200+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/compiler.log",
+    "file": "local-interim/compiler.log",
+    "sha256": "b2ab3c941a85ce41fde2af6867cde27ecca972432c6e8bd91aa75b49d31dcb4a",
+    "bytes": 137233,
+    "capturedAt": "2026-12-03T05:56:52.148630+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/corpus.log",
+    "file": "local-interim/corpus.log",
+    "sha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e",
+    "bytes": 1503,
+    "capturedAt": "2026-12-03T05:56:52.148973+00:00",
+    "status": "interim snapshot; process completion/exit status not asserted"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/focused-structure.log",
+    "file": "local-interim/focused-structure.log",
+    "sha256": "2e5cdd2e583070edfb384af33e05d13dc0fe999cd77a21e227a4b0cfb68383b8",
+    "bytes": 27298,
+    "capturedAt": "2026-12-03T05:56:52.149870+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/local-results.json",
+    "file": "local-interim/local-results.json",
+    "sha256": "4d054da323d9ab57e1c2abb50a3c38e9988dbae3cb6cf749d7a69730394363b9",
+    "bytes": 1441,
+    "capturedAt": "2026-12-03T05:56:52.150041+00:00",
+    "status": "interim snapshot; process completion/exit status not asserted"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/native-parity.log",
+    "file": "local-interim/native-parity.log",
+    "sha256": "9a776e7f4feb39c2d188494805b1bb3a8095c85fe15d37231d91f60699a03d97",
+    "bytes": 141438,
+    "capturedAt": "2026-12-03T05:56:52.152157+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-mutations.json",
+    "file": "local-interim/policy-review-mutations.json",
+    "sha256": "08828089a194ae1ce0417fb157aebc05d9058453cd6de60ee9c55b3e1ffe2e69",
+    "bytes": 4427,
+    "capturedAt": "2026-12-03T05:56:52.152440+00:00",
+    "status": "interim snapshot; process completion/exit status not asserted"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-probe.mjs",
+    "file": "local-interim/policy-review-probe.mjs",
+    "sha256": "d28f32b015d56c5294d6d245cf0fb6e9995b2cc6c379c2c5a882d3a392621fb2",
+    "bytes": 4577,
+    "capturedAt": "2026-12-03T05:56:52.152731+00:00",
+    "status": "interim snapshot; process completion/exit status not asserted"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-tests.log",
+    "file": "local-interim/policy-review-tests.log",
+    "sha256": "692b4315039676752c62db2b5a69c2612514e726220c16ab663c4bc99fbcd997",
+    "bytes": 9137,
+    "capturedAt": "2026-12-03T05:56:52.153010+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/reference-identity.json",
+    "file": "local-interim/reference-identity.json",
+    "sha256": "421bb5291c2af7398a6040eb7ad00c071e454fca0898d09842ea5b5882047ecf",
+    "bytes": 2410,
+    "capturedAt": "2026-12-03T05:56:52.153171+00:00",
+    "status": "interim snapshot; process completion/exit status not asserted"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/source.log",
+    "file": "local-interim/source.log",
+    "sha256": "41d5333e08d0086c60c132ec3ec421a66bb9b7de59021bc0e17ed6e37aab6587",
+    "bytes": 38590,
+    "capturedAt": "2026-12-03T05:56:52.154220+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/wasm-parity.log",
+    "file": "local-interim/wasm-parity.log",
+    "sha256": "4956ddb39c4e8673840e78b764d460dc66034594cf83fab175fdb4a255232f67",
+    "bytes": 131394,
+    "capturedAt": "2026-12-03T05:56:52.156303+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/workflows.log",
+    "file": "local-interim/workflows.log",
+    "sha256": "4837dcd86c07fc2ac6bcec4fa21f8a24317464085249bce0865c3e5208a57e57",
+    "bytes": 8398,
+    "capturedAt": "2026-12-03T05:56:52.156897+00:00",
+    "status": "terminal test summary present; process exit receipt pending"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/previous-ownership.json",
+    "file": "scope-review/previous-ownership.json",
+    "sha256": "968661ea9b2f2d0edd129455d665b6103b6fb9f1a801bbc876900724458373fc",
+    "bytes": 11995,
+    "capturedAt": "2026-12-03T05:56:52.157102+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/struct-call-ownership.mjs",
+    "file": "scope-review/struct-call-ownership.mjs",
+    "sha256": "41f06b8292d648663978ed1132d990073da3ccf3d8b13f65f8510e6357c0598d",
+    "bytes": 2611,
+    "capturedAt": "2026-12-03T05:56:52.157276+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/struct-call-ownership.json",
+    "file": "scope-review/struct-call-ownership.json",
+    "sha256": "eda2be3ad18adbf4759c68d98ae7df38b00e133c7ca857487b8090bedc9c2c1e",
+    "bytes": 4047,
+    "capturedAt": "2026-12-03T05:56:52.157488+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/struct-call-adjacent.log",
+    "file": "scope-review/struct-call-adjacent.log",
+    "sha256": "07ad8d908d96738b40edebe655291d2c6e3d5068249f67c57ad6eb3bf5454a25",
+    "bytes": 1474,
+    "capturedAt": "2026-12-03T05:56:52.157864+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/merge-policy-before.log",
+    "file": "scope-review/merge-policy-before.log",
+    "sha256": "980109cdde440863922339e745ccc690ecb7b2a4b9ddeda2b9ce07b189f8a6c1",
+    "bytes": 8675,
+    "capturedAt": "2026-12-03T05:56:52.158301+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/merge-policy-after.log",
+    "file": "scope-review/merge-policy-after.log",
+    "sha256": "e9870d4a67c865e35ba420c1821eb3b04e351a80194f85f31eee932aff9c9d68",
+    "bytes": 9135,
+    "capturedAt": "2026-12-03T05:56:52.158493+00:00",
+    "status": "completed independent observation supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/baseline-binary64-1.c",
+    "file": "scope-review/generated/baseline-binary64-1.c",
+    "sha256": "4758d84cd20cc2a10c70b074ee079a78e1d7f270712920697b6b2318529f1a56",
+    "bytes": 115398,
+    "capturedAt": "2026-12-03T05:56:52.159877+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/baseline-binary64-25.c",
+    "file": "scope-review/generated/baseline-binary64-25.c",
+    "sha256": "771a8e6b6d590be15d30f2155159462a676424a9a6b4e51ed9566feae938b897",
+    "bytes": 115399,
+    "capturedAt": "2026-12-03T05:56:52.161412+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/baseline-native-bbcsdl-1.c",
+    "file": "scope-review/generated/baseline-native-bbcsdl-1.c",
+    "sha256": "b33de4066334ca934ea22c6f147f8aa17dfa63dce63d331da45e233439bd5d29",
+    "bytes": 115908,
+    "capturedAt": "2026-12-03T05:56:52.162669+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/baseline-native-bbcsdl-25.c",
+    "file": "scope-review/generated/baseline-native-bbcsdl-25.c",
+    "sha256": "bb6a800097ad62284f61f89d11ae70364a78c2cf9bb9579f33bdff7662dae60a",
+    "bytes": 115909,
+    "capturedAt": "2026-12-03T05:56:52.163624+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/candidate-binary64-1.c",
+    "file": "scope-review/generated/candidate-binary64-1.c",
+    "sha256": "a9465c7bd94c57254795ca75d82456d2462977a1c9688c11cd5b5090c4231e22",
+    "bytes": 116039,
+    "capturedAt": "2026-12-03T05:56:52.164793+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/candidate-binary64-25.c",
+    "file": "scope-review/generated/candidate-binary64-25.c",
+    "sha256": "dd22f7d031aec3cd683110641d7faaced8bdbe273f4b8999dab556be9b5387e9",
+    "bytes": 116040,
+    "capturedAt": "2026-12-03T05:56:52.165965+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/candidate-native-bbcsdl-1.c",
+    "file": "scope-review/generated/candidate-native-bbcsdl-1.c",
+    "sha256": "3d2e724cce9ff16e9479f53c5377a37723f55fc9aa96b7ee984c38f330fe82bc",
+    "bytes": 116549,
+    "capturedAt": "2026-12-03T05:56:52.167230+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scope-review/generated/candidate-native-bbcsdl-25.c",
+    "file": "scope-review/generated/candidate-native-bbcsdl-25.c",
+    "sha256": "6cfcc0966c6c4e48bc617646208044decf32d3f3fefd4a5dfa9ba4af50773b2a",
+    "bytes": 116550,
+    "capturedAt": "2026-12-03T05:56:52.168368+00:00",
+    "status": "exact generated C from preserved baseline/candidate allocation probe"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/review-scalar/review-output-scalar/probe.mjs",
+    "file": "independent-review/probe.mjs",
+    "sha256": "84c1409204b8fc8b416a32e52d6d9d53ee38a5021122dd7289d8b35d792b8b8a",
+    "bytes": 5843,
+    "capturedAt": "2026-12-03T05:56:52.168514+00:00",
+    "status": "completed independent scalar semantic review supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/review-scalar/review-output-scalar/probe.log",
+    "file": "independent-review/probe.log",
+    "sha256": "c66242fbd15875f128604296bda8ec1be0247d399a1f91603fec55746e0cc6f2",
+    "bytes": 744,
+    "capturedAt": "2026-12-03T05:56:52.168613+00:00",
+    "status": "completed independent scalar semantic review supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/review-scalar/review-output-scalar/probes.json",
+    "file": "independent-review/probes.json",
+    "sha256": "4cbd26273e0608d51be02c8018978643afdc4a866561b6954b88ef6149681c28",
+    "bytes": 9548,
+    "capturedAt": "2026-12-03T05:56:52.168772+00:00",
+    "status": "completed independent scalar semantic review supplied by root"
+  },
+  {
+    "source": "/workspace/scratch/dfe700cb645c/crispbasic/.build/native-build.json",
+    "file": "reference-builds/native-build.json",
+    "sha256": "59b134b06bc9f30692c0035612caa91cd98b6ab53aca820deff9351bcbe6398d",
+    "bytes": 520,
+    "capturedAt": "2026-12-03T05:56:52.168983+00:00",
+    "status": "reused native interpreter build receipt"
+  },
+  {
+    "source": "/workspace/scratch/dfe700cb645c/crispbasic/.build/wasm/build.json",
+    "file": "reference-builds/wasm-build.json",
+    "sha256": "f8c2b7a7b5858ef700fa855dc13ee5872476c198a212743ccc7bdbfa7fb2b601",
+    "bytes": 7078,
+    "capturedAt": "2026-12-03T05:56:52.169692+00:00",
+    "status": "reused WASM interpreter build receipt"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/baseline-semantics.log",
+    "file": "local-final/baseline-semantics.log",
+    "sha256": "8be375456ea1a9ed2a99c63e67df48c3579985761d955a4b89e5b548d7da4e7b",
+    "bytes": 4134,
+    "capturedAt": "2026-12-03T05:57:26.568379+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/compiler.log",
+    "file": "local-final/compiler.log",
+    "sha256": "b2ab3c941a85ce41fde2af6867cde27ecca972432c6e8bd91aa75b49d31dcb4a",
+    "bytes": 137233,
+    "capturedAt": "2026-12-03T05:57:26.572530+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/corpus.log",
+    "file": "local-final/corpus.log",
+    "sha256": "fbfb28bfcb88e476beb0756df7d564df0e5b132bbf1e175fe6122866369d857e",
+    "bytes": 1503,
+    "capturedAt": "2026-12-03T05:57:26.572722+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/focused-structure.log",
+    "file": "local-final/focused-structure.log",
+    "sha256": "2e5cdd2e583070edfb384af33e05d13dc0fe999cd77a21e227a4b0cfb68383b8",
+    "bytes": 27298,
+    "capturedAt": "2026-12-03T05:57:26.573084+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/local-results.json",
+    "file": "local-final/local-results.json",
+    "sha256": "6be53461798bfd62a72c100062c7d95b1e5b8d7f6698d646e1278e588668a63b",
+    "bytes": 1503,
+    "capturedAt": "2026-12-03T05:57:26.573248+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/native-parity.log",
+    "file": "local-final/native-parity.log",
+    "sha256": "9a776e7f4feb39c2d188494805b1bb3a8095c85fe15d37231d91f60699a03d97",
+    "bytes": 141438,
+    "capturedAt": "2026-12-03T05:57:26.574232+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-mutations.json",
+    "file": "local-final/policy-review-mutations.json",
+    "sha256": "08828089a194ae1ce0417fb157aebc05d9058453cd6de60ee9c55b3e1ffe2e69",
+    "bytes": 4427,
+    "capturedAt": "2026-12-03T05:57:26.574432+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-probe.mjs",
+    "file": "local-final/policy-review-probe.mjs",
+    "sha256": "d28f32b015d56c5294d6d245cf0fb6e9995b2cc6c379c2c5a882d3a392621fb2",
+    "bytes": 4577,
+    "capturedAt": "2026-12-03T05:57:26.574615+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review-tests.log",
+    "file": "local-final/policy-review-tests.log",
+    "sha256": "692b4315039676752c62db2b5a69c2612514e726220c16ab663c4bc99fbcd997",
+    "bytes": 9137,
+    "capturedAt": "2026-12-03T05:57:26.574849+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/policy-review.md",
+    "file": "local-final/policy-review.md",
+    "sha256": "1fc6879bfbdc3bc4d7d1e907dd6a8e71a676394a22c6f86fabf58d5a08b11942",
+    "bytes": 5003,
+    "capturedAt": "2026-12-03T05:57:26.575472+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/reference-identity.json",
+    "file": "local-final/reference-identity.json",
+    "sha256": "421bb5291c2af7398a6040eb7ad00c071e454fca0898d09842ea5b5882047ecf",
+    "bytes": 2410,
+    "capturedAt": "2026-12-03T05:57:26.575623+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/source.log",
+    "file": "local-final/source.log",
+    "sha256": "41d5333e08d0086c60c132ec3ec421a66bb9b7de59021bc0e17ed6e37aab6587",
+    "bytes": 38590,
+    "capturedAt": "2026-12-03T05:57:26.575919+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/wasm-parity.log",
+    "file": "local-final/wasm-parity.log",
+    "sha256": "4956ddb39c4e8673840e78b764d460dc66034594cf83fab175fdb4a255232f67",
+    "bytes": 131394,
+    "capturedAt": "2026-12-03T05:57:26.577021+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  },
+  {
+    "source": "/workspace/scratch/93b8752a7d59/scalar-evidence/workflows.log",
+    "file": "local-final/workflows.log",
+    "sha256": "4837dcd86c07fc2ac6bcec4fa21f8a24317464085249bce0865c3e5208a57e57",
+    "bytes": 8398,
+    "capturedAt": "2026-12-03T05:57:26.577213+00:00",
+    "status": "completed; explicit process exit statuses in local-results.json where listed"
+  }
+]

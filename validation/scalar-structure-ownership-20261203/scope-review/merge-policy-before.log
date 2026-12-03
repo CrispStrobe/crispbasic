@@ -1,0 +1,131 @@
+✔ Markdown-only PR requires all three successful baseline executions (43.211868ms)
+✔ a selected skipped job cannot satisfy compiler qualification (1.244871ms)
+✔ a selected neutral job cannot satisfy compiler qualification (3.381025ms)
+✔ a selected failure job cannot satisfy compiler qualification (0.562835ms)
+✔ a selected cancelled job cannot satisfy compiler qualification (0.419388ms)
+✔ a selected timed_out job cannot satisfy compiler qualification (49.175566ms)
+✔ a selected action_required job cannot satisfy compiler qualification (16.478869ms)
+✔ one passing job and skipped placeholders never qualify a compiler change (0.61432ms)
+✔ compiler and full scopes require new Windows ARM64 and all portable hosts (0.872469ms)
+✔ target families accumulate instead of weakening compiler qualification (0.624269ms)
+✔ source changes and source-to-Markdown renames cannot use the documentation exception (0.66771ms)
+✔ old head results cannot qualify the current integration (0.249012ms)
+✔ old base results cannot qualify the current integration (0.109113ms)
+✔ different PR results cannot qualify the current integration (0.095978ms)
+✔ fork results cannot qualify the current integration (4.513005ms)
+✔ push results cannot qualify the current integration (0.182258ms)
+✔ manual dispatch results cannot qualify the current integration (0.105014ms)
+✔ checkout identity is read from the initial pinned action on Linux, macOS and Windows (12.163823ms)
+✔ later SDK checkout or candidate output cannot replace the first checkout identity (0.638695ms)
+✔ missing, contradictory and unrelated checkout records fail closed (0.439777ms)
+✔ retargeted run metadata cannot qualify jobs that executed an older stacked merge (2.860789ms)
+✔ successful status and API-supplied fields cannot replace unavailable job logs (1.801894ms)
+✔ one stale checkout cannot borrow the current checkout from another selected job (0.755041ms)
+✔ fresh complete current-base execution supersedes older stacked successes (8.485496ms)
+✔ a current-base retry cannot promote stale successful siblings from the old base (0.854916ms)
+✔ a later unrelated-label skip does not erase real execution or an unresolved failure (2.88813ms)
+✖ a cancelled unexecuted release placeholder cannot veto later complete PR qualification (1.976538ms)
+✔ release failures and uncertain or executed cancellations retain their veto after later skips (6.60084ms)
+✖ ignoring an unexecuted release placeholder cannot clear an earlier executed release failure (0.589113ms)
+✔ the release-placeholder exception cannot apply to selected or unknown jobs or another workflow (0.776641ms)
+✔ a selected cancellation followed only by skips still cannot qualify (0.539151ms)
+✔ release-placeholder identity, workflow and independent-check failures still block integration (0.940005ms)
+✔ newer executions replace old failures but a later retry can block again (4.355943ms)
+✔ rerunning an older workflow cannot hide a new failure behind a higher run ID (0.265273ms)
+✔ not-yet-created jobs, job identity mismatches and invalid workflows fail closed (0.293895ms)
+✔ external checks and statuses veto merging, even with a misleading auto-merge name (0.304215ms)
+✔ one status publisher cannot clear another publisher's failed context (0.215199ms)
+✔ active change requests veto a clean merge regardless of head or later commentary (1.466862ms)
+✔ reviewer approval or dismissal supersedes the earlier decision, without cross-user clearing (0.376719ms)
+✔ review decisions use submission order, not creation IDs of pending reviews (0.31807ms)
+✔ unidentified reviewers cannot clear one another and malformed opinions fail closed (4.27282ms)
+✔ late change requests are re-read in the second complete preflight (1.101284ms)
+✔ a change request beyond the first one hundred reviews still vetoes merging (6.982237ms)
+✔ failed-job-only retries preserve unchanged successful siblings (1.121191ms)
+✔ a queued retry cannot reuse the previous failed job as successful evidence (1.486519ms)
+✔ a in_progress retry cannot reuse the previous failed job as successful evidence (0.465604ms)
+✔ a failure retry cannot reuse the previous failed job as successful evidence (4.769101ms)
+✔ a skipped retry cannot reuse the previous failed job as successful evidence (0.497373ms)
+✔ a new retry appearing in the second preflight blocks the earlier success (0.919586ms)
+✔ uncaptured or contradictory workflow attempt identities fail closed (0.701212ms)
+✔ pagination includes a blocker beyond the first one hundred checks (0.898978ms)
+✔ pagination rejects an incomplete or changing advertised inventory (0.292744ms)
+✔ the only mutation is a head-leased merge after two complete qualifications (17.074876ms)
+✔ draft before preflight 2 prevents mutation (0.759659ms)
+✔ draft before preflight 3 prevents mutation (1.127342ms)
+✔ hold before preflight 2 prevents mutation (0.599563ms)
+✔ hold before preflight 3 prevents mutation (4.902036ms)
+✔ closed before preflight 2 prevents mutation (0.672127ms)
+✔ closed before preflight 3 prevents mutation (0.892176ms)
+✔ head before preflight 2 prevents mutation (0.620792ms)
+✔ head before preflight 3 prevents mutation (0.622896ms)
+✔ base before preflight 2 prevents mutation (0.488446ms)
+✔ base before preflight 3 prevents mutation (1.052633ms)
+✔ labels before preflight 2 prevents mutation (0.573545ms)
+✔ labels before preflight 3 prevents mutation (0.608459ms)
+✔ merge before preflight 2 prevents mutation (0.513092ms)
+✔ merge before preflight 3 prevents mutation (0.993303ms)
+✔ unknown mergeability before preflight 2 prevents mutation (8.933337ms)
+✔ unknown mergeability before preflight 3 prevents mutation (0.867149ms)
+✔ a new pending check in the second preflight prevents a merge (0.990428ms)
+✔ unverified integration parents and stale trusted policy cannot merge (0.41533ms)
+✔ no merge is reported for an API refusal or an incomplete file list (0.996178ms)
+✔ workflow completions require a SHA and process only that candidate (0.411473ms)
+✔ qualification policy exactly matches real workflow selectors and expanded matrices (1588.496503ms)
+✔ privileged workflow uses Actions-compatible triggers and only trusted checkout code (1.228579ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 73
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2679.336957
+
+✖ failing tests:
+
+test at .github/tests/auto-merge.test.mjs:290:1
+✖ a cancelled unexecuted release placeholder cannot veto later complete PR qualification (1.976538ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'Qualification cancelled: .github/workflows/ci.yml: release'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/93b8752a7d59/crispbasic-merge-policy/.github/tests/auto-merge.test.mjs:292:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Qualification cancelled: .github/workflows/ci.yml: release' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at .github/tests/auto-merge.test.mjs:323:1
+✖ ignoring an unexecuted release placeholder cannot clear an earlier executed release failure (0.589113ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Qualification failure: .*ci\.yml: release/. Input:
+  
+  'Qualification cancelled: .github/workflows/ci.yml: release'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/93b8752a7d59/crispbasic-merge-policy/.github/tests/auto-merge.test.mjs:333:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Qualification cancelled: .github/workflows/ci.yml: release',
+    expected: /Qualification failure: .*ci\.yml: release/,
+    operator: 'match',
+    diff: 'simple'
+  }

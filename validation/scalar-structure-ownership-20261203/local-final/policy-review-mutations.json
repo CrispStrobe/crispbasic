@@ -1,0 +1,184 @@
+{
+  "source": {
+    "candidate": "d8b3d04fb40d4ac763aed95e39ee4ed907f29c55",
+    "baseSha": "327213a483cbf32cc7450bca300b26ceae20a1de",
+    "merge": "6a858604d0c5300e8dddbeb5d3caa3b4ff906f0a",
+    "verifiedCheckouts": 26
+  },
+  "originalPolicyReasons": [
+    "Qualification cancelled: .github/workflows/ci.yml: release"
+  ],
+  "mutations": [
+    {
+      "name": "actual unchanged evidence",
+      "expectBlocked": false,
+      "blocked": false,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "name": "release actually failed",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification failure: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "runner assigned",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "a step ran",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "runner id missing",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "runner name missing",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "job identity wrong",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Job identity mismatch: .github/workflows/ci.yml / release"
+      ]
+    },
+    {
+      "name": "run identity wrong",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Job identity mismatch: .github/workflows/ci.yml / release"
+      ]
+    },
+    {
+      "name": "duration nonzero",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "invalid calendar day",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "missing job ID",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "string job ID",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "unsafe job ID",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "zero job ID",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Qualification cancelled: .github/workflows/ci.yml: release"
+      ]
+    },
+    {
+      "name": "missing selected execution",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Missing executed qualification: .github/workflows/ci.yml: Native x64"
+      ]
+    },
+    {
+      "name": "stale selected checkout",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Unverified current test-merge checkout: .github/workflows/ci.yml: Native x64"
+      ]
+    },
+    {
+      "name": "review veto",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Changes requested by reviewer"
+      ]
+    },
+    {
+      "name": "independent release check fails",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Additional check is not successful: release"
+      ]
+    },
+    {
+      "name": "commit status fails",
+      "expectBlocked": true,
+      "blocked": true,
+      "passed": true,
+      "reasons": [
+        "Commit status is not successful: release"
+      ]
+    }
+  ],
+  "passed": 19,
+  "failed": 0
+}

@@ -1,0 +1,18 @@
+{
+  "unchangedOriginalSources": true,
+  "referenceSourceSha256MatchesPriorRows": [
+    5,
+    7,
+    17,
+    19
+  ],
+  "fixedPrograms": 4,
+  "profiles": [
+    "native-bbcsdl",
+    "binary64"
+  ],
+  "repeatCounts": [
+    1,
+    25
+  ]
+}

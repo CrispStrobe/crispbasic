@@ -1,0 +1,59 @@
+{
+  "codeAndTestRevision": "34a7e382cf0f8634cd84166f17824e71130b6377",
+  "docsOnlyRevisionDuringRuns": "3b88eac37fac2221c9d248c2f158d83a4f55e1ce",
+  "commands": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 402,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test .github/tests/*.test.mjs",
+      "exitCode": 0,
+      "passed": 99,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "before independently reviewed policy continuation"
+    },
+    {
+      "command": "node --test tests/compiler-struct-core.test.mjs tests/compiler-struct.test.mjs tests/compiler-struct-wasm.test.mjs",
+      "exitCode": 0,
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:compiler:parity",
+      "exitCode": 0,
+      "passed": 1280,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:compiler:wasm-parity",
+      "exitCode": 0,
+      "passed": 1171,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:compiler",
+      "exitCode": 1,
+      "note": "Exact counts in compiler.log; unsuppressed pre-existing LeakSanitizer/ptrace host failure in unchanged debugger test",
+      "passed": 1307,
+      "failed": 1,
+      "skipped": 35
+    },
+    {
+      "command": "npm run audit:corpus",
+      "exitCode": 0,
+      "programs": 97,
+      "compiledExecutions": 170,
+      "exactComparisons": 154,
+      "failures": 0
+    }
+  ],
+  "countsOverlap": true
+}
