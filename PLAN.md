@@ -7,6 +7,31 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-03
 
+### Independent IDE compiler continuation
+
+The next compiler slice starts from the actual #79 merge `7d4e5a5e2db456eb9a9e294c439541b0afc4c173`.
+The live intake found no open PRs and inspected 164 remote branch heads:
+128 are already in main ancestry; the 36 others are 34 evidence/qualification
+heads and two preserved historical diagnostic/superseded lanes. No competing
+IDE, structure or continuation implementation is pending.
+
+The unchanged 36-target plus native-binary64 audit was repeated before edits:
+74 attempts still refuse and emit no C. Independent native interpreter probes
+establish that `DIM pal{0%(15)}` declares a normal addressable numeric-named
+member: `pal.0%(5)=17` reads back correctly while untouched elements remain zero.
+Numeric names therefore have a bounded value-semantics implementation path;
+this finding does not provide raw structure layout, pointer or SYS support.
+The next acceptance gate is original compiler lexing plus fixed native/WASM
+reference comparisons, all target refusals, ownership tests and a fresh complete
+unchanged-IDE audit. Event handlers retain their existing refusal: registering
+an `ON CLOSE` handler without delivering events cannot qualify it.
+
+The implementation is in progress on `work/ide-compiler-layout-20261203`.
+The local executor became unavailable after baseline/probe work, so checkpoint
+writes continue through the GitHub connector. Candidate execution and the
+trusted current-head/current-main hosted gate remain required before merging.
+See the [continuation record](validation/ide-compiler-layout-20261203/README.md).
+
 ### Native SDLIDE package continuation
 
 [#79](https://github.com/CrispStrobe/crispbasic/pull/79) continues the frozen
