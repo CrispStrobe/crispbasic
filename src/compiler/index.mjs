@@ -2221,6 +2221,24 @@ class Generator {
         if (e.afterLine !== undefined) this.sourceLine(e.afterLine);
         return value;
     }
+    pendingExpressionValues(count) {
+        if (!this.parser.hasErrorTrapping) return null;
+        this.hasStagedStructCalls = true;
+        const values = this.fresh('expression_values'), pending = this.fresh('expression_pending');
+        // A later operand can transfer control before the operation consumes
+        // earlier values. Keep their ownership on the same checkpoint chain
+        // as staged calls; a nested LOCAL handler preserves that outer chain.
+        this.emit(`cb_pending_argument ${values}[${count}] = {{0}};`);
+        this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, ${values}, ${count}u}; cb_pending_top = &${pending};`);
+        return {values, pending};
+    }
+    stageExpressionValue(owner, index, value) {
+        if (!owner) return;
+        this.emit(`${owner.values}[${index}].value.scalar = ${value}; ${owner.values}[${index}].kind = 1;`);
+    }
+    consumedExpressionValues(owner) {
+        if (owner) this.emit(`cb_pending_top = ${owner.pending}.prev;`);
+    }
     expressionValue(e) {
         switch (e.kind) {
             case 'data-error':
@@ -2355,7 +2373,7 @@ class Generator {
             }
             case 'binary': {
                 const left = this.expression(e.left);
-                let pending, owner;
+                let pending, owner, expressionOwner;
                 if (this.deferredDataErrors) {
                     // A later DATA primary can fail before cb_binary takes
                     // ownership. Register this unfinished left value with the
@@ -2366,8 +2384,12 @@ class Generator {
                     owner = this.fresh('data_operand');
                     this.emit(`cb_pending_argument ${owner} = {0}; ${owner}.kind = 1; ${owner}.value.scalar = ${left};`);
                     this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, &${owner}, 1u}; cb_pending_top = &${pending};`);
+                } else {
+                    expressionOwner = this.pendingExpressionValues(2);
+                    this.stageExpressionValue(expressionOwner, 0, left);
                 }
                 const right = this.expression(e.right);
+                this.stageExpressionValue(expressionOwner, 1, right);
                 if (pending) {
                     // Hand both values to cb_binary exactly once. Catchable
                     // string/type checks happen before that transfer so an
@@ -2381,7 +2403,12 @@ class Generator {
                         this.emit(`if (${left}.string && (${left}.text->length + ${right}.text->length < ${left}.text->length || ${left}.text->length + ${right}.text->length > SIZE_MAX - sizeof(cb_string) - 1)) { cb_release(${left}); cb_release(${right}); cb_fail("string too long"); }`);
                     }
                 }
-                return this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
+                const result = this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
+                // cb_binary consumes both inputs on success. Its catchable
+                // failures occur before releasing a string input, so the
+                // pending record also owns rejected type/length operands.
+                this.consumedExpressionValues(expressionOwner);
+                return result;
             }
             case 'builtin': {
                 const arities = {
@@ -2401,8 +2428,10 @@ class Generator {
                     STRING$: ['cb_as_int64'],
                     INSTR: ['cb_text', 'cb_text']
                 };
+                const expressionOwner = e.args.length > 1 ? this.pendingExpressionValues(e.args.length) : null;
                 const values = e.args.map((argument, index) => {
                     const value = this.expression(argument);
+                    this.stageExpressionValue(expressionOwner, index, value);
                     // BBCSDL validates each string-function argument before
                     // evaluating the next one. A later FN must not run after
                     // an earlier type or integer-conversion failure.
@@ -2411,9 +2440,13 @@ class Generator {
                     return value;
                 });
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
-                return this.temp(
+                const result = this.temp(
                     `cb_builtin(${cstring(e.name)}, ${e.args.length}, ${values[0] ?? 'cb_number_value(0)'}, ${values[1] ?? 'cb_number_value(0)'}, ${values[2] ?? 'cb_number_value(0)'}, ${e.hex ? 1 : 0})`
                 );
+                // Multi-argument builtins consume inputs together at their
+                // successful return; conversion failures still own them here.
+                this.consumedExpressionValues(expressionOwner);
+                return result;
             }
             case 'call':
                 return this.call(e);

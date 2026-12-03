@@ -1830,7 +1830,7 @@ static void cb_try_trap_fail(const char *message) {
     else if (!strcmp(message, "Missing )")) { code = 27; }
     else if (!strcmp(message, "Syntax error")) { code = 16; }
     else if (!strcmp(message, "Bad DIM statement")) { code = 10; }
-    else if (!strncmp(message, "type mismatch", 13)) { code = 6; text = "Type mismatch"; }
+    else if (!strncmp(message, "type mismatch", 13) || !strcmp(message, "number required")) { code = 6; text = "Type mismatch"; }
     else if (!strncmp(message, "number too big", 14) || !strncmp(message, "integer overflow", 16)) { code = 20; text = "Number too big"; }
     else if (!strcmp(message, "array subscript out of range") || !strcmp(message, "subscript out of range") ||
              !strcmp(message, "array dimension out of range")) { code = 15; text = "Bad subscript"; }
