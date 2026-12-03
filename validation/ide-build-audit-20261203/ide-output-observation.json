@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "scope": "Inspection of already captured actual SDLIDE -r output; no additional execution",
+  "stdoutSha256": "d7da4850000eb39340bff26c452e7da9df956771a93737d8f6888d159668802c",
+  "stdoutBytes": 2630,
+  "standaloneChildOutput": {
+    "bytesHex": "4944455f52554e5f4348494c445f53454c45435445440d0a",
+    "offset": 0,
+    "occurrences": 1
+  },
+  "separateEditorSourceRendering": {
+    "quotedMarkerOffset": 2303,
+    "occurrences": 1
+  },
+  "conclusion": "Child PRINT produces a standalone CRLF-terminated marker before the editor VDU rendering; the later syntax-colored source display is a separate occurrence. The marker claim is supported by execution output, not merely the displayed source text.",
+  "runtimeSha256": "a73d79008131cc998cb0fa4d1420563e3631618c851d5290f0bba2a97bb91342",
+  "termination": "Original eight-second bounded observation, timeout124; no natural IDE exit claim"
+}

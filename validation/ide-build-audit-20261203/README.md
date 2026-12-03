@@ -53,3 +53,36 @@ local paths and original failed attempts; successes are not substituted for
 those failures. Full IDE assets, editing/file/menu interactions, normal exit,
 installed relocation, every desktop IDE host, browser IDE behavior and durable
 public releases remain outside this local result.
+
+## Follow-up verification
+
+The production candidate advanced to `ec49f4bf516b163bdd87176fa7dba2d7b02853db`
+only to receive C pointer results at the ARMv7 target width in the new test.
+The original ARMv7 hosted job had passed; this removes an unspecified ABI
+dependency without claiming an observed failure. See
+[qualification-revision.json](qualification-revision.json) and
+[followup-findings.tar.gz](followup-findings.tar.gz), which also retain the
+unchanged chooser's pre-existing quoted-byte transport refusal and raw-runtime
+comparison. The new candidate requires a fresh complete hosted gate.
+
+[ide-output-observation.json](ide-output-observation.json) verifies that the
+original Run probe's standalone child PRINT marker starts the captured stream;
+the later editor-rendered source text is a separate occurrence.
+
+[minimal-startup.json](minimal-startup.json) and
+[minimal-startup-receipts.tar.gz](minimal-startup-receipts.tar.gz) replay the
+guide using exactly six startup libraries, two fonts, three editor/toolbar
+files and the keyword file in an isolated runtime. Editor startup/status
+rendering succeeds without a BASIC/runtime error. The only stderr is npm's
+inherited proxy-configuration warning. The six-second observation is stopped
+by signal; it is not a normal-exit or full-GUI result. The archive excludes
+runtime binaries, fonts, BASIC assets and preference files.
+
+[sdlide-asset-inventory.tar.gz](sdlide-asset-inventory.tar.gz) maps 27 pinned
+upstream files, direct/selected transitive references, optional features and
+dynamic names. It is an audit inventory, not release/license clearance. The
+optional Search helper assumes the runtime-relative examples/tools layout and
+has a statically identified executable-prefix quoting risk. The source's old
+packaging comments contain case-mismatched and missing files and cannot serve
+as a release manifest. No helper execution or compiler implementation reading
+is claimed by this inventory.

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Replay the exact documented minimal SDLIDE startup asset set without existing runtime lib/examples contents or stored IDE preferences.",
+  "testedHead": "ec49f4bf516b163bdd87176fa7dba2d7b02853db",
+  "argv": [
+    "npm",
+    "run",
+    "run:sdl",
+    "--",
+    "/tmp/crispbasic-ide-minimal-277b/stage/examples/tools/SDLIDE.bbc"
+  ],
+  "cwd": "/tmp/crispbasic-ide-277b7cef9193",
+  "environment": {
+    "CRISP_BASIC_TARGET": "linux-x64",
+    "CRISP_BASIC_SDL_RUNTIME_PACK": "/tmp/crispbasic-ide-minimal-277b/runtime",
+    "SDL_VIDEODRIVER": "offscreen",
+    "SDL_AUDIODRIVER": "dummy",
+    "SDL_RENDER_DRIVER": "software",
+    "CRISP_BASIC_VDU_STDOUT": "1",
+    "XDG_DATA_HOME": "/tmp/crispbasic-ide-minimal-277b/isolated-data",
+    "LD_LIBRARY_PATH": "/tmp/crispbasic-ide-minimal-277b/runtime"
+  },
+  "manifest": [
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/bbcsdl",
+      "path": "runtime/bbcsdl",
+      "bytes": 347576,
+      "sha256": "a73d79008131cc998cb0fa4d1420563e3631618c851d5290f0bba2a97bb91342"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/launcher",
+      "path": "runtime/launcher",
+      "bytes": 26648,
+      "sha256": "c00ae98ad171e8cf99531256f222ab79f40e1f3185c02570e682607dd8c8b563"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/libSDL2-2.0.so.0",
+      "path": "runtime/libSDL2-2.0.so.0",
+      "bytes": 1926368,
+      "sha256": "2507acbbe40afe7d3e2e775dd8af00a1dba93579b9e837563032f3d751a9a45b"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/libSDL2_net-2.0.so.0",
+      "path": "runtime/libSDL2_net-2.0.so.0",
+      "bytes": 22872,
+      "sha256": "4d1833dee6963d5f2b93fd1413178b58e82d7df0f713858217ea967bc28adf69"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/libSDL2_ttf-2.0.so.0",
+      "path": "runtime/libSDL2_ttf-2.0.so.0",
+      "bytes": 79880,
+      "sha256": "6cb43181da3f5a824eead30c280043515464972585eb11c8eb94cf52e572e71d"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/libstb.so",
+      "path": "runtime/libstb.so",
+      "bytes": 133688,
+      "sha256": "5fcfdc38e4bc4f7ed90184dd315c9b731461c49cd36430b17ffb2048722810a2"
+    },
+    {
+      "kind": "runtime-top-level",
+      "source": "/tmp/crispbasic-ide-277b7cef9193/.build/sdl/native/linux-x64/runtime/runtime.json",
+      "path": "runtime/runtime.json",
+      "bytes": 4205,
+      "sha256": "c398dea19502c8195500f22d5974b438e74a3644495dbb5f333b9ef6ddd11ab0"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "examples/tools/SDLIDE.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "stage/examples/tools/SDLIDE.bbc",
+      "bytes": 137727,
+      "sha256": "9544c4d7e03d287c3c01914ec1b1404bff39eb5bdafdfc9892cddf92ddcb56dc"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "examples/tools/SDLIDE.bmp",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "stage/examples/tools/SDLIDE.bmp",
+      "bytes": 136806,
+      "sha256": "d684639df417681aff22a52372686df121a8f4fadd64d99a68e12a4e2df21315"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "examples/tools/SDLIDEdark.bmp",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "stage/examples/tools/SDLIDEdark.bmp",
+      "bytes": 136806,
+      "sha256": "51bbd82070b3a3f95b07b2e44939a195c72e178ef3a26793ef12fdfe45d7756f"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/fnusing.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/fnusing.bbc",
+      "bytes": 1470,
+      "sha256": "d5409626453ff2eed5c4492eb3afcb90a97fcb09e21aadcd39090679d3ccb85a"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/stringlib.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/stringlib.bbc",
+      "bytes": 2921,
+      "sha256": "346bba8dea9d3c37052d93439de29c6f4c61c500d4b058b19e731750824e8300"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/sortlib.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/sortlib.bbc",
+      "bytes": 5308,
+      "sha256": "e45ca1d66650025559ad24be27d1f4191d4bdaff4bfe51ae4a67a8fccb7bb7e5"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/dlglib.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/dlglib.bbc",
+      "bytes": 54729,
+      "sha256": "75a24ca57533dd10f571501cb4f5bed5d5f19ca4d132eb294923ab1fda40d4f3"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/script.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/script.bbc",
+      "bytes": 4319,
+      "sha256": "ce2643c6a46c03421dfe4e5e0e420632dbf250ae4c159e20760a28ccc3b407c8"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/utf8lib.bbc",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/utf8lib.bbc",
+      "bytes": 3072,
+      "sha256": "a7fe99d7e704997d3453556ff5a2cb0ce1e77716b8f02aca1d8d767f1a020431"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "examples/keywords.txt",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/examples/keywords.txt",
+      "bytes": 26810,
+      "sha256": "e26c21f8e8847a03add5bc552de8da340287f9d6ee7562b328df4cf45eb08740"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/DejaVuSans.ttf",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/DejaVuSans.ttf",
+      "bytes": 757076,
+      "sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954"
+    },
+    {
+      "kind": "pinned-upstream-asset",
+      "source": "lib/DejaVuSansMono.ttf",
+      "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+      "path": "runtime/lib/DejaVuSansMono.ttf",
+      "bytes": 348176,
+      "sha256": "7710eca189ce1d5f4c87e706314d617e71c35653aaea6b89c1c15a6741268d1b"
+    }
+  ],
+  "runtimeFileCount": 7,
+  "upstreamAssetCount": 12,
+  "timeoutSeconds": 6,
+  "timedOut": true,
+  "returncode": -15,
+  "elapsedSeconds": 6.061,
+  "stdoutBytes": 2704,
+  "stderrBytes": 150,
+  "markers": {
+    "File": 0,
+    "Edit": 0,
+    "Utilities": 0,
+    "Options": 0,
+    "Help": 1,
+    "Untitled": 0,
+    "Line": 0,
+    "Column": 0,
+    "SDLIDE": 2,
+    "File or path not found": 0,
+    "Bad string": 0,
+    "Mistake": 0,
+    "No such": 0,
+    "Error": 0,
+    "error": 0
+  },
+  "stdoutSha256": "3f85824429b2ad3482f2fd7be2e8e02647a8949fa249ba0d940bd336656c90c9",
+  "stderrSha256": "9aac3da9a7039a99c345545c32f286aa65c358d571bfce7e00d94625d095c829",
+  "stderrText": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n",
+  "startupEvidence": {
+    "versionBannerOffset": 1551,
+    "helpStatusOffset": 1595,
+    "unicodeStatusOffset": 1824,
+    "visibleStrings": [
+      "> @crispstrobe/crispbasic@0.1.0-dev.8 run:sdl",
+      "> node scripts/run-sdl-native.mjs /tmp/crispbasic-ide-minimal-277b/stage/examples/tools/SDLIDE.bbc",
+      "SDLIDE version 1.44a, ",
+      " R.T.Russell 2026.  Press F1 for Help",
+      " 999,99999 ",
+      " 999999 ",
+      " Unicode "
+    ],
+    "runtimeErrorObserved": false,
+    "stderrClassification": "The only stderr is an npm warning about the inherited http-proxy config; it is not a BASIC/runtime error.",
+    "interpretation": "The documented minimal startup layout reaches SDLIDE initial editor/status rendering with a fresh user-data directory; the six-second observation ends by process-group SIGTERM and does not qualify editing/menu actions."
+  }
+}
