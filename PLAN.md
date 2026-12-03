@@ -175,6 +175,23 @@ source heads are checkpoints, not additional proposals to merge independently.
 The combined candidate requires its own complete current-head/current-main
 qualification. No release or downstream supplier repin is implied.
 
+### Ordinary-call ownership continuation
+
+`work/scalar-call-cleanup-20261203` starts from the complete
+[PR #70](https://github.com/CrispStrobe/crispbasic/pull/70) candidate
+`47be323222056a31318ad55e1043de703ad9e3d0`, retaining #68, #69 and the
+null-binding correction rather than independently recreating those changes.
+The December 3 intake found all three PRs still open and their required
+hosted qualification incomplete. The next bounded Priority 14 task is the
+preserved ordinary-call ownership residual: failed later arguments must
+release evaluated values and saved parameter bindings for calls without
+structure formals as well. Preserve the exact original program, establish
+before/after allocation counts, and qualify evaluation order, reverse binding,
+RETURN destinations and nested handlers against both pinned references.
+This checkpoint scopes the work; it does not claim that residual repaired or
+the new candidate qualified. Existing component holds and the complete
+current-head/current-main integration gate remain in force.
+
 ### Preserved implementation and qualification history
 
 Independent native/WASM review also exposed an older error-scope defect: the
