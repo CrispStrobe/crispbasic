@@ -1,5 +1,23 @@
 # CrispBASIC and the ACK integration plan
 
+## Current development scope — 2026-12-03
+
+This plan now includes first-class ACK EM output and the shared wide-integer
+programme. The detailed, dependency-ordered scope is in
+[ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md), using the same
+SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs as the owning ACK and Cowgol plans.
+Those additions are planned work; the current package retains the interpreter,
+independent C99 and explicit compact C89 routes documented below.
+
+The source baseline for this update is `d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`
+(merged #67). Open #68–#70 own the current call-cleanup, standalone-WASM and
+present-null-binding repairs; reconcile their live state before new emitter
+work. The [active PLAN intake](PLAN.md#active-intake-and-next-work) records
+their responsibilities. The qualified downstream adoption below still pins
+`944b88cc`; a new plan or supplier merge does not update that package.
+
+### Recorded consumer status
+
 Status, 2026-12-02: compact C89/ACK compilation is implemented. The downstream
 dialect and source-preservation boundary in
 [Brickwright PR #2039](https://github.com/CrispStrobe/brickwright/pull/2039)
@@ -345,15 +363,65 @@ records the initial all-thirteen-target execution, and the current
 candidate revisions. That evidence does not establish physical-device
 execution, vendor BK ROM execution or support for arbitrary BBC BASIC input.
 
-## Further compatibility work
+## Planned EM output and richer compatibility
 
-Broader C89/ACK coverage needs a concrete supported program and an explicit
-runtime/memory contract for the new feature. Preserve existing compact and
-C99 outcomes, compare actual guest execution with the matching interpreter
-reference and independently expected results, and retain source/toolchain/
-artifact identities. Allocation, floating point, richer strings, dynamic
-scope and peripheral support must each be designed and qualified; a C
-frontend accepting their generated syntax is insufficient.
+| Stage | Owner / prerequisites | Completion boundary |
+| --- | --- | --- |
+| [EM01](docs/ack-em-roadmap.md#ownership-and-the-shared-task-ids) | ACK owns external EM/object, word/pointer, runtime and host contracts | Versioned producer/consumer rules and validators are agreed before enabling new output |
+| [EM03](docs/ack-em-roadmap.md#em03): compact bridge | CrispBASIC, using the existing parser and C89 runtime | Real EM44 emission, assembly/linking and execution; EM22 follows with separate capacity/stack checks |
+| [EM04](docs/ack-em-roadmap.md#em04): rich direct EM | CrispBASIC, with ACK helper/runtime support | Shared semantic lowering and an executed BBC-compatible runtime for strings, arrays, scope, errors, exact integers and binary64 |
+| [EM05](docs/ack-em-roadmap.md#em05): browser delivery | ACK stages/package, CrispBASIC adapter, Brickwright consumer | Every necessary stage ships and executes in actual workers; a browser frontend alone is not the toolchain |
+| [EM06](docs/ack-em-roadmap.md#em06): native/foreign calls | ACK backends plus each language/runtime owner | Target-specific startup/ABI and bidirectional fixed-width/buffer-wrapper execution, with explicit ownership |
+
+The compact bridge retains the existing checked signed32 contract, mapped
+refusals and raw-byte console behavior. CP/M/DOS-specific adapters cannot be
+relabelled as a generic EM host. Each stage records its own artifact identity;
+textual EM, linked EM executables, full-interpreter execution and compact-VM
+execution remain distinct results.
+
+The rich compiler's binary64 profile still has exact tagged signed64 integers.
+Changing C syntax to C89, or emitting EM directly, does not remove that runtime
+requirement. EM04 must share evaluation-order, binding-capture, temporary
+ownership, unwind and source-location decisions with the current C backend.
+Runtime functions for strings, arrays, structures, dynamic LOCAL/PRIVATE,
+PROC/FN/RETURN, DATA/input and ERR/ERL/REPORT$ require actual qualification.
+No step routes BBC source through the ACK BASIC frontend.
+
+### Wide values, machine models and native 64-bit targets
+
+ACK's W64-1 work supplies exact signed/unsigned64 compiler/runtime operations
+or qualified software helpers on declared existing models. W64-2 separately
+defines versioned 64-bit word/pointer/address models, layouts and artifacts.
+W64-3 supplies real native backends and OS/ABI runtimes, beginning with Linux
+x86-64/AArch64; macOS and Windows remain distinct target/distribution routes.
+[W64-4](docs/ack-em-roadmap.md#w64-4) is CrispBASIC's adoption and qualification
+lane. None of these capabilities follows from running the compiler on a
+64-bit host, and no existing signed32 profile is silently widened.
+
+Acceptance includes full-width arithmetic/conversion/formatting, values above
+2^53 through session/debugger boundaries, layout and relocation checks,
+cross-model rejection, ownership/resource failures, actual native/VM outputs
+and independent consumer adoption. Extended floating precision is a separate
+named profile; a binary64 runtime does not establish native x87 parity.
+
+### Shared infrastructure and acceptance
+
+SC01–SC08 scope shared target/capability metadata, console/time/GPIO/graphics
+and lifecycle contracts, independent semantic vectors and benchmarks,
+authenticated providers and staged outputs, deterministic/relocated packages,
+production-versus-optional dependency policy, source stepping, exact-source
+and artifact receipts, supplier adoption and current-status documentation.
+The [task definitions](docs/ack-em-roadmap.md#sc01) supply owners,
+prerequisites and negative controls. Existing useful reference tools remain
+explicitly optional; default production replacements require working output
+and provenance before a policy-complete claim.
+
+Preserve existing compact and C99 outcomes, compare actual guest execution
+with the matching interpreter reference and independently expected results,
+and retain source/toolchain/artifact identities. Host-C versus WASM-reference
+parity does not replace execution of an emitted WASM or EM package. The exact
+consumer compiler/runtime assets require their own checks after a deliberate
+pin update; the historical adoption evidence above remains unchanged.
 
 If the intended semantics cannot fit a target, retain the refusal or define
 a separately named profile. An ACK backend does not establish full BBC BASIC
@@ -366,5 +434,9 @@ compact lowering/runtime adapters. `sb3-creator` owns the qualified
 pseudocode/BBC generators and reverse-reader contracts. Brickwright owns editor
 state, engine selection and integration. `stc-compiler` retains its existing
 MCU toolchains; `ack` owns retro compiler changes; `brickwright-media-lab` and
-`bw-board` retain sample and machine evidence. Coordinate exact source adoption
-through the existing [repository process](.github/README.md).
+`bw-board` retain sample and machine evidence. ACK owns its EM contract,
+toolchain, helpers, machine models and native backends; Cowgol owns its
+independent direct EM backend. The shared roadmap coordinates interfaces and
+fixtures without transferring BBC language semantics into those projects.
+Coordinate exact source adoption through the existing
+[repository process](.github/README.md).
