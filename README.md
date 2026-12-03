@@ -306,6 +306,9 @@ Actual WASM, native, compact-CPU and MCU package executions have their own
 gates. Supplier main, a qualified consumer pin and a release are also distinct.
 The [active plan](PLAN.md#active-intake-and-next-work) records current repairs
 and integration boundaries, including call ownership and standalone-WASM errors.
+The trapping WASM application matrix includes the original rejected-value
+programs, exercising unary operations, builtins and numeric stores through
+both compiled targets and their production direct/worker hosts.
 
 ### Test suites
 

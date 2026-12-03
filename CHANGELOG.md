@@ -11,6 +11,16 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ### Next-wave compiler and host changes
 
+- **Consuming-value cleanup**: rejected unary strings, potentially owning
+  single-argument builtin inputs and ordinary/compound stores release their
+  values before caught-error transfer. Existing SQR, call and RETURN ownership
+  contracts, aliases and source records remain intact. Four original failures
+  also run as compiled WASM applications; statement-level conversion residuals
+  remain explicit in the active plan.
+- **Browser target qualification**: source and real-browser checks share an
+  independent complete target-ID inventory, including EM44. This corrects the
+  stale 34-target browser assertion while retaining exact C, metadata and alias
+  comparisons across all 35 routes.
 - **Standalone Wasm error handlers**: preserves PR #69's conditional native
   Wasm longjmp support for Emscripten builds. The original local/global handler
   program now runs through production direct/worker hosts and is required in

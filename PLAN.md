@@ -9,17 +9,21 @@ checkout of this repository without prior session context.
 
 ### Active intake and next work
 
-The implementation baseline for this planning update is
-[`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63),
-the actual merge of [#67](https://github.com/CrispStrobe/crispbasic/pull/67).
-Its 26 selected hosted jobs qualified candidate `d8b3d04` against `327213a`
+The current intake main is
+[`929b813348cb180917da95a5babfbf533310119c`](https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c),
+the actual merge of the compact EM44 pilot in
+[#73](https://github.com/CrispStrobe/crispbasic/pull/73). Its predecessor
+[`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63)
+is the actual merge of [#67](https://github.com/CrispStrobe/crispbasic/pull/67).
+That earlier 26-job qualification covered candidate `d8b3d04` against `327213a`
 and the tested tree `c170cb80`; the
 [immutable final proof](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/hosted-final/README.md)
 retains the actual checkouts and historical policy observation. The source
 branch was restored to its original head. This records existing evidence;
 the planning change does not constitute a new compiler qualification.
 
-At this intake the following implementation PRs are open. Check their live
+The intake reviewed 157 remote branch heads and the following PR histories.
+Only #73 is merged; #68–#72 and #74 remain open. Check their live
 heads and integration state before starting another lane, and preserve the
 original counterexamples and histories rather than duplicate their fixes.
 
@@ -30,8 +34,46 @@ original counterexamples and histories rather than duplicate their fixes.
 | [#70](https://github.com/CrispStrobe/crispbasic/pull/70), `47be323` | Composes #68/#69 with present-null array bindings and actual-WASM matrix coverage; held pending complete qualification, with residual DATA/null-reference and ordinary-scalar-call behavior still explicit |
 | [#71](https://github.com/CrispStrobe/crispbasic/pull/71), `74380c1` | Shared EM/64-bit roadmap and README refresh; preserved in #72, with every new implementation checkbox still open |
 | [#72](https://github.com/CrispStrobe/crispbasic/pull/72), `922e49e` | Preserves #68–#71 plus ordinary-call and RETURN ownership/handler repairs; included unchanged in #74. Its incomplete hosted gate does not qualify the new composition |
-| [#73](https://github.com/CrispStrobe/crispbasic/pull/73), `7d3d637` | Compact EM44 pilot and STC ROM-size repair; original history is preserved in #74. EM image validation and companion-output publication need the intake repairs below |
-| [#74](https://github.com/CrispStrobe/crispbasic/pull/74) | Active composition of #72/#73, continuing nested expression temporary ownership and EM44 output integrity; held pending its complete compiler and compact-target qualification |
+| [#73](https://github.com/CrispStrobe/crispbasic/pull/73), `7d3d637` | Merged compact EM44 pilot and STC ROM-size repair; original history and actual main merge are preserved in #74. EM image validation and companion-output publication receive the intake repairs below |
+| [#74](https://github.com/CrispStrobe/crispbasic/pull/74) | Active composition of #68–#73, expression and consuming-value ownership repairs, EM44 output integrity and browser catalog correction; held pending its complete compiler and compact-target qualification |
+
+The next implementation checkpoint is
+[`483704f0ac3cfd107134344ca642bf0d91672c33`](https://github.com/CrispStrobe/crispbasic/commit/483704f0ac3cfd107134344ca642bf0d91672c33),
+tree `18bf432945856f5dc45ed819878f610e5f1e4cbd`. It preserves browser repair
+`dafe55f`, independently reviewed runtime `d07131a` and regression history
+`c84bc4b` as ordered parents. Rejected unary inputs, potentially owning
+single-argument builtin inputs, ordinary stores and compound assignments now
+release their consumed values before error transfer. The four unchanged
+original counterexamples improve from 2/26 live allocations after one/25
+caught failures to 1/1 in both numeric profiles. Existing SQR cleanup,
+non-owning numeric inspectors, staged calls and RETURN ownership retain their
+separate responsibilities.
+
+Thirty-six fixed programs match both pinned references (72 executions), and
+the independent core passes 129 checks without skips. A separate review of
+14 additional programs passes 28 reference and 92 baseline/candidate sanitized
+executions. These counts overlap other suites. The four original programs
+also join both actual WASM targets: the trapping application contract now
+requires 38 modules, 20 independent Node-WASI comparisons and 152 direct/worker
+executions per host. Local Emscripten 4.0.23 passes that complete artifact
+matrix; the pinned Emscripten 3.1.64 and real-browser hosted gates remain required.
+
+The prior #74 head `589d3ce` completed 17 of 27 required jobs successfully;
+its WASM job failed because the browser script still asserted 34 targets
+after EM44 made 35, leaving nine dependent jobs unexecuted. Both native full
+compiler jobs passed 1,891 tests (38 explicit skips), including the unchanged
+hosted sanitizer gate. `dafe55f` replaces the stale count-only assertion with
+the same independent 35-ID fixture used by source qualification, preserving
+exact browser C/metadata/alias checks. Its six focused tests and 402 source
+tests pass. Those previous-head successes do not qualify the new composition.
+The initial local browser replay reached engine launch but the installed
+Chromium wrapper had no binary; it is recorded as a failed local attempt.
+
+The next bounded ownership item is the preserved `COLOUR STRING$(128,"x")`
+statement conversion: baseline and candidate both retain 2/26 allocations.
+The independently observed native/WASM `VAL` overflow difference also remains
+explicit. Keep those controls and the existing DATA/null-array residuals when
+continuing Priority 14; the present repair does not close every numeric consumer.
 
 The December 3 follow-through preserves both exact source heads in checkpoint
 `07c368ecbdc3f962b669c60c087592861fb90237`. Only `ACK-INTEGRATION.md` needed a
@@ -222,7 +264,9 @@ its included checkpoints, the only new production proposal was
 preserved through `db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f`, with the original
 local/global error fixture additionally required in production direct/worker,
 portable artifact-reuse and all three browser-engine gates. The 28 existing
-application fixtures remain intact; the requested trapping matrix contains 30.
+application fixtures remain intact; that checkpoint's trapping matrix contains
+30. The current consuming-value continuation extends it to 38 without removing
+any earlier fixture.
 Local Emscripten 4.0.23 execution passes, while pinned 3.1.64 and browser
 execution remain part of the required hosted gate. The direct clang/WASI
 qualification keeps its existing nontrapping scope.
@@ -1365,13 +1409,24 @@ continues to apply.
   are unchanged. Generated bodies/source maps remain unchanged for the
   recorded nontrapping and numeric controls after accounting for that one
   intentional runtime mapping line. Complete hosted qualification is required.
-- **Preserved next ownership residual**: a consuming single-argument builtin
-  such as `n%=ABS(STRING$(128,"x"))` can still retain its rejected owned value.
-  The original source completes in both references and retains 2/26 live
-  allocations in both profiles on #72 and #74. This is separate from pending
-  sibling-expression staging; its unchanged baseline/candidate probes are
-  retained for the next runtime-cleanup increment. No complete leak-free
-  expression/runtime claim is made.
+- **Consuming-value continuation**: the exact `ABS(STRING$(128,"x"))`, nested
+  unary, `CHR$` and owned-FN numeric-assignment counterexamples are unchanged.
+  The `483704f` composition reduces their live allocations from 2/26 on
+  `589d3ce` to 1/1 in both profiles. Unary rejection consumes its input;
+  potentially owning builtin arguments and ordinary/compound stores use the
+  existing pending chain. SQR keeps its existing consuming cleanup, while
+  borrowed inspectors and staged-call/RETURN ownership remain unchanged.
+  Fixed native/WASM reference, portable/Windows, sanitizer/accounting and
+  actual compiled-WASM cases preserve aliases, completed copybacks, nested
+  recovery and source records. Complete current-head/current-main hosted
+  qualification remains required.
+- **Preserved next ownership and parity residuals**: statement-level numeric
+  conversion such as `COLOUR STRING$(128,"x")` still retains 2/26 allocations
+  on both baseline and candidate, in both profiles. Both references complete
+  its unchanged caught-error loop. Separately, `VAL(STRING$(6000,"9"))` does
+  not enter the native reference handler but raises error 20 in WASM; the
+  sources and actual results are preserved separately from portable anchors.
+  No complete leak-free expression/runtime or numeric parity claim is made.
 - **Scalar-structure ownership continuation**: the original failing later
   argument in `PROCtake(s{},FNread)` is preserved byte-for-byte, together with
   the earlier allocation evidence on `327213a` and #67. The corrected caller

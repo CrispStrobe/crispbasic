@@ -271,12 +271,14 @@ npm run test:sdl-interaction:browser
 ```
 
 The package's application verifier includes `--error-trapping` and builds
-30 real modules: six console fixtures for
+38 real modules: ten console fixtures for
 both targets, plus one independently anchored GPIO/input/time fixture for
-each of the 18 logical profiles. It compares twelve console executions with
+each of the 18 logical profiles. The console fixtures include the unchanged
+ABS, unary, CHR$ and numeric-assignment ownership counterexamples alongside
+the earlier local/global error-handler program. It compares twenty console executions with
 Node's independent WASI host, checks fixed expected bytes and complete board
 traces, and executes each application twice in both production direct and
-worker hosts. The browser verifier repeats those 120 executions in each of
+worker hosts. The browser verifier repeats those 152 executions in each of
 Chromium, Firefox and Linux WebKit, and checks browser C generation against
 Node for all 35 compiler targets. Linux WebKit is separate from the macOS
 Safari application and iOS. Independent

@@ -5,9 +5,11 @@ Status: implementation in progress, 2026-12-03. The compact EM44 pilot from
 not complete EM03 qualification or add a rich EM runtime, an EM debugger,
 EM22, browser stages or a 64-bit machine model.
 
-The inspected implementation baseline is
-[`d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63`](https://github.com/CrispStrobe/crispbasic/commit/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63),
-the merge of [#67](https://github.com/CrispStrobe/crispbasic/pull/67).
+The latest inspected main is
+[`929b813348cb180917da95a5babfbf533310119c`](https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c),
+the merge of [#73](https://github.com/CrispStrobe/crispbasic/pull/73), preserving
+the earlier #67 implementation baseline. The `483704f` consuming-value
+continuation is a saved candidate requiring its own complete hosted gate.
 The separately qualified external-corpus and Brickwright supplier remains
 `944b88cc20b0e32944dd66f010fce2d395cec4c1`. Re-read live refs and PRs before
 implementation; these recorded identities are an intake snapshot.
@@ -52,8 +54,10 @@ and C99/compact language contracts without explicit qualification.
    preserves #68–#71, adds ordinary-call and RETURN ownership/handler repairs,
    and retains the separate nested-expression temporary residual. #74 now
    preserves #72 and the #73 EM44 pilot, and repairs sibling-expression
-   ownership and artifact/output integrity. Single-argument consuming-builtin
-   cleanup remains an independently preserved residual. Inspect its live state and preserve these
+   ownership and artifact/output integrity. The `483704f` continuation repairs
+   consuming unary/builtin/assignment values and the stale browser catalog
+   assertion; statement-level COLOUR conversion remains a preserved residual.
+   Inspect its live state and preserve these
    histories; a candidate is not completed current-base qualification.
    Agree EM01, SC01 and receipt fields first.
 2. **P1: deliver the bounded EM03 vertical slice.** Emit, assemble/link and
@@ -185,8 +189,9 @@ Preserve all of the following before advertising the rich profile:
 - ON ERROR/LOCAL/OFF, ERR/ERL/REPORT$, source continuations and cleanup before
   nonlocal control transfer. A VM trap or setjmp/longjmp primitive alone is
   insufficient. Preserve original failures from #63–#72, including the corrected call-entry
-  and RETURN boundaries, #74's sibling-expression correction and its separate
-  consuming-builtin residual, instead of substituting easier fixtures.
+  and RETURN boundaries, sibling-expression correction, consuming-value
+  originals and the still-open statement-conversion residual, instead of
+  substituting easier fixtures.
 - Explicit host functions for console, clocks, files, GPIO and graphics.
   Unsupported hosts continue to refuse those operations; runtime/GUI
   facilities are not inferred from EM instruction acceptance.

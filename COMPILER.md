@@ -684,9 +684,13 @@ A later failing FN or conversion releases those values before error transfer;
 a nested LOCAL handler that recovers preserves the outer expression's values.
 Aliases retain and release their individual references. Existing result-type
 analysis avoids binary staging only when both operands are proven numeric.
-This covers sibling-expression evaluation and multi-argument consumption;
-single-argument builtin rejection cleanup remains a separate known limitation
-tracked under [Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
+Potentially owning single-argument builtin values and ordinary assignment
+results use that chain until consumption as well. Compound stores protect both
+operands; rejected unary values are released by the consuming runtime helper.
+The existing SQR cleanup and non-owning numeric inspectors keep their own
+contracts, preserving staged calls and RETURN copyback. Statement-level
+numeric consumers such as COLOUR retain a separately documented ownership
+limitation under [Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
 
 Whole-array actuals in scalar RETURN positions, expression or parenthesized
 actuals, `TIME` destinations, and duplicate formal names remain explicit refusals. Argument functions that
