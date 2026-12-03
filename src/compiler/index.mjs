@@ -2114,8 +2114,7 @@ class Generator {
         // follows a lookup that consumed only the never-defined name.
         this.emit(`if (!${name}.dimensions && ${name}.kind >= 0) cb_fail(${cstring(message)});`);
     }
-    arrayExpressionOperand(variable, destination, values,
-        {nullError = 'array not dimensioned', nullLine = variable.endLine} = {}) {
+    arrayExpressionOperand(variable, destination, values, {presentNull = null} = {}) {
         const name = this.name(variable);
         if (this.parser.hasContinuations) this.sourceLine(variable.t.line);
         this.emit(`if (!${name}.dimensions) {`);
@@ -2125,9 +2124,16 @@ class Generator {
         // cannot be resolved; a caught error abandons the current C frame.
         this.emit(`for (size_t cb_i = 0; cb_i < ${destination}.count; cb_i++) cb_release(${values}[cb_i].value);`);
         this.emit(`free(${values}); cb_free_array(&${destination});`);
-        if (this.parser.hasContinuations)
-            this.sourceLine(nullLine, `${name}.kind < 0`);
-        this.emit(`cb_fail(${name}.kind >= 0 ? "no such variable" : ${cstring(nullError)});`);
+        if (this.parser.hasContinuations) {
+            this.sourceLine(variable.endLine, `${name}.kind < 0`);
+            if (presentNull) this.sourceLine(presentNull.line, `${name}.kind == -2`);
+        }
+        // A LOCAL marker (-1) is distinct from a present null binding (-2).
+        // Its interpreter dot behavior is not covered by this correction.
+        const nullError = presentNull
+            ? `${name}.kind == -2 ? ${cstring(presentNull.message)} : "array not dimensioned"`
+            : '"array not dimensioned"';
+        this.emit(`cb_fail(${name}.kind >= 0 ? "no such variable" : ${nullError});`);
         this.indent--;
         this.emit('}');
         return name;
@@ -2845,7 +2851,7 @@ class Generator {
                     if (operation.op === '.') {
                         const lhs = this.fresh('array_lhs'), rhs = this.fresh('array_rhs');
                         const left = this.arrayExpressionOperand(operation.left, array, values,
-                            {nullError: 'Syntax error', nullLine: operation.right.endLine});
+                            {presentNull: {message: 'Syntax error', line: operation.right.endLine}});
                         this.emit(`cb_array ${lhs} = cb_array_snapshot(&${left});`);
                         const right = this.arrayExpressionOperand(operation.right, array, values);
                         this.emit(`cb_array ${rhs} = cb_array_snapshot(&${right});`);

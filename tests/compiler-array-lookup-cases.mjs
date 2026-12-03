@@ -547,6 +547,42 @@ export const arrayLookupCases = [
         "name": "dot cursor addition continued",
         "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()+\\\n65 \\1\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n",
         "output": "16:60:Syntax error\r\n"
+    },
+    {
+        "id": "swap-two-null-type-error",
+        "name": "swap two null type error",
+        "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a$(),b%()\n90 PRINT \"no-error\"\n100 END\n",
+        "output": "6:80:Type mismatch\r\n"
+    },
+    {
+        "id": "swap-null-type-error-preserves-value",
+        "name": "swap null type error preserves value",
+        "source": "10 ON ERROR GOTO 40\n20 DIM a%(-1)\n30 END\n40 DIM b$(1):b$()=\"owned\"\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 80\n60 SWAP a%(),b$()\n70 END\n80 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n90 PRINT ;DIM(b$());\":\";b$(0);\":\";b$(1)\n100 PRINT ;DIM(a%())\n110 END\n",
+        "output": "6:60:Type mismatch\r\n1:owned:owned\r\n14:100:Bad use of array\r\n"
+    },
+    {
+        "id": "dot-cursor-after-right-close",
+        "name": "dot cursor after right close",
+        "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()\\\n65 \\+1\n80 END\n",
+        "output": "16:60:Syntax error\r\n"
+    },
+    {
+        "id": "swap-null-roundtrip-strings",
+        "name": "swap null roundtrip strings",
+        "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 DIM b$(1):b$()=STRING$(8,\"x\")\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 FOR i%=1 TO 25\n70 SWAP a$(),b$()\n80 SWAP a$(),b$()\n90 NEXT\n100 PRINT ;b$(0);\":\";b$(1)\n110 PRINT ;DIM(a$())\n120 END\n",
+        "output": "xxxxxxxx:xxxxxxxx\r\n14:110:Bad use of array\r\n"
+    },
+    {
+        "id": "private-left-null-dot",
+        "name": "private left null dot",
+        "source": "PROCtest\nEND\nDEF PROCtest\nPRIVATE a()\nDIM b(0),c(0)\nON ERROR LOCAL PRINT ;ERR;\":\";REPORT$:ENDPROC\nc()=a().b()\nENDPROC\n",
+        "output": "16:Syntax error\r\n"
+    },
+    {
+        "id": "return-created-left-null-dot",
+        "name": "return created left null dot",
+        "source": "PROCtest(a())\nDIM b(0),c(0)\nON ERROR PRINT ;ERR;\":\";REPORT$:END\nc()=a().b()\nEND\nDEF PROCtest(RETURN x())\nENDPROC\n",
+        "output": "16:Syntax error\r\n"
     }
 ];
 
