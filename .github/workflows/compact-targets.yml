@@ -43,7 +43,7 @@ jobs:
           bash scripts/build-dos-emulator.sh "$GITHUB_WORKSPACE/.build/dos-emulator"
           npm run build:native
           echo "CRISPBASIC_UCSIM51=$(command -v ucsim_51 || command -v s51)" >> "$GITHUB_ENV"
-      - name: Require actual compilation and CPU execution on all fourteen compact targets
+      - name: Require actual compilation and CPU execution on all fifteen compact targets
         env:
           ACK: ${{ github.workspace }}/.build/toolchains/ack/bin/ack
           ACK_ROOT: ${{ github.workspace }}/.build/toolchains/ack
@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p .build/compact-proof
           set -o pipefail
-          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs tests/compiler-em44.test.mjs tests/compiler-em44-output.test.mjs | tee .build/compact-proof/tests.tap
+          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs tests/compiler-em44.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22.test.mjs tests/compiler-em22-output.test.mjs | tee .build/compact-proof/tests.tap
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
