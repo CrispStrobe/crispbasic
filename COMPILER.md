@@ -678,8 +678,8 @@ the current formal values remain observable, while saved formal bindings,
 untransferred RETURN values and an abandoned FN result release their ownership.
 Normal return transfers all results and restores the saved caller bindings.
 
-Whole-array RETURN, expression or parenthesized actuals, `TIME` destinations,
-and duplicate formal names remain explicit refusals. Argument functions that
+Whole-array actuals in scalar RETURN positions, expression or parenthesized
+actuals, `TIME` destinations, and duplicate formal names remain explicit refusals. Argument functions that
 write a scalar string formal's name are also refused for a call containing
 RETURN parameters: the reference's saved string descriptors have
 pointer-sensitive behavior that this increment does not qualify. Ordinary

@@ -1,18 +1,10 @@
-# CrispBASIC
+# CrispBASIC repository workflow
 
-CrispBASIC is a BBC BASIC-compatible runtime built on the pinned
-[BBCSDL](https://github.com/rtrussell/BBCSDL) interpreter by R. T. Russell. It
-uses the original tokenizer and executor in two backends: a native Linux
-process, and a restricted WebAssembly worker for browsers and Node. It also
-provides a deterministic simulation bridge to logical pins and simulated time,
-which [Brickwright](https://github.com/CrispStrobe/brickwright) uses to run
-BASIC against its circuit simulator.
-
-It also provides full SDL executable/offline-page bundling and an independent
-BBC BASIC-to-C99 compiler. Compiler and bundler changes are developed here;
-Brickwright stages a pinned compiler revision into its existing C workflow.
-
-The package documentation starts at the [package README](../README.md) and [documentation index](../docs/README.md).
+This guide covers builds, qualification, integration and releases. Start with
+the [package README](../README.md) for running, compiling and distributing
+BASIC, and the [documentation index](../docs/README.md) for detailed contracts.
+CrispBASIC owns its interpreter adapters, independent C99/compact-C89 compiler,
+bundlers and host interfaces; Brickwright adopts a pinned package revision.
 
 This repository is the source of truth. Brickwright vendors it unmodified at the
 `crispbasic` commit in its `vendor-pins.json` (`scripts/sync-crispbasic.mjs`,
@@ -23,21 +15,23 @@ in Brickwright by an immutable commit pin.
 
 ## Routes
 
-These are summarised from [PORTABILITY.md](../PORTABILITY.md), which has the
-details and the exact qualification runs.
+Use the owning guides for current platforms, toolchain prerequisites and
+qualification scope. Logical boards, generated artifacts and executed targets
+are separate capabilities; this workflow guide does not duplicate their inventories.
 
-| Route | Host | Build needs |
-| --- | --- | --- |
-| Native CLI and Node session API | Linux x86-64, ARM64, ARMv7 hard-float | Node 22+, Git, GCC/binutils, NASM (x64) |
-| Cross-built ARM executables under QEMU ([CPU-EMULATION.md](../CPU-EMULATION.md)) | x86-64 Linux host, emulated Cortex-A7/A53 | cross GCC, sysroot, `qemu-user` |
-| Restricted WASM in a browser worker | any modern browser | Emscripten 3.1.64 (build only) |
-| Portable WASM CLI and Node worker | Linux, macOS, Windows | the built `.mjs`/`.wasm` only |
-| Simulation bridge ([SIMULATION.md](../SIMULATION.md)) | WASM worker plus a host adapter | as for WASM |
-| Brickwright Code tab and Circuit ([BRICKWRIGHT.md](../BRICKWRIGHT.md)) | Brickwright | Brickwright's build |
-| Full SDL native bundles ([SDL-BUNDLING.md](../SDL-BUNDLING.md)) | Linux x64, ARM64, ARMv7 with NEON | Matching GCC, SDL2/ttf/net, NASM on x64 |
-| Full SDL offline page ([SDL-WEB.md](../SDL-WEB.md)) | Isolated browser page served on loopback | Emscripten 3.1.64; all runtime assets embedded |
-| Independent C99 compilation ([COMPILER.md](../COMPILER.md)) | Native, Pico, Arduino Uno | GCC, pico-sdk or qualified AVR GCC14/libf7 |
-| [PicoBB interpreter](../docs/picobb.md) | RP2040 console firmware plus portable BASIC library | Locked PicoBB sources/SDK/ARM toolchain; consumer machine tests |
+| Route | Owning contract |
+| --- | --- |
+| Native BBCSDL and restricted WASM sessions/CLI | [Portability](../PORTABILITY.md), [CLI](../CLI.md), [CPU emulation](../CPU-EMULATION.md) |
+| Independent C99 compilation: native, MCU/SDK, freestanding, Linux and WASM | [Compiler language](../COMPILER.md), [target catalog](../COMPILATION-TARGETS.md), [MCU execution](../COMPILING-BOARDS.md) |
+| Compact C89 compilation for historical-machine targets | [Target catalog and toolchains](../COMPILATION-TARGETS.md), [ACK integration](../ACK-INTEGRATION.md) |
+| Full SDL native/offline web and headless bundles | [Native SDL](../SDL-BUNDLING.md), [offline HTML](../SDL-WEB.md), [headless](../BUNDLING.md), [platform matrix](../PLATFORM-SUPPORT.md) |
+| Compiled WASM application host and shared SDL graphics | [Compiled WASM](../COMPILED-WASM.md), [graphics](../GRAPHICS.md) |
+| Simulation and Brickwright integration | [Simulation](../SIMULATION.md), [logical boards](../BOARD-TARGETS.md), [Brickwright](../BRICKWRIGHT.md) |
+| PicoBB interpreter on RP2040 | [PicoBB firmware/library route](../docs/picobb.md) |
+
+The [active plan](../PLAN.md) and [shared roadmap](../docs/ack-em-roadmap.md)
+scope future EM and 64-bit work. Those planned routes do not change the
+qualification and integration policy below.
 
 Native execution keeps host access. The restricted session WASM backend has no
 filesystem, process, network, native-call or arbitrary JavaScript interface.
