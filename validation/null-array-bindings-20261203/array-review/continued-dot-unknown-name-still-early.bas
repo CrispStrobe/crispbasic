@@ -1,0 +1,8 @@
+10 ON ERROR GOTO 40
+20 DIM b(-1)
+30 END
+40 DIM c(0)
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 c()=z(\
+65 \).b()
+70 END

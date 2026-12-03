@@ -1,0 +1,15 @@
+✔ real wasm32-wasi command executes independent BASIC string, number and control flow (661.76484ms)
+✔ real wasm32-wasi command handles BASIC ON ERROR with standalone Emscripten Wasm (684.896529ms)
+✔ real wasm32-brickwright command executes independent BASIC string, number and control flow (513.906674ms)
+✔ real wasm32-brickwright command handles BASIC ON ERROR with standalone Emscripten Wasm (824.841981ms)
+✔ Brickwright WASM uses independent typed host callbacks and refuses missing hosts (539.819598ms)
+✔ WASI console GPIO reports an execution failure instead of simulated hardware (446.631453ms)
+✔ unexpected WASM imports and invalid memory bounds cannot replace an existing artifact (227.71935ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4171.61065

@@ -1,0 +1,378 @@
+[
+  {
+    "name": "original-data-failure",
+    "source": "10 s$=STRING$(128,\"x\"):DIM a$(0):a$(0)=\"array\":DIM s{text$}:s.text$=\"kept\"\n20 FOR i%=1 TO 25:PROCattempt:NEXT\n30 PRINT \"done\"\n40 END\n100 DEF PROCattempt\n110 ON ERROR LOCAL ENDPROC\n120 PROCtake(s{},FNread)\n130 ENDPROC\n200 DEF FNread\n210 RESTORE 400:READ n%\n220 =n%\n300 DEF PROCtake(t{},n%)\n310 ENDPROC\n400 DATA s$+(a$(0)+(missing+))\n",
+    "allocation": true,
+    "sourceSha256": "78dc6cf3dd3510d2e1f8f332ec36b7f98159dd0ae3105df6b4b8e4bbfc161527",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=10\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=58\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=10\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=58\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=8\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=8\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=8\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=8\n"
+      }
+    ]
+  },
+  {
+    "name": "structure-array-element-failed-later-argument",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL a{()},p{}\nDIM a{(1) text$}\na{(1)}.text$=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nPROCtake(a{(1)},FNfail)\nENDPROC\nDEF FNfail\nERROR 99,\"later\"\n=0\nDEF PROCtake(p{},n%)\nENDPROC\n",
+    "sourceSha256": "d1df0dfdc8adcc0b4e8c564cde78d9edc111ceda8380a895d77bdbb572a34ca6",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=6\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=126\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=6\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=126\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  },
+  {
+    "name": "aliased-formal-change-before-later-error",
+    "source": "DIM s{text$},p{text$}\ns.text$=\"source\":p.text$=\"formal\"\nON ERROR PRINT p.text$;\":\";s.text$;\":\";ERR:END\nPROCtake(s{},FNswap,1 DIV 0)\nEND\nDEF FNswap\nSWAP p{},s{}\n=1\nDEF PROCtake(p{},n,m)\nENDPROC\n",
+    "sourceSha256": "9b007ec7edf128f8d9802cd0b7756005f4a73d967582e9bc7a39a8ecaf35ae1b",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "source:formal:18\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "source:formal:18\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "source:formal:18\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "source:formal:18\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "source:formal:18\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "source:formal:18\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "nested-local-restored-handler-rethrow",
+    "source": "PROCtry\nPRINT \"outside\"\nEND\nDEF PROCtry\nLOCAL s{}\nDIM s{text$}\ns.text$=\"live\"\nON ERROR LOCAL PRINT ;ERR;\":\";s.text$:ENDPROC\nPROCouter(s{},FNinner(s{}))\nENDPROC\nDEF FNinner(p{})\nON ERROR LOCAL RESTORE ERROR:ERROR 77,\"rethrown\"\nERROR 66,\"first\"\n=0\nDEF PROCouter(q{},n)\nENDPROC\n",
+    "sourceSha256": "dcc4cae32364882335e7e05200a286a31329f14eb827193035d33c4d96b247e1",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "77:live\r\noutside\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "77:live\r\noutside\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "77:live\r\noutside\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "77:live\r\noutside\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "77:live\r\noutside\r\n",
+        "stderr": ""
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": null,
+        "status": 0,
+        "signal": null,
+        "stdout": "77:live\r\noutside\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "name": "on-proc-selected-scalar-structure-error",
+    "allocation": true,
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nLOCAL s{}\nDIM s{text$}\ns.text$=STRING$(128,\"x\")\nON ERROR LOCAL ENDPROC\nON 2 PROCnoop,PROCtake(s{},1 DIV 0)\nENDPROC\nDEF PROCnoop\nPRINT \"wrong\"\nENDPROC\nDEF PROCtake(p{},n)\nENDPROC\n",
+    "sourceSha256": "be11d1f09d852face23e6db624b1bd35af4cfa37ba97349797e9c479872a6d4d",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=6\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=126\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=6\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=126\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=1\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+✔ compiler structs / BBCSDL WASM: scalar structure call preserves the original nested DATA failure (668.795084ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases earlier array and string actuals after a later error (771.996182ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases unbound actuals when reverse conversion fails (591.352577ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases snapshots after partial reverse binding (575.465003ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases a retained RETURN array after a failed subscript (565.350341ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases RETURN destination ownership after a body error (539.902626ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases snapshots when its first actual fails (525.942905ms)
+✔ compiler structs / BBCSDL WASM: scalar structure call releases an earlier retained structure before an unknown one (548.429539ms)
+✔ compiler structs / BBCSDL WASM: scalar structure conversion failure retains reverse-bound scalar values (390.306507ms)
+✔ compiler structs / BBCSDL WASM: scalar structure conversion failure retains bound references and RETURN values (480.776645ms)
+✔ compiler structs / BBCSDL WASM: scalar structure actual errors preserve preceding changes to formal globals (430.054219ms)
+✔ compiler structs / BBCSDL WASM: nested LOCAL handlers preserve pending scalar structure calls (447.389521ms)
+✔ compiler structs / BBCSDL WASM: nested structure-array handlers preserve pending scalar structure ownership (561.462518ms)
+✔ compiler structs / BBCSDL WASM: scalar structure success preserves RETURN copyback and caller bindings (490.725339ms)
+✔ compiler structs / BBCSDL WASM: recursive scalar structure functions preserve caller pending ownership (520.287042ms)
+✔ compiler structs / BBCSDL WASM: numbered scalar structure calls retain the failing DATA record (420.228532ms)
+✔ compiler structs / BBCSDL native: scalar structure call preserves the original nested DATA failure (548.7594ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases earlier array and string actuals after a later error (532.64694ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases unbound actuals when reverse conversion fails (454.933492ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases snapshots after partial reverse binding (493.565389ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases a retained RETURN array after a failed subscript (500.235978ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases RETURN destination ownership after a body error (535.420284ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases snapshots when its first actual fails (491.606227ms)
+✔ compiler structs / BBCSDL native: scalar structure call releases an earlier retained structure before an unknown one (432.487001ms)
+✔ compiler structs / BBCSDL native: scalar structure conversion failure retains reverse-bound scalar values (299.102683ms)
+✔ compiler structs / BBCSDL native: scalar structure conversion failure retains bound references and RETURN values (387.15335ms)
+✔ compiler structs / BBCSDL native: scalar structure actual errors preserve preceding changes to formal globals (348.987471ms)
+✔ compiler structs / BBCSDL native: nested LOCAL handlers preserve pending scalar structure calls (307.903182ms)
+✔ compiler structs / BBCSDL native: nested structure-array handlers preserve pending scalar structure ownership (382.317413ms)
+✔ compiler structs / BBCSDL native: scalar structure success preserves RETURN copyback and caller bindings (399.663275ms)
+✔ compiler structs / BBCSDL native: recursive scalar structure functions preserve caller pending ownership (487.327229ms)
+✔ compiler structs / BBCSDL native: numbered scalar structure calls retain the failing DATA record (427.003939ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8666.346216

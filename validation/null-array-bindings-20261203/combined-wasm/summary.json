@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "command": "EMCC=/workspace/scratch/c6ef72d47d2f/deps/emsdk/upstream/emscripten/emcc npm run verify:compiled-wasm",
+  "workingDirectory": "/workspace/scratch/a38c0ef607c8/array-bindings",
+  "compilerRevisionRecordedByVerifier": "d48f70ae4df77c8e8032095d5f5dac97247afa36",
+  "observedHead": "d48f70ae4df77c8e8032095d5f5dac97247afa36",
+  "observedTree": "1d199b5e3debb8d30513c80ffd6c553915d1d06e",
+  "expectedSourceTree": "1d199b5e3debb8d30513c80ffd6c553915d1d06e",
+  "toolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+  "host": {
+    "platform": "linux",
+    "architecture": "x64",
+    "node": "v24.22.3"
+  },
+  "programs": 30,
+  "directAndWorkerExecutions": 120,
+  "independentNodeWasiExecutions": 12,
+  "logicalBoards": 18,
+  "scope": "Fresh composition check with local Emscripten 4.0.23; exact pinned3.1.64 and browser/platform hosted gates remain required.",
+  "docsReview": "COMPILER.md standalone-handler section, PLAN follow-through and CHANGELOG accurately describe toolchain and qualification boundaries; no correction requested."
+}

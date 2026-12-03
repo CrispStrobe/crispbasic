@@ -1,0 +1,17 @@
+FOR i%=1 TO 25
+PROCattempt
+NEXT
+PRINT "done"
+END
+DEF PROCattempt
+LOCAL s{}
+DIM s{text$}
+s.text$=STRING$(128,"x")
+ON ERROR LOCAL ENDPROC
+ON 2 PROCnoop,PROCtake(s{},1 DIV 0)
+ENDPROC
+DEF PROCnoop
+PRINT "wrong"
+ENDPROC
+DEF PROCtake(p{},n)
+ENDPROC

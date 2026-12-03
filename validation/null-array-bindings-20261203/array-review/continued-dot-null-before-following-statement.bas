@@ -1,0 +1,9 @@
+10 ON ERROR GOTO 40
+20 DIM a(-1)
+30 END
+40 DIM b(0),c(0)
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 c()=a().b(\
+65 \):\
+70 \PRINT "wrong"
+80 END

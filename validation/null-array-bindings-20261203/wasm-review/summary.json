@@ -1,0 +1,60 @@
+{
+  "sourceBranch": "work/standalone-wasm-followthrough-20261203",
+  "sourceCommit": "db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f",
+  "sourceTree": "6c4e09fa2fac387534fd2eae0421543b8b83685b",
+  "originalPr69": "df8625c955c7e3c7b87cea988fa611dcc63217f6",
+  "localCheckpointMapping": {
+    "13ba4bf61d80452728628b6d66be2d49022e35bc": "db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f"
+  },
+  "toolchain": "Emscripten 4.0.23",
+  "tests": {
+    "wasmTargets": {
+      "pass": 7,
+      "skip": 0
+    },
+    "workflowPolicies": {
+      "pass": 100,
+      "skip": 0
+    },
+    "compiledApplications": {
+      "programs": 30,
+      "directAndWorkerExecutions": 120,
+      "independentNodeWasiExecutions": 12,
+      "logicalBoards": 18,
+      "freshBuild": "passed",
+      "reuse": "passed"
+    },
+    "originalFixtureInterpreters": [
+      "native BBCSDL: passed",
+      "WASM BBCSDL: passed"
+    ],
+    "omittedHandlerControls": [
+      "Node rejects omitted requested fixtures",
+      "browser rejects omitted requested fixtures"
+    ]
+  },
+  "baselineObservation": {
+    "revision": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+    "code": "invalid-artifact",
+    "message": "Unsupported WebAssembly import env.invoke_v"
+  },
+  "localBrowser": {
+    "status": "blocked before execution",
+    "attemptedEngine": "chromium",
+    "message": "/usr/bin/chromium wrapper could not execute missing /usr/lib/chromium/chromium",
+    "playwrightEnginesInstalled": false,
+    "semanticFailureObserved": false
+  },
+  "pinnedSdk": {
+    "version": "3.1.64",
+    "status": "not locally qualified",
+    "reason": "Isolated SDK fetch network approval cancelled before a decision; no retry",
+    "requiredHostedRoutes": [
+      "Windows Wasm original and production-host tests",
+      "Linux Wasm application build",
+      "portable Linux/macOS/Windows reuse",
+      "Chromium/Firefox/WebKit production-host execution"
+    ]
+  },
+  "qualification": "Local 4.0.23 evidence only; current-candidate/current-base hosted gates remain required."
+}

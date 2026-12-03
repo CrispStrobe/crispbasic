@@ -1,0 +1,54 @@
+[
+  {
+    "name": "two-null-types-1",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a%(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a%(),b%%()\n90 PRINT \"ok\"\n100 END\n",
+    "observations": [
+      {
+        "revision": "baseline",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:5:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 5,
+          "column": 6
+        }
+      },
+      {
+        "revision": "corrected",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:5:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 5,
+          "column": 6
+        }
+      }
+    ]
+  },
+  {
+    "name": "two-null-types-4",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a%%(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a%%(),b%%()\n90 PRINT \"ok\"\n100 END\n",
+    "observations": [
+      {
+        "revision": "baseline",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:2:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 2,
+          "column": 6
+        }
+      },
+      {
+        "revision": "corrected",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:2:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 2,
+          "column": 6
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+PROCtest
+END
+DEF PROCtest
+LOCAL a()
+DIM b(0),c(0)
+ON ERROR LOCAL PRINT ;ERR;":";REPORT$:ENDPROC
+c()=a().b()
+ENDPROC

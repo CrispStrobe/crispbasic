@@ -1,0 +1,34 @@
+[
+  {
+    "id": "dot-cursor-right-close",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b(\\\n65 \\)\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-right-name-close",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().\\\n65 \\b(\\\n70 \\)\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-before-dot",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a()\\\n65 \\.b()\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-before-dot-and-name",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a()\\\n65 \\.\\\n70 \\b()\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-close-and-name",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a(\\\n65 \\).\\\n70 \\z()\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-with-addition",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()+1\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-addition-continued",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()+\\\n65 \\1\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  },
+  {
+    "id": "dot-cursor-addition-effects",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()+FNside\n80 END\n100 DEF FNside\n110 PRINT \"side\"\n120 =1\n"
+  }
+]

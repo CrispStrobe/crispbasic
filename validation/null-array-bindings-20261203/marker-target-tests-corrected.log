@@ -1,0 +1,13 @@
+✔ array lookup corrections retain all C99 and compact target boundaries (128.791037ms)
+✔ compiler ON ERROR / BBCSDL WASM: private left null dot (732.54205ms)
+✔ compiler ON ERROR / BBCSDL WASM: return created left null dot (552.097016ms)
+✔ compiler ON ERROR / BBCSDL native: private left null dot (587.260632ms)
+✔ compiler ON ERROR / BBCSDL native: return created left null dot (419.224641ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1492.111662

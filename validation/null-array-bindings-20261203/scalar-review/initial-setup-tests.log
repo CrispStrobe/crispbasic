@@ -1,0 +1,668 @@
+✔ structure queries and staged arguments preserve allocations under ASan/UBSan (65196.611524ms)
+✔ scalar structure argument cleanup retains every target boundary (61.553818ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call preserves the original nested DATA failure (83.895501ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases earlier array and string actuals after a later error (74.823033ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases unbound actuals when reverse conversion fails (62.687947ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases snapshots after partial reverse binding (61.072858ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases a retained RETURN array after a failed subscript (63.475969ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases RETURN destination ownership after a body error (62.669348ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases snapshots when its first actual fails (61.38826ms)
+✖ compiler structs / BBCSDL WASM: scalar structure call releases an earlier retained structure before an unknown one (69.56222ms)
+✖ compiler structs / BBCSDL WASM: scalar structure conversion failure retains reverse-bound scalar values (64.322175ms)
+✖ compiler structs / BBCSDL WASM: scalar structure conversion failure retains bound references and RETURN values (62.809194ms)
+✖ compiler structs / BBCSDL WASM: scalar structure actual errors preserve preceding changes to formal globals (61.930301ms)
+✖ compiler structs / BBCSDL WASM: nested LOCAL handlers preserve pending scalar structure calls (80.168542ms)
+✖ compiler structs / BBCSDL WASM: nested structure-array handlers preserve pending scalar structure ownership (73.995397ms)
+✖ compiler structs / BBCSDL WASM: scalar structure success preserves RETURN copyback and caller bindings (62.417062ms)
+✖ compiler structs / BBCSDL WASM: recursive scalar structure functions preserve caller pending ownership (67.929683ms)
+✖ compiler structs / BBCSDL WASM: numbered scalar structure calls retain the failing DATA record (64.460372ms)
+✖ compiler structs / BBCSDL native: scalar structure call preserves the original nested DATA failure (19.70261ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases earlier array and string actuals after a later error (6.021951ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases unbound actuals when reverse conversion fails (4.807787ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases snapshots after partial reverse binding (4.751591ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases a retained RETURN array after a failed subscript (4.952344ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases RETURN destination ownership after a body error (5.077757ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases snapshots when its first actual fails (4.546752ms)
+✖ compiler structs / BBCSDL native: scalar structure call releases an earlier retained structure before an unknown one (6.752107ms)
+✖ compiler structs / BBCSDL native: scalar structure conversion failure retains reverse-bound scalar values (4.152529ms)
+✖ compiler structs / BBCSDL native: scalar structure conversion failure retains bound references and RETURN values (4.292158ms)
+✖ compiler structs / BBCSDL native: scalar structure actual errors preserve preceding changes to formal globals (4.545439ms)
+✖ compiler structs / BBCSDL native: nested LOCAL handlers preserve pending scalar structure calls (3.859316ms)
+✖ compiler structs / BBCSDL native: nested structure-array handlers preserve pending scalar structure ownership (4.37867ms)
+✖ compiler structs / BBCSDL native: scalar structure success preserves RETURN copyback and caller bindings (5.921775ms)
+✖ compiler structs / BBCSDL native: recursive scalar structure functions preserve caller pending ownership (5.194394ms)
+✖ compiler structs / BBCSDL native: numbered scalar structure calls retain the failing DATA record (4.502479ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 2
+ℹ fail 32
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65431.518902
+
+✖ failing tests:
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call preserves the original nested DATA failure (83.895501ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":79}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases earlier array and string actuals after a later error (74.823033ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":74}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases unbound actuals when reverse conversion fails (62.687947ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":62}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases snapshots after partial reverse binding (61.072858ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":60}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases a retained RETURN array after a failed subscript (63.475969ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":63}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases RETURN destination ownership after a body error (62.669348ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":62}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases snapshots when its first actual fails (61.38826ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":61}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure call releases an earlier retained structure before an unknown one (69.56222ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":69}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure conversion failure retains reverse-bound scalar values (64.322175ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":64}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure conversion failure retains bound references and RETURN values (62.809194ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":61}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure actual errors preserve preceding changes to formal globals (61.930301ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":61}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: nested LOCAL handlers preserve pending scalar structure calls (80.168542ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":80}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: nested structure-array handlers preserve pending scalar structure ownership (73.995397ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":73}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: scalar structure success preserves RETURN copyback and caller bindings (62.417062ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":62}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: recursive scalar structure functions preserve caller pending ownership (67.929683ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":67}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL WASM: numbered scalar structure calls retain the failing DATA record (64.460372ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-wasm","output":{},"text":"","error":{"kind":"host","message":"WASM execution failed: Cannot find module '/workspace/scratch/a38c0ef607c8/scalar-review/.build/wasm/crispbasic.mjs' imported from /workspace/scratch/a38c0ef607c8/scalar-review/src/wasm-worker.mjs"},"diagnostics":"","exitCode":null,"signal":null,"durationMs":64}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call preserves the original nested DATA failure (19.70261ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":14}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases earlier array and string actuals after a later error (6.021951ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":5}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases unbound actuals when reverse conversion fails (4.807787ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases snapshots after partial reverse binding (4.751591ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases a retained RETURN array after a failed subscript (4.952344ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases RETURN destination ownership after a body error (5.077757ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases snapshots when its first actual fails (4.546752ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure call releases an earlier retained structure before an unknown one (6.752107ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":6}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure conversion failure retains reverse-bound scalar values (4.152529ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure conversion failure retains bound references and RETURN values (4.292158ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure actual errors preserve preceding changes to formal globals (4.545439ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: nested LOCAL handlers preserve pending scalar structure calls (3.859316ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":3}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: nested structure-array handlers preserve pending scalar structure ownership (4.37867ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: scalar structure success preserves RETURN copyback and caller bindings (5.921775ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":5}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: recursive scalar structure functions preserve caller pending ownership (5.194394ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":5}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/compiler-struct-cases.mjs:283:9
+✖ compiler structs / BBCSDL native: numbered scalar structure calls retain the failing DATA record (4.502479ms)
+  AssertionError [ERR_ASSERTION]: {"status":"host-error","backend":"bbcsdl-native","output":{},"text":"","error":{"kind":"host","message":"Cannot start native backend: spawn /workspace/scratch/a38c0ef607c8/scalar-review/.build/crispbasic-native ENOENT. Run npm run build:native in packages/crisp-basic."},"diagnostics":"","exitCode":-2,"signal":null,"durationMs":4}
+  + actual - expected
+  
+  + 'host-error'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/scalar-review/tests/compiler-struct-cases.mjs:287:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'host-error',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

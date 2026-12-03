@@ -1,0 +1,38 @@
+original-data-failure [{"backend":"native","status":"completed","output":"done\r\n"},{"backend":"wasm","status":"completed","output":"done\r\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=10\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=58\n"},{"revision":"baseline","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=10\n"},{"revision":"baseline","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=58\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=8\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=8\n"},{"revision":"candidate","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=8\n"},{"revision":"candidate","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=8\n"}]
+structure-array-element-failed-later-argument [{"backend":"native","status":"completed","output":"done\r\n"},{"backend":"wasm","status":"completed","output":"done\r\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=6\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=126\n"},{"revision":"baseline","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=6\n"},{"revision":"baseline","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=126\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"}]
+aliased-formal-change-before-later-error [{"backend":"native","status":"completed","output":"source:formal:18\r\n"},{"backend":"wasm","status":"completed","output":"source:formal:18\r\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":null,"status":0,"signal":null,"stdout":"source:formal:18\r\n","stderr":""},{"revision":"baseline","numericProfile":"binary64","iterations":null,"status":0,"signal":null,"stdout":"source:formal:18\r\n","stderr":""},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":null,"status":0,"signal":null,"stdout":"source:formal:18\r\n","stderr":""},{"revision":"candidate","numericProfile":"binary64","iterations":null,"status":0,"signal":null,"stdout":"source:formal:18\r\n","stderr":""}]
+nested-local-restored-handler-rethrow [{"backend":"native","status":"completed","output":"77:live\r\noutside\r\n"},{"backend":"wasm","status":"completed","output":"77:live\r\noutside\r\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":null,"status":0,"signal":null,"stdout":"77:live\r\noutside\r\n","stderr":""},{"revision":"baseline","numericProfile":"binary64","iterations":null,"status":0,"signal":null,"stdout":"77:live\r\noutside\r\n","stderr":""},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":null,"status":0,"signal":null,"stdout":"77:live\r\noutside\r\n","stderr":""},{"revision":"candidate","numericProfile":"binary64","iterations":null,"status":0,"signal":null,"stdout":"77:live\r\noutside\r\n","stderr":""}]
+on-proc-selected-scalar-structure-error [{"backend":"native","status":"completed","output":"done\r\n"},{"backend":"wasm","status":"completed","output":"done\r\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=6\n"},{"revision":"baseline","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=126\n"},{"revision":"baseline","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=6\n"},{"revision":"baseline","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=126\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"native-bbcsdl","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"binary64","iterations":1,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"},{"revision":"candidate","numericProfile":"binary64","iterations":25,"status":0,"signal":null,"stdout":"done\r\n","stderr":"live=1\n"}]
+file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:526
+        throw new CompileError(message, token, this.filename, code);
+              ^
+
+CompileError: main.bas:7:5: duplicate parameter
+    at Parser.error (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:526:15)
+    at Parser.definition (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:1114:18)
+    at Parser.parseStatement (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:1193:25)
+    at Parser.statement (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:1150:25)
+    at Parser.sequence (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:1036:36)
+    at parseCompilerSource (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:3751:15)
+    at compileSource (file:///workspace/scratch/a38c0ef607c8/scalar-baseline/src/compiler/index.mjs:3810:38)
+    at file:///workspace/scratch/a38c0ef607c8/scalar-review-evidence/independent-review.mjs:68:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'syntax',
+  filename: 'main.bas',
+  line: 7,
+  column: 5,
+  basicLine: 7,
+  diagnostics: [
+    {
+      severity: 'error',
+      code: 'syntax',
+      message: 'duplicate parameter',
+      filename: 'main.bas',
+      line: 7,
+      column: 5,
+      basicLine: 7
+    }
+  ]
+}
+
+Node.js v24.22.3

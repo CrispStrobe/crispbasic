@@ -1,0 +1,15 @@
+{
+  "source": "DIM s{text$}:s.text$=\"live\"\nPROCtake(s{},3)\nPRINT s.text$\nEND\nDEF PROCtake(p{},n%)\np.text$+=STR$(n%)\nENDPROC\n",
+  "results": [
+    {
+      "numericProfile": "native-bbcsdl",
+      "same": true,
+      "sha256": "c33b9f49d597cdb3ea600c4dbf9800c6ce524dbb456b723099b460517b6bd97d"
+    },
+    {
+      "numericProfile": "binary64",
+      "same": true,
+      "sha256": "6b39ccc748d13262122644b3c16947a96671b20353787d38de1b8428bb81fd26"
+    }
+  ]
+}

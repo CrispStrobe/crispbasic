@@ -1,0 +1,152 @@
+[
+  {
+    "name": "duplicate-formals-boundary",
+    "source": "DIM s{text$},t{text$},p{text$}\ns.text$=\"first\":t.text$=\"second\":p.text$=\"caller\"\nON ERROR PRINT REPORT$:END\nPROCtake(s{},t{},0)\nPRINT s.text$;\":\";t.text$;\":\";p.text$\nEND\nDEF PROCtake(p{},p{},n%)\np.text$+=\"!\":PRINT p.text$\nENDPROC\n",
+    "sourceSha256": "55ea034944655b015395b04fb917fad7f45f2976e56648055a73afab86483208",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "first!\r\nfirst!:second:caller\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "first!\r\nfirst!:second:caller\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "error": {
+          "name": "CompileError",
+          "code": "syntax",
+          "message": "main.bas:7:5: duplicate parameter",
+          "line": 7,
+          "column": 5
+        }
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "error": {
+          "name": "CompileError",
+          "code": "syntax",
+          "message": "main.bas:7:5: duplicate parameter",
+          "line": 7,
+          "column": 5
+        }
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "error": {
+          "name": "CompileError",
+          "code": "syntax",
+          "message": "main.bas:7:5: duplicate parameter",
+          "line": 7,
+          "column": 5
+        }
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "error": {
+          "name": "CompileError",
+          "code": "syntax",
+          "message": "main.bas:7:5: duplicate parameter",
+          "line": 7,
+          "column": 5
+        }
+      }
+    ]
+  },
+  {
+    "name": "ordinary-scalar-argument-residual",
+    "source": "FOR i%=1 TO 25\nPROCattempt\nNEXT\nPRINT \"done\"\nEND\nDEF PROCattempt\nON ERROR LOCAL ENDPROC\nPROCtake(STRING$(128,\"x\"),1 DIV 0)\nENDPROC\nDEF PROCtake(text$,n%)\nENDPROC\n",
+    "sourceSha256": "a0bc6f560907650e36f79396d1937ead621468af670dcbf8712cb9220a2db5b5",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "output": "done\r\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=76\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "revision": "baseline",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=76\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "native-bbcsdl",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=76\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 1,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=4\n"
+      },
+      {
+        "revision": "candidate",
+        "numericProfile": "binary64",
+        "iterations": 25,
+        "status": 0,
+        "signal": null,
+        "stdout": "done\r\n",
+        "stderr": "live=76\n"
+      }
+    ]
+  }
+]

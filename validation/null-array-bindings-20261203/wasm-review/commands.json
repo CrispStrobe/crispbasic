@@ -1,0 +1,33 @@
+{
+  "commit": "db2c80b09f2ea190a1d7b54dfb1a785de72c6c2f",
+  "toolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+  "node": "v24.22.3",
+  "commands": [
+    {
+      "name": "wasm-target-tests",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=WASM|WASI|WebAssembly|wasm",
+        "tests/compiler-extended-targets.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 4.255,
+      "log": "wasm-target-tests.log"
+    },
+    {
+      "name": "workflow-policy-tests",
+      "command": [
+        "node",
+        "--test",
+        ".github/tests/auto-merge.test.mjs",
+        ".github/tests/release-workflow.test.mjs",
+        ".github/tests/sdl-macos-distribution.test.mjs",
+        ".github/tests/windows-wasm-workflow.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.687,
+      "log": "workflow-policy-tests.log"
+    }
+  ]
+}

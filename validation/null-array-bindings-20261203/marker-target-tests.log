@@ -1,0 +1,44 @@
+✖ array lookup corrections retain all C99 and compact target boundaries (114.579601ms)
+✔ compiler ON ERROR / BBCSDL WASM: private left null dot (699.708461ms)
+✔ compiler ON ERROR / BBCSDL WASM: return created left null dot (547.121354ms)
+✔ compiler ON ERROR / BBCSDL native: private left null dot (540.702471ms)
+✔ compiler ON ERROR / BBCSDL native: return created left null dot (472.809576ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1386.94514
+
+✖ failing tests:
+
+test at tests/compiler-array-lookup-core.test.mjs:112:1
+✖ array lookup corrections retain all C99 and compact target boundaries (114.579601ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  CompileError: main.bas:2:8: portable-integer profile: static DIM bounds must be 0..8191
+      at TestContext.<anonymous> (file:///workspace/scratch/a38c0ef607c8/array-bindings/tests/compiler-array-lookup-core.test.mjs:120:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: CompileError: main.bas:2:8: portable-integer profile: static DIM bounds must be 0..8191
+        at Parser.error (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/index.mjs:526:15)
+        at CompactGenerator.error (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/compact.mjs:171:21)
+        at file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/compact.mjs:205:54
+        at Array.map (<anonymous>)
+        at CompactGenerator.discover (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/compact.mjs:203:45)
+        at CompactGenerator.build (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/compact.mjs:532:44)
+        at generateCompactC (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/compact.mjs:564:82)
+        at compileSource (file:///workspace/scratch/a38c0ef607c8/array-bindings/src/compiler/index.mjs:3815:16)
+        at assert.equal.compileSource.target (file:///workspace/scratch/a38c0ef607c8/array-bindings/tests/compiler-array-lookup-core.test.mjs:120:37)
+        at getActual (node:assert:611:5),
+    operator: 'throws',
+    diff: 'simple'
+  }

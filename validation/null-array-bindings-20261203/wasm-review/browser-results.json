@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "suite": "compiled-wasm-browser",
+  "engine": "chromium",
+  "startedAt": "2026-12-03T06:28:05.595Z",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "architecture": "x64",
+  "manifest": {
+    "path": ".build/compiled-wasm-applications/manifest.json",
+    "sha256": "20f047cd649c8d8bdccd1948f07c771abe47744db24a286270be8651bfd9c82c",
+    "bytes": 89249
+  },
+  "sourceInputs": [
+    {
+      "path": "browser.mjs",
+      "bytes": 1133,
+      "sha256": "551922191379693ab3835b2c36357ad5a11c157bff824f524347d95de8e51fef"
+    },
+    {
+      "path": "examples/compiler/targets/compact.bas",
+      "bytes": 193,
+      "sha256": "38e49312034fe25e3a5a004e6cb5a675297f22f534975c5cc902c609af9e2e26"
+    },
+    {
+      "path": "scripts/test-compiled-wasm-browser.mjs",
+      "bytes": 23022,
+      "sha256": "83413036c3a0af93ddfaa87a001c52ba8f09d10f8999e079a976c50b5a5a0b61"
+    },
+    {
+      "path": "src/board-target-catalog.mjs",
+      "bytes": 34187,
+      "sha256": "6f5c35a02f0108789df9ecf9bbf6f716efea4b9e0f6fd42f948040407fe77f0c"
+    },
+    {
+      "path": "src/board-targets.mjs",
+      "bytes": 7053,
+      "sha256": "c4c1fb7fd5b1bd81296cbd5aa1fed74c0d29966a902d65817d2d3a43394dca7d"
+    },
+    {
+      "path": "src/cli-simulation.mjs",
+      "bytes": 2810,
+      "sha256": "46c063c79c3cc9fb69cd4b1f9f9b27d198e3e91ae5fb3144e5f4490288ec0ba1"
+    },
+    {
+      "path": "src/compiled-wasm-session.mjs",
+      "bytes": 21442,
+      "sha256": "f85338a2efcb5cb170eafbf42a391f4d5b33eeda7fa0a4a227d257cd0de90808"
+    },
+    {
+      "path": "src/compiled-wasm-worker.mjs",
+      "bytes": 4366,
+      "sha256": "0429db6e18bda611689e942578d4f75d7e4a36162f208b485b864c8ce58e6ab2"
+    },
+    {
+      "path": "src/compiled-wasm.mjs",
+      "bytes": 33336,
+      "sha256": "3187452b9a689d0a050579e0eb0c7032cfb82c9f968e91ee917154e4130ed10d"
+    },
+    {
+      "path": "src/compiler-target-catalog.mjs",
+      "bytes": 5978,
+      "sha256": "0fcb2554da38a1e803d1be886544e8639fc5ba22743d72670b79caebcecd554c"
+    },
+    {
+      "path": "src/compiler/compact-platforms.mjs",
+      "bytes": 11752,
+      "sha256": "ae363f5ed726e6dafe4b03d7455c374a30c8ea6fd0a961e1bb321d5e9e357ab9"
+    },
+    {
+      "path": "src/compiler/compact.mjs",
+      "bytes": 32379,
+      "sha256": "27e0ccd7ca9e392f99253af71356493f1fcf66689e9cf9137b4ffdd1d6887b1c"
+    },
+    {
+      "path": "src/compiler/extended-platforms.mjs",
+      "bytes": 8475,
+      "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+    },
+    {
+      "path": "src/compiler/freestanding-platforms.mjs",
+      "bytes": 3263,
+      "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484"
+    },
+    {
+      "path": "src/compiler/index.mjs",
+      "bytes": 201155,
+      "sha256": "703ea01563857a38b0046795cc4fff205eabc0e6eb46b02da94ad3ca69998ddd"
+    },
+    {
+      "path": "src/compiler/platform.mjs",
+      "bytes": 17169,
+      "sha256": "a05895ca844553a8ff718f79f6684fee2151c1a2896a1c87e23167e5e2999cfd"
+    },
+    {
+      "path": "src/compiler/runtime.mjs",
+      "bytes": 121971,
+      "sha256": "5cc5a1213640d097e8d7fadc234c3d8b79fc59c8ba26297d7bf5f9248dff65ce"
+    },
+    {
+      "path": "src/compiler/sdk-boards.json",
+      "bytes": 8125,
+      "sha256": "ed8d7f0e1059b1bf1c8daaeefe1c6e4b57f060bea3f65af1ac6ba4a5452ba40d"
+    },
+    {
+      "path": "src/compiler/sdk-platform.mjs",
+      "bytes": 4306,
+      "sha256": "7a115271d481174e6b73bd0358b3e76a1c14029751292355b7377f576420c1fe"
+    },
+    {
+      "path": "src/detokenize.mjs",
+      "bytes": 7358,
+      "sha256": "e6ddb4c096df9039f361c4893da36b9784496851c792cfa1e2b56aa4c9d808de"
+    },
+    {
+      "path": "src/file-source.mjs",
+      "bytes": 2267,
+      "sha256": "57afeb292687aafb655a5b1ab520e00c5db075daffb0132d509b3ed80771d4b7"
+    },
+    {
+      "path": "src/graphics-protocol.mjs",
+      "bytes": 3080,
+      "sha256": "a732c5f81e6bccfb0e3f25056f086f711d0eb514985a23d96717b017980895e4"
+    },
+    {
+      "path": "src/sdl-stream.mjs",
+      "bytes": 21719,
+      "sha256": "3e00e58b5f728c2b4d3c9f51db33946612c0090c194e2544c5f6b79ae8f4f59e"
+    },
+    {
+      "path": "src/simulation-host.mjs",
+      "bytes": 7912,
+      "sha256": "fd797c59a0339ac2c9ed413f9c88845127d7dc0dc3617886c0c299214f374090"
+    },
+    {
+      "path": "src/simulation-protocol.mjs",
+      "bytes": 3106,
+      "sha256": "e6e2c83925be7fa05b0b612af403776bd31b38fa8ec53a58058c463fad7c3929"
+    },
+    {
+      "path": "src/source.mjs",
+      "bytes": 6903,
+      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+    },
+    {
+      "path": "src/wasm-capabilities.mjs",
+      "bytes": 1337,
+      "sha256": "8fba7f9f6f9fc7411d9fe0d73c792b270274e10166ab68dae39157db96c57da6"
+    },
+    {
+      "path": "src/wasm-session.mjs",
+      "bytes": 23917,
+      "sha256": "891a5f1775827ddb75aca80840c1686034ff58ee52c180553eafe3d491662c3b"
+    },
+    {
+      "path": "tests/fixtures/board-profile-cases.mjs",
+      "bytes": 5310,
+      "sha256": "b3a11e2065501a4572576567c619fbc2f403a5852e086b5e24731d0767dcb65b"
+    },
+    {
+      "path": "tests/fixtures/compiled-wasm-session-fixtures.mjs",
+      "bytes": 4354,
+      "sha256": "d23220ee48962ad5f5e78f144bb32f845cd5cd52c915787b623abbcf9621e9ae"
+    }
+  ],
+  "fixtureFiles": [
+    {
+      "id": "wasm32-wasi-portable",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-portable.wasm",
+          "sha256": "4e65e93768ae80531eeea29f4695f359cb702ba7efa30a81135eaf88bb900efa",
+          "bytes": 40125,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-portable.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-portable.bas",
+          "sha256": "529d1c7b712c1258c12f58d1b3070a15061bcd90e18972de99da0cef6b76b6fc",
+          "bytes": 460,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-portable.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-portable.c",
+          "sha256": "4f9186f1fde598019e6865b4c32892b934f59264bc259b9f3703e0e79a5b3d50",
+          "bytes": 107949,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-portable.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-portable",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-portable.wasm",
+          "sha256": "4e65e93768ae80531eeea29f4695f359cb702ba7efa30a81135eaf88bb900efa",
+          "bytes": 40125,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-portable.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-portable.bas",
+          "sha256": "529d1c7b712c1258c12f58d1b3070a15061bcd90e18972de99da0cef6b76b6fc",
+          "bytes": 460,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-portable.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-portable.c",
+          "sha256": "c38ecbd00c1de29376296f945b4a22b381222fe2aef65d10f692ffac43231e5f",
+          "bytes": 108406,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-portable.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-wasi-return-parameters",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-return-parameters.wasm",
+          "sha256": "5455514f47cd88a75fa7a5120cc36ecf0035feddaba862c1bdbb71a482411b13",
+          "bytes": 43474,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-return-parameters.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-return-parameters.bas",
+          "sha256": "54373784e610b2940129ab9f8709751f77456e760226f32b6b4be40f9951e04c",
+          "bytes": 481,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-return-parameters.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-return-parameters.c",
+          "sha256": "eda499c7d25d3ec97e1b947d5ba3325a4c9cebdb22745227e9f215b212ef50a6",
+          "bytes": 112490,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-return-parameters.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-return-parameters",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-return-parameters.wasm",
+          "sha256": "5455514f47cd88a75fa7a5120cc36ecf0035feddaba862c1bdbb71a482411b13",
+          "bytes": 43474,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-return-parameters.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-return-parameters.bas",
+          "sha256": "54373784e610b2940129ab9f8709751f77456e760226f32b6b4be40f9951e04c",
+          "bytes": 481,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-return-parameters.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-return-parameters.c",
+          "sha256": "28d72828dfd6f2e6a35e36494f6b7fcc87c0a9bf5d4b54f9de73751e4ad5c423",
+          "bytes": 112947,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-return-parameters.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-wasi-binary-vdu",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-binary-vdu.wasm",
+          "sha256": "e8ba4a9ed448d439894b8b39687a0980208e32f8c845e12413bce64019a154f5",
+          "bytes": 7923,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-vdu.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-binary-vdu.bas",
+          "sha256": "484043b2b69a51cfea70756da21616cff16f85413906f2bb2a5958858022586d",
+          "bytes": 27,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-vdu.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-binary-vdu.c",
+          "sha256": "f50f45d716d698b7e00b5de32eee0eb22e450061a10f664347655de2d314792d",
+          "bytes": 99863,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-vdu.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-binary-vdu",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-binary-vdu.wasm",
+          "sha256": "e8ba4a9ed448d439894b8b39687a0980208e32f8c845e12413bce64019a154f5",
+          "bytes": 7923,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-vdu.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-binary-vdu.bas",
+          "sha256": "484043b2b69a51cfea70756da21616cff16f85413906f2bb2a5958858022586d",
+          "bytes": 27,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-vdu.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-binary-vdu.c",
+          "sha256": "f0fb4ca5144810bec6a844eaf45f2d1140d4089b5c33a001015fd4e894eda1b7",
+          "bytes": 100320,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-vdu.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-wasi-binary-input",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-binary-input.wasm",
+          "sha256": "cfef7aa92171bcc11ad70a0e3fd89400a249aa8957fda04425f1e0aaeb560b3d",
+          "bytes": 24921,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-input.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-binary-input.bas",
+          "sha256": "5d2bc3199633ef89d478cb74698bb59a9dca9257f292307b05eeb9255447231e",
+          "bytes": 33,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-input.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-binary-input.c",
+          "sha256": "68cf937b2bf22c1d87482f2b4c796777a12f0bb30e13215023c2f21c7196ad2d",
+          "bytes": 99924,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-binary-input.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-binary-input",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-binary-input.wasm",
+          "sha256": "cfef7aa92171bcc11ad70a0e3fd89400a249aa8957fda04425f1e0aaeb560b3d",
+          "bytes": 24921,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-input.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-binary-input.bas",
+          "sha256": "5d2bc3199633ef89d478cb74698bb59a9dca9257f292307b05eeb9255447231e",
+          "bytes": 33,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-input.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-binary-input.c",
+          "sha256": "424967c9b06789cca63b65c433e301cf2866f5d5b4b3fe896fd38ddb00f28550",
+          "bytes": 100381,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-binary-input.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-wasi-nonzero-exit",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-nonzero-exit.wasm",
+          "sha256": "ecf2f60264dfc310e864f56f9e0b553cb7b031a1fa4e0142affbc701166b0f42",
+          "bytes": 12700,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-nonzero-exit.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-nonzero-exit.bas",
+          "sha256": "967a77e98423fd615b09d0146168de2d7b60dc5a669c7d4e7127a487bd7d94f7",
+          "bytes": 20,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-nonzero-exit.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-nonzero-exit.c",
+          "sha256": "aa074c64bbea30fc1535f7858482e1172c20c3f1325e4eaa5b6c8241e2d0b52a",
+          "bytes": 99539,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-nonzero-exit.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-nonzero-exit",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-nonzero-exit.wasm",
+          "sha256": "ecf2f60264dfc310e864f56f9e0b553cb7b031a1fa4e0142affbc701166b0f42",
+          "bytes": 12700,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-nonzero-exit.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-nonzero-exit.bas",
+          "sha256": "967a77e98423fd615b09d0146168de2d7b60dc5a669c7d4e7127a487bd7d94f7",
+          "bytes": 20,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-nonzero-exit.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-nonzero-exit.c",
+          "sha256": "c413b3b39c3cc6f8fda7f2dfee897359db30453c3e56d1139fc0c7c9688d6b33",
+          "bytes": 99996,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-nonzero-exit.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-wasi-error-trapping",
+      "target": "wasm32-wasi",
+      "files": {
+        "wasm": {
+          "path": "wasm32-wasi-error-trapping.wasm",
+          "sha256": "8a72f897f54503d468e84d88971699293c642b1dc7f0ce971141b8fd252803f3",
+          "bytes": 25559,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-error-trapping.wasm"
+        },
+        "source": {
+          "path": "wasm32-wasi-error-trapping.bas",
+          "sha256": "406c817f43c96ad39391fc5bc01d7a11a3aa22ea0c14af57d9596a92d593e1cb",
+          "bytes": 191,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-error-trapping.bas"
+        },
+        "c": {
+          "path": "wasm32-wasi-error-trapping.c",
+          "sha256": "715c64b89b069acf58cd00e35a4d0d3c5468a1e5791a42b3d8edb8754f01cdf1",
+          "bytes": 103782,
+          "url": "/.build/compiled-wasm-applications/wasm32-wasi-error-trapping.c"
+        }
+      }
+    },
+    {
+      "id": "wasm32-brickwright-error-trapping",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "wasm32-brickwright-error-trapping.wasm",
+          "sha256": "8a72f897f54503d468e84d88971699293c642b1dc7f0ce971141b8fd252803f3",
+          "bytes": 25559,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-error-trapping.wasm"
+        },
+        "source": {
+          "path": "wasm32-brickwright-error-trapping.bas",
+          "sha256": "406c817f43c96ad39391fc5bc01d7a11a3aa22ea0c14af57d9596a92d593e1cb",
+          "bytes": 191,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-error-trapping.bas"
+        },
+        "c": {
+          "path": "wasm32-brickwright-error-trapping.c",
+          "sha256": "87f08640431e6f2e19a009c5576665a35314e980a2305c4a9c49a24a29583f4e",
+          "bytes": 104239,
+          "url": "/.build/compiled-wasm-applications/wasm32-brickwright-error-trapping.c"
+        }
+      }
+    },
+    {
+      "id": "board-mcu",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-mcu.wasm",
+          "sha256": "b7ec0fcac97b6aaee293c387b58acc213810e6eaf6de7dc5b7d1638e947489dd",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-mcu.wasm"
+        },
+        "source": {
+          "path": "board-mcu.bas",
+          "sha256": "2e4f4caa086281b294a76a97c2a6f0f312296701e1ff74314cb447b968cb6b85",
+          "bytes": 519,
+          "url": "/.build/compiled-wasm-applications/board-mcu.bas"
+        },
+        "c": {
+          "path": "board-mcu.c",
+          "sha256": "8ec7ccb31bcf9eb275e97649e86fbae05dccfb9f99681838b9c544bbbb3b5b1e",
+          "bytes": 105439,
+          "url": "/.build/compiled-wasm-applications/board-mcu.c"
+        }
+      }
+    },
+    {
+      "id": "board-stc15_mcu",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-stc15_mcu.wasm",
+          "sha256": "8577d06171bb238400c48c1d3810bc4b8ad322b9da3b58d6140d3448e9b51cc6",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-stc15_mcu.wasm"
+        },
+        "source": {
+          "path": "board-stc15_mcu.bas",
+          "sha256": "bf66278db4aec543e1f7fd5ddfefe840e7d960bb42a74e15e386fc73cee0ff29",
+          "bytes": 521,
+          "url": "/.build/compiled-wasm-applications/board-stc15_mcu.bas"
+        },
+        "c": {
+          "path": "board-stc15_mcu.c",
+          "sha256": "641c8386f28c95cf2d43ce73de34ab4aa5bdea7750e507387b7182cbe9c46c0f",
+          "bytes": 105447,
+          "url": "/.build/compiled-wasm-applications/board-stc15_mcu.c"
+        }
+      }
+    },
+    {
+      "id": "board-stm32f030",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-stm32f030.wasm",
+          "sha256": "3eab37392adc87e0fbe2281d3b9429513a113b58619dafb90bad4867f357196a",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-stm32f030.wasm"
+        },
+        "source": {
+          "path": "board-stm32f030.bas",
+          "sha256": "4ae9fad45f34ecfa141b284529a895f0711c6680727376d18e5e77a3a7225b98",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-stm32f030.bas"
+        },
+        "c": {
+          "path": "board-stm32f030.c",
+          "sha256": "4a1465f3601a2692439fa221f9b94fa2ff5023c5fd17707e1672273c874a5409",
+          "bytes": 105446,
+          "url": "/.build/compiled-wasm-applications/board-stm32f030.c"
+        }
+      }
+    },
+    {
+      "id": "board-pi_pico",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-pi_pico.wasm",
+          "sha256": "908fc79297fd0aba5c0ed168fb688839207675e09e1ae101888f2dc08b1e71f5",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-pi_pico.wasm"
+        },
+        "source": {
+          "path": "board-pi_pico.bas",
+          "sha256": "e048cf4fc6c98c14ea5fb5cae4830d485b77873cb4cc6aa89a1c448a19150645",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-pi_pico.bas"
+        },
+        "c": {
+          "path": "board-pi_pico.c",
+          "sha256": "6c4cdcfdfbbd65c33c1ff641af130928b9ce2dae36c5930e162feafce0755a65",
+          "bytes": 105444,
+          "url": "/.build/compiled-wasm-applications/board-pi_pico.c"
+        }
+      }
+    },
+    {
+      "id": "board-arduino_nano",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-arduino_nano.wasm",
+          "sha256": "a48b35d11295286a7798e9e6adc073304235402e7bcd71a17eaea1692e87eb72",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-arduino_nano.wasm"
+        },
+        "source": {
+          "path": "board-arduino_nano.bas",
+          "sha256": "13e02ffdc4dbf1daf1606eb1a0e2030e041cee7160d0488842c0cda090348a74",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-arduino_nano.bas"
+        },
+        "c": {
+          "path": "board-arduino_nano.c",
+          "sha256": "6270e77c528082a4d9661d5c61aa91124665d8fb014e36b2462abe80abdb6d00",
+          "bytes": 105449,
+          "url": "/.build/compiled-wasm-applications/board-arduino_nano.c"
+        }
+      }
+    },
+    {
+      "id": "board-esp8266",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-esp8266.wasm",
+          "sha256": "983f9ed28adfbb6999ef2589f57e37cc28f97faae1b9c1b7ce0ec819194e010b",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-esp8266.wasm"
+        },
+        "source": {
+          "path": "board-esp8266.bas",
+          "sha256": "351b39ed5506140131fd090792e0ab1885c5e40e79c0db7e78118fb70ae1f366",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-esp8266.bas"
+        },
+        "c": {
+          "path": "board-esp8266.c",
+          "sha256": "ab7ab3240fdeda871b56dfebc3b24408f7d1252a1aaedb02332c837f0d2030e4",
+          "bytes": 105444,
+          "url": "/.build/compiled-wasm-applications/board-esp8266.c"
+        }
+      }
+    },
+    {
+      "id": "board-microbit",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-microbit.wasm",
+          "sha256": "f1832e54fea2a01f2b5db90251613a5087716c2011ca22cf640b1278c923700a",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-microbit.wasm"
+        },
+        "source": {
+          "path": "board-microbit.bas",
+          "sha256": "7a2700587e86788e3185ab25fbc7b2f1ecd80a5b2e3974a8e8464addbf5d116b",
+          "bytes": 519,
+          "url": "/.build/compiled-wasm-applications/board-microbit.bas"
+        },
+        "c": {
+          "path": "board-microbit.c",
+          "sha256": "2e680e2b48665013193296e84bd0acbbba4e275fe6a4309230cb107bcfc69b8c",
+          "bytes": 105444,
+          "url": "/.build/compiled-wasm-applications/board-microbit.c"
+        }
+      }
+    },
+    {
+      "id": "board-microbit_breakout",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-microbit_breakout.wasm",
+          "sha256": "355a3e3bc55688657814710a890920b9e719aa8096468660d5d7e333c24b5b58",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-microbit_breakout.wasm"
+        },
+        "source": {
+          "path": "board-microbit_breakout.bas",
+          "sha256": "00a9bedaf384b714af82811fdd554ea80c895ce89bd024a1382247adbc1b9319",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-microbit_breakout.bas"
+        },
+        "c": {
+          "path": "board-microbit_breakout.c",
+          "sha256": "95b2f4c8017fbea7b6d73f90337efab8bfd5bf6eda649e1485b3146fc122b791",
+          "bytes": 105454,
+          "url": "/.build/compiled-wasm-applications/board-microbit_breakout.c"
+        }
+      }
+    },
+    {
+      "id": "board-arduino_uno",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-arduino_uno.wasm",
+          "sha256": "a48b35d11295286a7798e9e6adc073304235402e7bcd71a17eaea1692e87eb72",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-arduino_uno.wasm"
+        },
+        "source": {
+          "path": "board-arduino_uno.bas",
+          "sha256": "13e02ffdc4dbf1daf1606eb1a0e2030e041cee7160d0488842c0cda090348a74",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-arduino_uno.bas"
+        },
+        "c": {
+          "path": "board-arduino_uno.c",
+          "sha256": "6ea70b5277b751b0f578b0095d60f5995a79568e4b5e500851f360f6407be4e4",
+          "bytes": 105448,
+          "url": "/.build/compiled-wasm-applications/board-arduino_uno.c"
+        }
+      }
+    },
+    {
+      "id": "board-arduino_mega",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-arduino_mega.wasm",
+          "sha256": "997f285c0cb6295487f0b1196eb7f59c8314c116829da3ffbec6d5f97e8981e8",
+          "bytes": 27027,
+          "url": "/.build/compiled-wasm-applications/board-arduino_mega.wasm"
+        },
+        "source": {
+          "path": "board-arduino_mega.bas",
+          "sha256": "125fee53fb2f49e100baed75f6c1403a8fdb63acc4ca161b9bfebff2883430a4",
+          "bytes": 521,
+          "url": "/.build/compiled-wasm-applications/board-arduino_mega.bas"
+        },
+        "c": {
+          "path": "board-arduino_mega.c",
+          "sha256": "06ad98443101755c439557bcc1ee4aafb3803abbe044072cb7d2509a12e4c122",
+          "bytes": 105450,
+          "url": "/.build/compiled-wasm-applications/board-arduino_mega.c"
+        }
+      }
+    },
+    {
+      "id": "board-calliopemini",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-calliopemini.wasm",
+          "sha256": "9e274822edf210ace265850d0491422d23316364834bcffbf3f51e45814edd68",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-calliopemini.wasm"
+        },
+        "source": {
+          "path": "board-calliopemini.bas",
+          "sha256": "05c01a21a3b0d254e17923f6fcdb08a61cc434bd400cc73c022c3b1be994fc3b",
+          "bytes": 519,
+          "url": "/.build/compiled-wasm-applications/board-calliopemini.bas"
+        },
+        "c": {
+          "path": "board-calliopemini.c",
+          "sha256": "7ec39b322acf1ad5b1c231bb65f7a8aed9ef253a936489f91a4a9f5f708d666f",
+          "bytes": 105448,
+          "url": "/.build/compiled-wasm-applications/board-calliopemini.c"
+        }
+      }
+    },
+    {
+      "id": "board-circuit_playground_express",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-circuit_playground_express.wasm",
+          "sha256": "ccd6fcc3365e222c3a7212803e153fe9a52afac8c0cd4844ff1a726e0490dfce",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-circuit_playground_express.wasm"
+        },
+        "source": {
+          "path": "board-circuit_playground_express.bas",
+          "sha256": "1748fc055618508afef7f4fcdd2bad4e8a8390793485ba826dbff7fadb7b8929",
+          "bytes": 519,
+          "url": "/.build/compiled-wasm-applications/board-circuit_playground_express.bas"
+        },
+        "c": {
+          "path": "board-circuit_playground_express.c",
+          "sha256": "ba451c676c9c59701a04c6d784b900061cfce2e61cd42fa8d60e5a8db9d8b0c1",
+          "bytes": 105462,
+          "url": "/.build/compiled-wasm-applications/board-circuit_playground_express.c"
+        }
+      }
+    },
+    {
+      "id": "board-pybadge",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-pybadge.wasm",
+          "sha256": "9939e355143284df3c0cca9b418c23afa574342d5e763c2f2f8c2c8c1f9d7667",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-pybadge.wasm"
+        },
+        "source": {
+          "path": "board-pybadge.bas",
+          "sha256": "81b1edb5600546d0401e69bed20842896d46fab91f0da65fd8cd6789c6b5157d",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-pybadge.bas"
+        },
+        "c": {
+          "path": "board-pybadge.c",
+          "sha256": "675fac10b5e57e821b7c2f14551f75afe94d3565aed20ec8e7893c04ab30ef14",
+          "bytes": 105444,
+          "url": "/.build/compiled-wasm-applications/board-pybadge.c"
+        }
+      }
+    },
+    {
+      "id": "board-esp32_4848s040",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-esp32_4848s040.wasm",
+          "sha256": "7e58c3db61d02f5dfbd97f4df3b835e1292c7ca36ce789b25638388c3bf0a64b",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-esp32_4848s040.wasm"
+        },
+        "source": {
+          "path": "board-esp32_4848s040.bas",
+          "sha256": "8dd4739edfa991cc33a17df27034a872164c7c66b77ae5a7be9e109e103548af",
+          "bytes": 521,
+          "url": "/.build/compiled-wasm-applications/board-esp32_4848s040.bas"
+        },
+        "c": {
+          "path": "board-esp32_4848s040.c",
+          "sha256": "66f35afc15fb9748ca5f86c35b817dce40fb71bf49ebb3e001d9f30814ede18d",
+          "bytes": 105452,
+          "url": "/.build/compiled-wasm-applications/board-esp32_4848s040.c"
+        }
+      }
+    },
+    {
+      "id": "board-attiny85",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-attiny85.wasm",
+          "sha256": "de76e45cca8a180c5cb343f597ac65e2f6c0a1babc46cf4db1badc195804133d",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-attiny85.wasm"
+        },
+        "source": {
+          "path": "board-attiny85.bas",
+          "sha256": "cdea75cb11675cf91882371517247c77cb1857f65a6c134d6f846f9b4d322f4d",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-attiny85.bas"
+        },
+        "c": {
+          "path": "board-attiny85.c",
+          "sha256": "9e436e60c79fe5c9ba07e67be202c51d5bb7b451580e32bde63bb3b9a408b583",
+          "bytes": 105445,
+          "url": "/.build/compiled-wasm-applications/board-attiny85.c"
+        }
+      }
+    },
+    {
+      "id": "board-attiny88",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-attiny88.wasm",
+          "sha256": "25f411e2d044e8ace7b50d4105f5f7839d1865c9926a94695be83d8e306835a6",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-attiny88.wasm"
+        },
+        "source": {
+          "path": "board-attiny88.bas",
+          "sha256": "3b315b061e4f14957c1feec520ddc9f0bede3aaeb51ef37e7c711536dbad97ca",
+          "bytes": 521,
+          "url": "/.build/compiled-wasm-applications/board-attiny88.bas"
+        },
+        "c": {
+          "path": "board-attiny88.c",
+          "sha256": "4b8874df00209f026a86e41eff78c63f165b98d5ff3017aef3a5c417b7f78dcd",
+          "bytes": 105446,
+          "url": "/.build/compiled-wasm-applications/board-attiny88.c"
+        }
+      }
+    },
+    {
+      "id": "board-attiny88_qfn32",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-attiny88_qfn32.wasm",
+          "sha256": "c41deefb2dd17449789083234f1a9dc799b54c248a826d9032ad1b3a124e1e89",
+          "bytes": 27025,
+          "url": "/.build/compiled-wasm-applications/board-attiny88_qfn32.wasm"
+        },
+        "source": {
+          "path": "board-attiny88_qfn32.bas",
+          "sha256": "195da03cc6a283b82f3a410b4e1f055b235da2e937265dbc308476a6dccc0fea",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-attiny88_qfn32.bas"
+        },
+        "c": {
+          "path": "board-attiny88_qfn32.c",
+          "sha256": "52e281d29f8f25b4ade5025b1fbf85119fb273edd24b32207b19dd3321f3f3ab",
+          "bytes": 105451,
+          "url": "/.build/compiled-wasm-applications/board-attiny88_qfn32.c"
+        }
+      }
+    },
+    {
+      "id": "board-eater6502",
+      "target": "wasm32-brickwright",
+      "files": {
+        "wasm": {
+          "path": "board-eater6502.wasm",
+          "sha256": "b2d8e88d39a2a23265c72f5025896cbe94caadc415e911fdc5e89a5a42fe38c5",
+          "bytes": 27011,
+          "url": "/.build/compiled-wasm-applications/board-eater6502.wasm"
+        },
+        "source": {
+          "path": "board-eater6502.bas",
+          "sha256": "abce96d714bc33b8a1971cd99bbfdf63558948f68fed739510251b00f945c183",
+          "bytes": 520,
+          "url": "/.build/compiled-wasm-applications/board-eater6502.bas"
+        },
+        "c": {
+          "path": "board-eater6502.c",
+          "sha256": "8a4c3c44818758c4abc554b0817c9c6beb88410d52813e6a1d1836fd2f95237e",
+          "bytes": 105446,
+          "url": "/.build/compiled-wasm-applications/board-eater6502.c"
+        }
+      }
+    }
+  ],
+  "tests": [],
+  "sourceInputsUnchanged": true,
+  "manifestUnchanged": true,
+  "changedFixtureFiles": [],
+  "fixtureFilesUnchanged": true,
+  "completedAt": "2026-12-03T06:28:06.093Z",
+  "passed": false,
+  "executions": 0
+}

@@ -1,0 +1,656 @@
+[
+  {
+    "name": "two-null-types-0",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a(),b%()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "06141443d2b45d0819fc4618acec7b2d3b7bdba467d8a40d29f030be2c322b36",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "two-null-types-1",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a%(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a%(),b%%()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "80863115ee699e561eb85d6a54863da7ef25e3d882e6bd1b335ff721e0c3854d",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:5:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 5,
+          "column": 6
+        }
+      }
+    ],
+    "parity": false
+  },
+  {
+    "name": "two-null-types-2",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b&(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a$(),b&()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "3c2404b073f56180736532d0b82c0f04285bdb5b40f5aec391f5e1bfb7a0dea9",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "two-null-types-3",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a#(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a#(),b()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "454ad596176d19d52f9ae10950705f6c7b078e2c17bbfae3805f7512564f0cc4",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "6:80:Type mismatch\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "two-null-types-4",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a%%(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a%%(),b%%()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "cde9fa9a63b5d1960862717ac012b1c43852cf4da66bcc224a0378b25fe05b87",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "ok\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "ok\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "ok\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "error": {
+          "name": "CompileError",
+          "code": "target-precision",
+          "message": "main.bas:2:6: 64-bit integer variables are not yet supported by the binary64 target profile",
+          "line": 2,
+          "column": 6
+        }
+      }
+    ],
+    "parity": false
+  },
+  {
+    "name": "two-null-types-5",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b$(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a$(),b$()\n90 PRINT \"ok\"\n100 END\n",
+    "sha256": "5eaf1cc60242b931f6271c5f9201d979abc7572456f1523bf97c43fbe7d00859",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "ok\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "ok\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "ok\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "ok\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "self-null-string",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n50 SWAP a$(),a$()\n60 DIM a$(1):a$()=\"value\":PRINT a$(0);\":\";a$(1)\n70 END\n",
+    "sha256": "0d0f1c9017187c272289b245abe928814bdd590e198ac2402cfcaacffa0138e2",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "value:value\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "value:value\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "value:value\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "value:value\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "swap-null-then-array-alias",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 DIM b$(0):b$(0)=\"live\"\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 PROCalias(b$())\n70 PRINT a$(0)\n80 ON ERROR PRINT ;ERR;\":\";REPORT$:END\n90 PRINT DIM(b$())\n100 END\n110 DEF PROCalias(x$())\n120 SWAP a$(),b$()\n130 x$(0)+=\"!\"\n140 ENDPROC\n",
+    "sha256": "38679196b1c9cc518e51b0f83c078db41eb2dacb0edaba33dde2bbf7b07251e4",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "live!\r\n14:Bad use of array\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "live!\r\n14:Bad use of array\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "live!\r\n14:Bad use of array\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "live!\r\n14:Bad use of array\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "post-dot-unknown-right-name",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM c(0)\n50 ON ERROR GOTO 80\n60 c()=a().z()\n70 END\n80 PRINT ;ERR;\":\";ERL;\":\";REPORT$\n90 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n100 PRINT DIM(z())\n110 END\n",
+    "sha256": "2b1ba39986abb44834773a6d1d1af9cda1442c09ce5703d9dc1a6031ad669d1b",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:Syntax error\r\n26:100:No such variable\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:Syntax error\r\n26:100:No such variable\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:Syntax error\r\n26:100:No such variable\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:Syntax error\r\n26:100:No such variable\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "dot-null-preserves-values",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(0):c(0)=9\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";c(0):END\n60 c()=a().b()\n70 END\n",
+    "sha256": "f47b52e8cb40395d0e775d6ce30f6dfedb90072d42aa70c7fdcbd8f106ee5126",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:9\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:9\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:9\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:9\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "dot-null-string-preserves-values",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 DIM b$(1,1),c$(1):c$()=\"kept\"\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";c$(0);\":\";c$(1):END\n60 c$()=a$().b$()\n70 END\n",
+    "sha256": "843c0b58ea3338201f3861b5043cfca12a3f429cb296c89e2cf91c7708dee4e8",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:kept:kept\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:60:kept:kept\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:kept:kept\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:60:kept:kept\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "dot-left-missing-right-null",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM c(0)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=z().b()\n70 END\n",
+    "sha256": "0780c80884de180e0aceed3d92feb9deaf8240c70f9e04d7a3b2a3599785b26e",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "swap-left-null-right-unknown",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n50 SWAP a(),z()\n60 END\n",
+    "sha256": "25fddd870fb4a17d00369833cc34c1f5ef111756b9263b978a36f0774c9123b4",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:50:No such variable\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:50:No such variable\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:50:No such variable\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:50:No such variable\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "swap-left-unknown-right-null",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n50 SWAP z(),a()\n60 END\n",
+    "sha256": "ec424a4a760ea9b18a714edfd22cce2bbd882b56c16774525246ac49ca629ed6",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "5:50:Missing ,\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "5:50:Missing ,\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "5:50:Missing ,\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "5:50:Missing ,\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "failed-destination-null-to-live",
+    "source": "10 ON ERROR GOTO 40\n20 a%(1 DIV 0)=1\n30 END\n40 DIM b%(0):b%(0)=17\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP a%(),b%()\n70 PRINT ;a%(0)\n80 END\n",
+    "sha256": "92226d583fad94455af0b8da73aa9e3fb1195d8827ecaba503938cbaa5949620",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "17\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "17\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "17\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "17\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "failed-bound-type-null-to-live",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(\"invalid\")\n30 END\n40 DIM b$(0):b$(0)=\"live\"\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 SWAP a$(),b$()\n70 PRINT a$(0)\n80 END\n",
+    "sha256": "33e80c69769f66d108125b4c3860e888fad69f9a794363a47afcc4ed688ee298",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "live\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "live\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "live\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "live\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "continued-dot-unknown-name-still-early",
+    "source": "10 ON ERROR GOTO 40\n20 DIM b(-1)\n30 END\n40 DIM c(0)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=z(\\\n65 \\).b()\n70 END\n",
+    "sha256": "213d86f3602551107af93a0494764634332afd16c2ee5f4d1bbaa090c18516ed",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "26:60:No such variable\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  },
+  {
+    "name": "continued-dot-null-before-following-statement",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(0),c(0)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b(\\\n65 \\):\\\n70 \\PRINT \"wrong\"\n80 END\n",
+    "sha256": "bbb3837cae0895b23f12a1e7902c565e63c4ec1db8afe3820cd9db2a3a8ff188",
+    "runs": [
+      {
+        "backend": "native",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:65:Syntax error\r\n"
+      },
+      {
+        "backend": "wasm",
+        "status": "completed",
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "16:65:Syntax error\r\n"
+      },
+      {
+        "numericProfile": "native-bbcsdl",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:65:Syntax error\r\n",
+        "stderr": ""
+      },
+      {
+        "numericProfile": "binary64",
+        "status": 0,
+        "signal": null,
+        "stdout": "16:65:Syntax error\r\n",
+        "stderr": ""
+      }
+    ],
+    "parity": true
+  }
+]

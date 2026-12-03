@@ -1,0 +1,8 @@
+10 ON ERROR GOTO 40
+20 a%(1 DIV 0)=1
+30 END
+40 DIM b%(0):b%(0)=17
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 SWAP a%(),b%()
+70 PRINT ;a%(0)
+80 END

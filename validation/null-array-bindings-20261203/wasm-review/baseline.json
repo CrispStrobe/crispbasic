@@ -1,0 +1,11 @@
+{
+  "baseline": "d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63",
+  "candidate": "13ba4bf61d80452728628b6d66be2d49022e35bc",
+  "toolchain": "Emscripten 4.0.23",
+  "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n15 PROCcheck\n20 DIM a%(\"bad\")\n100 END\n110 DEF PROCcheck\n120 ON ERROR LOCAL PRINT ;ERR;\":\";ERL;\":\";REPORT$:ENDPROC\n130 DIM b%(\"bad\")\n140 ENDPROC\n",
+  "expected": "6:130:Type mismatch\r\n6:20:Type mismatch\r\n",
+  "observed": {
+    "code": "invalid-artifact",
+    "message": "Unsupported WebAssembly import env.invoke_v"
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "swap-two-null-type-error",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 ON ERROR GOTO 70\n50 DIM b%(-1)\n60 END\n70 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n80 SWAP a$(),b%()\n90 PRINT \"no-error\"\n100 END\n"
+  },
+  {
+    "id": "swap-null-type-error-preserves-value",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a%(-1)\n30 END\n40 DIM b$(1):b$()=\"owned\"\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:GOTO 80\n60 SWAP a%(),b$()\n70 END\n80 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n90 PRINT ;DIM(b$());\":\";b$(0);\":\";b$(1)\n100 PRINT ;DIM(a%())\n110 END\n"
+  },
+  {
+    "id": "dot-cursor-after-right-close",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a(-1)\n30 END\n40 DIM b(1,1),c(1,1)\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 c()=a().b()\\\n65 \\+1\n80 END\n"
+  },
+  {
+    "id": "dot-null-local-error-preserves-destination",
+    "source": "10 DIM b(1,1),c(1,1):c()=7\n20 PROCp\n30 PRINT ;c(0,0);\":\";c(1,1)\n40 END\n100 DEF PROCp\n110 LOCAL a()\n120 ON ERROR LOCAL PRINT ;ERR;\":\";ERL;\":\";REPORT$:ENDPROC\n130 c()=a().b()\n140 ENDPROC\n"
+  },
+  {
+    "id": "swap-null-roundtrip-strings",
+    "source": "10 ON ERROR GOTO 40\n20 DIM a$(-1)\n30 END\n40 DIM b$(1):b$()=STRING$(8,\"x\")\n50 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n60 FOR i%=1 TO 25\n70 SWAP a$(),b$()\n80 SWAP a$(),b$()\n90 NEXT\n100 PRINT ;b$(0);\":\";b$(1)\n110 PRINT ;DIM(a$())\n120 END\n"
+  }
+]

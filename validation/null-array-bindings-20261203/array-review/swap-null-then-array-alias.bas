@@ -1,0 +1,14 @@
+10 ON ERROR GOTO 40
+20 DIM a$(-1)
+30 END
+40 DIM b$(0):b$(0)="live"
+50 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END
+60 PROCalias(b$())
+70 PRINT a$(0)
+80 ON ERROR PRINT ;ERR;":";REPORT$:END
+90 PRINT DIM(b$())
+100 END
+110 DEF PROCalias(x$())
+120 SWAP a$(),b$()
+130 x$(0)+="!"
+140 ENDPROC
