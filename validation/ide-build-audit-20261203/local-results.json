@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-03",
+  "purpose": "Bounded local IDE build/run and compiler audit; no full IDE distribution or all-platform claim",
+  "implementationCheckpoint": {
+    "localCommit": "83cddfa3128f4bfa27b4ab305e89a7037efcc2c5",
+    "remoteCommit": "1af1fa705e35b675c602f02892c529a2ab75b252",
+    "tree": "59add0ea855ffbf5e92458f4bac9e0e5a2b2d424",
+    "note": "Later documentation and audit-help wording do not change tested runtime behavior; audit report records its own source input hashes."
+  },
+  "upstreamCommit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f",
+  "runtime": {
+    "target": "linux-x64",
+    "sha256": "a73d79008131cc998cb0fa4d1420563e3631618c851d5290f0bba2a97bb91342",
+    "builtFromLocalCommit": "4d861f2ff0c0f4f110c8f11a6210ef5505cb0eee",
+    "prefixQualification": "Diagnostic: locked source headers with authenticated PR74 shared libraries of different SDL/TTF versions; exact individual identities retained"
+  },
+  "gates": [
+    {
+      "command": "npm test",
+      "pass": 417,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test .github/tests/*.test.mjs",
+      "pass": 107,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:compiler",
+      "pass": 2091,
+      "fail": 1,
+      "skipped": 38,
+      "failure": "Unchanged ASan/UBSan debug-session test: LeakSanitizer cannot operate under ptrace. Sanitizers remain enabled; hosted gate required."
+    },
+    {
+      "command": "npm run test:compiler:parity",
+      "pass": 1433,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node scripts/audit-corpus.mjs --static",
+      "prepared": 97,
+      "emitted": 340,
+      "expectedRefusals": 48,
+      "failures": 0,
+      "interpreterExecutions": 0,
+      "compiledExecutions": 0
+    },
+    {
+      "command": "node --test tests/sdl-child-launch.test.mjs tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs",
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "ideRun": {
+    "source": "unchanged SDLIDE.bbc at locked upstream",
+    "environment": {
+      "SDL_VIDEODRIVER": "offscreen",
+      "SDL_RENDER_DRIVER": "software",
+      "SDL_AUDIODRIVER": "dummy"
+    },
+    "arguments": [
+      "-r",
+      "ide-run-probe.bas"
+    ],
+    "childOutputMarker": "IDE_RUN_CHILD_SELECTED",
+    "markerObserved": true,
+    "stderr": "",
+    "status": 124,
+    "termination": "Intentional timeout after eight seconds while IDE remains open; not a normal IDE exit",
+    "screenshot": "SDLIDE-fresh.png",
+    "imageOrigin": "Actual SDL_RenderReadPixels framebuffer, lossless PPM to PNG conversion",
+    "notQualified": [
+      "open/edit/save/reopen",
+      "all menus/events",
+      "normal editor quit",
+      "all platforms",
+      "complete resource closure",
+      "relocatable IDE package"
+    ]
+  },
+  "independentCompilation": {
+    "programs": 2,
+    "catalogTargets": 35,
+    "additionalRoute": "native binary64",
+    "attempts": 72,
+    "emittedC": 0,
+    "refused": 72,
+    "scope": "First source-to-C refusals only, no linked IDE binaries"
+  },
+  "priorIntegration": {
+    "pr": 74,
+    "mergeCommit": "a46472e6835824469250a5584f7e8c3cb4f4f70a",
+    "tree": "fca09783f101906497b8fcba89bd6a2c485b688c",
+    "selectedJobs": 27,
+    "successful": 27,
+    "checkoutProofs": 27,
+    "actorRecorded": "CrispStrobe",
+    "sourceRefsRestored": 6,
+    "scope": "Prior composition only; does not qualify changed IDE sources"
+  }
+}
