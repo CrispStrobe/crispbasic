@@ -181,16 +181,35 @@ qualification. No release or downstream supplier repin is implied.
 [PR #70](https://github.com/CrispStrobe/crispbasic/pull/70) candidate
 `47be323222056a31318ad55e1043de703ad9e3d0`, retaining #68, #69 and the
 null-binding correction rather than independently recreating those changes.
-The December 3 intake found all three PRs still open and their required
-hosted qualification incomplete. The next bounded Priority 14 task is the
-preserved ordinary-call ownership residual: failed later arguments must
-release evaluated values and saved parameter bindings for calls without
-structure formals as well. Preserve the exact original program, establish
-before/after allocation counts, and qualify evaluation order, reverse binding,
-RETURN destinations and nested handlers against both pinned references.
-This checkpoint scopes the work; it does not claim that residual repaired or
-the new candidate qualified. Existing component holds and the complete
-current-head/current-main integration gate remain in force.
+The December 3 intake reviewed 150 remote heads and found all three PRs still
+open with incomplete hosted qualification. The original #70 Linux x64 SDL
+failure is preserved: its embedded ON ERROR fixture exited 1 with empty
+streams, while the direct process succeeded. Its cause is undiagnosed; relevant
+SDL inputs match the passing #68 job. New qualification must execute that
+unchanged path. The concurrent `docs/shared-em-64bit-roadmap-20261203` lane is
+independent; this continuation only updates its own scope and compiler contract.
+
+The implementation checkpoint `6b995453adbcf1280fedb023eecda3f0828eb929`
+repairs ordinary argument-entry ownership and the separately reviewed RETURN
+copyback lifecycle. The unchanged original argument-failure program retains
+1 allocation after both one and 25 caught failures, replacing the prior 4/76
+growth in both generated profiles. The unchanged copyback reproducer retains
+2 after both runs instead of 2/26. Calls preserve partial reverse bindings,
+earlier side effects and completed copybacks. FN result expressions retain
+the callee's handler; copyback conversion failures reach the caller's handler
+after body LOCAL restoration, releasing untransferred values and FN results.
+
+Forty-one fixed programs run through the native/WASM error suites, portable
+host suite selected on both Windows CPUs, and sanitizer/ownership tests.
+Thirteen additional portable companions use exact integer `4294967296` in
+place of `1E100`; the original probes remain unchanged in evidence. The
+independent final review verifies constant ownership and exact reference
+outputs, plus 272 byte-identical emission/refusal comparisons across 34
+targets for representative unaffected programs. Interpreter inputs and the
+shared C runtime remain unchanged. The broader within-argument expression
+temporary residual below remains open. Complete current-head/current-main
+hosted qualification, existing component holds and downstream supplier pins
+remain unchanged; this checkpoint is not a release or a qualified new supplier.
 
 ### Preserved implementation and qualification history
 
@@ -1238,14 +1257,26 @@ continues to apply.
   No complete array/DATA error parity claim is made. The observed unstable
   reference string state after initializer overflow must not become a fixed
   garbage-byte anchor.
-- **Ordinary-call ownership residual**: independent review of #68 preserved
+- **Ordinary-call ownership correction**: independent review of #68 preserved
   `PROCtake(STRING$(128,"x"),1 DIV 0)` inside a repeatedly called LOCAL error
   handler. Both interpreters complete, but main `d9d2bca` and #68 retain 4
   allocations after one failure and 76 after 25 in both generated profiles.
-  Calls without structure formals do not select the separately corrected
-  pending-call cleanup. The original source and before/after observations are
-  preserved in the follow-through evidence; this is a pre-existing, separate
-  ownership gap, not an introduced regression or a completed fix.
+  The ordinary-call continuation now selects pending cleanup for all nonempty
+  user-defined parameter lists; the exact original retains 1 allocation after
+  either run. Separate return staging fixes the preserved 2/26 copyback leak,
+  including abandoned FN strings and whole-array descriptors. Callee handlers
+  expire before copyback while the call frame remains available for ownership
+  cleanup; result-expression errors still run under the callee's handler.
+  Forty-one fixed programs cover the entry and return boundaries. This repair
+  still requires the composed candidate's complete hosted gate.
+- **Expression-temporary ownership follow-up**: a string operand evaluated
+  before a failing FN inside the same argument expression remains an older
+  gap. The exact `inside-argument-expression-residual.bas` source and reference
+  observations are retained in independent review. Entry cleanup reduces its
+  allocation growth from 3/51 to 2/26, but does not close it. The return patch
+  leaves its generated C byte-identical to the entry checkpoint. Address
+  nested expression temporary ownership separately; no complete leak-free
+  error-expression claim is made by the call-boundary correction.
 - **Scalar-structure ownership continuation**: the original failing later
   argument in `PROCtake(s{},FNread)` is preserved byte-for-byte, together with
   the earlier allocation evidence on `327213a` and #67. The corrected caller

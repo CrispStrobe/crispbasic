@@ -577,9 +577,10 @@ error behavior.
 `LOCAL items{()}` saves the caller's binding and creates an undimensioned local
 binding. A subsequent `DIM` can allocate a different shape; returning restores
 the saved binding. Calls evaluate actuals from left to right and bind formals
-in reverse order. Calls with scalar structure or whole structure-array
-parameters retain their saved bindings and evaluated actuals in the pending
-call cleanup until binding completes. A trapped failure during argument evaluation or binding
+in reverse order. When error trapping is present, all nonempty user-defined
+parameter lists retain their saved bindings and evaluated actuals in the pending
+call cleanup until binding completes. This includes ordinary scalars, arrays,
+RETURN destinations and structures. A trapped failure during argument evaluation or binding
 releases staged ownership while retaining the side effects and partial
 bindings that BBCSDL exposes. Successfully bound calls restore saved formal
 bindings on normal return. A trapped error discards saves beyond its handler
@@ -668,6 +669,14 @@ copy-back reports the physical `ENDPROC` or FN-result line and stops later
 copy-back operations. A string/numeric argument mismatch stops during argument
 evaluation, before later side effects. FN result values and staged strings
 retain their ownership through local restoration and copy-back.
+
+A function's result expression still runs under its own active error handler.
+Once that expression completes and body LOCAL bindings restore, the callee's
+handlers expire before copy-back. A copy-back conversion error therefore
+reaches the caller's handler. Completed reverse-order destination writes and
+the current formal values remain observable, while saved formal bindings,
+untransferred RETURN values and an abandoned FN result release their ownership.
+Normal return transfers all results and restores the saved caller bindings.
 
 Whole-array RETURN, expression or parenthesized actuals, `TIME` destinations,
 and duplicate formal names remain explicit refusals. Argument functions that
