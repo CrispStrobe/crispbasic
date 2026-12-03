@@ -14,6 +14,7 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
 import {BOARD_PROFILE_CASES} from '../tests/fixtures/board-profile-cases.mjs';
 import {CANONICAL_COMPILER_TARGETS} from '../tests/fixtures/compiler-target-cases.mjs';
+import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
@@ -40,11 +41,12 @@ assert.equal(manifest.schemaVersion, 1, 'compiled application manifest schema');
 assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length, 'manifest has actual application fixtures');
 const requiredFixtureIds = [
     ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
-        ...(options.errorTrapping ? ['error-trapping'] : [])].flatMap(name =>
+        ...(options.errorTrapping ? ['error-trapping',
+            ...consumingValueCases.filter(fixture => fixture.compiledWasmId).map(fixture => fixture.compiledWasmId)] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 30 : 28,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 38 : 28,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
