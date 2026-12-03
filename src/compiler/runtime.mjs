@@ -1645,7 +1645,11 @@ static void cb_discard_scope_to(cb_scope_record **scope, cb_scope_record *end) {
 #ifdef CB_STAGED_STRUCT_CALLS
 typedef struct {
     int kind;
-    union { cb_value scalar; cb_array array; cb_struct *structure; cb_struct_array *structures; } value;
+    union { cb_value scalar; cb_array array;
+#ifdef CB_HAS_STRUCTS
+        cb_struct *structure; cb_struct_array *structures;
+#endif
+    } value;
 } cb_pending_argument;
 typedef struct cb_pending_call {
     struct cb_pending_call *prev;
@@ -1660,8 +1664,10 @@ static void cb_pending_discard(cb_pending_call *call) {
         cb_pending_argument *arg = &call->arguments[i];
         if (arg->kind == 1) cb_release(arg->value.scalar);
         else if (arg->kind == 2) cb_free_array(&arg->value.array);
+#ifdef CB_HAS_STRUCTS
         else if (arg->kind == 3) cb_struct_release(arg->value.structure);
         else if (arg->kind == 4) cb_struct_array_release(arg->value.structures);
+#endif
     }
     /* Discard saved bindings without restoring them until every parameter has
      * bound. Earlier argument side effects and completed reverse bindings stay
