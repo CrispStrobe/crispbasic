@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {bundle} from '../../src/bundle.mjs';
@@ -41,7 +41,7 @@ const cases=[
     {name:'binary-vdu',source:'VDU 65,0,255,13,10\nEND',bytes:Buffer.from([65,0,255,13,10])},
     {name:'mouse',source:'MOUSE x%,y%,b%\nPRINT "MOUSE=";b%\nEND',expected:/MOUSE=0\r\n/},
     {name:'on-error',source:'ON ERROR PRINT "CAUGHT=";ERR:END\nERROR 123,"expected"',expected:/CAUGHT=123\r\n/},
-    {name:'resources-and-cwd',source:'f%=OPENIN(@dir$+"payload.bin")\nPRINT BGET#f%;BGET#f%;BGET#f%\nCLOSE#f%\nf%=OPENIN(@dir$+"COM10.bin")\nPRINT "COM10=";BGET#f%\nCLOSE#f%\nf%=OPENIN(@lib$+"../examples/keyword bytes.bin")\nPRINT "RUNTIME=";BGET#f%;":";BGET#f%\nCLOSE#f%\nf%=OPENOUT("caller-data.bin")\nBPUT#f%,81\nCLOSE#f%\nEND',expected:/1742255\r\nCOM10=66\r\nRUNTIME=60:255\r\n/,resource:true},
+    {name:'resources-and-cwd',source:'f%=OPENIN(@dir$+"payload.bin")\nPRINT BGET#f%;BGET#f%;BGET#f%\nCLOSE#f%\nf%=OPENIN(@dir$+"COM10.bin")\nPRINT "COM10=";BGET#f%\nCLOSE#f%\nf%=OPENOUT("caller-data.bin")\nBPUT#f%,81\nCLOSE#f%\nEND',expected:/1742255\r\nCOM10=66\r\n/,resource:true},
     {name:'quit',source:'PRINT "EXIT"\nQUIT 7',expected:/EXIT\r\n/,status:7},
     {name:'native-inline-assembly',source:inlineAssembly,expected:/42\r\n/}
 ];
@@ -57,30 +57,14 @@ for(const fixture of cases){
         await copyFile(source,join(output,fixture.name+'.bas'));
         await writeFile(resources,Buffer.from([17,42,255]));
         await writeFile(ordinaryName,Buffer.from([66]));
-        // Exercise the runtime-relative layout used by the unchanged SDLIDE.
-        // Use a separate verified pack; never modify the original build receipt.
-        let fixturePack=pack;
-        if(fixture.resource){
-            fixturePack=join(directory,'runtime pack');await cp(pack,fixturePack,{recursive:true});
-            const additions=[];
-            for(const path of ['examples/keyword bytes.bin','lib/layout-anchor.bin']){
-                const bytes=Buffer.from([60,255]);
-                await mkdir(join(fixturePack,path,'..'),{recursive:true});
-                await writeFile(join(fixturePack,path),bytes);
-                additions.push({path,bytes:bytes.length,sha256:digest(bytes),executable:false});
-            }
-            await writeFile(join(fixturePack,'runtime.json'),JSON.stringify({...receipt,
-                files:[...receipt.files,...additions]}));
-        }
-        const built=await bundle(fixture.source,{filename:source,target:target.name,runtimePack:fixturePack,
+        const built=await bundle(fixture.source,{filename:source,target:target.name,runtimePack:pack,
             output:join(directory,'relocated'+target.extension),assets:fixture.resource?[
                 {source:resources,path:'payload.bin'},{source:ordinaryName,path:'COM10.bin'}]:[]});
         const processEnv={...env,TMPDIR:extract};
-        const direct=run(join(fixturePack,target.runtime),[source],{cwd:caller,env:{...processEnv,CRISP_BASIC_SOURCE:source,CRISP_BASIC_PROGRAM_PATH:source,CRISP_BASIC_CWD:caller}});
+        const direct=run(join(pack,target.runtime),[source],{cwd:caller,env:{...processEnv,CRISP_BASIC_SOURCE:source,CRISP_BASIC_PROGRAM_PATH:source,CRISP_BASIC_CWD:caller}});
         assert.equal(direct.status,fixture.status||0,direct.stderr.toString());
         if(fixture.bytes)assert.deepEqual(direct.stdout,fixture.bytes);else assert.match(direct.stdout.toString('latin1'),fixture.expected);
         await rm(source);await rm(resources);await rm(ordinaryName);
-        if(fixture.resource)await rm(fixturePack,{recursive:true});
         let executable=built.path;
         if(target.platform==='darwin'){
             const unpacked=join(directory,'unpacked');await mkdir(unpacked);

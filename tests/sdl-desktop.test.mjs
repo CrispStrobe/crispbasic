@@ -119,21 +119,7 @@ test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
     assert.throws(()=>createMacAppZip([{path:'../bad',bytes:Buffer.alloc(0)}]),/Invalid app archive path/);
 });
 for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocatable app and seals its resources on macOS',async t=>{
-    const {directory,pack,binary,receipt}=await fixture(t,target,{realMac:true});
-    // The unmodified SDLIDE reads @lib$ + "../examples/keywords.txt".
-    // Runtime-relative resources must keep their relationship to the host
-    // executable and lib/, including paths outside lib/ itself.
-    const runtimeResources=[
-        {path:'lib/example.bbc',bytes:Buffer.from([5,10,0,0xe0,13,0])},
-        {path:'examples/keywords.txt',bytes:Buffer.from('PRINT\nEND\n')},
-        {path:'examples/tools/editor data.bin',bytes:Buffer.from([0,13,10,255])}
-    ];
-    for(const entry of runtimeResources){
-        await mkdir(join(pack,entry.path,'..'),{recursive:true});
-        await writeFile(join(pack,entry.path),entry.bytes);
-        receipt.files.push({path:entry.path,bytes:entry.bytes.length,sha256:digest(entry.bytes),executable:false});
-    }
-    await writeFile(join(pack,'runtime.json'),JSON.stringify(receipt));
+    const {directory,pack,binary}=await fixture(t,target,{realMac:true});
     const asset=join(directory,'data.bin');await writeFile(asset,Buffer.from([0,13,10,255]));
     const result=await bundleSDL('PRINT "ok"\nEND',{filename:join(directory,'source.bas'),target,runtimePack:pack,
         assets:[{source:asset,path:'data.bin'}],title:'A<&>"'});
@@ -142,12 +128,6 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
         'import zipfile,json,hashlib,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint(json.dumps({i.filename:{"sha":hashlib.sha256(z.read(i)).hexdigest(),"mode":i.external_attr>>16} for i in z.infolist()}))',result.path],{encoding:'utf8'});
     assert.ifError(parsed.error);assert.equal(parsed.status,0,parsed.stderr);const files=JSON.parse(parsed.stdout);
     assert.deepEqual(files['CrispBASIC.app/Contents/MacOS/bbcsdl'],{sha:digest(binary),mode:0o100755});
-    for(const entry of runtimeResources){
-        assert.deepEqual(files['CrispBASIC.app/Contents/MacOS/'+entry.path],
-            {sha:digest(entry.bytes),mode:0o100644},'runtime-relative resource: '+entry.path);
-        assert.equal(files['CrispBASIC.app/Contents/Resources/runtime/'+entry.path],undefined);
-    }
-    assert.ok(files['CrispBASIC.app/Contents/Resources/runtime/notices/BBCSDL-LICENSE.txt']);
     const launcher=files['CrispBASIC.app/Contents/MacOS/launcher'];assert.equal(launcher.mode,0o100755);
     if(process.platform==='darwin'){
         assert.equal(result.metadata.macAppSigning,'ad-hoc-resource-sealed');

@@ -169,11 +169,7 @@ export async function bundleSDL(source, {
             {path: prefix + 'Info.plist', bytes: Buffer.from(plist)},
             {path: prefix + 'MacOS/launcher', bytes: launcher, executable: true},
             {path: prefix + 'Resources/bundle.json', bytes: Buffer.from(JSON.stringify(metadata, null, 2) + '\n')},
-            // Keep the host's runtime-relative resource layout intact. For
-            // example @lib$ + "../examples/keywords.txt" must resolve beside
-            // lib/, just as it does in the verified runtime pack. Notices
-            // remain in Resources, alongside the application manifest.
-            ...entries.map(entry => ({...entry, path: prefix + (entry.path.startsWith('runtime/') && !entry.path.startsWith('runtime/notices/') ?
+            ...entries.map(entry => ({...entry, path: prefix + (entry.path === 'runtime/' + configuration.runtime || entry.path.startsWith('runtime/lib/') ?
                 'MacOS/' + entry.path.slice('runtime/'.length) : 'Resources/' + entry.path)}))
         ];
         if (process.platform === 'darwin') {
