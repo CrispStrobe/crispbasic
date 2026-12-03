@@ -267,6 +267,110 @@ test('a later unrelated-label skip does not erase real execution or an unresolve
     assert.match(evaluateEvidence(evidence).join('\n'), /Qualification failure/);
 });
 
+function cancelledReleaseEvidence() {
+    const evidence = proof(['ci:compiler'], ['src/compiler/index.mjs']);
+    const current = evidence.runs.find(run => run.path === workflows.ci);
+    const cancelled = {...clone(current), id: current.id - 1,
+        check_suite_id: current.check_suite_id - 1, conclusion: 'cancelled'};
+    // PR #67: job 144019019416 in run 47037977893 was cancelled without
+    // receiving a runner or executing a step. Three later runs skipped release;
+    // all 26 selected jobs eventually passed. Keep the observed job metadata.
+    const release = {id: 144019019416, name: 'release', run_id: cancelled.id,
+        head_sha: head, status: 'completed', conclusion: 'cancelled', steps: [],
+        started_at: '2026-12-03T04:49:05Z', completed_at: '2026-12-03T04:49:05Z',
+        runner_id: null, runner_name: null};
+    cancelled.jobs = [release];
+    current.jobs.push({...clone(release), id: 144041464025,
+        run_id: current.id, conclusion: 'skipped',
+        started_at: '2026-12-03T05:43:51Z', completed_at: '2026-12-03T05:43:51Z'});
+    evidence.runs.unshift(cancelled);
+    return evidence;
+}
+
+test('a cancelled unexecuted release placeholder cannot veto later complete PR qualification', async () => {
+    const evidence = cancelledReleaseEvidence();
+    assert.deepEqual(evaluateEvidence(evidence), []);
+    const mock = fakeApi(evidence);
+    assert.deepEqual(await mock.run(), {merged: true, number: 42, sha: merge});
+    assert.equal(mock.reads.get('actions/runs'), 2);
+    assert.equal(mock.reads.has('actions/jobs/144019019416/logs'), false);
+    assert.equal(mock.reads.has('actions/jobs/144041464025/logs'), false);
+    assert.equal(mock.writes.length, 1);
+});
+
+test('release failures and uncertain or executed cancellations retain their veto after later skips', () => {
+    const mutations = [
+        job => { job.conclusion = 'failure'; },
+        job => { job.conclusion = 'timed_out'; },
+        job => { job.status = 'in_progress'; job.conclusion = null; },
+        job => { job.steps = [{name: 'Set up job', status: 'completed', conclusion: 'success'}]; },
+        job => { delete job.steps; },
+        job => { job.steps = null; },
+        job => { job.runner_id = 123; job.runner_name = 'assigned-runner'; },
+        job => { delete job.runner_id; },
+        job => { job.runner_name = 'assigned-runner'; },
+        job => { job.completed_at = '2026-12-03T04:49:06Z'; },
+        job => { delete job.started_at; },
+        job => { job.started_at = job.completed_at = 'invalid'; },
+        job => { job.started_at = job.completed_at = '2026'; },
+        job => { job.started_at = job.completed_at = 0; }
+    ];
+    for (const mutate of mutations) {
+        const evidence = cancelledReleaseEvidence();
+        mutate(evidence.runs[0].jobs[0]);
+        assert.match(evaluateEvidence(evidence).join('\n'), /Qualification .*ci\.yml: release/);
+    }
+});
+
+test('ignoring an unexecuted release placeholder cannot clear an earlier executed release failure', () => {
+    const evidence = cancelledReleaseEvidence();
+    const earlier = clone(evidence.runs[0]);
+    earlier.id--;
+    earlier.check_suite_id--;
+    earlier.conclusion = 'failure';
+    earlier.jobs[0] = {...earlier.jobs[0], id: 144019019415, run_id: earlier.id,
+        conclusion: 'failure', runner_id: 123, runner_name: 'assigned-runner',
+        steps: [{name: 'Set up job', status: 'completed', conclusion: 'failure'}]};
+    evidence.runs.unshift(earlier);
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification failure: .*ci\.yml: release/);
+});
+
+test('the release-placeholder exception cannot apply to selected or unknown jobs or another workflow', () => {
+    for (const name of ['source', 'unknown-job', 'Release']) {
+        const evidence = cancelledReleaseEvidence();
+        evidence.runs[0].jobs[0].name = name;
+        assert.match(evaluateEvidence(evidence).join('\n'), /Qualification cancelled/);
+    }
+    const evidence = cancelledReleaseEvidence();
+    evidence.runs[0].path = workflows.sdl;
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification cancelled: .*sdl-bundles\.yml: release/);
+});
+
+test('a selected cancellation followed only by skips still cannot qualify', () => {
+    const evidence = cancelledReleaseEvidence();
+    const job = evidence.runs[0].jobs[0];
+    job.name = 'source';
+    for (const run of evidence.runs.slice(1)) for (const later of run.jobs) {
+        if (later.name === 'source') later.conclusion = 'skipped';
+    }
+    assert.match(evaluateEvidence(evidence).join('\n'), /Qualification cancelled: .*ci\.yml: source/);
+});
+
+test('release-placeholder identity, workflow and independent-check failures still block integration', () => {
+    for (const field of ['head_sha', 'run_id']) {
+        const evidence = cancelledReleaseEvidence();
+        evidence.runs[0].jobs[0][field] = field === 'head_sha' ? other : 123;
+        assert.match(evaluateEvidence(evidence).join('\n'), /Job identity mismatch/);
+    }
+    const failedWorkflow = cancelledReleaseEvidence();
+    failedWorkflow.runs.find(run => run.id === 10).conclusion = 'failure';
+    assert.match(evaluateEvidence(failedWorkflow).join('\n'), /Latest workflow did not succeed/);
+    const external = cancelledReleaseEvidence();
+    external.checks.push({id: 1, name: 'release', head_sha: head,
+        app: {id: 900, slug: 'review-bot'}, status: 'completed', conclusion: 'failure'});
+    assert.match(evaluateEvidence(external).join('\n'), /Additional check is not successful: release/);
+});
+
 test('newer executions replace old failures but a later retry can block again', () => {
     const evidence = proof();
     const older = clone(evidence.runs[0]);
