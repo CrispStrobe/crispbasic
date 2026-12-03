@@ -8,6 +8,9 @@ import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 import {scalarArgumentCases} from './compiler-scalar-argument-cases.mjs';
+import {scalarReturnCases} from './compiler-scalar-return-cases.mjs';
+
+const callCases = [...scalarArgumentCases, ...scalarReturnCases];
 
 const allocationPreamble =
     'static void *tracked_malloc(size_t); static void *tracked_realloc(void *,size_t); static void tracked_free(void *);\n' +
@@ -54,15 +57,15 @@ async function sanitized(t, source, numericProfile, track = false) {
 }
 
 for (const numericProfile of ['native-bbcsdl', 'binary64']) {
-    for (const fixture of scalarArgumentCases) {
-        test(`ordinary call entry under ASan/UBSan ${numericProfile}: ${fixture.name}`, async t => {
+    for (const fixture of callCases) {
+        test(`ordinary call ownership under ASan/UBSan ${numericProfile}: ${fixture.name}`, async t => {
             const run = await sanitized(t, fixture.source, numericProfile);
             assert.equal(run.stdout.toString('latin1'), fixture.output);
             assert.equal(run.stderr.length, 0, run.stderr.toString());
         });
     }
-    for (const fixture of scalarArgumentCases.filter(item => item.allocationProbe)) {
-        test(`ordinary call entry retains no abandoned ownership ${numericProfile}: ${fixture.name}`, async t => {
+    for (const fixture of callCases.filter(item => item.allocationProbe)) {
+        test(`ordinary call retains no abandoned ownership ${numericProfile}: ${fixture.name}`, async t => {
             const counts = [];
             for (const iterations of [1, 25]) {
                 const original = `TO ${fixture.allocationIterations ?? 10}`;
