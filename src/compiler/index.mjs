@@ -402,9 +402,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
     if (dataExpression) return result;
     // Keep each token's original physical position. Conventional paired
     // expression continuations may also form a complete block-IF header or
-    // an inline IF whose condition consumes every join. Inline bodies remain
-    // on the final physical record; their boundary is checked after parsing
-    // the condition. Other structural forms retain physical-record scanning.
+    // an inline IF whose condition consumes every join. A chain ending in
+    // ENDPROC may also join two guard lists immediately before an IF.
     const tokens = [], group = [];
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
@@ -426,13 +425,21 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 !group.some(t => t.kind === 'operator' && t.value === ':') &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
                     t !== first && t !== last);
-            const inlineIf = !blockIf && first.kind === 'keyword' && first.value === 'IF' &&
+            const startsWithIf = first.kind === 'keyword' && first.value === 'IF';
+            const afterMarker = group[group.indexOf(marker) + 1];
+            const endprocChain = startsWithIf && last?.kind === 'keyword' && last.value === 'ENDPROC' &&
+                afterMarker.kind === 'keyword' && afterMarker.value === 'IF' &&
+                !group.some(t => (t.kind === 'continuation' && t !== marker) ||
+                    (t.kind === 'operator' && t.value === ':') ||
+                    (t.kind === 'keyword' && controls.has(t.value) && t.value !== 'IF' && t !== last));
+            const inlineIf = !blockIf && startsWithIf &&
                 group.at(-1)?.kind === 'eol' &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) && t !== first &&
                     !(['THEN', 'ELSE'].includes(t.value) && t.line === group.at(-1).line));
             const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
                 !(blockIf && (t === first || t === last)) &&
-                !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))));
+                !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
+                !(endprocChain && (t.value === 'IF' || t === last)));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
@@ -441,8 +448,8 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedBlockIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
-            if (inlineIf) {
-                first.continuedInlineIf = true;
+            if (inlineIf || endprocChain) {
+                first.continuedInlineIf = inlineIf;
                 first.continuedInlineIfEndLine = group.at(-1).line;
                 first.continuedInlineIfMarker = marker;
                 first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
@@ -452,7 +459,9 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 const t = group[index];
                 t.continued = true;
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
-                if (inlineIf && t.line !== first.line) t.continuedInlineIfPart = true;
+                if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
+                if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
+                    t.continuedEndprocChain = marker;
                 if (t.kind !== 'continuation') continue;
                 const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
                 const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
@@ -1284,7 +1293,7 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.kind === 'name' ||
+        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.kind === 'name' ||
             (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
@@ -1762,6 +1771,9 @@ class Parser {
         if (this.take('IF')) {
             const condition = this.expression();
             const hasThen = this.take('THEN');
+            if (t.continuedEndprocChain && !(this.is('IF') || this.is('ENDPROC')))
+                this.error('each guard in a continued IF chain must be followed by IF or the final ENDPROC',
+                    t.continuedEndprocChain, 'unsupported-continuation');
             if (t.continuedInlineIf && (this.token.line !== t.continuedInlineIfEndLine ||
                 ['eol', 'eof'].includes(this.token.kind)))
                 this.error('a continued inline IF requires its complete nonempty body on the final physical record',
