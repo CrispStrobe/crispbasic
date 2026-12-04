@@ -1,15 +1,17 @@
 # SDL_ttf and pointer parameters in SYS; RETURN calls with self-restoring FN actuals
 
-Branch `work/ide-ttf-20261204`, from `work/ide-escape-20261204` (`a131a11`).
+Branch `work/ide-ttf-20261204`, started from `work/ide-escape-20261204` at `a131a11`
+and rebased onto `1d54715` (sortlib, structure-member RETURN, `PTR(PROC)`).
 Reference: pinned BBCSDL `6c302988`, native route (memory profile 1,
 `native-bbcsdl` numbers), macOS arm64.
 
-This step closes two SDLIDE groups:
+This step closes three SDLIDE groups:
 
 1. the SYS names that `lib/script.bbc` uses (29 refusals, all of them
-   SDL_ttf or SDL render calls), and
+   SDL_ttf or SDL render calls; 31 counted at `1d54715`);
 2. SDLIDE's own RETURN-argument refusals, 4287–4290, with the code
-   `unsupported-return-string-side-effect`.
+   `unsupported-return-string-side-effect`; and
+3. `INPUT #F%, cx%, cy%, $^b&(0)` at 1671, INPUT# into an indirection.
 
 The SYS contract is an extension of
 [ide-sys-20261204](../ide-sys-20261204/README.md) (operation 22) and
@@ -172,6 +174,19 @@ write renderer memory, so they do not count as touching program memory
 (`mayTouchMemory(..., programOnly)`). Only this RETURN check uses the
 relaxed rule. The slice check (`reentrant-slice`) is unchanged.
 
+### INPUT# into an indirection (SDLIDE 1671)
+
+On memory profile 1, an `INPUT#` item may be an indirection: `$a`, `$$a`,
+`?a`, `!a`, `|a`, `]a` (unary or `a?b` infix) and `$^b&(0)`. It follows
+bbexec.c `TINPUT`. The address is taken first (`getput`). Then the item is
+read from the file: a string is the bytes up to CR, a number is a 5-byte
+record. Then it is stored at that address (`stores`/`storen`). Compiled,
+the item goes through `cb_file_input_item` and then the indirection store
+`cb_raw_poke` (`rawFileInput`, `src/compiler/raw-memory.mjs`). For `$` that
+means the bytes plus CR. Such a statement counts as a raw store for the
+string-write, input and memory-touch analyses. Off profile 1 it is refused
+like every other indirection.
+
 ## Declared differences
 
 - **Thread races in the reference.** An SDL_ttf call without `@memhdc%` runs
@@ -197,11 +212,12 @@ relaxed rule. The slice check (`reentrant-slice`) is unchanged.
 | Unit tests, `tests/compiler-sys-core.test.mjs` (in `test:compiler`) | 4 new tests: table entries, compile shape and refusals for pointer parameters; a compiled C99 program against an independent fake renderer that implements operations 22 and 50–53, with exact order (malloc, write, malloc, write, call, read, free, read, free), block substitution, write-back into `W%` and `rc.h%`, NULL passed, a renderer block passed unchanged; run-time refusals of overlapping and low pointers; the provider's region check. |
 | RETURN fixtures, `tests/compiler-return-parameter-cases.mjs` | 2 new execution cases, `restored-formal-fn-argument` (the SDLIDE shape) and `restored-formal-nested` (writes in the FN and in a PROC it calls, `MID$` in place, an empty formal). Run against the native console reference in `test:compiler:parity:guest` (`compiler-return-parameter.test.mjs`, with its core file): 64/64 pass. The `binary64` profile against the WASM reference (`compiler-return-parameter-wasm.test.mjs`, `test:compiler:wasm-parity`): 48/48 pass. 2 new refusal fixtures stay refused (LOCAL in the FN; an FN with a RETURN formal of the name, which is error 31 in the reference). |
 | Sanitizers, RETURN cases | `oracles/return-sanitizers.mjs`: both new cases under UBSan and ASan+UBSan print the reference bytes, with no diagnostics (4/4). |
-| `test:compiler` | 3,277 tests: 3,243 pass. The 2 failures are the RP2040 and cross-build tests, which need an `arm-none-eabi` newlib this machine does not have; they fail the same way on the base (see ide-vdu-20261204). |
+| `test:compiler` (after the rebase onto `1d54715`) | 3,295 tests: 3,262 pass, the rest skipped. The 2 failures are the RP2040 and cross-build tests, which need an `arm-none-eabi` newlib this machine does not have; they fail the same way on the base (see ide-vdu-20261204). |
 | Real renderer, `tests/native-sdl-sys.test.mjs` | 2 new tests. A compiled `TTF_SizeUTF8` into `^W%`/`^H%`, a NULL-font call that leaves `rc{}` unchanged, `TTF_RenderUTF8_Shaded` → `SDL_CreateTextureFromSurface` → `SDL_QueryTexture` into `^rc.w%`/`^rc.h%` → `SDL_RenderCopy … rc{}`: bytes equal to the reference's. The provider refuses a pointer outside every region. |
-| [Reference comparison](oracles/ttf-probe.mjs) | PROBE_RESULT |
+| [Reference comparison](oracles/ttf-probe.mjs) | 13/13 cases byte-equal to the reference (output plus TINT checksums), built with `-O1`. Under load, 3 cases first timed out at the host's 10 s and 120 s limits; a serial rerun with longer limits matched. Built with ASan+UBSan (`-fno-sanitize-recover=all`), also 13/13 with no sanitizer output. |
+| [INPUT# into indirection](oracles/input-indirection.mjs) | 3/3 cases equal to the native console reference: output, and the same error 19 at the same line where the reference stops. One case is SDLIDE's 1671 line. -O1 and ASan+UBSan. Also a unit test in `tests/compiler-raw-memory-core.test.mjs`. `compiler-file-io-native`, `-sanitizer`, `compiler-return-parameter` and its core file: 113/113. |
 | Inventory (`scripts/inventory-ide.mjs --primary-only`) | See below. |
-| [Audit](ide-audit.json) | First refusals unchanged: SDLIDE native 1567:1 `*RUN` (owned by the CHAIN/`*RUN` branch); TouchIDE native 327:1 `CALL Sort%%` (sortlib). |
+| [Audit](ide-audit.json) | First refusal: SDLIDE native 1567:1 `*RUN`, owned by the CHAIN/`*RUN` branch. |
 
 ### The probe cases
 
@@ -233,35 +249,32 @@ as UTF-8 for the reference.
 
 ## Inventory, native/native-bbcsdl (`--primary-only`)
 
-| Program | Before (`a131a11`) | After |
-|---|---:|---:|
-| SDLIDE | 64 (own 13, script 29, dlglib 10, sortlib 12) | **31** (own 9, dlglib 10, sortlib 12) |
-| script (standalone) | 29 | **0** |
-| TouchIDE | 19 | 19 |
-| dlglib | 10 | 10 |
-| sortlib | 7 | 7 |
-| stringlib | 1 | 1 |
+| Program | `a131a11` (`inventory-before/`) | `1d54715` (coordinator's count) | After the rebase (`inventory-after/`) |
+|---|---:|---:|---:|
+| SDLIDE | 64 (own 13, script 29, dlglib 10, sortlib 12) | 40 (31 SYS, 4 star commands, 4 RETURN, 1 `$^b&(0)`) | **6** (own only) |
+| script (standalone) | 29 | | **0** |
+| TouchIDE | 19 | | 4 |
 
-`wasm32-wasi/binary64`: SDLIDE 821 → 817 (the four RETURN calls). SYS stays
-refused on that route. Files: `inventory-before/`, `inventory-after/`.
+`wasm32-wasi/binary64`: SDLIDE is at 801 after the rebase. SYS and
+indirection stay refused on that route.
 
 ## Still open (SDLIDE on the native route)
 
-SDLIDE's own remaining refusals:
+The 6 remaining refusals:
 
 - **`*RUN`** 1567, 3450, 3456: owned by the CHAIN/`*RUN` branch.
-- **`SYS "system"`** 3470, 3472: needs a launch contract (W5).
-- **`$^b&(0)`** at 1671 ("expected a static variable name"): `LOCAL` of a
-  string at a byte array's address.
-- **`CALL`** at 2150 and 3240 (native calls, sortlib's `Sort%%`): owned by
-  the rest branch.
-- **`*LOWERCASE ON`** at 4179.
+- **`SYS "system"`** 3470, 3472: needs a launch contract (W5). It is not a
+  missing name.
+- **`*LOWERCASE ON`** at 4179: not trivial. It changes run-time numeric
+  parsing (a lowercase `e` exponent in program literals, `VAL`, `INPUT`
+  and `READ`) and keyword case, so it needs a run-time flag in the numeric
+  parser, not just admitting the command. Left for a separate step.
 
-Linked remaining refusals:
+No RETURN, SYS-name or library diagnostics are left in SDLIDE's native
+inventory.
 
-- **dlglib:** RETURN structure members in `FN_textbox@dlg` (9) and its
-  RESTORE LOCAL form (1). Owned by the rest branch.
-- **sortlib (12):** owned by the rest branch.
+Not covered:
 
-There are no SDLIDE RETURN diagnostics left on this branch. The remaining
-"RETURN-argument forms" (9) are dlglib's structure members.
+- Linux renderer runs (macOS arm64 only).
+- A GUI-thread sync before operation 22. This is deliberately absent, as in
+  the reference.

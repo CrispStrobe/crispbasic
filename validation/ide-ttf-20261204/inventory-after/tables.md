@@ -11,35 +11,15 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 31 | 22 | 0 |  |
-| wasm32-wasi/binary64 | 817 | 344 | 790 |  |
+| native/native-bbcsdl | 6 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 801 | 328 | 797 |  |
 
-### Compiler refusals on native/native-bbcsdl: 31
+### Compiler refusals on native/native-bbcsdl: 6
 
 | Group | Phase | Count |
 |---|---|---:|
-| language form: unsupported-return-argument | unassigned | 9 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | star command | P20-C5 | 4 |
-| system variable read | P20-C2 | 3 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
-| CALL/USR | P20-C3 | 2 |
 | language form: unsupported-sys-call | unassigned | 2 |
-| indirection operator | P20-C2 | 2 |
-| language form: unsupported-restore-local | unassigned | 1 |
-| language form: unsupported-syntax | unassigned | 1 |
-
-#### language form: unsupported-return-argument (unassigned): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | dlglib:757:28, dlglib:764:28, dlglib:771:28, dlglib:783:19, dlglib:793:19, dlglib:802:19, dlglib:821:19, dlglib:832:28, dlglib:849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
-
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
 #### star command (P20-C5): 4
 
@@ -48,71 +28,27 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
 | `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
 
-#### system variable read (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `$^b&(0)` | 1 | 1671:22 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
-
-#### CALL/USR (P20-C3): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
-
 #### language form: unsupported-sys-call (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `SYS "system" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's` | 2 | 3470:5, 3472:5 | `SYS "system", "xdg-open " + url$ + "&"` |
 
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### language form: unsupported-restore-local (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | dlglib:156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### language form: unsupported-syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression :` | 1 | sortlib:7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-### Compiler refusals on wasm32-wasi/binary64: 817
+### Compiler refusals on wasm32-wasi/binary64: 801
 
 | Group | Phase | Count |
 |---|---|---:|
 | language form: unsupported-system-variable | unassigned | 265 |
-| interpreter memory / raw layout | P20-C2 | 246 |
+| interpreter memory / raw layout | P20-C2 | 252 |
 | file I/O | P20-C5 | 159 |
 | language form: unsupported-sys-call | unassigned | 107 |
-| language form: unsupported-return-argument | unassigned | 9 |
 | whole array as a RETURN integer (array address) | P20-C2 | 5 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | EVAL | P20-C4 | 4 |
 | star command | P20-C5 | 4 |
-| system variable read | P20-C2 | 3 |
-| CALL/USR | P20-C3 | 2 |
 | language form: type | unassigned | 2 |
-| indirection operator | P20-C2 | 2 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
-| language form: unsupported-restore-local | unassigned | 1 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
+| indirection operator | P20-C2 | 1 |
 
 #### language form: unsupported-system-variable (unassigned): 265
 
@@ -120,7 +56,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 265 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:29, 898:43, 900:23, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1007:14, 1036:33, 1060:8, 1265:23, 1265:54, 1288:53, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2653:45, 2654:14, 2654:32, 2655:14, 2655:32, 2657:21, 2673:43, 2682:12, 2683:24, 2692:22, 2693:15, 2693:29, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3722:7, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3794:13, 3794:36, 3830:1, 3831:1, 3857:12, 3857:26, 3869:1, 4097:29, 4103:10, 4110:1, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4419:13, 4419:36, 4438:1, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4822:40, 4824:10, 4824:40, 4882:7, 4882:69, 4882:87, 4884:17, 4885:1, 4885:16, 4902:17, 4936:13, 4937:1, 4938:17, 4939:13, dlglib:39:13, dlglib:40:42, dlglib:74:19, dlglib:87:34, dlglib:88:34, dlglib:92:7, dlglib:102:69, dlglib:146:12, dlglib:146:26, dlglib:253:29, dlglib:254:7, dlglib:256:7, dlglib:316:7, dlglib:329:34, dlglib:329:58, dlglib:558:48, dlglib:559:24, dlglib:892:48, dlglib:892:60, dlglib:893:45, dlglib:893:57, dlglib:894:24, dlglib:897:16, dlglib:897:39, dlglib:899:8, dlglib:899:20, dlglib:901:8, dlglib:901:19, dlglib:907:18, dlglib:908:17, dlglib:908:46, dlglib:909:18, dlglib:909:46, dlglib:919:16, dlglib:919:39, dlglib:921:8, dlglib:921:20, dlglib:923:8, dlglib:923:19, dlglib:929:50, dlglib:929:62, dlglib:930:50, dlglib:930:62, dlglib:968:33, dlglib:968:54, dlglib:968:63, dlglib:969:28, dlglib:969:49, dlglib:969:58, dlglib:970:24, dlglib:973:23, dlglib:973:44, dlglib:973:53, dlglib:978:18, dlglib:979:17, dlglib:979:46, dlglib:980:18, dlglib:980:46, dlglib:987:23, dlglib:987:44, dlglib:987:53, dlglib:1016:35, dlglib:1016:56, dlglib:1016:65, dlglib:1017:35, dlglib:1017:56, dlglib:1017:65, dlglib:1064:30, dlglib:1120:33, dlglib:1120:59, dlglib:1122:28, dlglib:1123:50, dlglib:1124:18, dlglib:1142:30, dlglib:1176:30, dlglib:1177:48, dlglib:1178:24, dlglib:1181:43, dlglib:1182:21, dlglib:1184:30, dlglib:1184:77, dlglib:1189:35, dlglib:1190:37, dlglib:1195:10, dlglib:1196:11, dlglib:1203:23, dlglib:1242:31, dlglib:1242:81, dlglib:1246:41, dlglib:1246:82, dlglib:1247:32, dlglib:1247:59, dlglib:1249:38, dlglib:1272:58, dlglib:1283:27, dlglib:1286:27, dlglib:1288:31, dlglib:1288:81, dlglib:1301:19, dlglib:1303:31, dlglib:1303:81, dlglib:1314:62, dlglib:1352:7, dlglib:1352:29, dlglib:1360:10, dlglib:1369:1, dlglib:1370:1, dlglib:1387:7, dlglib:1389:1, dlglib:1393:7, script:24:4, script:25:6, script:25:23, script:26:4, script:27:6, script:47:6, script:47:23, script:48:4, script:57:6, script:59:43, script:61:43, script:70:18, script:70:41, script:71:18, script:71:49, script:72:18, script:72:36, script:73:18, script:73:36 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
 
-#### interpreter memory / raw layout (P20-C2): 246
+#### interpreter memory / raw layout (P20-C2): 252
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -133,6 +69,9 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 9 | dlglib:34:5, dlglib:683:5, dlglib:732:5, dlglib:866:5, dlglib:942:5, dlglib:1029:5, dlglib:1096:5, dlglib:1135:5, sortlib:6:5 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
 | `PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 9 | dlglib:505:42, dlglib:507:1, dlglib:507:19, dlglib:536:1, dlglib:537:1, dlglib:554:1, dlglib:1161:20, dlglib:1162:18, dlglib:1571:35 | `LOCAL T%,a$,a$() : PRIVATE t$(),col%() : PTR(col%()) = lb.cols%%` |
 | `a structure used as a value needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 4664:7, 4668:13, 4677:7, 4700:10, dlglib:1160:18 | `WHILE ahead{}` |
+| `@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
+| `the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 #### file I/O (P20-C5): 159
 
@@ -161,23 +100,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 107 | 41:1, 42:1, 47:1, 49:1, 50:1, 60:1, 164:1, 166:1, 461:10, 478:10, 1270:14, 1288:10, 1289:14, 1569:1, 1614:1, 1616:1, 1683:1, 1684:1, 1685:1, 1686:1, 1687:1, 1688:1, 1689:1, 1690:1, 1692:1, 1705:1, 1706:1, 1708:1, 1709:1, 1711:1, 1713:1, 1715:1, 1717:1, 1720:1, 1995:1, 3396:1, 3398:1, 3454:1, 3464:1, 3468:1, 3470:1, 3472:1, 3474:1, 3482:1, 3484:1, 4620:1, 4801:21, 4805:1, 4806:1, 4810:21, 4814:1, 4815:1, 4883:10, 4883:61, 4884:60, 4936:22, 4938:26, 4939:22, 4940:10, 4940:61, 4941:10, dlglib:95:22, dlglib:95:63, dlglib:1399:1, dlglib:1400:1, dlglib:1402:1, dlglib:1404:1, dlglib:1406:1, dlglib:1408:1, dlglib:1411:1, dlglib:1419:1, dlglib:1420:1, dlglib:1421:1, dlglib:1422:1, dlglib:1423:1, dlglib:1424:1, dlglib:1425:1, dlglib:1427:1, script:14:22, script:17:4, script:18:1, script:19:1, script:29:1, script:31:1, script:33:1, script:36:1, script:38:1, script:40:1, script:42:1, script:44:1, script:49:1, script:52:1, script:54:1, script:55:1, script:63:1, script:64:1, script:65:1, script:89:1, script:91:1, script:93:1, script:94:1, script:95:1, script:96:1, script:102:1, script:103:1, script:105:1, script:106:1 | `SYS "SetWindowText", @hwnd%, Title$` |
 
-#### language form: unsupported-return-argument (unassigned): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | dlglib:757:28, dlglib:764:28, dlglib:771:28, dlglib:783:19, dlglib:793:19, dlglib:802:19, dlglib:821:19, dlglib:832:28, dlglib:849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
-
 #### whole array as a RETURN integer (array address) (P20-C2): 5
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `whole arrays require an array parameter` | 5 | 2233:37, 2234:37, 2257:37, 3114:38, 4716:37 | `PROC_setlistboxarray(FontDlg%, 103, style$(), 4)` |
-
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
 #### EVAL (P20-C4): 4
 
@@ -192,30 +119,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
 | `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
 
-#### system variable read (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-
-#### CALL/USR (P20-C3): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
-
 #### language form: type (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `structure arguments require a structure parameter` | 2 | 4665:23, 4666:19 | `PROC_setptr(behind{}, ep{})` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 #### language form: unsupported-array-initializer (unassigned): 1
 
@@ -229,17 +137,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `statement , is outside the compiled subset` | 1 | 4702:46 | `IF link%% < PAGE OR link%% > HIMEM SYS FNfree, link%%` |
 
-#### language form: unsupported-restore-local (unassigned): 1
+#### indirection operator (P20-C2): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | dlglib:156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
+| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -376,34 +278,21 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 19 | 12 | 0 |  |
-| wasm32-wasi/binary64 | 333 | 26 | 319 |  |
+| native/native-bbcsdl | 4 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 327 | 20 | 325 |  |
 
-### Compiler refusals on native/native-bbcsdl: 19
+### Compiler refusals on native/native-bbcsdl: 4
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 5 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
+| system variable read | P20-C2 | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
-| language form: unsupported-raw-memory | unassigned | 2 |
-| indirection operator | P20-C2 | 2 |
-| CALL/USR | P20-C3 | 1 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
-| language form: unsupported-syntax | unassigned | 1 |
 
-#### system variable read (P20-C2): 5
+#### system variable read (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 | `@dir$` | 2 | 355:6, 355:25 | `$PTR(@dir$) = dir$ : !(^@dir$+4) = LEN(dir$)` |
-
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
 #### CHAIN/RUN (P20-C5): 2
 
@@ -411,62 +300,30 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
-#### language form: unsupported-raw-memory (unassigned): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)` | 2 | 919:17, 919:36 | `PRINT #F%,$(PTR(PROCinit)+1),$(PTR(PROCinit)+1+PTR#F%) : BPUT#F%,0` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### CALL/USR (P20-C3): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
-
-#### language form: unsupported-syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression :` | 1 | sortlib:7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-### Compiler refusals on wasm32-wasi/binary64: 333
+### Compiler refusals on wasm32-wasi/binary64: 327
 
 | Group | Phase | Count |
 |---|---|---:|
-| interpreter memory / raw layout | P20-C2 | 110 |
+| interpreter memory / raw layout | P20-C2 | 115 |
 | language form: unsupported-system-variable | unassigned | 87 |
 | file I/O | P20-C5 | 71 |
 | language form: unsupported-sys-call | unassigned | 47 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | EVAL | P20-C4 | 4 |
-| system variable read | P20-C2 | 3 |
 | CHAIN/RUN | P20-C5 | 2 |
-| indirection operator | P20-C2 | 2 |
-| CALL/USR | P20-C3 | 1 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
+| indirection operator | P20-C2 | 1 |
 
-#### interpreter memory / raw layout (P20-C2): 110
+#### interpreter memory / raw layout (P20-C2): 115
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 90 | 353:31, 355:1, 355:22, 495:4, 495:20, 498:4, 498:16, 517:4, 517:20, 520:4, 520:16, 1178:30, 1189:42, 1206:4, 1207:4, 1213:4, 1213:16, 1260:6, 1267:6, 1271:6, 1275:21, 1290:4, 1291:4, 1296:4, 1296:16, 1636:13, 1643:4, 1643:39, 1644:4, 1645:9, 1646:33, 1647:33, 1657:4, 1658:4, 1659:4, 1713:6, 1726:7, 1727:6, 1749:6, 1771:9, 1776:6, 1790:6, 1800:4, 1802:7, 1803:6, 1813:9, 1841:6, 1873:6, 1874:6, 1874:34, 1887:4, 1887:24, 1898:6, 1899:6, 1899:34, 1920:41, 1922:41, 2382:28, 2383:28, 2384:28, 2385:28, 2386:28, 2387:28, 2388:28, 2389:28, 2390:28, 2392:9, 2392:32, 2393:28, 2394:28, 2395:28, 2396:28, 2397:28, 2398:28, 2399:28, 2400:28, 2401:28, 2426:13, sortlib:5:63, sortlib:7:1, sortlib:7:25, sortlib:9:6, sortlib:15:6, sortlib:25:1, sortlib:31:23, sortlib:32:14, sortlib:33:43, sortlib:33:69, stringlib:7:4, stringlib:7:18 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 11 | 1642:11, 1642:26, 1710:7, 1770:7, 1870:7, 1878:20, 1879:19, 1885:7, 1895:7, stringlib:6:11, stringlib:6:22 | `FOR p%% = PTR(a$) + 3 TO PTR(a$) + LENa$ - 1` |
 | `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 6 | 353:11, 353:18, 492:7, 514:7, 1204:7, 1287:7 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
+| `@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 | `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 356:1, 356:21 | `HIMEM = HIMEM + 4 : HIMEM = PAGE + &2000000` |
+| `CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | sortlib:6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
+| `the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 #### language form: unsupported-system-variable (unassigned): 87
 
@@ -499,23 +356,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 47 | 9:4, 9:28, 13:1, 61:10, 108:1, 110:1, 1111:1, 1177:1, 1178:1, 1179:1, 1180:1, 1181:1, 1182:1, 1183:1, 1185:1, 1187:16, 1188:1, 1190:1, 1256:1, 1257:1, 1259:1, 1261:1, 1263:1, 1266:1, 1268:1, 1270:1, 1272:1, 1380:1, 1382:1, 2379:1, 2380:1, 2404:1, 2405:1, 2407:1, 2408:1, 2413:1, 2418:1, 2422:1, 2424:1, 2425:1, 2427:1, 2428:1, 2429:1, 2433:1, 2434:1, 2435:1, 2436:1 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
 
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
-
 #### EVAL (P20-C4): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `EVAL` | 4 | 337:31, 1920:4, 1922:4, 2307:44 | `IF RIGHT$(file$) = "$" dir$ = EVAL(file$) : ENDPROC` |
-
-#### system variable read (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 
 #### CHAIN/RUN (P20-C5): 2
 
@@ -523,24 +368,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
-#### indirection operator (P20-C2): 2
+#### indirection operator (P20-C2): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### CALL/USR (P20-C3): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -753,77 +585,35 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 7 | 0 | 0 |  |
-| wasm32-wasi/binary64 | 17 | 0 | 11 |  |
+| native/native-bbcsdl | 0 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 16 | 0 | 16 |  |
 
-### Compiler refusals on native/native-bbcsdl: 7
-
-| Group | Phase | Count |
-|---|---|---:|
-| system variable read | P20-C2 | 3 |
-| indirection operator | P20-C2 | 2 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
-| language form: unsupported-syntax | unassigned | 1 |
-
-#### system variable read (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@fn%()` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 1 | 7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | 7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DATA` | 1 | 4:7 | `LOCAL DATA` |
-
-#### language form: unsupported-syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression :` | 1 | 7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-### Compiler refusals on wasm32-wasi/binary64: 17
+### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
-| interpreter memory / raw layout | P20-C2 | 11 |
-| system variable read | P20-C2 | 3 |
-| indirection operator | P20-C2 | 2 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 
-#### interpreter memory / raw layout (P20-C2): 11
+### Compiler refusals on wasm32-wasi/binary64: 16
+
+| Group | Phase | Count |
+|---|---|---:|
+| interpreter memory / raw layout | P20-C2 | 15 |
+| indirection operator | P20-C2 | 1 |
+
+#### interpreter memory / raw layout (P20-C2): 15
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 10 | 5:63, 7:1, 7:25, 9:6, 15:6, 25:1, 31:23, 32:14, 33:43, 33:69 | `LOCAL P%, Q%, p%%, a$, sort%%, csort%%, patch%, patch&, x64%, ?419` |
+| `@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
+| `the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-#### system variable read (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@fn%()` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-
-#### indirection operator (P20-C2): 2
+#### indirection operator (P20-C2): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `binary ?/! (assignment target)` | 1 | 7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | 7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DATA` | 1 | 4:7 | `LOCAL DATA` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -850,37 +640,21 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 10 | 0 | 0 |  |
-| wasm32-wasi/binary64 | 293 | 0 | 283 |  |
+| native/native-bbcsdl | 0 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 283 | 0 | 283 |  |
 
-### Compiler refusals on native/native-bbcsdl: 10
+### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
-| language form: unsupported-return-argument | unassigned | 9 |
-| language form: unsupported-restore-local | unassigned | 1 |
 
-#### language form: unsupported-return-argument (unassigned): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | 757:28, 764:28, 771:28, 783:19, 793:19, 802:19, 821:19, 832:28, 849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
-
-#### language form: unsupported-restore-local (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-### Compiler refusals on wasm32-wasi/binary64: 293
+### Compiler refusals on wasm32-wasi/binary64: 283
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 151 |
 | language form: unsupported-system-variable | unassigned | 115 |
 | language form: unsupported-sys-call | unassigned | 17 |
-| language form: unsupported-return-argument | unassigned | 9 |
-| language form: unsupported-restore-local | unassigned | 1 |
 
 #### interpreter memory / raw layout (P20-C2): 151
 
@@ -906,18 +680,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 17 | 95:22, 95:63, 1399:1, 1400:1, 1402:1, 1404:1, 1406:1, 1408:1, 1411:1, 1419:1, 1420:1, 1421:1, 1422:1, 1423:1, 1424:1, 1425:1, 1427:1 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
-
-#### language form: unsupported-return-argument (unassigned): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | 757:28, 764:28, 771:28, 783:19, 793:19, 802:19, 821:19, 832:28, 849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
-
-#### language form: unsupported-restore-local (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 ### Lexical occurrences (all, independent of the compiler)
 

@@ -145,3 +145,24 @@ test('a string slice is refused when its right-hand side can write raw memory', 
     // Reading raw memory writes nothing and stays admitted.
     compileSource('s$="abcdef"\nLEFT$(s$)=FNpeek$\nEND\nDEF FNpeek$\n=CHR$(?PTR(s$))\n', {target: 'native'});
 });
+
+// SDLIDE 1671: INPUT #F%, cx%, cy%, $^b&(0). The outputs are the native
+// console reference's (validation/ide-ttf-20261204/oracles/input-indirection.mjs).
+test('INPUT# into indirection targets stores at the address taken before the read', async t => {
+    const dir = await workspace(t), file = join(dir, 'data.bin');
+    const source = ['DIM b&(255), m%% 40', `F% = OPENOUT(${JSON.stringify(file)})`, 'PRINT #F%, 12, -3, "find text", 2.5, 7, "ab"', 'CLOSE #F%',
+        `F% = OPENIN(${JSON.stringify(file)})`, 'INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0',
+        'INPUT #F%, !m%%, m%%?20, $(m%%+28)', 'CLOSE #F%',
+        'PRINT cx%, cy%, LEN$$^b&(0), $$^b&(0)', 'PRINT !m%%, m%%?20, $(m%%+28)'].join('\n') + '\n';
+    const c = compileSource(source, {allowFileIO: true}).c;
+    assert.match(c, /cb_raw_poke\([^;]*cb_file_input_item|cb_file_input_item[^;]*;\s*\n\s*cb_raw_poke/);
+    const cFile = join(dir, 'p.c'), exe = join(dir, 'p');
+    await writeFile(cFile, c);
+    const build = spawnSync(process.env.CC || (platform() === 'darwin' ? 'cc' : 'gcc'), ['-std=c99', '-pedantic-errors', '-O1', cFile, '-lm', '-o', exe], {encoding: 'utf8'});
+    assert.equal(build.status, 0, build.stderr);
+    const run = spawnSync(exe, [], {encoding: 'latin1'});
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, '        12        -3         9find text\r\n         2         7ab\r\n');
+    assert.throws(() => compileSource('F% = 0\nINPUT #F%, $^b&(0)\n', {allowFileIO: true, numericProfile: 'binary64'}),
+        error => error instanceof CompileError && error.code === 'unsupported-memory-profile');
+});

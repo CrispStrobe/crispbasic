@@ -1982,6 +1982,15 @@ export function rawArrayRepoint(gen, s) {
     gen.emit(`cb_raw_array_repoint(&${name}, ${kindOf(s.target.name)}, ${value});`);
 }
 
+/** INPUT# into an indirection (bbexec.c TINPUT): a string target ($, $$)
+ * reads bytes up to CR, a numeric one a 5-byte record, then stores() or
+ * storen() at the address getput() gave before the read. */
+export function rawFileInput(gen, target, channel) {
+    const address = rawAddress(gen, target), binary = target.base ? 1 : 0;
+    const value = gen.temp(`cb_file_input_item(${channel}, ${target.type >= 128 ? 2 : 0})`);
+    gen.emit(`cb_raw_poke(${address}, ${target.type}, ${binary}, ${value});`);
+}
+
 export function rawStore(gen, s) {
     const address = rawAddress(gen, s.target), binary = s.target.base ? 1 : 0;
     let value = gen.expression(s.value);

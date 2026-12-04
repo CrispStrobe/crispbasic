@@ -7,7 +7,7 @@ import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRunti
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
-import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
+import {rawFileInput, rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
@@ -653,6 +653,8 @@ function stringPrefix(node) {
 }
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
+// INPUT# into an indirection writes raw memory like a raw store.
+const isRawFileInput = node => node.kind === 'file-input' && node.variables.some(variable => variable.kind === 'raw-peek');
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
@@ -2778,7 +2780,15 @@ class Parser {
                 if (!this.allowFileIO) this.error(fileIODiagnostic, t, 'unsupported-file-io');
                 this.hasFileIO = true;
                 const ch = this.primary(), variables = [];
-                while (this.take(',')) variables.push(this.variable());
+                while (this.take(',')) {
+                    // An indirection target ($^b&(0) at SDLIDE 1671): the
+                    // address is taken before the item is read (getput).
+                    if (this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
+                        variables.push(parseRawUnary(this));
+                        continue;
+                    }
+                    variables.push(parseRawInfix(this, this.variable()));
+                }
                 return {kind: 'file-input', ch, variables, t};
             }
             const lineMode = !!this.take('LINE');
@@ -3415,7 +3425,7 @@ class Generator {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
         // A raw store can decode into any variable whose address was taken.
-        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
+        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
@@ -3456,7 +3466,7 @@ class Generator {
         // LOCAL of an indirection (restored by byte copy at ENDPROC/ENDFN or
         // unwind) and DIM blocks (DIM LOCAL release, heap growth) all write
         // raw bytes that decode back into any variable whose image they touch.
-        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
+        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
             const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
             if (definition) {
@@ -3477,7 +3487,7 @@ class Generator {
     mayWriteScalar(node, name, seen = new Set(), restoredFormals = false) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteScalar(value, name, seen, restoredFormals));
-        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
+        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         const same = variable => variable?.name === name && variable.indices === null;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
@@ -5375,6 +5385,10 @@ class Generator {
                 const channel = this.expression(s.ch), ch = this.fresh('file_channel');
                 this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
                 for (const variable of s.variables) {
+                    if (variable.kind === 'raw-peek') {
+                        rawFileInput(this, variable, ch);
+                        continue;
+                    }
                     const pointer = this.pointer(variable, {createArray: true});
                     this.emit(`cb_set(${pointer}, cb_file_input_item(${ch}, ${variableKind(variable.name)}));`);
                 }

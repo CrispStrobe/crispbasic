@@ -22,7 +22,7 @@
   },
   {
    "path": "src/compiler/index.mjs",
-   "sha256": "83999e78f46afd91b4fdc7a6df3dcb603c4c464379be1d609892a01ce7509633"
+   "sha256": "70470f319d24d67f176f0874fbb2f5d3eaab022ad5db4bb099d45e0702ae5216"
   },
   {
    "path": "src/detokenize.mjs",
@@ -138,8 +138,8 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 31,
-     "inLinkedLibraries": 22,
+     "diagnostics": 6,
+     "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
      "notOnNative": 0,
@@ -148,12 +148,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 817,
-     "inLinkedLibraries": 344,
+     "diagnostics": 801,
+     "inLinkedLibraries": 328,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 790,
-     "missingVsNative": 4,
+     "notOnNative": 797,
+     "missingVsNative": 2,
      "notOnNativeByMessage": {
       "unsupported-memory-profile: PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range": 36,
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 107,
@@ -166,6 +166,7 @@
       "unsupported-memory-profile: a routine reference needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 9,
       "unsupported-memory-profile: address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 14,
       "unsupported-memory-profile: PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 27,
+      "unsupported-memory-profile: CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 2,
       "unsupported-array-argument: whole arrays require an array parameter": 5,
       "unsupported-array-initializer: the first array initializer requires parentheses around a user function call": 1,
       "unsupported-memory-profile: a structure used as a value needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 5,
@@ -174,7 +175,10 @@
       "syntax: unexpected TO after statement": 2,
       "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 9,
       "unsupported-memory-profile: indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 42,
-      "unsupported-memory-profile: PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 9
+      "unsupported-memory-profile: PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 9,
+      "unsupported-memory-profile: @fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 3,
+      "unsupported-memory-profile: the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
+      "syntax: expected an assignment operator": 1
      }
     }
    ],
@@ -195,42 +199,6 @@
        "group": "star command",
        "key": "*RUN",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1671,
-       "column": 22,
-       "basicLine": 1671,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "$^b&(0)",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2150,
-       "column": 24,
-       "basicLine": 2150,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
-      },
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3240,
-       "column": 1,
-       "basicLine": 3240,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
       },
       {
        "stage": "parse",
@@ -291,347 +259,9 @@
        "group": "star command",
        "key": "*LOWERCASE",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-restore-local",
-       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 16,
-       "basicLine": 0,
-       "group": "language form: unsupported-restore-local",
-       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 757,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 764,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 771,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 783,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 793,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 802,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 821,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 832,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 849,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 3,
-       "column": 60,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 0,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 14,
-       "basicLine": 0,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "syntax",
-       "message": "expected an assignment operator",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 24,
-       "basicLine": 0,
-       "group": "indirection operator",
-       "key": "binary ?/! (assignment target)",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression :",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 27,
-       "basicLine": 0,
-       "group": "language form: unsupported-syntax",
-       "key": "unsupported expression :",
-       "phase": "unassigned",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 30,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 46,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 21,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 29,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 40,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 63,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 90,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
       }
      ],
      "groups": [
-      {
-       "group": "language form: unsupported-return-argument",
-       "phase": "unassigned",
-       "count": 9,
-       "keys": [
-        {
-         "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-         "count": 9,
-         "lines": [
-          "dlglib:757:28",
-          "dlglib:764:28",
-          "dlglib:771:28",
-          "dlglib:783:19",
-          "dlglib:793:19",
-          "dlglib:802:19",
-          "dlglib:821:19",
-          "dlglib:832:28",
-          "dlglib:849:28"
-         ],
-         "example": {
-          "line": 757,
-          "code": "unsupported-return-argument",
-          "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-          "library": "dlglib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "phase": "P20-C4",
-       "count": 5,
-       "keys": [
-        {
-         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 5,
-         "lines": [
-          "sortlib:21:1",
-          "sortlib:29:1",
-          "sortlib:40:1",
-          "sortlib:63:1",
-          "sortlib:90:1"
-         ],
-         "example": {
-          "line": 21,
-          "code": "unsupported-library-form",
-          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
       {
        "group": "star command",
        "phase": "P20-C5",
@@ -666,80 +296,6 @@
        ]
       },
       {
-       "group": "system variable read",
-       "phase": "P20-C2",
-       "count": 3,
-       "keys": [
-        {
-         "key": "@fn%()",
-         "count": 3,
-         "lines": [
-          "sortlib:3:60",
-          "sortlib:11:30",
-          "sortlib:11:46"
-         ],
-         "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
-       "phase": "P20-C2",
-       "count": 2,
-       "keys": [
-        {
-         "key": "$^b&(0)",
-         "count": 1,
-         "lines": [
-          "1671:22"
-         ],
-         "example": {
-          "line": 1671,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name"
-         }
-        },
-        {
-         "key": "DATA",
-         "count": 1,
-         "lines": [
-          "sortlib:4:7"
-         ],
-         "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "CALL/USR",
-       "phase": "P20-C3",
-       "count": 2,
-       "keys": [
-        {
-         "key": "CALL",
-         "count": 2,
-         "lines": [
-          "2150:24",
-          "3240:1"
-         ],
-         "example": {
-          "line": 2150,
-          "code": "forbidden-feature",
-          "message": "native calls are not portable"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: unsupported-sys-call",
        "phase": "unassigned",
        "count": 2,
@@ -755,79 +311,6 @@
           "line": 3470,
           "code": "unsupported-sys-call",
           "message": "SYS \"system\" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's"
-         }
-        }
-       ]
-      },
-      {
-       "group": "indirection operator",
-       "phase": "P20-C2",
-       "count": 2,
-       "keys": [
-        {
-         "key": "binary ?/! (assignment target)",
-         "count": 1,
-         "lines": [
-          "sortlib:7:24"
-         ],
-         "example": {
-          "line": 7,
-          "code": "syntax",
-          "message": "expected an assignment operator",
-          "library": "sortlib"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "sortlib:7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-restore-local",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-         "count": 1,
-         "lines": [
-          "dlglib:156:16"
-         ],
-         "example": {
-          "line": 156,
-          "code": "unsupported-restore-local",
-          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-          "library": "dlglib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-syntax",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression :",
-         "count": 1,
-         "lines": [
-          "sortlib:7:27"
-         ],
-         "example": {
-          "line": 7,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression :",
-          "library": "sortlib"
          }
         }
        ]
@@ -2653,15 +2136,15 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
+       "code": "unsupported-memory-profile",
+       "message": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "examples/tools/SDLIDE.bbc",
        "line": 2150,
        "column": 24,
        "basicLine": 2150,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
+       "group": "interpreter memory / raw layout",
+       "key": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -3613,15 +3096,15 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
+       "code": "unsupported-memory-profile",
+       "message": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "examples/tools/SDLIDE.bbc",
        "line": 3240,
        "column": 1,
        "basicLine": 3240,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
+       "group": "interpreter memory / raw layout",
+       "key": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -6737,19 +6220,6 @@
        "linkedLibrary": "dlglib"
       },
       {
-       "stage": "generate",
-       "code": "unsupported-restore-local",
-       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 16,
-       "basicLine": 0,
-       "group": "language form: unsupported-restore-local",
-       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -7660,58 +7130,6 @@
        "linkedLibrary": "dlglib"
       },
       {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 757,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 764,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 771,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 783,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -7735,71 +7153,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 793,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 802,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 821,
-       "column": 19,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 832,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 849,
-       "column": 28,
-       "basicLine": 0,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned",
        "linkedLibrary": "dlglib"
       },
       {
@@ -10547,27 +9900,14 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 3,
        "column": 60,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 0,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -10612,14 +9952,14 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
+       "code": "unsupported-memory-profile",
+       "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 7,
        "column": 14,
        "basicLine": 0,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
+       "group": "interpreter memory / raw layout",
+       "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -10664,27 +10004,27 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 30,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 46,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -10703,19 +10043,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 21,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
@@ -10725,19 +10052,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 29,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
        "linkedLibrary": "sortlib"
       },
       {
@@ -10790,45 +10104,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 40,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 63,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 90,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
        "linkedLibrary": "sortlib"
       },
       {
@@ -11275,7 +10550,7 @@
       {
        "group": "interpreter memory / raw layout",
        "phase": "P20-C2",
-       "count": 246,
+       "count": 252,
        "keys": [
         {
          "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -11623,6 +10898,47 @@
           "line": 4664,
           "code": "unsupported-memory-profile",
           "message": "a structure used as a value needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
+         }
+        },
+        {
+         "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 3,
+         "lines": [
+          "sortlib:3:60",
+          "sortlib:11:30",
+          "sortlib:11:46"
+         ],
+         "example": {
+          "line": 3,
+          "code": "unsupported-memory-profile",
+          "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+          "library": "sortlib"
+         }
+        },
+        {
+         "key": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 2,
+         "lines": [
+          "2150:24",
+          "3240:1"
+         ],
+         "example": {
+          "line": 2150,
+          "code": "unsupported-memory-profile",
+          "message": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
+         }
+        },
+        {
+         "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 1,
+         "lines": [
+          "sortlib:7:14"
+         ],
+         "example": {
+          "line": 7,
+          "code": "unsupported-memory-profile",
+          "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+          "library": "sortlib"
          }
         }
        ]
@@ -12095,34 +11411,6 @@
        ]
       },
       {
-       "group": "language form: unsupported-return-argument",
-       "phase": "unassigned",
-       "count": 9,
-       "keys": [
-        {
-         "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-         "count": 9,
-         "lines": [
-          "dlglib:757:28",
-          "dlglib:764:28",
-          "dlglib:771:28",
-          "dlglib:783:19",
-          "dlglib:793:19",
-          "dlglib:802:19",
-          "dlglib:821:19",
-          "dlglib:832:28",
-          "dlglib:849:28"
-         ],
-         "example": {
-          "line": 757,
-          "code": "unsupported-return-argument",
-          "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-          "library": "dlglib"
-         }
-        }
-       ]
-      },
-      {
        "group": "whole array as a RETURN integer (array address)",
        "phase": "P20-C2",
        "count": 5,
@@ -12141,30 +11429,6 @@
           "line": 2233,
           "code": "unsupported-array-argument",
           "message": "whole arrays require an array parameter"
-         }
-        }
-       ]
-      },
-      {
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "phase": "P20-C4",
-       "count": 5,
-       "keys": [
-        {
-         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 5,
-         "lines": [
-          "sortlib:21:1",
-          "sortlib:29:1",
-          "sortlib:40:1",
-          "sortlib:63:1",
-          "sortlib:90:1"
-         ],
-         "example": {
-          "line": 21,
-          "code": "unsupported-library-form",
-          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "sortlib"
          }
         }
        ]
@@ -12225,48 +11489,6 @@
        ]
       },
       {
-       "group": "system variable read",
-       "phase": "P20-C2",
-       "count": 3,
-       "keys": [
-        {
-         "key": "@fn%()",
-         "count": 3,
-         "lines": [
-          "sortlib:3:60",
-          "sortlib:11:30",
-          "sortlib:11:46"
-         ],
-         "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "CALL/USR",
-       "phase": "P20-C3",
-       "count": 2,
-       "keys": [
-        {
-         "key": "CALL",
-         "count": 2,
-         "lines": [
-          "2150:24",
-          "3240:1"
-         ],
-         "example": {
-          "line": 2150,
-          "code": "forbidden-feature",
-          "message": "native calls are not portable"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: type",
        "phase": "unassigned",
        "count": 2,
@@ -12282,39 +11504,6 @@
           "line": 4665,
           "code": "type",
           "message": "structure arguments require a structure parameter"
-         }
-        }
-       ]
-      },
-      {
-       "group": "indirection operator",
-       "phase": "P20-C2",
-       "count": 2,
-       "keys": [
-        {
-         "key": "binary ?/! (assignment target)",
-         "count": 1,
-         "lines": [
-          "sortlib:7:24"
-         ],
-         "example": {
-          "line": 7,
-          "code": "syntax",
-          "message": "expected an assignment operator",
-          "library": "sortlib"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "sortlib:7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-          "library": "sortlib"
          }
         }
        ]
@@ -12358,40 +11547,20 @@
        ]
       },
       {
-       "group": "language form: unsupported-restore-local",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-         "count": 1,
-         "lines": [
-          "dlglib:156:16"
-         ],
-         "example": {
-          "line": 156,
-          "code": "unsupported-restore-local",
-          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-          "library": "dlglib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
+       "group": "indirection operator",
        "phase": "P20-C2",
        "count": 1,
        "keys": [
         {
-         "key": "DATA",
+         "key": "binary ?/! (assignment target)",
          "count": 1,
          "lines": [
-          "sortlib:4:7"
+          "sortlib:7:24"
          ],
          "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name",
+          "line": 7,
+          "code": "syntax",
+          "message": "expected an assignment operator",
           "library": "sortlib"
          }
         }
@@ -14183,8 +13352,8 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 19,
-     "inLinkedLibraries": 12,
+     "diagnostics": 4,
+     "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
      "notOnNative": 0,
@@ -14193,16 +13362,17 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 333,
-     "inLinkedLibraries": 26,
+     "diagnostics": 327,
+     "inLinkedLibraries": 20,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 319,
-     "missingVsNative": 5,
+     "notOnNative": 325,
+     "missingVsNative": 2,
      "notOnNativeByMessage": {
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 47,
       "unsupported-system-variable: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 87,
       "unsupported-file-io: file I/O is outside the compiled subset; use the interpreter or bundle": 63,
+      "unsupported-memory-profile: CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
       "unsupported-eval: EVAL needs the native target: its run-time evaluator reads the program's variables by name and the host's @ values": 4,
       "unsupported-memory-profile: address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 6,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 90,
@@ -14211,7 +13381,10 @@
       "syntax: unexpected BY after statement": 2,
       "unsupported-memory-profile: PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 11,
       "syntax: unexpected TO after statement": 1,
-      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1
+      "unsupported-memory-profile: @fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 3,
+      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
+      "unsupported-memory-profile: the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
+      "syntax: expected an assignment operator": 1
      }
     }
    ],
@@ -14221,18 +13394,6 @@
      "fatal": null,
      "masked": [],
      "diagnostics": [
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 327,
-       "column": 1,
-       "basicLine": 327,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
-      },
       {
        "stage": "parse",
        "code": "unsupported-system-variable",
@@ -14271,30 +13432,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-raw-memory",
-       "message": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 919,
-       "column": 17,
-       "basicLine": 919,
-       "group": "language form: unsupported-raw-memory",
-       "key": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-raw-memory",
-       "message": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 919,
-       "column": 36,
-       "basicLine": 919,
-       "group": "language form: unsupported-raw-memory",
-       "key": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
        "code": "forbidden-feature",
        "message": "dynamic program loading is unsupported",
        "filename": "examples/tools/touchide.bbc",
@@ -14304,185 +13441,14 @@
        "group": "CHAIN/RUN",
        "key": "CHAIN",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 3,
-       "column": 60,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 0,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 14,
-       "basicLine": 0,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "syntax",
-       "message": "expected an assignment operator",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 24,
-       "basicLine": 0,
-       "group": "indirection operator",
-       "key": "binary ?/! (assignment target)",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression :",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 27,
-       "basicLine": 0,
-       "group": "language form: unsupported-syntax",
-       "key": "unsupported expression :",
-       "phase": "unassigned",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 30,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 46,
-       "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 21,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 29,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 40,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 63,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 90,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
       }
      ],
      "groups": [
       {
        "group": "system variable read",
        "phase": "P20-C2",
-       "count": 5,
+       "count": 2,
        "keys": [
-        {
-         "key": "@fn%()",
-         "count": 3,
-         "lines": [
-          "sortlib:3:60",
-          "sortlib:11:30",
-          "sortlib:11:46"
-         ],
-         "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-          "library": "sortlib"
-         }
-        },
         {
          "key": "@dir$",
          "count": 2,
@@ -14494,30 +13460,6 @@
           "line": 355,
           "code": "unsupported-system-variable",
           "message": "PTR of system variable @dir$ needs its own host layout"
-         }
-        }
-       ]
-      },
-      {
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "phase": "P20-C4",
-       "count": 5,
-       "keys": [
-        {
-         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 5,
-         "lines": [
-          "sortlib:21:1",
-          "sortlib:29:1",
-          "sortlib:40:1",
-          "sortlib:63:1",
-          "sortlib:90:1"
-         ],
-         "example": {
-          "line": 21,
-          "code": "unsupported-library-form",
-          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "sortlib"
          }
         }
        ]
@@ -14538,118 +13480,6 @@
           "line": 358,
           "code": "forbidden-feature",
           "message": "dynamic program loading is unsupported"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-raw-memory",
-       "phase": "unassigned",
-       "count": 2,
-       "keys": [
-        {
-         "key": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)",
-         "count": 2,
-         "lines": [
-          "919:17",
-          "919:36"
-         ],
-         "example": {
-          "line": 919,
-          "code": "unsupported-raw-memory",
-          "message": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)"
-         }
-        }
-       ]
-      },
-      {
-       "group": "indirection operator",
-       "phase": "P20-C2",
-       "count": 2,
-       "keys": [
-        {
-         "key": "binary ?/! (assignment target)",
-         "count": 1,
-         "lines": [
-          "sortlib:7:24"
-         ],
-         "example": {
-          "line": 7,
-          "code": "syntax",
-          "message": "expected an assignment operator",
-          "library": "sortlib"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "sortlib:7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "CALL/USR",
-       "phase": "P20-C3",
-       "count": 1,
-       "keys": [
-        {
-         "key": "CALL",
-         "count": 1,
-         "lines": [
-          "327:1"
-         ],
-         "example": {
-          "line": 327,
-          "code": "forbidden-feature",
-          "message": "native calls are not portable"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
-       "phase": "P20-C2",
-       "count": 1,
-       "keys": [
-        {
-         "key": "DATA",
-         "count": 1,
-         "lines": [
-          "sortlib:4:7"
-         ],
-         "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-syntax",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression :",
-         "count": 1,
-         "lines": [
-          "sortlib:7:27"
-         ],
-         "example": {
-          "line": 7,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression :",
-          "library": "sortlib"
          }
         }
        ]
@@ -15011,15 +13841,15 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "native calls are not portable",
+       "code": "unsupported-memory-profile",
+       "message": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "examples/tools/touchide.bbc",
        "line": 327,
        "column": 1,
        "basicLine": 327,
-       "group": "CALL/USR",
-       "key": "CALL",
-       "phase": "P20-C3"
+       "group": "interpreter memory / raw layout",
+       "key": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -18347,27 +17177,14 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 3,
        "column": 60,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 0,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -18412,14 +17229,14 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
+       "code": "unsupported-memory-profile",
+       "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 7,
        "column": 14,
        "basicLine": 0,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
+       "group": "interpreter memory / raw layout",
+       "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -18464,27 +17281,27 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 30,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 46,
        "basicLine": 0,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
        "linkedLibrary": "sortlib"
       },
@@ -18503,19 +17320,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 21,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
@@ -18525,19 +17329,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 29,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
        "linkedLibrary": "sortlib"
       },
       {
@@ -18590,45 +17381,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 40,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 63,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "sortlib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "filename": "lib/sortlib.bbc",
-       "line": 90,
-       "column": 1,
-       "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
        "linkedLibrary": "sortlib"
       },
       {
@@ -18688,7 +17440,7 @@
       {
        "group": "interpreter memory / raw layout",
        "phase": "P20-C2",
-       "count": 110,
+       "count": 115,
        "keys": [
         {
          "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -18831,6 +17583,21 @@
          }
         },
         {
+         "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 3,
+         "lines": [
+          "sortlib:3:60",
+          "sortlib:11:30",
+          "sortlib:11:46"
+         ],
+         "example": {
+          "line": 3,
+          "code": "unsupported-memory-profile",
+          "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+          "library": "sortlib"
+         }
+        },
+        {
          "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
          "count": 2,
          "lines": [
@@ -18844,6 +17611,18 @@
          }
         },
         {
+         "key": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 1,
+         "lines": [
+          "327:1"
+         ],
+         "example": {
+          "line": 327,
+          "code": "unsupported-memory-profile",
+          "message": "CALL needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
+         }
+        },
+        {
          "key": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
          "count": 1,
          "lines": [
@@ -18853,6 +17632,19 @@
           "line": 6,
           "code": "unsupported-memory-profile",
           "message": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+          "library": "sortlib"
+         }
+        },
+        {
+         "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 1,
+         "lines": [
+          "sortlib:7:14"
+         ],
+         "example": {
+          "line": 7,
+          "code": "unsupported-memory-profile",
+          "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
           "library": "sortlib"
          }
         }
@@ -19261,30 +18053,6 @@
        ]
       },
       {
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "phase": "P20-C4",
-       "count": 5,
-       "keys": [
-        {
-         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 5,
-         "lines": [
-          "sortlib:21:1",
-          "sortlib:29:1",
-          "sortlib:40:1",
-          "sortlib:63:1",
-          "sortlib:90:1"
-         ],
-         "example": {
-          "line": 21,
-          "code": "unsupported-library-form",
-          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
        "group": "EVAL",
        "phase": "P20-C4",
        "count": 4,
@@ -19302,28 +18070,6 @@
           "line": 337,
           "code": "unsupported-eval",
           "message": "EVAL needs the native target: its run-time evaluator reads the program's variables by name and the host's @ values"
-         }
-        }
-       ]
-      },
-      {
-       "group": "system variable read",
-       "phase": "P20-C2",
-       "count": 3,
-       "keys": [
-        {
-         "key": "@fn%()",
-         "count": 3,
-         "lines": [
-          "sortlib:3:60",
-          "sortlib:11:30",
-          "sortlib:11:46"
-         ],
-         "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-          "library": "sortlib"
          }
         }
        ]
@@ -19351,7 +18097,7 @@
       {
        "group": "indirection operator",
        "phase": "P20-C2",
-       "count": 2,
+       "count": 1,
        "keys": [
         {
          "key": "binary ?/! (assignment target)",
@@ -19363,58 +18109,6 @@
           "line": 7,
           "code": "syntax",
           "message": "expected an assignment operator",
-          "library": "sortlib"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "sortlib:7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-          "library": "sortlib"
-         }
-        }
-       ]
-      },
-      {
-       "group": "CALL/USR",
-       "phase": "P20-C3",
-       "count": 1,
-       "keys": [
-        {
-         "key": "CALL",
-         "count": 1,
-         "lines": [
-          "327:1"
-         ],
-         "example": {
-          "line": 327,
-          "code": "forbidden-feature",
-          "message": "native calls are not portable"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
-       "phase": "P20-C2",
-       "count": 1,
-       "keys": [
-        {
-         "key": "DATA",
-         "count": 1,
-         "lines": [
-          "sortlib:4:7"
-         ],
-         "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name",
           "library": "sortlib"
          }
         }
@@ -21376,7 +20070,7 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 7,
+     "diagnostics": 0,
      "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
@@ -21386,15 +20080,18 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 17,
+     "diagnostics": 16,
      "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 11,
-     "missingVsNative": 1,
+     "notOnNative": 16,
+     "missingVsNative": 0,
      "notOnNativeByMessage": {
+      "unsupported-memory-profile: @fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 3,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 10,
-      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1
+      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
+      "unsupported-memory-profile: the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
+      "syntax: expected an assignment operator": 1
      }
     }
    ],
@@ -21403,184 +20100,8 @@
      "route": "native/native-bbcsdl",
      "fatal": null,
      "masked": [],
-     "diagnostics": [
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 3,
-       "column": 60,
-       "basicLine": 4,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 5,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 14,
-       "basicLine": 8,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "syntax",
-       "message": "expected an assignment operator",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 24,
-       "basicLine": 8,
-       "group": "indirection operator",
-       "key": "binary ?/! (assignment target)",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression :",
-       "filename": "lib/sortlib.bbc",
-       "line": 7,
-       "column": 27,
-       "basicLine": 8,
-       "group": "language form: unsupported-syntax",
-       "key": "unsupported expression :",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 30,
-       "basicLine": 12,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
-       "filename": "lib/sortlib.bbc",
-       "line": 11,
-       "column": 46,
-       "basicLine": 12,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2"
-      }
-     ],
-     "groups": [
-      {
-       "group": "system variable read",
-       "phase": "P20-C2",
-       "count": 3,
-       "keys": [
-        {
-         "key": "@fn%()",
-         "count": 3,
-         "lines": [
-          "3:60",
-          "11:30",
-          "11:46"
-         ],
-         "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines"
-         }
-        }
-       ]
-      },
-      {
-       "group": "indirection operator",
-       "phase": "P20-C2",
-       "count": 2,
-       "keys": [
-        {
-         "key": "binary ?/! (assignment target)",
-         "count": 1,
-         "lines": [
-          "7:24"
-         ],
-         "example": {
-          "line": 7,
-          "code": "syntax",
-          "message": "expected an assignment operator"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
-       "phase": "P20-C2",
-       "count": 1,
-       "keys": [
-        {
-         "key": "DATA",
-         "count": 1,
-         "lines": [
-          "4:7"
-         ],
-         "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-syntax",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression :",
-         "count": 1,
-         "lines": [
-          "7:27"
-         ],
-         "example": {
-          "line": 7,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression :"
-         }
-        }
-       ]
-      }
-     ]
+     "diagnostics": [],
+     "groups": []
     },
     "wasm32-wasi/binary64": {
      "route": "wasm32-wasi/binary64",
@@ -21589,26 +20110,14 @@
      "diagnostics": [
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 3,
        "column": 60,
        "basicLine": 4,
-       "group": "system variable read",
-       "key": "@fn%()",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "expected a static variable name",
-       "filename": "lib/sortlib.bbc",
-       "line": 4,
-       "column": 7,
-       "basicLine": 5,
-       "group": "LOCAL/assignment of system variable or indirection",
-       "key": "DATA",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
       },
       {
@@ -21649,14 +20158,14 @@
       },
       {
        "stage": "parse",
-       "code": "forbidden-feature",
-       "message": "assembler, indirection, dynamic variables and OS commands are forbidden",
+       "code": "unsupported-memory-profile",
+       "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 7,
        "column": 14,
        "basicLine": 8,
-       "group": "indirection operator",
-       "key": "statement-level $/!/? store",
+       "group": "interpreter memory / raw layout",
+       "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
       },
       {
@@ -21697,26 +20206,26 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 30,
        "basicLine": 12,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
       },
       {
        "stage": "parse",
-       "code": "unsupported-system-variable",
-       "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines",
+       "code": "unsupported-memory-profile",
+       "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "filename": "lib/sortlib.bbc",
        "line": 11,
        "column": 46,
        "basicLine": 12,
-       "group": "system variable read",
-       "key": "@fn%()",
+       "group": "interpreter memory / raw layout",
+       "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
       },
       {
@@ -21796,7 +20305,7 @@
       {
        "group": "interpreter memory / raw layout",
        "phase": "P20-C2",
-       "count": 11,
+       "count": 15,
        "keys": [
         {
          "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -21820,6 +20329,20 @@
          }
         },
         {
+         "key": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 3,
+         "lines": [
+          "3:60",
+          "11:30",
+          "11:46"
+         ],
+         "example": {
+          "line": 3,
+          "code": "unsupported-memory-profile",
+          "message": "@fn%() needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
+         }
+        },
+        {
          "key": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
          "count": 1,
          "lines": [
@@ -21830,26 +20353,17 @@
           "code": "unsupported-memory-profile",
           "message": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
          }
-        }
-       ]
-      },
-      {
-       "group": "system variable read",
-       "phase": "P20-C2",
-       "count": 3,
-       "keys": [
+        },
         {
-         "key": "@fn%()",
-         "count": 3,
+         "key": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
+         "count": 1,
          "lines": [
-          "3:60",
-          "11:30",
-          "11:46"
+          "7:14"
          ],
          "example": {
-          "line": 3,
-          "code": "unsupported-system-variable",
-          "message": "system variable @fn%() holds the interpreter's internal routine addresses; compiled code has no such routines"
+          "line": 7,
+          "code": "unsupported-memory-profile",
+          "message": "the inline assembler needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
          }
         }
        ]
@@ -21857,7 +20371,7 @@
       {
        "group": "indirection operator",
        "phase": "P20-C2",
-       "count": 2,
+       "count": 1,
        "keys": [
         {
          "key": "binary ?/! (assignment target)",
@@ -21869,37 +20383,6 @@
           "line": 7,
           "code": "syntax",
           "message": "expected an assignment operator"
-         }
-        },
-        {
-         "key": "statement-level $/!/? store",
-         "count": 1,
-         "lines": [
-          "7:14"
-         ],
-         "example": {
-          "line": 7,
-          "code": "forbidden-feature",
-          "message": "assembler, indirection, dynamic variables and OS commands are forbidden"
-         }
-        }
-       ]
-      },
-      {
-       "group": "LOCAL/assignment of system variable or indirection",
-       "phase": "P20-C2",
-       "count": 1,
-       "keys": [
-        {
-         "key": "DATA",
-         "count": 1,
-         "lines": [
-          "4:7"
-         ],
-         "example": {
-          "line": 4,
-          "code": "unsupported-syntax",
-          "message": "expected a static variable name"
          }
         }
        ]
@@ -22029,7 +20512,7 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 10,
+     "diagnostics": 0,
      "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
@@ -22039,7 +20522,7 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 293,
+     "diagnostics": 283,
      "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
@@ -22064,176 +20547,8 @@
      "route": "native/native-bbcsdl",
      "fatal": null,
      "masked": [],
-     "diagnostics": [
-      {
-       "stage": "generate",
-       "code": "unsupported-restore-local",
-       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 16,
-       "basicLine": 157,
-       "group": "language form: unsupported-restore-local",
-       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 757,
-       "column": 28,
-       "basicLine": 758,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 764,
-       "column": 28,
-       "basicLine": 765,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 771,
-       "column": 28,
-       "basicLine": 772,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 783,
-       "column": 19,
-       "basicLine": 784,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 793,
-       "column": 19,
-       "basicLine": 794,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 802,
-       "column": 19,
-       "basicLine": 803,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 821,
-       "column": 19,
-       "basicLine": 822,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 832,
-       "column": 28,
-       "basicLine": 833,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 849,
-       "column": 28,
-       "basicLine": 850,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      }
-     ],
-     "groups": [
-      {
-       "group": "language form: unsupported-return-argument",
-       "phase": "unassigned",
-       "count": 9,
-       "keys": [
-        {
-         "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-         "count": 9,
-         "lines": [
-          "757:28",
-          "764:28",
-          "771:28",
-          "783:19",
-          "793:19",
-          "802:19",
-          "821:19",
-          "832:28",
-          "849:28"
-         ],
-         "example": {
-          "line": 757,
-          "code": "unsupported-return-argument",
-          "message": "RETURN parameters require an unparenthesized scalar variable or array element"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-restore-local",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-         "count": 1,
-         "lines": [
-          "156:16"
-         ],
-         "example": {
-          "line": 156,
-          "code": "unsupported-restore-local",
-          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list"
-         }
-        }
-       ]
-      }
-     ]
+     "diagnostics": [],
+     "groups": []
     },
     "wasm32-wasi/binary64": {
      "route": "wasm32-wasi/binary64",
@@ -22443,18 +20758,6 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-restore-local",
-       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 16,
-       "basicLine": 157,
-       "group": "language form: unsupported-restore-local",
-       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -23453,54 +21756,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 757,
-       "column": 28,
-       "basicLine": 758,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 764,
-       "column": 28,
-       "basicLine": 765,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 771,
-       "column": 28,
-       "basicLine": 772,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 783,
-       "column": 19,
-       "basicLine": 784,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23523,66 +21778,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirect PROC/FN call needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 793,
-       "column": 19,
-       "basicLine": 794,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 802,
-       "column": 19,
-       "basicLine": 803,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 821,
-       "column": 19,
-       "basicLine": 822,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 832,
-       "column": 28,
-       "basicLine": 833,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "unsupported-return-argument",
-       "message": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "filename": "lib/dlglib.bbc",
-       "line": 849,
-       "column": 28,
-       "basicLine": 850,
-       "group": "language form: unsupported-return-argument",
-       "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -26168,52 +24363,6 @@
           "line": 95,
           "code": "unsupported-sys-call",
           "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-return-argument",
-       "phase": "unassigned",
-       "count": 9,
-       "keys": [
-        {
-         "key": "RETURN parameters require an unparenthesized scalar variable or array element",
-         "count": 9,
-         "lines": [
-          "757:28",
-          "764:28",
-          "771:28",
-          "783:19",
-          "793:19",
-          "802:19",
-          "821:19",
-          "832:28",
-          "849:28"
-         ],
-         "example": {
-          "line": 757,
-          "code": "unsupported-return-argument",
-          "message": "RETURN parameters require an unparenthesized scalar variable or array element"
-         }
-        }
-       ]
-      },
-      {
-       "group": "language form: unsupported-restore-local",
-       "phase": "unassigned",
-       "count": 1,
-       "keys": [
-        {
-         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
-         "count": 1,
-         "lines": [
-          "156:16"
-         ],
-         "example": {
-          "line": 156,
-          "code": "unsupported-restore-local",
-          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list"
          }
         }
        ]

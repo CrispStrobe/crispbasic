@@ -53,8 +53,12 @@
       "sha256": "8f9708d78bce238327ce3f2d2d510739f49b76c5a750ef4c307380b925a53484"
     },
     {
+      "path": "src/compiler/host-routines.mjs",
+      "sha256": "431c519e4f4091f0b322ee7a660a362a9c4664374dab6eb7eadd5660aed47562"
+    },
+    {
       "path": "src/compiler/index.mjs",
-      "sha256": "83999e78f46afd91b4fdc7a6df3dcb603c4c464379be1d609892a01ce7509633"
+      "sha256": "70470f319d24d67f176f0874fbb2f5d3eaab022ad5db4bb099d45e0702ae5216"
     },
     {
       "path": "src/compiler/linkage.mjs",
@@ -74,7 +78,7 @@
     },
     {
       "path": "src/compiler/raw-memory.mjs",
-      "sha256": "1531536db4d90453f5599bc2e3d16b15b6bf875a1bf1ec87c34799d439446729"
+      "sha256": "02d4d7a703e55f8c6f3d6b99b304382803637612006e74453e10d3533396d8ee"
     },
     {
       "path": "src/compiler/routines.mjs",
@@ -82,7 +86,7 @@
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "8adefc02390c242524557e32bff4902d6b43d152cdb594a032e08bf45e8d0889"
+      "sha256": "4eb83b1dc756e8d661143a33235e3a4dec77319fc152993e4fe9b599d2d96f54"
     },
     {
       "path": "src/compiler/sdk-boards.json",
@@ -644,11 +648,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/touchide.bbc:327:1: native calls are not portable",
-            "line": 327,
-            "column": 1,
-            "basicLine": 327
+            "code": "unsupported-system-variable",
+            "message": "examples/tools/touchide.bbc:355:6: PTR of system variable @dir$ needs its own host layout",
+            "line": 355,
+            "column": 6,
+            "basicLine": 355
           }
         },
         {
