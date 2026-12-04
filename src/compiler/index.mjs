@@ -57,6 +57,9 @@ const functions = new Set([
 ]);
 // PAGE and HIMEM exist only in hosted memory profile 1: the native target
 // with exact 64-bit integers. Every other route names why it refuses them.
+// Inventory tooling only: collectCompilerDiagnostics() sets this sink so the
+// parser and generator record refusals and continue. Compilation never sets it.
+let recoverySink = null;
 const defaultMemoryRefusal = 'PAGE and HIMEM need hosted memory profile 1 (native target, native-bbcsdl numbers)';
 function memoryRefusalFor(target, numericProfile) {
     if (numericProfile === 'portable-integer')
@@ -665,6 +668,7 @@ class Parser {
         // joins. Entering one directly makes the reference join forward.
         this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
         this.dataExpression = dataExpression;
+        this.recover = dataExpression ? null : recoverySink;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
@@ -1288,6 +1292,22 @@ class Parser {
         return left;
     }
     expression() {
+        if (this.recover && !this.inRecoverableExpression) {
+            // Inventory recovery: replace a refused outermost expression by 0.
+            const start = this.i;
+            this.inRecoverableExpression = true;
+            try {
+                return this.expression();
+            } catch (error) {
+                if (!(error instanceof CompileError)) throw error;
+                this.recover.push({stage: 'parse', error});
+                this.i = start;
+                this.skipExpression();
+                return {kind: 'number', value: '0', t: this.tokens[start]};
+            } finally {
+                this.inRecoverableExpression = false;
+            }
+        }
         let left = this.expr1();
         if (isStringExpr(left, this.functionTypes)) return left;
         while (this.is('OR') || this.is('EOR')) {
@@ -1328,7 +1348,7 @@ class Parser {
             if (entryLine !== undefined) statement.lineEntry = entryLine;
             out.push(statement);
             if (statement.kind !== 'noop' && !this.endStatement() && !stops.includes(this.token.value))
-                this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
+                this.softError(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
             if (this.pendingNext?.length) break;
             this.separators(out);
         }
@@ -1348,7 +1368,7 @@ class Parser {
                 if (stmt.kind === 'inline-if-guard') continue;
                 if (!this.take(':')) {
                     if (stmt.kind !== 'noop' && !this.endStatement())
-                        this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
+                        this.softError(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
                     break;
                 }
             }
@@ -1437,11 +1457,61 @@ class Parser {
     }
     statement() {
         this.statementLevel++;
+        const start = this.i, context = this.context, blockIfDepth = this.blockIfDepth;
         try {
             return this.parseStatement();
+        } catch (error) {
+            if (!this.recover || !(error instanceof CompileError)) throw error;
+            // Inventory recovery: record, skip to the statement boundary.
+            this.recover.push({stage: 'parse', error});
+            this.context = context;
+            this.blockIfDepth = blockIfDepth;
+            this.skipStatement(start);
+            return {kind: 'noop', t: this.tokens[start]};
         } finally {
             this.statementLevel--;
         }
+    }
+    skipStatement(start = this.i) {
+        while (this.token.kind !== 'eof' && this.token.kind !== 'eol' && !this.is(':') && !this.is('ELSE')) this.i++;
+        if (this.i === start && this.token.kind !== 'eof') this.i++;
+    }
+    skipExpression() {
+        // Lexical operand (operator operand)* skip for inventory recovery.
+        const stop = () => ['eof', 'eol'].includes(this.token.kind) || [':', ',', ')', ';', '}'].some(v => this.is(v));
+        const group = () => {
+            let depth = 0;
+            do {
+                if (this.is('(') || this.is('{')) depth++;
+                else if (this.is(')') || this.is('}')) depth--;
+                this.i++;
+            } while (depth > 0 && !['eof', 'eol'].includes(this.token.kind));
+        };
+        const operator = () => (this.token.kind === 'operator' && !stop() && !this.is('(') && !this.is('{')) ||
+            ['AND', 'OR', 'EOR', 'MOD', 'DIV'].some(v => this.is(v));
+        for (;;) {
+            while (!stop() && (this.is('NOT') || (this.token.kind === 'operator' && !this.is('(') && !this.is('{')))) this.i++;
+            if (stop()) return;
+            if (this.is('(') || this.is('{')) group();
+            else {
+                const keyword = this.token.kind === 'keyword';
+                this.i++;
+                // A function keyword applied without parentheses (ASC"x", STR$n).
+                if (keyword && !stop() && !operator() && !this.is('(') &&
+                    !['THEN', 'ELSE', 'TO', 'STEP', 'OF', 'BY'].some(v => this.is(v))) continue;
+            }
+            while (!stop() && (this.is('(') || this.is('{') || this.is('.'))) {
+                if (this.is('.')) this.i += 2;
+                else group();
+            }
+            if (!operator()) return;
+            this.i++;
+        }
+    }
+    softError(message, token, code) {
+        if (!this.recover) this.error(message, token, code);
+        this.recover.push({stage: 'parse', error: new CompileError(message, token, this.filename, code)});
+        this.skipStatement();
     }
     parseStatement() {
         const t = this.token;
@@ -3219,7 +3289,18 @@ class Generator {
             // Reuse temporary storage between BASIC statements, especially on AVR.
             this.emit('{');
             this.indent++;
-            this.statement(s);
+            if (this.parser.recover) {
+                // Inventory recovery: record a generator refusal and drop the statement.
+                const mark = this.lines.length, indent = this.indent;
+                try {
+                    this.statement(s);
+                } catch (error) {
+                    if (!(error instanceof CompileError)) throw error;
+                    this.parser.recover.push({stage: 'generate', error});
+                    this.lines.length = mark;
+                    this.indent = indent;
+                }
+            } else this.statement(s);
             this.indent--;
             this.emit('}');
         }
@@ -4382,4 +4463,37 @@ typedef long double cb_real;
             procedures: parser.definitions.length
         }
     };
+}
+
+/** Inventory tooling only, never compilation: attempt compileSource with
+ * parser and generator recovery and return every refusal recorded on the way.
+ * A refused statement is skipped to its boundary and a refused outermost
+ * expression becomes 0, so later refusals in the same statement or expression
+ * are hidden and some diagnostics may be consequences of earlier recovery.
+ * Whole-file passes (source preparation, tokenizing) and route-level checks
+ * after parsing still stop at their first refusal, reported as `fatal`. */
+export function collectCompilerDiagnostics(source, options = {}) {
+    const records = [];
+    let fatal = null;
+    if (recoverySink) throw new Error('collectCompilerDiagnostics is not reentrant');
+    recoverySink = records;
+    try {
+        compileSource(source, options);
+    } catch (error) {
+        if (!(error instanceof SourceError)) throw error;
+        fatal = error;
+    } finally {
+        recoverySink = null;
+    }
+    const describe = (error, stage) => ({stage, code: error.code, message: error.message, line: error.line,
+        column: error.column, ...(error.basicLine !== undefined ? {basicLine: error.basicLine} : {})});
+    const seen = new Set(), diagnostics = [];
+    for (const {stage, error} of records) {
+        const key = `${error.line}:${error.column}:${error.code}:${error.message}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        diagnostics.push(describe(error, stage));
+    }
+    diagnostics.sort((a, b) => a.line - b.line || a.column - b.column);
+    return {diagnostics, fatal: fatal ? describe(fatal, 'fatal') : null};
 }
