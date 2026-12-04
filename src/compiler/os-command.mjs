@@ -139,8 +139,12 @@ export function parseKeyCommand(argument) {
  *   filesystem is the graphics host's, forward them like `host`.
  * settings: interpreter flags whose only admitted value is the default
  *   (*HEX 32, *FLOAT 40, *LOWERCASE OFF) and the ignored *TV.
- * Every other command (process launch, memory, listing, catalogue and
- * stream redirection) is refused by name. */
+ * process: *RUN (and the RUN fallback for an unmatched name) runs the
+ *   reference's system() on a native POSIX host with file I/O: in the SDL
+ *   renderer's interpreter (operation 40) for a graphics program, in the
+ *   program itself for a console one. BYE and QUIT stay refused.
+ * Every other command (memory, listing, catalogue and stream redirection)
+ * is refused by name. */
 export const OS_COMMAND_FAMILIES = Object.freeze(Object.fromEntries([
     ...['display', 'ega', 'esc', 'font', 'fx', 'gsave', 'key', 'noega', 'osk', 'refresh', 'screensave',
         'spool', 'spoolon', 'stereo', 'sys', 'tempo', 'timer', 'voice'].map(name => [name, 'host']),
@@ -166,7 +170,7 @@ const refusalReasons = {
  * the text and raises any reference error), or {action: 'refuse', reason}. */
 export function classifyOSCommand(name, argument) {
     const family = OS_COMMAND_FAMILIES[name];
-    if (family === 'process' || family === 'refused')
+    if ((family === 'process' && name !== 'run') || family === 'refused')
         return {action: 'refuse', reason: `OS command *${name.toUpperCase()} ${refusalReasons[name]}; it is outside the compiled subset`};
     if (family !== 'settings') return {action: 'run', family};
     if (name === 'tv') return {action: 'noop'};

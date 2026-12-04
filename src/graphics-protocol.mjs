@@ -25,7 +25,11 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // 52 writes bytes [address int64, then the bytes]; 53 measures a string
     // [address int64, terminator] -> [length to the terminator, -1 if none
     // within the region].
-    MEMORY_OPEN: 50, MEMORY_READ: 51, MEMORY_WRITE: 52, MEMORY_STRING: 53
+    MEMORY_OPEN: 50, MEMORY_READ: 51, MEMORY_WRITE: 52, MEMORY_STRING: 53,
+    // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
+    // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
+    // when the renderer's interpreter has accepted the file and now runs it].
+    CHAIN: 80
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -34,13 +38,13 @@ export const MAX_GRAPHICS_MEMORY_READ = 64;
 export const MAX_GRAPHICS_MEMORY_WRITE = 4096;
 export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
 const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1]};
-const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1]};
+const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [null, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
     // EVENT_TRAP (kind, id), 24 EVENT_POLL -> [id, msg, wparam, lparam].
     [null, 2], [2, 0], [0, 4]];
-/** First revision that defines each operation: 1–12, 13–16, 17–20, 21, and 22–24 plus 40–42 and 50–53 (revision 5). */
+/** First revision that defines each operation: 1–12, 13–16, 17–20, 21, and 22–24 plus 40–42, 50–53 and 80 (revision 5). */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
     return operation > 21 ? 5 : operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;

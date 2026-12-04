@@ -182,14 +182,13 @@ static size_t cb_host_text_read(int32_t selector) {
 #ifdef CB_OS_NATIVE
 static int cb_os_directory_dirty = 1;
 #endif
-/* Operation 40: the host runs the reference oscli() on these bytes. A
- * nonzero result is the reference error number; its text is selector 0. */
-static void cb_os_host(const unsigned char *text, size_t length) {
-    int32_t results[1] = {0};
-    size_t n;
+/* Operation 42: before a host command, a SYS call or CHAIN, the host takes
+ * this program's current directory, where the reference interpreter's own
+ * process would resolve relative names. */
+static void cb_os_sync_directory(void) {
 #ifdef CB_OS_NATIVE
     if (cb_os_directory_dirty) {
-        /* Relative names resolve against this program's directory. */
+        int32_t results[1] = {0};
         char cwd[4096];
         if (!getcwd(cwd, sizeof cwd)) cb_os_refuse("the current directory", " cannot be read for a graphics host command");
         cb_platform_graphics_request(42, (const int32_t *)(const void *)cwd, (int32_t)strlen(cwd), results, 1);
@@ -197,6 +196,13 @@ static void cb_os_host(const unsigned char *text, size_t length) {
         cb_os_directory_dirty = 0;
     }
 #endif
+}
+/* Operation 40: the host runs the reference oscli() on these bytes. A
+ * nonzero result is the reference error number; its text is selector 0. */
+static void cb_os_host(const unsigned char *text, size_t length) {
+    int32_t results[1] = {0};
+    size_t n;
+    cb_os_sync_directory();
     cb_platform_graphics_request(40, (const int32_t *)(const void *)(length ? text : (const unsigned char *)""),
         (int32_t)length, results, 1);
     if (results[0] == 0) return;
@@ -326,7 +332,31 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         break;
     }
     case CB_OS_BYE: case CB_OS_QUIT: cb_os_unsupported(index, " ends the interpreter session; it is outside the compiled subset"); break;
-    case CB_OS_RUN: cb_os_unsupported(index, " launches a host process; it is outside the compiled subset"); break;
+    case CB_OS_RUN:
+#if defined(CB_OS_FS_LOCAL) && defined(CB_OS_NATIVE) && !defined(_WIN32)
+#ifdef CB_GRAPHICS_HOST
+        /* The SDL interpreter's own oscli() runs system() in its process,
+         * in this program's directory (operation 42 first). */
+        cb_os_host(text, end);
+#else
+    {
+        /* bbccos.c RUN: the argument up to its CR (strncpy stops at a NUL),
+         * a final ';' becomes '&', then system(); nonzero is Bad command. */
+        char path[260];
+        size_t n = 0;
+        int status;
+        while (n < sizeof path - 1 && p[n] && p[n] != 13) { path[n] = (char)p[n]; n++; }
+        path[n] = 0;
+        if (n && path[n - 1] == ';') path[n - 1] = '&';
+        fflush(stdout);
+        status = system(path);
+        if (status != 0) cb_os_error(254, "Bad command");
+    }
+#endif
+#else
+        cb_os_unsupported(index, " launches a host process; it needs the native target with hosted file I/O on a POSIX host");
+#endif
+        break;
     default: cb_os_unsupported(index, " is outside the compiled subset"); break;
     }
     free(cb_os_cmd);
@@ -514,6 +544,11 @@ static int32_t cb_host_local_platform(void) {
 /* @lib$ 1, @dir$ 2, @usr$ 3, @tmp$ 4, @cmd$ 5. A graphics program reads the
  * SDL host's directories; a native one keeps its own @dir$ and @cmd$. */
 static cb_value cb_host_string(int32_t selector) {
+#ifdef CB_HAS_SYSSTR
+    /* Once the program has the strings' addresses, their descriptors and
+     * slots are the values (PTR(@dir$), ^@dir$). */
+    if (cb_sysstr_ready) return cb_sysstr_value(selector);
+#endif
 #ifdef CB_GRAPHICS_HOST
 #ifdef CB_OS_NATIVE
     if (selector != 2 && selector != 5)
@@ -598,4 +633,119 @@ static cb_value cb_file_get_bytes(int64_t channel, int mode, int32_t operand) {
     cb_file_cleanup();
     return result;
 }
+`;
+
+/* CHAIN name$ (P20-C5; graphics ABI revision 5, operation 80). The native
+ * SDL renderer is the pinned BBCSDL interpreter: it loads and runs the file
+ * itself, in the same window, as the reference's CHAIN does in its own
+ * process (bbexec.c TCHAIN: osload, clrtrp, clear, run). This program sends
+ * what that interpreter keeps across CHAIN and ends:
+ *   u32 flags (bit 0: HIMEM was moved), i32 HIMEM-PAGE,
+ *   27 x i32 @% A%..Z%, i32 ERR, u32 length + REPORT$ bytes,
+ *   u8 mask (bit s-1: host string s follows), per set bit i32 length and
+ *   the 256-byte slot, then the name bytes.
+ * Reply: 0 when the renderer accepted the file (it now runs it), otherwise
+ * the reference's error from its own OPENIN/CHAIN, with REPORT$ as host
+ * text 0. State that cannot cross into another process is refused. */
+export const chainRuntime = String.raw`
+#ifdef CB_HAS_CHAIN
+static int32_t cb_chain_static(int index);
+static unsigned char cb_chain_bytes[65536];
+static void cb_chain_refuse(const char *why) {
+    fflush(stdout);
+    fprintf(stderr, "BASIC line %lu: CHAIN %s\n", cb_line, why);
+    exit(1);
+}
+static size_t cb_chain_put(size_t at, uint32_t value) {
+    int i;
+    for (i = 0; i < 4; i++) cb_chain_bytes[at + i] = (unsigned char)((value >> (8 * i)) & 255u);
+    return at + 4;
+}
+static void cb_chain(cb_value value) {
+    cb_string *name;
+    size_t at = 0, mask_at, n;
+    uint32_t flags = 0, himem = 0;
+    int32_t results[1] = {0};
+    int i;
+    if (!value.string) { cb_release(value); cb_os_error(6, "Type mismatch"); }
+    name = cb_text(value);
+#ifdef CB_HAS_FILE_IO
+    for (i = 0; i < CB_FILE_COUNT; i++)
+        if (cb_files[i].stream) { cb_release(value); cb_chain_refuse("with a file open: the chained program would inherit channels that belong to this compiled program"); }
+#endif
+#ifdef CB_HAS_LIBRARIES
+    if (cb_library_path_count) { cb_release(value); cb_chain_refuse("with libraries INSTALLed: the chained program would see libraries that were compiled into this program"); }
+#endif
+#ifdef CB_HAS_MEMORY_PROFILE
+    if (cb_memory_base && cb_memory_himem != (uint32_t)CB_MEMORY_DEFAULT_RAM) {
+        flags |= 1u;
+        himem = cb_memory_himem - (uint32_t)CB_MEMORY_PAGE_OFFSET;
+    }
+#endif
+    at = cb_chain_put(at, flags);
+    at = cb_chain_put(at, himem);
+    for (i = 0; i < 27; i++) at = cb_chain_put(at, (uint32_t)cb_chain_static(i));
+#ifdef CB_HAS_ERROR_TRAPPING
+    at = cb_chain_put(at, (uint32_t)cb_err_code);
+    n = cb_err_code && cb_err_report ? cb_err_report->length : 0;
+    if (n > 255) { cb_release(value); cb_chain_refuse("after an error whose REPORT$ is longer than 255 bytes"); }
+    at = cb_chain_put(at, (uint32_t)n);
+    if (n) memcpy(cb_chain_bytes + at, cb_err_report->data, n);
+    at += n;
+#else
+    at = cb_chain_put(at, 0);
+    at = cb_chain_put(at, 0);
+#endif
+    mask_at = at++;
+    cb_chain_bytes[mask_at] = 0;
+    for (i = 1; i <= 5; i++) {
+        unsigned char *slot = cb_chain_bytes + at + 4;
+#ifdef CB_HAS_SYSSTR
+        if (cb_sysstr_ready) {
+            /* The program may have written the slots and lengths. */
+            uintptr_t start = cb_sysstr_slot(i - 1);
+            int32_t length = cb_sysstr_desc[i - 1].length;
+            if (cb_sysstr_desc[i - 1].offset != (uint32_t)(start - cb_raw_zero) || length < 0 ||
+                    (uint64_t)length > (uint64_t)(cb_raw_page - start)) {
+                cb_release(value);
+                cb_chain_refuse("after a host string descriptor was pointed outside its reference slot");
+            }
+            memcpy(slot, cb_raw_host(start), 256);
+            cb_chain_put(at, (uint32_t)length);
+        } else
+#endif
+        {
+            cb_value text;
+            cb_string *bytes;
+            /* @lib$ @usr$ @tmp$ are the renderer's own; @dir$ and @cmd$ are
+             * this program's (W1a) and replace the renderer's. */
+            if (i != 2 && i != 5) continue;
+            text = cb_host_string(i);
+            bytes = cb_text(text);
+            if (bytes->length > 255) { cb_release(text); cb_release(value); cb_chain_refuse("when @dir$ or @cmd$ is longer than the reference's 255-byte slot"); }
+            memset(slot, 0, 256);
+            if (bytes->length) memcpy(slot, bytes->data, bytes->length);
+            cb_chain_put(at, (uint32_t)bytes->length);
+            cb_release(text);
+        }
+        cb_chain_bytes[mask_at] |= (unsigned char)(1u << (i - 1));
+        at += 260;
+    }
+    if (name->length > sizeof cb_chain_bytes - at) { cb_release(value); cb_chain_refuse("names longer than the renderer request limit"); }
+    if (name->length) memcpy(cb_chain_bytes + at, name->data, name->length);
+    at += name->length;
+    cb_release(value);
+    cb_os_sync_directory();
+    cb_platform_graphics_request(80, (const int32_t *)(const void *)cb_chain_bytes, (int32_t)at, results, 1);
+    if (results[0]) {
+        if (results[0] < 0 || results[0] > 255) cb_fail("graphics host reported an invalid CHAIN error");
+        n = cb_host_text_read(0);
+        cb_basic_error(results[0], cb_string_value(cb_host_text_bytes, n));
+    }
+    /* The renderer's interpreter now runs the chained program; this one
+     * has nothing left to do and must send nothing more. */
+    fflush(stdout);
+    exit(0);
+}
+#endif
 `;

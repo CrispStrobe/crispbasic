@@ -2403,11 +2403,18 @@ static void cb_sys_count(int *counts, cb_value value) {
     if (!value.string && !value.integer) { if (++counts[1] > 8) cb_sys_error(31, "Incorrect arguments"); }
     else if (++counts[0] > 16) cb_sys_error(31, "Incorrect arguments");
 }
+#if defined(CB_OS_NATIVE) && defined(CB_GRAPHICS_HOST)
+static void cb_os_sync_directory(void);
+#endif
 static int64_t cb_sys_call(int64_t address, const cb_value *values, int count) {
     size_t at = 10;
     int i;
 #ifdef CB_STRUCT_VIEWS
     cb_view_flush();
+#endif
+#if defined(CB_OS_NATIVE) && defined(CB_GRAPHICS_HOST)
+    /* The renderer runs calls in this program's directory (SYS "system"). */
+    cb_os_sync_directory();
 #endif
     cb_sys_buffer[0] = 2;
     cb_sys_put(cb_sys_buffer + 1, (uint64_t)address, 8);

@@ -208,7 +208,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             try { graphicsOperation(operation); } catch { return false; }
             // SYS (revision 5) has a native renderer provider only. A browser
             // provider would need its own imports and evidence.
-            if (operation === 22) return false;
+            // CHAIN (80) hands the window to the native renderer's interpreter.
+            if (operation === 22 || operation === 80) return false;
             const revision = requestRevision();
             return Number.isInteger(revision) && revision >= graphicsOperationRevision(operation) &&
                 revision <= GRAPHICS_ABI_REVISION && (graphicsOperation(operation).argumentType !== 'bytes' ||

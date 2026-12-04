@@ -35,9 +35,9 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * an old response from satisfying a new operation.
  */
 export function nativeSDLGraphicsSource() {
-    return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cwd%% 4095
+    return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0
-osdir$="":oserr$="":home$=FNcwd
+osdir$="":oserr$="":cz%=0:home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
 REPEAT
@@ -64,7 +64,7 @@ ELSE
 IF op%=22 THEN
 PROCsysread(f%,n%)
 ELSE
-IF op%=16 OR op%=20 OR op%=40 OR op%=42 OR op%=52 THEN
+IF op%=16 OR op%=20 OR op%=40 OR op%=42 OR op%=52 OR op%=80 THEN
 text$=STRING$(n%,CHR$0)
 IF n%>0 THEN
 FOR i%=1 TO n%
@@ -144,6 +144,7 @@ WHEN 50:PROCsplit(@vdu%,0):PROCsplit(@hpal%,2):rc%=4
 WHEN 51:PROCmemread(FNjoin(a%(0),a%(1)),a%(2)):rc%=16
 WHEN 52:PROCmemwrite(text$)
 WHEN 53:r%(0)=FNmemstring(FNjoin(a%(0),a%(1)),a%(2),a%(3)):rc%=1
+WHEN 80:PROCchain(text$):rc%=1
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 phase%=2
@@ -235,11 +236,20 @@ IF sys%=2 THEN
 FOR j%=0 TO 15
 IF sk%(j%) THEN si%%(j%)=PTR(ss$(j%))
 NEXT
-SYS sf%%,si%%(0),si%%(1),si%%(2),si%%(3),si%%(4),si%%(5),si%%(6),si%%(7),si%%(8),si%%(9),si%%(10),si%%(11),si%%(12),si%%(13),si%%(14),si%%(15) TO sr%%
+PROCsyscall
 ENDIF
 r%(1)=sr%% >> 32
 su%%=sr%%-r%(1)*4294967296:IF su%%>=2147483648 THEN su%%-=4294967296
 r%(0)=su%%
+ENDPROC
+REM A call runs in the program's directory, as the reference's SYS runs in
+REM the interpreter's: SYS "system" resolves names there.
+DEF PROCsyscall
+LOCAL e%
+IF osdir$<>"" THEN IF FNenter(osdir$) THEN ERROR 254,"Cannot enter the program directory"
+ON ERROR LOCAL RESTORE ERROR:e%=FNenter(home$):ERROR ERR,REPORT$
+SYS sf%%,si%%(0),si%%(1),si%%(2),si%%(3),si%%(4),si%%(5),si%%(6),si%%(7),si%%(8),si%%(9),si%%(10),si%%(11),si%%(12),si%%(13),si%%(14),si%%(15) TO sr%%
+IF osdir$<>"" THEN e%=FNenter(home$)
 ENDPROC
 REM Without *HEX 64, << keeps only 32 bits: combine and split by arithmetic.
 DEF FNword64(f%)
@@ -303,6 +313,68 @@ ON ERROR LOCAL RESTORE ERROR:e%=FNenter(home$):IF ERR=17 THEN ERROR 17,REPORT$ E
 OSCLI c$
 IF osdir$<>"" THEN e%=FNenter(home$)
 ENDPROC
+REM Revision 5 CHAIN (operation 80). This interpreter becomes the chained
+REM program, as the reference interpreter does. The payload carries what
+REM CHAIN keeps there: flags, HIMEM-PAGE, @% and A%-Z%, ERR and REPORT$,
+REM the @ string slots (bit i of a mask: 256 bytes and a length each) and
+REM the name. The reference's own OPENIN and CHAIN check the name in the
+REM program's directory; an error leaves this dispatcher intact and is the
+REM reply. Then the state is applied, the reply published, and CHAIN runs.
+DEF PROCchain(t$)
+LOCAL o%,j%,k%,m%,g%,e%,cf%,ch%,ce%,cr$,cn$
+oserr$="":r%(0)=0
+IF LEN(t$)<125 THEN ERROR 254,"Invalid CHAIN request"
+cf%=FNle(t$,1):ch%=FNle(t$,5):o%=9
+FOR j%=0 TO 26:cs%(j%)=FNle(t$,o%):o%+=4:NEXT
+ce%=FNle(t$,o%):k%=FNle(t$,o%+4):o%+=8
+IF k%<0 OR k%>255 OR o%+k%>LEN(t$) THEN ERROR 254,"Invalid CHAIN request"
+cr$=MID$(t$,o%,k%):o%+=k%
+m%=ASC(MID$(t$,o%,1)):o%+=1
+FOR j%=1 TO 5
+IF m% AND (1<<(j%-1)) THEN
+IF o%+259>LEN(t$) THEN ERROR 254,"Invalid CHAIN request"
+cl%(j%)=FNle(t$,o%):cb$(j%)=MID$(t$,o%+4,256):o%+=260
+ENDIF
+NEXT
+cn$=MID$(t$,o%)
+IF osdir$<>"" THEN IF FNenter(osdir$) THEN ERROR 254,"Cannot enter the program directory"
+ON ERROR LOCAL RESTORE ERROR:IF cz% THEN QUIT 70 ELSE e%=FNenter(home$):IF ERR=17 THEN ERROR 17,REPORT$ ELSE r%(0)=ERR:oserr$=REPORT$:ENDPROC
+g%=OPENIN(cn$)
+IF g%=0 THEN CHAIN cn$
+IF EXT#g%=0 THEN CLOSE#g%:CHAIN cn$
+CLOSE#g%
+IF cf% AND 1 THEN HIMEM=PAGE+ch%
+FOR j%=1 TO 5
+IF m% AND (1<<(j%-1)) THEN PROCslot(j%)
+NEXT
+cz%=1
+REM The mailbox is in the dispatcher's own directory; CHAIN runs in the
+REM program's, as the reference's process does.
+e%=FNenter(home$)
+phase%=2:PROCrespond(seq%,0,1,""):phase%=0
+IF osdir$<>"" THEN e%=FNenter(osdir$)
+FOR j%=0 TO 26:!(j%*4)=cs%(j%):NEXT
+IF ce%>0 AND ce%<256 THEN PROCchainerr(cn$,ce%,cr$)
+CHAIN cn$
+DEF PROCslot(j%)
+LOCAL k%,p%%,q%%
+CASE j% OF
+WHEN 1:p%%=PTR(@lib$):q%%=^@lib$
+WHEN 2:p%%=PTR(@dir$):q%%=^@dir$
+WHEN 3:p%%=PTR(@usr$):q%%=^@usr$
+WHEN 4:p%%=PTR(@tmp$):q%%=^@tmp$
+WHEN 5:p%%=PTR(@cmd$):q%%=^@cmd$
+ENDCASE
+FOR k%=0 TO 255:?(p%%+k%)=ASC(MID$(cb$(j%),k%+1,1)):NEXT
+!(q%%+4)=cl%(j%)
+ENDPROC
+REM ERR and REPORT$ survive CHAIN: raise them, then CHAIN from the handler.
+DEF PROCchainerr(n$,e%,r$)
+ON ERROR LOCAL IF cz%=2 THEN QUIT 70 ELSE cz%=2:CHAIN n$
+ERROR e%,r$
+ENDPROC
+DEF FNle(t$,o%)
+=ASC(MID$(t$,o%,1))+(ASC(MID$(t$,o%+1,1))<<8)+(ASC(MID$(t$,o%+2,1))<<16)+(ASC(MID$(t$,o%+3,1))<<24)
 DEF FNenter(d$)
 LOCAL e%
 SYS "chdir",d$ TO e%
@@ -470,6 +542,9 @@ export async function createNativeSDLGraphics(options = {}) {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-graphics-'));
     let child, exitResult, failure, closing = false, disposed = false, killTimer, closingPromise, cleanupPromise;
     let sequence = 0, queuedBytes = 0, requests = 0, outputBytes = 0, pending = 0;
+    // Revision 5 CHAIN: once the renderer accepts operation 80 its
+    // interpreter runs the chained program; no further request may follow.
+    let chained = false;
     let tail = Promise.resolve(), diagnostics = Buffer.alloc(0);
     let exitPromise;
     const kill = signalName => {
@@ -485,6 +560,7 @@ export async function createNativeSDLGraphics(options = {}) {
     const cancelled = () => fail(error('aborted', 'Native SDL graphics was cancelled'));
     const assertLive = () => {
         if (failure) throw failure;
+        if (chained) throw error('chained', 'The native SDL renderer now runs a CHAINed program; the compiled program has ended');
         if (exitResult) throw error('renderer-exit', `Native SDL renderer exited (${exitResult.code ?? exitResult.signal})${diagnostics.length ? ': ' + diagnostics.toString('utf8') : ''}`);
     };
     async function waitResponse(expectedSequence, resultCount, timeoutMs) {
@@ -556,6 +632,9 @@ export async function createNativeSDLGraphics(options = {}) {
             }
             clearTimeout(killTimer);
             await tail;
+            // A command run in the background (*RUN ...;) may still hold the
+            // renderer's output pipes after the renderer itself exited.
+            child?.stdout?.destroy(); child?.stderr?.destroy();
             await rm(directory, {recursive: true, force: true});
         })();
         return cleanupPromise;
@@ -584,7 +663,14 @@ export async function createNativeSDLGraphics(options = {}) {
         child = spawn(executable, [], {cwd: directory, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
         exitPromise = new Promise(resolveExit => {
             child.once('error', cause => { fail(cause); });
-            child.once('close', (code, signalName) => { exitResult = {code, signal: signalName}; resolveExit(exitResult); });
+            // 'exit', not only 'close': a background command started by *RUN
+            // may keep the output pipes open, as it does for the reference.
+            // Wait briefly for the pipes so diagnostics stay complete.
+            child.once('exit', (code, signalName) => {
+                const done = () => { if (!exitResult) { exitResult = {code, signal: signalName}; resolveExit(exitResult); } };
+                const timer = setTimeout(done, 250);
+                child.once('close', () => { clearTimeout(timer); done(); });
+            });
         });
         const capture = bytes => {
             if (diagnostics.length + bytes.length > 65536) { fail(error('diagnostic-limit', 'Native SDL diagnostics exceed 65536 bytes')); return; }
@@ -627,6 +713,8 @@ export async function createNativeSDLGraphics(options = {}) {
             get pid() { return child.pid; },
             get closed() { return closing || disposed; },
             get stats() { return {requests, outputBytes, queuedBytes, pending, sequence}; },
+            /** null, or {exitCode, signal} of the CHAINed program once close() has seen it end. */
+            get chained() { return chained ? {exitCode: exitResult?.code ?? null, signal: exitResult?.signal ?? null} : null; },
             onOutput(bytes, {signal: requestSignal} = {}) {
                 if (!(bytes instanceof Uint8Array) || (typeof SharedArrayBuffer !== 'undefined' && bytes.buffer instanceof SharedArrayBuffer))
                     return Promise.reject(new TypeError('Native SDL output must be owned Uint8Array bytes'));
@@ -672,6 +760,7 @@ export async function createNativeSDLGraphics(options = {}) {
                     const reply = await exchange(operation, payload, shape.resultsCount, requestSignal);
                     if (reply?.status === 17) return {status: 17};
                     const results = graphicsValues(reply, shape.resultsCount, 'native SDL results');
+                    if (operation === 80 && results[0] === 0) chained = true;
                     // Only addresses of admitted callable names may be called.
                     if (sys?.sub === SYS_RESOLVE && sys.entry.kind === 'call') {
                         const address = (BigInt(results[1]) << 32n) | BigInt(results[0] >>> 0);
@@ -692,6 +781,16 @@ export async function createNativeSDLGraphics(options = {}) {
                 closingPromise = (async () => {
                     try {
                         await tail;
+                        if (chained && !failure) {
+                            // The renderer runs the CHAINed program until it
+                            // ends, as the reference's process does; its exit
+                            // status is the application's. Cancel with signal.
+                            await Promise.race([exitPromise, new Promise((_, no) => {
+                                const check = setInterval(() => { if (failure) { clearInterval(check); no(failure); } }, 50);
+                                exitPromise.then(() => clearInterval(check));
+                            })]);
+                            return;
+                        }
                         if (!failure && exitResult) throw error('renderer-exit', `Native SDL renderer exited before graceful shutdown (${exitResult.code ?? exitResult.signal})`);
                         if (!failure && !exitResult) {
                             await exchange(-1, Buffer.alloc(0), 0);

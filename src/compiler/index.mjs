@@ -3,12 +3,12 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
+import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
-import {rawFileInput, rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
-    parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
+import {rawFileInput, rawMemoryRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
+    parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
@@ -773,6 +773,10 @@ class Parser {
         this.hasEval = false;
         this.hasHostRoutines = false;
         this.readsUserDirectory = false;
+        // P20-C5: CHAIN/RUN name$ and PTR()/^ of the host strings.
+        this.hasChain = false;
+        this.chainToken = null;
+        this.hasSystemStrings = false;
         // null admits PAGE/HIMEM through hosted memory profile 1; otherwise
         // the route's exact reason for refusing them.
         this.memoryRefusal = memoryRefusal;
@@ -1119,6 +1123,22 @@ class Parser {
     graphics(t) {
         this.graphicsToken ??= t;
     }
+    // CHAIN name$ and RUN name$ (bbexec.c TCHAIN; RUN with an argument is
+    // CHAIN). The native SDL renderer is the pinned BBCSDL interpreter: it
+    // loads and runs the file in the same window, with the state the
+    // reference keeps (graphics ABI revision 5, operation 80). Bare RUN
+    // restarts this program and stays refused. The route is checked after
+    // parsing (compileLinkedSource).
+    chain(t) {
+        if (t.value === 'RUN' && this.endStatement())
+            this.error('RUN restarts the program with its variables cleared; that is outside the compiled subset', t, 'forbidden-feature');
+        this.chainToken ??= t;
+        this.graphics(t);
+        this.hasChain = true;
+        this.hasOSCommands = true;
+        this.hasHostValues = true;
+        return {kind: 'chain', value: this.expression(), t};
+    }
     // ON CLOSE/TIME/MOVE/MOUSE/SYS [LOCAL] (OFF | handler). As in bbexec.c,
     // LOCAL saves the previous trap for restoration at the routine's exit,
     // OFF clears it and continues the record, and a handler is the rest of
@@ -1250,7 +1270,13 @@ class Parser {
         if (decision.action === 'noop') return 'noop';
         this.hasOSCommands = true;
         if (decision.family === 'host') this.graphics(t);
-        else if (decision.family === 'files') {
+        else if (decision.family === 'process') {
+            // *RUN: the reference's system(), on a native POSIX host only.
+            if (!this.nativeHost)
+                this.error('OS command *RUN launches a host process; only the native target runs one', t, 'unsupported-os-command');
+            if (!this.allowFileIO)
+                this.error('OS command *RUN launches a host process; enable file I/O for the native target', t, 'unsupported-os-command');
+        } else if (decision.family === 'files') {
             if (!this.nativeHost) this.graphics(t);
             else if (!this.allowFileIO)
                 this.error(`OS command *${name.toUpperCase()} needs hosted file I/O; enable file I/O for the native target`,
@@ -1353,6 +1379,9 @@ class Parser {
             this.error(`SYS "${name}" is refused: ${entry.reason}`, t, 'unsupported-sys-call');
         if (functionForm && entry.kind !== 'call' && entry.kind !== 'absent')
             this.error(`SYS("${name}") is not in the native SDL provider table`, t, 'unsupported-sys-call');
+        // A shell runs in the program's directory: every SYS call first
+        // gives the renderer this program's directory (operation 42).
+        if (entry.shell) this.hasOSCommands = true;
         return entry;
     }
     // A function name may be a string literal only: the table is checked
@@ -2420,6 +2449,10 @@ class Parser {
         if (t.kind === 'operator' && t.value === '[') {
             this.i++;
             return this.assembler(t);
+        }
+        if (t.kind === 'keyword' && (t.value === 'CHAIN' || t.value === 'RUN')) {
+            this.i++;
+            return this.chain(t);
         }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawStore(this, parseRawUnary(this), t);
@@ -4664,6 +4697,12 @@ class Generator {
                 this.emit(`cb_os_command(${value});`);
                 break;
             }
+            case 'chain': {
+                const value = this.expression(s.value);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_chain(${value});`);
+                break;
+            }
             case 'graphics-bytes': {
                 // A constant payload from the literal command text.
                 const bytes = this.fresh('graphics_bytes');
@@ -5952,6 +5991,7 @@ class Generator {
                 '};', `static cb_private_site ${site} = {0, ${slots.length}, ${site}_slots};`);
         }
         if (this.parser.rawMemoryToken) declarations.push(rawStaticBindings(this));
+        if (this.parser.hasChain) declarations.push(chainStatics(this));
         if (this.parser.hasEval) {
             const strip = name => name.replace(/[({]$/, '');
             declarations.push(evalRuntime([['@%', 'cb_format_control', 0],
@@ -6080,6 +6120,10 @@ function compileLinkedSource(
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
+    if (parser.chainToken && !(target === 'native' && enableNativeGraphics))
+        parser.error(`${parser.chainToken.value} runs the chained program in the native SDL renderer's BBCSDL interpreter; ` +
+            (target === 'native' ? 'it needs the native graphics pipe (allowNativeGraphics)' : `${target} has no such renderer`),
+            parser.chainToken, 'unsupported-chain');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
         parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
@@ -6108,7 +6152,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -6136,6 +6180,8 @@ typedef long double cb_real;
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
+            (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
+            (parser.hasChain ? '\n' + chainRuntime : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),

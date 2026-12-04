@@ -101,10 +101,12 @@ export const SYS_PROVIDERS = Object.freeze({
     WinExec: absent('windows'),
     // Browser builds only.
     emscripten_run_script_string: absent('emscripten'),
-    // Present on macOS and Linux, but it runs a shell in the renderer
-    // process, whose working directory, environment and standard streams
-    // are the renderer's private ones, not the program's.
-    system: refused('it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program\'s')
+    // C system(): a shell, run by the renderer's interpreter as the
+    // reference's SYS runs it in its own process. The renderer first enters
+    // this program's directory (operation 42), so relative names resolve as
+    // in the reference; the environment and standard streams are those of
+    // the BBCSDL process, as in the reference (P20-C5).
+    system: Object.freeze({...call(['cstr'], 'runs a shell in the BBCSDL renderer process, in the program\'s directory'), shell: true})
 });
 
 /** Bytes a pointer parameter names, and whether the function writes them;

@@ -41,6 +41,11 @@ static void cb_raw_forget(const cb_var *items);
 static void cb_raw_restore_record(void *record);
 static void cb_raw_pending_var(cb_var *variable, int assigning);
 static void cb_raw_pending_array(const cb_array *array);
+#ifdef CB_HAS_SYSSTR
+static int cb_sysstr_ready;
+static void cb_sysstr_init(void);
+static cb_value cb_sysstr_value(int32_t selector);
+#endif
 #ifdef CB_HAS_STRUCTS
 /* Structures whose data is raw memory (struct views, below). */
 #define CB_STRUCT_VIEWS 1
@@ -278,6 +283,14 @@ static cb_raw_place cb_raw_resolve(uint64_t requested, size_t width, int binary,
                 cb_raw_commit(cb_memory_base, cb_eval_snapshot);
                 memcpy(cb_raw_host(cb_memory_base), cb_eval_accs, cb_eval_snapshot);
                 place.available = (size_t)(cb_memory_base + cb_eval_snapshot - a);
+            } else
+#endif
+#ifdef CB_HAS_SYSSTR
+            /* The five host string slots, [PAGE-&500, PAGE): readable and
+             * writable as in the reference, where they are BASIC memory. */
+            if (a >= cb_raw_page - 0x500u && a < cb_raw_page) {
+                cb_sysstr_init();
+                place.available = (size_t)(cb_raw_page - a);
             } else
 #endif
             {
@@ -1749,6 +1762,71 @@ static void cb_raw_sync_in(void) {
     for (at = 0; at < cb_raw_image_count; at++)
         for (i = 0; i < cb_raw_images[at]->count; i++) if (cb_raw_images[at]->valid[i]) cb_raw_decode(cb_raw_images[at], i);
 }
+
+`;
+
+/* Host strings as reference memory (P20-C5): PTR(@dir$) and ^@dir$. Placed
+ * after the host value runtime, whose cb_host_string gives each initial
+ * value. Until the program first takes such an address (or touches the
+ * slots), the values are read as before; from then on every read of the
+ * five strings goes through its descriptor, as the reference's does. */
+export const systemStringRuntime = String.raw`
+#ifdef CB_HAS_SYSSTR
+/* Index selector-1: @lib$ @dir$ @usr$ @tmp$ @cmd$. The descriptors are
+ * {uint32 offset from zero, int32 length}, as STR in BBC.h. */
+static struct { uint32_t offset; int32_t length; } cb_sysstr_desc[5];
+static const uint32_t cb_sysstr_below_page[5] = {0x400u, 0x500u, 0x300u, 0x200u, 0x100u};
+static int cb_sysstr_starting;
+static uintptr_t cb_sysstr_slot(int index) { return cb_raw_page - cb_sysstr_below_page[index]; }
+static void cb_sysstr_init(void) {
+    int i;
+    if (cb_sysstr_ready || cb_sysstr_starting) return;
+    cb_sysstr_starting = 1;
+    cb_raw_init();
+    for (i = 0; i < 5; i++) {
+        cb_value value = cb_host_string(i + 1);
+        cb_string *text = cb_text(value);
+        unsigned char *slot = cb_raw_host(cb_sysstr_slot(i));
+        /* The reference's slots hold 255 bytes and a NUL; @cmd$ beyond that
+         * moves PAGE, a layout compiled programs do not have. */
+        if (text->length > 255) cb_raw_refuse("a host string longer than 255 bytes does not fit its reference slot below PAGE", (uint64_t)cb_sysstr_slot(i));
+        cb_raw_commit(cb_sysstr_slot(i), 256);
+        if (text->length) memcpy(slot, text->data, text->length);
+        slot[text->length] = 0;
+        cb_sysstr_desc[i].offset = (uint32_t)(cb_sysstr_slot(i) - cb_raw_zero);
+        cb_sysstr_desc[i].length = (int32_t)text->length;
+        cb_release(value);
+        cb_raw_foreign_register(&cb_sysstr_desc[i], sizeof cb_sysstr_desc[i], 1);
+    }
+    cb_sysstr_ready = 1;
+    cb_sysstr_starting = 0;
+}
+/* bbeval.c loads(): the length bytes at zero + offset. */
+static cb_value cb_sysstr_value(int32_t selector) {
+    uint32_t offset = cb_sysstr_desc[selector - 1].offset;
+    int32_t length = cb_sysstr_desc[selector - 1].length;
+    unsigned char *bytes;
+    cb_value value;
+    if (length < 0 || length > 65535)
+        cb_raw_refuse("a host string descriptor holds a length outside 0 to 65535", (uint64_t)(uintptr_t)&cb_sysstr_desc[selector - 1]);
+    bytes = cb_allocate(length ? (size_t)length : 1);
+    if (length) cb_raw_read((uint64_t)(cb_raw_zero + offset), bytes, (size_t)length, 1);
+    value = cb_string_value(bytes, (size_t)length);
+    free(bytes);
+    return value;
+}
+/* PTR(@dir$): zero + the descriptor's offset (TPTRR). */
+static int64_t cb_sysstr_ptr(int32_t selector) {
+    cb_sysstr_init();
+    return cb_raw_as_value(cb_raw_zero + cb_sysstr_desc[selector - 1].offset);
+}
+/* ^@dir$: the descriptor itself, in this program's data like the
+ * reference's diradr/dirlen. Its address is host-assigned. */
+static int64_t cb_sysstr_address(int32_t selector) {
+    cb_sysstr_init();
+    return cb_raw_as_value((uintptr_t)&cb_sysstr_desc[selector - 1]);
+}
+#endif
 `;
 
 // ---- Parser helpers (called from Parser in index.mjs) ----
@@ -1799,6 +1877,8 @@ export function parseAddressOf(parser) {
     if (target.kind === 'operator' && rawUnaryOperators.has(target.value))
         return {kind: 'raw-address', target: parseRawUnary(parser), t};
     if (target.kind === 'name' && /^(?:PROC|FN)/.test(target.value)) return parseRoutineAddress(parser, t);
+    if (target.kind === 'sysvar' && Object.hasOwn(SYSTEM_STRING_SELECTORS, target.value))
+        return {kind: 'raw-address', target: systemStringTarget(parser), t};
     if (target.kind === 'sysvar')
         parser.error(`^ of system variable ${target.value} needs its own host layout`, target, 'unsupported-system-variable');
     if (target.kind !== 'name') parser.error('^ requires a variable', target, 'syntax');
@@ -1816,6 +1896,24 @@ export function parseAddressOf(parser) {
     }
     const variable = parseRawTarget(parser, '^');
     return {kind: 'raw-address', target: parseRawInfix(parser, variable), t};
+}
+
+// The host strings @lib$ @dir$ @usr$ @tmp$ @cmd$ (selectors as operation
+// 41's). In the reference each is a string variable whose descriptor
+// {offset, length} sits in the interpreter's data segment and whose bytes
+// are a 256-byte slot below PAGE (bbcsdl.c/bbccon.c: szLoadDir = PAGE-&500,
+// szLibrary -&400, szUserDir -&300, szTempDir -&200, szCmdLine -&100).
+// PTR(@dir$) and ^@dir$ give the program those addresses (P20-C5, the
+// TouchIDE @dir$ hand-over before CHAIN); the runtime models them in
+// cb_sysstr_* below.
+const SYSTEM_STRING_SELECTORS = Object.freeze({'@lib$': 1, '@dir$': 2, '@usr$': 3, '@tmp$': 4, '@cmd$': 5});
+function systemStringTarget(parser) {
+    const t = parser.tokens[parser.i++];
+    parser.hasSystemStrings = true;
+    parser.hasHostValues = true;
+    parser.hasOSCommands = true;
+    if (t.value === '@usr$') parser.readsUserDirectory = true;
+    return {kind: 'host-value', name: t.value, selector: SYSTEM_STRING_SELECTORS[t.value], endLine: t.line, t};
 }
 
 function parseRawTarget(parser, what) {
@@ -1847,6 +1945,11 @@ export function parsePtr(parser) {
         parser.i++;
         parser.expect(')');
         return {kind: 'refused-value', reason: `PTR(${target.value}) is the address of ${target.value}'s tokenised program text, which compiled programs do not have`, t: target};
+    }
+    if (target.kind === 'sysvar' && Object.hasOwn(SYSTEM_STRING_SELECTORS, target.value)) {
+        const system = systemStringTarget(parser);
+        parser.expect(')');
+        return {kind: 'raw-ptr', target: system, t};
     }
     if (target.kind === 'sysvar')
         parser.error(`PTR of system variable ${target.value} needs its own host layout`, target, 'unsupported-system-variable');
@@ -1933,6 +2036,8 @@ export function rawExpression(gen, e) {
         const address = rawAddress(gen, e);
         return gen.temp(`cb_raw_peek(${address}, ${e.type}, ${e.base ? 1 : 0})`);
     }
+    if (e.target?.kind === 'host-value')
+        return gen.temp(`cb_integer_value(cb_sysstr_${e.kind === 'raw-ptr' ? 'ptr' : 'address'}(${e.target.selector}))`);
     if (e.kind === 'raw-address') {
         const target = e.target;
         if (target.kind === 'raw-peek')
@@ -2029,4 +2134,18 @@ export function rawStaticBindings(gen) {
     }
     return ['static cb_var *cb_raw_static_binding(int index) {', '    switch (index) {', ...cases,
         '        default: return NULL;', '    }', '}'].join('\n');
+}
+
+/** CHAIN keeps @% and A%..Z% (stavar). Named ones are compiled variables;
+ * with raw memory an unnamed one is its bytes in the static block. */
+export function chainStatics(gen) {
+    const cases = ['        case 0: return cb_as_int32(cb_format_control.value);'];
+    for (let i = 1; i <= 26; i++) {
+        const c = gen.variables.get(String.fromCharCode(64 + i) + '%');
+        if (c) cases.push(`        case ${i}: return ${c}.defined ? cb_as_int32(${c}.value) : 0;`);
+    }
+    return ['static int32_t cb_chain_static(int index) {', '    switch (index) {', ...cases, '    default:',
+        '#ifdef CB_HAS_RAW_MEMORY',
+        '        { int32_t v; memcpy(&v, cb_raw_static_block.bytes + 4 * index, 4); return v; }',
+        '#else', '        return 0;', '#endif', '    }', '}'].join('\n');
 }
