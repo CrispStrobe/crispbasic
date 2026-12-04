@@ -46,7 +46,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "59ce47858a04f0db9f5d47189dc4fb8afadbf6f402e65a53ed23ade633b00d43"
+      "sha256": "d26a1c463992d8b75a5f975d66fece1f928531d52267fa8923f147f9b26a3697"
     },
     {
       "path": "src/compiler/os-command.mjs",
