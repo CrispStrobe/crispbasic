@@ -113,6 +113,7 @@ WHEN 19:r%(0)=@flags%:rc%=1
 WHEN 20
 IF LEN(text$)<1 THEN ERROR 254,"Invalid graphics key payload"
 OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
+WHEN 21
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 PROCrespond(seq%,0,rc%,"")

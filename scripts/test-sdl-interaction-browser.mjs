@@ -24,7 +24,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key', 'escape-trapped'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -172,8 +172,8 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 3);
-    assert.equal(runtime.capabilities.compiledGraphics.operations, 20);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 4);
+    assert.equal(runtime.capabilities.compiledGraphics.operations, 21);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -351,8 +351,13 @@ async function finished(page) {
 }
 
 async function marker(page, text) {
-    await page.waitForFunction(text => String.fromCharCode(...byteOutput()).includes(text) || window.failure,
-        text, {timeout: 15000});
+    try {
+        await page.waitForFunction(text => String.fromCharCode(...byteOutput()).includes(text) || window.failure,
+            text, {timeout: 15000});
+    } catch (cause) {
+        const seen = await page.evaluate(() => String.fromCharCode(...byteOutput())).catch(() => '?');
+        throw new Error(`marker ${JSON.stringify(text)} not printed; output so far ${JSON.stringify(seen)}`, {cause});
+    }
     assert.equal(await page.evaluate(() => window.failure), undefined);
 }
 
@@ -652,6 +657,36 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(cleanup, fixture);
         await bounded(reference.evaluate(() => disposeDisplay()), 'function-key reference disposal');
         record.cases.push({fixture, reference: expected, compiled: actual, cleanup});
+    });
+
+    verify(`${target} ON ERROR traps Escape during GET and INKEY as error 17`, async (record, t) => {
+        // Revision 4: with a handler active the host reports Escape (status
+        // 17) and the program raises it; the reference handler runs the same.
+        record.cases = [];
+        const fixture = 'escape-trapped', expected = 'firstE17:Escape\r\nsecondE17:Escape\r\n';
+        const reference = await open(t, fixture, {reference: true});
+        for (const text of ['first', 'second']) {
+            await marker(reference, text);
+            await reference.waitForTimeout(300);
+            await reference.keyboard.press('Escape');
+        }
+        const source = await finished(reference);
+        assert.equal(Buffer.from(source.stdout).toString('latin1'), expected);
+        await bounded(reference.evaluate(() => disposeDisplay()), 'trapped-Escape reference disposal');
+
+        const page = await open(t, fixture);
+        await page.evaluate(target => run(target), target);
+        const pending = operation => page.waitForFunction(operation => requests.some(request =>
+            request.operation === operation && !request.results && !request.failure), operation, {timeout: 5000});
+        await pending(4); await page.keyboard.press('Escape');
+        await pending(3); await page.keyboard.press('Escape');
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, source.stdout, 'complete binary output matches independent source');
+        assert.deepEqual(actual.requests.map(request => [request.operation, request.args, request.results]),
+            [[21, [1], []], [4, [], {status: 17}], [3, [60000], {status: 17}]]);
+        const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'trapped-Escape compiled disposal');
+        released(cleanup, fixture);
+        record.cases.push({fixture, reference: source, compiled: actual, cleanup});
     });
 
     verify(`${target} *ESC OFF queues Escape as 27 and *ESC ON restores interruption`, async (record, t) => {

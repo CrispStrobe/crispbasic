@@ -136,9 +136,10 @@ static void cb_platform_delay(int32_t milliseconds) {
 }
 #ifdef CB_GRAPHICS_HOST
 #ifdef _WIN32
-static void cb_platform_graphics_request(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
+static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
     (void)operation; (void)args; (void)arg_count; (void)results; (void)result_count;
     cb_fail("native graphics pipe transport requires a POSIX host");
+    return 0;
 }
 #else
 #include <unistd.h>
@@ -185,7 +186,7 @@ static int32_t cb_gfx_get_i32(const unsigned char *src) {
     uint32_t u = (uint32_t)src[0] | ((uint32_t)src[1] << 8) | ((uint32_t)src[2] << 16) | ((uint32_t)src[3] << 24);
     return (int32_t)u;
 }
-static void cb_platform_graphics_request(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
+static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
     unsigned char hdr[28], rhdr[12];
     int32_t payload_bytes, status, rcount, i;
     if (fflush(stdout) == EOF) cb_fail("cannot flush standard output before graphics request");
@@ -232,6 +233,8 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
         cb_fail("graphics host pipe protocol mismatch");
     status = cb_gfx_get_i32(rhdr + 4);
     rcount = cb_gfx_get_i32(rhdr + 8);
+    /* 17: the host reported Escape (revision 4); no results follow. */
+    if (status == 17 && rcount == 0) return 17;
     if (status != 0) cb_fail("graphics host request failed");
     if (rcount != result_count) cb_fail("graphics host result count mismatch");
     if (result_count > 0) {
@@ -240,6 +243,7 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
             cb_fail("graphics host result read failed");
         for (i = 0; i < result_count; i++) results[i] = cb_gfx_get_i32(rbuf + i * 4);
     }
+    return 0;
 }
 #endif /* POSIX native graphics */
 #endif /* CB_GRAPHICS_HOST */

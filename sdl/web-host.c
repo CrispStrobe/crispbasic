@@ -19,7 +19,7 @@ extern void getcsr(int *, int *), mouse(int *, int *, int *);
 extern void mouseon(int), mouseoff(void), mouseto(int, int);
 extern void sound(short, signed char, unsigned char, unsigned char), quiet(void);
 extern void envel(signed char *);
-extern void trap(void), crisp_sdl_stream_notify_exit(int);
+extern void trap(void), crisp_sdl_stream_notify_exit(int), error(int, const char *);
 extern jmp_buf env;
 
 /* SDL 2.28.4 uses the literal selector #canvas. Bind that selector inside this
@@ -52,12 +52,20 @@ static int32_t crisp_request_buffer[20];
 static unsigned char crisp_request_bytes[CRISP_SDL_REQUEST_TEXT_CAPACITY + 4];
 static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
+/* Revision 4 Escape reporting. While the compiled program has an error
+ * handler it turns report mode on (operation 21). Upstream trap() still
+ * detects and acknowledges Escape exactly as the reference does (clear the
+ * flag, flush the keyboard queue, quiet(), close *EXEC) and raises error 17;
+ * crisp_sdl_stream_run catches that jump and completes the current or next
+ * request with status 17 (crisp_request_buffer[19]) instead of ending. */
+static int crisp_escape_report, crisp_escape_pending;
+static volatile int crisp_request_running;
 static uint32_t crisp_dispatch_active;
 static SDL_threadID crisp_dispatch_thread;
-static const unsigned char crisp_request_counts[20][2] = {
+static const unsigned char crisp_request_counts[21][2] = {
     {2,1}, {2,1}, {1,1}, {0,1}, {0,3}, {1,0},
     {4,0}, {14,0}, {0,0}, {1,0}, {0,0}, {2,0},
-    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}, {1,0}, {0,1}, {0,0}
+    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}, {1,0}, {0,1}, {0,0}, {1,0}
 };
 /* The pinned interpreter's Boolean flags byte. Its ESCDIS bit is the state
  * that *ESC ON/OFF changes; putkey() then queues byte 27 instead of setting
@@ -103,6 +111,23 @@ static int crisp_request_key(int32_t wait, int indefinitely) {
 
 static void crisp_request_run(void) {
     int32_t *a = crisp_request_buffer, *r = crisp_request_buffer + 16;
+    r[0] = r[1] = r[2] = r[3] = 0;
+    if (crisp_request_operation == 21 && !a[0] && crisp_escape_pending) {
+        /* The handler is gone: an Escape still pending ends the program as
+         * an untrapped error 17, exactly as without report mode. */
+        crisp_escape_report = crisp_escape_pending = 0;
+        error(17, NULL);
+    }
+    if (crisp_request_operation == 21) crisp_escape_report = a[0] != 0;
+    if (crisp_escape_report && crisp_escape_pending) {
+        /* An Escape that arrived between requests interrupts the statement
+         * that issues the next request, before it takes effect. */
+        crisp_escape_pending = 0;
+        r[3] = 17;
+        __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+        return;
+    }
+    crisp_request_running = 1;
     /* A display event is also a fence for earlier queued oswrch commands.
      * Input/timing/audio must observe preceding drawing just like readback. */
     if (crisp_request_operation != 1 && crisp_request_operation != 2 &&
@@ -149,6 +174,7 @@ static void crisp_request_run(void) {
         case 20: {
             /* As bbccli.c *KEY: replace slot n with malloc'd parsed bytes
              * plus a NUL, or leave it empty for an empty definition. */
+            if (crisp_request_bytes[0] < 1 || crisp_request_bytes[0] > 24) break;
             char **slot = CRISP_SDL_KEYSTR + crisp_request_bytes[0];
             free(*slot); *slot = NULL;
             if (crisp_request_length > 1) {
@@ -160,7 +186,9 @@ static void crisp_request_run(void) {
             }
             break;
         }
+        case 21: break;
     }
+    crisp_request_running = 0;
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
 }
 
@@ -223,7 +251,16 @@ int crisp_sdl_stream_run(void) {
      * BASIC evaluator owns this jump target in source mode; the compiled
      * bridge establishes its own target without running a BASIC program. */
     const int trapped = setjmp(env);
-    if (trapped) {
+    if (trapped == 17 && crisp_escape_report && !crisp_request_cancelled()) {
+        /* trap() has acknowledged the Escape. Report it to the compiled
+         * program and keep dispatching, as a trapped BASIC error would. */
+        if (crisp_request_running) {
+            crisp_request_running = 0;
+            crisp_request_buffer[16] = crisp_request_buffer[17] = crisp_request_buffer[18] = 0;
+            crisp_request_buffer[19] = 17;
+            __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+        } else crisp_escape_pending = 1;
+    } else if (trapped) {
         return crisp_sdl_stream_finish(crisp_request_cancelled() ? 130 :
             trapped > 0 && trapped < 256 ? trapped : 1);
     }
@@ -248,14 +285,14 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 3; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 4; }
 EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_request_bytes_buffer(void) { return crisp_request_bytes; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_bytes_capacity(void) { return CRISP_SDL_REQUEST_TEXT_CAPACITY; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation < 1 || operation > 20 || (operation == 16 || operation == 20
+    if (operation < 1 || operation > 21 || (operation == 16 || operation == 20
         ? arguments < (operation == 20) || (uint32_t)arguments > (operation == 20 ? 1024u : CRISP_SDL_REQUEST_TEXT_CAPACITY)
         : arguments != crisp_request_counts[operation - 1][0]) ||
         results != crisp_request_counts[operation - 1][1]) return -1;

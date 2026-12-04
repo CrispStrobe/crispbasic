@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
-import {GRAPHICS_ABI_REVISION, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
+import {GRAPHICS_ABI_REVISION, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
@@ -320,6 +320,11 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         await delay();
                     }
                     const incoming = view();
+                    // Revision 4: word 19 is the request status (17: Escape
+                    // reported while ESCAPE_REPORT is on). Older packs leave it 0.
+                    const requestStatus = requestRevision() >= 4 ? incoming.getInt32(pointer + 76, true) : 0;
+                    if (requestStatus === GRAPHICS_STATUS_ESCAPE) return {status: GRAPHICS_STATUS_ESCAPE};
+                    if (requestStatus !== 0) throw error('invalid-runtime', 'SDL graphics request returned an invalid status');
                     return Array.from({length: shape.resultsCount}, (_, index) => incoming.getInt32(pointer + 64 + index * 4, true));
                 }).catch(failure => { fail(failure); throw failure; }).finally(() => {
                     queuedRequests--; queuedBytes -= requestBytes;

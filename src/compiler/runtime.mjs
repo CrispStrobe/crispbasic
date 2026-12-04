@@ -1933,6 +1933,32 @@ static void cb_report_print(void) {
     if (cb_err_report) cb_bytes(cb_err_report->data, cb_err_report->length);
 }
 #endif
+#ifdef CB_GRAPHICS_HOST
+/* Every compiled graphics request. With error trapping, the host's Escape
+ * report mode (operation 21, revision 4) follows whether a handler is
+ * active, so an Escape is raised here as BASIC error 17 for ON ERROR. A
+ * program without a handler never sends operation 21: the host then ends it
+ * on Escape exactly as before. */
+static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
+    int32_t arg_count, int32_t *results, int32_t result_count) {
+    int32_t status;
+#ifdef CB_HAS_ERROR_TRAPPING
+    static int32_t reporting = 0;
+    static const unsigned char escape[] = "Escape";
+    const int32_t wanted = cb_err_top != NULL;
+    if (wanted != reporting) {
+        reporting = wanted;
+        status = cb_platform_graphics_call(21, &wanted, 1, NULL, 0);
+        if (status == 17) cb_raise_error(17, escape, sizeof escape - 1);
+    }
+#endif
+    status = cb_platform_graphics_call(operation, args, arg_count, results, result_count);
+#ifdef CB_HAS_ERROR_TRAPPING
+    if (status == 17 && cb_err_top) cb_raise_error(17, escape, sizeof escape - 1);
+#endif
+    if (status != 0) cb_fail("graphics host reported Escape without an error handler");
+}
+#endif
 static void cb_basic_error(int32_t code,cb_value message){
     cb_string *s=cb_text(message);
     /* BBCSDL uses negative codes and 256 for normal process termination.

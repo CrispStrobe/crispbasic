@@ -42,7 +42,7 @@ test('operations 17 and 18 are revision 3 with one argument and no result', () =
     assert.equal(GRAPHICS_OPERATIONS.SYS_FLAGS, 18);
     for (const operation of [17, 18]) assert.deepEqual(graphicsOperation(operation), {argumentsCount: 1, resultsCount: 0});
     assert.deepEqual([1, 12, 13, 16, 17, 18].map(graphicsOperationRevision), [1, 1, 2, 2, 3, 3]);
-    assert.throws(() => graphicsOperation(21), RangeError);
+    assert.throws(() => graphicsOperation(22), RangeError);
 });
 
 test('*ESC compiles to one ordered Escape-state request with the reference value', () => {

@@ -58,7 +58,7 @@ now reaches statement parsing at SDLIDE 14:1, `*ESC OFF`. All 37 routes per IDE
 still refuse. TouchIDE continues to stop at its physical 397:64 join.
 The [Escape-state slice](../validation/ide-escape-20261204/README.md) compiles
 `*ESC ON/OFF`, `*SYS n`, `*KEY n text` and `@flags%` reads as graphics
-operations 17–20 (revision 3). SDLIDE's first refusal moves to
+operations 17–20 (revision 3); Escape under `ON ERROR` is error 17 (revision 4). SDLIDE's first refusal moves to
 `HIMEM = PAGE + &1000000` at 17:1 on all 37 routes; TouchIDE is unchanged.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
@@ -184,10 +184,10 @@ and resource ownership. An explicitly declared external runtime may execute
 the user's edited BASIC program when that is the supported original workflow;
 it must not replace independent compilation of the IDE itself.
 
-The SDLIDE Escape-key control at 14:1 now compiles (operation 17). Escape
-enabled during a request still ends the compiled program through its host
-rather than raising a trappable error 17; specify that before relying on
-interruption. `@flags%` now reads the host word, which the dialog's save
+The SDLIDE Escape-key control at 14:1 now compiles (operation 17). With a
+handler active, Escape is reported as trappable error 17 (revision 4,
+operation 21; see the graphics ABI document), observed at the next graphics
+request. `@flags%` now reads the host word, which the dialog's save
 and conditional restore (4881–4942) need; those lines have other
 constructs that are not yet checked. The message box saves that
 value at 4881, disables Escape after a colon at 4885, and conditionally

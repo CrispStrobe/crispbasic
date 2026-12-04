@@ -58,7 +58,9 @@ function graphicsCallbacks(channel, envelope) {
         Atomics.store(reply, 0, 0);
         send({...envelope, type: 'graphics', sequence: ++sequence, operation, args});
         while (Atomics.load(reply, 0) === 0) Atomics.wait(reply, 0, 0);
-        if (Atomics.load(reply, 0) !== 1) throw new Error('Graphics host rejected the request');
+        const state = Atomics.load(reply, 0);
+        if (state === 2) return {status: 17};
+        if (state !== 1) throw new Error('Graphics host rejected the request');
         return Array.from(reply.slice(1, 1 + resultsCount));
     }};
 }

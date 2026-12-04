@@ -61,6 +61,7 @@ its own documented device behavior.
 | 18 | `*SYS n` | the low byte of the C `%i` value | none |
 | 19 | `@flags%` | none | the host's little-endian `@flags%` word |
 | 20 | `*KEY n text` | raw bytes: key number 1–24, then the parsed definition | none |
+| 21 | (runtime) Escape report mode | 1 while an error handler is active, else 0 | none |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
@@ -68,12 +69,13 @@ application memory or calling a provider. Fixed arrays remain bounded by
 fourteen arguments and three result values. The 65,536-byte text limit is an
 explicit graphics-host resource bound: longer strings fail, never truncate.
 
-Operations 1–12 are revision 1; revision 2 appends 13–16 and revision 3
-appends 17–20. The current SDL pack source
-advertises `compiledGraphics: {version: 1, revision: 3, operations: 20,
+Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
+appends 17–20 and revision 4 appends 21. The current SDL pack source
+advertises `compiledGraphics: {version: 1, revision: 4, operations: 21,
 maxArguments: 14, maxTextBytes: 65536, maxResults: 3, ordered: true}` in its
-verified build receipt. `_crisp_sdl_request_revision()` returns 3; a
-revision-2 pack refuses operations 17–20 before its mailbox is touched. An older
+verified build receipt. `_crisp_sdl_request_revision()` returns 4; a
+revision-3 pack refuses operation 21, and a revision-2 pack refuses 17–21,
+before the mailbox is touched. An older
 pack with request exports but no revision export is revision 1; it can still
 serve operations 1–12. `createSDLStream().supportsOperation(op)` identifies
 supported operations and refuses unknown revisions or unavailable operations
@@ -220,10 +222,43 @@ them is refused too.
 
 Operation 17 sets or clears the host interpreter's ESCDIS bit. With Escape
 disabled, the pinned key handler queues byte 27 for `GET`/`INKEY` instead
-of raising the Escape condition. With Escape enabled, an Escape key during a
-host request still terminates the compiled program through the host
-(`escape` in the SDL stream, a nonzero native status); it is not yet a
-trappable BASIC error 17.
+of raising the Escape condition.
+
+## Escape as BASIC error 17 (revision 4)
+
+With Escape enabled, the reference raises error 17 at the next statement,
+and `ON ERROR` can trap it. A compiled program with error trapping keeps the
+host's Escape *report mode* (operation 21) equal to "a handler is active".
+It syncs the mode immediately before a request, so a program without
+`ON ERROR` never sends operation 21 and keeps the revision-3 behavior: the
+host ends it with exit 17 (`escape` in the SDL stream).
+
+In report mode the SDL host still runs the pinned `trap()`, so Escape is
+detected and acknowledged exactly as in the reference: the flag is cleared,
+the keyboard queue flushed, sound quietened and the `*EXEC` channel closed.
+The host catches the resulting error-17 jump instead of ending:
+
+- If a request was running (`GET`, `INKEY`, `WAIT`, a blocked `SOUND`),
+  that request completes at once with status 17 and no results.
+- Otherwise the Escape is pending, and the next request completes with
+  status 17 before it takes effect.
+- Turning report mode off with an Escape still pending raises the
+  original untrapped error 17.
+
+Status 17 travels as word 19 of the SDL mailbox, as `{status: 17}` from an
+`onGraphics` provider (`graphicsReply()`), as state 2 in the worker reply
+channel, as import return value 17, and as response status 17 on the native
+pipe. The program then raises BASIC error 17 with `REPORT$` "Escape" through
+its normal error machinery.
+
+Two differences remain, and both are inherent in a compiled program running
+apart from its host:
+
+- Escape is observed at the program's next graphics request, not at the
+  next statement. Output written between the key press and that request is
+  still displayed.
+- The native SDL dispatcher accepts operation 21 but does not yet report.
+  Escape still ends a native program, as in revision 3.
 
 
 `tests/compiler-graphics-core.test.mjs` verifies target boundaries, parser
