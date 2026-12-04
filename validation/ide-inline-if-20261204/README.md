@@ -28,7 +28,7 @@ programs run on both locked references, including exploratory unsupported
 forms. The exact former block-core inline refusal is additionally preserved
 as an accepted fixture after two independent reference executions.
 
-The checked-in inventory contains 62 accepted fixtures (38 compact candidates)
+The checked-in inventory contains 63 accepted fixtures (39 compact candidates)
 and 12 observed refusal fixtures. It covers both truth values, optional
 THEN/ELSE, outer false-block skipping, argument order, array-reference FNsearch,
 RETURN copyback, numeric members and exact error/caller/callee records.
@@ -48,12 +48,56 @@ Local checkpoint evidence:
 | Source suite | 465 passed, one explicit platform skip |
 | Unchanged IDE audit | 74 refusals, zero emitted C |
 
-The adjacent logs and `checkpoint-inputs.json` identify this source stage.
-Complete compiler/native/WASM regression and actual generated-WASM/browser
-execution remain in progress at this checkpoint. The actual-artifact scripts
-now require 56 applications with error trapping, 40 without, retaining all
-earlier fixtures and adding skipped-call, array/RETURN and copyback/error
-inline anchors on both WASM targets.
+The adjacent logs and `checkpoint-inputs.json` identify the first source
+checkpoint, `a14ee688`. Later evidence is kept separately below.
+
+## Complete execution at the first checkpoint
+
+The full compiler suite completes with 2,705 passes, 39 explicit tool/platform
+skips and one LeakSanitizer/ptrace host failure in the debugger test. That same
+test fails identically on unchanged `d719fac`; both original logs are retained.
+No sanitizer or test timeout is disabled in the repository gate.
+
+The [actual generated-WASM record](generated-wasm/INLINE-WASM-RESULTS.md)
+contains 56 fresh Emscripten 3.1.64 applications, 224 direct/owned-worker
+executions, 38 independent Node-WASI runs and 18 logical-board traces. Each of
+Chromium 151.0.7922.34, Firefox 153.0 and WebKit 26.5 passes 58 tests and 224
+application executions against the same manifest. All 69 source fingerprints
+and artifact hashes stay unchanged. The complete original BAS/C/WASM/build
+and execution receipts are saved in the accompanying archive; download
+failures and the exact supported browser overrides remain in the setup record.
+
+The [ownership check](ownership/README.md) independently anchors four repeated
+PROC programs on both interpreters, then executes both C profiles under
+ASan/UBSan. Eight allocation comparisons remain stable from one to 25
+iterations, including RETURN copyback, skipped calls and caught truth/body
+errors. Nonzero process-end counts are reported as observed. The host also
+fails LeakSanitizer on a separate leak-free control; this evidence uses the
+existing `detect_leaks=0` host accommodation with independent allocation
+counters, without changing production tests or the hosted sanitizer gate.
+
+## Preserved legacy-fixture migration
+
+The first full native-reference suite finishes with 1,651 passes and one
+failure: the old general-continuation suite still expects this newly supported
+source to refuse:
+
+```basic
+IF 1+\
+\0 PRINT "yes"
+END
+```
+
+The exact source is preserved as `legacy-inline-simple`, after both pinned
+interpreters independently print `yes` plus CRLF. Only that obsolete negative
+entry is removed; every other malformed-shape check remains. The new fixture
+passes both references and all three native C profiles (five focused tests).
+The original failed native log and its complete receipt are retained under
+`first-full-parity`. An automatically started WASM attempt was deliberately
+interrupted before this correction and is explicitly not counted as complete.
+Compiler/runtime/platform source and every selected generated-WASM application
+are unchanged by the migration. Fresh full parity and exact-artifact replay
+are required for this corrected test composition.
 
 ## Unchanged IDE audit
 

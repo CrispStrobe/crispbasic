@@ -419,6 +419,13 @@ export const inlineIfContinuationCases = [
         "source": "10 IF 1+\\\n70 \\0 THEN PRINT \"wrong\"\n150 END\n",
         "output": "wrong\r\n",
         "compact": true
+    },
+    {
+        "id": "legacy-inline-simple",
+        "name": "original general-continuation refusal now has exact inline output",
+        "source": "IF 1+\\\n\\0 PRINT \"yes\"\nEND\n",
+        "output": "yes\r\n",
+        "compact": true
     }
 ];
 

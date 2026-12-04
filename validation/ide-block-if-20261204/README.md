@@ -44,7 +44,27 @@ Local Linux checks on the repaired working tree:
 - `node --test .github/tests/*.test.mjs`: 114 passed, zero skips.
 
 The adjacent logs preserve these observations. They do not establish Windows
-execution. Fresh native/WASM replay and the complete 27-job current-head and
-current-main gate remain required for the repaired composition. The next
-compiler slice is SDLIDE's continued inline IF at physical 1880:67;
+execution. The complete 27-job current-head/current-main gate remains required
+for the repaired composition.
+
+## Completed exact-source replay
+
+The [recovered local receipts](recovered-local/recovery-results.json) bind a
+fresh frozen `d719fac` worktree to 132 core checks, 42 native-reference and
+42 WASM-reference comparisons, all passing without skips. The computed jump
+guard now has actual C execution with UBSan. Full native and WASM-reference
+suites pass 1,578 and 1,467 tests respectively. Counts overlap; the focused
+216 tests include compilation/refusal checks as well as runtime comparisons.
+
+A fresh native interpreter build verifies all locked inputs. A fresh exact
+Emscripten 3.1.64 interpreter build is byte-identical to the authenticated #81
+hosted artifact, after verifying local/upstream input and notice hashes. The
+provenance and original compressed logs are retained alongside the receipts;
+`files.json` maps stored archives to their original byte hashes.
+
+The unchanged Intel macOS timeout fixture passes separately on Linux with its
+original ASan/UBSan settings. That observation does not qualify macOS. The
+earlier interrupted WASM process failure was not reproduced in sequential
+replay, and its original cause remains unknown. The next compiler slice at
+1880:67 is recorded [separately](../ide-inline-if-20261204/README.md);
 whole-IDE independent compilation remains unsupported.
