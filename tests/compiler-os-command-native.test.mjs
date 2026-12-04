@@ -130,7 +130,7 @@ test('commands outside the compiled subset are refused at run time by their reso
     t.after(() => rm(root, {recursive: true, force: true}));
     const cc = process.env.CRISP_BASIC_C99_CC || 'gcc';
     for (const [command, pattern] of [
-        ['HEX 64', /\*HEX 64 changes/], ['FLOAT 64', /\*FLOAT 32, 64 and 80/], ['LOWERCASE ON', /\*LOWERCASE ON/],
+        ['HEX 64', /\*HEX 64 changes/], ['FLOAT 64', /\*FLOAT 32, 64 and 80/],
         ['REFRESH', /\*REFRESH needs the graphics host/], ['TYPE x', /\*TYPE is outside/], ['QUIT', /\*QUIT ends/]]) {
         // Trapping is active: a refusal is a compiler boundary, never a BASIC error.
         const source = `ON ERROR PRINT "trapped":END\nPRINT "before"\nc$="${command}":OSCLI c$\nPRINT "after"\n`;

@@ -66,10 +66,13 @@ test('settings admit only the default state; other values follow the reference o
     for (const [name, argument, action] of [['hex', '32', 'noop'], ['hex', '0x20', 'noop'], ['hex', '040', 'noop'],
         ['hex', '64', 'refuse'], ['hex', '7', 'run'], ['hex', '', 'run'], ['hex', '2147483648', 'refuse'],
         ['float', '40', 'noop'], ['float', '64', 'refuse'], ['float', '80', 'refuse'], ['float', '32', 'refuse'],
-        ['float', '41', 'run'], ['lowercase', 'OFF', 'noop'], ['lowercase', 'off', 'noop'], ['lowercase', '', 'refuse'],
-        ['lowercase', 'ON', 'refuse'], ['lowercase', '123456789', 'refuse'], ['tv', '255', 'noop'],
+        ['float', '41', 'run'], ['lowercase', 'OFF', 'lowercase'], ['lowercase', 'off', 'lowercase'], ['lowercase', '', 'lowercase'],
+        ['lowercase', 'ON', 'lowercase'], ['lowercase', '123456789', 'refuse'], ['tv', '255', 'noop'],
         ['run', 'x', 'run'], ['bye', '', 'refuse'], ['quit', '', 'refuse'], ['type', 'x', 'refuse'], ['font', 'x', 'run'], ['cd', 'x', 'run']])
         assert.equal(classifyOSCommand(name, argument).action, action, `${name} ${argument}`);
+    // bbccli.c onoff(): an optional O, then %x; zero (or no digits) is ON.
+    for (const [argument, on] of [['OFF', false], ['off', false], ['', true], ['ON', true], ['O', true], ['1', false], ['0', true]])
+        assert.equal(classifyOSCommand('lowercase', argument).on, on, argument);
     assert.equal(classifyOSCommand('hex', undefined).action, 'run');
 });
 
@@ -112,7 +115,7 @@ test('star commands compile by family on each route', () => {
         refuses(source, 'unsupported-os-command', 1, 1, {target: 'wasm32-wasi'}, /RUN launches a host process; only the native target/);
     }
     for (const [source, message] of [
-        ['*HEX 64\n', /\*HEX 64/], ['*FLOAT 64\n', /\*FLOAT 64/], ['*LOWERCASE\n', /LOWERCASE ON/], ['*QUIT\n', /QUIT ends/],
+        ['*HEX 64\n', /\*HEX 64/], ['*FLOAT 64\n', /\*FLOAT 64/], ['*QUIT\n', /QUIT ends/],
         ['*TYPE x\n', /TYPE prints/], ['*COPY a b\n', /COPY/], ['*. \n', /DIR/], ['*BYE\n', /BYE/]])
         refuses(source, 'unsupported-os-command', 1, 1, native, message);
     // *FONTX is the font command with argument X, as in the reference.
