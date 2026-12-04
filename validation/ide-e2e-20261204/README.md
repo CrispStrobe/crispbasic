@@ -221,6 +221,7 @@ interpreter IDE and to compiled programs using the same renderer.
 drawing with a dummy video driver. Use `--hidden-cocoa` to capture it with the
 normal macOS renderer while keeping the window hidden. Add
 `--readable-menus --fast-menus` to capture the packaged SDLIDE variant.
+`--all` captures all six top-level menus. Add `--dark` for dark mode.
 
 ## Menu timing on macOS arm64
 
@@ -264,6 +265,13 @@ Run menu, down from 142 ms for the prior in-process editor. The first menu
 frame matched the reference build pixel for pixel. The hidden-Cocoa File
 and Run captures also matched the readable-menu build pixel for pixel.
 
+Three headless launches per package measured median startup of 1.90 s for
+compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
+compiled and 0.41 s interpreted. Timing starts at process launch and ends at
+the first editor status text. The compiled SDLIDE preview also opens the
+fixture, so the launch comparison includes the previews' different initial
+states.
+
 ```sh
 node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only
 node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
@@ -275,8 +283,18 @@ node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
 
 The verifier uses the dummy video driver. Set `CRISPBASIC_IDE_EDIT=1` to
 edit and save the fixture before launching it. Set `CRISPBASIC_IDE_NEW_FILE=1`
-for the TouchIDE starter-file scenario, or `CRISPBASIC_IDE_PROFILE=1`
-for SDLIDE menu timing by renderer operation.
+for the TouchIDE starter-file scenario. `CRISPBASIC_IDE_FILES=1` checks
+rename, copy, delete, paste and new folder on a disposable TouchIDE fixture.
+`CRISPBASIC_IDE_UI=1` captures SDLIDE dark mode and a populated keyword
+tooltip. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
+commands, Stop and Run after debugging. `CRISPBASIC_IDE_PROFILE=1` records
+SDLIDE menu timing by renderer operation.
+
+The Apple silicon in-process SDLIDE preview gives BBCSDL's debugger timers
+an executable mapping while keeping interpreter data writable. It checks the
+pinned debugger library before making the adjustment. The bundled runtime
+receipt records the adjusted library's digest. The preview launcher shares a
+private BASIC temporary directory with each IDE's child interpreters.
 
 ## Finder previews on macOS
 

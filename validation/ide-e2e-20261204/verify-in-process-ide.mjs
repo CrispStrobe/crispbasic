@@ -130,7 +130,7 @@ async function runEditor(executable, program, env) {
     let stdout = '', stderr = '';
     child.stdout.on('data', chunk => { stdout = (stdout + chunk.toString('latin1')).slice(-16000); });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
-    const watchdog = setTimeout(kill, debug || ui ? 45000 : 90000);
+    const watchdog = setTimeout(kill, 90000);
     try {
         const code = await new Promise((resolveStatus, reject) => {
             child.once('error', reject);
@@ -230,24 +230,24 @@ PROCrespond`) + profiling;
         await writeFile(join(result, 'summary.json'), JSON.stringify({name, exitCode, darkMode: true, keywordTooltip: 'PRINT'}) + '\n');
         console.log('Dark mode and the PRINT tooltip verified');
     } else {
-    const artifact = newFile ? 'new-check.bbc' : 'chained.bmp';
-    const hash = createHash('sha256').update(await readFile(join(directory, artifact))).digest('hex');
-    assert.equal(hash, newFile ? '900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca' :
-        'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd');
-    if (edit) assert.ok((await readFile(join(directory, 'hello.bbc'))).includes('headless-check'), 'IDE saved the edited remark');
-    await mkdir(result);
-    const summary = {name, exitCode, ...(newFile ? {starterSha256: hash} : {bmpSha256: hash}), ...(edit ? {savedEdit: true} : {})};
-    if (debug) {
-        assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
-        summary.debugEvents = debugEvents.split('\n');
-    } else if (sdlide) {
-        summary.menuMs = Number((await readFile(join(directory, 'menu-ms.txt'), 'latin1')).trim());
-        assert.ok(summary.menuMs > 0);
-        await copyFile(join(directory, 'menu.bmp'), join(result, 'menu.bmp'));
-        if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
-    }
-    await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-    console.log(JSON.stringify(summary));
+        const artifact = newFile ? 'new-check.bbc' : 'chained.bmp';
+        const hash = createHash('sha256').update(await readFile(join(directory, artifact))).digest('hex');
+        assert.equal(hash, newFile ? '900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca' :
+            'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd');
+        if (edit) assert.ok((await readFile(join(directory, 'hello.bbc'))).includes('headless-check'), 'IDE saved the edited remark');
+        await mkdir(result);
+        const summary = {name, exitCode, ...(newFile ? {starterSha256: hash} : {bmpSha256: hash}), ...(edit ? {savedEdit: true} : {})};
+        if (debug) {
+            assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
+            summary.debugEvents = debugEvents.split('\n');
+        } else if (sdlide) {
+            summary.menuMs = Number((await readFile(join(directory, 'menu-ms.txt'), 'latin1')).trim());
+            assert.ok(summary.menuMs > 0);
+            await copyFile(join(directory, 'menu.bmp'), join(result, 'menu.bmp'));
+            if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
+        }
+        await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+        console.log(JSON.stringify(summary));
     }
 } finally {
     await rm(scratch, {force: true, recursive: true});

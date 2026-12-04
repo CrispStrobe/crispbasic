@@ -26,7 +26,7 @@ export function macOSArm64Debugger(bytes) {
         '\xcd' // ENDIF
     ].map(line);
     const records = [];
-    let previous = '', stackByte = false, callback = false;
+    let previous = '', stackByte = false, callback = false, paused = false, bounds = false, completeCommand = false;
     for (let offset = 0; bytes[offset]; offset += bytes[offset]) {
         const record = bytes.subarray(offset, offset + bytes[offset]);
         const text = record.subarray(3, -1).toString('latin1');
@@ -36,13 +36,32 @@ export function macOSArm64Debugger(bytes) {
             records.push(line('add x1, sp, #104'));
             stackByte = true;
         }
+        if (previous === '.L6:' && text === 'ldr x8, putevt') {
+            // A queued memusage procedure can take the next TRACE STEP in
+            // place of the debugged program. Keep it out of paused sessions.
+            records.push(...['ldr x8, flags', 'ldrb w0, [x8]', 'tst w0, #6', 'b.ne L98'].map(line));
+            paused = true;
+        }
         if (text === '\xf4 Timer(s):') {
             records.push(...relocate);
             callback = true;
         }
-        records.push(record);
+        if (text === 'blr x4 ; SDL_RWread') {
+            // SDLIDE writes two integers. If its file is open but not yet
+            // flushed, retry on the next tick instead of consuming it.
+            records.push(record, ...['cmp w0, #2', 'b.eq L97', 'ldr x1, [x20, #32]',
+                'mov x0, x20', 'blr x1', 'b L2', '.L97:'].map(line));
+            completeCommand = true;
+        } else if (text === ']^L% = ]^P% + &500') {
+            // In the pinned desktop host there are &700 bytes between the
+            // start of this workspace and the first path buffer.
+            records.push(line(']^L% = ]^P% + &600'));
+            bounds = true;
+        } else {
+            records.push(record);
+        }
         previous = text;
     }
-    if (!stackByte || !callback) throw new Error('BBCSDL debugger callback layout has changed');
+    if (!stackByte || !callback || !paused || !bounds || !completeCommand) throw new Error('BBCSDL debugger callback layout has changed');
     return Buffer.concat([...records, Buffer.from([0, 255, 255])]);
 }

@@ -30,7 +30,7 @@ export function readableSDLIDEMenus(source) {
         throw new Error('Locked SDLIDE menu drawing no longer matches the contrast adjustment');
     // Use solid foreground colours so anti-aliased disabled glyphs remain legible.
     const adjusted = menu.replace(text, text.replace('ELSE\n',
-        'ELSE\nIF m%(I%) AND &1000 THEN GCOL COL_BORDERS ELSE GCOL COL_GUITEXT\n'))
+        'ELSE\nIF m%(I%) AND &1000 THEN\nIF Darkmode% THEN GCOL COL_DISABLED ELSE GCOL COL_BORDERS\nELSE\nGCOL COL_GUITEXT\nENDIF\n'))
         .replace(overlay, '');
     return source.slice(0, start) + adjusted + source.slice(end);
 }

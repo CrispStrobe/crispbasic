@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
-// Capture SDLIDE's locked File and Run menus without a desktop window.
+// Capture SDLIDE's menus without putting a window on the desktop.
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -13,8 +13,8 @@ import {prepareSource} from '../../src/source.mjs';
 
 const [pack, out, ...flags] = process.argv.slice(2);
 const cocoa = flags.includes('--hidden-cocoa');
-if (!pack || !out || flags.some(flag => !['--hidden-cocoa', '--readable-menus', '--fast-menus'].includes(flag)))
-    throw new Error('Usage: sdlide-menu-images.mjs STAGED_RUNTIME NEW_OUTPUT_DIRECTORY [--hidden-cocoa] [--readable-menus] [--fast-menus]');
+if (!pack || !out || flags.some(flag => !['--hidden-cocoa', '--readable-menus', '--fast-menus', '--all', '--dark'].includes(flag)))
+    throw new Error('Usage: sdlide-menu-images.mjs STAGED_RUNTIME NEW_OUTPUT_DIRECTORY [--hidden-cocoa] [--readable-menus] [--fast-menus] [--all] [--dark]');
 const runtime = resolve(pack), output = resolve(out);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const {bbcSDL} = JSON.parse(await readFile(new URL('../../ide/upstream.lock.json', import.meta.url)));
@@ -24,6 +24,11 @@ assert.equal(digest(bytes), entry.sha256);
 const original = decodeInterpreterSource(bytes, {filename: entry.path});
 let source = flags.includes('--readable-menus') ? readableSDLIDEMenus(original) : original;
 if (flags.includes('--fast-menus')) source = fastSDLIDEMenus(source);
+if (flags.includes('--dark')) {
+    const preference = 'Darkmode%    = VALFNgetINIstring(IniFile$, "darkmode", "0")';
+    assert.equal(source.split(preference).length, 2);
+    source = source.replace(preference, 'Darkmode% = TRUE');
+}
 const main = 'minx% = 0\nmaxy% = 0\nREPEAT';
 const beforeDraw = 'DEF FNmenu(D%, m$(), m%(), X%, Y%)';
 const afterDraw = 'N% = DIM(m%(),1) + 1\nK% = INKEY(4)';
@@ -33,7 +38,10 @@ assert.equal(source.split(afterDraw).length, 2);
 const run = promisify(execFile);
 await mkdir(output);
 
-for (const [label, menu, x] of [['File', 'IDMENU1', 17], ['Run', 'IDMENU5', 251]]) {
+const menus = [['File', 17], ['Edit', 62], ['Utilities', 121], ['Options', 193], ['Run', 251], ['Help', 302]];
+for (const [index, [label, x]] of menus.entries()) {
+    if (!flags.includes('--all') && !['File', 'Run'].includes(label)) continue;
+    const menu = 'IDMENU' + (index + 1);
     const directory = await mkdtemp('/tmp/crispbasic-ide-menu-');
     try {
         for (const asset of ['SDLIDE.bmp', 'SDLIDEdark.bmp'])
@@ -53,7 +61,7 @@ REPEAT`;
         const env = {...process.env, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1',
             SDL_VIDEODRIVER: cocoa ? 'cocoa' : 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_VSYNC: '0',
-            SDL_AUDIODRIVER: 'dummy', TMPDIR: directory, CFFIXED_USER_HOME: directory};
+            SDL_AUDIODRIVER: 'dummy', TMPDIR: directory, CRISPBASIC_SDL_TEMP_DIR: directory, CFFIXED_USER_HOME: directory};
         if (cocoa) delete env.SDL_RENDER_DRIVER;
         else env.SDL_RENDER_DRIVER = 'software';
         await run(join(runtime, 'bbcsdl'), [program, '-hidden'], {

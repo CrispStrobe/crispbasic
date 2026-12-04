@@ -17,21 +17,31 @@ WHEN 4:
 IF FNprobeDebugState IF debugLine%>=512 AND debugLine%<768 AND (debugFlags% AND 2) THEN
 debugBefore%=debugLine%
 PROCprobeDebugLog("breakpoint "+STR$debugLine%)
-PROCprobeEvent(&300,&40000040,0,"")
-probeStage%=5:debugDue%=TIME+40
+probeStage%=40:debugDue%=TIME+50
 ENDIF
+WHEN 40:
+IF a%(0)=0 THEN PROCprobeEvent(&300,&40000040,0,""):probeStage%=5:debugDue%=TIME+65
 WHEN 5:
+IF a%(0)=0 THEN
 IF FNprobeDebugState IF debugLine%>debugBefore% AND debugLine%<768 AND (debugFlags% AND 2) THEN
-debugBefore%=debugLine%
-PROCprobeDebugLog("step into "+STR$debugLine%)
-PROCprobeEvent(&300,&4000003E,0,"")
-probeStage%=6:debugDue%=TIME+40
+ debugBefore%=debugLine%
+ PROCprobeDebugLog("step into "+STR$debugLine%)
+ probeStage%=50:debugDue%=TIME+50
+ ENDPROC
 ENDIF
+IF FNprobeDebugState IF debugLine%=debugBefore% AND (debugFlags% AND 2) THEN probeStage%=40
+ENDIF
+WHEN 50:
+IF a%(0)=0 THEN PROCprobeEvent(&300,&4000003E,0,""):probeStage%=6:debugDue%=TIME+65
 WHEN 6:
-IF a%(0)=0 IF FNprobeDebugState IF debugLine%>debugBefore% AND debugLine%<768 AND (debugFlags% AND 2) THEN
-PROCprobeDebugLog("step over "+STR$debugLine%)
-PROCprobeEvent(&401,251,9,"")
-probeStage%=7
+IF a%(0)=0 THEN
+IF FNprobeDebugState IF debugLine%>debugBefore% AND debugLine%<768 AND (debugFlags% AND 2) THEN
+ PROCprobeDebugLog("step over "+STR$debugLine%)
+ PROCprobeEvent(&401,251,9,"")
+ probeStage%=7
+ ENDPROC
+ENDIF
+IF FNprobeDebugState IF debugLine%=debugBefore% AND (debugFlags% AND 2) THEN probeStage%=50
 ENDIF
 WHEN 7:
 IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"s"):probeStage%=8:debugDue%=TIME+40
