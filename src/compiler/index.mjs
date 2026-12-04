@@ -521,8 +521,16 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             // refused by name, so admitting the join only reports that name.
             const sysCall = !elseTail && !whenList && first.kind === 'keyword' && first.value === 'SYS' &&
                 colon < 0 && group.filter(t => t.kind === 'keyword' && controls.has(t.value)).length <= 1;
+            // UNTIL evaluates its condition through nxt(), which joins
+            // records; the loop decision follows the complete condition.
+            const untilJoin = !elseTail && !whenList && first.kind === 'keyword' && first.value === 'UNTIL' &&
+                group.filter(t => t.kind === 'keyword' && controls.has(t.value)).length === 1;
+            // OSCLI and graphics statements read their operands through
+            // nxt() as well. Entering a later record directly differs.
+            const operandJoin = !elseTail && first.kind === 'keyword' &&
+                ['OSCLI', 'MOVE', 'DRAW', 'RECTANGLE', 'CIRCLE'].includes(first.value);
             const control = group.find((t, index) => t.kind === 'keyword' && controls.has(t.value) &&
-                !(whenList && t === first) && !(sysCall && t.value === 'TO') &&
+                !(whenList && t === first) && !(sysCall && t.value === 'TO') && !(untilJoin && t === first) &&
                 !(blockIf && (t === first || t === last)) &&
                 !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
                 !(endprocChain && (t.value === 'IF' || t === last)) &&
@@ -542,15 +550,16 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
-            if (elseTail || whenList || sysCall)
+            if (elseTail || whenList || sysCall || untilJoin || operandJoin)
                 first.continuedEntryGuards = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause'
-                        : whenList ? 'a continued WHEN list' : 'a continued SYS statement']);
+                        : whenList ? 'a continued WHEN list' : untilJoin ? 'a continued UNTIL condition'
+                            : operandJoin ? `a continued ${first.value} statement` : 'a continued SYS statement']);
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
                 if (elseTail) t.continuedElseTail = true;
-                if ((elseTail || whenList || sysCall) && t.line !== first.line) t.continuedRecordPart = true;
+                if ((elseTail || whenList || sysCall || untilJoin || operandJoin) && t.line !== first.line) t.continuedRecordPart = true;
                 if (sysCall && t === first) t.continuedSys = true;
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
@@ -597,7 +606,7 @@ function expressionTypes(node, functionTypes = null) {
     if (['builtin', 'variable', 'struct-member', 'graphics-value'].includes(node.kind))
         return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'call') {
-        if (functionTypes?.has(node.name)) return functionTypes.get(node.name);
+        if (functionTypes?.has(routineKey(node))) return functionTypes.get(routineKey(node));
         if (Object.hasOwn(pinFns, node.name)) return NUMBER_RESULT;
         // The discovery parse leaves calls unknown. In the final parse an
         // undefined FN retains the generator's existing undefined diagnostic.
@@ -613,6 +622,12 @@ function expressionTypes(node, functionTypes = null) {
     return 0;
 }
 
+// The reference stores a PROC/FN name including an opening parenthesis, so
+// PROCa and PROCa(...) are distinct routines. Hidden shared bodies carry a key.
+function routineKey(node) {
+    return node.key ?? node.name + (node.paren ?? (node.kind === 'definition' ? node.params.length > 0 : node.args?.length > 0) ? '(' : '');
+}
+
 function inferFunctionTypes(definitions) {
     const returns = new Map();
     const collect = (node, values) => {
@@ -623,7 +638,7 @@ function inferFunctionTypes(definitions) {
     for (const def of definitions.filter(def => def.name.startsWith('FN'))) {
         const values = [];
         collect(def.body, values);
-        returns.set(def.name, values);
+        returns.set(routineKey(def), values);
     }
     const types = new Map([...returns.keys()].map(name => [name, 0]));
     let changed;
@@ -701,6 +716,8 @@ class Parser {
         this.inInlineIf = false;
         this.inInlineElse = false;
         this.blockIfDepth = 0;
+        // Statement levels of the ELSE branches being parsed, innermost last.
+        this.sharedElseLevels = [];
     }
     get token() {
         return this.tokens[this.i];
@@ -1202,7 +1219,12 @@ class Parser {
                 this.error('numeric DATA structure references are outside the compiled subset; use an ordinary value before READ',
                     t, 'forbidden-feature');
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
-            if (arrayInitializer && t.value.startsWith('FN'))
+            // The reference first tries the initializer as an array name
+            // (getvar), which raises No such FN/PROC until its DEF scan has
+            // run, at the first PROC/FN call. Inside a routine it has run.
+            // The WASM reference refuses that function-pointer lookup (255),
+            // so only the hosted native route (memory profile 1) admits it.
+            if (arrayInitializer && t.value.startsWith('FN') && (!this.context || this.memoryRefusal !== null))
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
             if (!this.dataExpression && !t.value.startsWith('FN') && (this.is('{') || this.is('.'))) {
                 const node = this.parseStructAccess(t);
@@ -1217,7 +1239,7 @@ class Parser {
                 args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
                     ? this.callArgument() : this.expression()) : [];
             if (!this.dataExpression && t.value.startsWith('FN'))
-                return {kind: 'call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
+                return {kind: 'call', name: t.value, paren: hasArgs, args, endLine: this.tokens[this.i - 1].line, t};
             return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
@@ -1339,6 +1361,15 @@ class Parser {
             this.error('whole-array and dynamic-variable operations are unsupported', t, 'forbidden-feature');
         return {kind: 'variable', name: t.value, indices, indexStartLine, t};
     }
+    adjacentStatement(statement) {
+        // Assignments and ON ERROR OFF do not test for a statement
+        // terminator in the reference (assign/assigns, TON TOFF); the
+        // statement loop then executes whatever follows the completed
+        // expression. Admit a following assignment, PROC call or IF.
+        if (!(['assign', 'on-error-off'].includes(statement.kind) || statement.off) || this.endStatement()) return false;
+        return this.token.kind === 'name' ||
+            (this.token.kind === 'keyword' && ['IF', 'PRINT', 'ENDPROC', 'END', 'QUIT', 'ERROR'].includes(this.token.value));
+    }
     sequence(stops = []) {
         const out = [];
         this.separators(out);
@@ -1347,6 +1378,7 @@ class Parser {
             const statement = this.statement();
             if (entryLine !== undefined) statement.lineEntry = entryLine;
             out.push(statement);
+            if (this.adjacentStatement(statement)) continue;
             if (statement.kind !== 'noop' && !this.endStatement() && !stops.includes(this.token.value))
                 this.softError(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
             if (this.pendingNext?.length) break;
@@ -1366,6 +1398,10 @@ class Parser {
                 const stmt = this.statement();
                 out.push(stmt);
                 if (stmt.kind === 'inline-if-guard') continue;
+                // A block IF ends the clause at its ENDIF. Statements after
+                // ENDIF execute on both paths of the reference's guard scan.
+                if (stmt.block) break;
+                if (this.adjacentStatement(stmt)) continue;
                 if (!this.take(':')) {
                     if (stmt.kind !== 'noop' && !this.endStatement())
                         this.softError(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
@@ -1379,8 +1415,17 @@ class Parser {
         return out;
     }
     definition(t) {
-        if (this.context) this.error('nested definitions are unsupported', t);
         const record = this.prepared.lines.find(line => line.line === t.line);
+        // A DEF that names no PROC or FN (a section marker such as
+        // DEF __Menu_Handlers__) is never found by the reference's DEF scan.
+        // Executing any DEF skips the rest of its record, so a marker at the
+        // start of its record is an empty statement wherever it appears.
+        if ((this.token.kind !== 'name' || !/^(PROC|FN)/.test(this.token.value)) &&
+            !record.text.slice(0, t.column - 1).trim()) {
+            while (!['eol', 'eof'].includes(this.token.kind)) this.i++;
+            return {kind: 'noop', t};
+        }
+        if (this.context) this.error('nested definitions are unsupported', t);
         if (record.text.slice(0, t.column - 1).trim())
             this.error('DEF must start its physical line so BBC BASIC can discover the definition', t,
                 'definition-placement');
@@ -1388,7 +1433,10 @@ class Parser {
         if (name.kind !== 'name' || !/^(PROC|FN)/.test(name.value))
             this.error('DEF requires a PROC or FN name', name, 'syntax');
         this.i++;
-        const params = this.take('(') ? this.list(')', () => {
+        const open = this.take('(');
+        if (open && this.is(')'))
+            this.error('an empty DEF parameter list raises Syntax error when the reference calls it', open, 'syntax');
+        const params = open ? this.list(')', () => {
             const returnToken = this.take('RETURN');
             const start = this.i;
             const parameter = this.variable(false, true, true, true);
@@ -1430,7 +1478,9 @@ class Parser {
         if (reachable && (this.statementLevel !== 1 || !name.value.startsWith('FN') || !this.is('=')))
             this.error('reachable DEF requires a single-line FN result; multiline definitions must follow an unconditional top-level END, QUIT or ERROR',
                 t, 'definition-fallthrough');
-        const def = {kind: 'definition', name: name.value, params, body: [], t};
+        // The reference keys a routine by its name including any '(':
+        // DEF PROCa and DEF PROCa(x) are different routines.
+        const def = {kind: 'definition', name: name.value, paren: !!open, params, body: [], t};
         this.context = def;
         let isSingleLineDef = false;
         if (this.take('=')) {
@@ -1442,18 +1492,78 @@ class Parser {
                     'definition-fallthrough');
         } else {
             this.separators();
-            def.body = this.sequence(name.value.startsWith('PROC') ? ['ENDPROC'] : ['DEF']);
             if (name.value.startsWith('PROC')) {
-                const endTok = this.expect('ENDPROC');
-                def.endLine = endTok.line;
-                def.endLineEntry = this.claimLineEntry(endTok);
-            }
+                def.body = this.procedureBody();
+                if (this.is('DEF')) this.fallIntoDefinition(def);
+                else {
+                    const endTok = this.expect('ENDPROC');
+                    def.endTok = endTok;
+                    def.endLine = endTok.line;
+                    def.endLineEntry = this.claimLineEntry(endTok);
+                }
+            } else def.body = this.sequence(['DEF']);
         }
         this.context = null;
-        if (this.definitions.some((d) => d.name === def.name))
+        if (this.definitions.some((d) => routineKey(d) === routineKey(def)))
             this.error(`duplicate definition ${def.name}`, t, 'syntax');
         this.definitions.push(def);
-        return {kind: 'noop', multilineDef: !isSingleLineDef, t};
+        return {kind: 'noop', multilineDef: !isSingleLineDef, definition: def, t};
+    }
+    procedureBody() {
+        // A DEF section marker inside the body is an empty statement.
+        const body = this.sequence(['ENDPROC', 'DEF']);
+        while (this.is('DEF') && !/^(PROC|FN)/.test(this.tokens[this.i + 1]?.kind === 'name' ? this.tokens[this.i + 1].value : '')) {
+            const entry = this.claimLineEntry(this.token);
+            const marker = this.statement();
+            if (entry !== undefined) marker.lineEntry = entry;
+            body.push(marker);
+            this.separators(body);
+            body.push(...this.sequence(['ENDPROC', 'DEF']));
+        }
+        return body;
+    }
+    fallIntoDefinition(def) {
+        // A PROC body without ENDPROC runs into the next DEF line, which the
+        // reference skips (case TDEF), and continues with that routine's
+        // later records: a shared body. Each routine of the chain keeps its
+        // own parameters and its own DEF-line statements. The shared records
+        // become a hidden parameterless PROC that every entry calls last, so
+        // they are emitted once; ENDPROC there returns through each caller.
+        const defTok = this.token, nameTok = this.tokens[this.i + 1];
+        if (!nameTok.value.startsWith('PROC'))
+            this.error('a PROC body that runs into DEF FN is outside the compiled subset', defTok, 'definition-fallthrough');
+        this.claimLineEntry(defTok);
+        this.i++;
+        this.context = null;
+        const next = this.definition(defTok).definition;
+        this.context = def;
+        def.body.push(this.sharedBody(next));
+    }
+    sharedBody(target) {
+        let hidden = target.sharedBody;
+        if (!hidden) {
+            const own = [], rest = [];
+            for (const statement of target.body) (statement.t.line === target.t.line && !rest.length ? own : rest).push(statement);
+            // The DEF record must hold only complete statements: entering
+            // through the chain skips that record and nothing else.
+            const defIndex = this.tokens.indexOf(target.t);
+            let eol = defIndex;
+            while (this.tokens[eol].kind !== 'eol' && this.tokens[eol].kind !== 'eof') eol++;
+            const first = rest.length ? this.tokens.indexOf(rest[0].t) : this.tokens.indexOf(target.endTok);
+            if (this.tokens[eol].line !== target.t.line || first < eol ||
+                this.tokens.slice(eol, first).some(token => token.kind !== 'eol' && !(token.kind === 'operator' && token.value === ':')))
+                this.error('a shared PROC body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
+            if (target.endTok?.line === target.t.line)
+                this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
+            hidden = {kind: 'definition', name: target.name, key: `${routineKey(target)}\u0000shared`, paren: false, params: [],
+                body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
+            target.sharedBody = hidden;
+            target.body = [...own, {kind: 'procedure', name: target.name, key: hidden.key, paren: false, args: [], endLine: target.t.line, t: target.t}];
+            target.endLine = undefined;
+            target.endLineEntry = undefined;
+            this.definitions.push(hidden);
+        }
+        return {kind: 'procedure', name: target.name, key: hidden.key, paren: false, args: [], endLine: target.t.line, t: target.t};
     }
     statement() {
         this.statementLevel++;
@@ -1518,7 +1628,7 @@ class Parser {
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
         if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.continuedElseTail || t.continuedSys || t.kind === 'name' ||
-            (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
+            (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM', 'OSCLI', 'MOVE', 'DRAW', 'RECTANGLE', 'CIRCLE'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
@@ -1623,8 +1733,9 @@ class Parser {
                 this.hasErrorTrapping = true;
                 return {kind: 'restore-error', t};
             }
-            if (this.is('+'))
-                this.error('relative RESTORE is outside the compiled subset; use an absolute line expression', this.token);
+            // RESTORE +n: the first DATA record at or after the n-th record
+            // following this one (n <= 0 counts as 1; bbexec.c TRESTOR).
+            if (this.take('+')) return {kind: 'restore-relative', count: this.expression(), t};
             const first = this.token;
             const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
             if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
@@ -1643,21 +1754,39 @@ class Parser {
             if (this.take('ERROR')) {
                 this.hasErrorTrapping = true;
                 if (this.take('OFF')) return {kind: 'on-error-off', t};
+                // ON ERROR LOCAL needs no PROC or FN: the reference pushes the
+                // previous handler on whatever stack is current, and RESTORE
+                // ERROR pops it (bbexec.c TON, TRESTOR).
                 const isLocal = !!this.take('LOCAL');
-                if (isLocal && !this.context)
-                    this.error('ON ERROR LOCAL is only valid inside PROC or FN', t, 'syntax');
+                // ON ERROR LOCAL OFF saves the handler and leaves none active.
+                if (isLocal && this.take('OFF')) return {kind: 'on-error', isLocal, off: true, handler: [], t};
                 const handler = [];
+                let blockTail = null;
                 while (this.token.kind !== 'eol' && this.token.kind !== 'eof') {
                     if (this.take(':')) continue;
                     const stmt = this.statement();
                     handler.push(stmt);
+                    // Registration skips to the end of the ON ERROR record,
+                    // so the lines of a block IF that ends the handler record
+                    // also run in normal flow (its first branch); a trapped
+                    // error evaluates the condition and selects a branch.
+                    if (stmt.block) {
+                        blockTail = stmt;
+                        break;
+                    }
+                    if (stmt.kind === 'inline-if' && stmt.clauses.some(clause => clause.some(item => item.block)))
+                        this.error('an ON ERROR handler whose inline IF chain opens a block IF is outside the compiled subset',
+                            stmt.t, 'unsupported-physical-if');
+                    if (this.adjacentStatement(stmt)) continue;
                     if (!this.take(':')) {
                         if (stmt.kind !== 'noop' && !this.endStatement())
                             this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
                         break;
                     }
                 }
-                return {kind: 'on-error', isLocal, handler, t};
+                if (blockTail?.sharedEndif)
+                    this.error('an ON ERROR handler ending in a shared THEN; block is outside the compiled subset', blockTail.t, 'unsupported-physical-if');
+                return {kind: 'on-error', isLocal, handler, blockTail, t};
             }
             if (this.endStatement())
                 return {kind: 'vdu-bytes', bytes: [23, 1, 1, 0, 0, 0, 0, 0, 0, 0], t};
@@ -1693,7 +1822,7 @@ class Parser {
                     this.error('computed PROC arguments require adjacent nonempty parentheses; omit parentheses for a zero-argument call', open,
                         'unsupported-on-proc-form');
                 const args = open ? this.list(')', () => this.callArgument()) : [];
-                calls.push({kind: 'procedure', name: name.value, args, endLine: this.tokens[this.i - 1].line, t: name});
+                calls.push({kind: 'procedure', name: name.value, paren: !!open, args, endLine: this.tokens[this.i - 1].line, t: name});
             } while (this.take(','));
             const statement = {kind: 'on-proc', selector, calls, hasElse: this.is('ELSE'), t};
             if (!statement.hasElse || this.inInlineIf) return statement;
@@ -2020,10 +2149,26 @@ class Parser {
                     t.continuedEndprocChain, 'unsupported-continuation');
             const condition = this.expression();
             const hasThen = this.take('THEN');
+            // BBCSDL skips ';' bytes immediately after THEN (bbexec.c TIF),
+            // on both the true and the ELSE-scanning path. A THEN; header
+            // ends in ';', so the block search (nsurch) does not count it as
+            // a nesting level.
+            let thenSemicolon = null;
+            if (hasThen) {
+                let next = hasThen.column + hasThen.value.length;
+                while (this.is(';') && this.token.line === hasThen.line && this.token.column === next) {
+                    thenSemicolon = this.tokens[this.i++];
+                    next++;
+                }
+            }
             if (t.continuedEndprocChain && !(this.is('IF') || this.is('ENDPROC')))
                 this.error('each guard in a continued IF chain must be followed by IF or the final ENDPROC',
                     t.continuedEndprocChain, 'unsupported-continuation');
-            if (t.continuedInlineIf && (this.token.line !== t.continuedInlineIfEndLine ||
+            // A continued IF with neither THEN nor a body only evaluates its
+            // condition: both reference paths continue at the next record.
+            const conditionOnly = !hasThen && ['eol', 'eof'].includes(this.token.kind) &&
+                this.tokens[this.i - 1].line === t.continuedInlineIfEndLine;
+            if (t.continuedInlineIf && !conditionOnly && (this.token.line !== t.continuedInlineIfEndLine ||
                 ['eol', 'eof'].includes(this.token.kind)))
                 this.error('a continued inline IF requires its complete nonempty body on the final physical record',
                     t.continuedInlineIfMarker, 'unsupported-continuation');
@@ -2031,9 +2176,21 @@ class Parser {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
                 const record = this.prepared.lines.find(line => line.line === hasThen.line);
-                const physicalEmptyThen = record.text.length > hasThen.column - 1 + hasThen.value.length;
+                const last = thenSemicolon ?? hasThen;
+                const physicalEmptyThen = record.text.length > last.column - 1 + last.value.length;
+                if (physicalEmptyThen && thenSemicolon)
+                    this.error('THEN; with trailing whitespace has physical branch-scanning semantics outside the compiled subset', thenSemicolon, 'unsupported-physical-if');
                 if (physicalEmptyThen && (this.blockIfDepth || this.inInlineIf))
                     this.error('THEN with trailing whitespace inside another IF has physical branch-scanning semantics outside the compiled subset', hasThen, 'unsupported-physical-if');
+                // Inside another block IF, a THEN; block shares the enclosing
+                // ENDIF: the reference's ELSE/ENDIF searches do not count it.
+                // That pairing is structural only when the block is the tail
+                // of the enclosing IF's ELSE branch (the ELSE IF ... THEN;
+                // chain); elsewhere a search would stop at a different ENDIF.
+                const sharedEndif = !!thenSemicolon && this.blockIfDepth > 0;
+                if (sharedEndif && this.sharedElseLevels.at(-1) !== this.statementLevel)
+                    this.error('a nested IF ... THEN; block is admitted only as the final statement of an enclosing ELSE branch (ELSE IF ... THEN;); elsewhere the reference pairs it with a different ENDIF',
+                        thenSemicolon, 'unsupported-physical-if');
                 const prevInline = this.inInlineIf;
                 this.inInlineIf = false;
                 this.blockIfDepth++;
@@ -2041,7 +2198,17 @@ class Parser {
                     const yes = this.sequence(['ELSE', 'ENDIF']);
                     const elseTok = this.take('ELSE');
                     const elseLineEntry = this.claimLineEntry(elseTok);
-                    const no = elseTok ? this.sequence(['ENDIF']) : [];
+                    this.sharedElseLevels.push(this.statementLevel + 1);
+                    let no;
+                    try {
+                        no = elseTok ? this.sequence(['ENDIF']) : [];
+                    } finally {
+                        this.sharedElseLevels.pop();
+                    }
+                    if (sharedEndif) {
+                        if (!this.is('ENDIF')) this.expect('ENDIF');
+                        return {kind: 'if', condition, yes, no, physicalEmptyThen, elseLineEntry, sharedEndif, block: true, t};
+                    }
                     const endifTok = this.expect('ENDIF');
                     const endifLineEntry = this.claimLineEntry(endifTok);
                     // A literal space or tab after THEN means an empty
@@ -2049,7 +2216,7 @@ class Parser {
                     // regardless of the condition; an eventual ELSE skips to
                     // the paired ENDIF. Retain our structural pairing while
                     // preserving this physical-record distinction.
-                    return {kind: 'if', condition, yes, no, physicalEmptyThen, elseLineEntry, endifLineEntry, t};
+                    return {kind: 'if', condition, yes, no, physicalEmptyThen, elseLineEntry, endifLineEntry, block: true, t};
                 } finally {
                     this.inInlineIf = prevInline;
                     this.blockIfDepth--;
@@ -2058,7 +2225,16 @@ class Parser {
             if (!hasThen && ['eol', 'eof'].includes(this.token.kind))
                 return {kind: 'if', condition, yes: [], no: [], t};
             if (this.inInlineIf) return {kind: 'inline-if-guard', condition, t};
-            const body = this.inlineClause(false);
+            // An ELSE IF a IF b THEN; chain: the guards precede the block
+            // that shares the enclosing ENDIF.
+            const sharedTail = this.sharedElseLevels.at(-1) === this.statementLevel;
+            if (sharedTail) this.sharedElseLevels.push(this.statementLevel + 1);
+            let body;
+            try {
+                body = this.inlineClause(false);
+            } finally {
+                if (sharedTail) this.sharedElseLevels.pop();
+            }
             if (t.continuedInlineIf && !body.length)
                 this.error('a continued inline IF requires its complete nonempty body on the final physical record',
                     t.continuedInlineIfMarker, 'unsupported-continuation');
@@ -2142,6 +2318,10 @@ class Parser {
             return {kind: 'return', value: null, t};
         }
         if (this.take('=')) {
+            // In a PROC the reference evaluates the value, unwinds the
+            // routine's LOCAL and ON ERROR LOCAL records looking for an FN
+            // frame, and stops at the PROC frame with Not in a function (7).
+            if (this.context?.name.startsWith('PROC')) return {kind: 'proc-result', value: this.expression(), t};
             if (!this.context?.name.startsWith('FN')) this.error('function result outside FN', t, 'syntax');
             return {kind: 'return', value: this.expression(), t};
         }
@@ -2167,12 +2347,26 @@ class Parser {
         }
         if (t.kind === 'name' && t.value.startsWith('PROC')) {
             this.i++;
-            const args = this.take('(') ? this.list(')', () => this.callArgument()) : [];
-            return {kind: 'procedure', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
+            const paren = !!this.take('(');
+            const args = paren ? this.list(')', () => this.callArgument()) : [];
+            return {kind: 'procedure', name: t.value, paren, args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (this.inInlineIf && t.kind === 'number' && /^\d+$/.test(t.value)) {
             this.i++;
             return {kind: 'goto', target: {kind: 'number', value: t.value, t}, t};
+        }
+        if (this.is('TRACE') && this.tokens[this.i + 1]?.kind === 'keyword' && this.tokens[this.i + 1].value === 'OFF') {
+            // TRACE OFF clears the trace limit. Every other TRACE form is
+            // refused, so tracing is never on in a compiled program.
+            this.i += 2;
+            return {kind: 'noop', t};
+        }
+        if (this.is(';')) {
+            // BBCSDL has no ';' statement: its LET fallback raises Syntax
+            // error (16) when the statement is reached. The rest of the
+            // statement is never executed.
+            while (!this.endStatement()) this.i++;
+            return {kind: 'syntax-error', t};
         }
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
@@ -2387,11 +2581,11 @@ class Generator {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some((value) => this.mayInput(value, seen));
         if (node.kind === 'input') return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
-            const definition = this.parser.definitions.find((d) => d.name === node.name);
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
+            const definition = this.parser.definitions.find((d) => routineKey(d) === routineKey(node));
             if (definition) {
                 const next = new Set(seen);
-                next.add(node.name);
+                next.add(routineKey(node));
                 if (this.mayInput(definition.body, next)) return true;
             }
         }
@@ -2405,17 +2599,33 @@ class Generator {
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
-            const definition = this.parser.definitions.find(def => def.name === node.name);
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
+            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
             if (definition) {
                 // Parameter binding is itself a dynamically scoped write.
                 if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
                 const next = new Set(seen);
-                next.add(node.name);
+                next.add(routineKey(node));
                 if (this.mayWriteString(definition.body, next)) return true;
             }
         }
         return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+    }
+    mayTouchMemory(node, seen = new Set()) {
+        // Raw memory writes (indirection, SYS, CALL) could reach any string's
+        // storage. Follow user calls conservatively.
+        if (!node || typeof node !== 'object') return false;
+        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen));
+        if (typeof node.kind === 'string' && /indirect|poke|^sys|machine|memory-(?:store|write|assign)/.test(node.kind)) return true;
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
+            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
+            if (definition) {
+                const next = new Set(seen);
+                next.add(routineKey(node));
+                if (this.mayTouchMemory(definition.body, next)) return true;
+            }
+        }
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayTouchMemory(value, seen));
     }
     mayWriteScalar(node, name, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
@@ -2426,15 +2636,15 @@ class Generator {
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
         if (writes.some(same)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
-            const definition = this.parser.definitions.find(def => def.name === node.name);
+        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
+            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
             if (definition) {
                 // Binding and RETURN copyback can also change a dynamically
                 // visible name. Follow known helper calls conservatively.
                 if (definition.params.some((parameter, index) => same(parameter) ||
                     (parameter.returnParameter && same(node.args[index])))) return true;
                 const next = new Set(seen);
-                next.add(node.name);
+                next.add(routineKey(node));
                 if (this.mayWriteScalar(definition.body, name, next)) return true;
             }
         }
@@ -2882,7 +3092,11 @@ class Generator {
             PROCdelay: [1, 'cb_delay']
         };
         const builtin = (e.kind === 'procedure' ? pinProcs : pinFns)[e.name];
-        const def = this.parser.definitions.find((d) => d.name === e.name);
+        const def = this.parser.definitions.find((d) => routineKey(d) === routineKey(e));
+        // The same name with the other parenthesis form is a different
+        // routine in the reference (No such FN/PROC); keep the arity refusal.
+        const sibling = def ? null : this.parser.definitions.find(d => d.name === e.name && !d.key);
+        if (sibling) this.error(`${e.name} expects ${sibling.params.length} argument(s)`, e.t, 'arity');
         if (!def && !builtin) this.error(`undefined ${e.name}`, e.t, 'undefined-procedure');
         const count = def ? def.params.length : builtin[0];
         if (e.args.length !== count) this.error(`${e.name} expects ${count} argument(s)`, e.t, 'arity');
@@ -3315,6 +3529,23 @@ class Generator {
         switch (s.kind) {
             case 'noop':
                 break;
+            case 'syntax-error':
+                this.emit('cb_fail("Syntax error");');
+                break;
+            case 'proc-result': {
+                // RETURN copyback (unret) and GOSUB records stop or alter the
+                // reference's unwinding; a shared body's caller frame holds
+                // further records of the same reference frame.
+                if (this.definition.params.some(parameter => parameter.returnParameter) || this.frameInfo?.hasGosub ||
+                    this.definition.sharedRoutine)
+                    this.error('= in a PROC with RETURN parameters, GOSUB or a shared body is outside the compiled subset', s.t, 'unsupported-syntax');
+                this.emit(`cb_release(${this.expression(s.value)});`);
+                this.emit('cb_restore(&cb_scope);');
+                if (this.parser.hasErrorTrapping)
+                    this.emit('while (cb_err_top && cb_err_top->owner_call == &cb_cf) { cb_err_frame *cb_local_handler = cb_err_top; cb_err_top = cb_local_handler->prev; cb_local_handler->prev = NULL; cb_local_handler->active = 0; }');
+                this.emit('cb_fail("Not in a function");');
+                break;
+            }
             case 'graphics-command':
                 this.graphicsRequest(s.operation, s.args, 0, s.t);
                 break;
@@ -3439,6 +3670,25 @@ class Generator {
                     const p = this.pointer(v, {createArray: true});
                     this.emit(`cb_read_item(${p});`);
                 }
+                break;
+            }
+            case 'restore-relative': {
+                const n = this.fresh('restore_count'), data = dataStates(this.parser);
+                const here = this.prepared.lines.findIndex(record => record.line === s.t.line);
+                this.emit(`int32_t ${n} = cb_integer_operand(${this.expression(s.count)});`);
+                this.emit(`if (${n} <= 0) ${n} = 1;`);
+                // Each DATA record after this one serves every count that
+                // reaches a record at or before it; later counts are out of
+                // DATA. Records are physical lines, as in the reference.
+                let branch = 'if';
+                data.records.forEach((record, index) => {
+                    const at = this.prepared.lines.findIndex(line => line.line === record.line);
+                    const previous = index ? this.prepared.lines.findIndex(line => line.line === data.records[index - 1].line) : -1;
+                    if (at <= here || (previous > here && previous === at)) return;
+                    this.emit(`${branch} (${n} <= ${at - here}) cb_data_pos = ${data.starts[index]};`);
+                    branch = 'else if';
+                });
+                this.emit(`${branch === 'if' ? '' : 'else '}cb_data_pos = SIZE_MAX;`);
                 break;
             }
             case 'restore': {
@@ -3570,9 +3820,14 @@ class Generator {
                 if (leftWhole || rightWhole) {
                     if (leftWhole !== rightWhole)
                         this.error('SWAP cannot mix whole arrays with scalar or element operands', s.t, 'type');
-                    if ([s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
+                    // In the main program no routine frame is live (no GOSUB
+                    // can enter it from a routine, and an error trapped there
+                    // discards the abandoned frames), so a name that some
+                    // routine localizes still names its global array here.
+                    const routineFramesLive = !!this.definition || this.parser.hasGosub;
+                    if (routineFramesLive && [s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
                         this.error('whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset', s.t, 'unsupported-array-swap');
-                    if ([s.left, s.right].some(variable => this.parser.parameterArrays.has(variable.name)))
+                    if (routineFramesLive && [s.left, s.right].some(variable => this.parser.parameterArrays.has(variable.name)))
                         this.error('whole-array SWAP of an array parameter is outside the compiled subset', s.t, 'unsupported-array-swap');
                     this.checkArrayName(this.name(s.left), 'Missing ,');
                     this.checkArrayName(this.name(s.right));
@@ -3585,7 +3840,12 @@ class Generator {
                 break;
             }
             case 'slice-assign': {
-                if (this.mayWriteString(s.value))
+                // The reference loads the target's length and storage before
+                // the RHS and writes into that storage after it. Only a write
+                // to the target itself during the RHS can tell the two orders
+                // apart; other string variables have their own storage.
+                const plain = s.target.kind === 'variable' && s.target.indices === null && !s.target.struct;
+                if (plain ? this.mayWriteScalar(s.value, s.target.name) || this.mayTouchMemory(s.value) : this.mayWriteString(s.value))
                     this.error('slice RHS functions that can bind or modify string storage are outside the compiled subset',
                         s.value.t, 'reentrant-slice');
                 const count = s.mode === 1 ? s.b : s.a,
@@ -3713,15 +3973,43 @@ class Generator {
             case 'on-error': {
                 const scopeSlot = this.definition ? '&cb_scope' : 'NULL';
                 const gosubArg = this.parser.hasGosub ? `, ${this.frameInfo?.hasGosub ? '&cb_gosubs' : 'NULL'}` : '';
+                const tail = s.blockTail;
+                const taken = tail ? this.fresh('handler_branch') : null;
+                if (tail) this.emit(`volatile int ${taken} = 1;`);
                 this.emit(`if (setjmp(${s._errFrame}.env) == 0) {`);
                 this.indent++;
                 this.emit(`cb_err_arm(&${s._errFrame}, &cb_cf, ${scopeSlot}${gosubArg}, ${s.isLocal ? 1 : 0});`);
+                if (s.off) this.emit(`${s._errFrame}.disabled = 1;`);
                 this.indent--;
                 this.emit('} else {');
                 this.indent++;
-                this.block(s.handler);
+                if (tail) {
+                    // The handler's statements before its block IF, then the
+                    // condition. Normal flow enters the first branch.
+                    this.block(s.handler.slice(0, -1));
+                    this.emit(`cb_line = ${tail.t.line};`);
+                    if (this.parser.hasErrorTrapping && tail.t.basicLine !== undefined)
+                        this.emit(`cb_basic_line = ${tail.t.basicLine};`);
+                    const v = this.expression(tail.condition);
+                    this.emit(tail.physicalEmptyThen ? `(void)cb_truth(${v});` : `${taken} = cb_truth(${v});`);
+                } else this.block(s.handler);
                 this.indent--;
                 this.emit('}');
+                if (tail) {
+                    this.emit(`if (${tail.physicalEmptyThen ? '1' : taken}) {`);
+                    this.indent++;
+                    this.block(tail.yes);
+                    this.indent--;
+                    if (tail.no.length) {
+                        this.emit('} else {');
+                        this.indent++;
+                        this.emitLineLabel(tail.elseLineEntry);
+                        this.block(tail.no);
+                        this.indent--;
+                    }
+                    this.emit('}');
+                    this.emitLineLabel(tail.endifLineEntry);
+                }
                 break;
             }
             case 'on-error-off':
@@ -3919,6 +4207,7 @@ class Generator {
                 if (s.no.length) {
                     this.emit('} else {');
                     this.indent++;
+                    if (s._guardElse) this.emit(`${s._guardElse}:;`);
                     this.emitLineLabel(s.elseLineEntry);
                     this.block(s.no);
                     this.indent--;
@@ -3943,6 +4232,14 @@ class Generator {
                             this.indent++;
                         }
                         this.inlineFalseTarget = nextLabels[i];
+                        // IF a IF b THEN (block): a failed guard reaches the
+                        // reference's THEN-at-CR scan, which searches for the
+                        // block's own ELSE. Enter that branch directly.
+                        const chained = s.clauses.length === 1 ? s.clauses[i].at(-1) : null;
+                        if (chained?.kind === 'if' && chained.block && chained.no.length && !chained.physicalEmptyThen) {
+                            chained._guardElse = this.fresh('chain_else');
+                            this.inlineFalseTarget = chained._guardElse;
+                        }
                         this.block(s.clauses[i]);
                         if (i + 1 < s.clauses.length) {
                             this.emit(`goto ${endLabel};`);
@@ -4338,7 +4635,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     if (parser.token.kind !== 'eof') parser.error(`unexpected ${parser.token.value}`, parser.token, 'syntax');
     const checkedTypes = inferFunctionTypes(parser.definitions);
     for (const def of parser.definitions)
-        if (checkedTypes.get(def.name) !== functionTypes.get(def.name))
+        if (checkedTypes.get(routineKey(def)) !== functionTypes.get(routineKey(def)))
             parser.error('FN return type changes with expression boundaries; use an explicitly typed variable or the interpreter',
                 def.t, 'ambiguous-function-boundary');
     return {prepared, parser, main};
