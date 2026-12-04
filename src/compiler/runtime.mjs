@@ -1985,6 +1985,7 @@ static void cb_basic_error(int32_t code,cb_value message){
  * little-endian bytes; replies are the low and high 32-bit halves of a
  * 64-bit value. One static buffer suffices: every argument is evaluated
  * before encoding starts, and no BASIC code runs while a request is built. */
+#define CB_SYS_OPERATION 22
 static unsigned char cb_sys_buffer[65536];
 static void cb_sys_put(unsigned char *p, uint64_t value, int bytes) {
     int i;
@@ -1993,7 +1994,7 @@ static void cb_sys_put(unsigned char *p, uint64_t value, int bytes) {
 static int64_t cb_sys_request(size_t length) {
     int32_t results[2] = {0, 0};
     uint64_t value;
-    cb_platform_graphics_request(22, (const int32_t *)(const void *)cb_sys_buffer, (int32_t)length, results, 2);
+    cb_platform_graphics_request(CB_SYS_OPERATION, (const int32_t *)(const void *)cb_sys_buffer, (int32_t)length, results, 2);
     value = ((uint64_t)(uint32_t)results[1] << 32) | (uint64_t)(uint32_t)results[0];
     return value <= (uint64_t)INT64_MAX ? (int64_t)value : -(int64_t)(UINT64_MAX - value) - 1;
 }
