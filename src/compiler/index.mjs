@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
+import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os-command.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
@@ -183,14 +184,37 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
+function keywordAt(text, index) {
+    return keywords.find(word => {
+        if (!text.startsWith(word, index)) return false;
+        const next = text[index + word.length] ?? '';
+        if (parenthesizedKeywords.has(word)) return next === '(';
+        return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
+    });
+}
+
+// Tokens after which the pinned tokenizer re-enters statement-start mode.
+// Spaces keep that mode; the previous record's end also starts a statement.
+const starCommandKeywords = new Set(['THEN', 'ELSE', 'REPEAT', 'ERROR', 'CLOSE', 'MOUSE', 'MOVE', 'SYS']);
+function starCommandPosition(previous) {
+    return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
+        (previous.kind === 'keyword' && starCommandKeywords.has(previous.value));
+}
 function tokenize(prepared, {dataExpression = false} = {}) {
-    const result = [];
+    const result = [], delimiters = [];
     let pendingContinuation = null;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
         const {text, line, basicLine} = record;
         let i = 0;
-        const add = (kind, value, column) => result.push({kind, value, line, basicLine, column: column + 1});
+        const add = (kind, value, column) => {
+            result.push({kind, value, line, basicLine, column: column + 1});
+            if (kind === 'operator') {
+                if (value === '(' || value === '{') delimiters.push(value);
+                else if (value === ')' && delimiters.at(-1) === '(') delimiters.pop();
+                else if (value === '}' && delimiters.at(-1) === '{') delimiters.pop();
+            } else if (kind === 'eol') delimiters.length = 0;
+        };
         const continued = pendingContinuation !== null;
         if (continued) {
             const prefix = /^[ \t]*\\/.exec(text);
@@ -253,6 +277,39 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 if (value !== null) add('string', value, start);
                 continue;
             }
+            // In a structure declaration or after an adjacent member dot,
+            // digits are part of a name, not a numeric literal. Keep its exact
+            // spelling (0%, 00%, 1E2 and 1e2 are different members). Parentheses
+            // still contain ordinary dimension/subscript expressions.
+            const previous = result.at(-1);
+            const adjacent = previous?.line === line &&
+                previous.column + previous.value.length === start + 1;
+            if (!dataExpression && ch === '.' && /[0-9]/.test(text[i + 1] ?? '') &&
+                adjacent && ((previous.kind === 'name' && !/^(PROC|FN)/.test(previous.value) &&
+                    !/[%$#&]$/.test(previous.value)) ||
+                    (previous.kind === 'operator' && previous.value === '}'))) {
+                add('operator', '.', start);
+                result.at(-1).numericMemberDot = true;
+                i++;
+                continue;
+            }
+            if (!dataExpression && (delimiters.at(-1) === '{' ||
+                (previous?.numericMemberDot && adjacent))) {
+                const member = /^[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i));
+                if (member) {
+                    const tail = i + /^[0-9]+/.exec(member[0])[0].length;
+                    // The reference still tokenizes a keyword after the
+                    // leading digits: 0PI is invalid while 0PIx is a name.
+                    // Reuse ordinary keyword delimiters rather than accepting
+                    // tokenized keywords or PROC/FN names as member text.
+                    if (!keywordAt(text, tail)) {
+                        add('name', member[0], start);
+                        result.at(-1).numericMember = true;
+                        i += member[0].length;
+                        continue;
+                    }
+                }
+            }
             const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/.exec(text.slice(i));
             if (number) {
                 i += number[0].length;
@@ -286,6 +343,14 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 i += 2;
                 continue;
             }
+            // Named system variables are a separate namespace, never ordinary
+            // variables. Structure forms such as @vdu.hf% start with @vdu.
+            const systemVariable = !dataExpression && ch === '@' && /^@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/.exec(text.slice(i));
+            if (systemVariable) {
+                add('sysvar', systemVariable[0], start);
+                i += systemVariable[0].length;
+                continue;
+            }
             if (/[A-Za-z_`]/.test(ch)) {
                 const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
@@ -293,12 +358,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                     i += fn[0].length;
                     continue;
                 }
-                const kw = !dataExpression && keywords.find((word) => {
-                    if (!text.startsWith(word, i)) return false;
-                    const next = text[i + word.length] ?? '';
-                    if (parenthesizedKeywords.has(word)) return next === '(';
-                    return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
-                });
+                const kw = !dataExpression && keywordAt(text, i);
                 if (kw) {
                     if (kw === 'REM') {
                         if (continued)
@@ -329,6 +389,23 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 i += name.length;
                 continue;
             }
+            // The reference stops tokenizing after '*' in statement-start
+            // ("left") mode: the rest of the physical line, including colons,
+            // quotes and keywords, is literal star-command text.
+            if (ch === '*' && !dataExpression && starCommandPosition(result.at(-1))) {
+                const t = {line, basicLine, column: start + 1};
+                if (continued)
+                    throw new CompileError('a star command on a continued line is outside the compiled continuation subset',
+                        t, prepared.filename, 'unsupported-continuation');
+                const command = text.slice(i + 1);
+                if (command.endsWith('\\'))
+                    throw new CompileError('a star command consumes a trailing backslash; continued star commands are outside the compiled subset',
+                        t, prepared.filename, 'unsupported-continuation');
+                add('oscommand', '*' + command, start);
+                result.at(-1).command = command;
+                i = text.length;
+                break;
+            }
             const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/.exec(
                 text.slice(i)
             );
@@ -356,9 +433,10 @@ function tokenize(prepared, {dataExpression = false} = {}) {
         column: 1
     });
     if (dataExpression) return result;
-    // Keep each token's original physical position. Only conventional paired
-    // continuations are joined, and never the structural forms whose skipped
-    // branches BBC BASIC scans by physical record rather than with nxt().
+    // Keep each token's original physical position. Conventional paired
+    // expression continuations may also form a complete block-IF header or
+    // an inline IF whose condition consumes every join. A chain ending in
+    // ENDPROC may also join two guard lists immediately before an IF.
     const tokens = [], group = [];
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
@@ -371,13 +449,52 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
                     exponent, prepared.filename, 'unsupported-continuation');
-            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value));
+            const first = group[0], last = group.at(-2);
+            const blockIf = first.kind === 'keyword' && first.value === 'IF' &&
+                last?.kind === 'keyword' && last.value === 'THEN' &&
+                group.at(-1)?.kind === 'eol' &&
+                prepared.lines.find(record => record.line === last.line).text.length ===
+                    last.column - 1 + last.value.length &&
+                !group.some(t => t.kind === 'operator' && t.value === ':') &&
+                !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
+                    t !== first && t !== last);
+            const startsWithIf = first.kind === 'keyword' && first.value === 'IF';
+            const afterMarker = group[group.indexOf(marker) + 1];
+            const endprocChain = startsWithIf && last?.kind === 'keyword' && last.value === 'ENDPROC' &&
+                afterMarker.kind === 'keyword' && afterMarker.value === 'IF' &&
+                !group.some(t => (t.kind === 'continuation' && t !== marker) ||
+                    (t.kind === 'operator' && t.value === ':') ||
+                    (t.kind === 'keyword' && controls.has(t.value) && t.value !== 'IF' && t !== last));
+            const inlineIf = !blockIf && startsWithIf &&
+                group.at(-1)?.kind === 'eol' &&
+                !group.some(t => t.kind === 'keyword' && controls.has(t.value) && t !== first &&
+                    !(['THEN', 'ELSE'].includes(t.value) && t.line === group.at(-1).line));
+            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
+                !(blockIf && (t === first || t === last)) &&
+                !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
+                !(endprocChain && (t.value === 'IF' || t === last)));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
+            if (blockIf) {
+                first.continuedBlockIf = true;
+                first.continuedBlockIfLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
+            }
+            if (inlineIf || endprocChain) {
+                first.continuedInlineIf = inlineIf;
+                first.continuedInlineIfEndLine = group.at(-1).line;
+                first.continuedInlineIfMarker = marker;
+                first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
+            }
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
+                if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
+                if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
+                if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
+                    t.continuedEndprocChain = marker;
                 if (t.kind !== 'continuation') continue;
                 const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
                 const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
@@ -480,10 +597,14 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
+        rejectDataStructures = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
+        this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
+        this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
         this.dataExpression = dataExpression;
+        this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
         this.prepared = prepared;
@@ -516,7 +637,7 @@ class Parser {
         return this.tokens[this.i];
     }
     is(value) {
-        return !['string', 'number', 'name', 'data'].includes(this.token.kind) && this.token.value === value;
+        return !['string', 'number', 'name', 'data', 'oscommand', 'sysvar'].includes(this.token.kind) && this.token.value === value;
     }
     take(value) {
         if (this.is(value)) return this.tokens[this.i++];
@@ -534,6 +655,9 @@ class Parser {
         return this.token.kind === 'eof' || this.token.kind === 'eol' || this.is(':') || this.is('ELSE');
     }
     claimLineEntry(tok) {
+        // The end of a continued IF header belongs to its condition. It is
+        // not an independently executable empty record at the body's entry.
+        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -629,6 +753,9 @@ class Parser {
                 if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                     this.error('expected a structure member name', ft, 'syntax');
                 this.i++;
+                this.checkNumericMemberAdjacency(ft);
+                if (ft.numericMember && /(?:\$|%|#|&)$/.test(ft.value) && this.is('{'))
+                    this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
                 if (this.take('{')) {
                     if (this.take('}')) {
                         this.expect('=');
@@ -648,6 +775,17 @@ class Parser {
         }
         this.expect('}');
         return fields;
+    }
+    checkNumericMemberAdjacency(member) {
+        if (!member.numericMember || !['(', '{', '.'].some(value => this.is(value))) return;
+        const delimiter = this.token;
+        if (delimiter.line !== member.line || delimiter.column !== member.column + member.value.length)
+            this.error('a numeric member name and its following delimiter must be adjacent', delimiter, 'syntax');
+        if (delimiter.value === '.') {
+            const next = this.tokens[this.i + 1];
+            if (next.line !== delimiter.line || next.column !== delimiter.column + 1)
+                this.error('a numeric member path must continue immediately after its dot', delimiter, 'syntax');
+        }
     }
     checkStructLayoutCalls(node) {
         // BBCSDL constructs member metadata while evaluating these expressions.
@@ -676,9 +814,24 @@ class Parser {
     }
     parseStructAccess(nameTok) {
         this.hasStructs = true;
-        let baseIndices = null;
-        if (this.take('{')) {
-            if (this.take('(')) {
+        const pairs = [];
+        let baseIndices = null, previous = nameTok, numericPath = false;
+        const finish = node => {
+            // A numeric member can occur after alphabetic prefixes or optional
+            // {} markers. Validate the entire newly admitted path, including
+            // both sides of each dot, rather than only the numeric token.
+            if (numericPath) for (const [left, right] of pairs) {
+                if (right.line !== left.line || right.column !== left.column + left.value.length)
+                    this.error('numeric structure paths require adjacent names, dots and delimiters', right, 'syntax');
+            }
+            return node;
+        };
+        const baseOpen = this.take('{');
+        if (baseOpen) {
+            pairs.push([nameTok, baseOpen]);
+            const arrayOpen = this.take('(');
+            if (arrayOpen) {
+                pairs.push([baseOpen, arrayOpen]);
                 if (this.take(')')) {
                     this.expect('}');
                     if (!this.is('.'))
@@ -688,28 +841,40 @@ class Parser {
                 baseIndices = this.list(')', () => this.expression());
                 if (!baseIndices.length) this.error('structure array subscript cannot be empty', nameTok, 'syntax');
             }
-            this.expect('}');
+            const beforeClose = arrayOpen ? this.tokens[this.i - 1] : baseOpen;
+            previous = this.expect('}');
+            pairs.push([beforeClose, previous]);
             if (!this.is('.'))
                 return {kind: 'struct-ref', base: nameTok.value, baseIndices, path: [], t: nameTok};
         }
         const path = [];
-        while (this.take('.')) {
+        while (this.is('.')) {
+            const dot = this.take('.');
             const ft = this.token;
             if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value))
                 this.error('expected a structure member name after .', ft, 'syntax');
             this.i++;
-            if (this.take('{')) {
-                this.expect('}');
+            numericPath ||= !!ft.numericMember;
+            pairs.push([previous, dot], [dot, ft]);
+            if (/(?:\$|%|#|&)$/.test(ft.value) && (this.is('{') || this.is('.')))
+                this.error('a nested structure member cannot have a scalar type suffix', ft, 'syntax');
+            const open = this.take('{');
+            if (open) {
+                previous = this.expect('}');
+                pairs.push([ft, open], [open, previous]);
                 path.push(ft.value);
                 if (!this.is('.'))
-                    return {kind: 'struct-ref', base: nameTok.value, baseIndices, path, t: nameTok};
+                    return finish({kind: 'struct-ref', base: nameTok.value, baseIndices, path, t: nameTok});
             } else if (this.is('.')) {
+                previous = ft;
                 path.push(ft.value);
             } else {
-                const indices = this.take('(') ? this.list(')', () => this.expression()) : null;
+                const arrayOpen = this.take('(');
+                if (arrayOpen) pairs.push([ft, arrayOpen]);
+                const indices = arrayOpen ? this.list(')', () => this.expression()) : null;
                 if (indices?.length === 0)
                     this.error('whole-array structure member expressions are outside the compiled subset', ft, 'unsupported-array-expression');
-                return {kind: 'struct-member', base: nameTok.value, baseIndices, path, field: ft.value, indices, name: ft.value, t: ft};
+                return finish({kind: 'struct-member', base: nameTok.value, baseIndices, path, field: ft.value, indices, name: ft.value, t: ft});
             }
         }
         this.error('incomplete structure member reference', nameTok, 'syntax');
@@ -739,6 +904,44 @@ class Parser {
     }
     graphics(t) {
         this.graphicsToken ??= t;
+    }
+    // A static star command. Only the reference's own classification of the
+    // literal text selects a compiled form; every other command is refused
+    // by its resolved name, including the RUN fallback for unmatched words.
+    osCommand(t) {
+        const resolved = resolveOSCommand(t.command);
+        if (resolved.kind === 'empty') return {kind: 'noop', t};
+        if (resolved.name === 'esc') {
+            const state = parseOnOff(t.command.slice(resolved.argumentOffset));
+            if (!state)
+                this.error('*ESC arguments with more than eight significant hexadecimal digits have host-library-dependent values',
+                    t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-command', operation: 17,
+                args: [{kind: 'number', value: state.on ? '0' : '1', t}], t};
+        }
+        if (resolved.name === 'sys') {
+            // The host stores the %i value in its char-sized *SYS flag byte.
+            const flags = parseCInteger(t.command.slice(resolved.argumentOffset));
+            if (!flags)
+                this.error('*SYS arguments of magnitude 2^31 or more have host-library-dependent values',
+                    t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-command', operation: 18,
+                args: [{kind: 'number', value: String(flags.value & 255), t}], t};
+        }
+        if (resolved.name === 'key') {
+            const definition = parseKeyCommand(t.command.slice(resolved.argumentOffset));
+            if (definition.error)
+                this.error({
+                    'bad-key': '*KEY requires a key number from 1 to 24; the reference raises error 251 (Bad key)',
+                    'bad-string': '*KEY has an unterminated quoted string; the reference raises error 253 (Bad string)',
+                    'escape-past-end': '*KEY ends inside a | escape, which reads past the reference line buffer'
+                }[definition.error], t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-bytes', operation: 20, bytes: [definition.key, ...definition.bytes], t};
+        }
+        this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
     }
     arrayAssignment(variable, op, t) {
         // Array operands are staged in destination storage type from left to
@@ -879,6 +1082,15 @@ class Parser {
             }
             return {kind: 'graphics-value', name: t.value, operation: 4, args: [], endLine: t.line, t};
         }
+        if (t.kind === 'sysvar') {
+            this.i++;
+            if (t.value !== '@flags%')
+                this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
+            // The host owns *TEMPO, *SYS, *REFRESH and the interpreter flag
+            // byte; read the whole little-endian word from it each time.
+            this.graphics(t);
+            return {kind: 'graphics-value', name: t.value, operation: 19, args: [], endLine: t.line, t};
+        }
         if (this.take('INKEY') || this.take('INKEY$')) {
             this.graphics(t);
             const argument = this.primary();
@@ -906,6 +1118,11 @@ class Parser {
         }
         if (t.kind === 'name') {
             this.i++;
+            if (this.dataExpression && this.rejectDataStructures && !/[%$#&]$/.test(t.value) &&
+                this.token.line === t.line && this.token.column === t.column + t.value.length &&
+                (this.is('{') || this.is('.') || (this.token.kind === 'number' && this.token.value.startsWith('.'))))
+                this.error('numeric DATA structure references are outside the compiled subset; use an ordinary value before READ',
+                    t, 'forbidden-feature');
             if (!this.dataExpression && t.value.startsWith('PROC')) this.error('a PROC call is not an expression', t, 'syntax');
             if (arrayInitializer && t.value.startsWith('FN'))
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
@@ -1156,8 +1373,10 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.kind === 'name' || (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
-            this.error('continued statements are limited to assignments, PRINT, DIM and PROC calls', t, 'unsupported-continuation');
+        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.kind === 'name' ||
+            (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
+            this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
+                t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && this.take('CLOSE')) {
@@ -1182,6 +1401,12 @@ class Parser {
             const pos = this.expression();
             return {kind: 'file-ptr-set', ch, pos, t};
         }
+        if (t.kind === 'oscommand') {
+            this.i++;
+            return this.osCommand(t);
+        }
+        if (t.kind === 'sysvar')
+            this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -1558,9 +1783,17 @@ class Parser {
                 const nt = this.token;
                 if (nt.kind === 'name' && !/^(PROC|FN)/.test(nt.value) && this.tokens[this.i + 1]?.value === '{') {
                     this.hasStructs = true;
+                    const open = this.tokens[this.i + 1];
+                    if (/(?:\$|%|#|&)$/.test(nt.value))
+                        this.error('a structure declaration name cannot have a scalar type suffix', nt, 'syntax');
+                    if (open.line !== nt.line || open.column !== nt.column + nt.value.length)
+                        this.error('a structure declaration name and its opening brace must be adjacent', open, 'syntax');
                     this.i += 2;
                     let indices = null;
-                    if (this.take('(')) {
+                    const arrayOpen = this.take('(');
+                    if (arrayOpen) {
+                        if (arrayOpen.line !== open.line || arrayOpen.column !== open.column + 1)
+                            this.error('a structure array declaration requires adjacent {(', arrayOpen, 'syntax');
                         indices = this.list(')', () => this.expression());
                         if (!indices.length) this.error('structure array DIM requires dimension bounds', nt, 'syntax');
                         this.maxStructArrayDimensions = Math.max(this.maxStructArrayDimensions, indices.length);
@@ -1622,8 +1855,18 @@ class Parser {
             return {kind: isPrivate ? 'private' : 'local', variables, t};
         }
         if (this.take('IF')) {
+            if (t.continuedEndprocChain && (this.is('IF') || this.is('ENDPROC')))
+                this.error('each guard in a continued IF chain requires a condition',
+                    t.continuedEndprocChain, 'unsupported-continuation');
             const condition = this.expression();
             const hasThen = this.take('THEN');
+            if (t.continuedEndprocChain && !(this.is('IF') || this.is('ENDPROC')))
+                this.error('each guard in a continued IF chain must be followed by IF or the final ENDPROC',
+                    t.continuedEndprocChain, 'unsupported-continuation');
+            if (t.continuedInlineIf && (this.token.line !== t.continuedInlineIfEndLine ||
+                ['eol', 'eof'].includes(this.token.kind)))
+                this.error('a continued inline IF requires its complete nonempty body on the final physical record',
+                    t.continuedInlineIfMarker, 'unsupported-continuation');
             if (hasThen && this.token.kind === 'eol') {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
@@ -1655,7 +1898,11 @@ class Parser {
             if (!hasThen && ['eol', 'eof'].includes(this.token.kind))
                 return {kind: 'if', condition, yes: [], no: [], t};
             if (this.inInlineIf) return {kind: 'inline-if-guard', condition, t};
-            const clauses = [[{kind: 'inline-if-guard', condition, t}, ...this.inlineClause(false)]];
+            const body = this.inlineClause(false);
+            if (t.continuedInlineIf && !body.length)
+                this.error('a continued inline IF requires its complete nonempty body on the final physical record',
+                    t.continuedInlineIfMarker, 'unsupported-continuation');
+            const clauses = [[{kind: 'inline-if-guard', condition, t}, ...body]];
             while (this.take('ELSE')) clauses.push(this.inlineClause(true));
             return {kind: 'inline-if', clauses, t};
         }
@@ -1902,7 +2149,7 @@ function dataStates(parser) {
         const expressionParser = new Parser({filename: parser.filename, lines: [{
             line: record.line, basicLine: record.basicLine,
             text: ' '.repeat(column - 1) + text.slice(state.offset)
-        }]}, {dataExpression: true});
+        }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead});
         try {
             state.expression = dataErrorOrder(expressionParser.expression());
             state.numericNext = after(state.record, expressionParser.token.column - record.column);
@@ -2048,7 +2295,7 @@ class Generator {
         if (!this.structArrays.has(name)) this.structArrays.set(name, `cb_sa_${this.structArrays.size}`);
         return this.structArrays.get(name);
     }
-    structSlotPtr(ref) {
+    structSlotPtr(ref, prototype = false) {
         let slot;
         if (ref.baseIndices) {
             const sa = this.structArrayName(ref.base);
@@ -2064,7 +2311,7 @@ class Generator {
         } else {
             const sn = this.structName(ref.base);
             slot = this.fresh('sslot');
-            this.emit(`cb_struct **${slot} = &${sn}.ptr;`);
+            this.emit(`cb_struct **${slot} = cb_struct_resolve(&${sn}, ${prototype && ref.path.length === 0 ? 1 : 0});`);
         }
         for (const step of ref.path) {
             const next = this.fresh('sslot');
@@ -2075,7 +2322,7 @@ class Generator {
     }
     emitStructBuild(fields, proto, register = null) {
         if (proto) {
-            const pslot = this.structSlotPtr(proto);
+            const pslot = this.structSlotPtr(proto, true);
             const out = this.fresh('struct');
             this.emit(`cb_struct *${out} = cb_struct_clone_zero(*${pslot});`);
             if (register) register(out);
@@ -2539,7 +2786,7 @@ class Generator {
                     this.error('structure parameters require a structure reference argument', argument.t, 'type');
                 const slot = this.structSlotPtr(argument);
                 const value = this.fresh('argument');
-                this.emit(`if (!*${slot}) cb_fail("Unknown structure");`);
+                this.emit(`if (!*${slot}) cb_fail("no such variable");`);
                 this.emit(`cb_struct *${value} = cb_struct_retain(*${slot});`);
                 stage(index, 3, 'structure', value);
                 return value;
@@ -2755,7 +3002,7 @@ class Generator {
         const retId = this.frameInfo.gosubReturns.length + 1;
         const retLabel = `cb_gosub_ret_${this.frameInfo.frameId}_${retId}`;
         this.frameInfo.gosubReturns.push(retLabel);
-        this.emit(`cb_gosub_push(&cb_gosubs, ${retId}u);`);
+        this.emit(`cb_gosub_push(&cb_gosubs, ${retId}u, ${this.definition ? 'cb_scope' : 'NULL'});`);
         this.emitJumpTo(targetExpr, lineVar);
         this.emit(`${retLabel}:;`);
     }
@@ -2766,7 +3013,7 @@ class Generator {
             this.emit('if (0) {');
             this.indent++;
             this.emit(`cb_gosub_dispatch_${info.frameId}:;`);
-            this.emit('switch (cb_gosub_pop(&cb_gosubs)) {');
+            this.emit(`switch (cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'})) {`);
             this.indent++;
             info.gosubReturns.forEach((label, index) => this.emit(`case ${index + 1}u: goto ${label};`));
             this.emit('default: cb_fail("Not in a subroutine");');
@@ -2783,12 +3030,31 @@ class Generator {
             this.indent++;
             for (const num of info.dynamicTargets)
                 this.emit(`case ${num}: goto cb_line_${info.frameId}_${num};`);
+            // Entering a paired continuation directly executes a different
+            // physical-record scan in BBC BASIC. Keep that unimplemented
+            // operation terminal, rather than fabricating a catchable
+            // No-such-line error for a record that exists in the source.
+            for (const num of this.parser.continuedBlockIfLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
+            for (const num of this.parser.continuedInlineIfLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
             this.indent--;
             this.emit('}');
         }
+    }
+    checkRoutineReturn(value) {
+        if (!this.frameInfo.hasGosub) return;
+        this.emit('if (cb_gosubs.depth) {');
+        this.indent++;
+        if (value) this.emit(`cb_release(${value});`);
+        this.releaseExitedCases();
+        this.emit('(void)cb_gosub_pop(&cb_gosubs, &cb_scope);');
+        this.emit(`cb_fail("Not in a ${value ? 'function' : 'procedure'}");`);
+        this.indent--;
+        this.emit('}');
     }
     restoreCall(returnValue = null) {
         const parameters = this.definition?.params ?? [];
@@ -2877,6 +3143,14 @@ class Generator {
             case 'graphics-command':
                 this.graphicsRequest(s.operation, s.args, 0, s.t);
                 break;
+            case 'graphics-bytes': {
+                // A constant payload from the literal command text.
+                const bytes = this.fresh('graphics_bytes');
+                this.emit(`static const unsigned char ${bytes}[${s.bytes.length}] = {${s.bytes.join(', ')}};`);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${bytes}, ${s.bytes.length}, NULL, 0);`);
+                break;
+            }
             case 'graphics-mouse': {
                 // The pinned host samples before resolving the first target.
                 // Assign sequentially: an earlier destination may be an index
@@ -3201,7 +3475,7 @@ class Generator {
                         } else {
                             const built = this.emitStructBuild(v.fields, v.proto, register);
                             const sn = this.structName(v.name);
-                            this.emit(`cb_struct_dim(&${sn}, ${built}, ${v.proto ? 1 : 0});`);
+                            this.emit(`${this.definition ? 'cb_struct_dim_scoped(&cb_scope, ' : 'cb_struct_dim('}&${sn}, ${built}, ${v.proto ? 1 : 0});`);
                             this.emit(`cb_struct_release(${built});`);
                         }
                         if (pending) this.emit(`${owner}.kind = 0; cb_pending_top = ${pending}.prev;`);
@@ -3220,6 +3494,7 @@ class Generator {
                 }
                 break;
             case 'local':
+                if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 for (const v of s.variables) {
                     if (v.kind === 'struct-var') {
                         this.emit(`cb_local_struct(&cb_scope, &${this.structName(v.name)});`);
@@ -3246,6 +3521,7 @@ class Generator {
                     this.emit('cb_fail("Not in a FN or PROC");');
                     break;
                 }
+                if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 const site = this.fresh('private');
                 const slots = s.variables.map(variable =>
                     variable.kind === 'struct-var'
@@ -3355,7 +3631,15 @@ class Generator {
                 break;
             case 'gosub-return':
                 if (s.target) {
-                    this.emit('(void)cb_gosub_pop(&cb_gosubs);');
+                    // Native BBCSDL and the WASM reference reach the target
+                    // with different surviving call and subroutine frames.
+                    if (this.numericProfile !== 'binary64') {
+                        if (this.definition)
+                            this.error('targeted RETURN in a PROC or FN requires the binary64 profile',
+                                s.t, 'unsupported-jump');
+                        this.emit('if (cb_gosubs.depth > 1) { fprintf(stderr, "BASIC line %lu: unsupported-jump: targeted RETURN from nested GOSUB requires the binary64 profile\\n", cb_line); exit(1); }');
+                    }
+                    this.emit(`(void)cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'});`);
                     this.emitJumpTo(s.target);
                 } else {
                     this.releaseExitedCases();
@@ -3624,6 +3908,7 @@ class Generator {
             }
             case 'return': {
                 const value = s.value ? this.expression(s.value) : null;
+                this.checkRoutineReturn(value);
                 for (const item of this.caseValues) this.emit(`cb_release(${item.name});`);
                 this.restoreCall(value);
                 this.emit(value ? `return ${value};` : 'return;');
@@ -3745,8 +4030,9 @@ class Generator {
             });
             this.block(def.body);
             this.emitLineLabel(def.endLineEntry);
-            if (def.endLine !== undefined && def.params.some(parameter => parameter.returnParameter))
-                this.emit(`cb_line = ${def.endLine};`);
+            if (def.endLine !== undefined && (defInfo.hasGosub || def.params.some(parameter => parameter.returnParameter)))
+                this.sourceLine(def.endLine);
+            if (!isFn) this.checkRoutineReturn(null);
             this.restoreCall();
             this.emitFrameDispatchers();
             if (isFn) {
@@ -3818,7 +4104,7 @@ class Generator {
                     `static cb_var ${c} = {${variableKind(name)}, ${/^(?:[A-Z]|@)%$/.test(name) ? 1 : 0}, {0, 0, NULL, ${[1, 4, 5].includes(variableKind(name)) ? 1 : 0}, 0}};`
             )
             .concat([...this.arrays].map(([, c]) => `static cb_array ${c} = {0, 0, 0, NULL, NULL};`))
-            .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL};`))
+            .concat([...this.structs].map(([, c]) => `static cb_struct_var ${c} = {NULL, 0};`))
             .concat([...this.structArrays].map(([, c]) => `static cb_struct_array_var ${c} = {NULL, 0};`));
         for (const {site, slots} of this.privateSites) {
             declarations.push(`static cb_private_slot ${site}_slots[] = {`,
@@ -3915,6 +4201,11 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
+    const wideNumericMember = numericProfile === 'binary64' &&
+        parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
+    if (wideNumericMember)
+        parser.error('64-bit integer numeric members are outside the binary64 target profile',
+            wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)

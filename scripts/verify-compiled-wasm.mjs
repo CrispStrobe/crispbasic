@@ -13,6 +13,9 @@ import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
+import {numericStructCases} from '../tests/compiler-struct-numeric-cases.mjs';
+import {blockIfContinuationCases} from '../tests/compiler-block-if-continuation-cases.mjs';
+import {inlineIfContinuationCases} from '../tests/compiler-inline-if-continuation-cases.mjs';
 import {BOARD_PROFILE_CASES, BOARD_PROFILE_EXPECTED_TEXT,
     boardProfileExample, boardProfileExpectedTrace} from '../tests/fixtures/board-profile-cases.mjs';
 
@@ -45,6 +48,30 @@ async function fixtures() {
             expected: [13, 10, 65, 255, 66, 13, 10]},
         {name: 'nonzero-exit', source: 'PRINT "done"\nQUIT 7\n', expected: latin1('done\r\n'), exitCode: 7}
     ];
+    const numericNames = [
+        ['numeric-palette', 'numeric palette array is addressable and zero-initialized'],
+        ['numeric-nested-structure', 'nested numeric members and numeric array members compose'],
+        ...(options.errorTrapping ? [['numeric-missing-member', 'absent numeric members preserve No such variable and error line']] : [])
+    ];
+    common.push(...numericNames.map(([name, referenceName]) => {
+        const matches = numericStructCases.filter(fixture => fixture.name === referenceName);
+        assert.equal(matches.length, 1, 'required independent numeric-member anchor: ' + referenceName);
+        return {name, source: matches[0].source, expected: latin1(matches[0].output)};
+    }));
+    const blockIfIds = ['block-if-nested', 'block-if-return-array',
+        ...(options.errorTrapping ? ['block-if-error-line'] : [])];
+    common.push(...blockIfIds.map(id => {
+        const matches = blockIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
+        assert.equal(matches.length, 1, 'required independent continued block-IF anchor: ' + id);
+        return {name: id, source: matches[0].source, expected: latin1(matches[0].output)};
+    }));
+    const inlineIfIds = ['inline-if-skipped-call', 'inline-if-return-array', 'chain-guard-order', 'chain-return-frame',
+        ...(options.errorTrapping ? ['inline-if-error-copyback', 'chain-error-copyback', 'chain-gosub-local-copyback'] : [])];
+    common.push(...inlineIfIds.map(id => {
+        const matches = inlineIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
+        assert.equal(matches.length, 1, 'required independent continued inline-IF anchor: ' + id);
+        return {name: id, source: matches[0].source, expected: latin1(matches[0].output)};
+    }));
     // The pinned Emscripten route implements standalone setjmp/longjmp with
     // native Wasm exceptions. The separate clang/WASI route does not select
     // this qualification. Never infer support from nontrapping applications.
@@ -81,7 +108,9 @@ async function fixtures() {
 async function fingerprintSources() {
     const paths = ['browser.mjs', 'index.mjs', 'package.json', 'scripts/verify-compiled-wasm.mjs',
         'tests/fixtures/board-profile-cases.mjs', 'tests/fixtures/compiler-wasm-runner.mjs',
-        'tests/compiler-consuming-value-cases.mjs'];
+        'tests/compiler-consuming-value-cases.mjs', 'tests/compiler-struct-numeric-cases.mjs',
+        'tests/compiler-block-if-continuation-cases.mjs', 'tests/compiler-inline-if-continuation-cases.mjs',
+        'tests/compiler-chained-if-cases.mjs', 'tests/compiler-gosub-return-cases.mjs'];
     async function walk(relative) {
         for (const entry of await readdir(path.join(root, relative), {withFileTypes: true})) {
             const name = relative + '/' + entry.name;
@@ -120,7 +149,7 @@ function checkResult(result, fixture, route) {
 
 const sourceInputs = await fingerprintSources();
 const expectedFixtures = await fixtures();
-assert.equal(expectedFixtures.length, options.errorTrapping ? 38 : 28,
+assert.equal(expectedFixtures.length, options.errorTrapping ? 64 : 44,
     'all existing applications and the explicitly requested error-handler programs are required');
 let manifest;
 if (options.reuse) {

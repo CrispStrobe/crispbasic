@@ -354,6 +354,10 @@ class CompactGenerator {
         const value = this.constant(targetNode);
         if (value === null) this.error('dynamic GOTO/GOSUB targets require the full C99 profile', targetNode);
         const num = Number(BigInt.asIntN(32, value));
+        if (this.parser.continuedBlockIfLines.has(num))
+            this.error('cannot jump into a continued block-IF condition', targetNode, 'unsupported-jump');
+        if (this.parser.continuedInlineIfLines.has(num))
+            this.error('cannot jump into a continued inline-IF condition', targetNode, 'unsupported-jump');
         if (!deferCheck && !this.lineEntries.has(num)) this.error(`target BASIC line ${num} does not exist`, targetNode, 'no-such-line');
         return num;
     }

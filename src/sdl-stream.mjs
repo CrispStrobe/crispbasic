@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
-import {GRAPHICS_ABI_REVISION, graphicsOperation, graphicsArguments} from './graphics-protocol.mjs';
+import {GRAPHICS_ABI_REVISION, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
@@ -207,8 +207,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         const supportsOperation = operation => {
             try { graphicsOperation(operation); } catch { return false; }
             const revision = requestRevision();
-            return Number.isInteger(revision) && revision >= (operation > 12 ? 2 : 1) &&
-                revision <= GRAPHICS_ABI_REVISION && (operation !== 16 ||
+            return Number.isInteger(revision) && revision >= graphicsOperationRevision(operation) &&
+                revision <= GRAPHICS_ABI_REVISION && (graphicsOperation(operation).argumentType !== 'bytes' ||
                     ['_crisp_sdl_request_bytes_buffer', '_crisp_sdl_request_bytes_capacity']
                         .every(name => typeof runtime[name] === 'function'));
         };

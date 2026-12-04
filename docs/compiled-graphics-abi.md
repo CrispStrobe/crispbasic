@@ -14,7 +14,7 @@ a WASM import. Other compiler targets report a
 mapped `unsupported-graphics-target` diagnostic for this syntax. Their console,
 VDU, replay and device contracts remain as described in the target catalog.
 
-## ABI version 1, operation revisions 1 and 2
+## ABI version 1, operation revisions 1–3
 
 The import has this exact WebAssembly signature:
 
@@ -24,7 +24,7 @@ int32_t request(int32_t operation, const int32_t *args, int32_t arg_count,
 ```
 
 All five parameters and the returned status are `i32`. The signature is
-unchanged in operation revision 2. Arguments for operations 1–15 and all
+unchanged in operation revisions 2 and 3. Arguments for operations 1–15, 17–19 and all
 results contain signed little-endian 32-bit integers in the application's
 exported memory. Operation 16 instead reads `arg_count` raw bytes from the
 argument pointer; the pointer's WebAssembly type is still `i32`. It does not
@@ -57,6 +57,10 @@ its own documented device behavior.
 | 14 | `VPOS` | none | text cursor row |
 | 15 | `GET(x,y)`, `GET$(x,y)` | text column x, text row y | pinned BBCSDL packed character bytes; -1 when unavailable |
 | 16 | `WIDTH(string$)` | 0–65,536 raw string bytes; argument count is byte length | width in BBC graphics units |
+| 17 | `*ESC ON`, `*ESC OFF` | 1 disables Escape, 0 enables it | none |
+| 18 | `*SYS n` | the low byte of the C `%i` value | none |
+| 19 | `@flags%` | none | the host's little-endian `@flags%` word |
+| 20 | `*KEY n text` | raw bytes: key number 1–24, then the parsed definition | none |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
@@ -64,10 +68,12 @@ application memory or calling a provider. Fixed arrays remain bounded by
 fourteen arguments and three result values. The 65,536-byte text limit is an
 explicit graphics-host resource bound: longer strings fail, never truncate.
 
-Operations 1–12 are revision 1; revision 2 appends 13–16. The current SDL pack
-advertises `compiledGraphics: {version: 1, revision: 2, operations: 16,
+Operations 1–12 are revision 1; revision 2 appends 13–16 and revision 3
+appends 17–20. The current SDL pack source
+advertises `compiledGraphics: {version: 1, revision: 3, operations: 20,
 maxArguments: 14, maxTextBytes: 65536, maxResults: 3, ordered: true}` in its
-verified build receipt. `_crisp_sdl_request_revision()` returns 2. An older
+verified build receipt. `_crisp_sdl_request_revision()` returns 3; a
+revision-2 pack refuses operations 17–20 before its mailbox is touched. An older
 pack with request exports but no revision export is revision 1; it can still
 serve operations 1–12. `createSDLStream().supportsOperation(op)` identifies
 supported operations and refuses unknown revisions or unavailable operations
@@ -181,7 +187,44 @@ and a fourth `MOUSE` destination remain
 outside this protocol. Ordinary `INPUT` keeps its existing finite-input
 contract; keyboard requests use the graphics provider's input path.
 
-## Qualification
+## Host OS state (revision 3)
+
+A star command at a statement-start position (line start, after `:`,
+`THEN`, `ELSE`, `REPEAT`, `ERROR`, `CLOSE`, `MOUSE`, `MOVE` or `SYS`) is the
+literal remainder of the physical line, exactly as the pinned tokenizer
+leaves it: a following `:`, `ELSE` or `PRINT` is command text, not a new
+statement. The compiler resolves that text with an independent model of the
+pinned `bbccli.c` table search, `.` abbreviation and RUN fallback. Only ESC
+compiles. Its argument follows the reference `onoff` rule: one leading byte
+whose bits match `O` is skipped, then a C `%x` value is read; zero or no
+digits means ON. More than eight significant hexadecimal digits are refused
+because the stored value depends on the host C library. A blank command and
+a `*|` comment are no-ops on every target and need no graphics host. Every
+other command is refused as `unsupported-os-command` with its resolved
+name. `*SYS` and `*KEY` compile as described below.
+
+`*SYS n` reads `n` as C `%i` (decimal, `0x` hexadecimal or leading-zero
+octal; no digits is 0) into the host's char-sized flag byte; magnitudes of
+2^31 or more are refused. `*KEY n text` reads `n` with base-10 `strtol`
+and must name keys 1–24 (the reference's error 251 otherwise). The text
+follows the reference `parse()`: leading spaces are skipped; every leading
+quote is skipped and the string ends at the next quote (so `""` is error
+253); `|!` sets bit 7 of the next byte and `|c` maps `?`–`_` with `c^64`.
+A missing closing quote, and a `|` that would read past the line, are
+refused. The host replaces the key's definition with the parsed bytes plus
+NUL, exactly as the reference stores it, so `GET`/`INKEY` expand it through
+the original key reader. `@flags%` reads the host word (`*TEMPO` byte,
+`*SYS` byte, `*REFRESH` byte, interpreter flag byte). Other named system
+variables are refused as `unsupported-system-variable`; assignment to any of
+them is refused too.
+
+Operation 17 sets or clears the host interpreter's ESCDIS bit. With Escape
+disabled, the pinned key handler queues byte 27 for `GET`/`INKEY` instead
+of raising the Escape condition. With Escape enabled, an Escape key during a
+host request still terminates the compiled program through the host
+(`escape` in the SDL stream, a nonzero native status); it is not yet a
+trappable BASIC error 17.
+
 
 `tests/compiler-graphics-core.test.mjs` verifies target boundaries, parser
 forms, metadata and expression type discovery. `tests/compiler-graphics.test.mjs`

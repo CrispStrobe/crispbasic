@@ -61,7 +61,7 @@ VDU BGET#f%
 NEXT
 ENDIF
 ELSE
-IF op%=16 THEN
+IF op%=16 OR op%=20 THEN
 text$=STRING$(n%,CHR$0)
 IF n%>0 THEN
 FOR i%=1 TO n%
@@ -102,6 +102,17 @@ WHEN 13:r%(0)=POS:rc%=1
 WHEN 14:r%(0)=VPOS:rc%=1
 WHEN 15:r%(0)=GET(a%(0),a%(1)):rc%=1
 WHEN 16:r%(0)=WIDTH(text$):rc%=1
+WHEN 17
+IF a%(0) THEN
+*ESC OFF
+ELSE
+*ESC ON
+ENDIF
+WHEN 18:OSCLI "SYS "+STR$(a%(0))
+WHEN 19:r%(0)=@flags%:rc%=1
+WHEN 20
+IF LEN(text$)<1 THEN ERROR 254,"Invalid graphics key payload"
+OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 PROCrespond(seq%,0,rc%,"")
@@ -109,6 +120,20 @@ ENDIF
 ENDIF
 UNTIL op%=-1
 QUIT
+DEF FNkeytext(t$)
+LOCAL e$,j%,c%
+IF LEN(t$)=0 THEN =""
+e$=""""
+FOR j%=1 TO LEN(t$)
+c%=ASC(MID$(t$,j%,1))
+IF c%>127 THEN e$+="|!":c%-=128
+IF c%<32 OR c%=127 THEN
+e$+="|"+CHR$(c% EOR 64)
+ELSE
+IF c%=34 OR c%=124 THEN e$+="|"+CHR$(c%) ELSE e$+=CHR$(c%)
+ENDIF
+NEXT
+=e$+""""
 DEF FNword(f%)
 LOCAL v%,j%
 v%=0

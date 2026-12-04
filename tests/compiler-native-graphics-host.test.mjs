@@ -116,7 +116,7 @@ setTimeout(()=>process.stdout.write('abc',()=>{reply();}),30);`, {provider: {
 
 const badPackets = [
     ['unknown magic', 'packet({magic:0x43424758})', /magic|version/],
-    ['unknown operation', 'packet({op:17})', /Unknown compiled graphics operation/],
+    ['unknown operation', 'packet({op:21})', /Unknown compiled graphics operation/],
     ['negative argument count', 'packet({argc:-1})', /argument count/],
     ['incorrect result count', 'packet({results:2})', /arity/],
     ['incorrect payload bytes', 'packet({length:4})', /arity/],

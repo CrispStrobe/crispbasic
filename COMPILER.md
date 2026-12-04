@@ -8,7 +8,7 @@ dispatch loop.
 
 The established C99 profile is described below. Small systems also have an
 explicit checked-integer C89 profile. The [compilation target guide](COMPILATION-TARGETS.md)
-lists all 35 targets, toolchains, formats, numeric profiles and boundaries.
+lists all 36 targets, toolchains, formats, numeric profiles and boundaries.
 Both code generators belong to CrispBASIC and share its parser; compilation
 does not pass through another language compiler.
 
@@ -114,7 +114,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
-| Structures | Scalar/string members, nested structures and array members, prototype and inline structure arrays, whole-structure copy and `SWAP`, structure and whole structure-array reference parameters, `LOCAL` bindings, and whole structure-array rank/bound queries on C99 targets. Raw addresses/layout are refused. |
+| Structures | Scalar/string members, including the digit-leading member names described below; nested structures and array members, prototype and inline structure arrays, whole-structure copy and `SWAP`, structure and whole structure-array reference parameters, `LOCAL` bindings, and whole structure-array rank/bound queries on C99 targets. Raw addresses/layout are refused. |
 | Input | `INPUT` and `INPUT LINE` with multiple literal prompt segments, apostrophe newlines, comma/semicolon-separated destinations and numeric/string fields. Quoted fields support doubled quotes. |
 | Data | Line-initial `DATA`, typed `READ`, bare `RESTORE` and absolute line expressions. String reads preserve unquoted spaces, quoted commas and empty items. Numeric reads evaluate ASCII expressions and variables when read, through generated C and the qualified numeric runtime. Exhaustion, missing lines and numeric errors retain source-line diagnostics. |
 | Strings | `ASC`, `CHR$`, `LEN`, `LEFT$`, `RIGHT$`, `MID$`, `STRING$`, `INSTR`, `STR$`, hexadecimal `STR$~`, and `VAL`. Strings carry an explicit byte length. |
@@ -513,6 +513,81 @@ formals, whole-array `SWAP` involving any formal-array
 name, and duplicate formals in the same scalar/array namespace are explicitly
 outside this subset. Compact C89 retains its existing exclusion of all user
 `PROC`/`FN` definitions; it does not claim array-reference parameter support.
+
+### Digit-leading structure members and lookup boundaries
+
+The implementation in [PR #80](https://github.com/CrispStrobe/crispbasic/pull/80)
+adds digit-leading member names to the existing C99 structure value model.
+Its complete current-head hosted qualification remains pending. These members
+are addressable values, not anonymous padding:
+
+```basic
+DIM pal{0%(15)}
+pal.0%(5)=17
+PRINT ;pal.0%(0);":";pal.0%(5);":";pal.0%(15)
+```
+
+The fixed reference output is `0:17:0` followed by CRLF. Original member
+spelling is preserved: `0%` and `00%` are different names, as are `1E2`,
+`100` and `1e2`. Digit-leading text such as `1abc%` and string members such
+as `0009$` are admitted within the existing keyword boundaries. Ordinary
+scalar names still cannot begin with a digit; decimal/exponent expressions
+retain their usual meanings outside member-name positions.
+
+The admitted forms compose with nested structures, scalar and array members,
+strings, structure arrays, copies, prototypes, reference parameters, and
+dimensioned LOCAL/PRIVATE scopes. Native profiles that already admit `%%`
+also admit numeric member names with that suffix. Binary64 profiles explicitly
+refuse those newly admitted `%%` forms with `target-precision`; they do not
+silently round wide integers. Compact targets continue to refuse structures.
+
+References containing numeric members require adjacent names, dots and
+structure delimiters, including any alphabetic prefix of the path. Write
+`a.sub.0%(i%)`, not `a .sub.0%(i%)` or `a.sub.0% (i%)`. Spaces inside a
+subscript expression retain their ordinary meaning. A numeric member name
+and its declaration's opening `(` or `{` must also be adjacent. Splitting
+a member name, type suffix, or path delimiter across continuation records is
+not admitted. Nested member reference chains must use unsuffixed intermediate
+names, whether alphabetic or digit-leading: `a.name%.x%` and `a.0%.1%` are
+explicitly refused, as is the numeric declaration `DIM a{0%{x%}}`. An outer
+structure declaration also requires an unsuffixed name adjacent to `{`;
+structure-array declarations require adjacent `{(`. Use `DIM a{(1) x%}`,
+not `DIM a%{x%}`, `DIM a {x%}` or `DIM a{ (1) x%}`.
+
+Lookup distinguishes scalar, array and substructure members with the same
+spelling. A missing member or wrong member category raises `No such variable`
+(26). An absent structure, a null PRIVATE binding, and an earlier ordinary
+null binding restored after a call have that same lookup error. An active
+undimensioned `LOCAL a{}` has a separate boundary: member/value use terminates
+with the source-line runtime diagnostic `unsupported-structure-binding` and
+exit status 1; `ON ERROR` cannot turn it into successful execution. Dimension
+it before use in the same active call frame. If a helper dimensions that LOCAL
+binding, the generated runtime restores the null marker when the helper returns;
+later use explicitly refuses instead of keeping an invalid allocation alive.
+A direct prototype use, `DIM b{}=a{}`, retains the stable
+`Bad DIM statement` (10) error for that undimensioned LOCAL binding.
+
+No member-name extension adds structure addresses, contiguous raw layout,
+`DIM(a{})` layout queries, `@` system names, native SYS calls or indirection.
+The [fixed numeric member anchors](tests/compiler-struct-numeric-cases.mjs)
+and [IDE compiler roadmap](docs/ide-compiler-roadmap.md) preserve the behavior
+and the remaining whole-IDE acceptance work. Numeric DATA expression limits
+are described separately below; `READ a.0%` destinations remain supported.
+
+The [candidate unchanged-IDE audit](validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
+records 74 refusals and zero emitted C across the same two originals and 37
+routes. At that numeric-member checkpoint SDLIDE first reaches a continued IF
+at physical 1866:67; TouchIDE reaches continued ON at 397:64. The later
+[block-condition continuation](validation/ide-block-if-20261203/README.md)
+preserves 74 refusals but moves SDLIDE's first diagnostic to the inline
+continued IF at 1880:67; TouchIDE remains unchanged. The old SDLIDE member-name
+diagnostic at 4882:52 is removed. The next
+[inline-condition slice](validation/ide-inline-if-20261204/README.md) advances
+SDLIDE to chained inline IFs at 4270:67; TouchIDE retains 397:64. All 74 routes
+still refuse, with zero emitted C. This source audit establishes neither linked
+IDE execution nor completion of the candidate's hosted qualification gate.
+The [two-record guard audit](validation/ide-chained-if-20261204/ide-audit.json)
+removes the 4270:67 refusal and reaches SDLIDE's first OS command at 14:1.
 
 ### Structure arrays and reference parameters
 
@@ -922,6 +997,17 @@ continuation, quote the literal string field instead.
 Numeric DATA indirection remains forbidden. These unsupported forms receive a
 source-line diagnostic before C is emitted.
 
+Structure references in numeric DATA expressions are also explicitly refused.
+When a program contains any numeric `READ`, the compiler conservatively refuses
+unquoted structure-looking DATA fields such as `a.0%` or `a.member%`, even if a
+particular control path would consume that field as a string. This is a
+source-wide boundary, not a claim that every possible typed cursor is known.
+For string-only reads, unquoted `DATA a.0%` remains literal string data.
+In mixed string/numeric programs, quote literal fields: for example,
+`DATA "a.0%",7` with `READ label$,n%`. Quoting preserves a literal; it does
+not enable evaluating a structure reference through numeric READ. Reading
+ordinary supported DATA values into a structure member remains supported.
+
 `QUIT`, `TIME` assignment and `ERROR` codes retain exact integer values before
 narrowing. `ERROR` evaluates and type-checks its message for ordinary errors and
 termination codes. Negative codes terminate with `(-code-1)` modulo 256; code
@@ -1065,7 +1151,8 @@ normal termination is intended. `SPC` / `TAB(...)` formatting in `INPUT`
 remains outside the supported input grammar.
 
 Conventional paired backslash continuations are supported in assignments,
-`PRINT`, `DIM` declarations and `PROC` calls. The outgoing backslash must be
+`PRINT`, `DIM` declarations, `PROC` calls and the bounded block-IF and inline-IF
+conditions described below. The outgoing backslash must be
 the final character of its physical line, and the next source record must begin with a backslash
 (indentation before that marker is allowed). Operands, parenthesized
 expressions, array indices and call arguments can span these records:
@@ -1090,8 +1177,156 @@ cursor using the authored BASIC number (or the prepared number for unnumbered
 source). Function calls restore the closing caller record after a successful
 return; failures inside the call retain the callee record.
 
-Continuation support remains deliberately bounded. Control statements and
-definitions (`IF`/`ELSE`, loops, `CASE`, `DEF`, and related forms), `INPUT`,
+### Continued block-IF conditions
+
+The candidate in [PR #81](https://github.com/CrispStrobe/crispbasic/pull/81)
+admits a block condition spanning conventional paired continuation records:
+
+```basic
+IF 1 + \
+  \ 2 = 3 THEN
+  PRINT "yes"
+ELSE
+  PRINT "no"
+ENDIF
+END
+```
+
+IF must be the first token of its logical record (indentation is allowed).
+THEN must be the final token and the exact final characters of the final
+physical record: no trailing space, tab, colon or body statement. The header
+may not contain a preceding statement, nested inline IF or another structural
+control keyword. All existing name/delimiter, operator and paired-marker
+restrictions remain. A standalone final THEN continuation record and empty
+intermediate marker records are admitted within the same bounds.
+
+Conditions retain existing expression evaluation and numeric-profile rules.
+The fixed independent anchors cover nested false-block skipping without
+condition side effects, left-to-right arguments, eager AND/OR evaluation,
+array-reference parameters, scalar RETURN copyback, recursion, and caught
+ERR/ERL/REPORT$ locations. RETURN copyback completes before condition truth
+conversion. Supported integer forms also use the compact C89 path; strings,
+structures, RETURN parameters and error trapping retain their separate compact
+refusals.
+
+The first header record remains a valid GOTO/GOSUB target under the existing
+line-flow contract. Entry into any later header record is unsupported, including
+a record containing only continuation markers. Literal targets refuse with a
+source-mapped `CompileError`, code `unsupported-jump`. A computed target that
+reaches one of those records exits with status 1 and the physical source-line
+diagnostic `unsupported-jump: cannot enter a continued block-IF condition`.
+This terminal refusal cannot be caught by ON ERROR. The reference's partial
+record-entry behavior (Missing \\, error 55, in the preserved example) is not
+implemented by this boundary.
+
+Fresh execution of the saved source, including the jump correction, passes
+132 core checks and 42 comparisons against each pinned interpreter. The
+[execution recovery](validation/ide-block-if-20261204/README.md) preserves the
+original hosted failures and compact Windows byte-stream repair. Each changed
+composition still requires its complete current-source hosted gate.
+
+### Continued inline-IF conditions
+
+An IF condition may span paired records with a nonempty inline body on the
+final physical record. THEN is optional in this form:
+
+```basic
+flags% = &30003
+IF 1 + \
+  \ 2 = 3 flags% AND= &30000 ELSE flags% = 0
+PRINT ;flags%
+END
+```
+
+IF must begin the logical record. The condition consumes every continuation;
+its body, optional THEN, and any inline ELSE clauses stay entirely on the final
+record. The existing assignment, PRINT, DIM, TIME assignment and PROC-call
+statements are admitted there, including colon-separated simple statements.
+A condition may finish immediately before the final join. Marker-only
+intermediate records retain their source identity.
+
+The original expression and inline-clause semantics apply: outer block skips
+do not evaluate skipped conditions; argument side effects remain ordered;
+array arguments and RETURN copyback complete before branch selection. Error
+locations retain the observed first, continued or callee record. Strings,
+dynamic DIM, structures, functions, RETURN parameters and error trapping retain
+their existing compact-profile limits.
+
+A statement prefix before IF, an inline body continued onto another record,
+THEN before a join, and empty or colon-only true bodies explicitly refuse.
+Nested inline IF and control-flow/event statements within a continued inline
+record remain outside this slice. These restrictions preserve physical-record
+branch scanning; flattening a continued body can incorrectly select an ELSE
+which both reference interpreters skip.
+
+As with block headers, the first record remains a valid jump target. Literal
+entry into any later record, including the final record containing the body,
+refuses with `unsupported-jump`. Computed GOTO/GOSUB, ON tables and targeted
+RETURN reaching those records terminate with status 1 and the physical
+source-line diagnostic `unsupported-jump: cannot enter a continued inline-IF
+condition`, outside ON ERROR trapping. Partial-record entry is not implemented.
+
+The [independent fixtures](tests/compiler-inline-if-continuation-cases.mjs)
+and [qualification evidence](validation/ide-inline-if-20261204/README.md)
+bind implementation and execution separately from whole-IDE support.
+
+### Continued guard chains ending in ENDPROC
+
+Inside a PROC, two physical records can contain successive inline IF guards
+followed by a single ENDPROC. Each condition fits on its own record. The
+paired backslashes go between guards immediately before the next IF. Each
+record must contain at least one guard.
+
+```basic
+DEF PROCrefresh(oldX%, x%, oldY%, y%, force%)
+IF oldX% = x% IF oldY% = y% \
+  \ IF NOT force% ENDPROC
+PRINT "refresh"
+ENDPROC
+```
+
+Guards evaluate once, left to right. The first false value skips the remaining
+guards on both records and continues on the next physical record. If every
+guard succeeds, ENDPROC follows the ordinary procedure return rules, including
+LOCAL restoration and RETURN-parameter copyback on success. A literal or
+computed GOTO can target the first guard record. Entry at the second record
+has the continued inline-IF jump diagnostic described above.
+
+A GOSUB in the current procedure must return to its caller before ENDPROC
+can return from the procedure. Reaching ENDPROC with a pending subroutine
+raises BASIC error 13 on the ENDPROC record. A pending GOSUB in the caller
+allows the callee to return normally. The same frame check applies to
+ordinary ENDPROC and to FN results. A function evaluates its result first,
+including any effects or errors from that expression. A successful result
+in the wrong frame raises error 7. A successful procedure return performs
+RETURN-parameter copyback. A failed exit can transfer control to a handler.
+
+At subroutine exit, bindings and LOCAL handlers introduced inside the
+subroutine are restored. An enclosing LOCAL handler resumes at its saved
+GOSUB depth. A global handler takes control with no pending subroutines.
+[Interpreter examples](tests/compiler-gosub-return-cases.mjs) cover early and
+terminating ENDPROC, FN result evaluation, handler selection and copyback.
+
+The optional line target on RETURN has a separate profile boundary. Native
+x64 BBCSDL and WASM BBCSDL can both reach the specified line with different
+remaining procedure or subroutine frames. The binary64 profile follows the
+WASM behavior. In native-bbcsdl and extended profiles, a targeted RETURN in
+a PROC/FN raises a compile-time `unsupported-jump`. At top level with more
+than one pending GOSUB, the generated program terminates with a source-line
+`unsupported-jump` before evaluating the target expression. A single
+top-level GOSUB can still use a targeted RETURN. Ordinary RETURN retains its
+subroutine behavior. [Observed target and frame combinations](validation/ide-chained-if-20261204/targeted-return-summary.json).
+
+This form requires a leading IF, exactly one join, and ENDPROC as the sole
+body. THEN, ELSE, colon-separated statements, a split inside a predicate,
+and additional joins are outside this form. A user-defined PROC continues to
+require a full C99 target. The [numbered fixtures](tests/compiler-chained-if-cases.mjs)
+exercise physical error locations on both sides of the join.
+
+### Other continuation boundaries
+
+Except for the block, inline and guarded ENDPROC forms above, control statements and definitions (`IF`, `ELSE`,
+loops, `CASE`, `DEF`, and related forms), `INPUT`,
 `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside
 otherwise uncontinued loop, conditional and procedure bodies. Trailing spaces
@@ -1099,8 +1334,9 @@ or text after an active backslash, unpaired markers, split compound operators,
 incomplete decimal exponents, a name separated from its opening parenthesis
 or brace, and `LET` separated from its target receive source-position
 diagnostics. These forms can have different physical-record behavior in the
-interpreter; in particular, a skipped IF branch does not see an ELSE on a
-continuation record. Backslashes inside strings, comments and literal DATA
+interpreter. When branch-skipping begins before a body continuation, an ELSE on
+a later physical record may be skipped; this is why continued bodies remain
+unsupported. Backslashes inside strings, comments and literal DATA
 retain their existing meaning. These compiler boundaries do not restrict
 interpreter execution or bundled programs.
 
