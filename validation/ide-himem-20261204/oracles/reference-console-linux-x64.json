@@ -140,9 +140,9 @@
   {
    "id": "upper-crisp-exact",
    "compare": true,
-   "source": "B = PAGE - &11300\nHIMEM = B + &2011300\nPRINT HIMEM - B\n",
+   "source": "B = PAGE - &11300\nPRINT (B + &2011300) MOD 4294967296 = 0\nHIMEM = B + &2011300\nPRINT HIMEM - B\n",
    "exitCode": 0,
-   "output": "  33624832\n"
+   "output": "         0\n  33624832\n"
   },
   {
    "id": "upper-crisp-align-1",
@@ -182,9 +182,9 @@
   {
    "id": "upper-console-exact",
    "compare": true,
-   "source": "B = PAGE - &11300\nHIMEM = B + 4294967296\nPRINT HIMEM - B\n",
+   "source": "B = PAGE - &11300\nPRINT (B + 4294967296) MOD 4294967296 = 0\nHIMEM = B + 4294967296\nPRINT HIMEM - B\n",
    "exitCode": 0,
-   "output": "         0\n"
+   "output": "         0\n         0\n"
   },
   {
    "id": "upper-console-align-1",
