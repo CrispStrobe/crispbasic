@@ -22,6 +22,7 @@ const pack = resolve(process.env.CRISP_BASIC_SDL_RUNTIME_PACK || join(root, '.bu
 const available = supported && existsSync(join(pack, 'runtime.json'));
 const required = process.env.CRISPBASIC_REQUIRE_NATIVE_SDL === '1';
 const execution = {skip: !available && !required && 'matching full native SDL runtime unavailable', timeout: 240000};
+const sanitize = process.env.CRISP_BASIC_SANITIZE === '1' ? ['-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-g'] : [];
 const env = {SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy',
     ...(process.platform === 'linux' ? {SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER || 'offscreen'} : {})};
 
@@ -109,7 +110,7 @@ test('CHAIN, RUN name$, *RUN, SYS "system" and @dir$ through native BBCSDL match
     const executable = join(compiledDir, 'ide');
     await writeFile(join(directory, 'ide.c'), compileSource(source, {allowNativeGraphics: true, allowFileIO: true, filename: 'ide.bas'}).c);
     const build = spawnSync(process.env.CRISP_BASIC_C99_CC || (process.platform === 'darwin' ? 'cc' : 'gcc'),
-        ['-std=c99', '-O1', join(directory, 'ide.c'), '-lm', '-o', executable], {encoding: 'utf8', timeout: 120000});
+        ['-std=c99', '-O1', ...sanitize, join(directory, 'ide.c'), '-lm', '-o', executable], {encoding: 'utf8', timeout: 120000});
     assert.ifError(build.error); assert.equal(build.status, 0, build.stderr);
     const result = await runCompiledNativeSDL(executable, {cwd: compiledDir, timeoutMs: 90000, sdl: {runtimePack: pack, env}});
     // The chained program's QUIT status is the run's status.
@@ -119,7 +120,7 @@ test('CHAIN, RUN name$, *RUN, SYS "system" and @dir$ through native BBCSDL match
     assert.equal(result.requests.filter(record => record.operation === 80).length, 6);
 
     const referenceTree = (await tree(referenceDir)).filter(entry => !entry.startsWith('ide.bas '));
-    const compiledTree = (await tree(compiledDir)).filter(entry => !entry.startsWith('ide '));
+    const compiledTree = (await tree(compiledDir)).filter(entry => !entry.startsWith('ide ') && !entry.startsWith('ide.dSYM/'));
     // @cmd$ is BBCSDL's argv[1..]: the reference launcher passes the program
     // path, a compiled program has none. Everything else is identical.
     const out = referenceTree.findIndex(entry => entry.startsWith('sub/out.txt '));
