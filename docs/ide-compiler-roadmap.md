@@ -224,7 +224,18 @@ Acceptance:
 
 ## P20-C4 — Libraries and dynamic source services
 
-**Status: open.** Inventory actual INSTALL, library, callable-definition and
+**Status: open; static linkage done.** W2 (validation/ide-libs-20261204)
+links `INSTALL @lib$ + "lit"` and `INSTALL "lit"` statically, against the six
+hash-locked BBCSDL libraries (ide/libraries.lock.json). Compiled INSTALL
+follows the reference: a path string loads once; the program's DEF wins, then
+the last library; error 29 is raised before INSTALL; a HIMEM raise discards
+the libraries; errors in library code have ERL 0 and the module name in
+REPORT$. Computed paths are refused. EVAL stays refused: all 8 uses need
+run-time parsing. Linkage leaves 0 undefined stringlib, utf8lib, fnusing,
+script and sortlib calls. 7 dlglib calls remain undefined, because their own
+DEF is refused. Still open: indirect `FN(ptr)`/`PROC(ptr)` and `^FN`/`^PROC`;
+callbacks passed to RETURN parameters; the dlglib, script and sortlib bodies.
+Inventory actual INSTALL, library, callable-definition and
 dynamic-expression requirements in each IDE and its dependency closure.
 The [development resource manifest](../ide/resources.lock.json) is useful input;
 packaged files do not establish independently compiled library semantics.
