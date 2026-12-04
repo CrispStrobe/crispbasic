@@ -239,8 +239,9 @@ Acceptance:
 
 ## P20-C6 — Physical-record control and event handlers
 
-**Status** — Block and simple inline conditions, plus the two-record
-guarded ENDPROC, have bounded implementations. Event handlers remain open.
+**Status** — Block and simple inline conditions, the two-record guarded
+ENDPROC, ELSE-tail joins and WHEN-list joins have bounded implementations.
+Event handlers are refused by name; their delivery remains open.
 
 For continued block-IF conditions, IF must begin the logical record and
 THEN must end its final physical record exactly. Independent fixtures cover nested
@@ -294,9 +295,49 @@ remains open because the native x64 and WASM interpreters diverge after a
 successful transfer. See the [profile comparison](../validation/ide-chained-if-20261204/targeted-return-summary.json).
 Other continued control statements retain their separate physical-record rules.
 
+The [record-join slice](../validation/ide-onclose-20261204/README.md) admits
+TouchIDE's continued `ON CLOSE LOCAL` (397–398) and `ON ERROR LOCAL`
+(426–428) handlers as ELSE-tail joins, and its continued `WHEN` at 646–647.
+In the pinned interpreter, ON's registration skips to the record's CR. The
+statement loop then skips every record that begins with the paired
+backslash. An IF scans only its own record for ELSE, which in this form always
+holds one. Fixtures compare both pinned interpreters with compiled C. The
+same work found that a matched WHEN list must still evaluate its remaining
+items. `ON CLOSE/TIME/MOVE/MOUSE/SYS` now refuse with
+`unsupported-event-handler` at the event keyword. TouchIDE's first refusal
+moves to the continued `SYS ... TO` at 2405:60.
+
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
 contract, including LOCAL save/restore, OFF, event values, safe-point delivery,
-interrupt return and error handling.
+interrupt return and error handling. The reference model this must reproduce
+(bbexec.c, bbcmos.c, bbcsdl.c at the pinned commit):
+
+- Registration stores the handler's text address, after an optional LOCAL,
+  in `clotrp`/`timtrp`/`siztrp`/`systrp`/`moutrp` and skips the rest of the
+  logical line. `LOCAL` requires a PROC/FN frame and saves the previous
+  address for restoration at its exit. `OFF` clears it.
+- The SDL thread queues `(handler, @msg%, @wparam%, @lparam%)` in a
+  32-entry ring (`putevt`) and sets ALERT. `SDL_QUIT` and
+  `SDL_WINDOWEVENT_CLOSE` queue `WM_CLOSE` (16) only while `clotrp` is set;
+  otherwise the program ends. Mouse/touch/SYS routing depends on the `*SYS`
+  bits (operation 18).
+- At the top of the statement loop (not after `:`, nor after IF-false's ELSE
+  jump) `xtrap` dequeues one event. It pushes the resume pointer as a GOSUB
+  frame and jumps to the handler, so `RETURN` resumes the interrupted
+  statement sequence. Handlers run in whatever dynamic scope is current.
+  QUIT ends the program from inside the handler.
+- A compiled design needs a host-to-program event channel, not a request:
+  operation 21 (revision 4) would register or clear a trap kind so the host stops
+  closing the window itself. Pending events would be read through a shared,
+  non-blocking queue polled at generated statement boundaries and inside
+  operations 3, 4 and 6 (INKEY/GET/WAIT). The handler compiles as a subroutine
+  of the dynamic-scope runtime. Targets that cannot provide the queue must keep
+  the refusal. In the browser, Emscripten's SDL2 2.28.4 port turns
+  `beforeunload` into `SDL_APP_TERMINATING`, never `SDL_QUIT`. A page therefore
+  has no faithful close event: a browser case could only push `SDL_QUIT`
+  itself, through a test hook in both the reference and compiled hosts.
+  Native SDL hosts receive `SDL_QUIT` and `SDL_WINDOWEVENT_CLOSE` from the
+  window system, so close delivery should be qualified there.
 
 Acceptance:
 

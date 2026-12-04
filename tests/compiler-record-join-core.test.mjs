@@ -8,7 +8,7 @@ import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {listCompilerTargets, verifyNativeCompiledExecutable} from '../src/compiler-targets.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
-import {elseTailCases, elseTailOracleRefusals} from './compiler-else-tail-continuation-cases.mjs';
+import {elseTailCases, elseTailOracleRefusals, recordJoinReferenceErrors} from './compiler-record-join-cases.mjs';
 
 const slash = '\\';
 const source = (...lines) => lines.join('\n') + '\n';
@@ -54,6 +54,24 @@ for (const numericProfile of richProfiles) {
         assert.equal(result.stderr.toString(), item.runtime);
     });
 }
+for (const numericProfile of richProfiles) {
+    test(numericProfile + ': computed entry into a joined WHEN record is terminal', async t => {
+        const item = recordJoinReferenceErrors.find(candidate => candidate.runtime);
+        const result = await execute(t, item.source, numericProfile);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout.length, 0);
+        assert.equal(result.stderr.toString(), item.runtime);
+    });
+}
+for (const item of recordJoinReferenceErrors.filter(candidate => candidate.code)) {
+    test('all routes refuse: ' + item.name, () => {
+        for (const options of routes) {
+            assert.throws(() => compileSource(item.source, {...options, filename: 'record-entry.bas'}),
+                error => error instanceof CompileError && error.code === item.code &&
+                    error.line === item.line && error.column === item.column);
+        }
+    });
+}
 for (const item of elseTailCases.filter(candidate => candidate.compact)) {
     test('portable-integer: continued ELSE tail fixed output: ' + item.name, async t => {
         const result = await execute(t, item.source, 'portable-integer');
@@ -63,7 +81,18 @@ for (const item of elseTailCases.filter(candidate => candidate.compact)) {
     });
 }
 
-test('all 36 catalog targets emit continued ELSE tails', () => {
+// The compact profile has no ON ERROR; the reference raises error 18 here
+// (fixture when-rest-error), so the item must not be skipped after the match.
+test('portable-integer: the rest of a matched WHEN list is evaluated', async t => {
+    const result = await execute(t, source('x%=0', 'CASE 1 OF', 'WHEN 1, 1 DIV x%: PRINT "m"', 'ENDCASE', 'PRINT "t"'),
+        'portable-integer');
+    // The reference reports error 18 at the CASE statement's line 2.
+    // The compact runtime writes its diagnostic to the output stream.
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout.toString(), 'BASIC line 2: division by zero\r\n');
+});
+
+test('all 36 catalog targets emit ELSE-tail and WHEN-list joins', () => {
     assert.equal(targets.length, 36);
     for (const target of targets) for (const item of elseTailCases.filter(candidate => candidate.compact)) {
         const result = compileSource(item.source, {target: target.id});
@@ -94,7 +123,11 @@ const malformed = [
     {name: 'LOCAL as a statement in a continued clause', column: 21, source: source(
         'IF 0 PRINT "a" ELSE ' + slash, slash + ' LOCAL x%', 'END')},
     {name: 'DATA in a continued clause', column: 21, source: source(
-        'IF 0 PRINT "a" ELSE ' + slash, slash + ' DATA 1', 'END')}
+        'IF 0 PRINT "a" ELSE ' + slash, slash + ' DATA 1', 'END')},
+    {name: 'a nested CASE inside a joined WHEN list', column: 9, source: source(
+        'WHEN 1, ' + slash, slash + ' 2: CASE 1 OF', 'ENDCASE')},
+    {name: 'IF after a joined WHEN list', column: 9, source: source(
+        'WHEN 1, ' + slash, slash + ' 2: IF 1 PRINT "a"', 'END')}
 ];
 for (const item of malformed) {
     test('all routes refuse ELSE-tail form: ' + item.name, () => {

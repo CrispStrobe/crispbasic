@@ -110,7 +110,7 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 | Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Whole-array scalar fills, comma-separated initializer lists, C99 copies/arithmetic/compound assignments, rank/upper-bound queries, numeric/string `SUM`, string-byte `SUMLEN` and C99 numeric `MOD` norms are supported within the grammar below. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference and `RETURN` parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
 | Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
-| Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), bare `IF expression` at the end of its physical record, block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values, optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
+| Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), bare `IF expression` at the end of its physical record, block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values (after a match, the rest of that list is still evaluated for its effects and errors, but not compared), optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
 | Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
 | Output | `PRINT`, `SPC primary` / `SPC(...)`, `TAB(x)` / `TAB(x,y)`, semicolon/comma separators, apostrophe newlines and hexadecimal `~`. Numeric fields, CRLF, Latin-1 and embedded NUL string bytes are preserved. `@%` starts at `&90A` and controls field width, general/exponential/fixed precision, decimal commas and the high-byte `STR$` opt-in. A nested `PRINT` inside a function retains its caller's field width; `LOCAL @%` restores the control on return. |
@@ -324,7 +324,11 @@ This is generated C99 control flow, with no runtime parser or function-pointer
 lookup. All 21 C99 targets support it; compact C89 retains its explicit
 procedure boundary. `ON ... GOTO`, `ON ... GOSUB`, error/event traps, bare `ON`,
 indirect procedure calls and continued `ON` statements remain outside this
-increment. Use the interpreter for those forms.
+increment. Use the interpreter for those forms. `ON CLOSE`, `ON TIME`,
+`ON MOVE`, `ON MOUSE` and `ON SYS` receive `unsupported-event-handler` at the
+event keyword: the interpreter runs such a handler later, as an implicit GOSUB
+at a statement boundary after its host queues the event, and no compiled
+target declares that event provider.
 
 ### Array queries and reductions
 
@@ -1352,9 +1356,51 @@ and additional joins are outside this form. A user-defined PROC continues to
 require a full C99 target. The [numbered fixtures](tests/compiler-chained-if-cases.mjs)
 exercise physical error locations on both sides of the join.
 
+### Continued ELSE tails and WHEN lists
+
+A logical line may also join when every paired backslash directly follows
+`ELSE`. Each later record then begins a statement of that ELSE clause:
+
+```basic
+ON ERROR LOCAL IF ERR<>17 PRINT "other" : END ELSE \
+\ IF n% >= 3 EXIT REPEAT ELSE \
+\ PRINT "again ";n%
+```
+
+The interpreter's IF scans only its own record for ELSE. In this form each
+non-final record ends with ELSE, so that scan always finds the same ELSE as on
+the joined line. A completed clause, `ON ERROR` and event registration skip to
+the end of the record, and the statement loop then skips each following record
+that begins with the paired backslash. The joined line therefore has the same
+behavior. Errors report the record that holds the failing statement.
+The form admits IF, THEN, ELSE, QUIT, END, RETURN, ENDPROC, ERROR, RESTORE,
+EXIT with its loop keyword, LOCAL after RESTORE or an ON event, and ON followed
+by ERROR, CLOSE, TIME, MOVE, MOUSE or SYS. THEN that ends the final record
+(a block IF), GOSUB, CASE, loops, DATA and LOCAL statements are refused. So is a
+join after a body: there the interpreter's ELSE scan stops at the record end.
+
+A `WHEN` value list may join before its first colon:
+
+```basic
+WHEN FNinside(X%, Y%, \
+\           scrollx%, scrolly% + maxy%) AND NOT drag%:
+```
+
+A failed WHEN resumes the interpreter's search at the next physical record. That
+record begins with the paired backslash and is never a WHEN. A match finishes
+the list through the joining scanner. The group admits no other control keyword,
+and a join after the colon is refused.
+
+Records after the first are not line entries for either form. A literal
+GOTO, GOSUB or RESTORE to one is refused with `unsupported-jump`. A computed
+entry terminates with a source-line `unsupported-jump` diagnostic. In the
+interpreter such an entry joins forward to the next record. If that record has no backslash, the result is error 55.
+[Fixtures](tests/compiler-record-join-cases.mjs) are checked against both
+pinned interpreters.
+
 ### Other continuation boundaries
 
-Except for the block, inline and guarded ENDPROC forms above, control statements and definitions (`IF`, `ELSE`,
+Except for the block, inline, guarded ENDPROC, ELSE-tail and WHEN-list forms above, control statements and definitions (`IF`, `ELSE`,
 loops, `CASE`, `DEF`, and related forms), `INPUT`,
 `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside

@@ -507,7 +507,15 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 default: return false;
                 }
             };
+            // A WHEN list may join before its first colon. A failed WHEN
+            // resumes the reference search at the next physical record, which
+            // begins with the paired backslash and is never a WHEN; a match
+            // finishes the list through nxt(), which joins records.
+            const colon = group.findIndex(t => t.kind === 'operator' && t.value === ':');
+            const whenList = !elseTail && first.kind === 'keyword' && first.value === 'WHEN' &&
+                markers.every(m => colon < 0 || group.indexOf(m) < colon);
             const control = group.find((t, index) => t.kind === 'keyword' && controls.has(t.value) &&
+                !(whenList && t === first) &&
                 !(blockIf && (t === first || t === last)) &&
                 !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
                 !(endprocChain && (t.value === 'IF' || t === last)) &&
@@ -527,16 +535,14 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
-            if (elseTail)
-                first.continuedElseTailLines = [...new Set(group.filter(t => t.line !== first.line)
-                    .map(t => t.basicLine))];
+            if (elseTail || whenList)
+                first.continuedEntryGuards = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause' : 'a continued WHEN list']);
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
-                if (elseTail) {
-                    t.continuedElseTail = true;
-                    if (t.line !== first.line) t.continuedElseTailPart = true;
-                }
+                if (elseTail) t.continuedElseTail = true;
+                if ((elseTail || whenList) && t.line !== first.line) t.continuedRecordPart = true;
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
@@ -649,7 +655,9 @@ class Parser {
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
         this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
-        this.continuedElseTailLines = new Set(this.tokens.flatMap(t => t.continuedElseTailLines ?? []));
+        // BASIC line -> description for later records of ELSE-tail and WHEN
+        // joins. Entering one directly makes the reference join forward.
+        this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
         this.dataExpression = dataExpression;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -712,7 +720,7 @@ class Parser {
     claimLineEntry(tok) {
         // The end of a continued IF header belongs to its condition. It is
         // not an independently executable empty record at the body's entry.
-        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart || tok?.continuedElseTailPart) return undefined;
+        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart || tok?.continuedRecordPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -3116,8 +3124,8 @@ class Generator {
                 this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
             for (const num of this.parser.continuedInlineIfLines)
                 this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); exit(1);`);
-            for (const num of this.parser.continuedElseTailLines)
-                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued ELSE clause\\n", cb_line); exit(1);`);
+            for (const [num, what] of this.parser.continuedEntryGuards)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter ${what}\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
@@ -3960,11 +3968,14 @@ class Generator {
                     this.indent++;
                     const hit = this.fresh('hit');
                     this.emit(`int ${hit} = 0;`);
+                    // After a match the reference still evaluates the rest of
+                    // the WHEN list with expr(): side effects and errors stay,
+                    // but those items are never compared (no type check).
                     for (const match of branch.values) {
-                        this.emit(`if (!${hit}) {`);
+                        this.emit('{');
                         this.indent++;
                         const v = this.expression(match);
-                        this.emit(`${hit} = cb_equal(${value}, ${v});`);
+                        this.emit(`if (!${hit}) ${hit} = cb_equal(${value}, ${v});`);
                         this.emit(`cb_release(${v});`);
                         this.indent--;
                         this.emit('}');
