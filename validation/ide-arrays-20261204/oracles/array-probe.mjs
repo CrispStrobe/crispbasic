@@ -105,6 +105,8 @@ add('repoint-in-loop', ['DIM a%(1), b%(1), c%(1) : a%() = 1 : b%() = 2 : c%() = 
     'PROCm', 'END', 'DEF PROCm : LOCAL x%(), i% : FOR i% = 0 TO 2 : PTR(x%()) = p%%(i%) : x%(1) += 10 * i% : PRINT x%(0), x%(1) : NEXT',
     'PRINT c%(1) : ENDPROC']);
 // Errors.
+add('return-scalar-local-marker', [trap, 'PROCm', 'END', 'DEF PROCm : LOCAL a%() : PROCp(a%()) : ENDPROC', 'DEF PROCp(RETURN p%%) : PRINT p%% : ENDPROC']);
+add('return-scalar-string', [trap, 'DIM a%(2) : PROCp(a%())', 'END', 'DEF PROCp(RETURN p$) : PRINT "in" : ENDPROC']);
 add('null-access', [trap, 'DIM a%(2) : PTR(a%()) = 0', 'PRINT a%(1)']);
 add('redim-bad-shape', [trap, 'DIM a%(2) : PROCm', 'END', 'DEF PROCm : LOCAL b%() : PTR(b%()) = PTR(a%()) : DIM b%(2) : PRINT "same"', 'DIM b%(3)', 'ENDPROC']);
 add('ptr-numeric-type', [trap, 'PROCm', 'END', 'DEF PROCm : LOCAL a%() : PTR(a%()) = "x" : ENDPROC']);

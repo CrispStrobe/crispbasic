@@ -4,8 +4,8 @@
   {
    "compiled": "array-compiled-crisp-host-darwin-arm64",
    "reference": "crisp-darwin-arm64",
-   "cases": 30,
-   "matched": 28,
+   "cases": 32,
+   "matched": 30,
    "declared": 2,
    "rows": [
     {
@@ -295,6 +295,32 @@
      "match": true
     },
     {
+     "id": "return-scalar-local-marker",
+     "reference": {
+      "output": "error 14 Bad use of array at 4\n",
+      "error": null
+     },
+     "compiled": {
+      "output": "error 14 Bad use of array at 4\n",
+      "error": null,
+      "exitCode": 0
+     },
+     "match": true
+    },
+    {
+     "id": "return-scalar-string",
+     "reference": {
+      "output": "error 6 Type mismatch at 2\n",
+      "error": null
+     },
+     "compiled": {
+      "output": "error 6 Type mismatch at 2\n",
+      "error": null,
+      "exitCode": 0
+     },
+     "match": true
+    },
+    {
      "id": "null-access",
      "reference": {
       "output": "error 14 Bad use of array at 3\n",
@@ -354,7 +380,7 @@
      },
      "compiled": {
       "output": "",
-      "error": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &10A4CD303)\n",
+      "error": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &107811303)\n",
       "exitCode": 1
      },
      "declared": "refused",
@@ -368,7 +394,7 @@
      },
      "compiled": {
       "output": "",
-      "error": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &10A011303)\n",
+      "error": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &108111303)\n",
       "exitCode": 1
      },
      "declared": "refused",
@@ -405,8 +431,8 @@
   {
    "compiled": "array-compiled-crisp-host-darwin-arm64-asan",
    "reference": "crisp-darwin-arm64",
-   "cases": 30,
-   "matched": 28,
+   "cases": 32,
+   "matched": 30,
    "declared": 2,
    "rows": [
     {
@@ -696,6 +722,32 @@
      "match": true
     },
     {
+     "id": "return-scalar-local-marker",
+     "reference": {
+      "output": "error 14 Bad use of array at 4\n",
+      "error": null
+     },
+     "compiled": {
+      "output": "error 14 Bad use of array at 4\n",
+      "error": null,
+      "exitCode": 0
+     },
+     "match": true
+    },
+    {
+     "id": "return-scalar-string",
+     "reference": {
+      "output": "error 6 Type mismatch at 2\n",
+      "error": null
+     },
+     "compiled": {
+      "output": "error 6 Type mismatch at 2\n",
+      "error": null,
+      "exitCode": 0
+     },
+     "match": true
+    },
+    {
      "id": "null-access",
      "reference": {
       "output": "error 14 Bad use of array at 3\n",
@@ -755,7 +807,7 @@
      },
      "compiled": {
       "output": "",
-      "error": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &109DF1303)\n",
+      "error": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &10737D303)\n",
       "exitCode": 1
      },
      "declared": "refused",
@@ -769,7 +821,7 @@
      },
      "compiled": {
       "output": "",
-      "error": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &1073F5303)\n",
+      "error": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &107CF5303)\n",
       "exitCode": 1
      },
      "declared": "refused",

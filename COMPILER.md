@@ -515,7 +515,11 @@ Array actuals must be plain named whole arrays. Array-valued expressions,
 slices, an extra parenthesized wrapper, scalar/element actuals for array
 formals, whole-array `SWAP` involving any formal-array
 name, and duplicate formals in the same scalar/array namespace are explicitly
-outside this subset. Compact C89 retains its existing exclusion of all user
+outside this subset. On hosted memory profile 1, a whole array may also be
+given to a `RETURN` scalar parameter (its descriptor pointer, as the
+reference passes it), and `PTR(a()) =` and `^a()` re-point arrays; see
+[validation/ide-arrays-20261204](validation/ide-arrays-20261204/README.md).
+Compact C89 retains its existing exclusion of all user
 `PROC`/`FN` definitions; it does not claim array-reference parameter support.
 
 ### Digit-leading structure members and lookup boundaries

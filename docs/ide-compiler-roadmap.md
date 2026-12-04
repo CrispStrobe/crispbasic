@@ -179,6 +179,17 @@ compare lists behave as in the reference. `^s{}` and `PTR(a()) =` stay
 refused. Evidence:
 [validation/ide-vdu-20261204](../validation/ide-vdu-20261204/README.md).
 
+**Array aliasing (2026-12-04).** On profile 1, `PTR(a()) =` re-points an
+array name (0 undimensioned, 1 the LOCAL marker, another array's descriptor
+shares that array's storage, a descriptor elsewhere in the heap is adopted
+as a coherent image), `PTR(a())` reads the same pointer, `^a()` is the
+name's pointer slot (reads follow the array, writes re-point it, stringlib's
+`!^a$() = 0` included), and a whole array given to a `RETURN` scalar
+parameter carries its pointer and copies a changed one back. dlglib 488–573
+and 1161–1162, SDLIDE's `PROC_setlistboxarray` calls and stringlib 104/127
+compile. Evidence:
+[validation/ide-arrays-20261204](../validation/ide-arrays-20261204/README.md).
+
 Acceptance:
 
 - Independent fixtures verify byte images and offsets on each admitted data
