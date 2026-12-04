@@ -102,6 +102,12 @@ WHEN 13:r%(0)=POS:rc%=1
 WHEN 14:r%(0)=VPOS:rc%=1
 WHEN 15:r%(0)=GET(a%(0),a%(1)):rc%=1
 WHEN 16:r%(0)=WIDTH(text$):rc%=1
+WHEN 17
+IF a%(0) THEN
+*ESC OFF
+ELSE
+*ESC ON
+ENDIF
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 PROCrespond(seq%,0,rc%,"")

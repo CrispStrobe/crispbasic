@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
+import {parseOnOff, resolveOSCommand} from './os-command.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
@@ -192,6 +193,13 @@ function keywordAt(text, index) {
     });
 }
 
+// Tokens after which the pinned tokenizer re-enters statement-start mode.
+// Spaces keep that mode; the previous record's end also starts a statement.
+const starCommandKeywords = new Set(['THEN', 'ELSE', 'REPEAT', 'ERROR', 'CLOSE', 'MOUSE', 'MOVE', 'SYS']);
+function starCommandPosition(previous) {
+    return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
+        (previous.kind === 'keyword' && starCommandKeywords.has(previous.value));
+}
 function tokenize(prepared, {dataExpression = false} = {}) {
     const result = [], delimiters = [];
     let pendingContinuation = null;
@@ -372,6 +380,23 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 add('name', name, start);
                 i += name.length;
                 continue;
+            }
+            // The reference stops tokenizing after '*' in statement-start
+            // ("left") mode: the rest of the physical line, including colons,
+            // quotes and keywords, is literal star-command text.
+            if (ch === '*' && !dataExpression && starCommandPosition(result.at(-1))) {
+                const t = {line, basicLine, column: start + 1};
+                if (continued)
+                    throw new CompileError('a star command on a continued line is outside the compiled continuation subset',
+                        t, prepared.filename, 'unsupported-continuation');
+                const command = text.slice(i + 1);
+                if (command.endsWith('\\'))
+                    throw new CompileError('a star command consumes a trailing backslash; continued star commands are outside the compiled subset',
+                        t, prepared.filename, 'unsupported-continuation');
+                add('oscommand', '*' + command, start);
+                result.at(-1).command = command;
+                i = text.length;
+                break;
             }
             const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/.exec(
                 text.slice(i)
@@ -604,7 +629,7 @@ class Parser {
         return this.tokens[this.i];
     }
     is(value) {
-        return !['string', 'number', 'name', 'data'].includes(this.token.kind) && this.token.value === value;
+        return !['string', 'number', 'name', 'data', 'oscommand'].includes(this.token.kind) && this.token.value === value;
     }
     take(value) {
         if (this.is(value)) return this.tokens[this.i++];
@@ -871,6 +896,23 @@ class Parser {
     }
     graphics(t) {
         this.graphicsToken ??= t;
+    }
+    // A static star command. Only the reference's own classification of the
+    // literal text selects a compiled form; every other command is refused
+    // by its resolved name, including the RUN fallback for unmatched words.
+    osCommand(t) {
+        const resolved = resolveOSCommand(t.command);
+        if (resolved.kind === 'empty') return {kind: 'noop', t};
+        if (resolved.name === 'esc') {
+            const state = parseOnOff(t.command.slice(resolved.argumentOffset));
+            if (!state)
+                this.error('*ESC arguments with more than eight significant hexadecimal digits have host-library-dependent values',
+                    t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-command', operation: 17,
+                args: [{kind: 'number', value: state.on ? '0' : '1', t}], t};
+        }
+        this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
     }
     arrayAssignment(variable, op, t) {
         // Array operands are staged in destination storage type from left to
@@ -1320,6 +1362,10 @@ class Parser {
             this.expect('=');
             const pos = this.expression();
             return {kind: 'file-ptr-set', ch, pos, t};
+        }
+        if (t.kind === 'oscommand') {
+            this.i++;
+            return this.osCommand(t);
         }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))

@@ -54,11 +54,16 @@ static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
 static uint32_t crisp_dispatch_active;
 static SDL_threadID crisp_dispatch_thread;
-static const unsigned char crisp_request_counts[16][2] = {
+static const unsigned char crisp_request_counts[17][2] = {
     {2,1}, {2,1}, {1,1}, {0,1}, {0,3}, {1,0},
     {4,0}, {14,0}, {0,0}, {1,0}, {0,0}, {2,0},
-    {0,1}, {0,1}, {2,1}, {0,1}
+    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}
 };
+/* The pinned interpreter's Boolean flags byte. Its ESCDIS bit is the state
+ * that *ESC ON/OFF changes; putkey() then queues byte 27 instead of setting
+ * the Escape condition. Revision 3 changes only that bit. */
+extern unsigned char flags;
+#define CRISP_SDL_ESCDIS 0x40
 
 static int crisp_request_cancelled(void) {
     return __atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE) != 0;
@@ -126,6 +131,10 @@ static void crisp_request_run(void) {
         case 14: getcsr(NULL, &r[0]); break;
         case 15: r[0] = vgetc(a[0], a[1]); break;
         case 16: r[0] = widths(crisp_request_bytes, (int)crisp_request_length); break;
+        case 17:
+            if (a[0]) __atomic_or_fetch(&flags, CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
+            else __atomic_and_fetch(&flags, (unsigned char)~CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
+            break;
     }
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
 }
@@ -214,14 +223,14 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 2; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 3; }
 EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_request_bytes_buffer(void) { return crisp_request_bytes; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_bytes_capacity(void) { return CRISP_SDL_REQUEST_TEXT_CAPACITY; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation < 1 || operation > 16 || (operation == 16
+    if (operation < 1 || operation > 17 || (operation == 16
         ? arguments < 0 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY
         : arguments != crisp_request_counts[operation - 1][0]) ||
         results != crisp_request_counts[operation - 1][1]) return -1;
