@@ -46,7 +46,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "c8efd84e1f40275f797899aedba3eccb15ffe2669bc7f5dfbe538572fb86cab2"
+      "sha256": "835920f1f79e8c38cb21d5feae36e0895c0fb007d9ee2815d6dd57a202bfdc49"
     },
     {
       "path": "src/compiler/os-command.mjs",
@@ -58,7 +58,7 @@
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "1381364b2ac8b89ead1fe8679b5308bb33a09473255003d3ed1010f85c858659"
+      "sha256": "fef59fd0b09cc5a3b3c2b695b73cd080a52b0fbf4c93739d597962c4f90b70ae"
     },
     {
       "path": "src/compiler/sdk-boards.json",

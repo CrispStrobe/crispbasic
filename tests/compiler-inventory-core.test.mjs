@@ -26,7 +26,7 @@ test('recovery mode records every refusal in source order and resets', () => {
     const {diagnostics, fatal} = collectCompilerDiagnostics(program);
     assert.equal(fatal, null);
     assert.deepEqual(diagnostics.map(d => [d.line, d.column, d.code]), [
-        [2, 1, 'forbidden-feature'],
+        [2, 1, 'unsupported-sys-call'],
         [3, 4, 'unsupported-system-variable'],
         [6, 6, 'forbidden-feature'],
         [7, 1, 'unsupported-os-command'],
