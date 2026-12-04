@@ -104,7 +104,14 @@ test('star commands compile by family on each route', () => {
     refuses('*CD x\n', 'unsupported-os-command', 1, 1, {target: 'native'}, /needs hosted file I\/O/);
     assert.equal(compile('*CD x\n', {target: 'wasm32-wasi'}).metadata.graphicsHostABI, 1);
     // Refused by name, including the RUN fallback and non-default settings.
-    for (const [source, message] of [['*RUN x\n', /RUN launches a host process/], ['*ES OFF\n', /RUN launches/],
+    // *RUN and the RUN fallback (P20-C5): the reference's system() on the
+    // native target with hosted file I/O; refused elsewhere by name.
+    for (const source of ['*RUN x\n', '*ES OFF\n']) {
+        assert.match(compile(source, native).c, /cb_os_command_bytes/);
+        refuses(source, 'unsupported-os-command', 1, 1, {target: 'native'}, /RUN launches a host process; enable file I\/O/);
+        refuses(source, 'unsupported-os-command', 1, 1, {target: 'wasm32-wasi'}, /RUN launches a host process; only the native target/);
+    }
+    for (const [source, message] of [
         ['*HEX 64\n', /\*HEX 64/], ['*FLOAT 64\n', /\*FLOAT 64/], ['*LOWERCASE\n', /LOWERCASE ON/], ['*QUIT\n', /QUIT ends/],
         ['*TYPE x\n', /TYPE prints/], ['*COPY a b\n', /COPY/], ['*. \n', /DIR/], ['*BYE\n', /BYE/]])
         refuses(source, 'unsupported-os-command', 1, 1, native, message);

@@ -49,8 +49,9 @@ test('SYS, SYS() and the renderer handles refuse on every route without the nati
 
 test('the provider table is closed and names each refused function', () => {
     refusal('SYS "SDL_Delay", 10\n', native, 'unsupported-sys-call', 1, 5, /SYS "SDL_Delay" is not in the native SDL provider table/);
-    refusal('SYS "system", "ls"\n', native, 'unsupported-sys-call', 1, 5, /SYS "system" is refused: it runs a shell in the renderer process/);
-    refusal('PRINT SYS("system")\n', native, 'unsupported-sys-call', 1, 11, /"system" is refused/);
+    // SYS "system" (P20-C5) runs in the renderer, in the program's directory:
+    // the program carries the operation-42 directory hand-over.
+    assert.match(compileSource('SYS "system", "ls" TO r%\n', native).c, /#define CB_OS_NATIVE 1/);
     refusal('PRINT SYS("constructor")\n', native, 'unsupported-sys-call', 1, 11, /not in the native SDL provider table/);
     refusal('SYS "SDL_"+"free", 0\n', native, 'unsupported-sys-call', 1, 5, /computed function name/);
     refusal('n$="SDL_free"\nSYS n$, 0\n', native, 'unsupported-sys-call', 2, 5, /computed function name/);

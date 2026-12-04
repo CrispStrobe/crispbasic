@@ -55,7 +55,15 @@ const cases = [
             'f%=OPENIN "g.dat"\nREPEAT\nPRINT LEN(GET$#f%);" ";\nUNTIL EOF#f%\nPRINT\nPTR#f%=0:PRINT GET$#f% BY 7;"|";GET$#f% BY 0;"|";GET$#f% TO ASC",";"|";GET$#f% TO 13;"|"\n' +
             'PTR#f%=0:PRINT LEN(GET$#f% TO &100);" ";LEN(GET$#f% TO &8100);" ";LEN(GET$#f% TO -1);" ";EOF#f%\nPTR#f%=3:PRINT LEN(GET$#f% BY -1);" ";EOF#f%\nCLOSE#f%\n' +
             'f%=OPENIN "g.dat":b%=5:PRINT GET$#f% BY (b%+1);"|";GET$#f% TO (ASC"|"+256);"|"\nCLOSE#f%\n'},
-    {name: 'a CR ends the command text', source: 'OSCLI "MKDIR one" + CHR$13 + "ignored"\nPRINT "ok"\n'}
+    {name: 'a CR ends the command text', source: 'OSCLI "MKDIR one" + CHR$13 + "ignored"\nPRINT "ok"\n'},
+    // P20-C5: *RUN is the console's system() in the program's directory and
+    // output stream; nonzero status is Bad command. Unmatched names fall
+    // back to RUN.
+    {name: '*RUN shares the output stream and directory; failure is Bad command',
+        files: {'in.txt': 'abc'}, source: trap + 'PRINT "before"\n*RUN echo shell; cat in.txt > out.txt\nPRINT "after"\n' +
+            'OSCLI "RUN printf x"\nPRINT\n*CD\n*MKDIR d\n*CD d\n*RUN pwd > ../where.txt\n*CD ..\nOSCLI "RUN false"\n'},
+    {name: 'unmatched names run as RUN', source: trap + 'OSCLI "echo fallback"\n*ES OFF\n'},
+    {name: 'a final semicolon runs the command in the background', source: 'OSCLI "RUN true;"\nPRINT "ok"\n'}
 ];
 
 async function prepare(directory, files = {}) {
@@ -121,9 +129,9 @@ test('commands outside the compiled subset are refused at run time by their reso
     const root = await mkdtemp(join(tmpdir(), 'crispbasic-oscmd-refuse-'));
     t.after(() => rm(root, {recursive: true, force: true}));
     const cc = process.env.CRISP_BASIC_C99_CC || 'gcc';
-    for (const [command, pattern] of [['RUN echo hi', /OS command \*RUN launches a host process/], ['ES OFF', /\*RUN/],
+    for (const [command, pattern] of [
         ['HEX 64', /\*HEX 64 changes/], ['FLOAT 64', /\*FLOAT 32, 64 and 80/], ['LOWERCASE ON', /\*LOWERCASE ON/],
-        ['REFRESH', /\*REFRESH needs the graphics host/], ['FONT x', /\*RUN/], ['TYPE x', /\*TYPE is outside/], ['QUIT', /\*QUIT ends/]]) {
+        ['REFRESH', /\*REFRESH needs the graphics host/], ['TYPE x', /\*TYPE is outside/], ['QUIT', /\*QUIT ends/]]) {
         // Trapping is active: a refusal is a compiler boundary, never a BASIC error.
         const source = `ON ERROR PRINT "trapped":END\nPRINT "before"\nc$="${command}":OSCLI c$\nPRINT "after"\n`;
         const binary = join(root, 'refuse'), cFile = binary + '.c';
