@@ -1149,8 +1149,8 @@ normal termination is intended. `SPC` / `TAB(...)` formatting in `INPUT`
 remains outside the supported input grammar.
 
 Conventional paired backslash continuations are supported in assignments,
-`PRINT`, `DIM` declarations, `PROC` calls and the bounded block-IF headers
-described below. The outgoing backslash must be
+`PRINT`, `DIM` declarations, `PROC` calls and the bounded block-IF and inline-IF
+conditions described below. The outgoing backslash must be
 the final character of its physical line, and the next source record must begin with a backslash
 (indentation before that marker is allowed). Operands, parenthesized
 expressions, array indices and call arguments can span these records:
@@ -1278,8 +1278,9 @@ or text after an active backslash, unpaired markers, split compound operators,
 incomplete decimal exponents, a name separated from its opening parenthesis
 or brace, and `LET` separated from its target receive source-position
 diagnostics. These forms can have different physical-record behavior in the
-interpreter; in particular, a skipped IF branch does not see an ELSE on a
-continuation record. Backslashes inside strings, comments and literal DATA
+interpreter. When branch-skipping begins before a body continuation, an ELSE on
+a later physical record may be skipped; this is why continued bodies remain
+unsupported. Backslashes inside strings, comments and literal DATA
 retain their existing meaning. These compiler boundaries do not restrict
 interpreter execution or bundled programs.
 

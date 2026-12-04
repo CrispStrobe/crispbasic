@@ -17,33 +17,47 @@ flattening body continuations or chained inline guards.
 
 The saved `d719fac` composition now has fresh executable recovery evidence:
 132 core tests plus 42 comparisons against each pinned interpreter pass, as
-do the complete 1,578-test native and 1,467-test WASM-reference suites. The later inline candidate
-passes 257 dedicated core tests with UBSan, strict compact C89 and all jump
-families. The first 146 new native/WASM comparisons pass; the final fixture
-inventory preserves the exact former block-core inline refusal as an accepted
-anchor. Independent review additionally checks 40 adversarial source shapes
-against both interpreters and executes 70 generated C programs with UBSan,
-with ten expected refusals and zero mismatches. These counts overlap.
+do the complete 1,578-test native and 1,467-test WASM-reference suites. At the
+corrected inline source checkpoint `8ac3d253`, all 1,653 native-reference and
+1,542 WASM-reference tests pass with no skips. The focused 410-test suite
+passes 260 core checks with UBSan, strict compact C89 and all jump families,
+plus 75 comparisons against each reference. Its inventory preserves both exact
+former inline-refusal fixtures as accepted independent anchors. Additional
+review checks 40 adversarial source shapes against both interpreters and
+executes 70 generated C programs with UBSan, with ten expected refusals and
+zero mismatches. These counts overlap.
 
 At source checkpoint `a14ee688`, all 56 actual generated-WASM applications
-pass direct/worker execution and Chromium, Firefox and WebKit qualification.
-Complete artifacts and receipts are saved. The full compiler suite retains
-2,705 passes, 39 tool/platform skips and the unchanged LeakSanitizer/ptrace
-host failure, reproduced on `d719fac`. A separate ASan/UBSan ownership check
-has stable allocation counts across one/25 iterations in both profiles.
-Full native parity exposes one obsolete refusal for a now-admitted inline IF;
-its exact source is retained as a positive independent anchor. The current
-inventory has 63 accepted and 12 refusal fixtures, with corrected full parity
-and unchanged-artifact replay in progress. Original failures are retained.
+pass direct/worker execution and Chromium, Firefox and WebKit checks. A full
+unchanged-artifact replay at `8ac3d253` also passes: 224 direct/worker runs,
+38 independent Node-WASI runs, 18 logical-board profiles, and 58 tests with
+224 application executions in each browser. Complete artifacts and receipts
+are saved. The earlier full compiler suite retains 2,705 passes, 39 tool/platform
+skips and the unchanged LeakSanitizer/ptrace host failure, reproduced on
+`d719fac`. Production source is unchanged by the corrected legacy-fixture
+migration; the final focused suite covers its test changes. A separate
+ASan/UBSan ownership check has stable allocation counts across one/25
+iterations in both profiles. Original failures and interrupted attempts remain
+preserved alongside the final 63 accepted and 12 refusal fixtures.
+
+The corrected 97-program corpus audit records 340 C emissions, 48 expected
+refusals, 156 interpreter runs, 170 generated-C executions and 154 exact
+comparisons, with zero failures; 38 unavailable interpreter/host combinations
+remain explicitly unexecuted. Static target review has 1,971 emissions and
+360 expected compact refusals across 2,331 attempts; 1,776 ordinary/block
+baseline comparisons are identical. The vendor export verifies all 1,464
+exported files and passes 465 source tests with one platform skip.
 
 The unchanged-source audit still verifies 74 explicit refusals and zero C.
 SDLIDE advances from 1880:67 to chained inline IF at 4270:67; TouchIDE retains
 continued ON at 397:64. The new suites are registered in native/WASM-reference,
 Windows and compact qualification. The full actual-WASM/browser matrix now
 requires 56 applications with error trapping (40 without), retaining every
-earlier fixture. Full corrected-composition execution and current-head/current-main hosted
-qualification remain required; [evidence](validation/ide-inline-if-20261204/README.md)
-records exact stages. Chained IF/ENDPROC, events, memory/layout, SYS/ABI and
+earlier fixture. [PR #82](https://github.com/CrispStrobe/crispbasic/pull/82)
+preserves every checkpoint and still requires the complete 27-job
+current-head/current-main hosted qualification gate;
+[evidence](validation/ide-inline-if-20261204/README.md) records the exact local
+stages and their limits. Chained IF/ENDPROC, events, memory/layout, SYS/ABI and
 whole-IDE compilation remain separate open work.
 
 ### Block-IF execution recovery and compact Windows bytes
@@ -62,8 +76,9 @@ to 30 and 40 minutes respectively. Intel macOS also records a separate
 five-second ASan/UBSan array-error fixture timeout, retained for fresh
 execution. The original logs and exact source identities are preserved in the
 [recovery evidence](validation/ide-block-if-20261204/README.md). Historical
-successes do not qualify the repaired head. Complete current-source execution
-remains first, followed by SDLIDE's inline continued IF at 1880:67.
+successes do not qualify the repaired head. The inline continuation above
+implements the former 1880:67 blocker; after current-composition qualification,
+the next language slice is chained IF/ENDPROC at 4270:67.
 
 ### Continued block-IF compiler continuation
 

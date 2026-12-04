@@ -193,8 +193,8 @@ Acceptance:
 **Status: bounded block and inline condition implementations; current-source
 hosted qualification, chained inline control and event work remain open.**
 
-Paired IF conditions are admitted only when IF begins the logical record and
-THEN ends its final physical record exactly. Independent fixtures cover nested
+For continued block-IF conditions, IF must begin the logical record and
+THEN must end its final physical record exactly. Independent fixtures cover nested
 skipping, call argument order, array-reference FNsearch and RETURN copyback,
 numeric structure members and error cursor identity. Integer forms retain
 compact C89 support; unsupported compact forms still refuse.
@@ -222,6 +222,16 @@ behavior, skipped nested conditions and source errors. Static and computed
 partial-header jumps have explicit guards equivalent to the block boundary.
 The generated-WASM/browser matrix retains all earlier fixtures and adds three
 inline anchors: 56 applications with error trapping, 40 without.
+
+The corrected inline checkpoint `8ac3d253` passes all 1,653 native-reference
+and 1,542 WASM-reference tests, 410 focused checks and the executing
+97-program corpus audit. All 56 actual generated-WASM applications pass
+direct/worker and Chromium/Firefox/WebKit replay with unchanged artifacts.
+Static review preserves 1,776 ordinary/block baseline outcomes and validates
+all 2,331 new fixture/target attempts. The earlier full compiler run retains
+one host LeakSanitizer/ptrace failure also reproduced on unchanged `d719fac`;
+its original log and the completed checks remain separate evidence. The
+complete current-head/current-main hosted integration gate is still required.
 
 Next, specify SDLIDE's chained inline condition at 4270:67, with multiple IFs
 before and after the join and ENDPROC on the final record. This needs separate

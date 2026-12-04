@@ -97,7 +97,61 @@ The original failed native log and its complete receipt are retained under
 interrupted before this correction and is explicitly not counted as complete.
 Compiler/runtime/platform source and every selected generated-WASM application
 are unchanged by the migration. Fresh full parity and exact-artifact replay
-are required for this corrected test composition.
+complete for this corrected test composition as recorded below.
+
+## Completed corrected-source execution
+
+All runs in this section execute the frozen source checkpoint
+`8ac3d253bec758acbea317a55887e397bb0b6fc5`. The final evidence/documentation
+commit changes no compiler, runtime, test, build or workflow source. Before and
+after snapshots for each full parity/corpus phase verify every tracked file,
+HEAD and all native/WASM reference artifacts unchanged.
+
+| Check | Result |
+| --- | --- |
+| Full native-reference suite | 1,653 passed, zero failures or skips |
+| Full WASM-reference suite | 1,542 passed, zero failures or skips |
+| Final focused inline suites | 410 passed: 260 core, 75 native-reference and 75 WASM-reference checks; zero skips |
+| Executing corpus audit | 97 programs; 340 C emissions, 48 expected refusals, 156 interpreter runs, 170 generated-C executions and 154 exact comparisons; zero failures |
+| Actual generated-WASM replay | 56 existing applications; 224 direct/owned-worker runs, 38 Node-WASI runs and 18 logical-board profiles, all passed |
+| Chromium / Firefox / WebKit replay | 58 tests and 224 application executions per browser; zero failures or skips |
+| Static new-fixture target review | 2,331 attempts: 1,971 C emissions, 360 expected compact refusals, zero unexpected outcomes |
+| Ordinary/block baseline comparison | 1,776 identical outcomes: 1,409 byte-identical C emissions and 367 identical refusals |
+| Vendor export | All 1,464 exported files and modes verified; 465 source tests passed, one explicit platform skip |
+
+Counts describe overlapping suites and repeated profiles, not distinct-program
+totals. The corpus additionally retains 38 unavailable interpreter/host
+combinations; those are not counted as executions or silently treated as
+comparisons. The exact report is [corpus-audit.json](corrected-full-parity/corpus-audit.json).
+
+The [corrected full-parity record](corrected-full-parity/README.md) contains
+original commands, phase receipts, logs and six source/runtime input snapshots.
+The [generated-WASM replay](generated-wasm/replay-8ac3d253/README.md) reuses the
+original complete `a14ee688` artifacts without rebuilding. Only the appended
+unselected legacy fixture changes the 69-input fingerprint inventory; selected
+BAS/output/C/WASM bytes remain identical. Every browser verifies unchanged
+source inputs, manifest and fixture files during its run. The original manifest
+continues to identify its actual artifact-producing revision.
+
+The [static review](static-review/README.md) covers all 63 fixtures over 37
+routes, including all 15 compact targets. It separately compares ten ordinary
+controls and 38 pre-inline block fixtures with immutable `9a610dc`. This is
+admission/emission/refusal evidence; executable evidence is reported separately.
+
+The full compiler suite was completed at the earlier production-identical
+`a14ee688` source, with 2,705 passes, 39 tool/platform skips and the preserved
+debugger LeakSanitizer/ptrace host failure. It is not described as an entirely
+successful suite or as a full rerun at `8ac3d253`. The corrected test-only delta
+is covered by the final focused and full reference suites. No host workaround
+is added to the repository's sanitizer gate.
+
+[final-evidence-files.json](final-evidence-files.json) binds all 38 original
+final-stage evidence files to their saved bytes. Large JSON, raw logs and the
+original test-data patch are losslessly compressed with a `.gz` suffix;
+original uncompressed SHA-256 values
+and stored-file hashes are both retained. Recipes and original receipts keep
+their historical filenames and paths. The earlier `execution-checkpoint.json`
+remains an immutable snapshot of the first-stage evidence.
 
 ## Unchanged IDE audit
 
