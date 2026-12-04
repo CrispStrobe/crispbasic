@@ -82,6 +82,14 @@ export function createRendererMemoryPolicy(refuse) {
             const limit = region.base + region.length - unsigned(address);
             return words(values[0], values[1], terminator, Number(limit > BigInt(MAX_STRING_SCAN) ? BigInt(MAX_STRING_SCAN) : limit));
         },
+        /** A SYS pointer argument ('ptr4', 'rect'): NULL, or bytes inside
+         * one region, writable when the function writes them. Checked when
+         * the call executes. */
+        pointer(address, length, write) {
+            if (address === 0n) return;
+            if (!local) fail(`SYS pointer argument ${hex(address)} names renderer memory before its window was opened`);
+            find(address, BigInt(length), write);
+        },
         completed(operation, results) {
             if (operation !== MEMORY_OPEN) return;
             add(join(results[0], results[1]) - VDU_REGION_BEFORE, VDU_REGION_LENGTH, true, 'VDU variables');

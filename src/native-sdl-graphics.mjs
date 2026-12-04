@@ -11,7 +11,7 @@ import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, sdlNativeTarget} from '../scripts/sdl-native-targets.mjs';
 import {graphicsArguments, graphicsOperation, graphicsValues, GRAPHICS_ABI_REVISION,
     DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS} from './graphics-protocol.mjs';
-import {decodeSysRequest, sysCallRefusal, sysProvider, SYS_CALL, SYS_RESOLVE} from './compiler/sys-call.mjs';
+import {decodeSysRequest, sysCallRefusal, sysPointerParam, sysProvider, SYS_CALL, SYS_RESOLVE} from './compiler/sys-call.mjs';
 import {createRendererMemoryPolicy} from './renderer-memory.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -662,6 +662,13 @@ export async function createNativeSDLGraphics(options = {}) {
                 const payload = shape.argumentType === 'bytes' ? Buffer.from(values) : Buffer.alloc(values.length * 4);
                 if (shape.argumentType !== 'bytes') values.forEach((value, i) => payload.writeInt32LE(value, i * 4));
                 return enqueue(payload.length + 16, async () => {
+                    // Pointer parameters must name a region the renderer
+                    // reported or allocated (checked when the call runs:
+                    // earlier replies may have added or removed regions).
+                    if (sys?.sub === SYS_CALL) sysProvider(sys.name).params.forEach((param, index) => {
+                        const pointer = sysPointerParam(param), arg = sys.args[index];
+                        if (pointer && arg?.kind === 'int') memory.pointer(arg.value, pointer.bytes, pointer.write);
+                    });
                     const reply = await exchange(operation, payload, shape.resultsCount, requestSignal);
                     if (reply?.status === 17) return {status: 17};
                     const results = graphicsValues(reply, shape.resultsCount, 'native SDL results');

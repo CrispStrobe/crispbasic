@@ -14,6 +14,13 @@
 //   string read by length, or a renderer pointer). Further arguments are
 //   passed as the reference passes them and are ignored by the function; the
 //   IDEs append @memhdc% so that BBCSDL runs the call on its GUI thread.
+//   Two parameter kinds are pointers to bytes the function uses:
+//   'ptr4' (an int or Uint32 the function writes, such as TTF_SizeUTF8's
+//   width) and 'rect' (an SDL_Rect of 16 bytes it reads). A pointer
+//   argument may be 0 (NULL) or an address in renderer memory, which the
+//   provider admits only inside a region it knows; an address in the
+//   compiled program's own memory (^W%, ^rc.w%) is copied into a renderer
+//   block for the call and, for 'ptr4', back afterwards.
 // - 'absent': a Windows, Emscripten or Android name that the IDEs call only
 //   on another platform. The renderer resolves it exactly as the reference
 //   does. When it is missing, the program gets the reference's error 51
@@ -44,6 +51,23 @@ export const SYS_PROVIDERS = Object.freeze({
     SDL_SetHint: call(['cstr', 'cstr']),
     SDL_SetWindowFullscreen: call(['int', 'int']),
     SDL_SetWindowTitle: call(['int', 'cstr']),
+    // The script library (lib/script.bbc, INSTALLed by SDLIDE): SDL_ttf
+    // 2.24.0, linked statically into the pinned renderer and resolved, like
+    // every name, with dlsym(RTLD_DEFAULT) (bbcmos.c sysadr). Fonts, surfaces
+    // and textures are renderer pointers; colours are SDL_Color values
+    // packed into one integer register.
+    SDL_ComposeCustomBlendMode: call(['int', 'int', 'int', 'int', 'int', 'int']),
+    SDL_CreateTextureFromSurface: call(['int', 'int']),
+    SDL_DestroyTexture: call(['int']),
+    SDL_FreeSurface: call(['int']),
+    SDL_QueryTexture: call(['int', 'ptr4', 'ptr4', 'ptr4', 'ptr4']),
+    SDL_RenderCopy: call(['int', 'int', 'rect', 'rect']),
+    SDL_SetTextureBlendMode: call(['int', 'int']),
+    TTF_RenderUTF8_Blended: call(['int', 'cstr', 'int'], 'returns a renderer pointer'),
+    TTF_RenderUTF8_Shaded: call(['int', 'cstr', 'int', 'int'], 'returns a renderer pointer'),
+    TTF_SetFontDirection: call(['int', 'int']),
+    TTF_SetFontScriptName: call(['int', 'cstr']),
+    TTF_SizeUTF8: call(['int', 'cstr', 'ptr4', 'ptr4']),
     // Android only (TouchIDE's storage lookup).
     SDL_AndroidGetActivity: absent('android'),
     SDL_AndroidGetJNIEnv: absent('android'),
@@ -82,6 +106,12 @@ export const SYS_PROVIDERS = Object.freeze({
     // are the renderer's private ones, not the program's.
     system: refused('it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program\'s')
 });
+
+/** Bytes a pointer parameter names, and whether the function writes them;
+ * null for a value parameter. */
+export const SYS_POINTER_PARAMS = Object.freeze({ptr4: Object.freeze({bytes: 4, write: true}),
+    rect: Object.freeze({bytes: 16, write: false})});
+export const sysPointerParam = kind => Object.hasOwn(SYS_POINTER_PARAMS, kind) ? SYS_POINTER_PARAMS[kind] : null;
 
 /** The table entry for a literal name, or null. Own properties only: a
  * name such as "constructor" is not an entry. */
@@ -174,7 +204,7 @@ export function sysCallRefusal(name, entry, args) {
         const param = entry.params[i], arg = args[i];
         if (arg.kind === 'real')
             return `SYS "${name}" argument ${i + 1} is a floating-point value; BBCSDL passes it in a floating-point register, which no admitted parameter reads`;
-        if (arg.kind === 'string' && param === 'int')
+        if (arg.kind === 'string' && (param === 'int' || sysPointerParam(param)))
             return `SYS "${name}" argument ${i + 1} is a string where the function takes an integer or pointer`;
         if (arg.kind === 'string' && param === 'bytes' && arg.value.length && arg.value[arg.value.length - 1] === 0)
             return `SYS "${name}" argument ${i + 1} ends with NUL; BBCSDL then passes the string in place and the function reads past it`;

@@ -2,7 +2,7 @@
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
-import {sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
+import {sysPointerParam, sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
 import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -660,7 +660,7 @@ function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value',
-        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset'].includes(node.kind)) return NUMBER_RESULT;
+        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'raw-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
@@ -1389,9 +1389,21 @@ class Parser {
         const args = [], label = name === null ? 'SYS by address' : `SYS "${name}"`;
         while (this.take(',')) {
             const at = this.token, index = args.length + 1;
-            if (this.is('^'))
+            // A pointer parameter (sys-call.mjs, 'ptr4' and 'rect') copies
+            // the bytes an address in this program names into the renderer
+            // around the call; any other parameter would receive the address.
+            const pointer = entry ? sysPointerParam(entry.params[args.length]) : null;
+            if (this.is('^') && !pointer)
                 this.error(`${label} argument ${index} passes an address in the compiled program's memory (^), which the renderer process cannot use`,
                     at, 'unsupported-sys-call');
+            if (this.is('^')) {
+                const argument = this.expression();
+                if (argument.kind !== 'raw-address' && argument.kind !== 'struct-member-address' && argument.kind !== 'vdu-address')
+                    this.error(`${label} argument ${index} must be ^variable alone; the provider copies the ${pointer.bytes} bytes it names`,
+                        at, 'unsupported-sys-call');
+                args.push({kind: 'sys-pointer-arg', value: argument, bytes: pointer.bytes, write: pointer.write, t: at});
+                continue;
+            }
             if (at.kind === 'keyword' && at.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
                 this.error(`${label} argument ${index} passes PTR(), an address in the compiled program's memory`,
                     at, 'unsupported-sys-call');
@@ -1413,11 +1425,13 @@ class Parser {
                         at, 'unsupported-sys-call');
             }
             const argument = this.expression();
-            if (entry && entry.params[args.length] === 'int' &&
+            if (entry && (entry.params[args.length] === 'int' || pointer) &&
                 expressionTypes(argument, this.functionTypes) === STRING_RESULT)
                 this.error(`${label} argument ${index} is a string where the function takes an integer or pointer`,
                     at, 'unsupported-sys-call');
-            args.push(argument);
+            // A computed pointer may still name this program's memory; the
+            // run time decides (cb_sys_pointer_in).
+            args.push(pointer ? {kind: 'sys-pointer-arg', value: argument, bytes: pointer.bytes, write: pointer.write, t: at} : argument);
         }
         if (entry && args.length < entry.params.length)
             this.error(`${label} needs ${entry.params.length} argument${entry.params.length === 1 ? '' : 's'}; with fewer it reads registers the reference leaves undefined`,
@@ -3427,11 +3441,16 @@ class Generator {
             this.parser.definitions.some(def => routineKey(def) === routineKey(node))) return true;
         return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
     }
-    mayTouchMemory(node, seen = new Set()) {
+    mayTouchMemory(node, seen = new Set(), programOnly = false) {
         // Raw memory writes (indirection, SYS, CALL) could reach any string's
-        // storage. Follow user calls conservatively.
+        // storage. Follow user calls conservatively. programOnly: stores and
+        // LOCALs of a VDU member (@vdu.l.x%) write renderer memory, never this
+        // program's strings.
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen, programOnly));
+        if (programOnly && ['raw-store', 'raw-local'].includes(node.kind) && node.target?.kind === 'raw-peek' &&
+            !node.target.base && node.target.address?.kind === 'vdu-address')
+            return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, seen, programOnly);
         if (typeof node.kind === 'string' && /indirect|poke|^sys|machine|memory-(?:store|write|assign)/.test(node.kind)) return true;
         // Hosted memory profile 1: indirection stores (? ! | ] $ $$ and op=),
         // LOCAL of an indirection (restored by byte copy at ENDPROC/ENDFN or
@@ -3443,14 +3462,21 @@ class Generator {
             if (definition) {
                 const next = new Set(seen);
                 next.add(routineKey(node));
-                if (this.mayTouchMemory(definition.body, next)) return true;
+                if (this.mayTouchMemory(definition.body, next, programOnly)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayTouchMemory(value, seen));
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayTouchMemory(value, seen, programOnly));
     }
-    mayWriteScalar(node, name, seen = new Set()) {
+    // restoredFormals: a call whose routine has its own value formal of this
+    // name leaves the variable as it found it when it returns. Binding saves
+    // the caller's string descriptor and orphans it; every write in the body
+    // (and in what the body calls) goes to the routine's binding; returning
+    // frees that binding and restores the saved pointer and length
+    // (bbexec.c argue, resloc). Used where only the variable's state after
+    // the call matters (RETURN calls' string formals).
+    mayWriteScalar(node, name, seen = new Set(), restoredFormals = false) {
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayWriteScalar(value, name, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayWriteScalar(value, name, seen, restoredFormals));
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
         const same = variable => variable?.name === name && variable.indices === null;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
@@ -3463,14 +3489,18 @@ class Generator {
             if (definition) {
                 // Binding and RETURN copyback can also change a dynamically
                 // visible name. Follow known helper calls conservatively.
-                if (definition.params.some((parameter, index) => same(parameter) ||
+                const restores = restoredFormals && definition.params.some(parameter =>
+                    same(parameter) && !parameter.returnParameter && !parameter.array && !parameter.struct && !parameter.structArray);
+                if (definition.params.some((parameter, index) => (same(parameter) && !restores) ||
                     (parameter.returnParameter && same(node.args[index])))) return true;
                 const next = new Set(seen);
                 next.add(routineKey(node));
-                if (this.mayWriteScalar(definition.body, name, next)) return true;
+                if (!restores && this.mayWriteScalar(definition.body, name, next, restoredFormals)) return true;
+                // Raw memory could still edit the saved string's bytes in place.
+                if (restores && this.mayTouchMemory(definition.body, next, true)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteScalar(value, name, seen));
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteScalar(value, name, seen, restoredFormals));
     }
     numeric(value) {
         const v = this.expression(value);
@@ -3778,6 +3808,10 @@ class Generator {
                 const slot = this.structSlotPtr(e.ref);
                 return this.temp(`cb_integer_value(cb_struct_data(*${slot}))`);
             }
+            case 'struct-member-address': {
+                const slot = this.structSlotPtr(e.ref);
+                return this.temp(`cb_integer_value(cb_struct_member_address(*${slot}, ${cstring(e.field)}))`);
+            }
             case 'struct-offset': {
                 const slot = this.structSlotPtr(e.ref);
                 return this.temp(`cb_integer_value(cb_struct_sub_offset(*${slot}, ${cstring(e.member)}))`);
@@ -4006,7 +4040,7 @@ class Generator {
             // these calls explicitly, while allowing side effects on other
             // strings (including the already captured actual destination).
             const strings = def.params.filter(parameter => !parameter.array && parameter.name.endsWith('$'));
-            for (const argument of e.args) if (strings.some(parameter => this.mayWriteScalar(argument, parameter.name)))
+            for (const argument of e.args) if (strings.some(parameter => this.mayWriteScalar(argument, parameter.name, new Set(), true)))
                 this.error('argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset',
                     argument.t, 'unsupported-return-string-side-effect');
         }
@@ -4661,8 +4695,21 @@ class Generator {
                 const count = s.args.length, values = this.fresh('sys_values'), counts = this.fresh('sys_counts');
                 if (count) this.emit(`cb_value ${values}[${count}]; int ${counts}[2] = {0, 0};`);
                 const owner = count ? this.pendingExpressionValues(count) : null;
-                const structures = [];
+                const structures = [], pointers = [];
                 s.args.forEach((argument, index) => {
+                    if (argument.kind === 'sys-pointer-arg') {
+                        // Evaluated in order like any integer; copied after
+                        // every argument (cb_sys_pointer_in), when this
+                        // program has memory of its own to copy from.
+                        const value = this.expression(argument.value);
+                        this.stageExpressionValue(owner, index, value);
+                        this.emit(`${values}[${index}] = ${value};`);
+                        this.emit(`cb_sys_count(${counts}, ${value});`);
+                        if (this.parser.rawMemoryToken)
+                            pointers.push({index, bytes: argument.bytes, write: argument.write,
+                                local: this.fresh('sys_local'), block: this.fresh('sys_block')});
+                        return;
+                    }
                     if (argument.kind === 'sys-struct-arg') {
                         // Its data address, counted as an integer argument.
                         const slot = this.structSlotPtr(argument.ref), structure = this.fresh('sys_struct');
@@ -4682,12 +4729,22 @@ class Generator {
                     this.emit(`size_t ${length}; int64_t ${scratch} = cb_sys_struct_in(${structure}, &${length});`);
                     this.emit(`${values}[${index}] = cb_integer_value(${scratch});`);
                 }
+                for (const {index, bytes, local, block} of pointers)
+                    this.emit(`int64_t ${local}; int64_t ${block} = cb_sys_pointer_in(&${values}[${index}], ${bytes}u, &${local});`);
+                pointers.forEach((a, i) => {
+                    for (const b of pointers.slice(i + 1))
+                        this.emit(`cb_sys_pointer_disjoint(${a.local}, ${a.bytes}u, ${b.local}, ${b.bytes}u);`);
+                    for (const {structure} of structures)
+                        this.emit(`cb_sys_pointer_struct_disjoint(${a.local}, ${a.bytes}u, ${structure});`);
+                });
                 const pointer = s.variables.length ? this.pointer(s.variables[0], {createArray: true}) : null;
                 this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
                 const result = this.fresh('sys_result');
                 this.emit(`int64_t ${result} = cb_sys_call(${address}, ${count ? values : 'NULL'}, ${count});`);
                 for (const {structure, scratch, length} of structures)
                     this.emit(`cb_sys_struct_out(${structure}, ${scratch}, ${length});`);
+                for (const {bytes, write, local, block} of pointers)
+                    this.emit(`cb_sys_pointer_out(${local}, ${block}, ${bytes}u, ${write ? 1 : 0});`);
                 this.consumedExpressionValues(owner);
                 for (let index = 0; index < count; index++) this.emit(`cb_release(${values}[${index}]);`);
                 if (pointer)

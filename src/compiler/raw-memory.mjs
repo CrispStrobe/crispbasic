@@ -1575,6 +1575,13 @@ static int64_t cb_struct_sub_offset(cb_struct *s, const char *name) {
     cb_raw_error(26, "No such variable");
     return 0;
 }
+/* ^s.m (bbeval.c '^' on getput()): the member's address in the structure's
+ * data, which the structure gets here if it has none yet. */
+static int64_t cb_struct_member_address(cb_struct *s, const char *name) {
+    size_t index = (size_t)(cb_struct_find(s, name, 0) - s->fields);
+    (void)cb_struct_data(s);
+    return cb_view_address(s, cb_struct_member_offset(s, index));
+}
 /* PTR(s{}) = address (bbexec.c TPTRL STYPE): the same format, new data. */
 static void cb_struct_repoint(cb_struct_var *slot, cb_value value) {
     int64_t data = cb_raw_integer(value);
@@ -1589,45 +1596,102 @@ static void cb_struct_repoint(cb_struct_var *slot, cb_value value) {
 #ifdef CB_HAS_REMOTE_MEMORY
 /* @vdu%: the renderer's vduvar address, reported when the window opened. */
 static int64_t cb_vdu_pointer(void) { cb_raw_init(); return cb_remote_vdu; }
-#if defined(CB_HAS_STRUCTS) && defined(CB_HAS_SYS)
+#ifdef CB_HAS_SYS
+/* A block of n bytes in the renderer, from its SDL_malloc, which the
+ * provider then admits as renderer memory; SDL_free releases it. */
+static int64_t cb_sys_block(size_t n, const char *what) {
+    static int64_t allocate;
+    cb_value size = cb_integer_value((int64_t)(n ? n : 1));
+    int64_t block;
+    cb_raw_init();
+    if (!allocate) allocate = cb_sys_resolve("SDL_malloc", 10);
+    if (!allocate) cb_raw_refuse(what, 0);
+    block = cb_sys_call(allocate, &size, 1);
+    if (!block) cb_raw_refuse(what, (uint64_t)n);
+    return block;
+}
+static void cb_sys_block_free(int64_t block) {
+    static int64_t release;
+    cb_value pointer = cb_integer_value(block);
+    if (!release) release = cb_sys_resolve("SDL_free", 8);
+    if (release) (void)cb_sys_call(release, &pointer, 1);
+}
+/* A pointer parameter ('ptr4', 'rect' in sys-call.mjs). NULL and renderer
+ * addresses pass unchanged; the provider checks the region. An address in
+ * this program's own memory (^W%, ^rc.w%, a DIM block) names bytes the
+ * renderer cannot reach, so they are copied into a renderer block, whose
+ * address the function receives; *local keeps the original address (0 when
+ * nothing was copied). An address below &10000 would be dereferenced as it
+ * is by the reference's callee and is refused. */
+static int64_t cb_sys_pointer_in(cb_value *value, size_t n, int64_t *local) {
+    unsigned char bytes[16];
+    cb_raw_place place;
+    int64_t address, block;
+    *local = 0;
+    if (value->string || !value->integer) return 0;
+    address = value->whole;
+    if (!address) return 0;
+    if ((uint64_t)address < UINT64_C(0x10000))
+        cb_sys_refuse("a SYS pointer argument below &10000 is not an address the function can use");
+    place = cb_raw_resolve(cb_raw_pointer(address), n, 1, 1);
+    if (place.area == CB_RAW_REMOTE) return 0;
+    cb_raw_read((uint64_t)address, bytes, n, 1);
+    block = cb_sys_block(n, "SDL_malloc could not allocate renderer memory for a SYS pointer argument");
+    cb_remote_write((uint64_t)block, bytes, n);
+    *local = address;
+    *value = cb_integer_value(block);
+    return block;
+}
+/* After the call: a written parameter's bytes come back into this
+ * program's memory (raw writes update the variables they encode). */
+static void cb_sys_pointer_out(int64_t local, int64_t block, size_t n, int written) {
+    unsigned char bytes[16];
+    if (!block) return;
+    if (written) {
+        cb_remote_read((uint64_t)block, bytes, n);
+        cb_raw_write((uint64_t)local, bytes, n, 1);
+    }
+    cb_sys_block_free(block);
+}
+/* Two copied arguments over the same bytes would each get their own block,
+ * so the callee could not see its own writes through the other one. */
+static void cb_sys_pointer_disjoint(int64_t a, size_t an, int64_t b, size_t bn) {
+    if (a && b && (uint64_t)a < (uint64_t)b + bn && (uint64_t)b < (uint64_t)a + an)
+        cb_sys_refuse("two SYS pointer arguments name overlapping bytes of this program's memory");
+}
+#ifdef CB_HAS_STRUCTS
+static void cb_sys_pointer_struct_disjoint(int64_t a, size_t an, cb_struct *s) {
+    if (a && s && s->bound) cb_sys_pointer_disjoint(a, an, s->data, cb_struct_layout_size(s));
+}
 /* SYS with a structure argument: BBCSDL passes the structure's data
  * address. The callee runs in the renderer, so the bytes go to a block that
  * SDL_malloc allocates there (the provider admits it as renderer memory),
  * the call receives that block's address, and the bytes come back into the
  * structure afterwards; SDL_free releases the block. */
 static int64_t cb_sys_struct_in(cb_struct *s, size_t *length) {
-    static int64_t allocate;
     unsigned char *bytes;
-    cb_value size;
     int64_t block;
     size_t n;
     if (!s) cb_raw_error(56, "Bad use of structure");
     n = cb_struct_layout_size(s);
     bytes = cb_allocate(n ? n : 1);
     cb_struct_encode(s, bytes);
-    cb_raw_init();
-    if (!allocate) allocate = cb_sys_resolve("SDL_malloc", 10);
-    if (!allocate) cb_raw_refuse("the renderer has no SDL_malloc for a structure argument", 0);
-    size = cb_integer_value((int64_t)(n ? n : 1));
-    block = cb_sys_call(allocate, &size, 1);
-    if (!block) cb_raw_refuse("SDL_malloc could not allocate renderer memory for a structure argument", (uint64_t)n);
+    block = cb_sys_block(n, "SDL_malloc could not allocate renderer memory for a structure argument");
     if (n) cb_remote_write((uint64_t)block, bytes, n);
     free(bytes);
     *length = n;
     return block;
 }
 static void cb_sys_struct_out(cb_struct *s, int64_t block, size_t n) {
-    static int64_t release;
-    cb_value pointer = cb_integer_value(block);
     if (n) {
         unsigned char *bytes = cb_allocate(n);
         cb_remote_read((uint64_t)block, bytes, n);
         cb_struct_decode(s, bytes);
         free(bytes);
     }
-    if (!release) release = cb_sys_resolve("SDL_free", 8);
-    if (release) (void)cb_sys_call(release, &pointer, 1);
+    cb_sys_block_free(block);
 }
+#endif
 #endif
 #endif
 
@@ -1738,6 +1802,18 @@ export function parseAddressOf(parser) {
     if (target.kind === 'sysvar')
         parser.error(`^ of system variable ${target.value} needs its own host layout`, target, 'unsupported-system-variable');
     if (target.kind !== 'name') parser.error('^ requires a variable', target, 'syntax');
+    const next = parser.tokens[parser.i + 1];
+    if (next?.kind === 'operator' && next.value === '.' && adjacent(target, next)) {
+        // ^s.m%: the member's address in the structure's data (getput()).
+        parser.i++;
+        const member = parser.parseStructAccess(target);
+        if (member.kind !== 'struct-member' || member.indices !== null || member.baseIndices || member.path.length)
+            parser.error('^ of a nested structure member, an array member or a structure-array element is outside the compiled subset',
+                target, 'unsupported-raw-memory');
+        parser.hasStructViews = true;
+        return {kind: 'struct-member-address', ref: {kind: 'struct-ref', base: member.base, baseIndices: null, path: [], t: target},
+            field: member.field, t};
+    }
     const variable = parseRawTarget(parser, '^');
     return {kind: 'raw-address', target: parseRawInfix(parser, variable), t};
 }
