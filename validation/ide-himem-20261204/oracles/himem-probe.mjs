@@ -6,7 +6,8 @@
 // &31C00 in the SDL interpreter (bbcsdl.h). Hex literals stay within eight
 // digits: by default the reference keeps only their low 32 bits.
 //
-// References, both built from pinned BBCSDL 6c302988 on Linux x64:
+// References, built from pinned BBCSDL 6c302988 (crisp on Linux x64 only,
+// console on Linux x64 and macOS arm64):
 //   crisp   - CrispBASIC's native console host; its main() sets MaximumRAM to
 //             DEFAULT_RAM (native/crispbasic.c), so HIMEM cannot exceed it.
 //   console - the unmodified console interpreter (console/linux/makefile),
@@ -48,10 +49,12 @@ for (let k = -5; k <= 7; k++) add(`align-${k}`, [`HIMEM = PAGE + &1000000 + (${k
 add('raise-above-default', ['HIMEM = PAGE + &3000000', show]);
 add('lower-raise-lower', ['HIMEM = PAGE + &1000000', show, 'HIMEM = PAGE + &4000000', show, 'HIMEM = PAGE + &800000', show]);
 add('self', ['HIMEM = HIMEM', show, 'HIMEM = HIMEM - 4', show, 'HIMEM = HIMEM + 6', show]);
-// B + MAXIMUM_RAM passes oshwm. With MAXIMUM_RAM = 2^32 the 32-bit heapptr
-// offset then wraps, so HIMEM reads back as B.
+// B + MAXIMUM_RAM is in range. With MAXIMUM_RAM = 2^32 the 32-bit heapptr
+// offset then wraps, so HIMEM reads back as B, unless the address's low 32
+// bits are zero: oshwm returns them as a heapptr, and zero means failure.
+// That depends on the host-assigned base, which the case prints first.
 for (const [name, limit] of [['crisp', '&2011300'], ['console', '4294967296']]) {
-    add(`upper-${name}-exact`, [base, `HIMEM = B + ${limit}`, 'PRINT HIMEM - B']);
+    add(`upper-${name}-exact`, [base, `PRINT (B + ${limit}) MOD 4294967296 = 0`, `HIMEM = B + ${limit}`, 'PRINT HIMEM - B']);
     for (const k of [1, 2, 3]) add(`upper-${name}-align-${k}`, [base, `HIMEM = B + ${limit} + ${k}`, 'PRINT HIMEM - B']);
     add(`upper-${name}-below`, [base, `HIMEM = B + ${limit} - 4`, 'PRINT HIMEM - B']);
     add(`upper-${name}-over`, [base, 'PRINT "a"', `HIMEM = B + ${limit} + 4`, 'PRINT "b"']);
@@ -124,7 +127,7 @@ if (mode === 'reference') {
             ...(r.error?.kind === 'basic' ? {basicError: {code: r.error.code, message: r.error.message, line: r.error.line}}
                 : r.error ? {error: r.error} : {})});
     }
-    writeFileSync(out(`reference-${which}`), JSON.stringify({host: {platform: platform(), arch: arch()}, results}, null, 1) + '\n');
+    writeFileSync(out(`reference-${which}-${platform()}-${arch()}`), JSON.stringify({host: {platform: platform(), arch: arch()}, results}, null, 1) + '\n');
     console.log(JSON.stringify({reference: which, cases: results.length, basicErrors: results.filter(r => r.basicError).length,
         failures: results.filter(r => r.error).length}));
 } else if (mode === 'compiled') {
@@ -148,10 +151,16 @@ if (mode === 'reference') {
             if (built.status !== 0) throw new Error(c.id + ': ' + built.stderr);
             const run = spawnSync(join(directory, 'p'), [], {timeout: 10000});
             const stderr = run.stderr.toString('latin1');
+            // BASIC errors print as "error E: message". An untrapped run-time
+            // type failure keeps the runtime's internal text; cb_try_trap_fail
+            // maps "number required" to error 6, Type mismatch, when trapped.
             const m = /^BASIC line (\d+): error (\d+): (.*)\n$/.exec(stderr);
+            const typed = /^BASIC line (\d+): number required\n$/.exec(stderr);
             results.push({id: c.id, compare: c.compare, source: text, exitCode: run.status,
                 output: normalize(run.stdout.toString('latin1')),
-                ...(m ? {basicError: {code: Number(m[2]), message: m[3], line: Number(m[1])}} : stderr ? {stderr} : {})});
+                ...(m ? {basicError: {code: Number(m[2]), message: m[3], line: Number(m[1])}}
+                    : typed ? {basicError: {code: 6, message: 'Type mismatch', line: Number(typed[1]), runtimeText: 'number required'}}
+                    : stderr ? {stderr} : {})});
         }
     } finally { rmSync(directory, {recursive: true, force: true}); }
     const name = `compiled-${which}-${platform()}-${arch()}`;
@@ -164,7 +173,8 @@ if (mode === 'reference') {
     const comparisons = process.argv.slice(3).map(name => {
         const compiled = JSON.parse(readFileSync(out(name)));
         const referenceName = VARIANTS[compiled.variant].reference;
-        const reference = new Map(JSON.parse(readFileSync(out(`reference-${referenceName}`))).results.map(r => [r.id, r]));
+        const host = `${compiled.host.platform}-${compiled.host.arch}`;
+        const reference = new Map(JSON.parse(readFileSync(out(`reference-${referenceName}-${host}`))).results.map(r => [r.id, r]));
         const rows = compiled.results.map(c => {
             const r = reference.get(c.id);
             const row = {id: c.id, compare: c.compare, reference: {output: r.output, error: r.basicError ?? r.error ?? null},
@@ -181,7 +191,7 @@ if (mode === 'reference') {
             }
             return row;
         });
-        return {compiled: name, reference: referenceName, cases: rows.length, compared: rows.filter(r => r.compare).length,
+        return {compiled: name, reference: `${referenceName}-${host}`, cases: rows.length, compared: rows.filter(r => r.compare).length,
             matched: rows.filter(r => r.match).length, rows};
     });
     writeFileSync(out('comparison'), JSON.stringify({mismatches, comparisons}, null, 1) + '\n');

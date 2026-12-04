@@ -1438,8 +1438,8 @@ class Parser {
             this.expect('=');
             return {kind: 'himem-set', value: this.expression(), t};
         }
-        if (t.kind === 'keyword' && t.value === 'PAGE' && this.memoryRefusal === null)
-            this.error('PAGE assignment relocates the interpreter\'s program; hosted memory profile 1 keeps PAGE fixed',
+        if (t.kind === 'keyword' && t.value === 'PAGE')
+            this.error(this.memoryRefusal ?? 'PAGE assignment relocates the interpreter\'s program; hosted memory profile 1 keeps PAGE fixed',
                 t, 'unsupported-memory-profile');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))

@@ -2714,14 +2714,16 @@ static int64_t cb_memory_himem_value(void) {
     return (int64_t)(uint64_t)(cb_memory_base + (uintptr_t)cb_memory_himem);
 }
 /* bbexec.c THIMEML: align down to 4 and narrow to a pointer, then refuse
- * with fatal error 0 "No room" below END + STACK_NEEDED or outside oshwm's
- * [base, base + MAXIMUM_RAM]. Nothing above HIMEM belongs to the compiled
- * program, so there is no interpreter stack to move and no library to drop. */
+ * with fatal error 0 "No room" below END + STACK_NEEDED or when oshwm fails:
+ * outside [base, base + MAXIMUM_RAM], or when its 32-bit heapptr result, the
+ * low half of the address, is zero. Nothing above HIMEM belongs to the
+ * compiled program, so there is no stack to move and no library to drop. */
 static void cb_memory_set_himem(int64_t request) {
     uintptr_t n = (uintptr_t)((uint64_t)request & ~UINT64_C(3)), page;
     cb_memory_reserve();
     page = cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET;
-    if (n < page + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum)
+    if (n < page + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum ||
+            (uint32_t)n == 0)
         cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
     cb_memory_himem = (uint32_t)(n - cb_memory_base);
 }
