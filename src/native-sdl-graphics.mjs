@@ -150,6 +150,7 @@ ENDIF
 IF sys%=3 THEN
 IF n%<>2 THEN ERROR 254,"Invalid SYS variable"
 sv%=BGET#f%
+IF sv%<1 OR sv%>4 THEN ERROR 254,"Invalid SYS variable"
 ENDIF
 IF sys%=2 THEN
 IF n%<10 THEN ERROR 254,"Invalid SYS call"
@@ -178,7 +179,12 @@ DEF PROCsys
 LOCAL j%
 IF sys%=1 THEN sr%%=SYS(sn$)
 IF sys%=3 THEN
-IF sv%=1 THEN sr%%=@hwnd% ELSE sr%%=@memhdc%
+CASE sv% OF
+WHEN 1:sr%%=@hwnd%
+WHEN 2:sr%%=@memhdc%
+WHEN 3:sr%%=@hpal%
+WHEN 4:sr%%=@hwo%
+ENDCASE
 ENDIF
 IF sys%=2 THEN
 FOR j%=0 TO 15

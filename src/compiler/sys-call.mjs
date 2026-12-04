@@ -94,11 +94,14 @@ export function sysProvider(name) {
 // low and high halves of a 64-bit value.
 export const SYS_RESOLVE = 1;   // name bytes            -> address, 0 if absent
 export const SYS_CALL = 2;      // int64 address, u8 count, arguments -> 64-bit result
-export const SYS_VARIABLE = 3;  // u8 variable           -> 64-bit value
+export const SYS_VARIABLE = 3;  // u8 variable (1-4)     -> 64-bit value
 export const SYS_ARG_INTEGER = 1; // int64
 export const SYS_ARG_REAL = 2;    // binary64 bits; never admitted by the table
 export const SYS_ARG_STRING = 3;  // u32 length, bytes (the renderer appends NUL)
-export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2});
+// Renderer handles (inventory W1c): the window, the renderer, the palette
+// (a renderer pointer, 64-bit like the first two) and the 32-bit audio
+// device. Reads only; assigning one changes renderer state and is refused.
+export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2, '@hpal%': 3, '@hwo%': 4});
 export const SYS_MAX_NAME_BYTES = 255;
 // A BBCSDL string holds 65,535 bytes; the renderer's copy adds the NUL.
 export const SYS_MAX_STRING_BYTES = 65534;
@@ -119,7 +122,7 @@ export function decodeSysRequest(bytes) {
         return {sub, name: String.fromCharCode(...name)};
     }
     if (sub === SYS_VARIABLE) {
-        if (bytes.length !== 2 || ![1, 2].includes(bytes[1])) fail('invalid system variable');
+        if (bytes.length !== 2 || ![1, 2, 3, 4].includes(bytes[1])) fail('invalid system variable');
         return {sub, variable: bytes[1]};
     }
     if (sub !== SYS_CALL) fail('unknown sub-operation');

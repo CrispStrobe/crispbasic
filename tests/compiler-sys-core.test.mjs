@@ -43,6 +43,7 @@ test('SYS, SYS() and the renderer handles refuse on every route without the nati
         refusal('x%=1\nSYS "SDL_free", 0\n', options, 'unsupported-sys-call', 2, 1, reason);
         refusal('PRINT SYS("SDL_malloc")\n', options, 'unsupported-sys-call', 1, 7, reason);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7, reason);
+        refusal('PRINT @hwo%\n', options, 'unsupported-system-variable', 1, 7, reason);
     }
 });
 
@@ -114,7 +115,7 @@ function decode(bytes) {
     return call;
 }
 const words = value => { const v = BigInt.asUintN(64, BigInt(value)); return [Number(BigInt.asIntN(32, v)), Number(BigInt.asIntN(32, v >> 32n))]; };
-function renderer(symbols, functions = {}, variables = {1: 0x123456789n, 2: 0xABCDEF012n}) {
+function renderer(symbols, functions = {}, variables = {1: 0x123456789n, 2: 0xABCDEF012n, 3: 0x100000000n, 4: -2n}) {
     const trace = [];
     return {trace, provider: {request(operation, args) {
         if (operation !== 22) return operation === 21 ? [] : [0];
@@ -213,6 +214,14 @@ test('real arguments travel as binary64 for the renderer to refuse; Escape and e
     assert.deepEqual(fake.trace[1], {address: 0x30000n, args: [{real: 2.5}]});
 });
 
+test('the four renderer handles read 64-bit values; assignment stays refused', posix, async t => {
+    const fake = renderer({});
+    const result = await run(t, 'PRINT @hpal% = 4294967296;" ";@hwo%;" ";@hwnd% = 4886718345\n', fake);
+    assert.equal(result.text, '        -1 -2 -1\n');
+    assert.deepEqual(fake.trace, [{variable: 3}, {variable: 4}, {variable: 1}]);
+    refusal('@hwo% = 0\n', native, 'unsupported-system-variable', 1, 1, /assignment to system variable @hwo%/);
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);
@@ -232,7 +241,7 @@ test('the renderer-side decoder and call policy', () => {
     assert.equal(decoded.args[2].value, 1.5);
     assert.deepEqual(decodeSysRequest(new Uint8Array([1, 0x41])), {sub: 1, name: 'A'});
     assert.deepEqual(decodeSysRequest(new Uint8Array([3, 2])), {sub: 3, variable: 2});
-    for (const bad of [[], [1], [1, 0x41, 0], [3, 4], [2, 0], [4], [...call, 0], [...call.subarray(0, -1)]])
+    for (const bad of [[], [1], [1, 0x41, 0], [3, 5], [3, 0], [2, 0], [4], [...call, 0], [...call.subarray(0, -1)]])
         assert.throws(() => decodeSysRequest(new Uint8Array(bad)), TypeError, JSON.stringify(bad));
     const memcpy = sysProvider('SDL_memcpy'), title = sysProvider('SDL_SetWindowTitle');
     const int = value => ({kind: 'int', value}), string = text => ({kind: 'string', value: Buffer.from(text, 'latin1')});
