@@ -74,7 +74,7 @@
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "c387659aa3cc1fafa5a083326fc249c4df8a62382d91cc4d20a5ed8f2a2fed8b"
+      "sha256": "b0f85e462b952e0a4515c08da8fd82c7773e3e81858f7272b6f511b47bdff3e7"
     },
     {
       "path": "src/compiler/sdk-boards.json",

@@ -6,8 +6,8 @@ script, sortlib, stringlib and utf8lib. Before this branch every call into
 them was refused as an undefined PROC/FN. The compiler now links INSTALLed
 libraries statically, following the reference's INSTALL contract.
 
-Branch `work/ide-libs-20261204`, rebased onto `work/ide-integrate-20261204`
-at 37b0113 (which includes the events merge).
+Branch `work/ide-libs-20261204`, rebased onto `work/ide-escape-20261204` at
+58edac5 (control, memory, oscmd and events merged).
 
 ## Reference behaviour (BBCSDL bbexec.c `TINSTALL`, `procfn`, `defscan`; bbmain.c `setup`, `report`)
 
@@ -107,6 +107,12 @@ run-time parsing or a run-time name lookup:
 
 A faithful EVAL needs an original expression evaluator with symbol-table
 access. That is a separate P20-C4 service and was not implemented here.
+The narrowest possible contract would cover the two unquoting uses
+(137 `Cmd$ = EVAL(Cmd$)` and 4839 `d$ = EVAL(d$)`, both guarded by a leading
+`"`). It would accept exactly one BASIC string literal. Any other text,
+such as `"a"+"b"` from a command line, would still need the full
+evaluator. A partial EVAL would therefore change behaviour on inputs the
+reference accepts, so it is not admitted.
 SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
 
 ## Verification
@@ -145,7 +151,7 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
 
 ## Inventory before and after (`--primary-only`)
 
-`inventory-before/` is integrate head 37b0113, without linkage, and
+`inventory-before/` is escape head 58edac5, without linkage, and
 `inventory/` is this branch on top of it. The "own" column counts the IDE's own
 diagnostics. Linked diagnostics are diagnostics inside library code the IDE
 reaches, attributed to that library.
