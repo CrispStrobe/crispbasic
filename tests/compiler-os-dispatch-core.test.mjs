@@ -68,7 +68,7 @@ test('settings admit only the default state; other values follow the reference o
         ['float', '40', 'noop'], ['float', '64', 'refuse'], ['float', '80', 'refuse'], ['float', '32', 'refuse'],
         ['float', '41', 'run'], ['lowercase', 'OFF', 'noop'], ['lowercase', 'off', 'noop'], ['lowercase', '', 'refuse'],
         ['lowercase', 'ON', 'refuse'], ['lowercase', '123456789', 'refuse'], ['tv', '255', 'noop'],
-        ['run', 'x', 'refuse'], ['type', 'x', 'refuse'], ['font', 'x', 'run'], ['cd', 'x', 'run']])
+        ['run', 'x', 'run'], ['bye', '', 'refuse'], ['quit', '', 'refuse'], ['type', 'x', 'refuse'], ['font', 'x', 'run'], ['cd', 'x', 'run']])
         assert.equal(classifyOSCommand(name, argument).action, action, `${name} ${argument}`);
     assert.equal(classifyOSCommand('hex', undefined).action, 'run');
 });
@@ -123,12 +123,13 @@ test('OSCLI: literal strings are static, decided prefixes are checked, computed 
     // A literal is exactly a star command, including *KEY's own operation.
     assert.deepEqual(requests(compile('OSCLI "ESC OFF"\nOSCLI "KEY1 CHAIN ""x""|M"\n', {target: 'wasm32-wasi'}).c), [17, 20]);
     assert.doesNotMatch(compile('OSCLI "HEX 32"\nOSCLI "|x"\n', {target: 'native'}).c, /cb_os_command/);
-    refuses('OSCLI "RUN lp"\n', 'unsupported-os-command', 1, 1, native);
+    assert.match(compile('OSCLI "RUN lp"\n', native).c, /cb_os_command_bytes/);
+    refuses('OSCLI "RUN lp"\n', 'unsupported-os-command', 1, 1, {target: 'wasm32-wasi'});
     // The literal prefix decides the command; the run-time text is the rest.
     const font = compile('OSCLI "FONT " + f$\n', {target: 'wasm32-wasi'});
     assert.equal(font.metadata.graphicsHostABI, 1);
     assert.match(font.c, /cb_os_command\(/);
-    refuses('x$="x":OSCLI "RUN lp -c """ + x$ + """"\n', 'unsupported-os-command', 1, 8, native, /RUN/);
+    refuses('x$="x":OSCLI "RUN lp -c """ + x$ + """"\n', 'unsupported-os-command', 1, 8, {target: 'native'}, /RUN/);
     refuses('OSCLI "del """ + f$ + """"\n', 'unsupported-os-command', 1, 1, {target: 'native'}, /file I\/O/);
     assert.equal(compile('OSCLI "del """ + f$ + """"\n', native).metadata.graphicsHostABI, undefined);
     refuses('OSCLI "FONT " + f$\n', 'unsupported-graphics-target', 1, 1, native);

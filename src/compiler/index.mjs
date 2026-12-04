@@ -87,6 +87,13 @@ function memoryRefusalFor(target, numericProfile) {
         return `PAGE and HIMEM need hosted memory profile 1; ${numericProfile} numbers are not an exact address contract`;
     return null;
 }
+// CHAIN/RUN name$ hands the run to the native SDL renderer (graphics ABI
+// revision 5, operation 80), so it needs the native graphics pipe.
+const defaultChainRefusal = 'it needs the native graphics pipe (native target, allowNativeGraphics)';
+function chainRefusalFor(target, nativeGraphics) {
+    if (target !== 'native') return `${target} has no such renderer`;
+    return nativeGraphics ? null : 'it needs the native graphics pipe (allowNativeGraphics)';
+}
 // SYS executes in the native SDL renderer (graphics ABI revision 5,
 // operation 22): the native target, exact 64-bit integers for addresses,
 // and the opted-in native graphics pipe that reaches the renderer.
@@ -741,7 +748,7 @@ const relops = {
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        link = null} = {}) {
+        chainRefusal = defaultChainRefusal, link = null} = {}) {
         // A linked program's tokens: the program's, then each library unit's,
         // each stream ending in its own eof token.
         this.tokens = link ? [tokenize(prepared, {dataExpression}),
@@ -784,6 +791,9 @@ class Parser {
         // null admits SYS through the native SDL provider; otherwise the
         // route's exact reason for refusing it.
         this.sysRefusal = sysRefusal;
+        // Why CHAIN/RUN name$ cannot run on this route, or null on the native
+        // SDL route. A statement refusal, so recovery continues past it.
+        this.chainRefusal = chainRefusal;
         this.hasSys = false;
         this.rawMemoryToken = null;
         this.prepared = prepared;
@@ -1132,6 +1142,8 @@ class Parser {
     chain(t) {
         if (t.value === 'RUN' && this.endStatement())
             this.error('RUN restarts the program with its variables cleared; that is outside the compiled subset', t, 'forbidden-feature');
+        if (this.chainRefusal !== null)
+            this.error(`${t.value} runs the chained program in the native SDL renderer's BBCSDL interpreter; ${this.chainRefusal}`, t, 'unsupported-chain');
         this.chainToken ??= t;
         this.graphics(t);
         this.hasChain = true;
@@ -6032,7 +6044,8 @@ class Generator {
  * values are {filename, source, sha256} with the SHA-256 of the file bytes
  * the source was decoded from. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false,
-    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false, libraries = null} = {}) {
+    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, chainRefusal = defaultChainRefusal, nativeHost = false,
+    libraries = null} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
     const link = linkLibraries(prepared, libraries, tokenize);
@@ -6040,10 +6053,10 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     const forced = new Set();
     for (;;) {
         try {
-            const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal, nativeHost, link});
+            const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link});
             discovery.parseProgram(false);
             const functionTypes = inferFunctionTypes(discovery.definitions);
-            const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal, nativeHost, link}),
+            const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link}),
                 main = parser.parseProgram();
             const checkedTypes = inferFunctionTypes(parser.definitions);
             for (const def of parser.definitions)
@@ -6097,7 +6110,7 @@ function compileLinkedSource(
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false,
             memoryRefusal: memoryRefusalFor(target, numericProfile),
-            sysRefusal: sysRefusalFor(target, numericProfile, false)});
+            sysRefusal: sysRefusalFor(target, numericProfile, false), chainRefusal: chainRefusalFor(target, false)});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -6111,7 +6124,8 @@ function compileLinkedSource(
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main, link} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
-        sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics), libraries});
+        sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
+        chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');
@@ -6120,10 +6134,6 @@ function compileLinkedSource(
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
-    if (parser.chainToken && !(target === 'native' && enableNativeGraphics))
-        parser.error(`${parser.chainToken.value} runs the chained program in the native SDL renderer's BBCSDL interpreter; ` +
-            (target === 'native' ? 'it needs the native graphics pipe (allowNativeGraphics)' : `${target} has no such renderer`),
-            parser.chainToken, 'unsupported-chain');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
         parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
