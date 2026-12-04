@@ -63,7 +63,25 @@ const cases = [
         files: {'in.txt': 'abc'}, source: trap + 'PRINT "before"\n*RUN echo shell; cat in.txt > out.txt\nPRINT "after"\n' +
             'OSCLI "RUN printf x"\nPRINT\n*CD\n*MKDIR d\n*CD d\n*RUN pwd > ../where.txt\n*CD ..\nOSCLI "RUN false"\n'},
     {name: 'unmatched names run as RUN', source: trap + 'OSCLI "echo fallback"\n*ES OFF\n'},
-    {name: 'a final semicolon runs the command in the background', source: 'OSCLI "RUN true;"\nPRINT "ok"\n'}
+    {name: 'a final semicolon runs the command in the background', source: 'OSCLI "RUN true;"\nPRINT "ok"\n'},
+    // *DIR (bbccos.c DIRCMD): header, readdir() order, ? and * wildcards,
+    // padding to 20-column stops through the program's own COUNT and WIDTH.
+    {name: '*DIR lists the current directory\'s .bbc files and leaves COUNT at 0',
+        files: {'alpha.bbc': '', 'b.bbc': '', 'c.txt': '', 'a-name-longer-than-twenty.bbc': '', 'UPPER.BBC': ''},
+        source: '*DIR\nPRINT COUNT\n*dir *\nPRINT COUNT\n'},
+    {name: '*DIR of a path with *.* lists every entry, . and .. included, under WIDTH 20 as TouchIDE does',
+        files: {'sub/one.bbc': '', 'sub/two.txt': '', 'sub/three': '', 'sub/inner/x': ''},
+        source: 'WIDTH 20\nOSCLI "dir ""sub/*.*"""\nWIDTH 0\nPRINT "abc";\nOSCLI "DIR sub/t*"\nPRINT COUNT\n'},
+    {name: '*DIR wildcards: ? matches one character, * any run, case is folded',
+        files: {'ab.bbc': '', 'ac.bbc': '', 'abc.bbc': '', 'x.BBC': '', 'zz.txt': '', 'z.t': ''},
+        source: 'OSCLI "DIR ?.bbc"\nOSCLI "DIR a?.bbc"\nOSCLI "DIR *c.*"\nOSCLI "DIR z*.t*"\nOSCLI "DIR *.TXT"\n'},
+    {name: '*DIR wraps after column 60 and pads from a nonzero COUNT',
+        files: Object.fromEntries(Array.from({length: 9}, (_, i) => [`file${i}${'x'.repeat(i * 3)}.bbc`, ''])),
+        source: 'PRINT "123";\n*DIR\nPRINT "["; COUNT; "]"\n'},
+    {name: '*DIR of a missing directory prints its header, then Bad command',
+        source: trap + 'PRINT "x";\n*DIR nowhere/\n'},
+    {name: '*DIR of a root pattern clears its first character (the reference *++p = 0)',
+        source: 'OSCLI "DIR /zzzz-no-such-name"\nPRINT COUNT\n'}
 ];
 
 async function prepare(directory, files = {}) {

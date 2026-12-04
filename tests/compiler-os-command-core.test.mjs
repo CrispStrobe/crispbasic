@@ -90,6 +90,21 @@ test('other commands, hosts and ambiguous forms are refused with exact locations
     refuses('REPEAT:UNTIL 1:!x=1\n', 'unsupported-memory-profile', 1, 16);
 });
 
+test('*DIR runs only as the native port (it formats with the program\'s COUNT and WIDTH), never in a host', () => {
+    // A WASM graphics host and a native program without file I/O are refused;
+    // the static and the run-time spellings resolve the same name.
+    refuses('*DIR\n', 'unsupported-os-command', 1, 1);
+    refuses('PRINT\nOSCLI "dir x"\n', 'unsupported-os-command', 2, 1);
+    refuses('*DIR\n', 'unsupported-os-command', 1, 1, {target: 'native'});
+    refuses('*. x\n', 'unsupported-os-command', 1, 1, {target: 'native', allowNativeGraphics: true});
+    for (const options of [{}, {allowNativeGraphics: true}]) {
+        const {c} = compileSource('*DIR\nOSCLI "dir *.*"\n', {target: 'native', allowFileIO: true, filename: 'd.bas', ...options});
+        assert.match(c, /static void cb_os_dir\(/);
+        // The listing is printed by the program itself: no host OSCLI request.
+        assert.ok(!requests(c).includes(40), JSON.stringify(requests(c)));
+    }
+});
+
 test('native graphics opt-in admits *ESC', () => {
     const result = compileSource('*ESC OFF\n', {target: 'native', allowNativeGraphics: true, filename: 'n.bas'});
     assert.deepEqual(requests(result.c), [17]);

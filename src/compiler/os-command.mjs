@@ -140,6 +140,12 @@ export function parseKeyCommand(argument) {
  * settings: interpreter flags whose only admitted value is the default
  *   (*HEX 32, *FLOAT 40) and the ignored *TV. *LOWERCASE sets the run-time
  *   flag (liston bit 3) that the compiled number and keyword readers test.
+ * catalogue: *DIR. The reference prints the listing with its own outchr(),
+ *   so the layout follows the interpreter's COUNT and WIDTH, which a compiled
+ *   program keeps itself. Only native programs with hosted file I/O run it:
+ *   an independent port of the reference code, printing through the
+ *   program's own output. A graphics host would format with its own COUNT
+ *   and WIDTH, so the command is never forwarded.
  * process: *RUN (and the RUN fallback for an unmatched name) runs the
  *   reference's system() on a native POSIX host with file I/O: in the SDL
  *   renderer's interpreter (operation 40) for a graphics program, in the
@@ -152,15 +158,16 @@ export const OS_COMMAND_FAMILIES = Object.freeze(Object.fromEntries([
     ...['cd', 'chdir', 'del', 'delete', 'era', 'erase', 'lock', 'md', 'mkdir', 'rd', 'ren', 'rename',
         'rmdir', 'unlock'].map(name => [name, 'files']),
     ...['float', 'hex', 'lowercase', 'tv'].map(name => [name, 'settings']),
+    ['dir', 'catalogue'],
     ...['bye', 'quit', 'run'].map(name => [name, 'process']),
-    ...['copy', 'dir', 'dump', 'exec', 'help', 'input', 'list', 'load', 'mdisplay', 'output', 'save',
+    ...['copy', 'dump', 'exec', 'help', 'input', 'list', 'load', 'mdisplay', 'output', 'save',
         'type'].map(name => [name, 'refused'])
 ]));
 
 const refusalReasons = {
     bye: 'ends the interpreter session', quit: 'ends the interpreter session',
     run: 'launches a host process', copy: 'is not in the admitted filesystem set',
-    dir: 'prints a host directory catalogue', dump: 'prints a host file dump', exec: 'redirects keyboard input from a file',
+    dump: 'prints a host file dump', exec: 'redirects keyboard input from a file',
     help: 'prints the interpreter version', input: 'redirects interpreter input', list: 'lists a tokenized program file',
     load: 'writes interpreter memory', mdisplay: 'displays an image from interpreter memory',
     output: 'redirects interpreter output', save: 'reads interpreter memory', type: 'prints a host file'

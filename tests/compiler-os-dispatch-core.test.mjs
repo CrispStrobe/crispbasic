@@ -116,8 +116,11 @@ test('star commands compile by family on each route', () => {
     }
     for (const [source, message] of [
         ['*HEX 64\n', /\*HEX 64/], ['*FLOAT 64\n', /\*FLOAT 64/], ['*QUIT\n', /QUIT ends/],
-        ['*TYPE x\n', /TYPE prints/], ['*COPY a b\n', /COPY/], ['*. \n', /DIR/], ['*BYE\n', /BYE/]])
+        ['*TYPE x\n', /TYPE prints/], ['*COPY a b\n', /COPY/], ['*BYE\n', /BYE/]])
         refuses(source, 'unsupported-os-command', 1, 1, native, message);
+    // *DIR (here abbreviated) is the native port with file I/O, refused elsewhere.
+    assert.match(compile('*. \n', native).c, /cb_os_dir\(p\)/);
+    refuses('*. \n', 'unsupported-os-command', 1, 1, {target: 'wasm32-wasi'}, /DIR prints a directory listing/);
     // *FONTX is the font command with argument X, as in the reference.
     assert.equal(resolveOSCommand('FONTX').name, 'font');
 });

@@ -23,6 +23,9 @@ export const osRuntime = String.raw`
 #ifdef CB_OS_NATIVE
 #include <errno.h>
 #endif
+#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+#include <dirent.h>
+#endif
 static void cb_os_refuse(const char *what, const char *why) {
     fflush(stdout);
     fprintf(stderr, "BASIC line %lu: %s%s\n", cb_line, what, why);
@@ -211,6 +214,72 @@ static void cb_os_host(const unsigned char *text, size_t length) {
     cb_basic_error(results[0], cb_string_value(cb_host_text_bytes, n));
 }
 #endif
+#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+/* The reference wild(): the first string may hold ? and * wildcards; each
+ * byte is compared with bit 5 set (so a pattern end also matches a space). */
+static int cb_os_wild(const unsigned char *ebx, const unsigned char *edx) {
+    const unsigned char *ecx = NULL;
+    if (*ebx == 0) return 1;
+    if (strcmp((const char *)ebx, "*.*") == 0) return 1;
+    for (;;) {
+        unsigned char al = (unsigned char)(0x20 | *ebx++), ah = (unsigned char)(0x20 | *edx++);
+        if (al == '?') { if (edx[-1] == 0) return 0; continue; }
+        if (al == ah) { if (ebx[-1] == 0) return 1; continue; }
+        if (al != '*') { if (ecx == NULL) return 0; ebx = ecx; edx--; }
+        ecx = ebx;
+        if (edx[-1] == 0) return 0;
+        al = *ebx++;
+        if (al == 0) return 1;
+        al |= 0x20;
+        do { ah = *edx++; if (ah == 0) return 0; ah |= 0x20; } while (al != ah);
+    }
+}
+/* *DIR, as bbccli.c and bbccos.c DIRCMD: a header naming the directory and
+ * pattern, then each matching readdir() name in readdir() order, padded to
+ * the next 20-column stop through the program's own output (COUNT, WIDTH).
+ * Escape is seen at the program's next graphics request or check, not
+ * between entries as the reference polls it. */
+static void cb_os_dir(const unsigned char *p) {
+    unsigned char path1[260], path2[260], flag = 0, dd;
+    unsigned char *q, *pattern;
+    DIR *d;
+    struct dirent *r;
+    cb_os_setup(path1, p, ".bbc", ' ', &flag);
+    if ((flag & 1) == 0) {
+        /* strcat into the reference's MAX_PATH (260) buffer */
+        if (strlen((const char *)path1) > 254) cb_os_refuse("*DIR", " with a directory name of 255 bytes overflows the reference's path buffer");
+        strcat((char *)path1, "*.bbc");
+    }
+    if (flag & 2) {
+        pattern = path1 + strlen((const char *)path1);
+        q = path1;
+        while (*pattern != '/' && *pattern != '\\') pattern--;
+        if (pattern == path1 || pattern[-1] == ':') { dd = 0; *++pattern = 0; }
+        else { dd = *pattern; *pattern++ = 0; }
+    } else {
+        if (!getcwd((char *)path2, sizeof path2)) cb_os_refuse("*DIR", " cannot list a current directory longer than 259 bytes");
+        dd = '/';
+        pattern = path1;
+        q = path2;
+    }
+    cb_bytes((const unsigned char *)"Directory of ", 13);
+    cb_bytes(q, strlen((const char *)q));
+    cb_put(dd);
+    cb_bytes(pattern, strlen((const char *)pattern));
+    cb_newline(); cb_column = 0;
+    d = opendir((const char *)q);
+    if (d == NULL) { cb_os_error(254, "Bad command"); }
+    while ((r = readdir(d)) != NULL) {
+        if (!cb_os_wild(pattern, (const unsigned char *)r->d_name)) continue;
+        cb_put(' '); cb_put(' ');
+        cb_bytes((const unsigned char *)r->d_name, strlen(r->d_name));
+        do cb_put(' '); while (cb_column != 0 && cb_column != 20 && cb_column != 40 && cb_column < 60);
+        if (cb_column > 60) { cb_newline(); cb_column = 0; }
+    }
+    closedir(d);
+    cb_newline(); cb_column = 0;
+}
+#endif
 /* Owned command buffers. A BASIC error or Escape may leave a command early;
  * the next command (or none) releases what it left, so a trapped error never
  * accumulates allocations. */
@@ -336,6 +405,13 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
 #endif
         break;
     }
+    case CB_OS_DIR:
+#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+        cb_os_dir(p);
+#else
+        cb_os_unsupported(index, " prints a listing laid out by the interpreter's own COUNT and WIDTH; it needs hosted file I/O on a POSIX native host");
+#endif
+        break;
     case CB_OS_BYE: case CB_OS_QUIT: cb_os_unsupported(index, " ends the interpreter session; it is outside the compiled subset"); break;
     case CB_OS_RUN:
 #if defined(CB_OS_FS_LOCAL) && defined(CB_OS_NATIVE) && !defined(_WIN32)

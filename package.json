@@ -72,6 +72,7 @@
     "verify:release": "node scripts/verify-release.mjs",
     "audit:ide": "node scripts/audit-ide.mjs",
     "stage:ide": "node scripts/stage-ide.mjs",
+    "stage:sdl-fonts": "node scripts/stage-sdl-fonts.mjs",
     "test:ide:stage-native": "node --test tests/ide-resources-native.test.mjs",
     "bundle:ide": "node scripts/bundle-ide.mjs",
     "test:ide:bundle-native": "node --test tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs"
