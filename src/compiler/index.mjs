@@ -1769,6 +1769,9 @@ class Parser {
             return {kind: isPrivate ? 'private' : 'local', variables, t};
         }
         if (this.take('IF')) {
+            if (t.continuedEndprocChain && (this.is('IF') || this.is('ENDPROC')))
+                this.error('each guard in a continued IF chain requires a condition',
+                    t.continuedEndprocChain, 'unsupported-continuation');
             const condition = this.expression();
             const hasThen = this.take('THEN');
             if (t.continuedEndprocChain && !(this.is('IF') || this.is('ENDPROC')))
