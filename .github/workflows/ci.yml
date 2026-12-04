@@ -232,7 +232,9 @@ jobs:
           - {runner: macos-15, arch: arm64}
           - {runner: macos-15-intel, arch: x64}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    # The complete core plus reference suites exceed the previous 20-minute
+    # Intel budget; retain every check and leave time to upload failure logs.
+    timeout-minutes: 40
     env:
       CC: clang
       CRISP_BASIC_C99_CC: clang
@@ -272,7 +274,9 @@ jobs:
     name: Native compiled C on Windows x64
     needs: wasm
     runs-on: windows-2025
-    timeout-minutes: 15
+    # The growing exact-byte suite reached the former limit after execution,
+    # before its retained artifacts could be uploaded.
+    timeout-minutes: 30
     env:
       CC: gcc
     steps:

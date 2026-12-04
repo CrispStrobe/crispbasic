@@ -5,7 +5,26 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
-## Current Status — 2026-12-03
+## Current Status — 2026-12-04
+
+### Block-IF execution recovery and compact Windows bytes
+
+Fresh intake retains #80 and #81 on unchanged main `7d4e5a5e` and checks all
+169 remote heads. The saved #81 composition has 24/27 selected hosted jobs
+successful. Windows compiler execution exposes duplicate CR in every compact
+block-IF output; the compact host adapter now initializes checked binary stdin,
+stdout and stderr, with a strict-C89 all-byte round-trip regression. Expected
+outputs and sanitizer checks are unchanged. Local Linux passes 10 Windows
+contract tests and all 114 workflow-policy tests; native Windows execution of
+the repair remains required.
+
+Windows x64 and Intel macOS exhaust their former job budgets, now increased
+to 30 and 40 minutes respectively. Intel macOS also records a separate
+five-second ASan/UBSan array-error fixture timeout, retained for fresh
+execution. The original logs and exact source identities are preserved in the
+[recovery evidence](validation/ide-block-if-20261204/README.md). Historical
+successes do not qualify the repaired head. Complete current-source execution
+remains first, followed by SDLIDE's inline continued IF at 1880:67.
 
 ### Continued block-IF compiler continuation
 

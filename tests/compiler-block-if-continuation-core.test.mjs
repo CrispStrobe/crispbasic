@@ -19,7 +19,7 @@ async function execute(t, code, numericProfile) {
     const directory = await workspace(t), file = join(directory, 'block-if.c');
     const binary = join(directory, process.platform === 'win32' ? 'block-if.exe' : 'block-if');
     await writeFile(file, compileSource(code, {numericProfile, filename: 'block-if.bas'}).c);
-    const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc', [
+    const built = spawnSync(process.env.CRISP_BASIC_C99_CC || process.env.CC || 'gcc', [
         numericProfile === 'portable-integer' ? '-std=c89' : '-std=c99',
         '-pedantic-errors', '-O2',
         ...(process.platform === 'win32' ? [] : ['-fsanitize=undefined', '-fno-sanitize-recover=all']),
