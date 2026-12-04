@@ -674,7 +674,7 @@ static void cb_chain(cb_value value) {
         if (cb_files[i].stream) { cb_release(value); cb_chain_refuse("with a file open: the chained program would inherit channels that belong to this compiled program"); }
 #endif
 #ifdef CB_HAS_LIBRARIES
-    if (cb_library_path_count) { cb_release(value); cb_chain_refuse("with libraries INSTALLed: the chained program would see libraries that were compiled into this program"); }
+    if (cb_library_path_count) { cb_release(value); cb_chain_refuse("with libraries still INSTALLed (HIMEM was not raised above them): the reference keeps them for the chained program, and here they exist only as compiled code"); }
 #endif
 #ifdef CB_HAS_MEMORY_PROFILE
     if (cb_memory_base && cb_memory_himem != (uint32_t)CB_MEMORY_DEFAULT_RAM) {

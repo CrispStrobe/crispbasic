@@ -620,7 +620,8 @@ changed between the check and the load) ends the renderer with `QUIT 70`.
 host strings, VDU state (the window, text cursor, colours and graphics state
 live in the renderer). **Not kept:** `ON` traps, as in the reference.
 **Refused at run time** (stderr `BASIC line N: CHAIN ...`, exit 1): an open
-file, `INSTALL`ed libraries, `REPORT$` longer than 255 bytes, a host string
+file, libraries still `INSTALL`ed (HIMEM not raised above them, so the
+reference would keep them for the chained program), `REPORT$` longer than 255 bytes, a host string
 descriptor pointed outside its slot, a host `@dir$` or `@cmd$` longer than
 its 255-byte slot, and a name that does not fit in the 65,536-byte request.
 

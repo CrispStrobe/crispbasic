@@ -60,11 +60,12 @@ test('PTR() and ^ of the host strings are hosted memory profile 1 forms', () => 
 const posix = {skip: process.platform === 'win32' && 'Native graphics pipes require POSIX'};
 const cc = process.env.CC || (process.platform === 'darwin' ? 'cc' : 'gcc');
 const sanitize = process.env.CRISP_BASIC_SANITIZE === '1' ? ['-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-g'] : [];
+const libraries = {'@lib$/liba.bbc': {filename: 'lib/liba.bbc', source: 'DEF FNa(x) = x * 2\n', sha256: 'a'.repeat(64)}};
 async function build(t, source) {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-chain-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
     const cPath = path.join(dir, 'program.c'), exe = path.join(dir, 'program');
-    await writeFile(cPath, compileSource(source, {filename: 'chain.bas', ...graphics}).c);
+    await writeFile(cPath, compileSource(source, {filename: 'chain.bas', libraries, ...graphics}).c);
     execFileSync(cc, ['-std=c99', '-pedantic-errors', '-O1', ...sanitize, cPath, '-lm', '-o', exe], {stdio: 'pipe'});
     return {exe, dir};
 }
@@ -177,4 +178,14 @@ test('state that cannot cross into the renderer is refused at run time', posix, 
     const past = await run(t, '$(PTR(@cmd$)+200) = STRING$(60, "x")\n', renderer());
     assert.equal(past.exitCode, 1);
     assert.match(past.error, /unsupported-memory-access: the access crosses the end of its memory region/);
+    // Libraries survive CHAIN in the reference while HIMEM stays at or below
+    // their base; TouchIDE raises HIMEM first to discard them.
+    const kept = await run(t, 'INSTALL @lib$+"liba"\nPRINT FNa(1)\nCHAIN "x"\n', renderer());
+    assert.equal(kept.exitCode, 1);
+    assert.match(kept.error, /^BASIC line 3: CHAIN with libraries still INSTALLed/);
+    const fake = renderer();
+    const discarded = await run(t, 'INSTALL @lib$+"liba"\nPRINT FNa(1)\nHIMEM = HIMEM + 4\nCHAIN "x"\n', fake);
+    assert.equal(discarded.exitCode, 0, discarded.error);
+    assert.equal(discarded.text, '         2\r\n');
+    assert.equal(fake.trace.filter(r => r.operation === 80).length, 1);
 });
