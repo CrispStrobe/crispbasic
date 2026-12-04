@@ -166,6 +166,13 @@
    "output": "error 14 Bad use of array at 4\n"
   },
   {
+   "id": "return-scalar-int32",
+   "source": "ON ERROR PRINT \"error \";ERR;\" \";REPORT$;\" at \";ERL : END\nDIM a%(2) : PROCp(a%())\nEND\nDEF PROCp(RETURN p%) : PRINT \"in\" : ENDPROC\n",
+   "status": "completed",
+   "exitCode": 0,
+   "output": "error 20 Number too big at 2\n"
+  },
+  {
    "id": "return-scalar-string",
    "source": "ON ERROR PRINT \"error \";ERR;\" \";REPORT$;\" at \";ERL : END\nDIM a%(2) : PROCp(a%())\nEND\nDEF PROCp(RETURN p$) : PRINT \"in\" : ENDPROC\n",
    "status": "completed",

@@ -149,6 +149,12 @@
    "output": "error 14 Bad use of array at 4\n"
   },
   {
+   "id": "return-scalar-int32",
+   "source": "ON ERROR PRINT \"error \";ERR;\" \";REPORT$;\" at \";ERL : END\nDIM a%(2) : PROCp(a%())\nEND\nDEF PROCp(RETURN p%) : PRINT \"in\" : ENDPROC\n",
+   "exitCode": 0,
+   "output": "error 20 Number too big at 2\n"
+  },
+  {
    "id": "return-scalar-string",
    "source": "ON ERROR PRINT \"error \";ERR;\" \";REPORT$;\" at \";ERL : END\nDIM a%(2) : PROCp(a%())\nEND\nDEF PROCp(RETURN p$) : PRINT \"in\" : ENDPROC\n",
    "exitCode": 0,
@@ -183,14 +189,14 @@
    "source": "PROCm\nEND\nDEF PROCm\nDIM a%(3) : LOCAL b&() : PTR(b&()) = PTR(a%()) : PRINT b&(0)\nENDPROC\n",
    "exitCode": 1,
    "output": "",
-   "stderr": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &10737D303)\n"
+   "stderr": "BASIC line 4: unsupported-memory-access: PTR() = names another array's descriptor with a different element type (address &107251303)\n"
   },
   {
    "id": "scalar-image",
    "source": "PROCm\nEND\nDEF PROCm\nx% = 5 : y% = 7 : LOCAL a%() : PTR(a%()) = ^x% : PRINT \"ok\"\nENDPROC\n",
    "exitCode": 1,
    "output": "",
-   "stderr": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &107CF5303)\n"
+   "stderr": "BASIC line 4: unsupported-memory-access: PTR() = names bytes that overlap a compiled variable's image (address &107E1D303)\n"
   },
   {
    "id": "slot-write",

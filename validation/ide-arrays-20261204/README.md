@@ -128,15 +128,15 @@ and elements.
 All on macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
 
 - **Reference probe** ([`oracles/array-probe.mjs`](oracles/array-probe.mjs)):
-  32 cases against the native console reference (`.build/crispbasic-native`
-  from the pinned BBCSDL, driven by `createNativeSession`); 30 compared and
+  33 cases against the native console reference (`.build/crispbasic-native`
+  from the pinned BBCSDL, driven by `createNativeSession`); 31 compared and
   2 declared refusals.
   - Records: [`array-reference-crisp-darwin-arm64.json`](oracles/array-reference-crisp-darwin-arm64.json),
     [`array-compiled-crisp-host-darwin-arm64.json`](oracles/array-compiled-crisp-host-darwin-arm64.json)
     (UBSan),
     [`array-compiled-crisp-host-darwin-arm64-asan.json`](oracles/array-compiled-crisp-host-darwin-arm64-asan.json)
     (ASan+UBSan), [`array-comparison.json`](oracles/array-comparison.json).
-  - Result: **30/30 compared cases match byte for byte in both builds**;
+  - Result: **31/31 compared cases match byte for byte in both builds**;
     both declared refusals refuse.
   - The cases cover two names over one array (integer, string, 2-D real),
     the null and LOCAL markers, unknown names (error 26), re-pointing to 0
@@ -148,7 +148,8 @@ All on macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
     2-D, both directions), data that outlives its LOCAL binding (numbers
     and strings), `^a()` reads, writes and stringlib's split idiom, SWAP of
     an aliased name, re-pointing in a loop, error 14 on a null name and on a
-    LOCAL marker given to a RETURN scalar, error 6 for a string value and
+    LOCAL marker given to a RETURN scalar, error 20 for a RETURN `%` formal
+    given a 64-bit pointer, error 6 for a string value and
     for a string RETURN formal, and dlglib 1161–1162 with W1b struct views.
 - **Unit tests** (`tests/compiler-arrays-core.test.mjs`, added to
   `test:compiler`): compile shape, the fast path staying untouched,
@@ -157,7 +158,16 @@ All on macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
 - **Library linkage**: stringlib `FN_split` moved from the refused
   boundary cases to the BBCSDL-native linkage cases
   (`tests/compiler-library-linkage-cases.mjs`); it matches the reference.
-- **Suites**: SUITES_PLACEHOLDER
+- **Suites**: `npm run test:compiler` on da2740e: 3,243 tests, 3,209
+  passed, 31 skipped, 3 failed. Two are the RP2040/cross-build tests that
+  need an `arm-none-eabi` newlib this machine does not have (they fail the
+  same way without this change). The third was
+  `compiler-return-parameter-core`'s list of RETURN actuals that must be
+  refused: `a%()` given to `RETURN x%` is now the reference's pointer
+  actual on profile 1 (and gives error 20 there, as the reference does,
+  probe `return-scalar-int32`), so the test now expects the refusal on
+  wasm32-wasi; it passes 16/16. `compiler-library-linkage` passes 11/11
+  with `FN_split` moved to the matched cases.
 - **IDE audit** ([`ide-audit.json`](ide-audit.json), `node
   scripts/audit-ide.mjs --upstream .build/BBCSDL`): 74 attempts, 74
   refused, 0 C emitted. The first native refusals are unchanged: SDLIDE

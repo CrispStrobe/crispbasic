@@ -87,10 +87,12 @@ test('RETURN parameters require named formals and preserve the duplicate-formal 
 });
 
 test('RETURN actuals require writable scalar variables or array elements', () => {
-    for (const actual of ['1', 'a%+1', '(a%)', 'FNvalue', 'a%()', 'TIME', '?100']) {
+    // A whole array is the reference's pointer actual; only hosted memory
+    // profile 1 has pointers (validation/ide-arrays-20261204).
+    for (const [actual, options] of [['1'], ['a%+1'], ['(a%)'], ['FNvalue'], ['a%()', {target: 'wasm32-wasi'}], ['TIME'], ['?100']]) {
         const source = `DIM a%(0)\na%=1\nPROCtake(${actual})\nEND\n` +
             'DEF PROCtake(RETURN x%)\nx%=2\nENDPROC\nDEF FNvalue\n=1\n';
-        assert.throws(() => compileSource(source, {filename: 'return-actual-boundary.bas'}), error => {
+        assert.throws(() => compileSource(source, {filename: 'return-actual-boundary.bas', ...options}), error => {
             assert.ok(error instanceof CompileError);
             assert.equal(error.filename, 'return-actual-boundary.bas');
             assert.equal(error.line, 3);
