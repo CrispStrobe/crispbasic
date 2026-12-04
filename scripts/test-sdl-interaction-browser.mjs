@@ -172,7 +172,8 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 2);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 3);
+    assert.equal(runtime.capabilities.compiledGraphics.operations, 17);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -444,7 +445,7 @@ async function textQueries(record, t, target) {
     released(record.compiledTextQueries.cleanup, 'compiled text queries');
     const page = await open(t, 'text-queries');
     const actual = await page.evaluate(async cases => {
-        if (stream.graphicsRevision !== 2 || ![13,14,15,16].every(operation => stream.supportsOperation(operation)))
+        if (stream.graphicsRevision < 2 || ![13,14,15,16].every(operation => stream.supportsOperation(operation)))
             throw Error('SDL text query revision 2 is unavailable');
         const results = [];
         for (const value of cases) {
@@ -616,6 +617,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
     verify(`${target} *ESC OFF queues Escape as 27 and *ESC ON restores interruption`, async (record, t) => {
         // Escape is pressed only while the program waits for a key, so both
         // GET and INKEY observe the host's ESCDIS state, not a race.
+        record.cases = [];
         const fixture = 'escape-disabled', expected = 'waiting27\r\n27\r\narmed';
         const reference = await open(t, fixture, {reference: true});
         for (const text of ['waiting', 'waiting27', 'armed']) {
