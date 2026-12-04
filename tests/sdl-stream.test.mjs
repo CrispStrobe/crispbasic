@@ -370,11 +370,11 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 3, 1.5]) {
+    for (const revision of [1, 0, 4, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
-        for (const [operation, args] of [[13, []], [14, []], [15, [0, 0]], [16, Uint8Array.of(65)]])
+        for (const [operation, args] of [[13, []], [14, []], [15, [0, 0]], [16, Uint8Array.of(65)], [17, [1]]])
             await assert.rejects(stream.request(operation, args), {code: 'unsupported-runtime'});
         assert.deepEqual(f.calls, []); assert.equal(stream.state, 'open');
         await stream.write(Uint8Array.of(65)); await stream.close(); await stream.dispose();

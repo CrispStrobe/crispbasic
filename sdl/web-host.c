@@ -62,7 +62,10 @@ static const unsigned char crisp_request_counts[17][2] = {
 /* The pinned interpreter's Boolean flags byte. Its ESCDIS bit is the state
  * that *ESC ON/OFF changes; putkey() then queues byte 27 instead of setting
  * the Escape condition. Revision 3 changes only that bit. */
-extern unsigned char flags;
+/* In the pinned WASM headers (bin/wasm/BBC.h) this byte is not a separate
+ * object: @flags% lives in the system-variable list at byte offset 183. */
+extern int sysvar[];
+#define CRISP_SDL_FLAGS ((unsigned char *)((char *)sysvar + 183))
 #define CRISP_SDL_ESCDIS 0x40
 
 static int crisp_request_cancelled(void) {
@@ -132,8 +135,8 @@ static void crisp_request_run(void) {
         case 15: r[0] = vgetc(a[0], a[1]); break;
         case 16: r[0] = widths(crisp_request_bytes, (int)crisp_request_length); break;
         case 17:
-            if (a[0]) __atomic_or_fetch(&flags, CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
-            else __atomic_and_fetch(&flags, (unsigned char)~CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
+            if (a[0]) __atomic_or_fetch(CRISP_SDL_FLAGS, CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
+            else __atomic_and_fetch(CRISP_SDL_FLAGS, (unsigned char)~CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
             break;
     }
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);

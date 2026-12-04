@@ -63,14 +63,16 @@ if (mode === 'reference') {
     writeFileSync(out(`reference-${backend}`), JSON.stringify(results, null, 1) + '\n');
     console.log(JSON.stringify({backend, cases: results.length, errors: results.filter(r => r.error).length}));
 } else if (mode === 'compiled') {
-    const cc = process.env.EMCC || 'emcc', results = [];
-    for (const c of cases) {
+    const cc = process.env.EMCC || 'emcc', results = new Array(cases.length);
+    let next = 0;
+    const worker = async () => { for (;;) { const index = next++; if (index >= cases.length) return;
+        const c = cases[index], push = value => { results[index] = value; };
         const text = source(c, 'compiled');
         let compiled;
         try { compiled = compileSource(text, {target: 'wasm32-wasi', filename: `escape-${c.id}.bas`}); }
         catch (error) {
             if (!(error instanceof CompileError)) throw error;
-            results.push({id: c.id, source: text, refused: {code: error.code, message: error.message}});
+            push({id: c.id, source: text, refused: {code: error.code, message: error.message}});
             continue;
         }
         const directory = await mkdtemp(join(process.env.PROBE_TMP || tmpdir(), 'escape-probe-'));
@@ -91,16 +93,18 @@ if (mode === 'reference') {
                     return [];
                 }
             }).catch(error => ({error}));
-            results.push({id: c.id, source: text, requests, output: normalize(log),
+            push({id: c.id, source: text, requests, output: normalize(log),
                 ...(r.error ? {error: String(r.error.message)} : {exitCode: r.exitCode})});
         } finally { await rm(directory, {recursive: true, force: true}); }
-    }
+    } };
+    await Promise.all(Array.from({length: Number(process.env.PROBE_JOBS || 6)}, worker));
     writeFileSync(out('compiled'), JSON.stringify(results, null, 1) + '\n');
     console.log(JSON.stringify({cases: results.length, refused: results.filter(r => r.refused).length,
         errors: results.filter(r => r.error).length}));
 } else if (mode === 'compare') {
     const compiled = JSON.parse(readFileSync(out('compiled')));
-    const references = ['wasm', 'native'].filter(b => existsSync(out(`reference-${b}`)))
+    // The restricted WASM host links no OSCLI; it is recorded but is not an oracle.
+    const references = ['native'].filter(b => existsSync(out(`reference-${b}`)))
         .map(b => [b, new Map(JSON.parse(readFileSync(out(`reference-${b}`))).map(r => [r.id, r]))]);
     let mismatches = 0;
     const summary = compiled.map(c => {
