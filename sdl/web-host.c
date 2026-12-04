@@ -45,7 +45,9 @@ static int crisp_disposed;
 /* A single request mailbox is ordered against the byte ring's published
  * position. Only the main thread submits; only the SDL interpreter worker
  * executes. Release/acquire publication protects every argument and result. */
-static int32_t crisp_request_buffer[20];
+/* Words 0-15 arguments, 16-19 results, 20 status (revision 5; revision 4
+ * kept the status in word 19 and had at most three results). */
+static int32_t crisp_request_buffer[21];
 /* WIDTH's byte payload is separate from the fixed integer mailbox. Include
  * trailing zero bytes for the pinned renderer's bounded UTF-8 conversion. */
 #define CRISP_SDL_REQUEST_TEXT_CAPACITY 65536u
@@ -57,15 +59,16 @@ static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boun
  * detects and acknowledges Escape exactly as the reference does (clear the
  * flag, flush the keyboard queue, quiet(), close *EXEC) and raises error 17;
  * crisp_sdl_stream_run catches that jump and completes the current or next
- * request with status 17 (crisp_request_buffer[19]) instead of ending. */
+ * request with status 17 (crisp_request_buffer[20]) instead of ending. */
 static int crisp_escape_report, crisp_escape_pending;
 static volatile int crisp_request_running;
 static uint32_t crisp_dispatch_active;
 static SDL_threadID crisp_dispatch_thread;
-static const unsigned char crisp_request_counts[21][2] = {
+static const unsigned char crisp_request_counts[24][2] = {
     {2,1}, {2,1}, {1,1}, {0,1}, {0,3}, {1,0},
     {4,0}, {14,0}, {0,0}, {1,0}, {0,0}, {2,0},
-    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}, {1,0}, {0,1}, {0,0}, {1,0}
+    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}, {1,0}, {0,1}, {0,0}, {1,0},
+    {0,0} /* 22: SYS, defined by its own slice */, {2,0}, {0,4}
 };
 /* The pinned interpreter's Boolean flags byte. Its ESCDIS bit is the state
  * that *ESC ON/OFF changes; putkey() then queues byte 27 instead of setting
@@ -80,6 +83,17 @@ extern int stavar[];
 #define CRISP_SDL_KEYSTR (*(char ***)((char *)stavar + 424))
 /* *SYS stores its value in the char at sysvar+181 (bin/wasm/bbcsdl.h). */
 #define CRISP_SDL_SYSFLG ((volatile char *)((char *)sysvar + 181))
+/* Revision 5 events (bin/wasm/bbcsdl.h): timtrp, clotrp, siztrp, systrp and
+ * moutrp are consecutive heapptrs at stavar+388..404; eventq is the int ring
+ * at stavar+432; evtqw/evtqr are the bytes at vduvar+205/206. The upstream
+ * SDL thread queues events with putevt() only while the matching trap is
+ * nonzero, so operation 23 stores the compiled handler id there in place of
+ * a BASIC text address, and the unchanged event code does the rest. */
+extern int vduvar[];
+#define CRISP_SDL_TRAP(kind) (*(volatile int *)((char *)stavar + 384 + 4 * (kind)))
+#define CRISP_SDL_EVENTQ (*(int **)((char *)stavar + 432))
+#define CRISP_SDL_EVTQW (*(volatile unsigned char *)((char *)vduvar + 205))
+#define CRISP_SDL_EVTQR (*(volatile unsigned char *)((char *)vduvar + 206))
 
 static int crisp_request_cancelled(void) {
     return __atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE) != 0;
@@ -111,7 +125,7 @@ static int crisp_request_key(int32_t wait, int indefinitely) {
 
 static void crisp_request_run(void) {
     int32_t *a = crisp_request_buffer, *r = crisp_request_buffer + 16;
-    r[0] = r[1] = r[2] = r[3] = 0;
+    r[0] = r[1] = r[2] = r[3] = r[4] = 0;
     if (crisp_request_operation == 21 && !a[0] && crisp_escape_pending) {
         /* The handler is gone: an Escape still pending ends the program as
          * an untrapped error 17, exactly as without report mode. */
@@ -119,11 +133,13 @@ static void crisp_request_run(void) {
         error(17, NULL);
     }
     if (crisp_request_operation == 21) crisp_escape_report = a[0] != 0;
-    if (crisp_escape_report && crisp_escape_pending) {
+    /* Operation 23 only changes trap state and never reports Escape; a
+     * pending Escape stays pending for the next other request. */
+    if (crisp_escape_report && crisp_escape_pending && crisp_request_operation != 23) {
         /* An Escape that arrived between requests interrupts the statement
          * that issues the next request, before it takes effect. */
         crisp_escape_pending = 0;
-        r[3] = 17;
+        r[4] = 17;
         __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
         return;
     }
@@ -133,7 +149,8 @@ static void crisp_request_run(void) {
     if (crisp_request_operation != 1 && crisp_request_operation != 2 &&
         crisp_request_operation != 5 && crisp_request_operation != 12 &&
         crisp_request_operation != 13 && crisp_request_operation != 14 &&
-        crisp_request_operation != 15) getcsr(NULL, NULL);
+        crisp_request_operation != 15 && crisp_request_operation != 23 &&
+        crisp_request_operation != 24) getcsr(NULL, NULL);
     crisp_sdl_stream_check_cancelled();
     switch (crisp_request_operation) {
         case 1: r[0] = vpoint(a[0], a[1]); break;
@@ -187,6 +204,23 @@ static void crisp_request_run(void) {
             break;
         }
         case 21: break;
+        case 23:
+            if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
+            break;
+        case 24: {
+            /* getevt() in bbcmos.c, which is static: dequeue one (handler,
+             * @msg%, @wparam%, @lparam%) entry from the 32-slot ring. */
+            unsigned char al = CRISP_SDL_EVTQR;
+            int *queue = CRISP_SDL_EVENTQ;
+            if (al == CRISP_SDL_EVTQW || queue == NULL) break;
+            const int index = al >> 2;
+            r[3] = queue[index];
+            r[1] = queue[index + 1];
+            r[2] = queue[index + 64];
+            r[0] = queue[index + 65];
+            CRISP_SDL_EVTQR = (unsigned char)(al + 8);
+            break;
+        }
     }
     crisp_request_running = 0;
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
@@ -257,7 +291,8 @@ int crisp_sdl_stream_run(void) {
         if (crisp_request_running) {
             crisp_request_running = 0;
             crisp_request_buffer[16] = crisp_request_buffer[17] = crisp_request_buffer[18] = 0;
-            crisp_request_buffer[19] = 17;
+            crisp_request_buffer[19] = 0;
+            crisp_request_buffer[20] = 17;
             __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
         } else crisp_escape_pending = 1;
     } else if (trapped) {
@@ -285,14 +320,41 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 4; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 5; }
+/* Test hook: post an SDL event that the browser cannot produce itself into
+ * the upstream event loop. The reference interpreter and compiled programs
+ * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
+ * close; Emscripten turns a page close into SDL_APP_TERMINATING instead).
+ * 2: SDL_WINDOWEVENT a with data1 b, data2 c. 3: SDL_MULTIGESTURE with
+ * dDist a/65536 at normalized (b, c)/65536. */
+EMSCRIPTEN_KEEPALIVE int crisp_sdl_test_push_event(int kind, int a, int b, int c) {
+    SDL_Event event;
+    memset(&event, 0, sizeof event);
+    if (kind == 1) event.type = SDL_QUIT;
+    else if (kind == 2) {
+        event.type = SDL_WINDOWEVENT;
+        event.window.event = (Uint8)a;
+        event.window.data1 = b;
+        event.window.data2 = c;
+        SDL_Window *window = *(SDL_Window **)((char *)sysvar + 60);
+        event.window.windowID = window ? SDL_GetWindowID(window) : 0;
+    } else if (kind == 3) {
+        event.type = SDL_MULTIGESTURE;
+        event.mgesture.dDist = (float)a / 65536.0f;
+        event.mgesture.x = (float)b / 65536.0f;
+        event.mgesture.y = (float)c / 65536.0f;
+        event.mgesture.numFingers = 2;
+    } else return -1;
+    event.common.timestamp = SDL_GetTicks();
+    return SDL_PushEvent(&event);
+}
 EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_request_bytes_buffer(void) { return crisp_request_bytes; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_bytes_capacity(void) { return CRISP_SDL_REQUEST_TEXT_CAPACITY; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation < 1 || operation > 21 || (operation == 16 || operation == 20
+    if (operation < 1 || operation > 24 || operation == 22 || (operation == 16 || operation == 20
         ? arguments < (operation == 20) || (uint32_t)arguments > (operation == 20 ? 1024u : CRISP_SDL_REQUEST_TEXT_CAPACITY)
         : arguments != crisp_request_counts[operation - 1][0]) ||
         results != crisp_request_counts[operation - 1][1]) return -1;

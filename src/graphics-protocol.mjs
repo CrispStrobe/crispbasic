@@ -2,7 +2,7 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 4;
+export const GRAPHICS_ABI_REVISION = 5;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
 export const MAX_GRAPHICS_TEXT_BYTES = 65536;
@@ -11,14 +11,19 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     POINT: 1, TINT: 2, INKEY: 3, GET: 4, MOUSE: 5, WAIT: 6,
     SOUND: 7, ENVELOPE: 8, SOUND_OFF: 9, MOUSE_ON: 10, MOUSE_OFF: 11, MOUSE_TO: 12,
     POS: 13, VPOS: 14, SCREEN_GET: 15, WIDTH: 16, ESCAPE: 17, SYS_FLAGS: 18, FLAGS: 19, KEY: 20,
-    ESCAPE_REPORT: 21
+    ESCAPE_REPORT: 21, EVENT_TRAP: 23, EVENT_POLL: 24
 });
+/** Revision 5 event trap kinds (operation 23's first argument), in the
+ * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
+export const GRAPHICS_EVENT_KINDS = Object.freeze({TIME: 1, CLOSE: 2, MOVE: 3, SYS: 4, MOUSE: 5});
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
-    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0]];
-/** First revision that defines each operation: 1–12, 13–16, 17–20 and 21. */
+    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
+    // 22 is reserved for SYS (revision 5, defined by its own slice).
+    undefined, [2, 0], [0, 4]];
+/** First revision that defines each operation: 1–12, 13–16, 17–20, 21 and 22–24. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
-    return operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;
+    return operation > 21 ? 5 : operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;
 }
 /** Revision 4: a request may complete with BASIC error 17 (Escape) instead
  * of results. A host returns {status: 17} only while ESCAPE_REPORT is on. */
@@ -35,7 +40,7 @@ export function graphicsReply(reply, count, label = 'graphics results') {
     return {status: 0, results: graphicsValues(reply, count, label)};
 }
 export function graphicsOperation(operation) {
-    if (!Number.isInteger(operation) || operation < 1 || operation > counts.length)
+    if (!Number.isInteger(operation) || operation < 1 || operation > counts.length || !counts[operation - 1])
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the

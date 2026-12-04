@@ -135,7 +135,8 @@ function graphicsChannel(onGraphics, limit = DEFAULT_GRAPHICS_REQUESTS) {
         throw new RangeError(`maxGraphicsRequests must be an integer from 1 to ${MAX_GRAPHICS_REQUESTS}`);
     if (typeof SharedArrayBuffer !== 'function' || typeof Atomics !== 'object' || typeof Atomics.wait !== 'function')
         throw sessionError('graphics-unavailable', 'Interactive graphics needs SharedArrayBuffer and cross-origin isolation');
-    return {reply: new Int32Array(new SharedArrayBuffer(4 * Int32Array.BYTES_PER_ELEMENT)),
+    // State word plus at most four results (EVENT_POLL, revision 5).
+    return {reply: new Int32Array(new SharedArrayBuffer(5 * Int32Array.BYTES_PER_ELEMENT)),
         callback: onGraphics, limit, sequence: 0, pending: false, error: null,
         controller: new AbortController()};
 }

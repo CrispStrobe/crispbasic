@@ -198,7 +198,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     }
     if (cb_gfx_req_fd < 0 || cb_gfx_res_fd < 0 || cb_gfx_req_fd == cb_gfx_res_fd)
         cb_fail("native graphics host pipe is not connected");
-    if (arg_count < 0 || result_count < 0 || result_count > 3)
+    if (arg_count < 0 || result_count < 0 || result_count > 4)
         cb_fail("invalid graphics request arity");
     if (operation == 16 || operation == 20) {
         if (arg_count > (operation == 16 ? 65536 : 1024)) cb_fail("graphics byte payload exceeds its host limit");
@@ -238,7 +238,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     if (status != 0) cb_fail("graphics host request failed");
     if (rcount != result_count) cb_fail("graphics host result count mismatch");
     if (result_count > 0) {
-        unsigned char rbuf[12];
+        unsigned char rbuf[16];
         if (!cb_gfx_read_all(cb_gfx_res_fd, rbuf, (size_t)(result_count * 4)))
             cb_fail("graphics host result read failed");
         for (i = 0; i < result_count; i++) results[i] = cb_gfx_get_i32(rbuf + i * 4);
