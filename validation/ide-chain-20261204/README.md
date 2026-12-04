@@ -175,41 +175,44 @@ Writing past the end of the `@cmd$` slot is the existing raw-memory refusal
 
 ## Counts (`node scripts/inventory-ide.mjs --primary-only`)
 
-[Before](tables-before.md) is at 1d54715, the rebased base;
+[Before](tables-before.md) is at 4363bdc, the rebased base;
 [after](tables.md) is this branch.
 
 | Program | native-bbcsdl before | after | wasm32-wasi before | after |
 | --- | ---: | ---: | ---: | ---: |
-| SDLIDE | 40 | 35 | 805 | 805 |
+| SDLIDE | 6 | 1 | 801 | 801 |
 | TouchIDE | 4 | 0 | 327 | 327 |
-| libraries (script, stringlib) | 29 + 1 | 29 + 1 | unchanged | unchanged |
+| libraries | stringlib 1 | stringlib 1 | unchanged | unchanged |
 
 The SDLIDE native refusals removed are three `*RUN` and two `SYS "system"`.
 The TouchIDE ones removed are two `@dir$` descriptor writes and two `CHAIN`.
+On wasm32-wasi the count is unchanged, because CHAIN there is a statement
+refusal (`unsupported-chain`) that replaces the former `forbidden-feature`
+refusal one for one.
 
 ## First refusals (`node scripts/audit-ide.mjs`, [ide-audit.json](ide-audit.json))
 
 | Program | native-bbcsdl before | after |
 | --- | --- | --- |
-| SDLIDE | 1567:1 `*RUN` (OS command outside the subset) | 1671:22 `$^b&(0)`, "expected a static variable name" |
-| TouchIDE | 355:6 `PTR(@dir$)` | none: **C emitted** (4,083,779 bytes) |
+| SDLIDE | 1567:1 `*RUN` (OS command outside the subset) | 4179:20 `*LOWERCASE ON`, refused by design (another item) |
+| TouchIDE | 355:6 `PTR(@dir$)` | none: **C emitted** (4,086,846 bytes) |
 
 The other 36 routes per IDE are unchanged: SDLIDE 17:1 (PAGE/HIMEM) and
 TouchIDE 9:4 (SYS).
 
-The emitted TouchIDE C builds with `cc -std=c99 -pedantic-errors`. A smoke
-launch through the native SDL renderer ran its start-up: 154 requests,
-including SYS, events, OS commands and renderer memory. TouchIDE's own
-`ON ERROR` handler then reported `*FONT` error 246 "No such font", because
-the runtime pack does not ship the font TouchIDE asks for. That is a BASIC
-error raised by the reference `oscli()`, not a compiler refusal.
+The emitted TouchIDE C (measured at 1d54715, 4,083,779 bytes) builds with
+`cc -std=c99 -pedantic-errors`. A smoke launch through the native SDL
+renderer ran its start-up: 154 requests, including SYS, events, OS commands
+and renderer memory. TouchIDE's own `ON ERROR` handler then reported `*FONT`
+error 246 "No such font", because the runtime pack does not ship the font
+TouchIDE asks for. That is a BASIC error raised by the reference `oscli()`,
+not a compiler refusal.
 
 ## Still open
 
-- **SDLIDE native:** `$^b&(0)` at 1671:22 is the next refusal (P20-C2,
-  indirection). Four RETURN string side effects remain (4287–4290). There
-  are 29 `SYS` names outside the provider table, in `script` and SDLIDE.
-  `*LOWERCASE` at 4179:20 is refused because it changes keyword semantics
-  at run time.
+- **SDLIDE native:** only `*LOWERCASE ON` at 4179:20 remains. It is refused
+  because it changes numeric parsing and keyword case at run time, and
+  another agent owns it.
 - **TouchIDE native:** no compile-time refusals. Running the full IDE
   interactively, including its font resources, is outside this item.
+- **`ERL` after CHAIN** is a declared difference (see above).

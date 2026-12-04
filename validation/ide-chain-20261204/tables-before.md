@@ -1,6 +1,6 @@
 # Generated refusal tables
 
-Generated at 1d54715 (before P20-C5) by `node scripts/inventory-ide.mjs --primary-only`. Do not edit by hand.
+Generated at 4363bdc (before P20-C5) by `node scripts/inventory-ide.mjs --primary-only`. Do not edit by hand.
 Line:column positions are physical lines of the decoded locked sources (library lines exclude the inserted `END`).
 
 ## SDLIDE (examples/tools/SDLIDE.bbc)
@@ -11,35 +11,15 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 40 | 29 | 0 |  |
-| wasm32-wasi/binary64 | 805 | 328 | 797 |  |
+| native/native-bbcsdl | 6 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 801 | 328 | 797 |  |
 
-### Compiler refusals on native/native-bbcsdl: 40
+### Compiler refusals on native/native-bbcsdl: 6
 
 | Group | Phase | Count |
 |---|---|---:|
-| language form: unsupported-sys-call | unassigned | 31 |
 | star command | P20-C5 | 4 |
-| language form: unsupported-return-string-side-effect | unassigned | 4 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
-
-#### language form: unsupported-sys-call (unassigned): 31
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SYS "TTF_RenderUTF8_Shaded" is not in the native SDL provider table` | 9 | script:31:5, script:33:5, script:36:5, script:38:5, script:40:5, script:42:5, script:44:5, script:49:5, script:89:5 | `SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,utf8$,C%,FALSE TO s%%` |
-| `SYS "TTF_SizeUTF8" is not in the native SDL provider table` | 4 | script:102:5, script:103:5, script:105:5, script:106:5 | `SYS "TTF_SizeUTF8",@vdu.hf%,a$,^W%,^H%` |
-| `SYS "SDL_CreateTextureFromSurface" is not in the native SDL provider table` | 2 | script:52:5, script:91:5 | `SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%` |
-| `SYS "SDL_DestroyTexture" is not in the native SDL provider table` | 2 | script:65:5, script:96:5 | `SYS "SDL_DestroyTexture",t%%,@memhdc%` |
-| `SYS "SDL_FreeSurface" is not in the native SDL provider table` | 2 | script:54:5, script:93:5 | `SYS "SDL_FreeSurface",s%%` |
-| `SYS "SDL_RenderCopy" is not in the native SDL provider table` | 2 | script:64:5, script:95:5 | `SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{}` |
-| `SYS "SDL_SetTextureBlendMode" is not in the native SDL provider table` | 2 | script:63:5, script:94:5 | `SYS "SDL_SetTextureBlendMode",t%%,M%,@memhdc%` |
-| `SYS "system" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's` | 2 | 3470:5, 3472:5 | `SYS "system", "xdg-open " + url$ + "&"` |
-| `SYS "TTF_SetFontDirection" is not in the native SDL provider table` | 2 | script:17:8, script:19:5 | `IF SYS("TTF_SetFontDirection") THEN` |
-| `SYS "SDL_ComposeCustomBlendMode" is not in the native SDL provider table` | 1 | script:14:26 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
-| `SYS "SDL_QueryTexture" is not in the native SDL provider table` | 1 | script:55:5 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
-| `SYS "TTF_RenderUTF8_Blended" is not in the native SDL provider table` | 1 | script:29:5 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
-| `SYS "TTF_SetFontScriptName" is not in the native SDL provider table` | 1 | script:18:5 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
+| language form: unsupported-sys-call | unassigned | 2 |
 
 #### star command (P20-C5): 4
 
@@ -48,19 +28,13 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
 | `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
 
-#### language form: unsupported-return-string-side-effect (unassigned): 4
+#### language form: unsupported-sys-call (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset` | 4 | 4287:20, 4288:20, 4289:20, 4290:20 | `PROCcentretext(X%, FN_stringwidth(" OVR "), LEFT$("OVR", oldo%))` |
+| `SYS "system" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's` | 2 | 3470:5, 3472:5 | `SYS "system", "xdg-open " + url$ + "&"` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `$^b&(0)` | 1 | 1671:22 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-
-### Compiler refusals on wasm32-wasi/binary64: 805
+### Compiler refusals on wasm32-wasi/binary64: 801
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -71,7 +45,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | whole array as a RETURN integer (array address) | P20-C2 | 5 |
 | EVAL | P20-C4 | 4 |
 | star command | P20-C5 | 4 |
-| language form: unsupported-return-string-side-effect | unassigned | 4 |
 | language form: type | unassigned | 2 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
@@ -145,12 +118,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
 | `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
-
-#### language form: unsupported-return-string-side-effect (unassigned): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset` | 4 | 4287:20, 4288:20, 4289:20, 4290:20 | `PROCcentretext(X%, FN_stringwidth(" OVR "), LEFT$("OVR", oldo%))` |
 
 #### language form: type (unassigned): 2
 
@@ -768,31 +735,13 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 29 | 0 | 0 |  |
+| native/native-bbcsdl | 0 | 0 | 0 |  |
 | wasm32-wasi/binary64 | 62 | 0 | 62 |  |
 
-### Compiler refusals on native/native-bbcsdl: 29
+### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
-| language form: unsupported-sys-call | unassigned | 29 |
-
-#### language form: unsupported-sys-call (unassigned): 29
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SYS "TTF_RenderUTF8_Shaded" is not in the native SDL provider table` | 9 | 31:5, 33:5, 36:5, 38:5, 40:5, 42:5, 44:5, 49:5, 89:5 | `SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,utf8$,C%,FALSE TO s%%` |
-| `SYS "TTF_SizeUTF8" is not in the native SDL provider table` | 4 | 102:5, 103:5, 105:5, 106:5 | `SYS "TTF_SizeUTF8",@vdu.hf%,a$,^W%,^H%` |
-| `SYS "SDL_CreateTextureFromSurface" is not in the native SDL provider table` | 2 | 52:5, 91:5 | `SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%` |
-| `SYS "SDL_DestroyTexture" is not in the native SDL provider table` | 2 | 65:5, 96:5 | `SYS "SDL_DestroyTexture",t%%,@memhdc%` |
-| `SYS "SDL_FreeSurface" is not in the native SDL provider table` | 2 | 54:5, 93:5 | `SYS "SDL_FreeSurface",s%%` |
-| `SYS "SDL_RenderCopy" is not in the native SDL provider table` | 2 | 64:5, 95:5 | `SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{}` |
-| `SYS "SDL_SetTextureBlendMode" is not in the native SDL provider table` | 2 | 63:5, 94:5 | `SYS "SDL_SetTextureBlendMode",t%%,M%,@memhdc%` |
-| `SYS "TTF_SetFontDirection" is not in the native SDL provider table` | 2 | 17:8, 19:5 | `IF SYS("TTF_SetFontDirection") THEN` |
-| `SYS "SDL_ComposeCustomBlendMode" is not in the native SDL provider table` | 1 | 14:26 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
-| `SYS "SDL_QueryTexture" is not in the native SDL provider table` | 1 | 55:5 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
-| `SYS "TTF_RenderUTF8_Blended" is not in the native SDL provider table` | 1 | 29:5 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
-| `SYS "TTF_SetFontScriptName" is not in the native SDL provider table` | 1 | 18:5 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
 
 ### Compiler refusals on wasm32-wasi/binary64: 62
 

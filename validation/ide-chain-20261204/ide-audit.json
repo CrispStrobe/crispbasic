@@ -58,7 +58,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "f659be95247e9ef2a669b7f7c128f51c6c5e6aa6d8aa694ee8b35825b9d0c823"
+      "sha256": "ff0422f41fb4cf9e72350a22a43b6ebcbd4c0108e675f633473c8e57ad905852"
     },
     {
       "path": "src/compiler/linkage.mjs",
@@ -70,7 +70,7 @@
     },
     {
       "path": "src/compiler/os-runtime.mjs",
-      "sha256": "399fdffd4c1ee7c358ac56888c4e72d9e177bc755c7c52cbde66aa50cbb6dff5"
+      "sha256": "7e20bc016ae19c3fbee689773eadf5115ab57dfb5c89ef05956d9ba3963dbdc5"
     },
     {
       "path": "src/compiler/platform.mjs",
@@ -78,7 +78,7 @@
     },
     {
       "path": "src/compiler/raw-memory.mjs",
-      "sha256": "131b255043a42c72ca37a49e6f68987543f3b0e6d184f522bba03823b61c2728"
+      "sha256": "04ee8d5e40d8e107231f2295f4c7b7ff642cd0ba85f9d5734961ecf22c3ddb7a"
     },
     {
       "path": "src/compiler/routines.mjs",
@@ -98,7 +98,7 @@
     },
     {
       "path": "src/compiler/sys-call.mjs",
-      "sha256": "ef6d9d02fbdd2e59cb72ccfee5d4138eb66e40a523a22fee6ae26a877342a76a"
+      "sha256": "81ce63b96dbce3f3ebe31dff3a160b27556c6fb42069856aebdbbfd5dd5e43e1"
     },
     {
       "path": "src/compiler/vdu-variables.mjs",
@@ -186,11 +186,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-syntax",
-            "message": "examples/tools/SDLIDE.bbc:1671:22: expected a static variable name",
-            "line": 1671,
-            "column": 22,
-            "basicLine": 1671
+            "code": "unsupported-os-command",
+            "message": "examples/tools/SDLIDE.bbc:4179:20: OS command *LOWERCASE ON changes run-time numeric parsing (a lowercase e exponent in program literals, VAL, INPUT and READ) and keyword case; only *LOWERCASE OFF is compiled",
+            "line": 4179,
+            "column": 20,
+            "basicLine": 4179
           }
         },
         {
@@ -647,8 +647,8 @@
           "allowFileIO": true,
           "allowNativeGraphics": true,
           "status": "emitted-c",
-          "cBytes": 4083779,
-          "cSha256": "c94483bf6006f2a250c5429350b0a55584bb8d11ef6ef195bab353113ca6685c",
+          "cBytes": 4086846,
+          "cSha256": "22c263303269437a56ffeb6071760d5c5ebce42d51f742c8c66f855ac637db9e",
           "libraries": [
             {
               "install": [
