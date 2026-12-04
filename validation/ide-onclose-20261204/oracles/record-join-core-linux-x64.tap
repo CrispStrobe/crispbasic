@@ -1,0 +1,550 @@
+TAP version 13
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+ok 1 - native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+  ---
+  duration_ms: 722.622489
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+ok 2 - native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+  ---
+  duration_ms: 631.093545
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+ok 3 - native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+  ---
+  duration_ms: 448.846143
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+ok 4 - native-bbcsdl: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+  ---
+  duration_ms: 639.659973
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+ok 5 - native-bbcsdl: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+  ---
+  duration_ms: 487.758613
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+ok 6 - native-bbcsdl: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+  ---
+  duration_ms: 437.06093
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a four-record selection inside FOR
+ok 7 - native-bbcsdl: continued ELSE tail fixed output: a four-record selection inside FOR
+  ---
+  duration_ms: 748.147433
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: QUIT on the continued record
+ok 8 - native-bbcsdl: continued ELSE tail fixed output: QUIT on the continued record
+  ---
+  duration_ms: 497.963238
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: ENDPROC on the continued record
+ok 9 - native-bbcsdl: continued ELSE tail fixed output: ENDPROC on the continued record
+  ---
+  duration_ms: 474.28817
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a continued ON ERROR handler selects by ERR and reports ERL
+ok 10 - native-bbcsdl: continued ELSE tail fixed output: a continued ON ERROR handler selects by ERR and reports ERL
+  ---
+  duration_ms: 1063.254895
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: an error on the continued record reports that record
+ok 11 - native-bbcsdl: continued ELSE tail fixed output: an error on the continued record reports that record
+  ---
+  duration_ms: 740.660304
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a continued ON ERROR LOCAL handler leaves REPEAT
+ok 12 - native-bbcsdl: continued ELSE tail fixed output: a continued ON ERROR LOCAL handler leaves REPEAT
+  ---
+  duration_ms: 1100.037896
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+ok 13 - native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+  ---
+  duration_ms: 538.740883
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+ok 14 - native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+  ---
+  duration_ms: 588.971869
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+ok 15 - native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+  ---
+  duration_ms: 552.447569
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+ok 16 - native-bbcsdl: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+  ---
+  duration_ms: 621.785691
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a WHEN list across three records without a colon
+ok 17 - native-bbcsdl: continued ELSE tail fixed output: a WHEN list across three records without a colon
+  ---
+  duration_ms: 671.842902
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: TouchIDE 646 shape: a join inside FN arguments, then AND NOT
+ok 18 - native-bbcsdl: continued ELSE tail fixed output: TouchIDE 646 shape: a join inside FN arguments, then AND NOT
+  ---
+  duration_ms: 949.80987
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: a joined string WHEN list
+ok 19 - native-bbcsdl: continued ELSE tail fixed output: a joined string WHEN list
+  ---
+  duration_ms: 939.124245
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: an error in the joined WHEN record reports that record
+ok 20 - native-bbcsdl: continued ELSE tail fixed output: an error in the joined WHEN record reports that record
+  ---
+  duration_ms: 782.847982
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: after a match the joined rest of the list is still evaluated
+ok 21 - native-bbcsdl: continued ELSE tail fixed output: after a match the joined rest of the list is still evaluated
+  ---
+  duration_ms: 554.228516
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: single record: the rest of a matched list is evaluated
+ok 22 - native-bbcsdl: continued ELSE tail fixed output: single record: the rest of a matched list is evaluated
+  ---
+  duration_ms: 627.409768
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: the rest of a matched string list is evaluated but never compared
+ok 23 - native-bbcsdl: continued ELSE tail fixed output: the rest of a matched string list is evaluated but never compared
+  ---
+  duration_ms: 591.347502
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: an error in the rest of a matched list is raised
+ok 24 - native-bbcsdl: continued ELSE tail fixed output: an error in the rest of a matched list is raised
+  ---
+  duration_ms: 789.907356
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: an unjoined WHEN error reports the CASE line
+ok 25 - native-bbcsdl: continued ELSE tail fixed output: an unjoined WHEN error reports the CASE line
+  ---
+  duration_ms: 691.835224
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: continued ELSE tail fixed output: an unmatched list evaluates every item
+ok 26 - native-bbcsdl: continued ELSE tail fixed output: an unmatched list evaluates every item
+  ---
+  duration_ms: 487.466065
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: computed entry into a continued ELSE record is terminal
+ok 27 - native-bbcsdl: computed entry into a continued ELSE record is terminal
+  ---
+  duration_ms: 458.545252
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+ok 28 - binary64: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+  ---
+  duration_ms: 494.617392
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+ok 29 - binary64: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+  ---
+  duration_ms: 540.235367
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+ok 30 - binary64: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+  ---
+  duration_ms: 495.520898
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+ok 31 - binary64: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+  ---
+  duration_ms: 449.663883
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+ok 32 - binary64: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+  ---
+  duration_ms: 397.762885
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+ok 33 - binary64: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+  ---
+  duration_ms: 352.36028
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a four-record selection inside FOR
+ok 34 - binary64: continued ELSE tail fixed output: a four-record selection inside FOR
+  ---
+  duration_ms: 730.873795
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: QUIT on the continued record
+ok 35 - binary64: continued ELSE tail fixed output: QUIT on the continued record
+  ---
+  duration_ms: 432.557525
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: ENDPROC on the continued record
+ok 36 - binary64: continued ELSE tail fixed output: ENDPROC on the continued record
+  ---
+  duration_ms: 392.671709
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a continued ON ERROR handler selects by ERR and reports ERL
+ok 37 - binary64: continued ELSE tail fixed output: a continued ON ERROR handler selects by ERR and reports ERL
+  ---
+  duration_ms: 1100.684767
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: an error on the continued record reports that record
+ok 38 - binary64: continued ELSE tail fixed output: an error on the continued record reports that record
+  ---
+  duration_ms: 779.696495
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a continued ON ERROR LOCAL handler leaves REPEAT
+ok 39 - binary64: continued ELSE tail fixed output: a continued ON ERROR LOCAL handler leaves REPEAT
+  ---
+  duration_ms: 925.635732
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+ok 40 - binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+  ---
+  duration_ms: 496.771313
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+ok 41 - binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+  ---
+  duration_ms: 406.981004
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+ok 42 - binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+  ---
+  duration_ms: 409.750757
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+ok 43 - binary64: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+  ---
+  duration_ms: 433.015081
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a WHEN list across three records without a colon
+ok 44 - binary64: continued ELSE tail fixed output: a WHEN list across three records without a colon
+  ---
+  duration_ms: 595.115177
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: TouchIDE 646 shape: a join inside FN arguments, then AND NOT
+ok 45 - binary64: continued ELSE tail fixed output: TouchIDE 646 shape: a join inside FN arguments, then AND NOT
+  ---
+  duration_ms: 923.212881
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: a joined string WHEN list
+ok 46 - binary64: continued ELSE tail fixed output: a joined string WHEN list
+  ---
+  duration_ms: 647.834206
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: an error in the joined WHEN record reports that record
+ok 47 - binary64: continued ELSE tail fixed output: an error in the joined WHEN record reports that record
+  ---
+  duration_ms: 590.890233
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: after a match the joined rest of the list is still evaluated
+ok 48 - binary64: continued ELSE tail fixed output: after a match the joined rest of the list is still evaluated
+  ---
+  duration_ms: 470.049586
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: single record: the rest of a matched list is evaluated
+ok 49 - binary64: continued ELSE tail fixed output: single record: the rest of a matched list is evaluated
+  ---
+  duration_ms: 523.232036
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: the rest of a matched string list is evaluated but never compared
+ok 50 - binary64: continued ELSE tail fixed output: the rest of a matched string list is evaluated but never compared
+  ---
+  duration_ms: 515.493818
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: an error in the rest of a matched list is raised
+ok 51 - binary64: continued ELSE tail fixed output: an error in the rest of a matched list is raised
+  ---
+  duration_ms: 591.557431
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: an unjoined WHEN error reports the CASE line
+ok 52 - binary64: continued ELSE tail fixed output: an unjoined WHEN error reports the CASE line
+  ---
+  duration_ms: 612.067693
+  type: 'test'
+  ...
+# Subtest: binary64: continued ELSE tail fixed output: an unmatched list evaluates every item
+ok 53 - binary64: continued ELSE tail fixed output: an unmatched list evaluates every item
+  ---
+  duration_ms: 474.099585
+  type: 'test'
+  ...
+# Subtest: binary64: computed entry into a continued ELSE record is terminal
+ok 54 - binary64: computed entry into a continued ELSE record is terminal
+  ---
+  duration_ms: 526.393695
+  type: 'test'
+  ...
+# Subtest: native-bbcsdl: computed entry into a joined WHEN record is terminal
+ok 55 - native-bbcsdl: computed entry into a joined WHEN record is terminal
+  ---
+  duration_ms: 554.9498
+  type: 'test'
+  ...
+# Subtest: binary64: computed entry into a joined WHEN record is terminal
+ok 56 - binary64: computed entry into a joined WHEN record is terminal
+  ---
+  duration_ms: 504.097538
+  type: 'test'
+  ...
+# Subtest: all routes refuse: a static GOTO into a joined WHEN record
+ok 57 - all routes refuse: a static GOTO into a joined WHEN record
+  ---
+  duration_ms: 26.999565
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+ok 58 - portable-integer: continued ELSE tail fixed output: two IFs across three records, a=0 c=0
+  ---
+  duration_ms: 190.723169
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+ok 59 - portable-integer: continued ELSE tail fixed output: two IFs across three records, a=0 c=1
+  ---
+  duration_ms: 186.622984
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+ok 60 - portable-integer: continued ELSE tail fixed output: two IFs across three records, a=1 c=0
+  ---
+  duration_ms: 192.227117
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+ok 61 - portable-integer: continued ELSE tail fixed output: two IFs across three records, a=1 c=1
+  ---
+  duration_ms: 256.690738
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+ok 62 - portable-integer: continued ELSE tail fixed output: a completed THEN clause skips every continued record
+  ---
+  duration_ms: 221.606108
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+ok 63 - portable-integer: continued ELSE tail fixed output: the continued clause keeps colon statements and its own ELSE
+  ---
+  duration_ms: 252.365834
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a four-record selection inside FOR
+ok 64 - portable-integer: continued ELSE tail fixed output: a four-record selection inside FOR
+  ---
+  duration_ms: 407.955929
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: QUIT on the continued record
+ok 65 - portable-integer: continued ELSE tail fixed output: QUIT on the continued record
+  ---
+  duration_ms: 248.586095
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+ok 66 - portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=1
+  ---
+  duration_ms: 227.143415
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+ok 67 - portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=2
+  ---
+  duration_ms: 238.18852
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+ok 68 - portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=3
+  ---
+  duration_ms: 230.03711
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+ok 69 - portable-integer: continued ELSE tail fixed output: a WHEN list joined after a comma, x=4
+  ---
+  duration_ms: 207.187315
+  type: 'test'
+  ...
+# Subtest: portable-integer: continued ELSE tail fixed output: a WHEN list across three records without a colon
+ok 70 - portable-integer: continued ELSE tail fixed output: a WHEN list across three records without a colon
+  ---
+  duration_ms: 342.801779
+  type: 'test'
+  ...
+# Subtest: portable-integer: the rest of a matched WHEN list is evaluated
+ok 71 - portable-integer: the rest of a matched WHEN list is evaluated
+  ---
+  duration_ms: 349.238167
+  type: 'test'
+  ...
+# Subtest: all 36 catalog targets emit ELSE-tail and WHEN-list joins
+ok 72 - all 36 catalog targets emit ELSE-tail and WHEN-list joins
+  ---
+  duration_ms: 338.836739
+  type: 'test'
+  ...
+# Subtest: all routes retain independently observed ELSE-tail boundary: THEN ending the final record opens a block IF
+ok 73 - all routes retain independently observed ELSE-tail boundary: THEN ending the final record opens a block IF
+  ---
+  duration_ms: 11.226392
+  type: 'test'
+  ...
+# Subtest: all routes retain independently observed ELSE-tail boundary: GOSUB in a continued clause
+ok 74 - all routes retain independently observed ELSE-tail boundary: GOSUB in a continued clause
+  ---
+  duration_ms: 3.734733
+  type: 'test'
+  ...
+# Subtest: all routes retain independently observed ELSE-tail boundary: a join after a body: the reference ELSE scan never reaches the next record
+ok 75 - all routes retain independently observed ELSE-tail boundary: a join after a body: the reference ELSE scan never reaches the next record
+  ---
+  duration_ms: 3.746925
+  type: 'test'
+  ...
+# Subtest: all routes retain independently observed ELSE-tail boundary: a WHEN body continued after its colon
+ok 76 - all routes retain independently observed ELSE-tail boundary: a WHEN body continued after its colon
+  ---
+  duration_ms: 6.231441
+  type: 'test'
+  ...
+# Subtest: all routes retain independently observed ELSE-tail boundary: a static GOTO into a continued record joins forward in the reference
+ok 77 - all routes retain independently observed ELSE-tail boundary: a static GOTO into a continued record joins forward in the reference
+  ---
+  duration_ms: 12.628812
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: a join after an operator is not an ELSE tail
+ok 78 - all routes refuse ELSE-tail form: a join after an operator is not an ELSE tail
+  ---
+  duration_ms: 3.400624
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: CASE in a continued clause
+ok 79 - all routes refuse ELSE-tail form: CASE in a continued clause
+  ---
+  duration_ms: 4.184052
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: computed ON GOTO before the join
+ok 80 - all routes refuse ELSE-tail form: computed ON GOTO before the join
+  ---
+  duration_ms: 3.043796
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: LOCAL as a statement in a continued clause
+ok 81 - all routes refuse ELSE-tail form: LOCAL as a statement in a continued clause
+  ---
+  duration_ms: 2.950355
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: DATA in a continued clause
+ok 82 - all routes refuse ELSE-tail form: DATA in a continued clause
+  ---
+  duration_ms: 6.380735
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: a nested CASE inside a joined WHEN list
+ok 83 - all routes refuse ELSE-tail form: a nested CASE inside a joined WHEN list
+  ---
+  duration_ms: 3.728315
+  type: 'test'
+  ...
+# Subtest: all routes refuse ELSE-tail form: IF after a joined WHEN list
+ok 84 - all routes refuse ELSE-tail form: IF after a joined WHEN list
+  ---
+  duration_ms: 3.643949
+  type: 'test'
+  ...
+# Subtest: a continued ON CLOSE LOCAL handler refuses as an event handler on every route
+ok 85 - a continued ON CLOSE LOCAL handler refuses as an event handler on every route
+  ---
+  duration_ms: 9.651807
+  type: 'test'
+  ...
+# Subtest: ON TIME refuses as an event handler on every route
+ok 86 - ON TIME refuses as an event handler on every route
+  ---
+  duration_ms: 4.904819
+  type: 'test'
+  ...
+# Subtest: ON MOVE refuses as an event handler on every route
+ok 87 - ON MOVE refuses as an event handler on every route
+  ---
+  duration_ms: 4.727333
+  type: 'test'
+  ...
+# Subtest: ON MOUSE refuses as an event handler on every route
+ok 88 - ON MOUSE refuses as an event handler on every route
+  ---
+  duration_ms: 3.848406
+  type: 'test'
+  ...
+# Subtest: ON SYS refuses as an event handler on every route
+ok 89 - ON SYS refuses as an event handler on every route
+  ---
+  duration_ms: 4.4898
+  type: 'test'
+  ...
+# Subtest: a continued SYS ... TO refuses as an OS call on every route
+ok 90 - a continued SYS ... TO refuses as an OS call on every route
+  ---
+  duration_ms: 9.751497
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38486.918269

@@ -382,9 +382,13 @@ covers 36 catalog targets plus native binary64. `*ESC OFF`, `*SYS 4` and
 `HIMEM = PAGE + &1000000` (17) compiles through hosted memory profile 1 on the
 native `native-bbcsdl` route. That route now stops at the Windows-branch
 `SYS "SetWindowText", @hwnd%, Title$` at physical 41:1. The other 36 SDLIDE
-attempts stop at 17:1 with `unsupported-memory-profile`. All 37 for TouchIDE
-stop at the continued `ON CLOSE` at 397:64. Both original files retain their
-locked hashes. The runnable native SDLIDE package uses the interpreter-backed
+attempts stop at 17:1 with `unsupported-memory-profile`. The
+[record-join audit](../validation/ide-onclose-20261204/ide-audit.json) admits
+TouchIDE's continued `ON CLOSE`/`ON ERROR` handlers, its continued `WHEN` and
+its continued `SYS ... TO`. Its whole-file continuation scan now completes. All 37
+TouchIDE routes stop at the OS call `SYS("SDL_IsChromebook")` at 9:4;
+`ON CLOSE` itself refuses as `unsupported-event-handler`. Both original files
+retain their locked hashes. The runnable native SDLIDE package uses the interpreter-backed
 route described above.
 
 Reproduce the unchanged-source audit after acquiring the pinned BBCSDL tree:

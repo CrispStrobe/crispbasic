@@ -304,8 +304,9 @@ backslash. An IF scans only its own record for ELSE, which in this form always
 holds one. Fixtures compare both pinned interpreters with compiled C. The
 same work found that a matched WHEN list must still evaluate its remaining
 items. `ON CLOSE/TIME/MOVE/MOUSE/SYS` now refuse with
-`unsupported-event-handler` at the event keyword. TouchIDE's first refusal
-moves to the continued `SYS ... TO` at 2405:60.
+`unsupported-event-handler` at the event keyword. A `SYS ... TO` join
+(2404–2405) only reports SYS by name. TouchIDE's whole-file scan now
+completes, and all 37 routes stop at the OS call `SYS(...)` at 9:4.
 
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
 contract, including LOCAL save/restore, OFF, event values, safe-point delivery,
