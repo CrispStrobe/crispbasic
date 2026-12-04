@@ -241,7 +241,12 @@ Acceptance:
 
 **Status** — Block and simple inline conditions, the two-record guarded
 ENDPROC, ELSE-tail joins and WHEN-list joins have bounded implementations.
-Event handlers are refused by name; their delivery remains open.
+Event handlers (`ON CLOSE/TIME/MOVE/MOUSE/SYS`, `LOCAL`, `OFF`), `@msg%`,
+`@wparam%`, `@lparam%` and `RESTORE LOCAL` inside handlers compile for
+graphics targets over ABI revision 5 (ops 23 and 24); see the
+[events record](../validation/ide-events-20261204/README.md). Handlers with
+control flow the allow-list does not cover, and RESTORE LOCAL not followed by
+ERROR, still refuse by name.
 
 For continued block-IF conditions, IF must begin the logical record and
 THEN must end its final physical record exactly. Independent fixtures cover nested
