@@ -40,6 +40,14 @@ static void cb_raw_forget(const cb_var *items);
 static void cb_raw_restore_record(void *record);
 static void cb_raw_pending_var(cb_var *variable, int assigning);
 static void cb_raw_pending_array(const cb_array *array);
+#ifdef CB_HAS_STRUCTS
+/* Structures whose data is raw memory (struct views, below). */
+#define CB_STRUCT_VIEWS 1
+static void cb_view_field(cb_struct *s, size_t index);
+static void cb_view_whole(cb_struct *s);
+static void cb_view_forget(cb_struct *s);
+static void cb_view_flush(void);
+#endif
 #endif
 `;
 
@@ -749,7 +757,11 @@ static void cb_raw_after_write(uintptr_t a, size_t w, cb_raw_image *skip, size_t
     free(touched.items);
 }
 static cb_raw_place cb_raw_begin(uint64_t address, size_t width, int binary, int write, const unsigned char *bytes) {
-    cb_raw_place place = cb_raw_resolve(address, width, binary, write);
+    cb_raw_place place;
+#ifdef CB_STRUCT_VIEWS
+    cb_view_flush();
+#endif
+    place = cb_raw_resolve(address, width, binary, write);
     if (place.area == CB_RAW_STATIC) {
         cb_raw_static_init();
         cb_raw_static_check((size_t)(place.canonical - (uintptr_t)cb_raw_static_block.bytes), width, write, bytes);
@@ -1138,6 +1150,7 @@ static void cb_struct_string_refuse(void) {
 }
 static void cb_struct_encode(cb_struct *s, unsigned char *out) {
     size_t i, j;
+    cb_view_whole(s);
     for (i = 0; i < s->count; i++) {
         cb_struct_field *f = &s->fields[i];
         unsigned char *p = out + cb_struct_member_offset(s, i);
@@ -1153,6 +1166,7 @@ static void cb_struct_encode(cb_struct *s, unsigned char *out) {
 }
 static void cb_struct_decode(cb_struct *s, const unsigned char *in) {
     size_t i, j;
+    cb_view_whole(s);
     for (i = 0; i < s->count; i++) {
         cb_struct_field *f = &s->fields[i];
         const unsigned char *p = in + cb_struct_member_offset(s, i);
@@ -1165,6 +1179,188 @@ static void cb_struct_decode(cb_struct *s, const unsigned char *in) {
             for (j = 0; j < f->array.count; j++) cb_raw_set_var(&f->array.items[j], cb_raw_decode_number(p + j * width, f->array.kind));
         } else cb_struct_decode(f->sub, p);
     }
+    cb_view_flush();
+}
+
+/* ---- Struct views: structures whose data is raw memory ----
+ * BBCSDL keeps a structure as {format, data pointer}. A struct used as a
+ * value, PTR(s{}) and PTR(s{}) = expose or move that data pointer, and
+ * libraries (dlglib's PROC_setptr, SDLIDE's compare) then lay several
+ * formats over the same bytes, in BASIC's heap or in blocks the renderer's
+ * SDL_malloc returned. A compiled structure becomes *bound* when its data
+ * gets an address: from then on the bytes are the single source of truth.
+ * Every access to a member reads its bytes into the member variable
+ * (bbeval.c loadn/loads at data + offset) and tracks it; a tracked member
+ * whose value changed is written back (bbexec.c storen/stores, allocs()
+ * for strings) before any other member access, any raw-memory access, any
+ * SYS call and the next statement, which is before anything could observe
+ * the bytes. Views over the same bytes therefore agree, whatever their
+ * formats. An unbound structure keeps its host variables. */
+typedef struct { cb_struct *owner; cb_var *var; int64_t address; cb_value snap; } cb_view_entry;
+static cb_view_entry *cb_views;
+static size_t cb_view_count, cb_view_capacity;
+static void cb_view_bind(cb_struct *s, int64_t data) {
+    size_t i;
+    s->bound = 1; s->data = data;
+    for (i = 0; i < s->count; i++)
+        if (s->fields[i].kind == 2) cb_view_bind(s->fields[i].sub, (int64_t)((uint64_t)data + cb_struct_member_offset(s, i)));
+}
+static int64_t cb_view_address(const cb_struct *s, size_t offset) {
+    uint64_t a = (uint64_t)s->data + offset;
+    /* bbmain.c getvar(): a member below &10000 is 'Bad use of structure'. */
+    if (a < UINT64_C(0x10000)) cb_raw_error(56, "Bad use of structure");
+    return (int64_t)a;
+}
+static void cb_view_string_place(int64_t address) {
+    cb_raw_place place = cb_raw_resolve((uint64_t)address, 8, 1, 0);
+    if (place.area == CB_RAW_REMOTE)
+        cb_raw_refuse("a string member of a structure in renderer memory would name the renderer's heap", (uint64_t)address);
+}
+static cb_value cb_view_load(int64_t address, int kind) {
+    unsigned char bytes[10];
+    if (kind == 2) {
+        uint32_t offset; int32_t length;
+        unsigned char *text;
+        cb_value value;
+        cb_view_string_place(address);
+        cb_raw_read((uint64_t)address, bytes, 8, 1);
+        memcpy(&offset, bytes, 4); memcpy(&length, bytes + 4, 4);
+        if (length < 0 || (uint32_t)length > CB_RAW_STRING_MAX)
+            cb_raw_refuse("a string descriptor's length is outside 0 to &FFFFFF", (uint64_t)address);
+        if (!length) return cb_string_value((const unsigned char *)"", 0);
+        text = cb_allocate((size_t)length);
+        cb_raw_read((uint64_t)(cb_raw_zero + offset), text, (size_t)length, 1);
+        value = cb_string_value(text, (size_t)length);
+        free(text);
+        return value;
+    }
+    cb_raw_read((uint64_t)address, bytes, cb_raw_kind_width(kind), 1);
+    return cb_raw_decode_number(bytes, kind);
+}
+static void cb_view_store(int64_t address, int kind, cb_value value) {
+    unsigned char bytes[10];
+    if (kind == 2) {
+        cb_string *text = value.text;
+        uintptr_t chars;
+        if (text->length > CB_RAW_STRING_MAX) cb_raw_error(19, "String too long");
+        cb_view_string_place(address);
+        cb_raw_read((uint64_t)address, bytes, 8, 1);
+        chars = cb_raw_allocs(bytes, (uint32_t)text->length);
+        if (text->length) cb_raw_write((uint64_t)chars, text->data, text->length, 1);
+        cb_raw_write((uint64_t)address, bytes, 8, 1);
+        return;
+    }
+    memset(bytes, 0, sizeof bytes);
+    cb_raw_encode_number(bytes, kind, value);
+    cb_raw_write((uint64_t)address, bytes, cb_raw_kind_width(kind), 1);
+}
+static void cb_view_track(cb_struct *owner, cb_var *var, int64_t address) {
+    size_t i;
+    for (i = 0; i < cb_view_count && cb_views[i].var != var; i++) {}
+    if (i == cb_view_count) {
+        cb_views = cb_raw_grow(cb_views, &cb_view_capacity, cb_view_count + 1, sizeof *cb_views);
+        cb_view_count++;
+    } else cb_release(cb_views[i].snap);
+    cb_views[i].owner = owner; cb_views[i].var = var; cb_views[i].address = address;
+    cb_views[i].snap = cb_copy(cb_raw_current(var));
+}
+/* Write back every tracked member whose value changed. The snapshot is
+ * updated first: the write re-enters through cb_raw_begin. */
+static void cb_view_flush(void) {
+    size_t i;
+    for (i = 0; i < cb_view_count; i++) {
+        cb_view_entry *e = &cb_views[i];
+        cb_value now = cb_raw_current(e->var);
+        if (cb_raw_same_value(now, e->snap)) continue;
+        cb_release(e->snap);
+        e->snap = cb_copy(now);
+        cb_view_store(e->address, e->var->kind, now);
+    }
+}
+static void cb_view_load_var(cb_struct *owner, cb_var *var, int64_t address) {
+    cb_view_flush();
+    cb_raw_set_var(var, cb_view_load(address, var->kind));
+    cb_view_track(owner, var, address);
+}
+static void cb_view_field(cb_struct *s, size_t index) {
+    cb_struct_field *f = &s->fields[index];
+    size_t j, width;
+    int64_t at;
+    if (f->kind == 2) { (void)cb_view_address(f->sub, 0); return; }
+    at = cb_view_address(s, cb_struct_member_offset(s, index));
+    if (f->kind == 0) { cb_view_load_var(s, &f->scalar, at); return; }
+    width = cb_raw_kind_width(f->array.kind);
+    for (j = 0; j < f->array.count; j++) cb_view_load_var(s, &f->array.items[j], (int64_t)((uint64_t)at + j * width));
+}
+static void cb_view_whole(cb_struct *s) {
+    size_t i;
+    if (!s || !s->bound) return;
+    for (i = 0; i < s->count; i++) {
+        if (s->fields[i].kind == 2) cb_view_whole(s->fields[i].sub);
+        else cb_view_field(s, i);
+    }
+}
+static void cb_view_forget(cb_struct *s) {
+    size_t i, kept = 0;
+    cb_view_flush();
+    for (i = 0; i < cb_view_count; i++) {
+        if (cb_views[i].owner == s) cb_release(cb_views[i].snap);
+        else cb_views[kept++] = cb_views[i];
+    }
+    cb_view_count = kept;
+}
+/* Write every member of a structure that is becoming bound. */
+static void cb_view_store_all(cb_struct *s) {
+    size_t i, j;
+    for (i = 0; i < s->count; i++) {
+        cb_struct_field *f = &s->fields[i];
+        int64_t at = s->data + (int64_t)cb_struct_member_offset(s, i);
+        if (f->kind == 0) {
+            cb_view_store(at, f->scalar.kind, cb_raw_current(&f->scalar));
+            cb_view_track(s, &f->scalar, at);
+        } else if (f->kind == 1) {
+            size_t width = cb_raw_kind_width(f->array.kind);
+            for (j = 0; j < f->array.count; j++) {
+                int64_t element = (int64_t)((uint64_t)at + j * width);
+                cb_view_store(element, f->array.kind, cb_raw_current(&f->array.items[j]));
+                cb_view_track(s, &f->array.items[j], element);
+            }
+        } else cb_view_store_all(f->sub);
+    }
+}
+/* s{} as a value and PTR(s{}): the data pointer (bbeval.c, TPTRR STYPE).
+ * A structure that has no address yet gets its bytes in BASIC's heap, as
+ * DIM would have put them there. */
+static int64_t cb_struct_data(cb_struct *s) {
+    if (!s) cb_raw_error(56, "Bad use of structure");
+    if (!s->bound) {
+        size_t n = cb_struct_layout_size(s);
+        uintptr_t address = cb_raw_heap(n ? n : 1, 0);
+        memset(cb_raw_host(address), 0, n ? n : 1);
+        cb_view_bind(s, cb_raw_as_value(address));
+        cb_view_store_all(s);
+    }
+    return s->data;
+}
+/* a.b{} as a value: the nested structure's offset in its parent's data
+ * (getvar returns the format entry; its second word is the offset). */
+static int64_t cb_struct_sub_offset(cb_struct *s, const char *name) {
+    size_t i;
+    if (!s) cb_raw_error(56, "Bad use of structure");
+    for (i = 0; i < s->count; i++)
+        if (s->fields[i].kind == 2 && !strcmp(s->fields[i].name, name)) return (int64_t)cb_struct_member_offset(s, i);
+    cb_raw_error(26, "No such variable");
+    return 0;
+}
+/* PTR(s{}) = address (bbexec.c TPTRL STYPE): the same format, new data. */
+static void cb_struct_repoint(cb_struct_var *slot, cb_value value) {
+    int64_t data = cb_raw_integer(value);
+    cb_struct **at = cb_struct_resolve(slot, 0), *view;
+    if (!*at) cb_raw_refuse("PTR() = names a structure that has no format yet", (uint64_t)data);
+    view = cb_struct_clone_zero(*at);
+    cb_view_bind(view, data);
+    cb_struct_bind(slot, view);
+    cb_struct_release(view);
 }
 #endif
 #ifdef CB_HAS_REMOTE_MEMORY
@@ -1350,6 +1546,16 @@ export function parsePtr(parser) {
     if (target.kind === 'sysvar')
         parser.error(`PTR of system variable ${target.value} needs its own host layout`, target, 'unsupported-system-variable');
     if (target.kind !== 'name') parser.error('PTR() requires a variable', target, 'syntax');
+    if (parser.tokens[parser.i + 1]?.kind === 'operator' && parser.tokens[parser.i + 1].value === '{') {
+        // PTR(s{}): the structure's data pointer (TPTRR, STYPE).
+        parser.i++;
+        const ref = parser.parseStructAccess(target);
+        if (ref.kind !== 'struct-ref' || ref.baseIndices || ref.path.length)
+            parser.error('PTR() of a structure member or structure-array element is outside the compiled subset', target, 'unsupported-raw-memory');
+        parser.expect(')');
+        parser.hasStructViews = true;
+        return {kind: 'struct-value', ref, t};
+    }
     const variable = parseRawTarget(parser, 'PTR()');
     parser.expect(')');
     return {kind: 'raw-ptr', target: variable, t};

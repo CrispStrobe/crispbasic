@@ -1152,6 +1152,9 @@ struct cb_struct {
     /* Member data offsets when they are not sequential (only @vdu{}'s
      * format, src/compiler/vdu-variables.mjs); NULL otherwise. */
     const size_t *offsets;
+    /* A struct view (raw-memory.mjs): its data is raw memory at data. */
+    int bound;
+    int64_t data;
 };
 struct cb_struct_array {
     size_t references;
@@ -1167,6 +1170,9 @@ static cb_struct *cb_struct_retain(cb_struct *s) {
 static void cb_struct_release(cb_struct *s) {
     size_t i;
     if (!s || --s->references) return;
+#ifdef CB_STRUCT_VIEWS
+    if (s->bound) cb_view_forget(s);
+#endif
     for (i = 0; i < s->count; i++) {
         if (s->fields[i].kind == 0) {
             if (s->fields[i].scalar.defined) cb_release(s->fields[i].scalar.value);
@@ -1190,6 +1196,12 @@ static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot) {
     record->array = 4; record->address = slot; record->saved.structure = *slot;
     cb_struct_retain(slot->ptr);
     record->next = *scope; *scope = record;
+}
+static void cb_preserve_return_struct(cb_scope_record *scope, cb_struct_var *target) {
+    for (; scope; scope = scope->next) if (scope->array == 4 && scope->address == target) {
+        cb_struct_release(scope->saved.structure.ptr);
+        scope->address = NULL;
+    }
 }
 static void cb_local_struct(cb_scope_record **scope, cb_struct_var *slot) {
     cb_scope_record *record = cb_allocate(sizeof *record);
@@ -1225,6 +1237,8 @@ static cb_struct *cb_struct_new(size_t count) {
     s->format_identity = ++cb_struct_format_identity;
     s->count = count;
     s->offsets = NULL;
+    s->bound = 0;
+    s->data = 0;
     s->fields = count ? cb_allocate(count * sizeof(cb_struct_field)) : NULL;
     if (count) memset(s->fields, 0, count * sizeof(cb_struct_field));
     return s;
@@ -1323,6 +1337,9 @@ static void cb_struct_copy_values(cb_struct *dst, cb_struct *src) {
     if (!dst || !src) cb_fail("Unknown structure");
     if (!cb_struct_compatible(dst, src)) cb_fail("type mismatch in structure copy");
     if (dst == src) return;
+#ifdef CB_STRUCT_VIEWS
+    cb_view_whole(src); cb_view_whole(dst);
+#endif
     for (i = 0; i < dst->count; i++) {
         cb_struct_field *fd = &dst->fields[i];
         cb_struct_field *fs = &src->fields[i];
@@ -1352,14 +1369,23 @@ static cb_struct_field *cb_struct_find(cb_struct *s, const char *name, int kind)
 }
 static cb_var *cb_struct_field_var(cb_struct *s, const char *name) {
     cb_struct_field *f = cb_struct_find(s, name, 0);
+#ifdef CB_STRUCT_VIEWS
+    if (s->bound) cb_view_field(s, (size_t)(f - s->fields));
+#endif
     return &f->scalar;
 }
 static cb_array *cb_struct_field_array(cb_struct *s, const char *name) {
     cb_struct_field *f = cb_struct_find(s, name, 1);
+#ifdef CB_STRUCT_VIEWS
+    if (s->bound) cb_view_field(s, (size_t)(f - s->fields));
+#endif
     return &f->array;
 }
 static cb_struct **cb_struct_field_sub(cb_struct *s, const char *name) {
     cb_struct_field *f = cb_struct_find(s, name, 2);
+#ifdef CB_STRUCT_VIEWS
+    if (s->bound) cb_view_field(s, (size_t)(f - s->fields));
+#endif
     return &f->sub;
 }
 static cb_struct_array *cb_struct_array_retain(cb_struct_array *sa) {
@@ -2199,6 +2225,9 @@ static void cb_sys_count(int *counts, cb_value value) {
 static int64_t cb_sys_call(int64_t address, const cb_value *values, int count) {
     size_t at = 10;
     int i;
+#ifdef CB_STRUCT_VIEWS
+    cb_view_flush();
+#endif
     cb_sys_buffer[0] = 2;
     cb_sys_put(cb_sys_buffer + 1, (uint64_t)address, 8);
     cb_sys_buffer[9] = (unsigned char)count;

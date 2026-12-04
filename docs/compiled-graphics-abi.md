@@ -77,8 +77,8 @@ explicit graphics-host resource bound: longer strings fail, never truncate.
 
 Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
 appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
-(event handlers) and 40–42 (OS commands and host values); 25–39 are
-unassigned. `graphicsOperationRevision(op)` returns 5 for each of them. The
+(event handlers), 40–42 (OS commands and host values) and 50–53 (renderer
+memory, native pipe only); 25–39 and 43–49 are unassigned. `graphicsOperationRevision(op)` returns 5 for each of them. The
 current SDL pack source advertises `compiledGraphics: {version: 1, revision: 5,
 operations: 24, hostOSOperations: [40, 41, 42], maxArguments: 14,
 maxTextBytes: 65536, maxResults: 4, ordered: true}` in its verified build
@@ -525,3 +525,58 @@ bytes; a negative `n` means no limit, and `0` reads nothing without touching
 the channel. `GET$#ch TO t` stops at `t AND 255`, and also at CR if
 `t AND &8100` and at LF if `t AND &100`; a negative `t` never stops. Both
 operands are items, as in the reference's `itemi()`.
+
+## Renderer memory (revision 5, operations 50–53)
+
+On the native SDL route the VDU variables, the palette and every block that
+SDL allocates live in the renderer process (the pinned BBCSDL interpreter
+that owns the window). The compiled program names them with renderer
+addresses. Operations 50–53 carry those accesses; they are revision 5 and
+are sent only by programs that use raw memory together with `SYS`
+(`CB_HAS_REMOTE_MEMORY`). Integers are little-endian; a 64-bit value travels
+as two signed 32-bit words, low word first.
+
+| Op | Arguments | Results | Meaning |
+|---|---|---|---|
+| 50 open | base lo/hi, limit lo/hi, statics lo/hi | `@vdu%` lo/hi, `@hpal%` lo/hi | Once, at the first raw access. The program reports its own ranges: the profile-1 reservation `[base, limit)` and the 1,024-byte static block. The renderer replies with its vduvar and palette addresses. |
+| 51 read | address lo/hi, length 1–64 | 16 words (64 bytes) | Bytes at the address; longer reads are split. |
+| 52 write | byte payload: 8-byte address, then 1–4,096 bytes | none | Writes the bytes. |
+| 53 string | address lo/hi, terminator (0 or 13) | length or −1 | Length of a NUL- or CR-terminated string, scanning at most to the end of its region. |
+
+**Regions.** The provider admits an access only inside a region the renderer
+reported or allocated: the VDU variables `[@vdu% − 8, @vdu% + 256)`
+(`_hrect` through `prnty`), the 1,024-byte palette at `@hpal%`, each block
+`SDL_malloc` returned (with the size it was asked for) until `SDL_free`
+releases it, and the text `SDL_GetClipboardText` returned (`strlen + 1`
+bytes, read-only; the provider measures it with an internal operation 53).
+A region that overlaps the program's own ranges, or the addresses below
+`&10000` that BASIC maps into the static block, is refused: there the
+program's addresses would name its own bytes. Everything else is refused at
+run time with the address.
+
+**Timing.** Every access is an ordered request after the output before it.
+The dispatcher synchronises the renderer's GUI thread (`SYS "getcsr"`)
+before operations 50–53, so a read sees the settled VDU state. The
+reference's own reads of VDU variables are not synchronised: right after
+output it can read values the GUI thread has not stored yet. Programs (and
+probes) that need the reference's value read it after `POS` or `VPOS`.
+
+**Mirroring.** Nothing is mirrored except the two constant addresses from
+operation 50. Each member read is a request; each write is a request issued
+when the reference's store would happen, so the renderer observes it before
+the next drawing request.
+
+**Structures.** `@vdu{}` is the 88 bytes from `_hrect` to `_sndqw`;
+`@size{}` and `@char{}` are 8 bytes at vduvar+208 and +216. Members follow
+`vdufmt` and `ptfmt`; `hf%` names `hf%%` as `scanll()` does. A whole
+structure passed to `SYS` is copied into a block from the renderer's
+`SDL_malloc`, its address is passed, and the bytes are copied back after the
+call; `SDL_free` then releases the block. A structure whose data is in
+renderer memory (a struct view, below) is staged the same way.
+
+**Struct views.** A structure used as a value, `PTR(s{})` and
+`PTR(s{}) = address` give the structure a data address; from then on the
+bytes at that address are the structure (in BASIC's heap or in renderer
+memory). Member reads load their bytes; changed members are written back
+before the next member access, raw-memory access, `SYS` call or statement.
+String members must be in the program's own memory.

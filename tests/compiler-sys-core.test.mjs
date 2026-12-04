@@ -63,7 +63,7 @@ test('the provider table is closed and names each refused function', () => {
 test('arguments that point into the compiled program, wrong kinds and other destinations are refused by name', () => {
     refusal('SYS "SDL_memcpy", ^x%, 0, 4\n', native, 'unsupported-sys-call', 1, 19, /SYS "SDL_memcpy" argument 1 passes an address in the compiled program's memory/);
     refusal('a$="x"\nSYS "SDL_memcpy", 0, PTR(a$), 4\n', native, 'unsupported-sys-call', 2, 22, /argument 2 passes PTR\(\)/);
-    refusal('DIM s{a%}\nSYS "SDL_memcpy", s{}, 0, 4\n', native, 'unsupported-sys-call', 2, 19, /argument 1 passes the structure s\{\}/);
+    refusal('DIM s{a%}\nSYS "SDL_memcpy", s{}+4, 0, 4\n', native, 'unsupported-sys-call', 2, 19, /argument 1 passes the structure s\{\} inside an expression/);
     refusal('SYS "SDL_free", "text"\n', native, 'unsupported-sys-call', 1, 17, /argument 1 is a string where the function takes an integer/);
     refusal('SYS "SDL_memcpy", 1, 2\n', native, 'unsupported-sys-call', 1, 23, /SYS "SDL_memcpy" needs 3 arguments/);
     for (const destination of ['a', 'a#', 'a$', 'a&', 'a%(1)'])

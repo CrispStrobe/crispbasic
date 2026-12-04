@@ -641,7 +641,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value',
-        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size'].includes(node.kind)) return NUMBER_RESULT;
+        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'raw-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
@@ -959,6 +959,18 @@ class Parser {
         };
         visit(node);
         return node;
+    }
+    // A structure as a value (bbeval.c): its data pointer; a nested member
+    // a.b{} gives its offset in the parent's data. Structures then become
+    // views of raw memory (raw-memory.mjs, struct views).
+    structValue(node, t) {
+        admitRawMemory(this, t, 'a structure used as a value');
+        this.hasStructViews = true;
+        if (node.baseIndices)
+            this.error('an element of a structure array used as a value is outside the compiled subset', t, 'unsupported-raw-memory');
+        if (node.path.length)
+            return {kind: 'struct-offset', ref: {...node, path: node.path.slice(0, -1)}, member: node.path.at(-1), t};
+        return {kind: 'struct-value', ref: node, t};
     }
     parseStructRef() {
         const t = this.token;
@@ -1666,8 +1678,7 @@ class Parser {
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
             if (!this.dataExpression && !t.value.startsWith('FN') && (this.is('{') || this.is('.'))) {
                 const node = this.parseStructAccess(t);
-                if (node.kind === 'struct-ref')
-                    this.error('structure raw memory addresses are unsupported', t, 'forbidden-feature');
+                if (node.kind === 'struct-ref') return this.structValue(node, t);
                 if (node.kind === 'struct-array-ref')
                     this.error('whole structure-array values require a parameter or DIM query', t, 'forbidden-feature');
                 return node;
@@ -1880,9 +1891,11 @@ class Parser {
             const start = this.i;
             const parameter = this.variable(false, true, true, true);
             if (parameter.kind === 'struct-ref') {
-                if (returnToken || parameter.baseIndices || parameter.path.length)
+                if (parameter.baseIndices || parameter.path.length)
                     this.error('structure parameters must be plain name{}', parameter.t, 'syntax');
-                return {kind: 'variable', name: parameter.base, indices: null, struct: true, t: parameter.t};
+                if (returnToken) this.hasReturnParameters = true;
+                return {kind: 'variable', name: parameter.base, indices: null, struct: true,
+                    ...(returnToken ? {returnParameter: true} : {}), t: parameter.t};
             }
             if (parameter.kind === 'struct-array-ref') {
                 if (returnToken)
@@ -2072,6 +2085,18 @@ class Parser {
                 t, 'unsupported-continuation');
         if (t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(') {
             admitRawMemory(this, t, 'PTR() assignment');
+            const name = this.tokens[this.i + 2], after = this.tokens[this.i + 3];
+            if (name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) && after?.kind === 'operator' && after.value === '{') {
+                this.i += 3;
+                const ref = this.parseStructAccess(name);
+                if (ref.kind !== 'struct-ref' || ref.baseIndices || ref.path.length)
+                    this.error('PTR() = re-points a whole named structure; members and structure-array elements are outside the compiled subset',
+                        name, 'unsupported-raw-memory');
+                this.expect(')');
+                this.expect('=');
+                this.hasStructViews = true;
+                return {kind: 'struct-repoint', ref, value: this.expression(), t};
+            }
             this.error('PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed',
                 t, 'unsupported-raw-memory');
         }
@@ -3470,11 +3495,23 @@ class Generator {
             case 'vdu-pointer':
                 return this.temp('cb_integer_value(cb_vdu_pointer())');
             case 'struct-size': {
+                // bbeval.c dimfunc(): a null format is 'Bad use of structure',
+                // LOCAL markers included.
+                if (!e.ref.baseIndices && !e.ref.path.length)
+                    return this.temp(`cb_integer_value((int64_t)cb_struct_dim_size(${this.structName(e.ref.base)}.ptr))`);
                 const slot = this.structSlotPtr(e.ref);
                 return this.temp(`cb_integer_value((int64_t)cb_struct_dim_size(*${slot}))`);
             }
             case 'vdu-address':
                 return this.temp(`cb_integer_value(cb_vdu_pointer() + (${e.offset}))`);
+            case 'struct-value': {
+                const slot = this.structSlotPtr(e.ref);
+                return this.temp(`cb_integer_value(cb_struct_data(*${slot}))`);
+            }
+            case 'struct-offset': {
+                const slot = this.structSlotPtr(e.ref);
+                return this.temp(`cb_integer_value(cb_struct_sub_offset(*${slot}, ${cstring(e.member)}))`);
+            }
             case 'raw-peek':
             case 'raw-address':
             case 'raw-ptr':
@@ -3734,12 +3771,24 @@ class Generator {
             if (parameter?.struct) {
                 if (argument.kind !== 'struct-ref')
                     this.error('structure parameters require a structure reference argument', argument.t, 'type');
+                if (parameter.returnParameter && (argument.baseIndices || argument.path.length))
+                    this.error('a RETURN structure parameter requires a plain name{} argument', argument.t, 'unsupported-return-argument');
                 const slot = this.structSlotPtr(argument);
                 const value = this.fresh('argument');
+                if (parameter.returnParameter) returned.set(index, `&${this.structName(argument.base)}`);
                 this.emit(`if (!*${slot}) cb_fail("no such variable");`);
                 this.emit(`cb_struct *${value} = cb_struct_retain(*${slot});`);
                 stage(index, 3, 'structure', value);
                 return value;
+            }
+            if (argument.kind === 'struct-ref' && parameter && !parameter.structArray && !parameter.array && !parameter.returnParameter &&
+                this.parser.memoryRefusal === null) {
+                // A structure passed to a scalar parameter is its data pointer.
+                this.parser.rawMemoryToken ??= argument.t;
+                this.parser.memoryToken ??= argument.t;
+                this.parser.hasStructViews = true;
+                argument = argument.baseIndices || argument.path.length
+                    ? this.parser.structValue(argument, argument.t) : {kind: 'struct-value', ref: argument, t: argument.t};
             }
             if (argument.kind === 'struct-ref')
                 this.error('structure arguments require a structure parameter', argument.t, 'type');
@@ -4074,6 +4123,17 @@ class Generator {
                 this.emit('}');
             }
             const values = returned.map(({parameter, index}, slot) => {
+                if (parameter.struct) {
+                    // unret: the caller's descriptor takes the formal's
+                    // {format, data}, including a PTR() = re-point.
+                    const value = this.fresh('return_struct');
+                    this.emit(`cb_struct *${value} = cb_struct_retain(${this.structName(parameter.name)}.ptr);`);
+                    if (pending) {
+                        this.emit(`${owners}[${slot}].value.structure = ${value};`);
+                        this.emit(`${owners}[${slot}].kind = 3;`);
+                    }
+                    return {index, value, struct: true, slot};
+                }
                 const name = this.name(parameter);
                 let value;
                 if (parameter.array) {
@@ -4086,8 +4146,9 @@ class Generator {
                 }
                 return {index, value, array: parameter.array, slot};
             });
-            for (const {index, value, array, slot} of values.reverse()) {
-                this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
+            for (const {index, value, array, struct, slot} of values.reverse()) {
+                if (struct) this.emit(`cb_struct_bind(cb_return_${index}, ${value}); cb_struct_release(${value});`);
+                else this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
                 if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
             }
         }
@@ -4145,6 +4206,7 @@ class Generator {
         this.emit(`cb_line = ${s.t.line};`);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
+        if (this.parser.hasStructViews && s.kind !== 'noop') this.emit('cb_view_flush();');
         if (this.debug && s.kind !== 'noop')
             this.emit(`cb_debug_hook(${s.t.line}UL, ${s.t.basicLine ?? s.t.line}, cb_debug_frame_depth);`);
         switch (s.kind) {
@@ -4577,6 +4639,11 @@ class Generator {
                 }
                 const rhs = this.expression(s.value);
                 this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
+                break;
+            }
+            case 'struct-repoint': {
+                const value = this.expression(s.value);
+                this.emit(`cb_struct_repoint(&${this.structName(s.ref.base)}, ${value});`);
                 break;
             }
             case 'struct-assign': {
@@ -5219,7 +5286,7 @@ class Generator {
             this.emit(
                 `static ${isFn ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *cb_scope', ...def.params.flatMap((p, j) => [
                     `${p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value'} cb_arg_${j}`,
-                    ...(p.returnParameter ? [`${p.array ? 'cb_array' : 'cb_var'} *cb_return_${j}`] : [])
+                    ...(p.returnParameter ? [`${p.struct ? 'cb_struct_var' : p.array ? 'cb_array' : 'cb_var'} *cb_return_${j}`] : [])
                 ])].join(', ')}) {`
             );
             this.indent++;
@@ -5265,7 +5332,9 @@ class Generator {
             if (stagedCall)
                 this.emit('cb_parameters->scope_slot = NULL; cb_cf.scope_slot = &cb_scope;');
             def.params.forEach((parameter, index) => {
-                if (parameter.returnParameter)
+                if (parameter.returnParameter && parameter.struct)
+                    this.emit(`cb_preserve_return_struct(cb_scope, cb_return_${index});`);
+                else if (parameter.returnParameter)
                     this.emit(`${parameter.array ? 'cb_preserve_return_array_target' : 'cb_preserve_return_target'}(cb_scope, cb_return_${index});`);
             });
             this.block(def.body);
@@ -5364,7 +5433,7 @@ class Generator {
         const prototypes = this.parser.definitions.map(
             (d, i) =>
                 `static ${d.name.startsWith('FN') ? 'cb_value' : 'void'} cb_function_${i}(${['cb_scope_record *', ...d.params.flatMap(p => [
-                    p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.array ? 'cb_array *' : 'cb_var *'] : [])
+                    p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.struct ? 'cb_struct_var *' : p.array ? 'cb_array *' : 'cb_var *'] : [])
                 ])].join(', ')});`
         );
         if (this.debug) {
