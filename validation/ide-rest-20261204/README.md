@@ -161,7 +161,14 @@ refusal is reached only when the user creates a new `.bbc` file.
   memory-profile refusal on wasm), `compiler-indirect-call-cases` (PTR(PROC)
   is a run-time refusal), `compiler-library-linkage-cases` (FN_sortinit no
   longer a boundary refusal; covered by the sortlib parity case).
-- Suite results: see the end of this file.
+- `npm run test:compiler`: 3272 tests, 3238 pass, 3 fail, the rest skipped.
+  Two failures come from this machine (rp2040-sram: arm-none-eabi-gcc
+  without newlib/picolibc, so "direct cross API" and "RP2040 binary64 C99
+  builds" fail). The third, "debug CLI bounds cumulative scalar
+  transcripts", hit a timeout under load and passes when rerun on its own.
+- Native parity for DATA, library linkage, indirect calls, events and
+  structures: 377/377. WASM binary64 parity for DATA and library linkage:
+  119/119.
 
 ## Inventory before and after (`--primary-only`)
 
