@@ -138,7 +138,8 @@ export function parseKeyCommand(argument) {
  *   independent port of the reference code; WASM programs, whose only
  *   filesystem is the graphics host's, forward them like `host`.
  * settings: interpreter flags whose only admitted value is the default
- *   (*HEX 32, *FLOAT 40, *LOWERCASE OFF) and the ignored *TV.
+ *   (*HEX 32, *FLOAT 40) and the ignored *TV. *LOWERCASE sets the run-time
+ *   flag (liston bit 3) that the compiled number and keyword readers test.
  * process: *RUN (and the RUN fallback for an unmatched name) runs the
  *   reference's system() on a native POSIX host with file I/O: in the SDL
  *   renderer's interpreter (operation 40) for a graphics program, in the
@@ -167,7 +168,8 @@ const refusalReasons = {
 
 /** The compiled decision for one command whose argument text is known.
  * Returns {action: 'noop'}, {action: 'run', family} (the runtime executes
- * the text and raises any reference error), or {action: 'refuse', reason}. */
+ * the text and raises any reference error), {action: 'lowercase', on}
+ * (bbccli.c onoff() of the argument) or {action: 'refuse', reason}. */
 export function classifyOSCommand(name, argument) {
     const family = OS_COMMAND_FAMILIES[name];
     if ((family === 'process' && name !== 'run') || family === 'refused')
@@ -178,7 +180,7 @@ export function classifyOSCommand(name, argument) {
     if (name === 'lowercase') {
         const state = parseOnOff(argument);
         if (!state) return {action: 'refuse', reason: 'OS command *LOWERCASE arguments with more than eight significant hexadecimal digits have host-library-dependent values'};
-        return state.on ? {action: 'refuse', reason: lowercaseRefusal} : {action: 'noop'};
+        return {action: 'lowercase', on: state.on};
     }
     const value = parseCInteger(argument);
     if (!value) return {action: 'refuse', reason: `OS command *${name.toUpperCase()} arguments of magnitude 2^31 or more have host-library-dependent values`};
@@ -190,7 +192,11 @@ export function classifyOSCommand(name, argument) {
     return {action: 'run', family}; // the reference raises 254 "Bad command"
 }
 export const hex64Refusal = 'OS command *HEX 64 changes run-time hexadecimal and binary literal, shift and ~ formatting semantics; only the default *HEX 32 is compiled';
-export const lowercaseRefusal = 'OS command *LOWERCASE ON changes run-time numeric parsing (a lowercase e exponent in program literals, VAL, INPUT and READ) and keyword case; only *LOWERCASE OFF is compiled';
+// A program literal such as 1e3 is read again by con() each time it runs:
+// with *LOWERCASE ON it is one number, otherwise the number ends at the e.
+// The compiled program fixes each literal's reading, so a program that can
+// set the flag must not contain one.
+export const lowercaseLiteralRefusal = 'a number followed by a lowercase e (bbeval.c con() reads it as an exponent only while *LOWERCASE ON is in effect) in a program that can set *LOWERCASE ON';
 
 /** The lookup decision for a run-time command string whose leading bytes
  * are known. Returns the resolveOSCommand result when every possible

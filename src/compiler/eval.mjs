@@ -8,8 +8,9 @@
 // - EVAL's operand is an item, as items() reads it: a string, else error 6;
 //   65,536 bytes or more give error 19.
 // - The text is copied with a CR terminator and tokenised in place exactly as
-//   lexan(accs, accs, 0) does, with the compiled liston (&30: *LOWERCASE OFF,
-//   *HEX 32; other settings are refused at compile time).
+//   lexan(accs, accs, 0) does, with the compiled liston: *HEX 32 (other
+//   settings are refused at compile time) and the run-time *LOWERCASE bit
+//   (cb_lowercase), which tokit(), lexan()'s hexadecimal mode and con() read.
 // - The tokenised text is evaluated with the reference's precedence levels and
 //   space handling. Trailing text after the expression is ignored, as expr()
 //   ignores it.
@@ -170,15 +171,21 @@ static void cb_eval_lexan_put(size_t at, unsigned char value) {
     cb_eval_accs[at] = value;
     if (at + 1 > cb_eval_lexan_written) cb_eval_lexan_written = at + 1;
 }
-/* tokit(): first keyword in table order that matches; '.' abbreviates. */
+/* tokit(): first keyword in table order that matches; '.' abbreviates.
+ * With *LOWERCASE ON a keyword may also be spelled all in lowercase: the
+ * first letter fixes the offset lc, which '(' and '$' reset to 0. */
 static int cb_eval_tokit(size_t *position) {
     const unsigned char *k = cb_eval_keywords;
     for (;;) {
         size_t esi = *position;
         int token = cb_eval_signed(*k++), al = cb_eval_lx(esi++), ah = cb_eval_signed(*k++);
         if (al < ah) break;
-        if (al == ah) {
-            do { al = cb_eval_lx(esi++); ah = cb_eval_signed(*k++); } while (al == ah && ah > ' ');
+        if (al == ah || (cb_lowercase && al - 0x20 == ah)) {
+            int lc = al - ah;
+            do {
+                al = cb_eval_lx(esi++); ah = cb_eval_signed(*k++);
+                if (ah == '(' || ah == '$') lc = 0;
+            } while (al - lc == ah && ah > ' ');
             if (al == '.' || ah < ' ' || (ah == ' ' && !cb_eval_range1(al))) {
                 *position = al == '.' ? esi - 1 : esi - 2;
                 return token;
@@ -224,7 +231,9 @@ static size_t cb_eval_lexan(size_t length) {
         if (al == 0x0D) break;
         if (!cb_eval_range1(al)) mode &= ~(0x08u | 0x20u);
         if (al != ' ' && al != ',') {
-            if (al >= 'G' || al == '@') mode &= ~0x08u; /* liston bit 3 clear */
+            /* Not in hex: with *LOWERCASE ON, a to f continue the digits. */
+            if (al >= 'g' || al == '@' || al == '_' || al == 0x60 || (al >= 'G' && (!cb_lowercase || al < 'a')))
+                mode &= ~0x08u;
             if (al == '"') mode ^= 0x80u;
             if (mode & 0x10u) {
                 uint32_t line = 0;
@@ -289,7 +298,8 @@ static cb_value cb_eval_string_item(cb_value v) {
     cb_eval_clean = 0; /* the reference built or copied it in the accumulator */
     return v;
 }
-/* con(): decimal digits, '.', 'E' exponent, optional '#'. */
+/* con(): decimal digits, '.', 'E' exponent ('e' too with *LOWERCASE ON),
+ * optional '#'. */
 static long double cb_eval_scale(long double value, int64_t exponent) {
 #ifdef CB_REAL_BINARY64
     if (exponent >= 512) cb_eval_error(20, "Number too big");
@@ -313,7 +323,7 @@ static cb_value cb_eval_con(void) {
         fraction = cb_decimal_digits(&cursor, &count, &discarded);
         value += cb_eval_scale((long double)fraction, (int64_t)discarded - count);
     }
-    if (*cursor == 'E') {
+    if (*cursor == 'E' || (cb_lowercase && *cursor == 'e')) {
         int negative = 0;
         uint32_t bits;
         int64_t exponent;

@@ -714,11 +714,12 @@ static void cb_raw_static_refuse(size_t offset) {
         }
     cb_raw_refuse("static block offset outside every interpreter field", (uint64_t)offset);
 }
-/* liston: its low nibble (*HEX, *FLOAT, *LOWERCASE) keeps the default,
- * which compiled programs rely on; its high nibble is the assembler's OPT
- * (bbasmb assemble()), which LOCAL ?419 and OPT may change. */
+/* liston: bits 0-2 (*FLOAT, *HEX) keep the default, which compiled programs
+ * rely on; bit 3 is *LOWERCASE (cb_lowercase); the high nibble is the
+ * assembler's OPT (bbasmb assemble()), which LOCAL ?419 and OPT may change.
+ * A write must leave the low nibble as it is. */
 static unsigned char cb_raw_liston = 0x30;
-static unsigned char cb_raw_liston_get(void) { return cb_raw_liston; }
+static unsigned char cb_raw_liston_get(void) { return (unsigned char)((cb_raw_liston & 0xF7) | (cb_lowercase ? 8 : 0)); }
 static void cb_raw_liston_set(unsigned char value) { cb_raw_liston = value; }
 /* Fill the modelled fields with their current values. */
 static void cb_raw_static_synthesize(void) {
@@ -735,7 +736,7 @@ static void cb_raw_static_synthesize(void) {
     value = (uint32_t)(cb_raw_lomem - cb_raw_zero); memcpy(s + 348, &value, 4);
     value = (uint32_t)(cb_raw_free - cb_raw_zero); memcpy(s + 352, &value, 4);
     value = (uint32_t)(cb_memory_base + (uintptr_t)cb_memory_himem - cb_raw_zero); memcpy(s + 356, &value, 4);
-    s[419] = cb_raw_liston; /* bbmain.c: liston = 0x30 */
+    s[419] = cb_raw_liston_get(); /* bbmain.c: liston = 0x30 */
 }
 static void cb_raw_static_check(size_t offset, size_t width, int write, const unsigned char *bytes) {
     size_t i;
@@ -743,7 +744,7 @@ static void cb_raw_static_check(size_t offset, size_t width, int write, const un
     cb_raw_static_synthesize();
     for (i = offset < 108 ? 108 : offset; i < offset + width; i++) {
         if (!cb_raw_static_modelled(i)) cb_raw_static_refuse(i);
-        if (write && i == 419 && (bytes[i - offset] & 0x0F) == (cb_raw_liston & 0x0F)) {
+        if (write && i == 419 && (bytes[i - offset] & 0x0F) == (cb_raw_liston_get() & 0x0F)) {
             cb_raw_liston = bytes[i - offset];
             continue;
         }

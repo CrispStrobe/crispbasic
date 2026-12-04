@@ -380,6 +380,10 @@ class CompactGenerator {
         this.emit(`cb_line = ${s.t.line}UL;`);
         switch (s.kind) {
             case 'noop': return;
+            // *LOWERCASE OFF leaves the flag as it is when nothing sets it.
+            case 'lowercase':
+                if (s.on) this.error('OS command *LOWERCASE ON is outside the compact integer subset (it has no VAL, INPUT parser or EVAL to read the flag)', s);
+                return;
             case 'syntax-error': this.emit('cb_fail("Syntax error");'); return;
             case 'assign': {
                 const pointer = this.pointer(s.variable);

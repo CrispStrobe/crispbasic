@@ -254,7 +254,12 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         break;
     }
     case CB_OS_LOWERCASE:
-        if (cb_os_onoff(p)) cb_os_refuse("*LOWERCASE ON", " changes run-time numeric parsing; only *LOWERCASE OFF is compiled");
+#ifdef CB_HAS_LOWERCASE
+        cb_lowercase = cb_os_onoff(p);
+#else
+        /* The program has a literal such as 1e3 whose reading the flag would change. */
+        if (cb_os_onoff(p)) cb_os_refuse("*LOWERCASE ON", " changes how con() reads this program's literals with a lowercase e; it is compiled only for programs without one");
+#endif
         break;
     case CB_OS_DISPLAY: case CB_OS_EGA: case CB_OS_ESC: case CB_OS_FONT: case CB_OS_FX: case CB_OS_GSAVE:
     case CB_OS_KEY: case CB_OS_NOEGA: case CB_OS_OSK: case CB_OS_REFRESH: case CB_OS_SCREENSAVE:

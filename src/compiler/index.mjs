@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
-import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
+import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
@@ -266,8 +266,14 @@ function starCommandPosition(previous) {
     return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
         (previous.kind === 'keyword' && starCommandKeywords.has(previous.value));
 }
-function tokenize(prepared, {dataExpression = false} = {}) {
+// lowercase: lex as with *LOWERCASE ON (liston bit 3), where bbeval.c con()
+// also takes a lowercase e as the exponent. Only DATA expressions are lexed
+// so; program text records the literals whose reading the flag would change.
+function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
     const result = [], delimiters = [];
+    // In DATA, READ evaluates the text with con(), which takes the exponent
+    // letter and its sign even without digits (1E is 1.0).
+    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
     let pendingContinuation = null;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
@@ -376,11 +382,13 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                     }
                 }
             }
-            const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/.exec(text.slice(i));
+            const number = numberPattern.exec(text.slice(i));
             if (number) {
                 i += number[0].length;
-                add('number', number[0], start);
+                add('number', number[0].replace('e', 'E'), start);
                 if (!dataExpression && text[i] === 'E') result.at(-1).incompleteExponent = true;
+                // bbeval.c con(): with *LOWERCASE ON this e is the exponent.
+                if (!lowercase && text[i] === 'e') result.at(-1).lowercaseExponent = true;
                 continue;
             }
             if (ch === '&' || (ch === '%' && /[01]/.test(text[i + 1] ?? ''))) {
@@ -748,12 +756,12 @@ const relops = {
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        chainRefusal = defaultChainRefusal, link = null} = {}) {
+        chainRefusal = defaultChainRefusal, link = null, lowercase = false} = {}) {
         // A linked program's tokens: the program's, then each library unit's,
         // each stream ending in its own eof token.
         this.tokens = link ? [tokenize(prepared, {dataExpression}),
             ...link.units.map(unit => tokenize({...prepared, filename: unit.filename, lines: unit.records}))].flat()
-            : tokenize(prepared, {dataExpression});
+            : tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
         // Index of the library unit being parsed, or null in the program.
         this.linkUnit = null;
@@ -776,6 +784,10 @@ class Parser {
         // graphics host for both.
         this.nativeHost = nativeHost;
         this.hasOSCommands = false;
+        // *LOWERCASE (liston bit 3): the first constant *LOWERCASE ON, and the
+        // first run-time OSCLI string that may select the command.
+        this.lowercaseCommand = null;
+        this.lowercaseOSCLI = null;
         this.hasHostValues = false;
         this.hasEval = false;
         this.hasHostRoutines = false;
@@ -1271,7 +1283,10 @@ class Parser {
             this.graphics(t);
             return {kind: 'graphics-bytes', operation: 20, bytes: [definition.key, ...definition.bytes], t};
         }
-        if (this.osCommandDecision(resolved.name, text.slice(resolved.argumentOffset), t) === 'noop') return {kind: 'noop', t};
+        const decision = this.osCommandDecision(resolved.name, text.slice(resolved.argumentOffset), t);
+        if (decision === 'noop') return {kind: 'noop', t};
+        // bbccli.c LOWERCASE: liston bit 3 on or off.
+        if (decision.action === 'lowercase') return {kind: 'lowercase', on: decision.on, t};
         return {kind: 'os-command', text, t};
     }
     // The compile-time part of a command whose name is known: refuse it, or
@@ -1280,6 +1295,10 @@ class Parser {
         const decision = classifyOSCommand(name, argument);
         if (decision.action === 'refuse') this.error(decision.reason, t, 'unsupported-os-command');
         if (decision.action === 'noop') return 'noop';
+        if (decision.action === 'lowercase') {
+            if (decision.on) this.lowercaseCommand ??= t;
+            return decision;
+        }
         this.hasOSCommands = true;
         if (decision.family === 'host') this.graphics(t);
         else if (decision.family === 'process') {
@@ -1309,6 +1328,9 @@ class Parser {
         }
         this.hasOSCommands = true;
         const resolved = prefix && resolveOSCommandPrefix(prefix.text);
+        // A run-time string that may select *LOWERCASE may set the flag.
+        if (resolved?.kind !== 'empty' && !(resolved?.kind === 'command' && resolved.name !== 'lowercase'))
+            this.lowercaseOSCLI ??= t;
         if (resolved?.kind === 'command' && !['esc', 'sys', 'key'].includes(resolved.name))
             this.osCommandDecision(resolved.name, undefined, t);
         else if (resolved?.kind === 'command') this.graphics(t);
@@ -2267,7 +2289,18 @@ class Parser {
             this.parseUnit(unit);
         }
         this.linkUnit = null;
+        this.checkLowercaseLiterals();
         return main;
+    }
+    // A program that sets *LOWERCASE ON must not contain a literal whose
+    // reading the flag changes (os-command.mjs lowercaseLiteralRefusal).
+    // When only a run-time OSCLI could set it, the flag stays unsupported and
+    // that OSCLI refuses *LOWERCASE ON when it runs.
+    checkLowercaseLiterals() {
+        const literal = this.tokens.find(t => t.lowercaseExponent && !t.unlinked);
+        if (this.lowercaseCommand && literal)
+            this.error(lowercaseLiteralRefusal, literal, 'unsupported-os-command');
+        this.hasLowercase = !literal && !!(this.lowercaseCommand || this.lowercaseOSCLI);
     }
     parseUnit(unit) {
         // The reference never executes a library's top-level records: only
@@ -3274,11 +3307,11 @@ const EVENT_HANDLER_STATEMENTS = new Set(['noop', 'assign', 'array-assign', 'arr
     // Straight-line statements of the other revision-5 and memory work
     // items: SYS calls and @hwo% assignment, star commands and OSCLI, and
     // indirection stores. None names the registering frame's control flow.
-    'sys-call', 'sys-variable-set', 'os-command', 'oscli', 'raw-store']);
+    'sys-call', 'sys-variable-set', 'os-command', 'oscli', 'raw-store', 'lowercase']);
 // Statements that may run between RESTORE LOCAL and its ERROR: none of
 // them reads a loop, CASE or subroutine record that RESTORE LOCAL discarded.
 const RESTORE_LOCAL_FOLLOWERS = new Set(['assign', 'array-assign', 'slice-assign', 'struct-assign', 'swap', 'procedure',
-    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report', 'os-command', 'oscli']);
+    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report', 'os-command', 'oscli', 'lowercase']);
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
@@ -3370,19 +3403,32 @@ function dataStates(parser) {
             state.stringNext = end < 0 ? next(state.record) : at(state.record, end + 1);
         }
         const column = record.column + state.offset;
-        const expressionParser = new Parser({filename: parser.filename, lines: [{
-            line: record.line, basicLine: record.basicLine,
-            text: ' '.repeat(column - 1) + text.slice(state.offset)
-        }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead});
-        try {
-            state.expression = dataErrorOrder(expressionParser.expression());
-            state.numericNext = after(state.record, expressionParser.token.column - record.column);
-        } catch (error) {
-            if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
-            state.expression = null;
+        // READ evaluates the item with exprn() each time; while *LOWERCASE ON
+        // is in effect con() also reads a lowercase e exponent. When that
+        // changes the item, the state has a second reading for the flag.
+        const read = lowercase => {
+            const expressionParser = new Parser({filename: parser.filename, lines: [{
+                line: record.line, basicLine: record.basicLine,
+                text: ' '.repeat(column - 1) + text.slice(state.offset)
+            }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead, lowercase});
+            let expression = null, numericNext;
+            try {
+                expression = dataErrorOrder(expressionParser.expression());
+                numericNext = after(state.record, expressionParser.token.column - record.column);
+            } catch (error) {
+                if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
+            }
+            if (parser.numericDataRead && expressionParser.token.value === '\\')
+                parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
+            return {expression, numericNext, differs: expressionParser.tokens.some(t => t.lowercaseExponent)};
+        };
+        const plain = read(false);
+        state.expression = plain.expression;
+        state.numericNext = plain.numericNext;
+        if (parser.hasLowercase && plain.differs) {
+            const lower = read(true);
+            state.lowercase = {expression: lower.expression, numericNext: lower.numericNext};
         }
-        if (parser.numericDataRead && expressionParser.token.value === '\\')
-            parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
     }
     return {records, states, starts};
 }
@@ -4703,6 +4749,11 @@ class Generator {
                 this.emit(`cb_os_command_bytes(${bytes}, ${s.text.length});`);
                 break;
             }
+            case 'lowercase':
+                // bbccli.c LOWERCASE sets or clears liston bit 3. Without a
+                // possible ON the flag is constant and OFF changes nothing.
+                if (this.parser.hasLowercase) this.emit(`cb_lowercase = ${s.on ? 1 : 0};`);
+                break;
             case 'oscli': {
                 const value = this.expression(s.value);
                 this.sourceLine(s.t.line);
@@ -5952,13 +6003,26 @@ class Generator {
                 this.indent--;
                 this.emit('} else {');
                 this.indent++;
-                if (state.expression) {
-                    this.deferredDataErrors = this.parser.hasErrorTrapping && hasDeferredDataError(state.expression);
-                    const value = this.expression(state.expression);
+                const numeric = ({expression, numericNext}) => {
+                    if (!expression) { this.emit('cb_fail("invalid numeric DATA expression");'); return; }
+                    this.deferredDataErrors = this.parser.hasErrorTrapping && hasDeferredDataError(expression);
+                    const value = this.expression(expression);
                     this.deferredDataErrors = false;
                     this.emit(`cb_set(target, ${value});`);
-                    this.emit(`cb_data_pos = ${state.numericNext < 0 ? 'SIZE_MAX' : state.numericNext};`);
-                } else this.emit('cb_fail("invalid numeric DATA expression");');
+                    this.emit(`cb_data_pos = ${numericNext < 0 ? 'SIZE_MAX' : numericNext};`);
+                };
+                if (state.lowercase) {
+                    // The item reads differently while *LOWERCASE ON is in effect.
+                    this.emit('if (cb_lowercase) {');
+                    this.indent++;
+                    numeric(state.lowercase);
+                    this.indent--;
+                    this.emit('} else {');
+                    this.indent++;
+                    numeric(state);
+                    this.indent--;
+                    this.emit('}');
+                } else numeric(state);
                 this.indent--;
                 this.emit('}');
             }
@@ -6162,7 +6226,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024

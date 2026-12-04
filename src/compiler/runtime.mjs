@@ -48,6 +48,15 @@ typedef struct cb_scope_record {
     } saved;
     struct cb_scope_record *next;
 } cb_scope_record;
+/* *LOWERCASE (liston bit 3): bbeval.c con() then also reads a lowercase e
+ * as the exponent (VAL, INPUT, READ, EVAL), and bbmain.c tokit()/lexan()
+ * tokenise lowercase keywords in EVAL text. Constant 0 unless the program
+ * can set it. */
+#ifdef CB_HAS_LOWERCASE
+static int cb_lowercase;
+#else
+#define cb_lowercase 0
+#endif
 ${rawMemoryPrototypes}#ifdef CB_HAS_STRUCTS
 static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot);
 static void cb_capture_struct_array(cb_scope_record **scope, cb_struct_array_var *slot);
@@ -335,7 +344,7 @@ static cb_value cb_numeric_text(const char *text) {
         ++cursor;fraction=cb_decimal_digits(&cursor,&count,&discarded);
         value+=cb_decimal_scale((long double)fraction,(int64_t)discarded-count);
     }
-    if(*cursor=='E') {
+    if(*cursor=='E'||(cb_lowercase&&*cursor=='e')) {
         int exponentNegative=0;uint32_t bits;
         real=1;++cursor;
         if(*cursor=='-'||*cursor=='+')exponentNegative=*cursor++=='-';
