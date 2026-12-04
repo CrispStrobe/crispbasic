@@ -22,7 +22,9 @@ export const libraryCases = [
             'PRINT FN_instrr("abcabcabc", "bc", 0);" ";FN_instrr("abcabcabc", "bc", 6);" ";FN_instrr("abc", "x", 0)',
             'PRINT FN_instri("Hello", "LL", 1);" ";FN_instrri("aXaxa", "x", 0);" ";FN_instrri("aXaxa", "x", 3)',
             'PRINT "[";FN_trim("   pad  ");"][";FN_trim("");"][";FN_trim("  ");"]"',
-            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)'
+            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)',
+            // 64-bit integer variables are admitted on binary64 (W8).
+            'PRINT FN_tobase(5, 2, 0);" ";FN_tobase(255, 16, 4);" ";FN_tobase(-1, 16, 0);" ";FN_tobase(1234567890123%%, 36, 1)'
         )
     },
     {
@@ -165,11 +167,10 @@ export const binary64Cases = [
     }
 ];
 
-// Routines that need hosted memory profile 1 (PTR, indirection) or 64-bit
-// integer variables are refused on binary64 with the route's diagnostic.
+// Routines that need hosted memory profile 1 (PTR, indirection) are refused
+// on binary64 with the route's diagnostic.
 export const binary64Refusals = [
     {library: 'stringlib', call: 'FN_lower("A")', code: 'unsupported-memory-profile', filename: 'lib/stringlib.bbc', line: 6},
-    {library: 'stringlib', call: 'FN_tobase(5, 2, 0)', code: 'target-precision', filename: 'lib/stringlib.bbc', line: 34},
     {library: 'utf8lib', call: 'FN_ulen("a")', code: 'unsupported-memory-profile', filename: 'lib/utf8lib.bbc', line: 22},
     {library: 'fnusing', call: 'FNlower("A")', code: 'unsupported-memory-profile', filename: 'lib/fnusing.bbc', line: 42}
 ];

@@ -145,6 +145,8 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
   there with error 255 and `@lib$` is refused. So the reference side runs a
   textual link: the program without its INSTALL record, then `END`, then the
   library text.
+  With W8, `%%` variables are admitted on binary64, so stringlib FN_tobase
+  (64-bit `n%%`) moved from the refusal list into this byte-for-byte case.
 - `node scripts/audit-ide.mjs` → `ide-audit.json`: 74/74 routes are still
   refused. SDLIDE native stops at 137:27 (EVAL) and TouchIDE native at 13:22
   (SYS structure argument).

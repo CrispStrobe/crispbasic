@@ -81,7 +81,7 @@ export function registerBinary64LibraryLinkage({createSession, libraries}) {
                 `compiled=${JSON.stringify(result.stdout.toString('latin1'))}\nBBCSDL=${JSON.stringify(reference.text)}`);
             assert.equal(result.stderr.length, 0);
         });
-    test('library linkage boundary / binary64: routines that need memory profile 1 or %% variables', () => {
+    test('library linkage boundary / binary64: routines that need memory profile 1', () => {
         for (const fixture of binary64Refusals)
             assert.throws(() => compileSource(`INSTALL @lib$ + "${fixture.library}"\nPRINT ${fixture.call}\n`,
                 {libraries, numericProfile: 'binary64'}), error => error instanceof CompileError &&
