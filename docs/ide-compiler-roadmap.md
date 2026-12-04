@@ -56,6 +56,9 @@ ENDPROC on the final continued record; TouchIDE's first diagnostic is unchanged.
 The [guard-chain audit](../validation/ide-chained-if-20261204/ide-audit.json)
 now reaches statement parsing at SDLIDE 14:1, `*ESC OFF`. All 37 routes per IDE
 still refuse. TouchIDE continues to stop at its physical 397:64 join.
+The [Escape-state slice](../validation/ide-escape-20261204/README.md) compiles
+`*ESC ON/OFF` as graphics operation 17 (revision 3). SDLIDE's first refusal
+moves to `*SYS 4` at 15:1 on all 37 routes; TouchIDE is unchanged.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
 `HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
@@ -180,9 +183,11 @@ and resource ownership. An explicitly declared external runtime may execute
 the user's edited BASIC program when that is the supported original workflow;
 it must not replace independent compilation of the IDE itself.
 
-For SDLIDE, start with the Escape-key control at 14:1. Specify the host's
-enabled/disabled state, its observable input and interruption behavior, and
-its interaction with the saved `@flags%` value. The message box saves that
+The SDLIDE Escape-key control at 14:1 now compiles (operation 17). Escape
+enabled during a request still ends the compiled program through its host
+rather than raising a trappable error 17, and `@flags%` is not compiled.
+Specify both before relying on the dialog's restoration path: its
+interaction with the saved `@flags%` value. The message box saves that
 value at 4881, disables Escape after a colon at 4885, and conditionally
 restores it at 4942. Exercise both previous states, a real Escape input,
 and a skipped restoration branch. TouchIDE also brackets interactive menu

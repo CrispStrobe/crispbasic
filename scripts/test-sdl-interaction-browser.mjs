@@ -24,7 +24,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -612,5 +612,45 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             released(cleanup, fixture + ' Escape');
             record.cases.push({fixture, reference: source.result, ...outcome, cleanup});
         }
+    });
+    verify(`${target} *ESC OFF queues Escape as 27 and *ESC ON restores interruption`, async (record, t) => {
+        // Escape is pressed only while the program waits for a key, so both
+        // GET and INKEY observe the host's ESCDIS state, not a race.
+        const fixture = 'escape-disabled', expected = 'waiting27\r\n27\r\narmed';
+        const reference = await open(t, fixture, {reference: true});
+        for (const text of ['waiting', 'waiting27', 'armed']) {
+            await marker(reference, text);
+            // The interpreter checks Escape between statements; let it enter
+            // the GET/INKEY wait so the error names the waiting line.
+            await reference.waitForTimeout(300);
+            await reference.keyboard.press('Escape');
+        }
+        await reference.waitForFunction(() => window.result || window.failure, undefined, {timeout: 5000});
+        const source = await reference.evaluate(() => ({result: window.result, failure: window.failure}));
+        assert.equal(source.failure, undefined);
+        assert.equal(source.result.exitCode, 17);
+        assert.equal(Buffer.from(source.result.stdout).toString('latin1'), expected + '\r\nEscape at line 9\r\n');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'disabled-Escape reference disposal');
+
+        const page = await open(t, fixture);
+        await page.evaluate(target => run(target), target);
+        const pending = operation => page.waitForFunction(operation => requests.some(request =>
+            request.operation === operation && !request.results && !request.failure), operation, {timeout: 5000});
+        await pending(4); await page.keyboard.press('Escape');
+        await pending(3); await page.keyboard.press('Escape');
+        await page.waitForFunction(() => requests.filter(request => request.operation === 4).length === 2 &&
+            !requests.at(-1).results && !requests.at(-1).failure, undefined, {timeout: 5000});
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => window.producerFinished, undefined, {timeout: 5000});
+        const outcome = await page.evaluate(() => ({result: window.result, failure: window.failure,
+            requests: window.requests, state: stream.state}));
+        assert.equal(outcome.result, undefined, 're-enabled Escape must not produce a successful result');
+        assert.deepEqual(outcome.failure.stdout, [...Buffer.from(expected, 'latin1')]);
+        assert.deepEqual(outcome.requests.map(request => [request.operation, request.args, request.results]),
+            [[17, [1], []], [4, [], [27]], [3, [60000], [27]], [17, [0], []], [4, [], undefined]]);
+        assert.equal(outcome.requests.at(-1).failure?.code, 'escape');
+        const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'disabled-Escape compiled disposal');
+        released(cleanup, fixture);
+        record.cases.push({fixture, reference: source.result, ...outcome, cleanup});
     });
 }

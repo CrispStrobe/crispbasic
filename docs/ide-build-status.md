@@ -376,9 +376,10 @@ replace the normal platform builds.
 
 ## Independent compiler boundary
 
-The [December 4 unchanged-source audit](../validation/ide-chained-if-20261204/ide-audit.json)
+The [December 4 Escape-state audit](../validation/ide-escape-20261204/ide-audit.json)
 covers 36 catalog targets plus native binary64. All 37 attempts for SDLIDE
-stop at its OS command `*ESC OFF` at physical 14:1. All 37 for TouchIDE stop
+now stop at the OS command `*SYS 4` at physical 15:1; `*ESC OFF` at 14:1
+compiles where a graphics host exists. All 37 for TouchIDE stop
 at the continued `ON CLOSE` at 397:64. Both original files retain their
 locked hashes. The runnable native SDLIDE package uses the interpreter-backed
 route described above.
