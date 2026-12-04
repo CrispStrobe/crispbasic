@@ -22,9 +22,7 @@ export const libraryCases = [
             'PRINT FN_instrr("abcabcabc", "bc", 0);" ";FN_instrr("abcabcabc", "bc", 6);" ";FN_instrr("abc", "x", 0)',
             'PRINT FN_instri("Hello", "LL", 1);" ";FN_instrri("aXaxa", "x", 0);" ";FN_instrri("aXaxa", "x", 3)',
             'PRINT "[";FN_trim("   pad  ");"][";FN_trim("");"][";FN_trim("  ");"]"',
-            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)',
-            // 64-bit integer variables are admitted on binary64 (W8).
-            'PRINT FN_tobase(5, 2, 0);" ";FN_tobase(255, 16, 4);" ";FN_tobase(-1, 16, 0);" ";FN_tobase(1234567890123%%, 36, 1)'
+            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)'
         )
     },
     {
@@ -142,7 +140,9 @@ export const binary64Cases = [
             'A$ = "aaa" : n% = FN_findreplace(A$, "a", "aa", 2) : PRINT n%;" ";A$',
             'PRINT FN_instrr("abcabcabc", "bc", 0);" ";FN_instrr("abcabcabc", "bc", 6);" ";FN_instrr("abc", "x", 0)',
             'PRINT "[";FN_trim("   pad  ");"][";FN_trim("");"][";FN_trim("  ");"]"',
-            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)'
+            'DIM w$(3) : w$() = "a", "b", "", "d" : PRINT FN_join(w$(), ", ", 4) : PRINT FN_join(w$(), "-", 2)',
+            // 64-bit integer variables are admitted on binary64 (W8).
+            'PRINT FN_tobase(5, 2, 0);" ";FN_tobase(255, 16, 4);" ";FN_tobase(-1, 16, 0);" ";FN_tobase(1234567890123, 36, 1)'
         )
     },
     {
