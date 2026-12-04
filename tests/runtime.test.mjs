@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {access, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {access, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {constants} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -29,9 +29,10 @@ test('native integration requires a built executable; absence is not a passing s
     await access(executable, constants.X_OK);
 });
 
-test('native artifact and build receipt match the selected Linux CPU target', async () => {
+test('native artifact and build receipt match the selected CPU target', async () => {
     const bytes = await readFile(executable);
-    assert.deepEqual([...bytes.subarray(0, 4)], [0x7f, 0x45, 0x4c, 0x46]);
+    assert.deepEqual([...bytes.subarray(0, 4)], target.format === 'macho' ?
+        [0xcf, 0xfa, 0xed, 0xfe] : [0x7f, 0x45, 0x4c, 0x46]);
     verifyNativeBinary(bytes, target);
     const receipt = JSON.parse(await readFile(receiptPath, 'utf8'));
     assert.equal(receipt.target, target.name);
@@ -364,7 +365,8 @@ test('native cwd is explicit, overridable and never owned by session cleanup', a
     for (const [cwd, expected] of [[undefined, first], [second, second]]) {
         const result = await session.run('OSCLI "pwd"\nEND\n', cwd === undefined ? {} : {cwd});
         assert.equal(result.status, 'completed');
-        assert.equal(result.text.trim(), expected);
+        // pwd reports the physical path; macOS tmpdir() is under the /var symlink.
+        assert.equal(result.text.trim(), await realpath(expected));
     }
     await session.dispose();
     assert.equal(await readFile(path.join(first, 'keep.txt'), 'utf8'), 'first');
