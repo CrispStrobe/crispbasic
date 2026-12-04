@@ -2632,3 +2632,94 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
     }
 }
 `;
+
+/* Hosted memory profile 1 needs mmap's anonymous mappings, which glibc and
+ * musl hide in strict ISO C99 mode. This must precede every header. */
+export const memoryProfilePrelude = `#if defined(__linux__) && !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE 1
+#endif
+`;
+
+/* Hosted memory profile 1 (P20-C2): PAGE and HIMEM. The values are native
+ * addresses inside an address range reserved for this program alone and laid
+ * out like the pinned SDL interpreter's user memory: PAGE is the reservation
+ * base plus PAGE_OFFSET (bbcsdl.h: ACCSLEN + &21C00), HIMEM starts at the base
+ * plus DEFAULT_RAM (version.h: PAGE_OFFSET + &2000000), and the reservation
+ * is MAXIMUM_RAM bytes, halved while it fails and larger than DEFAULT_RAM.
+ * The compiled program keeps its variables, arrays and strings in host storage
+ * outside the range, so nothing occupies it: END equals PAGE. The range has no
+ * access rights; no compiled statement reads or writes through an address. A
+ * pointer the host allocates elsewhere can never lie between PAGE and HIMEM.
+ * Absolute addresses are host-assigned, as they are in the reference. */
+export const memoryProfileRuntime = String.raw`
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN 1
+#endif
+#include <windows.h>
+#else
+#include <sys/mman.h>
+#endif
+#ifndef CB_MEMORY_PAGE_OFFSET
+#define CB_MEMORY_PAGE_OFFSET UINT64_C(0x31C00)
+#endif
+#define CB_MEMORY_DEFAULT_RAM (CB_MEMORY_PAGE_OFFSET + UINT64_C(0x2000000))
+#ifndef CB_MEMORY_MAXIMUM_RAM
+#if UINTPTR_MAX == UINT32_MAX
+#define CB_MEMORY_MAXIMUM_RAM UINT64_C(0x10000000)
+#else
+#define CB_MEMORY_MAXIMUM_RAM UINT64_C(0x100000000)
+#endif
+#endif
+#define CB_MEMORY_STACK_NEEDED 512u
+static uintptr_t cb_memory_base, cb_memory_top;
+static uint64_t cb_memory_maximum;
+static void cb_memory_reserve(void) {
+    uint64_t size = CB_MEMORY_MAXIMUM_RAM;
+    if (cb_memory_base) return;
+    while (size > CB_MEMORY_DEFAULT_RAM) {
+        void *range;
+#ifdef _WIN32
+        range = VirtualAlloc(NULL, (SIZE_T)size, MEM_RESERVE, PAGE_NOACCESS);
+#else
+        int flags = MAP_PRIVATE | MAP_ANON;
+#ifdef MAP_NORESERVE
+        flags |= MAP_NORESERVE;
+#endif
+        /* The SDL interpreter asks for this address on macOS; elsewhere it
+         * prefers low addresses too. It is only a hint here. */
+        range = mmap((void *)(uintptr_t)0x10000000u, (size_t)size, PROT_NONE, flags, -1, 0);
+        if (range == MAP_FAILED) range = NULL;
+#endif
+        if (range) {
+            cb_memory_base = (uintptr_t)range;
+            cb_memory_maximum = size;
+            cb_memory_top = cb_memory_base + (uintptr_t)CB_MEMORY_DEFAULT_RAM;
+            return;
+        }
+        size /= 2;
+    }
+    fprintf(stderr, "BASIC line %lu: Couldn't allocate memory\n", cb_line);
+    exit(9);
+}
+static int64_t cb_memory_page(void) {
+    cb_memory_reserve();
+    return (int64_t)(uint64_t)(cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET);
+}
+static int64_t cb_memory_himem_value(void) {
+    cb_memory_reserve();
+    return (int64_t)(uint64_t)cb_memory_top;
+}
+/* bbexec.c THIMEML: align down to 4 and narrow to a pointer, then refuse
+ * with fatal error 0 "No room" below END + STACK_NEEDED or outside oshwm's
+ * [base, base + MAXIMUM_RAM]. Reaching nothing above the old HIMEM, there is
+ * no interpreter stack to move and no installed library to discard. */
+static void cb_memory_set_himem(int64_t request) {
+    uintptr_t n = (uintptr_t)((uint64_t)request & ~UINT64_C(3)), page;
+    cb_memory_reserve();
+    page = cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET;
+    if (n < page + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum)
+        cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
+    cb_memory_top = n;
+}
+`;
