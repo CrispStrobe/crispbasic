@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Writes fixtures/hello.bbc: a small tokenized BBCSDL program (token bytes
+// Writes fixtures/hello.bbc.bin (copied into each run as hello.bbc; a tracked
+// .bbc would join the text-source corpus gate): a small tokenized BBCSDL program (token bytes
 // from the pinned bbmain.c table) and prints its detokenized text.
-//   node validation/ide-e2e-20261204/make-hello.mjs validation/ide-e2e-20261204/fixtures/hello.bbc
+//   node validation/ide-e2e-20261204/make-hello.mjs validation/ide-e2e-20261204/fixtures/hello.bbc.bin
 import {writeFileSync} from 'node:fs';
 import {decodeInterpreterSource} from '../../src/detokenize.mjs';
 const T = {OSCLI: 0xFF, REM: 0xF4, PRINT: 0xF1, GCOL: 0xE6, CIRCLE: 0x01, FILL: 0x03, OPENOUT: 0xAE, CLOSE: 0xD9, WAIT: 0x0B, QUIT: 0x06};

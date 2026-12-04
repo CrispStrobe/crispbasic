@@ -58,7 +58,8 @@ THIRD-PARTY-NOTICES.md).
 - Reference: the pinned `bbcsdl` beside the full pinned `lib/`, the layout that
   the upstream macOS makefile installs. It ran the original `.bbc`, with window
   screenshots taken with `screencapture -l`.
-- [fixtures/hello.bbc](fixtures/hello.bbc) is a tokenized test program written by
+- [fixtures/hello.bbc.bin](fixtures/hello.bbc.bin), copied into each run as
+  `hello.bbc`, is a tokenized test program written by
   [make-hello.mjs](make-hello.mjs). It prints, draws a filled circle, writes
   `chained.txt` with `@dir$`, saves `chained.bmp` with `*SCREENSAVE`, waits 3 s
   and ends with `QUIT 7`.
