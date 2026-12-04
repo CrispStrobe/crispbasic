@@ -169,7 +169,7 @@ ENDIF
 IF sys%=3 THEN
 IF n%<>2 THEN ERROR 254,"Invalid SYS variable"
 sv%=BGET#f%
-IF sv%<1 OR sv%>4 THEN ERROR 254,"Invalid SYS variable"
+IF sv%<1 OR sv%>9 THEN ERROR 254,"Invalid SYS variable"
 ENDIF
 IF sys%=2 THEN
 IF n%<10 THEN ERROR 254,"Invalid SYS call"
@@ -198,7 +198,7 @@ ENDIF
 ENDIF
 IF sys%=4 THEN
 IF n%<>6 THEN ERROR 254,"Invalid SYS variable assignment"
-IF BGET#f%<>4 THEN ERROR 254,"Invalid SYS variable assignment"
+sv%=BGET#f%:IF sv%<4 OR sv%>9 THEN ERROR 254,"Invalid SYS variable assignment"
 sw%=FNword(f%)
 ENDIF
 IF sys%<1 OR sys%>4 THEN ERROR 254,"Invalid SYS sub-operation"
@@ -213,9 +213,24 @@ WHEN 1:sr%%=@hwnd%
 WHEN 2:sr%%=@memhdc%
 WHEN 3:sr%%=@hpal%
 WHEN 4:sr%%=@hwo%
+WHEN 5:sr%%=@ox%
+WHEN 6:sr%%=@oy%
+WHEN 7:sr%%=@zoom%
+WHEN 8:sr%%=@panx%
+WHEN 9:sr%%=@pany%
 ENDCASE
 ENDIF
-IF sys%=4 THEN @hwo%=sw%:sr%%=0
+IF sys%=4 THEN
+CASE sv% OF
+WHEN 4:@hwo%=sw%
+WHEN 5:@ox%=sw%
+WHEN 6:@oy%=sw%
+WHEN 7:@zoom%=sw%
+WHEN 8:@panx%=sw%
+WHEN 9:@pany%=sw%
+ENDCASE
+sr%%=0
+ENDIF
 IF sys%=2 THEN
 FOR j%=0 TO 15
 IF sk%(j%) THEN si%%(j%)=PTR(ss$(j%))

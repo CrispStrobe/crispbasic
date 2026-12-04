@@ -37,7 +37,7 @@ const liba = library('liba', [
     'DEF FNviaprivate(x) = FN_private@liba(x)',
     'DEF PROCthrow : ERROR 77, "thrown" : ENDPROC',
     'DEF PROCjump : GOTO 10 : ENDPROC',
-    'DEF FNrefused = 1 + EVAL("1")'
+    'DEF FNrefused = 1 + USR(1)'
 ]);
 const libb = library('libb', ['DEF FNa(x) = x * 3', 'DEF FNb = 42'], 'b');
 const libraries = {'@lib$/liba.bbc': liba, '@lib$/libb.bbc': libb};
@@ -161,7 +161,7 @@ test('library collisions, line jumps and refusals inside linked code name the li
     error = refusal(lines('INSTALL @lib$+"liba"', 'PRINT FNrefused'), 'forbidden-feature');
     assert.equal(error.filename, 'lib/liba.bbc');
     assert.equal(error.line, 19);
-    const {diagnostics} = collectCompilerDiagnostics(lines('INSTALL @lib$+"liba"', 'PRINT FNrefused', 'PRINT EVAL("2")'),
+    const {diagnostics} = collectCompilerDiagnostics(lines('INSTALL @lib$+"liba"', 'PRINT FNrefused', 'PRINT USR(2)'),
         {libraries, filename: 'main.bas'});
     assert.deepEqual(diagnostics.map(d => [d.filename, d.line]), [['main.bas', 3], ['lib/liba.bbc', 19]]);
 });

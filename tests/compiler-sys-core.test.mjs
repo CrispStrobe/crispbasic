@@ -102,7 +102,10 @@ function decode(bytes) {
     const b = Buffer.from(bytes);
     if (b[0] === 1) return {resolve: b.subarray(1).toString('latin1')};
     if (b[0] === 3) return {variable: b[1]};
-    if (b[0] === 4) { assert.equal(b.length, 6); assert.equal(b[1], 4); return {set: b.readInt32LE(2)}; }
+    if (b[0] === 4) {
+        assert.equal(b.length, 6);
+        return b[1] === 4 ? {set: b.readInt32LE(2)} : {set: b.readInt32LE(2), variable: b[1]};
+    }
     assert.equal(b[0], 2);
     const call = {address: b.readBigUInt64LE(1), args: []};
     let at = 10;
@@ -123,8 +126,8 @@ function renderer(symbols, functions = {}, variables = {1: 0x123456789n, 2: 0xAB
         const request = decode(args);
         trace.push(request);
         if (request.resolve !== undefined) return words(symbols[request.resolve] ?? 0);
-        if (request.variable !== undefined) return words(variables[request.variable]);
         if (request.set !== undefined) return [0, 0];
+        if (request.variable !== undefined) return words(variables[request.variable]);
         const name = Object.keys(symbols).find(key => symbols[key] === request.address);
         const reply = functions[name]?.(...request.args);
         return reply?.status ? reply : words(reply ?? 0);
@@ -229,6 +232,17 @@ test('the four renderer handles read 64-bit values; only @hwo% may be assigned',
     assert.deepEqual(set.trace, [{set: 0}, {set: -7}]);
 });
 
+test('the display origin, zoom and pan are 32-bit renderer variables (TouchIDE 37, 70-72, 354)', posix, async t => {
+    const fake = renderer({}, {}, {5: 3n, 6: -4n, 7: 0x8000n, 8: 0n, 9: 1n});
+    const result = await run(t, 'ON ERROR PRINT "E";ERR : END\n@ox% = 0 : @oy% = 1.9 : @zoom% = &8000 : @panx% = -1 : @pany% = 2\n' +
+        'PRINT @ox%;@oy%;@zoom%;@panx%;@pany%\n@pany% = -2147483649\n', fake);
+    assert.equal(result.text, '         3-43276801\nE20\n');
+    assert.deepEqual(fake.trace, [{set: 0, variable: 5}, {set: 1, variable: 6}, {set: 0x8000, variable: 7}, {set: -1, variable: 8},
+        {set: 2, variable: 9}, {variable: 5}, {variable: 6}, {variable: 7}, {variable: 8}, {variable: 9}]);
+    refusal('@ox% = 0\n', {target: 'native'}, 'unsupported-system-variable', 1, 1, /needs the native graphics pipe/);
+    refusal('@ox% += 1\n', native, 'unsupported-system-variable', 1, 1, /assignment to system variable @ox%/);
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);
@@ -248,7 +262,7 @@ test('the renderer-side decoder and call policy', () => {
     assert.equal(decoded.args[2].value, 1.5);
     assert.deepEqual(decodeSysRequest(new Uint8Array([1, 0x41])), {sub: 1, name: 'A'});
     assert.deepEqual(decodeSysRequest(new Uint8Array([3, 2])), {sub: 3, variable: 2});
-    for (const bad of [[], [1], [1, 0x41, 0], [3, 5], [3, 0], [2, 0], [4], [...call, 0], [...call.subarray(0, -1)]])
+    for (const bad of [[], [1], [1, 0x41, 0], [3, 10], [3, 0], [4, 3, 0, 0, 0, 0], [4, 10, 0, 0, 0, 0], [2, 0], [4], [...call, 0], [...call.subarray(0, -1)]])
         assert.throws(() => decodeSysRequest(new Uint8Array(bad)), TypeError, JSON.stringify(bad));
     const memcpy = sysProvider('SDL_memcpy'), title = sysProvider('SDL_SetWindowTitle');
     const int = value => ({kind: 'int', value}), string = text => ({kind: 'string', value: Buffer.from(text, 'latin1')});

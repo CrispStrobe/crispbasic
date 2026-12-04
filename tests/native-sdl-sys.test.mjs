@@ -144,6 +144,23 @@ test('compiled IDE calls execute in the renderer and missing names raise error 5
     assert.equal(result.stdout.toString('latin1'), '        -1\n         1\n         0\n         0\nE51 No such system call\n'.replace(/\n/g, '\r\n'));
 });
 
+// The expected bytes are the pinned reference's for the same program
+// (scripts/run-sdl-native.mjs with CRISP_BASIC_VDU_STDOUT=1).
+test('the display origin, zoom and pan are assigned and read in the renderer (TouchIDE 37, 70-72, 354)', sdlExecution, async t => {
+    assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
+    const result = await runNative(await compileNative(t, [
+        'ON ERROR PRINT "E";ERR;" ";REPORT$ : END',
+        'PRINT @ox%;@oy%;@zoom%;@panx%;@pany%',
+        '@ox% = 5 : @oy% = -3 : @panx% = 7 : @pany% = 9 : @zoom% = &10000',
+        'PRINT @ox%;@oy%;@zoom%;@panx%;@pany%',
+        '@ox% = 0 : @oy% = 0 : @panx% = 0 : @pany% = 0 : @zoom% = &8000',
+        'PRINT @ox%;@oy%;@zoom%;@panx%;@pany%',
+        '@ox% = 2.7 : PRINT @ox%', '@ox% = -1 : PRINT @ox%', '@zoom% = 2147483648'].join('\n') + '\n'));
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'),
+        '         003276800\r\n         5-36553679\r\n         003276800\r\n         2\r\n        -1\r\nE20 Number too big\r\n');
+});
+
 test('the provider refuses calls the table does not admit, before the renderer sees them', sdlExecution, async t => {
     assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     for (const [source, pattern] of [

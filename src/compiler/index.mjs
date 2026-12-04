@@ -2,7 +2,7 @@
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
-import {sysProvider, SYS_VARIABLES} from './sys-call.mjs';
+import {sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
 import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -2279,8 +2279,9 @@ class Parser {
             this.i++;
             return this.osCommand(t);
         }
-        if (t.kind === 'sysvar' && t.value === '@hwo%' && this.tokens[this.i + 1]?.value === '=') {
-            // The renderer's audio device handle (W1c), a 32-bit variable.
+        if (t.kind === 'sysvar' && SYS_SETTABLE_VARIABLES.has(t.value) && this.tokens[this.i + 1]?.value === '=') {
+            // The renderer's audio device handle (W1c) and display origin,
+            // zoom and pan: 32-bit variables in the renderer.
             this.sysRoute(t, 'unsupported-system-variable');
             this.i += 2;
             return {kind: 'sys-variable-set', variable: SYS_VARIABLES[t.value], value: this.expression(), t};

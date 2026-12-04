@@ -264,7 +264,7 @@ const refusals = [
         message: /PROC.*return/
     },
     ...[
-        ['EVAL', 'PRINT EVAL("1+1")'],
+        ['USR', 'PRINT USR(1)'],
         ['inline assembler', '[ OPT 0 ]'],
         ['dynamic variables', 'PRINT a%()'],
         ['OS calls', 'SYS "anything"'],

@@ -162,7 +162,7 @@ test('CLI file-I/O flag is a bare boolean for compilation, not a discovery optio
 });
 
 test('compiler refusal reports physical and BASIC source lines before writing outputs', async (t) => {
-    const source = '10 REM EVAL in a comment is harmless\n100 PRINT EVAL("1+1")\n';
+    const source = '10 REM USR in a comment is harmless\n100 PRINT USR(1+1)\n';
     const dir = await workspace(t, source);
     const result = run(['program.bas', '--json'], dir);
     assert.equal(result.status, 1);
@@ -170,7 +170,7 @@ test('compiler refusal reports physical and BASIC source lines before writing ou
     assert.equal(receipt.status, 'error');
     assert.equal(receipt.error.line, 2);
     assert.equal(receipt.error.basicLine, 100);
-    assert.match(receipt.error.message, /EVAL/);
+    assert.match(receipt.error.message, /native calls/);
     assert.deepEqual(await readdir(dir), ['program.bas']);
     assert.equal(await readFile(join(dir, 'program.bas'), 'utf8'), source);
 });

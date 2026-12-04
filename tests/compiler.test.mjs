@@ -7,7 +7,6 @@ import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 
 const forbidden = [
-    ['EVAL', 'PRINT EVAL("1+2")'],
     ['inline assembler', '[ OPT 2 : mov eax,1 ]'],
     ['SYS', 'SYS "system","echo hello"'],
     ['OSCLI', 'OSCLI "dir"'],

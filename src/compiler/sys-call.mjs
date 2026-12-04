@@ -94,17 +94,23 @@ export function sysProvider(name) {
 // low and high halves of a 64-bit value.
 export const SYS_RESOLVE = 1;   // name bytes            -> address, 0 if absent
 export const SYS_CALL = 2;      // int64 address, u8 count, arguments -> 64-bit result
-export const SYS_VARIABLE = 3;  // u8 variable (1-4)     -> 64-bit value
-export const SYS_SET_VARIABLE = 4; // u8 4 (@hwo%), int32 -> 0
+export const SYS_VARIABLE = 3;  // u8 variable (1-9)     -> 64-bit value
+export const SYS_SET_VARIABLE = 4; // u8 variable (4-9), int32 -> 0
 export const SYS_ARG_INTEGER = 1; // int64
 export const SYS_ARG_REAL = 2;    // binary64 bits; never admitted by the table
 export const SYS_ARG_STRING = 3;  // u32 length, bytes (the renderer appends NUL)
 // Renderer handles (inventory W1c): the window, the renderer, the palette
 // (a renderer pointer, 64-bit like the first two) and the 32-bit audio
-// device. Only @hwo% may be assigned: TouchIDE clears it after closing the
-// device, as the reference does. The others would replace the renderer's
-// own window, renderer or palette and stay refused.
-export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2, '@hpal%': 3, '@hwo%': 4});
+// device. Only @hwo% of these may be assigned: TouchIDE clears it after
+// closing the device, as the reference does. The others would replace the
+// renderer's own window, renderer or palette and stay refused.
+// The display variables 5-9 are 32-bit integers the renderer's GUI thread
+// reads when it draws: the output origin @ox% @oy% (scroll offsets) and the
+// zoom @zoom% (&8000 = 1:1) with its pan @panx% @pany%. TouchIDE resets them
+// (37, 70-72, 354); each read and assignment is one ordered request.
+export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2, '@hpal%': 3, '@hwo%': 4,
+    '@ox%': 5, '@oy%': 6, '@zoom%': 7, '@panx%': 8, '@pany%': 9});
+export const SYS_SETTABLE_VARIABLES = Object.freeze(new Set(['@hwo%', '@ox%', '@oy%', '@zoom%', '@panx%', '@pany%']));
 export const SYS_MAX_NAME_BYTES = 255;
 // A BBCSDL string holds 65,535 bytes; the renderer's copy adds the NUL.
 export const SYS_MAX_STRING_BYTES = 65534;
@@ -125,12 +131,12 @@ export function decodeSysRequest(bytes) {
         return {sub, name: String.fromCharCode(...name)};
     }
     if (sub === SYS_VARIABLE) {
-        if (bytes.length !== 2 || ![1, 2, 3, 4].includes(bytes[1])) fail('invalid system variable');
+        if (bytes.length !== 2 || bytes[1] < 1 || bytes[1] > 9) fail('invalid system variable');
         return {sub, variable: bytes[1]};
     }
     if (sub === SYS_SET_VARIABLE) {
-        if (bytes.length !== 6 || bytes[1] !== 4) fail('invalid system variable assignment');
-        return {sub, variable: 4, value: view.getInt32(2, true)};
+        if (bytes.length !== 6 || bytes[1] < 4 || bytes[1] > 9) fail('invalid system variable assignment');
+        return {sub, variable: bytes[1], value: view.getInt32(2, true)};
     }
     if (sub !== SYS_CALL) fail('unknown sub-operation');
     if (bytes.length < 10) fail('short call');
