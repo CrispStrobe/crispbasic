@@ -148,6 +148,12 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
   library text.
   With W8, `%%` variables are admitted on binary64, so stringlib FN_tobase
   (64-bit `n%%`) moved from the refusal list into this byte-for-byte case.
+- Suite results on d17ea00 plus this branch:
+  - `npm run test:compiler`: 3176 passed, 2 failed, 0 cancelled. Both
+    failures are RP2040 cross builds that stop with "rp2040-sram requires
+    target libc and binary64 libm". This machine has no picolibc/newlib for
+    arm-none-eabi-gcc, and neither test touches linkage.
+  - The native and binary64 library parity files: 15 of 15 passed.
 - `node scripts/audit-ide.mjs` → `ide-audit.json`: 74/74 routes are still
   refused. SDLIDE native stops at 137:27 (EVAL) and TouchIDE native at 13:22
   (SYS structure argument).
