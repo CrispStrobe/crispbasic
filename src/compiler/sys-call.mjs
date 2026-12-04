@@ -95,12 +95,15 @@ export function sysProvider(name) {
 export const SYS_RESOLVE = 1;   // name bytes            -> address, 0 if absent
 export const SYS_CALL = 2;      // int64 address, u8 count, arguments -> 64-bit result
 export const SYS_VARIABLE = 3;  // u8 variable (1-4)     -> 64-bit value
+export const SYS_SET_VARIABLE = 4; // u8 4 (@hwo%), int32 -> 0
 export const SYS_ARG_INTEGER = 1; // int64
 export const SYS_ARG_REAL = 2;    // binary64 bits; never admitted by the table
 export const SYS_ARG_STRING = 3;  // u32 length, bytes (the renderer appends NUL)
 // Renderer handles (inventory W1c): the window, the renderer, the palette
 // (a renderer pointer, 64-bit like the first two) and the 32-bit audio
-// device. Reads only; assigning one changes renderer state and is refused.
+// device. Only @hwo% may be assigned: TouchIDE clears it after closing the
+// device, as the reference does. The others would replace the renderer's
+// own window, renderer or palette and stay refused.
 export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2, '@hpal%': 3, '@hwo%': 4});
 export const SYS_MAX_NAME_BYTES = 255;
 // A BBCSDL string holds 65,535 bytes; the renderer's copy adds the NUL.
@@ -124,6 +127,10 @@ export function decodeSysRequest(bytes) {
     if (sub === SYS_VARIABLE) {
         if (bytes.length !== 2 || ![1, 2, 3, 4].includes(bytes[1])) fail('invalid system variable');
         return {sub, variable: bytes[1]};
+    }
+    if (sub === SYS_SET_VARIABLE) {
+        if (bytes.length !== 6 || bytes[1] !== 4) fail('invalid system variable assignment');
+        return {sub, variable: 4, value: view.getInt32(2, true)};
     }
     if (sub !== SYS_CALL) fail('unknown sub-operation');
     if (bytes.length < 10) fail('short call');

@@ -2016,6 +2016,12 @@ static int64_t cb_sys_variable(int variable) {
     cb_sys_buffer[1] = (unsigned char)variable;
     return cb_sys_request(2);
 }
+static void cb_sys_set_variable(int variable, int32_t value) {
+    cb_sys_buffer[0] = 4;
+    cb_sys_buffer[1] = (unsigned char)variable;
+    cb_sys_put(cb_sys_buffer + 2, (uint64_t)(uint32_t)value, 4);
+    (void)cb_sys_request(6);
+}
 /* SYS by address. BBCSDL converts a real with a C cast; only integers,
  * which renderer resolutions return, are admitted. */
 static int64_t cb_sys_address(cb_value value) {

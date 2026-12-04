@@ -1707,6 +1707,12 @@ class Parser {
             this.i++;
             return this.osCommand(t);
         }
+        if (t.kind === 'sysvar' && t.value === '@hwo%' && this.tokens[this.i + 1]?.value === '=') {
+            // The renderer's audio device handle (W1c), a 32-bit variable.
+            this.sysRoute(t, 'unsupported-system-variable');
+            this.i += 2;
+            return {kind: 'sys-variable-set', variable: SYS_VARIABLES[t.value], value: this.expression(), t};
+        }
         if (t.kind === 'sysvar')
             this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
         if (t.kind === 'keyword' && t.value === 'HIMEM') {
@@ -3492,6 +3498,16 @@ class Generator {
                 this.emit(`static const unsigned char ${bytes}[${s.bytes.length}] = {${s.bytes.join(', ')}};`);
                 this.sourceLine(s.t.line);
                 this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${bytes}, ${s.bytes.length}, NULL, 0);`);
+                break;
+            }
+            case 'sys-variable-set': {
+                // The interpreter's own integer assignment check (error 20
+                // beyond 32 bits), then the renderer stores the value.
+                const value = this.expression(s.value), holder = this.fresh('sys_holder');
+                this.emit(`cb_var ${holder} = {1, 0, {0}};`);
+                this.emit(`cb_set(&${holder}, ${value});`);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_sys_set_variable(${s.variable}, (int32_t)${holder}.value.whole);`);
                 break;
             }
             case 'sys-call': {

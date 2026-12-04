@@ -158,6 +158,8 @@ sf%%=FNword64(f%)
 sc%=BGET#f%
 IF sc%>16 THEN ERROR 254,"Invalid SYS argument count"
 FOR j%=0 TO 15:si%%(j%)=0:ss$(j%)="":sk%(j%)=0:NEXT
+REM A BASIC FOR loop runs at least once: guard empty ranges.
+IF sc%>0 THEN
 FOR j%=0 TO sc%-1
 t%=BGET#f%
 IF t%=1 THEN
@@ -167,12 +169,20 @@ IF t%<>3 THEN ERROR 254,"Invalid SYS argument kind"
 l%=FNword(f%)
 IF l%<0 OR l%>65534 THEN ERROR 254,"Invalid SYS string"
 ss$(j%)=STRING$(l%+1,CHR$0)
+IF l%>0 THEN
 FOR k%=1 TO l%:MID$(ss$(j%),k%,1)=CHR$(BGET#f%):NEXT
+ENDIF
 sk%(j%)=1
 ENDIF
 NEXT
 ENDIF
-IF sys%<1 OR sys%>3 THEN ERROR 254,"Invalid SYS sub-operation"
+ENDIF
+IF sys%=4 THEN
+IF n%<>6 THEN ERROR 254,"Invalid SYS variable assignment"
+IF BGET#f%<>4 THEN ERROR 254,"Invalid SYS variable assignment"
+sw%=FNword(f%)
+ENDIF
+IF sys%<1 OR sys%>4 THEN ERROR 254,"Invalid SYS sub-operation"
 IF PTR#f%<>EXT#f% THEN ERROR 254,"Invalid SYS payload length"
 ENDPROC
 DEF PROCsys
@@ -186,6 +196,7 @@ WHEN 3:sr%%=@hpal%
 WHEN 4:sr%%=@hwo%
 ENDCASE
 ENDIF
+IF sys%=4 THEN @hwo%=sw%:sr%%=0
 IF sys%=2 THEN
 FOR j%=0 TO 15
 IF sk%(j%) THEN si%%(j%)=PTR(ss$(j%))

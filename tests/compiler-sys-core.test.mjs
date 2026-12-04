@@ -102,6 +102,7 @@ function decode(bytes) {
     const b = Buffer.from(bytes);
     if (b[0] === 1) return {resolve: b.subarray(1).toString('latin1')};
     if (b[0] === 3) return {variable: b[1]};
+    if (b[0] === 4) { assert.equal(b.length, 6); assert.equal(b[1], 4); return {set: b.readInt32LE(2)}; }
     assert.equal(b[0], 2);
     const call = {address: b.readBigUInt64LE(1), args: []};
     let at = 10;
@@ -123,6 +124,7 @@ function renderer(symbols, functions = {}, variables = {1: 0x123456789n, 2: 0xAB
         trace.push(request);
         if (request.resolve !== undefined) return words(symbols[request.resolve] ?? 0);
         if (request.variable !== undefined) return words(variables[request.variable]);
+        if (request.set !== undefined) return [0, 0];
         const name = Object.keys(symbols).find(key => symbols[key] === request.address);
         const reply = functions[name]?.(...request.args);
         return reply?.status ? reply : words(reply ?? 0);
@@ -214,12 +216,17 @@ test('real arguments travel as binary64 for the renderer to refuse; Escape and e
     assert.deepEqual(fake.trace[1], {address: 0x30000n, args: [{real: 2.5}]});
 });
 
-test('the four renderer handles read 64-bit values; assignment stays refused', posix, async t => {
+test('the four renderer handles read 64-bit values; only @hwo% may be assigned', posix, async t => {
     const fake = renderer({});
     const result = await run(t, 'PRINT @hpal% = 4294967296;" ";@hwo%;" ";@hwnd% = 4886718345\n', fake);
     assert.equal(result.text, '        -1 -2 -1\n');
     assert.deepEqual(fake.trace, [{variable: 3}, {variable: 4}, {variable: 1}]);
-    refusal('@hwo% = 0\n', native, 'unsupported-system-variable', 1, 1, /assignment to system variable @hwo%/);
+    refusal('@hwnd% = 0\n', native, 'unsupported-system-variable', 1, 1, /assignment to system variable @hwnd%/);
+    refusal('@hwo% = 0\n', {target: 'native'}, 'unsupported-system-variable', 1, 1, /needs the native graphics pipe/);
+    const set = renderer({});
+    const assigned = await run(t, 'ON ERROR PRINT "E";ERR : END\n@hwo% = 0\n@hwo% = -7\n@hwo% = 2147483648\n', set);
+    assert.equal(assigned.text, 'E20\n', 'the 32-bit assignment check precedes the request');
+    assert.deepEqual(set.trace, [{set: 0}, {set: -7}]);
 });
 
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {

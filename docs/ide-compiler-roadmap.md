@@ -160,7 +160,16 @@ Acceptance:
 
 ## P20-C3 — Native ABI, SYS and host providers
 
-**Status: open.** Build native calls on the qualified memory contract. Define
+**Status: open; native SDL provider started.** Graphics ABI revision 5,
+operation 22 executes `SYS` in the native SDL renderer process with a closed
+provider table covering every name in the two IDE bodies (see the
+[graphics ABI](compiled-graphics-abi.md) and
+[validation](../validation/ide-sys-20261204/README.md)). Integer, string
+and renderer-handle arguments are admitted; pointers into the compiled
+program, callbacks and renderer-memory reads are not. SDLIDE now stops at
+`@lib$` (52:17) and TouchIDE at `@platform%` (10:18), both W1a.
+
+Build native calls on the qualified memory contract. Define
 argument/result types, calling conventions, integer/pointer conversions,
 strings, out-parameters, callback lifetime and native error behavior per host.
 

@@ -62,6 +62,7 @@ its own documented device behavior.
 | 19 | `@flags%` | none | the host's little-endian `@flags%` word |
 | 20 | `*KEY n text` | raw bytes: key number 1–24, then the parsed definition | none |
 | 21 | (runtime) Escape report mode | 1 while an error handler is active, else 0 | none |
+| 22 | `SYS`, `SYS(name$)`, renderer handles | 1–65,536 raw bytes: an encoded SYS request | low and high 32 bits of a 64-bit value |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
@@ -70,7 +71,9 @@ fourteen arguments and three result values. The 65,536-byte text limit is an
 explicit graphics-host resource bound: longer strings fail, never truncate.
 
 Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
-appends 17–20 and revision 4 appends 21. The current SDL pack source
+appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS; see
+below). Revision 5 numbering is shared: event operations use 23 and up, OS
+commands 40 and up. The current SDL pack source
 advertises `compiledGraphics: {version: 1, revision: 4, operations: 21,
 maxArguments: 14, maxTextBytes: 65536, maxResults: 3, ordered: true}` in its
 verified build receipt. `_crisp_sdl_request_revision()` returns 4; a
@@ -264,6 +267,81 @@ its host: Escape is observed at the program's next graphics request, not
 at the next statement. Output written between the key press and that
 request is still displayed.
 
+
+## SYS through the native SDL renderer (revision 5)
+
+Operation 22 carries `SYS` to the renderer process that owns the SDL window.
+Only the native target with `native-bbcsdl` numbers and the native graphics
+pipe admits it; every other route refuses `SYS`, `SYS()` and the renderer
+handles with `unsupported-sys-call` (or `unsupported-system-variable`) and
+its reason. The browser SDL host has no SYS provider: `supportsOperation(22)`
+is false there, and the web pack stays at revision 4.
+
+**Where a call executes.** In the native SDL dispatcher, a BASIC program in
+the pinned BBCSDL interpreter. It resolves a name with the interpreter's own
+`SYS(name$)` (`sysadr`, i.e. `dlsym`) and calls with the interpreter's own
+`SYS` statement, so name lookup, the `@memhdc%` GUI-thread rule
+(`guicall`), the calling convention and the return register are BBCSDL's.
+Only values cross between the processes.
+
+**Payload.** Byte 0 selects a sub-operation; integers are little-endian.
+
+| Sub | Request | Reply (two words) |
+| --- | --- | --- |
+| 1 | name bytes (1–255, no NUL) | the address from `SYS(name$)`, 0 if missing |
+| 2 | int64 address, u8 count, then per argument a tag: 1 = int64; 2 = binary64 bits; 3 = u32 length + bytes | the 64-bit result of `SYS ... TO r%%` |
+| 3 | u8 handle: 1 `@hwnd%`, 2 `@memhdc%`, 3 `@hpal%`, 4 `@hwo%` | its value |
+
+The dispatcher passes every call as `SYS f%%, i%%(0) … i%%(15) TO r%%`.
+Strings become NUL-terminated copies in the renderer, passed by address
+(`PTR`). On 64-bit SysV and AArch64 hosts integer and real arguments use
+separate register sequences, so a fixed list of sixteen integer slots gives
+the callee the same registers as the original statement; unused slots are 0
+where the reference leaves them undefined, which no admitted function reads.
+
+**Order and errors, as bbexec.c.** A named call first resolves the name:
+a missing function raises error 51 "No such system call" before any argument
+is evaluated (the reference never interprets the argument text, so the
+compiler does not compile it either). An address below &10000 is error 8.
+Arguments are then evaluated left to right; the 17th integer or string
+argument, or the 9th real, is error 31 as soon as it is evaluated. The TO
+variable is located, the call runs, and the result is stored: `TO v%` keeps
+the low 32 bits (`(int)`), `TO v%%` all 64. Other destinations change how
+BBCSDL calls the function (a real destination uses the floating-point return
+register on ARM) and are refused at compile time. These errors are ordinary
+BASIC errors and can be trapped. An Escape during a call is status 17.
+
+**Provider table.** [`src/compiler/sys-call.mjs`](../src/compiler/sys-call.mjs)
+is closed and lists every name in the two locked IDE bodies:
+
+- *call*: 16 SDL functions with their parameter kinds: `int` (a value,
+  handle or renderer pointer), `cstr` (a string read to its first NUL, or a
+  renderer pointer) and `bytes` (a string read by length, or a renderer
+  pointer). Fewer arguments than parameters are refused (the function would
+  read registers the reference leaves undefined). Extra arguments, such as
+  the IDEs' trailing `@memhdc%`, are passed as the reference passes them.
+- *absent*: Windows, Android and Emscripten names. They resolve exactly as in
+  the reference, normally to error 51. If the host does export the name
+  (macOS has a Carbon `ShowWindow`), the IDE cannot have meant it; the
+  program is refused before the arguments, instead of calling it.
+- *refused*: `system`, which would run a shell in the renderer process with
+  the renderer's working directory, environment and streams.
+
+The compiler checks literal names and argument shapes. The provider checks
+every request again: a resolution must name a table entry, and a call must
+use an address the renderer returned for a *call* entry (so `SYS FNmalloc,
+…` works when FNmalloc returns `SYS("SDL_malloc")`), with argument kinds the
+entry admits. Real arguments, strings where an integer is expected and
+`bytes` strings ending in NUL (the reference then passes the string in place
+and the function reads past it) are refused. Refusals end the program; ON
+ERROR cannot trap them.
+
+**Pointers.** Integers that the renderer returned (from `SDL_malloc`,
+`SDL_GetClipboardText`, the handles) are meaningful in later calls. Addresses
+in the compiled program's memory are not: `^var`, `PTR()` and structure
+arguments are refused by name, and `PAGE`/`HIMEM` values (hosted memory
+profile 1) belong to the compiled process. Callbacks, out-parameters and
+reading renderer memory (`$$t%%`) are not provided.
 
 `tests/compiler-graphics-core.test.mjs` verifies target boundaries, parser
 forms, metadata and expression type discovery. `tests/compiler-graphics.test.mjs`
