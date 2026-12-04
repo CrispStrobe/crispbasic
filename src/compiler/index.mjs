@@ -3824,7 +3824,11 @@ class Generator {
                     // can enter it from a routine, and an error trapped there
                     // discards the abandoned frames), so a name that some
                     // routine localizes still names its global array here.
-                    const routineFramesLive = !!this.definition || this.parser.hasGosub;
+                    const gosubIn = node => !!node && typeof node === 'object' && (Array.isArray(node) ? node.some(gosubIn) :
+                        node.kind === 'gosub' || (node.kind === 'on-jump' && node.mode === 'gosub') ||
+                        Object.entries(node).some(([key, value]) => key !== 't' && gosubIn(value)));
+                    this.routineGosub ??= this.parser.definitions.some(def => gosubIn(def.body));
+                    const routineFramesLive = !!this.definition || this.routineGosub;
                     if (routineFramesLive && [s.left, s.right].some(variable => this.parser.localizedArrays.has(variable.name)))
                         this.error('whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset', s.t, 'unsupported-array-swap');
                     if (routineFramesLive && [s.left, s.right].some(variable => this.parser.parameterArrays.has(variable.name)))

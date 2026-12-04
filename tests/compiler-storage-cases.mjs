@@ -325,13 +325,18 @@ testCase('slice RHS analysis follows nested expressions and transitive PROC call
     }
 });
 
-testCase('slice RHS analysis conservatively includes every string-storage write form', () => {
-    for (const body of ['LOCAL other$', 'DIM other$(1)', 'READ other$', 'INPUT other$', 'SWAP s$,s$', 'LEFT$(s$,1)="X"']) {
+testCase('slice RHS analysis includes every write form that reaches the scalar target', () => {
+    for (const body of ['LOCAL s$', 'PRIVATE s$', 'READ s$', 'INPUT s$', 'SWAP s$,other$', 'LEFT$(s$,1)="X"', 's$+="X"']) {
         const source = `s$="abcdef"\nLEFT$(s$)=FNchange$\nEND\nDEF FNchange$\n${body}\n="X"\n`;
         assert.throws(() => compileSource(source), error => error.code === 'reentrant-slice');
     }
-    assert.throws(() => compileSource('s$="abcdef"\nLEFT$(s$)=FNbound$(s$)\nEND\nDEF FNbound$(value$)=value$\n'),
+    assert.throws(() => compileSource('s$="abcdef"\nLEFT$(s$)=FNbound$(s$)\nEND\nDEF FNbound$(s$)=s$\n'),
         error => error.code === 'reentrant-slice');
+    // Another variable has its own storage in the reference: the target's
+    // loaded length and storage are unaffected (stringlib's FN_upper slice).
+    for (const body of ['LOCAL other$', 'DIM other$(1)', 'other$="UVWXYZ123"'])
+        compileSource(`s$="abcdef"\nLEFT$(s$)=FNchange$\nEND\nDEF FNchange$\n${body}\n="X"\n`);
+    compileSource('s$="abcdef"\nLEFT$(s$)=FNbound$(s$)\nEND\nDEF FNbound$(value$)=value$\n');
 });
 
 for (const target of ['LEFT$(s$,1E100)', 'MID$(s$,1,1E100)']) {

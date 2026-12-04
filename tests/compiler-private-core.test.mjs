@@ -46,9 +46,9 @@ test('PRIVATE variables remain reserved and cannot become scalar assignments', (
     assert.throws(() => compileSource('END\nDEF PROCtest\nPRIVATEa%=2\nENDPROC\n'), CompileError);
 });
 
-test('PRIVATE strings participate in the conservative slice lifetime guard', () => {
+test('PRIVATE of the slice target participates in the slice lifetime guard', () => {
     assert.throws(() => compileSource('s$="abc"\nLEFT$(s$,1)=FNvalue$\nEND\n' +
-        'DEF FNvalue$\nPRIVATE hidden$\n="x"\n'), error => {
+        'DEF FNvalue$\nPRIVATE s$\n="x"\n'), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.code, 'reentrant-slice');
         assert.equal(error.line, 2);
