@@ -68,6 +68,7 @@ its own documented device behavior.
 | 40 | `*command`, `OSCLI` (host family) | raw command bytes (≤ 65,536), CR excluded | BASIC error code, 0 for success |
 | 41 | `@lib$`, `@dir$`, `@usr$`, `@tmp$`, `@cmd$`, `@platform%`, last error | selector 0–7, chunk offset | byte length, then up to 8 bytes packed little-endian |
 | 42 | (native runtime) directory sync | raw directory bytes (≤ 4,096) | 0 on success, else nonzero |
+| 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
@@ -77,8 +78,9 @@ explicit graphics-host resource bound: longer strings fail, never truncate.
 
 Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
 appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
-(event handlers), 40–42 (OS commands and host values) and 50–53 (renderer
-memory, native pipe only); 25–39 and 43–49 are unassigned. `graphicsOperationRevision(op)` returns 5 for each of them. The
+(event handlers), 40–42 (OS commands and host values), 50–53 (renderer
+memory, native pipe only) and 80 (CHAIN, native pipe only); 25–39, 43–49,
+54–79 and 81 and up are unassigned. `graphicsOperationRevision(op)` returns 5 for each of them. The
 current SDL pack source advertises `compiledGraphics: {version: 1, revision: 5,
 operations: 24, hostOSOperations: [40, 41, 42], maxArguments: 14,
 maxTextBytes: 65536, maxResults: 4, ordered: true}` in its verified build
@@ -417,8 +419,13 @@ is closed and lists every name in the two locked IDE bodies:
   the reference, normally to error 51. If the host does export the name
   (macOS has a Carbon `ShowWindow`), the IDE cannot have meant it; the
   program is refused before the arguments, instead of calling it.
-- *refused*: `system`, which would run a shell in the renderer process with
-  the renderer's working directory, environment and streams.
+- *shell*: `system` (P20-C5) runs `system()` in the renderer process, after
+  the renderer has entered the program's directory (the operation-42
+  hand-over, as for every host command) and before it returns to its
+  mailbox. It returns the C status word (`exit 3` gives 768). The shell
+  inherits the renderer's environment, and its output goes to the renderer's
+  streams, which Node keeps as diagnostics (capped at 64 KB), not to the
+  compiled program's stdout.
 
 The compiler checks literal names and argument shapes. The provider checks
 every request again: a resolution must name a table entry, and a call must
@@ -498,7 +505,8 @@ Wherever BBCSDL selects a name both tables share, the two tables agree.
 | settings | HEX, FLOAT, LOWERCASE, TV | HEX 32, FLOAT 40, LOWERCASE OFF and TV are no-ops. HEX 64, FLOAT 32/64/80 and LOWERCASE ON are refused: they change literal, shift, `~`, `INPUT#`, `\|` and `VAL` semantics at run time. Other values raise 254, Bad command. |
 | host | DISPLAY, EGA, ESC, FONT, FX, GSAVE, KEY, NOEGA, OSK, REFRESH, SCREENSAVE, SPOOL, SPOOLON, STEREO, SYS, TEMPO, TIMER, VOICE | Op 40 runs the reference `oscli()` in the SDL host. Its BASIC errors return as code plus message (op 41, selector 0) and are raised as trappable errors. Escape (17) propagates as an Escape. ESC, SYS and KEY with literal text keep ops 17, 18 and 20. |
 | files | CD/CHDIR, DEL/DELETE/ERA/ERASE, LOCK, MD/MKDIR, RD/RMDIR, REN/RENAME, UNLOCK | Native target, which needs file I/O enabled: a local port of `bbccli.c`. It keeps `setup()` quoting, `,` termination, the 256-byte limit (204, Bad name), 253 Bad string, the `.bbc` default for DEL/LOCK/UNLOCK/RENAME, trailing-dot suppression, the errors 206/254/196, and chmod 0400/0600. On a graphics program, op 42 then moves the host to the new directory before its next host command. WASM: op 40 in the SDL host's file system; `*CD` without a name prints the host's getcwd (op 41, selector 7). |
-| process | BYE, QUIT, RUN (and the RUN fallback) | refused |
+| process | BYE, QUIT | refused |
+| run | RUN (and the RUN fallback for unmatched names) | Native target with file I/O (P20-C5). Console: a port of `bbccos.c`: the text up to NUL or CR, a final `;` becomes `&`, stdout is flushed, `system()` runs in the program's directory, and a nonzero status raises 254, Bad command. Graphics program: op 40 runs the reference `oscli()` in the renderer, in the program's directory (op 42 first). Refused on WASM and Windows. |
 | other | COPY, DIR, DUMP, EXEC, HELP, INPUT, LIST, LOAD, MDISPLAY, OUTPUT, SAVE, TYPE | refused |
 
 A refusal at run time prints `BASIC line N: OS command *NAME ...` on stderr
@@ -580,3 +588,46 @@ bytes at that address are the structure (in BASIC's heap or in renderer
 memory). Member reads load their bytes; changed members are written back
 before the next member access, raw-memory access, `SYS` call or statement.
 String members must be in the program's own memory.
+
+## CHAIN through the native SDL renderer (revision 5, operation 80)
+
+A compiled program has no interpreter to load a BASIC program into. On the
+native SDL route the renderer is BBCSDL itself, so `CHAIN name$` and
+`RUN name$` hand the run to it: after operation 80 succeeds, the renderer
+runs the chained program and the compiled program exits 0. The run's exit
+status is the chained program's (`QUIT n`), reported by the provider as
+`chained: {exitCode, signal}`. Bare `RUN` (restart with variables cleared) is
+refused at compile time, and CHAIN on any other route is refused as
+`unsupported-chain`.
+
+**Payload** (little-endian): flags (bit 0: HIMEM was changed), HIMEM−PAGE,
+27 words for `@%` and `A%`–`Z%`, `ERR`, the `REPORT$` length and bytes
+(≤ 255), a slot mask, and for each slot in the mask (bit 0 `@lib$` … bit 4
+`@cmd$`) its length word and its 256 slot bytes, then the name. With the
+host-string model active (any `PTR()`/`^` of a host string) all five slots
+are sent; otherwise only `@dir$` and `@cmd$`.
+
+**Renderer.** The dispatcher enters the program's directory and checks the
+file the way `osload` would (`OPENIN`; a missing or empty file is passed to
+`CHAIN` so the reference raises 214, 204, 253 or 189 itself). Errors before
+the hand-over are returned as the operation's error code and are trappable
+in the compiled program. It then applies HIMEM and the slots, answers 0,
+writes the statics, restores `ERR`/`REPORT$` with `ERROR` under a handler
+that chains, and executes `CHAIN`. A load error after the answer (the file
+changed between the check and the load) ends the renderer with `QUIT 70`.
+
+**Kept, as in `bbexec.c`:** `@%`, `A%`–`Z%`, HIMEM, `ERR`, `REPORT$`, the
+host strings, VDU state (the window, text cursor, colours and graphics state
+live in the renderer). **Not kept:** `ON` traps, as in the reference.
+**Refused at run time** (stderr `BASIC line N: CHAIN ...`, exit 1): an open
+file, `INSTALL`ed libraries, `REPORT$` longer than 255 bytes, a host string
+descriptor pointed outside its slot, a host `@dir$` or `@cmd$` longer than
+its 255-byte slot, and a name that does not fit in the 65,536-byte request.
+
+**Host strings in memory.** In hosted memory profile 1, `PTR(@dir$)`,
+`^@dir$` (and the other four) address the reference layout: 256-byte slots
+at PAGE−&500 (`@dir$`), −&400 (`@lib$`), −&300 (`@usr$`), −&200 (`@tmp$`) and
+−&100 (`@cmd$`), with each descriptor an {offset, length} pair. The slots are
+filled from the host values on first use; afterwards reads of the host
+strings come from the slots, so `$PTR(@dir$) = d$ : !(^@dir$+4) = LEN(d$)`
+changes `@dir$` exactly as in TouchIDE.
