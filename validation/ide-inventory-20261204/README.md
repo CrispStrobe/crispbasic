@@ -366,3 +366,54 @@ These depend on others:
 - The existing first refusals are W4 (SDLIDE 41:1 native, TouchIDE 9:4) and
   C2 PAGE/HIMEM on the other routes. Removing a single first refusal will not
   shorten this list noticeably.
+
+## Refresh on the integrated head (2026-12-04)
+
+`inventory.json` and `tables.md` were regenerated (full run, all 37 routes)
+on `work/ide-integrate-20261204`: the SYS head (3e9f4cd) plus the control
+(W7/W9), memory (W3), OS command (W1a/W5) and event (W6) branches. The
+results tables above describe the original receipt (fb763c3); the numbers
+below replace them. The integration record is
+[ide-integrate-20261204](../ide-integrate-20261204/README.md).
+
+| Program | native `native-bbcsdl` | `wasm32-wasi` | all routes (sum) |
+|---|---:|---:|---:|
+| SDLIDE | 834 → 466 | 1,046 → 829 | 25,810 → 18,108 (37 routes) |
+| TouchIDE | 406 → 118 | 513 → 378 | 16,543 → 11,446 (37 routes) |
+| dlglib | 471 → 359 | 437 → 401 | 908 → 760 |
+| script | 73 → 54 | 84 → 79 | 157 → 133 |
+| sortlib | 25 → 8 | 33 → 25 | 58 → 33 |
+| stringlib | 25 → 3 | 29 → 15 | 54 → 18 |
+| utf8lib | 10 → 0 | 14 → 11 | 24 → 11 |
+| fnusing | 9 → 0 | 13 → 12 | 22 → 12 |
+
+Groups on native `native-bbcsdl` (SDLIDE / TouchIDE / libraries, before →
+after); groups that were and remain 0 are omitted:
+
+| Group | SDLIDE | TouchIDE | Libs |
+|---|---|---|---|
+| library PROC/FN (needs INSTALL) | 296 → 300 | 17 → 17 | 0 → 0 |
+| system variable read | 155 → 119 | 91 → 60 | 131 → 123 |
+| system variable assignment | 14 → 14 | 24 → 23 | 36 → 36 |
+| SYS call / `SYS()` query | 62 → 0 | 47 → 0 | 46 → 0 |
+| SYS refusals by the provider (`unsupported-sys-call`) | 0 → 6 | 0 → 1 | 0 → 29 |
+| indirection operator | 64 → 0 | 80 → 0 | 87 → 4 |
+| address-of `^` / `PTR()` | 18 → 0 | 15 → 0 | 53 → 0 |
+| raw layout (`unsupported-raw-memory`, interpreter memory) | 4 → 5 | 0 → 2 | 14 → 44 |
+| OSCLI / star command | 94 → 4 | 71 → 0 | 24 → 0 |
+| event handler | 35 → 0 | 4 → 0 | 1 → 0 |
+| `RESTORE LOCAL` in a FN with RETURN parameters | 0 → 0 | 0 → 2 | 0 → 1 |
+| record/control, `THEN;`, DEF markers, shared bodies | 39 → 0 | 23 → 0 | 33 → 0 |
+| file I/O (GET$# BY/TO) | 7 → 0 | 7 → 0 | 0 → 0 |
+| EVAL | 4 → 4 | 4 → 4 | 0 → 1 |
+| INSTALL / CALL / CHAIN | 8 → 8 | 5 → 5 | 0 → 0 |
+| indirect PROC/FN call, `@`-suffixed names | 0 → 0 | 0 → 0 | 76 → 76 |
+| secondary diagnostics | 22 → 0 | 11 → 0 | 107 → 105 |
+
+Some refusals became visible only because the statements that hid them now
+compile (more library calls in SDLIDE, raw structure layouts in dlglib,
+provider refusals of SYS arguments). The first refusal per route is in
+[the integrated audit](../ide-integrate-20261204/ide-audit.json): SDLIDE
+native/native-bbcsdl stops at 137:27 (`EVAL`), TouchIDE native/native-bbcsdl
+at 13:22 (`SYS "SDL_PushEvent", ev{}`, a structure argument); the other 36
+routes are unchanged (SDLIDE 17:1 PAGE/HIMEM, TouchIDE 9:4 SYS).

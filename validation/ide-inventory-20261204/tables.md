@@ -11,78 +11,62 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 834 | 0 |  |
-| pico/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-uno/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-nano/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-mega/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| atmega168p/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| wasm32-wasi/binary64 | 1046 | 240 |  |
-| wasm32-brickwright/binary64 | 1046 | 240 |  |
-| microbit-v2/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp8266/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| stm32/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| pybadge/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32-c3/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32-s3/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| rp2040-sram/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| riscv32/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lx386/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lxthumb2/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lxppc/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lx68k/binary64 | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| cpm8080/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| cpmz80/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| msdos/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| unixv7/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| eater6502/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbct/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbctiny/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbct6502/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| stc89c52rc/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| ataritos/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| amigacpm/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| fuzix6303/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| em44/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| em22/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bk10dx/portable-integer | 666 | 169 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| native/binary64 | 906 | 74 |  |
+| native/native-bbcsdl | 466 | 0 |  |
+| pico/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-uno/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-nano/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-mega/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| atmega168p/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| wasm32-wasi/binary64 | 829 | 374 |  |
+| wasm32-brickwright/binary64 | 829 | 374 |  |
+| microbit-v2/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp8266/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| stm32/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| pybadge/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32-c3/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32-s3/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| rp2040-sram/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| riscv32/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lx386/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lxthumb2/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lxppc/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lx68k/binary64 | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| cpm8080/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| cpmz80/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| msdos/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| unixv7/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| eater6502/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbct/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbctiny/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbct6502/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| stc89c52rc/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| ataritos/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| amigacpm/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| fuzix6303/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| em44/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| em22/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bk10dx/portable-integer | 464 | 308 | 13:10 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| native/binary64 | 672 | 216 |  |
 
-### Compiler refusals on native/native-bbcsdl: 834
+### Compiler refusals on native/native-bbcsdl: 466
 
 | Group | Phase | Count |
 |---|---|---:|
-| library PROC/FN (needs INSTALL) | P20-C4 | 296 |
-| system variable read | P20-C2 | 155 |
-| indirection operator | P20-C2 | 64 |
-| OSCLI command | P20-C5 | 62 |
-| SYS call | P20-C3 | 60 |
-| event handler | P20-C6 | 35 |
-| star command | P20-C5 | 32 |
-| address-of ^ | P20-C2 | 18 |
-| record/control form | P20-C6 | 16 |
+| library PROC/FN (needs INSTALL) | P20-C4 | 300 |
+| system variable read | P20-C2 | 119 |
 | system variable assignment | P20-C2 | 14 |
-| DEF section marker (not PROC/FN) | P20-C6 | 12 |
-| secondary: orphaned block keyword | secondary | 9 |
-| secondary: own DEF was refused | secondary | 8 |
-| file I/O | P20-C5 | 7 |
-| THEN; / empty-statement form | P20-C6 | 7 |
 | INSTALL | P20-C4 | 6 |
-| secondary: arity after duplicate DEF | secondary | 5 |
+| language form: unsupported-sys-call | unassigned | 6 |
+| interpreter memory / raw layout | P20-C2 | 5 |
 | EVAL | P20-C4 | 4 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
-| shared-body or unterminated DEF | P20-C6 | 4 |
-| interpreter memory / raw layout | P20-C2 | 4 |
-| language form: syntax | unassigned | 3 |
+| star command | P20-C5 | 4 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 3 |
 | CALL/USR | P20-C3 | 2 |
-| duplicate DEF | P20-C4 | 2 |
-| SYS() availability query | P20-C3 | 2 |
+| language form: syntax | unassigned | 2 |
 | PROC/FN reference as value (callback) | P20-C3 | 1 |
-| language form: unsupported-array-swap | unassigned | 1 |
-| language form: unsupported-array-initializer | unassigned | 1 |
 
-#### library PROC/FN (needs INSTALL) (P20-C4): 296
+#### library PROC/FN (needs INSTALL) (P20-C4): 300
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -90,10 +74,10 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_getdlgitemtext [dlglib]` | 19 | 1860:9, 1861:9, 1916:6, 1930:9, 1958:10, 2018:14, 2019:14, 2266:9, 2267:10, 2268:9, 3071:6, 3072:6, 3100:6, 3115:4, 3121:6, 3129:6, 3132:20, 3166:6, 3168:6 | `find$ = FN_getdlgitemtext(dlg%, 103)` |
 | `PROC_static [dlglib]` | 18 | 376:1, 377:1, 387:1, 388:1, 396:1, 404:1, 405:1, 416:1, 418:1, 420:1, 427:1, 440:1, 446:1, 447:1, 448:1, 449:1, 450:1, 4890:1 | `PROC_static(FileDlg%, "Folder:", 101, 3, 5, 35, 10, SS_RIGHT)` |
 | `PROC_setdlgitemtext [dlglib]` | 13 | 1511:1, 1846:1, 1953:1, 2336:1, 3038:1, 3052:1, 3064:1, 3110:1, 3125:1, 3156:1, 3171:1, 3174:1, 4930:1 | `PROC_setdlgitemtext(FileDlg%, 104, "")` |
+| `FN_lower [stringlib]` | 12 | 3043:4, 3076:42, 3077:42, 3215:6, 3347:16, 3352:16, 3601:4, 4024:20, 4832:6, 4836:10, 4848:6, 4853:10 | `IF FN_lower(RIGHT$(CurrentFile$, 4)) = ".bbc" OR CurrentFile$ = "" THEN` |
 | `FN_stringwidth [dlglib]` | 12 | 2717:6, 2719:6, 2722:6, 2762:6, 2763:6, 4102:6, 4115:6, 4287:20, 4288:20, 4289:20, 4290:20, 4322:6 | `N% = FN_stringwidth(LEFT$(a$,T%-1))` |
 | `PROC_closedialog [dlglib]` | 12 | 1887:1, 1902:1, 1965:1, 2026:1, 2031:1, 2272:1, 2294:1, 2338:1, 2349:1, 3074:1, 3080:1, 4934:1 | `PROC_closedialog(dlg%)` |
 | `FN_isdlgitemchecked [dlglib]` | 11 | 1862:4, 1863:4, 2020:11, 2329:4, 2371:4, 3076:4, 3077:4, 3096:10, 3105:4, 3147:10, 3151:10 | `IF FN_isdlgitemchecked(dlg%, 105) FindFlags% OR= &10000` |
-| `FN_lower [stringlib]` | 11 | 3043:4, 3076:42, 3077:42, 3215:6, 3347:16, 3352:16, 4024:20, 4832:6, 4836:10, 4848:6, 4853:10 | `IF FN_lower(RIGHT$(CurrentFile$, 4)) = ".bbc" OR CurrentFile$ = "" THEN` |
 | `FN_newdialog [dlglib]` | 10 | 372:12, 386:13, 395:12, 403:12, 415:12, 426:13, 439:12, 445:13, 454:12, 4889:6 | `FileDlg% = FN_newdialog("Load File", 200, 200)` |
 | `PROC_checkdlgitem [dlglib]` | 10 | 2314:1, 2315:1, 2316:1, 2317:1, 2318:1, 2319:1, 3057:1, 3058:1, 3059:1, 3060:1 | `PROC_checkdlgitem(ColorDlg%, 101, 0)` |
 | `PROC_radiobutton [dlglib]` | 10 | 374:1, 375:1, 378:1, 379:1, 429:1, 430:1, 431:1, 432:1, 433:1, 434:1 | `PROC_radiobutton(FileDlg%, "Tokenised", 106, 4, 185, 50, 11, 0)` |
@@ -107,6 +91,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_enabledlgitem [dlglib]` | 7 | 1847:1, 1848:1, 1849:1, 1919:1, 1920:1, 1921:1, 3141:1 | `PROC_enabledlgitem(dlg%, 1, TRUE)` |
 | `PROC_getdlgrect [dlglib]` | 7 | 1853:1, 1857:1, 2265:1, 2326:1, 3070:1, 4905:1, 4928:1 | `PROC_getdlgrect(dlg%, X%, Y%, W%, H%)` |
 | `PROC_setptr [dlglib]` | 7 | 4622:1, 4662:1, 4663:1, 4665:1, 4666:1, 4667:1, 4701:1 | `PROC_setptr(new{}, new%%)` |
+| `FN_instrr [stringlib]` | 5 | 3209:6, 3210:16, 3491:6, 3492:6, 3492:48 | `C% = FN_instrr(d$, "/", 0) : IF C% IF MID$(d$, C% - 1, 1) = "/" C% -= 1` |
 | `PROC_checkbox [dlglib]` | 5 | 391:1, 398:1, 399:1, 408:1, 409:1 | `PROC_checkbox(RenumDlg%, "Remove unused line numbers", 105, 8, 42, 120, 12, 0)` |
 | `PROC_drawscrollbar [dlglib]` | 5 | 2920:1, 3735:1, 3736:1, 3865:1, 3866:1 | `PROC_drawscrollbar(0, sb{})` |
 | `PROC_listbox [dlglib]` | 5 | 384:1, 417:1, 419:1, 421:1, 455:1 | `PROC_listbox(FileDlg%, "", IDlistbox%, 5, 18, 190, 146, WS_VSCROLL)` |
@@ -120,7 +105,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_setdialogtitle [dlglib]` | 3 | 3037:1, 3051:1, 4931:1 | `PROC_setdialogtitle(FileDlg%, t$)` |
 | `PROC_setdlgitemrect [dlglib]` | 3 | 4744:1, 4920:1, 4927:1 | `PROC_setdlgitemrect(Compare%, 400, X%, Y%, \` |
 | `FN_ansi_to_utf8 [utf8lib]` | 2 | 1480:32, 1681:22 | `IF BB4W% IF Unicode% THEN k$ = FN_ansi_to_utf8(k$)` |
-| `FN_instrr [stringlib]` | 2 | 3209:6, 3210:16 | `C% = FN_instrr(d$, "/", 0) : IF C% IF MID$(d$, C% - 1, 1) = "/" C% -= 1` |
 | `FN_polldialog [dlglib]` | 2 | 4723:4, 4749:7 | `IF FN_polldialog(Compare%, 9, click%())` |
 | `FN_utf8_to_ansi [utf8lib]` | 2 | 1479:32, 1722:22 | `IF BB4W% OR Unicode% ELSE k$ = FN_utf8_to_ansi(k$)` |
 | `PROC_setdlgfocus [dlglib]` | 2 | 2378:26, 2393:1 | `IF Palette%(R%, C%) = P% PROC_setdlgfocus(D%, 200 + R%*10 + C%)` |
@@ -132,132 +116,14 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_scriptsel [script]` | 1 | 3876:1 | `PROC_scriptsel(a$, Script$(S%), S% >> 4, ax%, cx%, Darkmode%)` |
 | `PROC_setdialogpalette [dlglib]` | 1 | 4887:1 | `PROC_setdialogpalette(Darkmode%)` |
 
-#### system variable read (P20-C2): 155
+#### system variable read (P20-C2): 119
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu%` | 92 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
-| `@tmp$` | 16 | 363:13, 366:13, 472:8, 1175:13, 1550:9, 1552:9, 1663:13, 1986:12, 1990:62, 2163:12, 2409:12, 2471:13, 3202:13, 3274:14, 3619:6, 3710:14 | `F% = OPENIN(@tmp$ + "bbfile.vdu")` |
-| `@lib$` | 10 | 52:17, 53:18, 319:13, 1981:39, 2251:57, 2289:20, 2408:39, 3063:24, 3173:59, 3580:27 | `GUIFont$ = """"+@lib$+"DejaVuSans"",12"` |
-| `@platform%` | 10 | 54:6, 59:4, 152:17, 1566:17, 1718:17, 3397:10, 3452:6, 3466:6, 4621:17, 4821:17 | `CASE @platform% AND &F OF` |
+| `@vdu%` | 98 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2584:60, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
+| `@vdu{}` | 8 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4938:44, 4939:13 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
 | `@size{}` | 7 | 2654:14, 2654:32, 2655:14, 2655:32, 2682:12, 2693:15, 2693:29 | `IF V% + P% > @size.x% * 2 V% = @size.x% * 2 - P%` |
-| `@vdu{}` | 7 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4939:13 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
 | `@char{}` | 6 | 2653:45, 2657:21, 2673:43, 2683:24, 2692:22, 4902:17 | `t$ = " " + t$ + " " : P% = WIDTH(t$) : H% = @char.y% * 3` |
-| `@dir$` | 4 | 312:26, 1214:31, 1216:31, 1998:13 | `IF addin$ <> "" addin$ = @dir$ + addin$ + ".bbc"` |
-| `@cmd$` | 1 | 117:8 | `Cmd$ = @cmd$ : C% = INSTR(Cmd$, "-hidden")` |
-| `@hwnd%` | 1 | 1288:53 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
-| `@usr$` | 1 | 140:12 | `IniFile$ = @usr$ + "sdlide.ini"` |
-
-#### indirection operator (P20-C2): 64
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 28 | 3890:6, 3903:7, 3904:6, 3929:6, 3962:6, 3976:6, 3986:4, 3988:7, 3989:6, 3994:47, 3995:45, 4011:9, 4039:6, 4069:6, 4070:6, 4070:46, 4085:6, 4086:6, 4086:46, 4144:4, 4144:24, 4154:4, 4155:33, 4169:4, 4170:4, 4171:4, 4172:7, 4767:33 | `CASE ?p%% OF` |
-| `binary ?/! (assignment target)` | 19 | 1405:4, 1405:20, 1408:4, 1408:16, 1453:4, 1453:20, 1456:4, 1456:16, 1746:4, 1747:4, 1753:4, 1753:16, 1795:4, 1796:4, 1805:4, 1805:16, 2059:4, 2060:4, 2061:4 | `p%%!0 = p%%!8 : p%%!4 = p%%!12` |
-| `!` | 6 | 152:64, 461:73, 926:33, 1718:47, 2037:13, 4621:49 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
-| `$` | 4 | 1671:38, 1719:6, 3277:40, 4201:41 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-| `binary ?/! (operand)` | 4 | 2047:9, 2048:33, 2049:33, 3953:9 | `c& = t%%?1` |
-| `statement-level $/!/? store` | 2 | 478:63, 4170:22 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%` |
-| `] (64-bit)` | 1 | 152:45 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
-
-#### OSCLI command (P20-C5): 62
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `FONT` | 33 | 191:1, 195:1, 345:1, 453:1, 1839:1, 1888:1, 1894:1, 1904:1, 1947:1, 1966:1, 2010:1, 2085:1, 2228:1, 2274:1, 2276:1, 2279:1, 2296:1, 2309:1, 2339:1, 2341:1, 2351:1, 2547:1, 2550:1, 2708:1, 2861:1, 2876:1, 3014:1, 3030:1, 3082:1, 4275:7, 4307:1, 4756:1, 4886:1 | `OSCLI "FONT " + newGUIFont$` |
-| `CD` | 6 | 1592:1, 1594:1, 3104:1, 3217:1, 3218:1, 3582:1 | `OSCLI "cd """ + LEFT$(Recent$(1), F%-1) + """"` |
-| `DEL` | 5 | 1996:12, 3286:1, 3293:1, 4953:1, 4958:1 | `WAIT 100 : OSCLI "del """ + bbcfile$ + """"` |
-| `DISPLAY` | 4 | 2697:1, 2862:1, 3015:1, 4752:1 | `OSCLI "DISPLAY """ + @tmp$ + "tooltip" + Session$ + """" + STR$V% + "," + STR$W%` |
-| `SPOOL` | 4 | 349:1, 355:1, 3190:1, 3621:1 | `OSCLI "spool """ + @tmp$ + "bbfile.vdu"""` |
-| `DELETE` | 3 | 64:1, 65:1, 1574:1 | `OSCLI "DELETE """ + @tmp$ + "sdldebug.dat"""` |
-| `RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
-| `GSAVE` | 2 | 473:1, 4740:1 | `OSCLI "gsave """ + bmp$ + """ 0, 0, 32, 32"` |
-| `(computed)` | 1 | 3191:1 | `OSCLI dircmd$` |
-| `KEY` | 1 | 332:22 | `IF macro$ <> "" THEN OSCLI "KEY " + STR$i% + " " + macro$` |
-
-#### SYS call (P20-C3): 60
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SDL_memcpy` | 4 | 4883:61, 4884:60, 4938:26, 4940:61 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", pal{}, @hpal` |
-| `WinExec` | 3 | 1995:1, 3454:1, 3468:1 | `SYS "WinExec", """" + @lib$ + "../bbcwin6.exe"" -c """ + bbcfile$ + """", 0` |
-| `CloseClipboard` | 2 | 1690:1, 1715:1 | `SYS "CloseClipboard"` |
-| `GetPaletteEntries` | 2 | 461:10, 4883:10 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE savpal% = !@hpal%` |
-| `GetProcAddress` | 2 | 4806:1, 4815:1 | `SYS "GetProcAddress", msvcrt%, "malloc" TO malloc%` |
-| `GlobalLock` | 2 | 1684:1, 1708:1 | `SYS "GlobalLock", H% TO T%` |
-| `GlobalUnlock` | 2 | 1686:1, 1713:1 | `SYS "GlobalUnlock", H%` |
-| `LoadLibraryA` | 2 | 4805:1, 4814:1 | `SYS "LoadLibraryA", "MSVCRT.DLL" TO msvcrt%` |
-| `OpenClipboard` | 2 | 1687:1, 1705:1 | `SYS "OpenClipboard", @hwnd%` |
-| `SDL_GetWindowFlags` | 2 | 1289:14, 1616:1 | `IF NOT BB4W% SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO K% : IF (K% AND &200)=0 ENDPROC` |
-| `SDL_SetWindowTitle` | 2 | 49:1, 3484:1 | `SYS "SDL_SetWindowTitle", @hwnd%, Title$, @memhdc%` |
-| `SetPaletteEntries` | 2 | 478:10, 4940:10 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%` |
-| `SetWindowText` | 2 | 41:1, 3482:1 | `SYS "SetWindowText", @hwnd%, Title$` |
-| `system` | 2 | 3470:1, 3472:1 | `SYS "system", "xdg-open " + url$ + "&"` |
-| `WideCharToMultiByte` | 2 | 1709:1, 1711:1 | `SYS "WideCharToMultiByte", CP_UTF8, 0, T%, -1, FALSE, 0, FALSE, FALSE TO I%` |
-| `(computed: FNfree)` | 1 | 4702:36 | `IF link%% < PAGE OR link%% > HIMEM SYS FNfree, link%%` |
-| `(computed: FNmalloc)` | 1 | 4620:1 | `SYS FNmalloc, DIM(edit{}) TO new%%` |
-| `DeleteObject` | 1 | 4936:22 | `IF BB4W% IF @vdu.hr% SYS "DeleteObject", @vdu.hr%` |
-| `EmptyClipboard` | 1 | 1688:1 | `SYS "EmptyClipboard"` |
-| `emscripten_run_script_string` | 1 | 3474:1 | `SYS "emscripten_run_script_string", "window.open(""" + url$ + """, ""_blank"")", @memhdc%` |
-| `GetClipboardData` | 1 | 1706:1 | `SYS "GetClipboardData", 13 TO H%` |
-| `GetForegroundWindow` | 1 | 1288:10 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
-| `GlobalAlloc` | 1 | 1683:1 | `SYS "GlobalAlloc", &2000, 2*LEN(a$)+2 TO H%` |
-| `IsClipboardFormatAvailable` | 1 | 3396:1 | `SYS "IsClipboardFormatAvailable", 1 TO F%` |
-| `IsZoomed` | 1 | 1614:1 | `SYS "IsZoomed", @hwnd% TO maximized%` |
-| `MultiByteToWideChar` | 1 | 1685:1 | `SYS "MultiByteToWideChar", CP_UTF8, 0, a$, -1, T%, LEN(a$)+1` |
-| `QueryPerformanceCounter` | 1 | 42:1 | `SYS "QueryPerformanceCounter", ^N%%` |
-| `SDL_CaptureMouse` | 1 | 1270:14 | `IF NOT BB4W% SYS "SDL_CaptureMouse", Dragging% <> 0, @memhdc%` |
-| `SDL_free` | 1 | 1720:1 | `SYS "SDL_free", t%%` |
-| `SDL_GetClipboardText` | 1 | 1717:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_GetPerformanceCounter` | 1 | 50:1 | `SYS "SDL_GetPerformanceCounter" TO N%%` |
-| `SDL_HasClipboardText` | 1 | 3398:1 | `SYS "SDL_HasClipboardText" TO F%` |
-| `SDL_MaximizeWindow` | 1 | 166:1 | `SYS "SDL_MaximizeWindow", @hwnd% : WAIT 10` |
-| `SDL_SetClipboardText` | 1 | 1692:1 | `SYS "SDL_SetClipboardText", a$` |
-| `SDL_SetHint` | 1 | 60:1 | `SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", "linear"` |
-| `SelectObject` | 1 | 4939:22 | `IF BB4W% IF @vdu.hf% SYS "SelectObject", @memhdc%, @vdu.hf%` |
-| `SendMessage` | 1 | 4941:10 | `IF BB4W% SYS "SendMessage", @hwnd%, &402, 0, 0 : REM Update caret shape` |
-| `SetClipboardData` | 1 | 1689:1 | `SYS "SetClipboardData", 13, H%` |
-| `SetStretchBltMode` | 1 | 47:1 | `SYS "SetStretchBltMode", @memhdc%, 4` |
-| `ShellExecute` | 1 | 3464:1 | `SYS "ShellExecute", @hwnd%, "open", url$, 0, 0, 1` |
-| `ShellExecuteA` | 1 | 1569:1 | `SYS "ShellExecuteA", @hwnd%, "print", file$, 0, 0, 0` |
-| `ShowWindow` | 1 | 164:1 | `SYS "ShowWindow", @hwnd%, SW_MAXIMIZE` |
-
-#### event handler (P20-C6): 35
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 13 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
-#### star command (P20-C5): 32
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `*REFRESH` | 24 | 990:1, 1013:1, 1014:1, 1886:1, 1900:1, 1955:1, 2025:1, 2030:1, 2152:1, 2271:1, 2292:1, 2337:1, 2347:1, 2742:1, 2794:1, 2858:1, 2897:1, 2970:1, 3723:1, 3766:1, 3767:1, 4277:1, 4303:1, 4304:1 | `*REFRESH OFF` |
-| `*SPOOL` | 3 | 361:1, 3193:1, 3625:1 | `*spool` |
-| `*LOWERCASE` | 2 | 4179:20, 4211:1 | `IF Lowercase% THEN *lowercase` |
-| `*CD` | 1 | 3623:1 | `*cd` |
-| `*FONT` | 1 | 4935:10 | `VDU 26 : *FONT` |
-| `*TIMER` | 1 | 699:1 | `*TIMER 100` |
-
-#### address-of ^ (P20-C2): 18
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(...) address` | 14 | 2046:10, 3886:10, 3952:10, 4066:10, 4074:10, 4082:10, 4090:10, 4142:10, 4153:14, 4153:25, 4166:10, 4173:34, 4766:14, 4766:25 | `t%% = PTR(a$) + R% - 1` |
-| `^` | 4 | 1401:7, 1449:7, 1744:7, 1793:7 | `p%% = ^Buffer$(CaretY%)` |
-
-#### record/control form (P20-C6): 16
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 8 | 2688:1, 2730:1, 2887:1, 3725:1, 3728:1, 3740:1, 3745:1, 3748:1 | `OSCLI "GSAVE """ + @tmp$ + "tooltip" + Session$ + """" + STR$V% + "," + STR$W% + \` |
-| `ON ERROR LOCAL is only valid inside PROC or FN` | 4 | 63:1, 190:1, 194:1, 3622:1 | `ON ERROR LOCAL IF FALSE THEN` |
-| `function result outside FN` | 3 | 2590:19, 2612:19, 3630:1 | `IF ay% = cy% THEN = FALSE` |
-| `LOCAL is only valid inside PROC or FN` | 1 | 3618:1 | `LOCAL F%, a$, f$` |
 
 #### system variable assignment (P20-C2): 14
 
@@ -265,40 +131,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `@vdu{}` | 11 | 3794:13, 3794:36, 3830:1, 3831:1, 3869:1, 4419:13, 4419:36, 4438:1, 4885:1, 4885:16, 4937:1 | `IF Unicode% @vdu.m.c& OR= &80 ELSE @vdu.m.c& AND= &7F` |
 | `@vdu%` | 3 | 4110:1, 4822:40, 4824:40 | `@vdu%!64 = C%` |
-
-#### DEF section marker (not PROC/FN) (P20-C6): 12
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF __label__` | 12 | 1028:5, 1325:5, 1492:5, 1494:5, 1654:5, 1974:5, 2171:5, 2396:5, 2493:5, 2557:6, 2701:5, 3250:5 | `DEF ___Event_Handlers___` |
-
-#### secondary: orphaned block keyword (secondary): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 5 | 700:68, 1016:1, 1053:1, 1394:1, 3816:1 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-| `statement ENDIF is outside the compiled subset` | 4 | 66:1, 193:1, 197:1, 3624:1 | `ENDIF : RESTORE ERROR` |
-
-#### secondary: own DEF was refused (secondary): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROCdebug` | 3 | 668:11, 844:11, 2487:1 | `IF dashD% PROCdebug` |
-| `PROCprofile` | 2 | 669:11, 845:11 | `IF dashP% PROCprofile` |
-| `PROCrun` | 2 | 667:11, 843:15 | `IF dashR% PROCrun` |
-| `PROCreplace` | 1 | 823:14 | `WHEN 18,329: PROCreplace   : KeepSelection% = TRUE` |
-
-#### file I/O (P20-C5): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `GET$#ch BY/TO` | 7 | 364:19, 367:19, 1667:27, 3525:32, 3529:44, 4789:56, 4857:14 | `BBfile$ = GET$#F% BY EXT#F%` |
-
-#### THEN; / empty-statement form (P20-C6): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 7 | 988:22, 1050:45, 1387:21, 1394:43, 3397:38, 3814:33, 4023:21 | `ELSE IF Refresh% THEN;` |
 
 #### INSTALL (P20-C4): 6
 
@@ -311,12 +143,22 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `stringlib` | 1 | 144:1 | `INSTALL @lib$ + "stringlib"` |
 | `utf8lib` | 1 | 148:1 | `INSTALL @lib$ + "utf8lib"` |
 
-#### secondary: arity after duplicate DEF (secondary): 5
+#### language form: unsupported-sys-call (unassigned): 6
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `PROCload expects 0 argument(s)` | 4 | 665:13, 913:1, 1519:1, 1535:1 | `IF Cmd$<>"" PROCload(Cmd$, nLines%, MaxLen%, FALSE)` |
-| `FNsave expects 0 argument(s)` | 1 | 1581:6 | `R% = FNsave(CurrentFile$)` |
+| `SYS "system" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's` | 2 | 3470:5, 3472:5 | `SYS "system", "xdg-open " + url$ + "&"` |
+| `SYS "SDL_memcpy" argument 1 passes the structure pal{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4883:79 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", pal{}, @hpal` |
+| `SYS "SDL_memcpy" argument 1 passes the structure rc{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4884:78 | `IF NOT BB4W% IF @vdu.hr% THEN LOCAL rc{} : DIM rc{0%(3)} : SYS "SDL_memcpy", rc{}, @vdu.hr` |
+| `SYS "SDL_memcpy" argument 2 passes the structure pal{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4940:87 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", @hpal%, pal{` |
+| `SYS "SDL_memcpy" argument 2 passes the structure rc{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4938:54 | `IF NOT BB4W% IF @vdu.hr% SYS "SDL_memcpy", @vdu.hr%, rc{}, 16` |
+
+#### interpreter memory / raw layout (P20-C2): 5
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `structure raw memory addresses are unsupported` | 4 | 4664:7, 4668:13, 4677:7, 4700:10 | `WHILE ahead{}` |
+| `DIM(struct{}) raw byte-size layout is unsupported` | 1 | 4620:15 | `SYS FNmalloc, DIM(edit{}) TO new%%` |
 
 #### EVAL (P20-C4): 4
 
@@ -324,36 +166,20 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `EVAL` | 4 | 137:27, 3173:23, 4201:4, 4839:44 | `IF ASC(Cmd$) = &22 Cmd$ = EVAL(Cmd$)` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 4
+#### star command (P20-C5): 4
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
+| `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 3
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `@char.x%` | 1 | 4882:7 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
 | `@vdu%!64` | 1 | 3722:7 | `LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%` |
 | `$^b&(0)` | 1 | 1671:22 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-| `$$Accs%%` | 1 | 1090:27 | `DEF PROCtimer(F%) : LOCAL $$Accs%% : REM For tokenizer` |
-
-#### shared-body or unterminated DEF (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROCdebug : LOCAL debug%, imm% : deb` | 1 | 2404:1 | `DEF PROCdebug : LOCAL debug%, imm% : debug% = TRUE` |
-| `DEF PROCprofile : LOCAL debug%, imm% : d` | 1 | 2403:1 | `DEF PROCprofile : LOCAL debug%, imm% : debug% = 1` |
-| `DEF PROCreplace : LOCAL dlg% : dlg% = Re` | 1 | 1826:1 | `DEF PROCreplace : LOCAL dlg% : dlg% = ReplDlg%` |
-| `DEF PROCrun : LOCAL debug%, imm%` | 1 | 2405:1 | `DEF PROCrun : LOCAL debug%, imm%` |
-
-#### interpreter memory / raw layout (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `structure raw memory addresses are unsupported` | 4 | 4664:7, 4668:13, 4677:7, 4700:10 | `WHILE ahead{}` |
-
-#### language form: syntax (unassigned): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `unexpected PROCerror after statement` | 1 | 701:23 | `ON ERROR ON ERROR OFF PROCerror(ERR, REPORT$) : PROCcleanup : QUIT` |
 
 #### CALL/USR (P20-C3): 2
 
@@ -361,19 +187,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
 
-#### duplicate DEF (P20-C4): 2
+#### language form: syntax (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `FNsave` | 1 | 3592:1 | `DEF FNsave(file$)` |
-| `PROCload` | 1 | 3488:1 | `DEF PROCload(file$, RETURN nl%, RETURN ml%, in%)` |
-
-#### SYS() availability query (P20-C3): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SDL_free` | 1 | 4810:21 | `IF NOT BB4W% THEN = SYS("SDL_free")` |
-| `SDL_malloc` | 1 | 4801:21 | `IF NOT BB4W% THEN = SYS("SDL_malloc")` |
+| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
 
 #### PROC/FN reference as value (callback) (P20-C3): 1
 
@@ -381,54 +199,29 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
 
-#### language form: unsupported-array-swap (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset` | 1 | 720:1 | `SWAP click%(),Click%()` |
-
-#### language form: unsupported-array-initializer (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `the first array initializer requires parentheses around a user function call` | 1 | 2584:12 | `Click%() = FNmenu(IDPOPUP, menu$(), menu%(), X%, Y%), I% * @vdu%!220 * 2, 0` |
-
-### Compiler refusals on wasm32-wasi/binary64: 1046
+### Compiler refusals on wasm32-wasi/binary64: 829
 
 | Group | Phase | Count |
 |---|---|---:|
-| library PROC/FN (needs INSTALL) | P20-C4 | 295 |
-| file I/O | P20-C5 | 173 |
-| system variable read | P20-C2 | 145 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 71 |
-| indirection operator | P20-C2 | 63 |
-| OSCLI command | P20-C5 | 62 |
-| SYS call | P20-C3 | 59 |
-| event handler | P20-C6 | 35 |
-| star command | P20-C5 | 32 |
-| record/control form | P20-C6 | 16 |
+| library PROC/FN (needs INSTALL) | P20-C4 | 299 |
+| file I/O | P20-C5 | 159 |
+| system variable read | P20-C2 | 117 |
+| interpreter memory / raw layout | P20-C2 | 89 |
+| 64-bit integer (%%) on binary64 route | P20-C2 | 66 |
+| language form: unsupported-sys-call | unassigned | 61 |
 | system variable assignment | P20-C2 | 14 |
-| DEF section marker (not PROC/FN) | P20-C6 | 12 |
-| secondary: orphaned block keyword | secondary | 9 |
-| secondary: own DEF was refused | secondary | 8 |
-| THEN; / empty-statement form | P20-C6 | 7 |
-| interpreter memory / raw layout | P20-C2 | 6 |
 | INSTALL | P20-C4 | 6 |
-| secondary: arity after duplicate DEF | secondary | 5 |
 | EVAL | P20-C4 | 4 |
-| address-of ^ | P20-C2 | 4 |
-| shared-body or unterminated DEF | P20-C6 | 4 |
-| language form: syntax | unassigned | 3 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 3 |
+| star command | P20-C5 | 4 |
 | CALL/USR | P20-C3 | 2 |
-| duplicate DEF | P20-C4 | 2 |
-| SYS() availability query | P20-C3 | 2 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
+| language form: syntax | unassigned | 2 |
 | PROC/FN reference as value (callback) | P20-C3 | 1 |
-| language form: unsupported-array-swap | unassigned | 1 |
+| language form: unsupported-system-variable | unassigned | 1 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 
-#### library PROC/FN (needs INSTALL) (P20-C4): 295
+#### library PROC/FN (needs INSTALL) (P20-C4): 299
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -436,10 +229,10 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_getdlgitemtext [dlglib]` | 19 | 1860:9, 1861:9, 1916:6, 1930:9, 1958:10, 2018:14, 2019:14, 2266:9, 2267:10, 2268:9, 3071:6, 3072:6, 3100:6, 3115:4, 3121:6, 3129:6, 3132:20, 3166:6, 3168:6 | `find$ = FN_getdlgitemtext(dlg%, 103)` |
 | `PROC_static [dlglib]` | 18 | 376:1, 377:1, 387:1, 388:1, 396:1, 404:1, 405:1, 416:1, 418:1, 420:1, 427:1, 440:1, 446:1, 447:1, 448:1, 449:1, 450:1, 4890:1 | `PROC_static(FileDlg%, "Folder:", 101, 3, 5, 35, 10, SS_RIGHT)` |
 | `PROC_setdlgitemtext [dlglib]` | 13 | 1511:1, 1846:1, 1953:1, 2336:1, 3038:1, 3052:1, 3064:1, 3110:1, 3125:1, 3156:1, 3171:1, 3174:1, 4930:1 | `PROC_setdlgitemtext(FileDlg%, 104, "")` |
+| `FN_lower [stringlib]` | 12 | 3043:4, 3076:42, 3077:42, 3215:6, 3347:16, 3352:16, 3601:4, 4024:20, 4832:6, 4836:10, 4848:6, 4853:10 | `IF FN_lower(RIGHT$(CurrentFile$, 4)) = ".bbc" OR CurrentFile$ = "" THEN` |
 | `FN_stringwidth [dlglib]` | 12 | 2717:6, 2719:6, 2722:6, 2762:6, 2763:6, 4102:6, 4115:6, 4287:20, 4288:20, 4289:20, 4290:20, 4322:6 | `N% = FN_stringwidth(LEFT$(a$,T%-1))` |
 | `PROC_closedialog [dlglib]` | 12 | 1887:1, 1902:1, 1965:1, 2026:1, 2031:1, 2272:1, 2294:1, 2338:1, 2349:1, 3074:1, 3080:1, 4934:1 | `PROC_closedialog(dlg%)` |
 | `FN_isdlgitemchecked [dlglib]` | 11 | 1862:4, 1863:4, 2020:11, 2329:4, 2371:4, 3076:4, 3077:4, 3096:10, 3105:4, 3147:10, 3151:10 | `IF FN_isdlgitemchecked(dlg%, 105) FindFlags% OR= &10000` |
-| `FN_lower [stringlib]` | 11 | 3043:4, 3076:42, 3077:42, 3215:6, 3347:16, 3352:16, 4024:20, 4832:6, 4836:10, 4848:6, 4853:10 | `IF FN_lower(RIGHT$(CurrentFile$, 4)) = ".bbc" OR CurrentFile$ = "" THEN` |
 | `FN_newdialog [dlglib]` | 10 | 372:12, 386:13, 395:12, 403:12, 415:12, 426:13, 439:12, 445:13, 454:12, 4889:6 | `FileDlg% = FN_newdialog("Load File", 200, 200)` |
 | `PROC_checkdlgitem [dlglib]` | 10 | 2314:1, 2315:1, 2316:1, 2317:1, 2318:1, 2319:1, 3057:1, 3058:1, 3059:1, 3060:1 | `PROC_checkdlgitem(ColorDlg%, 101, 0)` |
 | `PROC_radiobutton [dlglib]` | 10 | 374:1, 375:1, 378:1, 379:1, 429:1, 430:1, 431:1, 432:1, 433:1, 434:1 | `PROC_radiobutton(FileDlg%, "Tokenised", 106, 4, 185, 50, 11, 0)` |
@@ -453,6 +246,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_enabledlgitem [dlglib]` | 7 | 1847:1, 1848:1, 1849:1, 1919:1, 1920:1, 1921:1, 3141:1 | `PROC_enabledlgitem(dlg%, 1, TRUE)` |
 | `PROC_getdlgrect [dlglib]` | 7 | 1853:1, 1857:1, 2265:1, 2326:1, 3070:1, 4905:1, 4928:1 | `PROC_getdlgrect(dlg%, X%, Y%, W%, H%)` |
 | `PROC_setptr [dlglib]` | 7 | 4622:1, 4662:1, 4663:1, 4665:1, 4666:1, 4667:1, 4701:1 | `PROC_setptr(new{}, new%%)` |
+| `FN_instrr [stringlib]` | 5 | 3209:6, 3210:16, 3491:6, 3492:6, 3492:48 | `C% = FN_instrr(d$, "/", 0) : IF C% IF MID$(d$, C% - 1, 1) = "/" C% -= 1` |
 | `PROC_checkbox [dlglib]` | 5 | 391:1, 398:1, 399:1, 408:1, 409:1 | `PROC_checkbox(RenumDlg%, "Remove unused line numbers", 105, 8, 42, 120, 12, 0)` |
 | `PROC_drawscrollbar [dlglib]` | 5 | 2920:1, 3735:1, 3736:1, 3865:1, 3866:1 | `PROC_drawscrollbar(0, sb{})` |
 | `PROC_listbox [dlglib]` | 5 | 384:1, 417:1, 419:1, 421:1, 455:1 | `PROC_listbox(FileDlg%, "", IDlistbox%, 5, 18, 190, 146, WS_VSCROLL)` |
@@ -466,7 +260,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_setdialogtitle [dlglib]` | 3 | 3037:1, 3051:1, 4931:1 | `PROC_setdialogtitle(FileDlg%, t$)` |
 | `PROC_setdlgitemrect [dlglib]` | 3 | 4744:1, 4920:1, 4927:1 | `PROC_setdlgitemrect(Compare%, 400, X%, Y%, \` |
 | `FN_ansi_to_utf8 [utf8lib]` | 2 | 1480:32, 1681:22 | `IF BB4W% IF Unicode% THEN k$ = FN_ansi_to_utf8(k$)` |
-| `FN_instrr [stringlib]` | 2 | 3209:6, 3210:16 | `C% = FN_instrr(d$, "/", 0) : IF C% IF MID$(d$, C% - 1, 1) = "/" C% -= 1` |
 | `FN_polldialog [dlglib]` | 2 | 4723:4, 4749:7 | `IF FN_polldialog(Compare%, 9, click%())` |
 | `FN_utf8_to_ansi [utf8lib]` | 2 | 1479:32, 1722:22 | `IF BB4W% OR Unicode% ELSE k$ = FN_utf8_to_ansi(k$)` |
 | `PROC_setdlgfocus [dlglib]` | 2 | 2378:26, 2393:1 | `IF Palette%(R%, C%) = P% PROC_setdlgfocus(D%, 200 + R%*10 + C%)` |
@@ -477,7 +270,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_scriptsel [script]` | 1 | 3876:1 | `PROC_scriptsel(a$, Script$(S%), S% >> 4, ax%, cx%, Darkmode%)` |
 | `PROC_setdialogpalette [dlglib]` | 1 | 4887:1 | `PROC_setdialogpalette(Darkmode%)` |
 
-#### file I/O (P20-C5): 173
+#### file I/O (P20-C5): 159
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -486,7 +279,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `BGET#F` | 18 | 1666:6, 2476:11, 3519:19, 3524:6, 3528:6, 3529:6, 3529:21, 3538:48, 3653:6, 3657:7, 3663:7, 3664:4, 3665:6, 3665:21, 4778:4, 4778:17, 4789:10, 4854:35 | `L% = BGET#F% : IF L% = 0 EXIT REPEAT` |
 | `GET$#ch BY/TO` | 18 | 364:11, 364:19, 367:11, 367:19, 1667:19, 1667:27, 3525:24, 3525:32, 3529:36, 3529:44, 3537:6, 3538:70, 3628:14, 4789:56, 4834:6, 4851:6, 4857:6, 4857:14 | `BBfile$ = GET$#F% BY EXT#F%` |
 | `BPUT#F` | 15 | 3275:1, 3277:1, 3602:1, 3603:1, 3604:1, 3605:1, 3713:1, 3713:14, 3713:32, 3713:51, 3714:1, 3714:14, 3714:32, 3714:51, 4861:23 | `BPUT#F%, SUM(f$());` |
-| `PTR` | 14 | 2046:7, 3886:7, 3952:7, 4066:7, 4074:7, 4082:7, 4090:7, 4142:7, 4153:11, 4153:22, 4166:7, 4173:31, 4766:11, 4766:22 | `t%% = PTR(a$) + R% - 1` |
 | `PTR#F` | 13 | 3538:13, 3538:27, 3654:14, 3656:1, 3658:1, 3664:21, 3667:1, 3669:1, 4850:6, 4854:18, 4854:52, 4858:1, 4861:7 | `IF a$="" IF PTR#F%>1 THEN PTR#F%=PTR#F%-2 : IF BGET#F%<>BGET#F% a$ = GET$#F%` |
 | `OPENIN` | 12 | 319:6, 363:6, 366:6, 1175:6, 1599:6, 1663:6, 2471:6, 3202:6, 3495:6, 3627:6, 4549:9, 4830:6 | `F% = OPENIN(@lib$ + "../examples/keywords.txt")` |
 | `INPUT` | 9 | 321:1, 321:18, 323:1, 1671:1, 3204:1, 4570:1, 4774:1, 4779:1, 4786:1 | `INPUT #F%,tip$ : INPUT #F%,tip$` |
@@ -499,130 +291,36 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `EOF#` | 1 | 4573:7 | `UNTIL EOF#file% OR N%=0` |
 | `OPENUP` | 1 | 4845:6 | `F% = OPENUP(f$)` |
 
-#### system variable read (P20-C2): 145
+#### system variable read (P20-C2): 117
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu%` | 92 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
-| `@platform%` | 10 | 54:6, 59:4, 152:17, 1566:17, 1718:17, 3397:10, 3452:6, 3466:6, 4621:17, 4821:17 | `CASE @platform% AND &F OF` |
-| `@lib$` | 9 | 52:17, 53:18, 1981:39, 2251:57, 2289:20, 2408:39, 3063:24, 3173:59, 3580:27 | `GUIFont$ = """"+@lib$+"DejaVuSans"",12"` |
+| `@vdu%` | 97 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
 | `@size{}` | 7 | 2654:14, 2654:32, 2655:14, 2655:32, 2682:12, 2693:15, 2693:29 | `IF V% + P% > @size.x% * 2 V% = @size.x% * 2 - P%` |
-| `@tmp$` | 7 | 472:8, 1550:9, 1552:9, 1986:12, 2163:12, 2409:12, 3619:6 | `bmp$ = @tmp$ + "cc" + Session$ + STR$row% + STR$col% + ".tmp.bmp"` |
 | `@vdu{}` | 7 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4939:13 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
 | `@char{}` | 6 | 2653:45, 2657:21, 2673:43, 2683:24, 2692:22, 4902:17 | `t$ = " " + t$ + " " : P% = WIDTH(t$) : H% = @char.y% * 3` |
-| `@dir$` | 4 | 312:26, 1214:31, 1216:31, 1998:13 | `IF addin$ <> "" addin$ = @dir$ + addin$ + ".bbc"` |
-| `@cmd$` | 1 | 117:8 | `Cmd$ = @cmd$ : C% = INSTR(Cmd$, "-hidden")` |
-| `@hwnd%` | 1 | 1288:53 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
-| `@usr$` | 1 | 140:12 | `IniFile$ = @usr$ + "sdlide.ini"` |
 
-#### 64-bit integer (%%) on binary64 route (P20-C2): 71
+#### interpreter memory / raw layout (P20-C2): 89
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 71 | 43:17, 51:17, 149:1, 152:36, 152:55, 1379:15, 1401:1, 1406:1, 1440:11, 1449:1, 1454:1, 1698:19, 1718:41, 1744:1, 1750:1, 1754:1, 1785:15, 1793:1, 1799:1, 1806:1, 2004:39, 2046:1, 2047:6, 2048:30, 2049:30, 3882:19, 3886:1, 3905:1, 3913:11, 3947:27, 3952:1, 3953:6, 3953:26, 3990:1, 4012:38, 4065:11, 4066:1, 4066:17, 4067:19, 4074:1, 4075:16, 4076:15, 4081:11, 4082:1, 4082:17, 4083:19, 4090:1, 4091:16, 4092:15, 4141:7, 4142:1, 4142:17, 4143:7, 4151:11, 4153:5, 4162:11, 4166:1, 4168:1, 4170:19, 4533:47, 4535:23, 4596:29, 4613:1, 4621:41, 4626:14, 4630:14, 4637:1, 4650:37, 4700:1, 4764:10, 4766:5 | `Session$ = STR$(N%% AND &7FFFFFF)` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 65 | 152:45, 152:64, 461:73, 478:63, 926:33, 1090:27, 1405:4, 1405:20, 1408:4, 1408:16, 1453:4, 1453:20, 1456:4, 1456:16, 1671:38, 1718:47, 1719:6, 1746:4, 1747:4, 1753:4, 1753:16, 1795:4, 1796:4, 1805:4, 1805:16, 2037:13, 2047:9, 2048:33, 2049:33, 2059:4, 2060:4, 2061:4, 3890:6, 3903:7, 3904:6, 3929:6, 3953:9, 3962:6, 3976:6, 3986:4, 3988:7, 3989:6, 3994:47, 3995:45, 4011:9, 4039:6, 4069:6, 4070:6, 4070:46, 4085:6, 4086:6, 4086:46, 4144:4, 4144:24, 4154:4, 4155:33, 4169:4, 4170:4, 4170:22, 4170:38, 4171:4, 4172:7, 4201:41, 4621:49, 4767:33 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 14 | 2046:7, 3886:7, 3952:7, 4066:7, 4074:7, 4082:7, 4090:7, 4142:7, 4153:11, 4153:22, 4166:7, 4173:31, 4766:11, 4766:22 | `t%% = PTR(a$) + R% - 1` |
+| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 1401:7, 1449:7, 1744:7, 1793:7 | `p%% = ^Buffer$(CaretY%)` |
+| `structure raw memory addresses are unsupported` | 4 | 4664:7, 4668:13, 4677:7, 4700:10 | `WHILE ahead{}` |
+| `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 17:1, 4702:13 | `HIMEM = PAGE + &1000000` |
 
-#### indirection operator (P20-C2): 63
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 28 | 3890:6, 3903:7, 3904:6, 3929:6, 3962:6, 3976:6, 3986:4, 3988:7, 3989:6, 3994:47, 3995:45, 4011:9, 4039:6, 4069:6, 4070:6, 4070:46, 4085:6, 4086:6, 4086:46, 4144:4, 4144:24, 4154:4, 4155:33, 4169:4, 4170:4, 4171:4, 4172:7, 4767:33 | `CASE ?p%% OF` |
-| `binary ?/! (assignment target)` | 19 | 1405:4, 1405:20, 1408:4, 1408:16, 1453:4, 1453:20, 1456:4, 1456:16, 1746:4, 1747:4, 1753:4, 1753:16, 1795:4, 1796:4, 1805:4, 1805:16, 2059:4, 2060:4, 2061:4 | `p%%!0 = p%%!8 : p%%!4 = p%%!12` |
-| `!` | 6 | 152:64, 461:73, 926:33, 1718:47, 2037:13, 4621:49 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
-| `binary ?/! (operand)` | 4 | 2047:9, 2048:33, 2049:33, 3953:9 | `c& = t%%?1` |
-| `$` | 3 | 1671:38, 1719:6, 4201:41 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-| `statement-level $/!/? store` | 2 | 478:63, 4170:22 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%` |
-| `] (64-bit)` | 1 | 152:45 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
-
-#### OSCLI command (P20-C5): 62
+#### 64-bit integer (%%) on binary64 route (P20-C2): 66
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `FONT` | 33 | 191:1, 195:1, 345:1, 453:1, 1839:1, 1888:1, 1894:1, 1904:1, 1947:1, 1966:1, 2010:1, 2085:1, 2228:1, 2274:1, 2276:1, 2279:1, 2296:1, 2309:1, 2339:1, 2341:1, 2351:1, 2547:1, 2550:1, 2708:1, 2861:1, 2876:1, 3014:1, 3030:1, 3082:1, 4275:7, 4307:1, 4756:1, 4886:1 | `OSCLI "FONT " + newGUIFont$` |
-| `CD` | 6 | 1592:1, 1594:1, 3104:1, 3217:1, 3218:1, 3582:1 | `OSCLI "cd """ + LEFT$(Recent$(1), F%-1) + """"` |
-| `DEL` | 5 | 1996:12, 3286:1, 3293:1, 4953:1, 4958:1 | `WAIT 100 : OSCLI "del """ + bbcfile$ + """"` |
-| `DISPLAY` | 4 | 2697:1, 2862:1, 3015:1, 4752:1 | `OSCLI "DISPLAY """ + @tmp$ + "tooltip" + Session$ + """" + STR$V% + "," + STR$W%` |
-| `SPOOL` | 4 | 349:1, 355:1, 3190:1, 3621:1 | `OSCLI "spool """ + @tmp$ + "bbfile.vdu"""` |
-| `DELETE` | 3 | 64:1, 65:1, 1574:1 | `OSCLI "DELETE """ + @tmp$ + "sdldebug.dat"""` |
-| `RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
-| `GSAVE` | 2 | 473:1, 4740:1 | `OSCLI "gsave """ + bmp$ + """ 0, 0, 32, 32"` |
-| `(computed)` | 1 | 3191:1 | `OSCLI dircmd$` |
-| `KEY` | 1 | 332:22 | `IF macro$ <> "" THEN OSCLI "KEY " + STR$i% + " " + macro$` |
+| `64-bit integer variables are not yet supported by the binary64 target profile` | 66 | 43:17, 51:17, 149:1, 152:36, 152:55, 1379:15, 1401:1, 1406:1, 1440:11, 1449:1, 1454:1, 1698:19, 1718:41, 1744:1, 1750:1, 1754:1, 1785:15, 1793:1, 1799:1, 1806:1, 2004:39, 2046:1, 3882:19, 3886:1, 3905:1, 3913:11, 3947:27, 3952:1, 3953:26, 3990:1, 4012:38, 4065:11, 4066:1, 4066:17, 4067:19, 4074:1, 4075:16, 4076:15, 4081:11, 4082:1, 4082:17, 4083:19, 4090:1, 4091:16, 4092:15, 4141:7, 4142:1, 4142:17, 4143:7, 4151:11, 4153:5, 4162:11, 4166:1, 4168:1, 4533:47, 4535:23, 4596:29, 4613:1, 4621:41, 4626:14, 4630:14, 4637:1, 4650:37, 4700:1, 4764:10, 4766:5 | `Session$ = STR$(N%% AND &7FFFFFF)` |
 
-#### SYS call (P20-C3): 59
+#### language form: unsupported-sys-call (unassigned): 61
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SDL_memcpy` | 4 | 4883:61, 4884:60, 4938:26, 4940:61 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", pal{}, @hpal` |
-| `WinExec` | 3 | 1995:1, 3454:1, 3468:1 | `SYS "WinExec", """" + @lib$ + "../bbcwin6.exe"" -c """ + bbcfile$ + """", 0` |
-| `CloseClipboard` | 2 | 1690:1, 1715:1 | `SYS "CloseClipboard"` |
-| `GetPaletteEntries` | 2 | 461:10, 4883:10 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE savpal% = !@hpal%` |
-| `GetProcAddress` | 2 | 4806:1, 4815:1 | `SYS "GetProcAddress", msvcrt%, "malloc" TO malloc%` |
-| `GlobalLock` | 2 | 1684:1, 1708:1 | `SYS "GlobalLock", H% TO T%` |
-| `GlobalUnlock` | 2 | 1686:1, 1713:1 | `SYS "GlobalUnlock", H%` |
-| `LoadLibraryA` | 2 | 4805:1, 4814:1 | `SYS "LoadLibraryA", "MSVCRT.DLL" TO msvcrt%` |
-| `OpenClipboard` | 2 | 1687:1, 1705:1 | `SYS "OpenClipboard", @hwnd%` |
-| `SDL_GetWindowFlags` | 2 | 1289:14, 1616:1 | `IF NOT BB4W% SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO K% : IF (K% AND &200)=0 ENDPROC` |
-| `SDL_SetWindowTitle` | 2 | 49:1, 3484:1 | `SYS "SDL_SetWindowTitle", @hwnd%, Title$, @memhdc%` |
-| `SetPaletteEntries` | 2 | 478:10, 4940:10 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%` |
-| `SetWindowText` | 2 | 41:1, 3482:1 | `SYS "SetWindowText", @hwnd%, Title$` |
-| `system` | 2 | 3470:1, 3472:1 | `SYS "system", "xdg-open " + url$ + "&"` |
-| `WideCharToMultiByte` | 2 | 1709:1, 1711:1 | `SYS "WideCharToMultiByte", CP_UTF8, 0, T%, -1, FALSE, 0, FALSE, FALSE TO I%` |
-| `(computed: FNmalloc)` | 1 | 4620:1 | `SYS FNmalloc, DIM(edit{}) TO new%%` |
-| `DeleteObject` | 1 | 4936:22 | `IF BB4W% IF @vdu.hr% SYS "DeleteObject", @vdu.hr%` |
-| `EmptyClipboard` | 1 | 1688:1 | `SYS "EmptyClipboard"` |
-| `emscripten_run_script_string` | 1 | 3474:1 | `SYS "emscripten_run_script_string", "window.open(""" + url$ + """, ""_blank"")", @memhdc%` |
-| `GetClipboardData` | 1 | 1706:1 | `SYS "GetClipboardData", 13 TO H%` |
-| `GetForegroundWindow` | 1 | 1288:10 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
-| `GlobalAlloc` | 1 | 1683:1 | `SYS "GlobalAlloc", &2000, 2*LEN(a$)+2 TO H%` |
-| `IsClipboardFormatAvailable` | 1 | 3396:1 | `SYS "IsClipboardFormatAvailable", 1 TO F%` |
-| `IsZoomed` | 1 | 1614:1 | `SYS "IsZoomed", @hwnd% TO maximized%` |
-| `MultiByteToWideChar` | 1 | 1685:1 | `SYS "MultiByteToWideChar", CP_UTF8, 0, a$, -1, T%, LEN(a$)+1` |
-| `QueryPerformanceCounter` | 1 | 42:1 | `SYS "QueryPerformanceCounter", ^N%%` |
-| `SDL_CaptureMouse` | 1 | 1270:14 | `IF NOT BB4W% SYS "SDL_CaptureMouse", Dragging% <> 0, @memhdc%` |
-| `SDL_free` | 1 | 1720:1 | `SYS "SDL_free", t%%` |
-| `SDL_GetClipboardText` | 1 | 1717:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_GetPerformanceCounter` | 1 | 50:1 | `SYS "SDL_GetPerformanceCounter" TO N%%` |
-| `SDL_HasClipboardText` | 1 | 3398:1 | `SYS "SDL_HasClipboardText" TO F%` |
-| `SDL_MaximizeWindow` | 1 | 166:1 | `SYS "SDL_MaximizeWindow", @hwnd% : WAIT 10` |
-| `SDL_SetClipboardText` | 1 | 1692:1 | `SYS "SDL_SetClipboardText", a$` |
-| `SDL_SetHint` | 1 | 60:1 | `SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", "linear"` |
-| `SelectObject` | 1 | 4939:22 | `IF BB4W% IF @vdu.hf% SYS "SelectObject", @memhdc%, @vdu.hf%` |
-| `SendMessage` | 1 | 4941:10 | `IF BB4W% SYS "SendMessage", @hwnd%, &402, 0, 0 : REM Update caret shape` |
-| `SetClipboardData` | 1 | 1689:1 | `SYS "SetClipboardData", 13, H%` |
-| `SetStretchBltMode` | 1 | 47:1 | `SYS "SetStretchBltMode", @memhdc%, 4` |
-| `ShellExecute` | 1 | 3464:1 | `SYS "ShellExecute", @hwnd%, "open", url$, 0, 0, 1` |
-| `ShellExecuteA` | 1 | 1569:1 | `SYS "ShellExecuteA", @hwnd%, "print", file$, 0, 0, 0` |
-| `ShowWindow` | 1 | 164:1 | `SYS "ShowWindow", @hwnd%, SW_MAXIMIZE` |
-
-#### event handler (P20-C6): 35
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 13 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
-#### star command (P20-C5): 32
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `*REFRESH` | 24 | 990:1, 1013:1, 1014:1, 1886:1, 1900:1, 1955:1, 2025:1, 2030:1, 2152:1, 2271:1, 2292:1, 2337:1, 2347:1, 2742:1, 2794:1, 2858:1, 2897:1, 2970:1, 3723:1, 3766:1, 3767:1, 4277:1, 4303:1, 4304:1 | `*REFRESH OFF` |
-| `*SPOOL` | 3 | 361:1, 3193:1, 3625:1 | `*spool` |
-| `*LOWERCASE` | 2 | 4179:20, 4211:1 | `IF Lowercase% THEN *lowercase` |
-| `*CD` | 1 | 3623:1 | `*cd` |
-| `*FONT` | 1 | 4935:10 | `VDU 26 : *FONT` |
-| `*TIMER` | 1 | 699:1 | `*TIMER 100` |
-
-#### record/control form (P20-C6): 16
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 8 | 2688:1, 2730:1, 2887:1, 3725:1, 3728:1, 3740:1, 3745:1, 3748:1 | `OSCLI "GSAVE """ + @tmp$ + "tooltip" + Session$ + """" + STR$V% + "," + STR$W% + \` |
-| `ON ERROR LOCAL is only valid inside PROC or FN` | 4 | 63:1, 190:1, 194:1, 3622:1 | `ON ERROR LOCAL IF FALSE THEN` |
-| `function result outside FN` | 3 | 2590:19, 2612:19, 3630:1 | `IF ay% = cy% THEN = FALSE` |
-| `LOCAL is only valid inside PROC or FN` | 1 | 3618:1 | `LOCAL F%, a$, f$` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 61 | 41:1, 42:1, 47:1, 49:1, 50:1, 60:1, 164:1, 166:1, 461:10, 478:10, 1270:14, 1288:10, 1289:14, 1569:1, 1614:1, 1616:1, 1683:1, 1684:1, 1685:1, 1686:1, 1687:1, 1688:1, 1689:1, 1690:1, 1692:1, 1705:1, 1706:1, 1708:1, 1709:1, 1711:1, 1713:1, 1715:1, 1717:1, 1720:1, 1995:1, 3396:1, 3398:1, 3454:1, 3464:1, 3468:1, 3470:1, 3472:1, 3474:1, 3482:1, 3484:1, 4620:1, 4801:21, 4805:1, 4806:1, 4810:21, 4814:1, 4815:1, 4883:10, 4883:61, 4884:60, 4936:22, 4938:26, 4939:22, 4940:10, 4940:61, 4941:10 | `SYS "SetWindowText", @hwnd%, Title$` |
 
 #### system variable assignment (P20-C2): 14
 
@@ -630,41 +328,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `@vdu{}` | 11 | 3794:13, 3794:36, 3830:1, 3831:1, 3869:1, 4419:13, 4419:36, 4438:1, 4885:1, 4885:16, 4937:1 | `IF Unicode% @vdu.m.c& OR= &80 ELSE @vdu.m.c& AND= &7F` |
 | `@vdu%` | 3 | 4110:1, 4822:40, 4824:40 | `@vdu%!64 = C%` |
-
-#### DEF section marker (not PROC/FN) (P20-C6): 12
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF __label__` | 12 | 1028:5, 1325:5, 1492:5, 1494:5, 1654:5, 1974:5, 2171:5, 2396:5, 2493:5, 2557:6, 2701:5, 3250:5 | `DEF ___Event_Handlers___` |
-
-#### secondary: orphaned block keyword (secondary): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 5 | 700:68, 1016:1, 1053:1, 1394:1, 3816:1 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-| `statement ENDIF is outside the compiled subset` | 4 | 66:1, 193:1, 197:1, 3624:1 | `ENDIF : RESTORE ERROR` |
-
-#### secondary: own DEF was refused (secondary): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROCdebug` | 3 | 668:11, 844:11, 2487:1 | `IF dashD% PROCdebug` |
-| `PROCprofile` | 2 | 669:11, 845:11 | `IF dashP% PROCprofile` |
-| `PROCrun` | 2 | 667:11, 843:15 | `IF dashR% PROCrun` |
-| `PROCreplace` | 1 | 823:14 | `WHEN 18,329: PROCreplace   : KeepSelection% = TRUE` |
-
-#### THEN; / empty-statement form (P20-C6): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 7 | 988:22, 1050:45, 1387:21, 1394:43, 3397:38, 3814:33, 4023:21 | `ELSE IF Refresh% THEN;` |
-
-#### interpreter memory / raw layout (P20-C2): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `structure raw memory addresses are unsupported` | 4 | 4664:7, 4668:13, 4677:7, 4700:10 | `WHILE ahead{}` |
-| `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 17:1, 4702:13 | `HIMEM = PAGE + &1000000` |
 
 #### INSTALL (P20-C4): 6
 
@@ -677,48 +340,18 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `stringlib` | 1 | 144:1 | `INSTALL @lib$ + "stringlib"` |
 | `utf8lib` | 1 | 148:1 | `INSTALL @lib$ + "utf8lib"` |
 
-#### secondary: arity after duplicate DEF (secondary): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROCload expects 0 argument(s)` | 4 | 665:13, 913:1, 1519:1, 1535:1 | `IF Cmd$<>"" PROCload(Cmd$, nLines%, MaxLen%, FALSE)` |
-| `FNsave expects 0 argument(s)` | 1 | 1581:6 | `R% = FNsave(CurrentFile$)` |
-
 #### EVAL (P20-C4): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `EVAL` | 4 | 137:27, 3173:23, 4201:4, 4839:44 | `IF ASC(Cmd$) = &22 Cmd$ = EVAL(Cmd$)` |
 
-#### address-of ^ (P20-C2): 4
+#### star command (P20-C5): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `^` | 4 | 1401:7, 1449:7, 1744:7, 1793:7 | `p%% = ^Buffer$(CaretY%)` |
-
-#### shared-body or unterminated DEF (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROCdebug : LOCAL debug%, imm% : deb` | 1 | 2404:1 | `DEF PROCdebug : LOCAL debug%, imm% : debug% = TRUE` |
-| `DEF PROCprofile : LOCAL debug%, imm% : d` | 1 | 2403:1 | `DEF PROCprofile : LOCAL debug%, imm% : debug% = 1` |
-| `DEF PROCreplace : LOCAL dlg% : dlg% = Re` | 1 | 1826:1 | `DEF PROCreplace : LOCAL dlg% : dlg% = ReplDlg%` |
-| `DEF PROCrun : LOCAL debug%, imm%` | 1 | 2405:1 | `DEF PROCrun : LOCAL debug%, imm%` |
-
-#### language form: syntax (unassigned): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `unexpected PROCerror after statement` | 1 | 701:23 | `ON ERROR ON ERROR OFF PROCerror(ERR, REPORT$) : PROCcleanup : QUIT` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@char.x%` | 1 | 4882:7 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `@vdu%!64` | 1 | 3722:7 | `LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%` |
-| `$$Accs%%` | 1 | 1090:27 | `DEF PROCtimer(F%) : LOCAL $$Accs%% : REM For tokenizer` |
+| `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
+| `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
 
 #### CALL/USR (P20-C3): 2
 
@@ -726,19 +359,18 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
 
-#### duplicate DEF (P20-C4): 2
+#### LOCAL/assignment of system variable or indirection (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `FNsave` | 1 | 3592:1 | `DEF FNsave(file$)` |
-| `PROCload` | 1 | 3488:1 | `DEF PROCload(file$, RETURN nl%, RETURN ml%, in%)` |
+| `@char.x%` | 1 | 4882:7 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
+| `@vdu%!64` | 1 | 3722:7 | `LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%` |
 
-#### SYS() availability query (P20-C3): 2
+#### language form: syntax (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SDL_free` | 1 | 4810:21 | `IF NOT BB4W% THEN = SYS("SDL_free")` |
-| `SDL_malloc` | 1 | 4801:21 | `IF NOT BB4W% THEN = SYS("SDL_malloc")` |
+| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
 
 #### PROC/FN reference as value (callback) (P20-C3): 1
 
@@ -746,11 +378,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
 
-#### language form: unsupported-array-swap (unassigned): 1
+#### language form: unsupported-system-variable (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `whole-array SWAP of a LOCAL or PRIVATE array is outside the compiled subset` | 1 | 720:1 | `SWAP click%(),Click%()` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 1 | 1288:53 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
 
 #### language form: unsupported-array-initializer (unassigned): 1
 
@@ -899,179 +531,77 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 406 | 0 |  |
-| pico/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-uno/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-nano/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| arduino-mega/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| atmega168p/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| wasm32-wasi/binary64 | 513 | 131 |  |
-| wasm32-brickwright/binary64 | 513 | 131 |  |
-| microbit-v2/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp8266/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| stm32/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| pybadge/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32-c3/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| esp32-s3/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| rp2040-sram/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| riscv32/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lx386/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lxthumb2/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lxppc/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| lx68k/binary64 | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| cpm8080/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| cpmz80/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| msdos/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| unixv7/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| eater6502/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbct/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbctiny/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bbct6502/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| stc89c52rc/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| ataritos/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| amigacpm/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| fuzix6303/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| em44/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| em22/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| bk10dx/portable-integer | 444 | 79 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
-| native/binary64 | 459 | 54 |  |
+| native/native-bbcsdl | 118 | 0 |  |
+| pico/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-uno/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-nano/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| arduino-mega/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| atmega168p/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| wasm32-wasi/binary64 | 378 | 266 |  |
+| wasm32-brickwright/binary64 | 378 | 266 |  |
+| microbit-v2/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp8266/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| stm32/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| pybadge/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32-c3/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| esp32-s3/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| rp2040-sram/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| riscv32/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lx386/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lxthumb2/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lxppc/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| lx68k/binary64 | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| cpm8080/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| cpmz80/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| msdos/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| unixv7/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| eater6502/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbct/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbctiny/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bbct6502/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| stc89c52rc/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| ataritos/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| amigacpm/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| fuzix6303/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| em44/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| em22/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| bk10dx/portable-integer | 311 | 215 | 6:1 unsupported-graphics-target: interactive graphics require a WASM application or an opted-in native C99 application and a graphics host |
+| native/binary64 | 309 | 197 |  |
 
-### Compiler refusals on native/native-bbcsdl: 406
+### Compiler refusals on native/native-bbcsdl: 118
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 91 |
-| indirection operator | P20-C2 | 80 |
-| SYS call | P20-C3 | 46 |
-| OSCLI command | P20-C5 | 43 |
-| star command | P20-C5 | 28 |
-| system variable assignment | P20-C2 | 24 |
+| system variable read | P20-C2 | 60 |
+| system variable assignment | P20-C2 | 23 |
 | library PROC/FN (needs INSTALL) | P20-C4 | 17 |
-| address-of ^ | P20-C2 | 15 |
-| record/control form | P20-C6 | 14 |
-| secondary: orphaned block keyword | secondary | 10 |
-| THEN; / empty-statement form | P20-C6 | 8 |
-| file I/O | P20-C5 | 7 |
-| event handler | P20-C6 | 4 |
 | EVAL | P20-C4 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | INSTALL | P20-C4 | 2 |
-| language form: syntax | unassigned | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
-| SYS() availability query | P20-C3 | 1 |
-| secondary: own DEF was refused | secondary | 1 |
+| language form: unsupported-raw-memory | unassigned | 2 |
+| language form: unsupported-restore-local | unassigned | 2 |
+| language form: unsupported-sys-call | unassigned | 1 |
 | CALL/USR | P20-C3 | 1 |
-| language form: unsupported-syntax | unassigned | 1 |
-| shared-body or unterminated DEF | P20-C6 | 1 |
 
-#### system variable read (P20-C2): 91
+#### system variable read (P20-C2): 60
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `@vdu%` | 41 | 224:21, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 714:21, 789:21, 892:21, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33 | `VDU 23,0,10\|23,0,18,@vdu%!216 DIV 4\|` |
-| `@platform%` | 18 | 10:18, 10:45, 47:5, 50:10, 107:18, 109:5, 112:5, 196:18, 1110:18, 1184:10, 1189:4, 1264:10, 1265:4, 1381:10, 1919:4, 2333:18, 2333:45, 2381:4 | `IF NOT BB4W% IF (@platform% AND 7) >= 3 IF (@platform% AND 7) < 5 THEN` |
 | `@size{}` | 13 | 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52 | `X% = (K% DIV 8) * @size.x% : Y% = (K% MOD 8) * @size.y% DIV 4` |
-| `@tmp$` | 7 | 183:21, 244:14, 252:14, 290:13, 1049:13, 1234:13, 1686:14 | `IF NOT FNisreadable(@tmp$ + "bbc.clip.tmp") THEN` |
-| `@lib$` | 5 | 58:19, 60:20, 158:17, 2369:19, 2370:33 | `GUIFont$ = """" + @lib$ + LEFT$(GUIFont$,C%-1) + """" + MID$(GUIFont$,C%)` |
 | `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
-| `@dir$` | 1 | 37:52 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
-| `@hwo%` | 1 | 61:4 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
-| `@usr$` | 1 | 42:12 | `CFGfile$ = @usr$ + ".touchiderc."` |
+| `@dir$` | 2 | 355:6, 355:25 | `$PTR(@dir$) = dir$ : !(^@dir$+4) = LEN(dir$)` |
 | `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
 
-#### indirection operator (P20-C2): 80
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 22 | 1643:4, 1643:39, 1644:4, 1713:6, 1726:7, 1727:6, 1749:6, 1776:6, 1790:6, 1800:4, 1802:7, 1803:6, 1813:9, 1841:6, 1873:6, 1874:6, 1874:34, 1887:4, 1887:24, 1898:6, 1899:6, 1899:34 | `IF ?p%% = &22 REPEAT p%% += 1 : UNTIL ?p%% = &22` |
-| `binary ?/! (assignment target)` | 19 | 495:4, 495:20, 498:4, 498:16, 517:4, 517:20, 520:4, 520:16, 1206:4, 1207:4, 1213:4, 1213:16, 1290:4, 1291:4, 1296:4, 1296:16, 1657:4, 1658:4, 1659:4 | `p%%!0 = p%%!8 : p%%!4 = p%%!12` |
-| `!` | 13 | 1189:42, 1636:13, 2392:9, 2392:32, 2393:28, 2394:28, 2395:28, 2396:28, 2397:28, 2398:28, 2399:28, 2400:28, 2401:28 | `IF @platform% AND &40 ELSE ClipBoard%% = !^ClipBoard%%` |
-| `] (64-bit)` | 9 | 2382:28, 2383:28, 2384:28, 2385:28, 2386:28, 2387:28, 2388:28, 2389:28, 2390:28 | ``FindClass`              = ](]env%%+48)` |
-| `$` | 9 | 919:11, 919:30, 1260:6, 1267:6, 1271:6, 1275:21, 1920:41, 1922:41, 2426:13 | `PRINT #F%,$(PTR(PROCinit)+1),$(PTR(PROCinit)+1+PTR#F%) : BPUT#F%,0` |
-| `binary ?/! (operand)` | 4 | 1645:9, 1646:33, 1647:33, 1771:9 | `c& = p%%?1` |
-| `statement-level $/!/? store` | 4 | 353:31, 355:1, 355:22, 1178:30 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
-
-#### SYS call (P20-C3): 46
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| ``DeleteLocalRef` (pointer variable)` | 6 | 2428:1, 2429:1, 2433:1, 2434:1, 2435:1, 2436:1 | `SYS `DeleteLocalRef`, env%%, str%%` |
-| `SDL_free` | 3 | 1187:16, 1268:1, 1272:1 | `IF ClipBoard%% SYS "SDL_free", ClipBoard%%` |
-| ``CallObjectMethod` (pointer variable)` | 2 | 2413:1, 2424:1 | `SYS `CallObjectMethod`, env%%, activity%%, GetExternalFilesDirs%%, 0 TO result%%` |
-| ``GetMethodID` (pointer variable)` | 2 | 2405:1, 2408:1 | `SYS `GetMethodID`, env%%, clazz%%, "getExternalFilesDirs", \` |
-| `CloseClipboard` | 2 | 1183:1, 1263:1 | `SYS "CloseClipboard"` |
-| `GlobalLock` | 2 | 1178:1, 1259:1 | `SYS "GlobalLock", H% TO T% : $$T% = a$` |
-| `GlobalUnlock` | 2 | 1179:1, 1261:1 | `SYS "GlobalUnlock", H%` |
-| `OpenClipboard` | 2 | 1180:1, 1256:1 | `SYS "OpenClipboard", @hwnd%` |
-| `SDL_GetClipboardText` | 2 | 1266:1, 1270:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_SetWindowFullscreen` | 2 | 110:1, 1111:1 | `SYS "SDL_SetWindowFullscreen", @hwnd%, FullScreen%, @memhdc%` |
-| ``FindClass` (pointer variable)` | 1 | 2407:1 | `SYS `FindClass`, env%%, "java/io/File" TO fileClass%%` |
-| ``GetArrayLength` (pointer variable)` | 1 | 2418:1 | `SYS `GetArrayLength`, env%%, result%% TO num%` |
-| ``GetObjectArrayElement` (pointer variable)` | 1 | 2422:1 | `SYS `GetObjectArrayElement`, env%%, result%%, I% TO fileobj%%` |
-| ``GetObjectClass` (pointer variable)` | 1 | 2404:1 | `SYS `GetObjectClass`, env%%, activity%% TO clazz%%` |
-| ``GetStringUTFChars` (pointer variable)` | 1 | 2425:1 | `SYS `GetStringUTFChars`, env%%, str%%, 0 TO path%%` |
-| ``ReleaseStringUTFChars` (pointer variable)` | 1 | 2427:1 | `SYS `ReleaseStringUTFChars`, env%%, str%%, path%%` |
-| `EmptyClipboard` | 1 | 1181:1 | `SYS "EmptyClipboard"` |
-| `GetClipboardData` | 1 | 1257:1 | `SYS "GetClipboardData", 1 TO H%` |
-| `GlobalAlloc` | 1 | 1177:1 | `SYS "GlobalAlloc", &2000, LEN(a$)+1 TO H%` |
-| `IsClipboardFormatAvailable` | 1 | 1380:1 | `SYS "IsClipboardFormatAvailable", 1 TO F%` |
-| `SDL_AndroidGetActivity` | 1 | 2380:1 | `SYS "SDL_AndroidGetActivity" TO activity%%` |
-| `SDL_AndroidGetJNIEnv` | 1 | 2379:1 | `SYS "SDL_AndroidGetJNIEnv" TO env%%` |
-| `SDL_CloseAudioDevice` | 1 | 61:10 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
-| `SDL_GetWindowFlags` | 1 | 108:1 | `SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO F%` |
-| `SDL_HasClipboardText` | 1 | 1382:1 | `SYS "SDL_HasClipboardText" TO F%` |
-| `SDL_IsChromebook` | 1 | 9:28 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
-| `SDL_malloc` | 1 | 1188:1 | `SYS "SDL_malloc", LEN(a$) + 1 TO ClipBoard%%` |
-| `SDL_memcpy` | 1 | 1190:1 | `SYS "SDL_memcpy", ClipBoard%%, a$, LEN(a$) + 1` |
-| `SDL_PushEvent` | 1 | 13:1 | `SYS "SDL_PushEvent", ev{}` |
-| `SDL_SetClipboardText` | 1 | 1185:1 | `SYS "SDL_SetClipboardText", a$` |
-| `SetClipboardData` | 1 | 1182:1 | `SYS "SetClipboardData", 1, H%` |
-
-#### OSCLI command (P20-C5): 43
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `FONT` | 10 | 155:1, 223:1, 231:1, 649:1, 713:1, 717:1, 788:1, 888:1, 891:1, 2349:1 | `OSCLI "font " + GUIFont$` |
-| `DELETE` | 6 | 949:9, 996:1, 2010:1, 2077:1, 2168:1, 2256:1 | `WHEN 0: OSCLI "DELETE """ + dir$ + file$ + """"` |
-| `CD` | 4 | 303:1, 304:1, 344:1, 1004:1 | `OSCLI "cd """ + name$(0) + name$(N%) + """"` |
-| `DISPLAY` | 4 | 2009:1, 2076:1, 2167:1, 2255:1 | `OSCLI "DISPLAY """+@tmp$+"bbc.tmp.bmp"+""" "+STR$(px%)+","+STR$(py%)` |
-| `GSAVE` | 4 | 1984:1, 2025:1, 2093:1, 2185:1 | `OSCLI "GSAVE """+@tmp$+"bbc.tmp.bmp"+""" "+STR$px%+","+STR$py%+ ","+STR$(bw%*2+2)+","+STR$` |
-| `DEL` | 2 | 880:1, 1245:1 | `OSCLI "DEL """ + @tmp$ + "undo.bbc" + STR$ul% + ".tmp"""` |
-| `MKDIR` | 2 | 937:1, 1055:1 | `OSCLI "MKDIR """ + dir$ + folder$ + """"` |
-| `OSK` | 2 | 14:21, 14:41 | `IF Chromebook% THEN OSCLI "OSK ON" ELSE OSCLI "OSK OFF"` |
-| `REFRESH` | 2 | 33:10, 929:3 | `ON ERROR OSCLI "REFRESH ON" : VDU 6,4,20,12 : ON : WIDTH 0 : PRINT REPORT$ : END` |
-| `RMDIR` | 2 | 950:9, 1005:1 | `WHEN 1: OSCLI "RMDIR """ + dir$ + file$ + """"` |
-| `(computed)` | 1 | 279:1 | `OSCLI dircmd$` |
-| `KEY1` | 1 | 38:1 | `OSCLI "KEY1 CHAIN @lib$+""../examples/tools/touchide""\|M"` |
-| `RENAME` | 1 | 977:1 | `OSCLI "RENAME """ + dir$ + file$ + """ """ + dir$ + new$ + """"` |
-| `SPOOL` | 1 | 278:1 | `OSCLI "spool """ + @tmp$ + "dir.tmp.txt"""` |
-| `UNLOCK` | 1 | 995:1 | `OSCLI "unlock """ + dir$ + file$(I%) + """"` |
-
-#### star command (P20-C5): 28
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `*REFRESH` | 12 | 29:1, 433:1, 830:1, 870:1, 871:1, 1483:1, 1556:1, 1579:1, 1580:1, 2058:1, 2143:1, 2231:1 | `*REFRESH ON` |
-| `*STEREO` | 4 | 66:1, 67:1, 68:1, 69:1 | `*STEREO 0,0` |
-| `*VOICE` | 4 | 62:1, 63:1, 64:1, 65:1 | `*VOICE 0,0` |
-| `*FLOAT` | 1 | 26:1 | `*FLOAT 40` |
-| `*FX` | 1 | 129:45 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
-| `*HEX` | 1 | 25:1 | `*HEX 32` |
-| `*LOWERCASE` | 1 | 1932:1 | `*lowercase off` |
-| `*OSK` | 1 | 2333:72 | `IF NOT BB4W% IF (@platform% AND 7) >= 3 IF (@platform% AND 7) < 5 THEN *OSK ON` |
-| `*SPOOL` | 1 | 281:1 | `*spool` |
-| `*TEMPO` | 1 | 28:1 | `*TEMPO 69` |
-| `*TIMER` | 1 | 27:1 | `*TIMER 250` |
-
-#### system variable assignment (P20-C2): 24
+#### system variable assignment (P20-C2): 23
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `@vdu{}` | 16 | 129:1, 129:19, 225:1, 232:1, 845:1, 846:1, 2038:1, 2056:1, 2057:1, 2119:1, 2141:1, 2142:1, 2207:1, 2229:1, 2230:1, 2266:1 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
 | `@ox%` | 2 | 37:24, 354:13 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@oy%` | 2 | 37:35, 354:24 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
-| `@hwo%` | 1 | 61:56 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
 | `@panx%` | 1 | 70:1 | `@panx% = 0` |
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
@@ -1085,51 +615,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_trim [stringlib]` | 4 | 300:13, 1416:10, 1435:6, 2304:54 | `name$(N%) = FN_trim(name$(N%))` |
 | `FN_sortinit [sortlib]` | 1 | 36:10 | `Sort%% = FN_sortinit(0,0)` |
 
-#### address-of ^ (P20-C2): 15
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(...) address` | 9 | 1642:14, 1642:29, 1710:10, 1770:10, 1870:10, 1878:23, 1879:22, 1885:10, 1895:10 | `FOR p%% = PTR(a$) + 3 TO PTR(a$) + LENa$ - 1` |
-| `^` | 6 | 353:11, 353:18, 492:7, 514:7, 1204:7, 1287:7 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
-
-#### record/control form (P20-C6): 14
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 3 | 857:1, 861:1, 866:1 | `RECTANGLE FILL 0, maxy% - carety% * chary% + scrolly%, \` |
-| `function result outside FN` | 2 | 1335:19, 1357:19 | `IF ay% = cy% THEN = FALSE` |
-| `ON ERROR LOCAL is only valid inside PROC or FN` | 2 | 164:1, 226:1 | `ON ERROR LOCAL OFF` |
-| `a continued inline IF requires its complete nonempty body on the final physical record` | 1 | 1661:64 | `IF FNmessagebox("No line "+STR$N%+" referenced in (new) line "+\` |
-
-#### secondary: orphaned block keyword (secondary): 10
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 9 | 53:1, 397:59, 482:1, 667:1, 1019:56, 1077:54, 1186:1, 1274:1, 1383:1 | `ELSE` |
-| `statement ENDIF is outside the compiled subset` | 1 | 1072:1 | `ENDIF` |
-
-#### THEN; / empty-statement form (P20-C6): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 8 | 50:36, 476:21, 482:21, 665:53, 1184:37, 1264:37, 1381:37, 1825:21 | `ELSE IF (@platform% AND 7) = 5 THEN;` |
-
-#### file I/O (P20-C5): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `GET$#ch BY/TO` | 7 | 388:21, 1019:32, 1019:77, 1077:32, 1077:75, 1238:18, 2323:14 | `file$(I%) = GET$#F% BY 3 + GET$#F% TO &D + CHR$&D` |
-
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
-
 #### EVAL (P20-C4): 4
 
 | Key | Count | Positions | Example |
@@ -1150,30 +635,29 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `sortlib` | 1 | 34:1 | `INSTALL @lib$+"sortlib"` |
 | `stringlib` | 1 | 35:1 | `INSTALL @lib$+"stringlib"` |
 
-#### language form: syntax (unassigned): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unexpected cd$ after statement` | 1 | 170:25 | `IF dlevel% dlevel% -= 1 cd$ = GoBack$(dlevel%) ELSE I% = 1` |
-| `unexpected IF after statement` | 1 | 1066:34 | `IF I% P% = INSTR(file$, ")", I%) IF P% THEN` |
-
 #### CHAIN/RUN (P20-C5): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
-#### SYS() availability query (P20-C3): 1
+#### language form: unsupported-raw-memory (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SDL_IsChromebook` | 1 | 9:4 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
+| `PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)` | 2 | 919:17, 919:36 | `PRINT #F%,$(PTR(PROCinit)+1),$(PTR(PROCinit)+1+PTR#F%) : BPUT#F%,0` |
 
-#### secondary: own DEF was refused (secondary): 1
+#### language form: unsupported-restore-local (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `PROCnewfolder` | 1 | 190:1 | `PROCnewfolder(cd$)` |
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
+
+#### language form: unsupported-sys-call (unassigned): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `SYS "SDL_PushEvent" argument 1 passes the structure ev{}, which lives in the compiled program's memory, not the renderer's` | 1 | 13:22 | `SYS "SDL_PushEvent", ev{}` |
 
 #### CALL/USR (P20-C3): 1
 
@@ -1181,70 +665,40 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
 
-#### language form: unsupported-syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement TRACE is outside the compiled subset` | 1 | 358:12 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
-
-#### shared-body or unterminated DEF (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROCnewfolder(dir$)` | 1 | 932:1 | `DEF PROCnewfolder(dir$)` |
-
-### Compiler refusals on wasm32-wasi/binary64: 513
+### Compiler refusals on wasm32-wasi/binary64: 378
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 85 |
-| file I/O | P20-C5 | 80 |
-| indirection operator | P20-C2 | 78 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 52 |
-| SYS call | P20-C3 | 46 |
-| OSCLI command | P20-C5 | 43 |
-| star command | P20-C5 | 28 |
-| system variable assignment | P20-C2 | 24 |
+| interpreter memory / raw layout | P20-C2 | 95 |
+| file I/O | P20-C5 | 71 |
+| system variable read | P20-C2 | 58 |
+| 64-bit integer (%%) on binary64 route | P20-C2 | 51 |
+| language form: unsupported-sys-call | unassigned | 47 |
+| system variable assignment | P20-C2 | 23 |
 | library PROC/FN (needs INSTALL) | P20-C4 | 16 |
-| record/control form | P20-C6 | 14 |
-| THEN; / empty-statement form | P20-C6 | 8 |
-| secondary: orphaned block keyword | secondary | 8 |
-| address-of ^ | P20-C2 | 6 |
-| event handler | P20-C6 | 4 |
 | EVAL | P20-C4 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | INSTALL | P20-C4 | 2 |
-| language form: syntax | unassigned | 2 |
-| interpreter memory / raw layout | P20-C2 | 2 |
+| language form: unsupported-system-variable | unassigned | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
-| SYS() availability query | P20-C3 | 1 |
-| secondary: own DEF was refused | secondary | 1 |
+| language form: unsupported-restore-local | unassigned | 2 |
 | CALL/USR | P20-C3 | 1 |
-| language form: unsupported-syntax | unassigned | 1 |
-| shared-body or unterminated DEF | P20-C6 | 1 |
 
-#### system variable read (P20-C2): 85
+#### interpreter memory / raw layout (P20-C2): 95
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu%` | 41 | 224:21, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 714:21, 789:21, 892:21, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33 | `VDU 23,0,10\|23,0,18,@vdu%!216 DIV 4\|` |
-| `@platform%` | 18 | 10:18, 10:45, 47:5, 50:10, 107:18, 109:5, 112:5, 196:18, 1110:18, 1184:10, 1189:4, 1264:10, 1265:4, 1381:10, 1919:4, 2333:18, 2333:45, 2381:4 | `IF NOT BB4W% IF (@platform% AND 7) >= 3 IF (@platform% AND 7) < 5 THEN` |
-| `@size{}` | 13 | 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52 | `X% = (K% DIV 8) * @size.x% : Y% = (K% MOD 8) * @size.y% DIV 4` |
-| `@lib$` | 5 | 58:19, 60:20, 158:17, 2369:19, 2370:33 | `GUIFont$ = """" + @lib$ + LEFT$(GUIFont$,C%-1) + """" + MID$(GUIFont$,C%)` |
-| `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
-| `@dir$` | 1 | 37:52 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
-| `@hwo%` | 1 | 61:4 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
-| `@tmp$` | 1 | 183:21 | `IF NOT FNisreadable(@tmp$ + "bbc.clip.tmp") THEN` |
-| `@usr$` | 1 | 42:12 | `CFGfile$ = @usr$ + ".touchiderc."` |
-| `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 78 | 353:31, 355:1, 355:22, 495:4, 495:20, 498:4, 498:16, 517:4, 517:20, 520:4, 520:16, 1178:30, 1189:42, 1206:4, 1207:4, 1213:4, 1213:16, 1260:6, 1267:6, 1271:6, 1275:21, 1290:4, 1291:4, 1296:4, 1296:16, 1636:13, 1643:4, 1643:39, 1644:4, 1645:9, 1646:33, 1647:33, 1657:4, 1658:4, 1659:4, 1713:6, 1726:7, 1727:6, 1749:6, 1771:9, 1776:6, 1790:6, 1800:4, 1802:7, 1803:6, 1813:9, 1841:6, 1873:6, 1874:6, 1874:34, 1887:4, 1887:24, 1898:6, 1899:6, 1899:34, 1920:41, 1922:41, 2382:28, 2383:28, 2384:28, 2385:28, 2386:28, 2387:28, 2388:28, 2389:28, 2390:28, 2392:9, 2392:32, 2393:28, 2394:28, 2395:28, 2396:28, 2397:28, 2398:28, 2399:28, 2400:28, 2401:28, 2426:13 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 9 | 1642:11, 1642:26, 1710:7, 1770:7, 1870:7, 1878:20, 1879:19, 1885:7, 1895:7 | `FOR p%% = PTR(a$) + 3 TO PTR(a$) + LENa$ - 1` |
+| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 6 | 353:11, 353:18, 492:7, 514:7, 1204:7, 1287:7 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
+| `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 356:1, 356:21 | `HIMEM = HIMEM + 4 : HIMEM = PAGE + &2000000` |
 
-#### file I/O (P20-C5): 80
+#### file I/O (P20-C5): 71
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CLOSE` | 18 | 116:7, 250:1, 258:1, 315:1, 358:1, 394:1, 901:1, 912:1, 921:1, 966:1, 1021:1, 1064:1, 1079:1, 1087:1, 1244:1, 1688:1, 2306:1, 2328:1 | `IF F% CLOSE #F% ELSE SDcard$ = ""` |
 | `OPENIN` | 9 | 290:6, 385:6, 910:6, 964:6, 1014:6, 1049:6, 1062:6, 1234:6, 2298:6 | `F% = OPENIN(@tmp$ + "dir.tmp.txt")` |
-| `PTR` | 9 | 1642:11, 1642:26, 1710:7, 1770:7, 1870:7, 1878:20, 1879:19, 1885:7, 1895:7 | `FOR p%% = PTR(a$) + 3 TO PTR(a$) + LENa$ - 1` |
 | `GET$#ch BY/TO` | 8 | 388:13, 388:21, 1238:10, 1238:18, 2302:6, 2318:6, 2323:6, 2323:14 | `file$(I%) = GET$#F% BY 3 + GET$#F% TO &D + CHR$&D` |
 | `OPENOUT` | 8 | 115:6, 244:6, 252:6, 895:6, 916:6, 1074:6, 1686:6, 2313:34 | `F% = OPENOUT(SDcard$ + ".nul")` |
 | `BPUT#G` | 6 | 1017:1, 1019:16, 1019:61, 1035:1, 1077:16, 1077:59 | `BPUT#G%,2 : PRINT #G%,file$,L%` |
@@ -1258,104 +712,34 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `EXT#F` | 1 | 1016:6 | `L% = EXT#F%` |
 | `OPENUP` | 1 | 2313:6 | `F% = OPENUP(f$) : IF F% = 0 F% = OPENOUT(f$)` |
 
-#### indirection operator (P20-C2): 78
+#### system variable read (P20-C2): 58
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `?` | 22 | 1643:4, 1643:39, 1644:4, 1713:6, 1726:7, 1727:6, 1749:6, 1776:6, 1790:6, 1800:4, 1802:7, 1803:6, 1813:9, 1841:6, 1873:6, 1874:6, 1874:34, 1887:4, 1887:24, 1898:6, 1899:6, 1899:34 | `IF ?p%% = &22 REPEAT p%% += 1 : UNTIL ?p%% = &22` |
-| `binary ?/! (assignment target)` | 19 | 495:4, 495:20, 498:4, 498:16, 517:4, 517:20, 520:4, 520:16, 1206:4, 1207:4, 1213:4, 1213:16, 1290:4, 1291:4, 1296:4, 1296:16, 1657:4, 1658:4, 1659:4 | `p%%!0 = p%%!8 : p%%!4 = p%%!12` |
-| `!` | 13 | 1189:42, 1636:13, 2392:9, 2392:32, 2393:28, 2394:28, 2395:28, 2396:28, 2397:28, 2398:28, 2399:28, 2400:28, 2401:28 | `IF @platform% AND &40 ELSE ClipBoard%% = !^ClipBoard%%` |
-| `] (64-bit)` | 9 | 2382:28, 2383:28, 2384:28, 2385:28, 2386:28, 2387:28, 2388:28, 2389:28, 2390:28 | ``FindClass`              = ](]env%%+48)` |
-| `$` | 7 | 1260:6, 1267:6, 1271:6, 1275:21, 1920:41, 1922:41, 2426:13 | `a$ = $$T%` |
-| `binary ?/! (operand)` | 4 | 1645:9, 1646:33, 1647:33, 1771:9 | `c& = p%%?1` |
-| `statement-level $/!/? store` | 4 | 353:31, 355:1, 355:22, 1178:30 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
+| `@vdu%` | 41 | 224:21, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 714:21, 789:21, 892:21, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33 | `VDU 23,0,10\|23,0,18,@vdu%!216 DIV 4\|` |
+| `@size{}` | 13 | 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52 | `X% = (K% DIV 8) * @size.x% : Y% = (K% MOD 8) * @size.y% DIV 4` |
+| `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
+| `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
 
-#### 64-bit integer (%%) on binary64 route (P20-C2): 52
+#### 64-bit integer (%%) on binary64 route (P20-C2): 51
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 52 | 36:1, 39:1, 335:11, 353:5, 378:39, 492:1, 496:1, 514:1, 518:1, 1187:4, 1189:28, 1196:19, 1204:1, 1209:1, 1214:1, 1251:27, 1275:4, 1287:1, 1293:1, 1297:1, 1384:6, 1632:35, 1642:5, 1706:15, 1710:1, 1728:1, 1734:11, 1766:19, 1770:1, 1771:6, 1771:26, 1804:1, 1814:30, 1869:11, 1870:1, 1870:17, 1871:19, 1884:7, 1885:1, 1885:17, 1886:7, 1894:11, 1895:1, 1895:17, 1896:7, 2377:11, 2392:1, 2392:19, 2410:4, 2414:4, 2416:4, 2423:4 | `Sort%% = FN_sortinit(0,0)` |
+| `64-bit integer variables are not yet supported by the binary64 target profile` | 51 | 36:1, 39:1, 335:11, 353:5, 378:39, 492:1, 496:1, 514:1, 518:1, 1187:4, 1189:28, 1196:19, 1204:1, 1209:1, 1214:1, 1251:27, 1275:4, 1287:1, 1293:1, 1297:1, 1384:6, 1632:35, 1642:5, 1706:15, 1710:1, 1728:1, 1734:11, 1766:19, 1770:1, 1771:26, 1804:1, 1814:30, 1869:11, 1870:1, 1870:17, 1871:19, 1884:7, 1885:1, 1885:17, 1886:7, 1894:11, 1895:1, 1895:17, 1896:7, 2377:11, 2392:1, 2392:19, 2410:4, 2414:4, 2416:4, 2423:4 | `Sort%% = FN_sortinit(0,0)` |
 
-#### SYS call (P20-C3): 46
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| ``DeleteLocalRef` (pointer variable)` | 6 | 2428:1, 2429:1, 2433:1, 2434:1, 2435:1, 2436:1 | `SYS `DeleteLocalRef`, env%%, str%%` |
-| `SDL_free` | 3 | 1187:16, 1268:1, 1272:1 | `IF ClipBoard%% SYS "SDL_free", ClipBoard%%` |
-| ``CallObjectMethod` (pointer variable)` | 2 | 2413:1, 2424:1 | `SYS `CallObjectMethod`, env%%, activity%%, GetExternalFilesDirs%%, 0 TO result%%` |
-| ``GetMethodID` (pointer variable)` | 2 | 2405:1, 2408:1 | `SYS `GetMethodID`, env%%, clazz%%, "getExternalFilesDirs", \` |
-| `CloseClipboard` | 2 | 1183:1, 1263:1 | `SYS "CloseClipboard"` |
-| `GlobalLock` | 2 | 1178:1, 1259:1 | `SYS "GlobalLock", H% TO T% : $$T% = a$` |
-| `GlobalUnlock` | 2 | 1179:1, 1261:1 | `SYS "GlobalUnlock", H%` |
-| `OpenClipboard` | 2 | 1180:1, 1256:1 | `SYS "OpenClipboard", @hwnd%` |
-| `SDL_GetClipboardText` | 2 | 1266:1, 1270:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_SetWindowFullscreen` | 2 | 110:1, 1111:1 | `SYS "SDL_SetWindowFullscreen", @hwnd%, FullScreen%, @memhdc%` |
-| ``FindClass` (pointer variable)` | 1 | 2407:1 | `SYS `FindClass`, env%%, "java/io/File" TO fileClass%%` |
-| ``GetArrayLength` (pointer variable)` | 1 | 2418:1 | `SYS `GetArrayLength`, env%%, result%% TO num%` |
-| ``GetObjectArrayElement` (pointer variable)` | 1 | 2422:1 | `SYS `GetObjectArrayElement`, env%%, result%%, I% TO fileobj%%` |
-| ``GetObjectClass` (pointer variable)` | 1 | 2404:1 | `SYS `GetObjectClass`, env%%, activity%% TO clazz%%` |
-| ``GetStringUTFChars` (pointer variable)` | 1 | 2425:1 | `SYS `GetStringUTFChars`, env%%, str%%, 0 TO path%%` |
-| ``ReleaseStringUTFChars` (pointer variable)` | 1 | 2427:1 | `SYS `ReleaseStringUTFChars`, env%%, str%%, path%%` |
-| `EmptyClipboard` | 1 | 1181:1 | `SYS "EmptyClipboard"` |
-| `GetClipboardData` | 1 | 1257:1 | `SYS "GetClipboardData", 1 TO H%` |
-| `GlobalAlloc` | 1 | 1177:1 | `SYS "GlobalAlloc", &2000, LEN(a$)+1 TO H%` |
-| `IsClipboardFormatAvailable` | 1 | 1380:1 | `SYS "IsClipboardFormatAvailable", 1 TO F%` |
-| `SDL_AndroidGetActivity` | 1 | 2380:1 | `SYS "SDL_AndroidGetActivity" TO activity%%` |
-| `SDL_AndroidGetJNIEnv` | 1 | 2379:1 | `SYS "SDL_AndroidGetJNIEnv" TO env%%` |
-| `SDL_CloseAudioDevice` | 1 | 61:10 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
-| `SDL_GetWindowFlags` | 1 | 108:1 | `SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO F%` |
-| `SDL_HasClipboardText` | 1 | 1382:1 | `SYS "SDL_HasClipboardText" TO F%` |
-| `SDL_IsChromebook` | 1 | 9:28 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
-| `SDL_malloc` | 1 | 1188:1 | `SYS "SDL_malloc", LEN(a$) + 1 TO ClipBoard%%` |
-| `SDL_memcpy` | 1 | 1190:1 | `SYS "SDL_memcpy", ClipBoard%%, a$, LEN(a$) + 1` |
-| `SDL_PushEvent` | 1 | 13:1 | `SYS "SDL_PushEvent", ev{}` |
-| `SDL_SetClipboardText` | 1 | 1185:1 | `SYS "SDL_SetClipboardText", a$` |
-| `SetClipboardData` | 1 | 1182:1 | `SYS "SetClipboardData", 1, H%` |
-
-#### OSCLI command (P20-C5): 43
+#### language form: unsupported-sys-call (unassigned): 47
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `FONT` | 10 | 155:1, 223:1, 231:1, 649:1, 713:1, 717:1, 788:1, 888:1, 891:1, 2349:1 | `OSCLI "font " + GUIFont$` |
-| `DELETE` | 6 | 949:9, 996:1, 2010:1, 2077:1, 2168:1, 2256:1 | `WHEN 0: OSCLI "DELETE """ + dir$ + file$ + """"` |
-| `CD` | 4 | 303:1, 304:1, 344:1, 1004:1 | `OSCLI "cd """ + name$(0) + name$(N%) + """"` |
-| `DISPLAY` | 4 | 2009:1, 2076:1, 2167:1, 2255:1 | `OSCLI "DISPLAY """+@tmp$+"bbc.tmp.bmp"+""" "+STR$(px%)+","+STR$(py%)` |
-| `GSAVE` | 4 | 1984:1, 2025:1, 2093:1, 2185:1 | `OSCLI "GSAVE """+@tmp$+"bbc.tmp.bmp"+""" "+STR$px%+","+STR$py%+ ","+STR$(bw%*2+2)+","+STR$` |
-| `DEL` | 2 | 880:1, 1245:1 | `OSCLI "DEL """ + @tmp$ + "undo.bbc" + STR$ul% + ".tmp"""` |
-| `MKDIR` | 2 | 937:1, 1055:1 | `OSCLI "MKDIR """ + dir$ + folder$ + """"` |
-| `OSK` | 2 | 14:21, 14:41 | `IF Chromebook% THEN OSCLI "OSK ON" ELSE OSCLI "OSK OFF"` |
-| `REFRESH` | 2 | 33:10, 929:3 | `ON ERROR OSCLI "REFRESH ON" : VDU 6,4,20,12 : ON : WIDTH 0 : PRINT REPORT$ : END` |
-| `RMDIR` | 2 | 950:9, 1005:1 | `WHEN 1: OSCLI "RMDIR """ + dir$ + file$ + """"` |
-| `(computed)` | 1 | 279:1 | `OSCLI dircmd$` |
-| `KEY1` | 1 | 38:1 | `OSCLI "KEY1 CHAIN @lib$+""../examples/tools/touchide""\|M"` |
-| `RENAME` | 1 | 977:1 | `OSCLI "RENAME """ + dir$ + file$ + """ """ + dir$ + new$ + """"` |
-| `SPOOL` | 1 | 278:1 | `OSCLI "spool """ + @tmp$ + "dir.tmp.txt"""` |
-| `UNLOCK` | 1 | 995:1 | `OSCLI "unlock """ + dir$ + file$(I%) + """"` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 47 | 9:4, 9:28, 13:1, 61:10, 108:1, 110:1, 1111:1, 1177:1, 1178:1, 1179:1, 1180:1, 1181:1, 1182:1, 1183:1, 1185:1, 1187:16, 1188:1, 1190:1, 1256:1, 1257:1, 1259:1, 1261:1, 1263:1, 1266:1, 1268:1, 1270:1, 1272:1, 1380:1, 1382:1, 2379:1, 2380:1, 2404:1, 2405:1, 2407:1, 2408:1, 2413:1, 2418:1, 2422:1, 2424:1, 2425:1, 2427:1, 2428:1, 2429:1, 2433:1, 2434:1, 2435:1, 2436:1 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
 
-#### star command (P20-C5): 28
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `*REFRESH` | 12 | 29:1, 433:1, 830:1, 870:1, 871:1, 1483:1, 1556:1, 1579:1, 1580:1, 2058:1, 2143:1, 2231:1 | `*REFRESH ON` |
-| `*STEREO` | 4 | 66:1, 67:1, 68:1, 69:1 | `*STEREO 0,0` |
-| `*VOICE` | 4 | 62:1, 63:1, 64:1, 65:1 | `*VOICE 0,0` |
-| `*FLOAT` | 1 | 26:1 | `*FLOAT 40` |
-| `*FX` | 1 | 129:45 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
-| `*HEX` | 1 | 25:1 | `*HEX 32` |
-| `*LOWERCASE` | 1 | 1932:1 | `*lowercase off` |
-| `*OSK` | 1 | 2333:72 | `IF NOT BB4W% IF (@platform% AND 7) >= 3 IF (@platform% AND 7) < 5 THEN *OSK ON` |
-| `*SPOOL` | 1 | 281:1 | `*spool` |
-| `*TEMPO` | 1 | 28:1 | `*TEMPO 69` |
-| `*TIMER` | 1 | 27:1 | `*TIMER 250` |
-
-#### system variable assignment (P20-C2): 24
+#### system variable assignment (P20-C2): 23
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `@vdu{}` | 16 | 129:1, 129:19, 225:1, 232:1, 845:1, 846:1, 2038:1, 2056:1, 2057:1, 2119:1, 2141:1, 2142:1, 2207:1, 2229:1, 2230:1, 2266:1 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
 | `@ox%` | 2 | 37:24, 354:13 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@oy%` | 2 | 37:35, 354:24 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
-| `@hwo%` | 1 | 61:56 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
 | `@panx%` | 1 | 70:1 | `@panx% = 0` |
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
@@ -1367,44 +751,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_lower [stringlib]` | 7 | 301:6, 1606:16, 1611:16, 2300:6, 2304:10, 2315:6, 2320:10 | `d$ = FN_lower(name$(N%))` |
 | `FN_instrr [stringlib]` | 5 | 339:6, 340:16, 960:6, 961:9, 962:9 | `F% = FN_instrr(LEFT$(dir$), "/", 0)` |
 | `FN_trim [stringlib]` | 4 | 300:13, 1416:10, 1435:6, 2304:54 | `name$(N%) = FN_trim(name$(N%))` |
-
-#### record/control form (P20-C6): 14
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 3 | 857:1, 861:1, 866:1 | `RECTANGLE FILL 0, maxy% - carety% * chary% + scrolly%, \` |
-| `function result outside FN` | 2 | 1335:19, 1357:19 | `IF ay% = cy% THEN = FALSE` |
-| `ON ERROR LOCAL is only valid inside PROC or FN` | 2 | 164:1, 226:1 | `ON ERROR LOCAL OFF` |
-| `a continued inline IF requires its complete nonempty body on the final physical record` | 1 | 1661:64 | `IF FNmessagebox("No line "+STR$N%+" referenced in (new) line "+\` |
-
-#### THEN; / empty-statement form (P20-C6): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 8 | 50:36, 476:21, 482:21, 665:53, 1184:37, 1264:37, 1381:37, 1825:21 | `ELSE IF (@platform% AND 7) = 5 THEN;` |
-
-#### secondary: orphaned block keyword (secondary): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 7 | 53:1, 397:59, 482:1, 667:1, 1186:1, 1274:1, 1383:1 | `ELSE` |
-| `statement ENDIF is outside the compiled subset` | 1 | 1072:1 | `ENDIF` |
-
-#### address-of ^ (P20-C2): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `^` | 6 | 353:11, 353:18, 492:7, 514:7, 1204:7, 1287:7 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
-
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
 
 #### EVAL (P20-C4): 4
 
@@ -1426,18 +772,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `sortlib` | 1 | 34:1 | `INSTALL @lib$+"sortlib"` |
 | `stringlib` | 1 | 35:1 | `INSTALL @lib$+"stringlib"` |
 
-#### language form: syntax (unassigned): 2
+#### language form: unsupported-system-variable (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `unexpected cd$ after statement` | 1 | 170:25 | `IF dlevel% dlevel% -= 1 cd$ = GoBack$(dlevel%) ELSE I% = 1` |
-| `unexpected IF after statement` | 1 | 1066:34 | `IF I% P% = INSTR(file$, ")", I%) IF P% THEN` |
-
-#### interpreter memory / raw layout (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 356:1, 356:21 | `HIMEM = HIMEM + 4 : HIMEM = PAGE + &2000000` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 2 | 61:4, 61:56 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
 
 #### CHAIN/RUN (P20-C5): 2
 
@@ -1445,35 +784,17 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
-#### SYS() availability query (P20-C3): 1
+#### language form: unsupported-restore-local (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SDL_IsChromebook` | 1 | 9:4 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
-
-#### secondary: own DEF was refused (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROCnewfolder` | 1 | 190:1 | `PROCnewfolder(cd$)` |
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
 
 #### CALL/USR (P20-C3): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
-
-#### language form: unsupported-syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement TRACE is outside the compiled subset` | 1 | 358:12 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
-
-#### shared-body or unterminated DEF (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROCnewfolder(dir$)` | 1 | 932:1 | `DEF PROCnewfolder(dir$)` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1603,67 +924,33 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 9 | 0 |  |
-| wasm32-wasi/binary64 | 13 | 8 |  |
+| native/native-bbcsdl | 0 | 0 |  |
+| wasm32-wasi/binary64 | 12 | 12 |  |
 
-### Compiler refusals on native/native-bbcsdl: 9
-
-| Group | Phase | Count |
-|---|---|---:|
-| address-of ^ | P20-C2 | 4 |
-| indirection operator | P20-C2 | 4 |
-| THEN; / empty-statement form | P20-C6 | 1 |
-
-#### address-of ^ (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(...) address` | 4 | 42:14, 42:25, 49:14, 49:25 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### indirection operator (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 4 | 43:4, 43:18, 50:4, 50:18 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
-
-#### THEN; / empty-statement form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 1 | 3:1 | `;` |
-
-### Compiler refusals on wasm32-wasi/binary64: 13
+### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
+
+### Compiler refusals on wasm32-wasi/binary64: 12
+
+| Group | Phase | Count |
+|---|---|---:|
+| interpreter memory / raw layout | P20-C2 | 8 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
-| file I/O | P20-C5 | 4 |
-| indirection operator | P20-C2 | 4 |
-| THEN; / empty-statement form | P20-C6 | 1 |
+
+#### interpreter memory / raw layout (P20-C2): 8
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 43:4, 43:18, 50:4, 50:18 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 42:11, 42:22, 49:11, 49:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
 
 #### 64-bit integer (%%) on binary64 route (P20-C2): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 41:7, 42:5, 48:7, 49:5 | `LOCAL p%%` |
-
-#### file I/O (P20-C5): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR` | 4 | 42:11, 42:22, 49:11, 49:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### indirection operator (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 4 | 43:4, 43:18, 50:4, 50:18 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
-
-#### THEN; / empty-statement form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 1 | 3:1 | `;` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1682,37 +969,21 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 25 | 0 |  |
-| wasm32-wasi/binary64 | 29 | 8 | 29:15 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| native/native-bbcsdl | 3 | 0 |  |
+| wasm32-wasi/binary64 | 15 | 15 | 29:15 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
 
-### Compiler refusals on native/native-bbcsdl: 25
+### Compiler refusals on native/native-bbcsdl: 3
 
 | Group | Phase | Count |
 |---|---|---:|
-| THEN; / empty-statement form | P20-C6 | 13 |
-| indirection operator | P20-C2 | 7 |
-| address-of ^ | P20-C2 | 4 |
+| language form: unsupported-raw-memory | unassigned | 2 |
 | language form: reentrant-slice | unassigned | 1 |
 
-#### THEN; / empty-statement form (P20-C6): 13
+#### language form: unsupported-raw-memory (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `;` | 13 | 2:1, 10:1, 18:1, 27:1, 32:1, 44:1, 58:1, 72:1, 82:1, 86:1, 90:1, 96:1, 132:1 | `;` |
-
-#### indirection operator (P20-C2): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 5 | 7:4, 7:18, 15:4, 15:18, 30:21 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
-| `!` | 1 | 104:4 | `IF !^a$() N% = DIM(a$(),1)+1` |
-| `statement-level $/!/? store` | 1 | 127:1 | `!^a$() = 0` |
-
-#### address-of ^ (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(...) address` | 4 | 6:14, 6:25, 14:14, 14:25 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
+| `^ of a whole array is the address of its pointer slot, which compiled arrays do not have` | 2 | 104:6, 127:3 | `IF !^a$() N% = DIM(a$(),1)+1` |
 
 #### language form: reentrant-slice (unassigned): 1
 
@@ -1720,49 +991,27 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `slice RHS functions that can bind or modify string storage are outside the compiled subset` | 1 | 23:19 | `MID$(A$,S%+1,1) = FN_upper(MID$(A$,S%+1,1))` |
 
-### Compiler refusals on wasm32-wasi/binary64: 29
+### Compiler refusals on wasm32-wasi/binary64: 15
 
 Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
 
 | Group | Phase | Count |
 |---|---|---:|
-| THEN; / empty-statement form | P20-C6 | 13 |
-| indirection operator | P20-C2 | 7 |
+| interpreter memory / raw layout | P20-C2 | 11 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
-| file I/O | P20-C5 | 4 |
-| language form: reentrant-slice | unassigned | 1 |
 
-#### THEN; / empty-statement form (P20-C6): 13
+#### interpreter memory / raw layout (P20-C2): 11
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `;` | 13 | 2:1, 10:1, 18:1, 27:1, 32:1, 44:1, 58:1, 72:1, 82:1, 86:1, 90:1, 96:1, 132:1 | `;` |
-
-#### indirection operator (P20-C2): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 5 | 7:4, 7:18, 15:4, 15:18, 30:21 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
-| `!` | 1 | 104:4 | `IF !^a$() N% = DIM(a$(),1)+1` |
-| `statement-level $/!/? store` | 1 | 127:1 | `!^a$() = 0` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 7 | 7:4, 7:18, 15:4, 15:18, 30:21, 104:4, 127:1 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 6:11, 6:22, 14:11, 14:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
 
 #### 64-bit integer (%%) on binary64 route (P20-C2): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 5:7, 6:5, 13:7, 14:5 | `LOCAL p%%` |
-
-#### file I/O (P20-C5): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR` | 4 | 6:11, 6:22, 14:11, 14:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### language form: reentrant-slice (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `slice RHS functions that can bind or modify string storage are outside the compiled subset` | 1 | 23:19 | `MID$(A$,S%+1,1) = FN_upper(MID$(A$,S%+1,1))` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1781,86 +1030,66 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 25 | 0 |  |
-| wasm32-wasi/binary64 | 33 | 8 |  |
+| native/native-bbcsdl | 8 | 0 |  |
+| wasm32-wasi/binary64 | 25 | 19 |  |
 
-### Compiler refusals on native/native-bbcsdl: 25
+### Compiler refusals on native/native-bbcsdl: 8
 
 | Group | Phase | Count |
 |---|---|---:|
-| indirection operator | P20-C2 | 10 |
-| system variable read | P20-C2 | 8 |
-| record/control form | P20-C6 | 3 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
-| interpreter memory / raw layout | P20-C2 | 1 |
-| star command | P20-C5 | 1 |
+| system variable read | P20-C2 | 3 |
+| indirection operator | P20-C2 | 2 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
+| language form: unsupported-syntax | unassigned | 1 |
+| EVAL | P20-C4 | 1 |
 
-#### indirection operator (P20-C2): 10
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 4 | 7:24, 32:14, 33:43, 33:69 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 4 | 7:1, 7:14, 7:25, 25:1 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `!` | 2 | 9:6, 15:6 | `CASE !p%% OF` |
-
-#### system variable read (P20-C2): 8
+#### system variable read (P20-C2): 3
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@platform%` | 5 | 3:29, 8:4, 31:4, 33:5, 34:5 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@fn%` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `@fn%()` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 
-#### record/control form (P20-C6): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `relative RESTORE is outside the compiled subset; use an absolute line expression` | 3 | 40:9, 63:9, 90:9 | `RESTORE +1` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 2
+#### indirection operator (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `?419` | 1 | 5:63 | `LOCAL P%, Q%, p%%, a$, sort%%, csort%%, patch%, patch&, x64%, ?419` |
+| `binary ?/! (assignment target)` | 1 | 7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+| `statement-level $/!/? store` | 1 | 7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
 | `DATA` | 1 | 4:7 | `LOCAL DATA` |
 
-#### interpreter memory / raw layout (P20-C2): 1
+#### language form: unsupported-syntax (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `DIM raw memory and dynamic variables are forbidden` | 1 | 6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
+| `unsupported expression :` | 1 | 7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-#### star command (P20-C5): 1
+#### EVAL (P20-C4): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `*HEX` | 1 | 7:29 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+| `EVAL` | 1 | 25:8 | `?p%% = EVAL("&"+LEFT$(a$,2))` |
 
-### Compiler refusals on wasm32-wasi/binary64: 33
+### Compiler refusals on wasm32-wasi/binary64: 25
 
 | Group | Phase | Count |
 |---|---|---:|
-| indirection operator | P20-C2 | 10 |
-| system variable read | P20-C2 | 8 |
+| interpreter memory / raw layout | P20-C2 | 11 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 8 |
-| record/control form | P20-C6 | 3 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
-| interpreter memory / raw layout | P20-C2 | 1 |
-| star command | P20-C5 | 1 |
+| system variable read | P20-C2 | 3 |
+| indirection operator | P20-C2 | 2 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 
-#### indirection operator (P20-C2): 10
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (assignment target)` | 4 | 7:24, 32:14, 33:43, 33:69 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 4 | 7:1, 7:14, 7:25, 25:1 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `!` | 2 | 9:6, 15:6 | `CASE !p%% OF` |
-
-#### system variable read (P20-C2): 8
+#### interpreter memory / raw layout (P20-C2): 11
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@platform%` | 5 | 3:29, 8:4, 31:4, 33:5, 34:5 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@fn%` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 10 | 5:63, 7:1, 7:25, 9:6, 15:6, 25:1, 31:23, 32:14, 33:43, 33:69 | `LOCAL P%, Q%, p%%, a$, sort%%, csort%%, patch%, patch&, x64%, ?419` |
+| `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
 
 #### 64-bit integer (%%) on binary64 route (P20-C2): 8
 
@@ -1868,30 +1097,24 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `64-bit integer variables are not yet supported by the binary64 target profile` | 8 | 6:23, 6:55, 17:63, 22:1, 27:1, 34:38, 35:30, 36:30 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
 
-#### record/control form (P20-C6): 3
+#### system variable read (P20-C2): 3
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `relative RESTORE is outside the compiled subset; use an absolute line expression` | 3 | 40:9, 63:9, 90:9 | `RESTORE +1` |
+| `@fn%()` | 3 | 3:60, 11:30, 11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 2
+#### indirection operator (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `?419` | 1 | 5:63 | `LOCAL P%, Q%, p%%, a$, sort%%, csort%%, patch%, patch&, x64%, ?419` |
+| `binary ?/! (assignment target)` | 1 | 7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+| `statement-level $/!/? store` | 1 | 7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
 | `DATA` | 1 | 4:7 | `LOCAL DATA` |
-
-#### interpreter memory / raw layout (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DIM raw memory and dynamic variables are forbidden` | 1 | 6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
-
-#### star command (P20-C5): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `*HEX` | 1 | 7:29 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1918,56 +1141,39 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 471 | 0 |  |
-| wasm32-wasi/binary64 | 437 | 104 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| native/native-bbcsdl | 359 | 0 |  |
+| wasm32-wasi/binary64 | 401 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
 
-### Compiler refusals on native/native-bbcsdl: 471
+### Compiler refusals on native/native-bbcsdl: 359
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 112 |
-| secondary: own DEF was refused | secondary | 105 |
-| indirection operator | P20-C2 | 53 |
+| system variable read | P20-C2 | 111 |
+| secondary: own DEF was refused | secondary | 104 |
 | indirect PROC/FN call through pointer | P20-C3 | 51 |
-| address-of ^ | P20-C2 | 33 |
+| interpreter memory / raw layout | P20-C2 | 24 |
 | system variable assignment | P20-C2 | 24 |
 | name with @ suffix (library-private names) | P20-C4 | 23 |
-| SYS call | P20-C3 | 17 |
-| star command | P20-C5 | 16 |
-| interpreter memory / raw layout | P20-C2 | 13 |
-| record/control form | P20-C6 | 11 |
-| OSCLI command | P20-C5 | 7 |
-| shared-body or unterminated DEF | P20-C6 | 2 |
-| event handler | P20-C6 | 1 |
+| language form: unsupported-raw-memory | unassigned | 18 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
 
-#### system variable read (P20-C2): 112
+#### system variable read (P20-C2): 111
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@char{}` | 98 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1120:33, 1120:59, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
+| `@char{}` | 101 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1064:30, 1120:33, 1120:59, 1122:28, 1123:50, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
 | `@vdu%` | 8 | 40:42, 87:34, 88:34, 146:12, 146:26, 254:7, 329:34, 329:58 | `IF W%=0 OR H%=0 dlg.scale = 1 : dlg.y% = @vdu%!212 * 2 - 2` |
-| `@platform%` | 2 | 767:25, 1409:4 | `IF INKEY(-256)<>&57 IF (@platform% AND &F) >= 3 IF X% = 0 THEN *OSK ON` |
-| `@tmp$` | 2 | 96:29, 1801:11 | `IF dlg.bmp$ = "" dlg.bmp$ = @tmp$ + "dlg" + STR$~(f%% AND &7FFFFFFF) + ".tmp.bmp"` |
 | `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
 | `@vdu{}` | 1 | 1393:7 | `= 2 * @vdu.l.x%` |
 
-#### secondary: own DEF was refused (secondary): 105
+#### secondary: own DEF was refused (secondary): 104
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `PROC_setptr` | 104 | 37:1, 84:1, 113:1, 123:1, 129:1, 141:1, 154:1, 163:1, 167:1, 173:1, 177:1, 186:1, 202:1, 220:1, 233:1, 240:1, 260:1, 263:1, 289:1, 297:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1, 501:1, 502:1, 551:1, 570:1, 583:1, 592:1, 600:1, 603:1, 608:1, 618:1, 621:1, 627:1, 634:1, 641:1, 648:1, 655:1, 662:1, 669:1, 673:1, 684:1, 685:1, 701:1, 733:1, 734:1, 751:1, 867:1, 868:1, 885:1, 943:1, 944:1, 961:1, 991:1, 1000:1, 1003:1, 1030:1, 1031:1, 1047:1, 1097:1, 1098:1, 1114:1, 1136:1, 1137:1, 1159:1, 1160:1, 1586:1, 1587:1, 1606:1, 1672:1, 1683:1, 1693:1, 1694:1, 1707:1, 1708:1, 1721:1, 1722:1, 1735:1, 1736:1, 1749:1, 1758:1, 1776:1, 1792:1, 1793:1, 1796:1, 1802:1, 1831:1, 1833:1, 1839:1 | `PROC_setptr(dlg{},d%%)` |
-| `PROC_refreshdialog` | 1 | 132:1 | `PROC_refreshdialog(D%)` |
-
-#### indirection operator (P20-C2): 53
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `!` | 50 | 76:12, 84:27, 154:27, 346:27, 359:27, 391:27, 402:27, 410:27, 419:27, 427:27, 440:27, 453:27, 461:27, 462:27, 471:27, 472:27, 485:27, 486:26, 501:27, 502:26, 551:26, 570:26, 583:26, 592:26, 600:27, 606:33, 618:27, 627:27, 634:27, 641:27, 648:27, 655:27, 662:27, 669:27, 674:33, 684:27, 733:27, 867:27, 943:27, 1030:27, 1097:27, 1136:27, 1409:34, 1586:27, 1672:26, 1683:26, 1693:26, 1707:26, 1721:26, 1735:27 | `= d%%-PAGE+!340` |
-| `$` | 2 | 1403:6, 1410:6 | `a$ = $$T%` |
-| `statement-level $/!/? store` | 1 | 1420:29 | `SYS "GlobalLock",H% TO T% : $$T% = a$` |
 
 #### indirect PROC/FN call through pointer (P20-C3): 51
 
@@ -1976,12 +1182,13 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 | `FN(ptr)(...)` | 48 | 130:4, 142:4, 189:6, 190:18, 205:6, 225:6, 236:6, 243:6, 269:6, 271:6, 292:6, 300:6, 306:24, 368:4, 371:4, 372:4, 374:4, 604:4, 609:4, 789:6, 790:6, 904:17, 905:17, 933:4, 975:17, 976:17, 995:4, 996:33, 1007:4, 1008:33, 1020:4, 1068:17, 1069:17, 1087:4, 1200:43, 1257:4, 1290:4, 1306:4, 1324:4, 1616:17, 1633:4, 1651:4, 1656:4, 1788:17, 1825:16, 1826:16, 1835:4, 1836:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | 191:39, 206:39, 273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
 
-#### address-of ^ (P20-C2): 33
+#### interpreter memory / raw layout (P20-C2): 24
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `^` | 18 | 394:20, 487:20, 503:20, 552:20, 571:20, 694:17, 744:16, 878:16, 954:16, 1040:16, 1107:16, 1149:16, 1596:16, 1709:20, 1723:20, 1745:16, 1756:16, 1769:16 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
-| `PTR(...) address` | 15 | 488:4, 488:72, 505:45, 507:4, 507:22, 510:32, 510:56, 536:4, 537:4, 539:15, 554:4, 573:4, 1161:23, 1162:21, 1571:38 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
+| `DIM(struct{}) raw byte-size layout is unsupported` | 12 | 34:9, 683:9, 732:9, 866:9, 942:9, 1029:9, 1096:9, 1135:9, 1585:9, 1734:9, 1748:9, 1757:9 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
+| `PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed` | 11 | 488:1, 505:42, 507:1, 507:19, 536:1, 537:1, 554:1, 573:1, 1161:20, 1162:18, 1571:35 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
+| `structure raw memory addresses are unsupported` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
 
 #### system variable assignment (P20-C2): 24
 
@@ -1996,66 +1203,17 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `@dlg` | 23 | 694:27, 744:27, 756:13, 763:13, 770:13, 783:11, 785:58, 793:11, 802:11, 821:11, 831:13, 848:13, 878:28, 954:31, 1040:26, 1107:28, 1149:27, 1596:28, 1745:28, 1756:27, 1769:27, 1829:16, 1841:16 | `ctl.handler%% = ^FN_static@dlg()` |
 
-#### SYS call (P20-C3): 17
+#### language form: unsupported-raw-memory (unassigned): 18
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `CloseClipboard` | 2 | 1406:1, 1425:1 | `SYS "CloseClipboard"` |
-| `GlobalLock` | 2 | 1402:1, 1420:1 | `SYS "GlobalLock",H% TO T%` |
-| `GlobalUnlock` | 2 | 1404:1, 1421:1 | `SYS "GlobalUnlock",H%` |
-| `OpenClipboard` | 2 | 1399:1, 1422:1 | `SYS "OpenClipboard",@hwnd%` |
-| `EmptyClipboard` | 1 | 1423:1 | `SYS "EmptyClipboard"` |
-| `GetClipboardData` | 1 | 1400:1 | `SYS "GetClipboardData",1 TO H%` |
-| `GlobalAlloc` | 1 | 1419:1 | `SYS "GlobalAlloc",&2000,LEN(a$)+1 TO H%` |
-| `QueryPerformanceCounter` | 1 | 95:22 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
-| `SDL_free` | 1 | 1411:1 | `SYS "SDL_free", t%%` |
-| `SDL_GetClipboardText` | 1 | 1408:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_GetPerformanceCounter` | 1 | 95:63 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
-| `SDL_SetClipboardText` | 1 | 1427:1 | `SYS "SDL_SetClipboardText",a$` |
-| `SetClipboardData` | 1 | 1424:1 | `SYS "SetClipboardData",1,H%` |
+| `^PROC and ^FN addresses are code addresses; they need native-call support (P20-C3)` | 18 | 394:21, 487:21, 503:21, 552:21, 571:21, 694:18, 744:17, 878:17, 954:17, 1040:17, 1107:17, 1149:17, 1596:17, 1709:21, 1723:21, 1745:17, 1756:17, 1769:17 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
 
-#### star command (P20-C5): 16
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `*REFRESH` | 15 | 126:1, 138:1, 188:1, 204:1, 224:1, 235:1, 242:1, 267:1, 291:1, 299:1, 305:12, 309:1, 324:1, 337:1, 383:1 | `*REFRESH OFF` |
-| `*OSK` | 1 | 767:64 | `IF INKEY(-256)<>&57 IF (@platform% AND &F) >= 3 IF X% = 0 THEN *OSK ON` |
-
-#### interpreter memory / raw layout (P20-C2): 13
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DIM raw memory and dynamic variables are forbidden` | 12 | 34:5, 683:5, 732:5, 866:5, 942:5, 1029:5, 1096:5, 1135:5, 1585:5, 1734:5, 1748:5, 1757:5 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
-| `structure raw memory addresses are unsupported` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
-
-#### record/control form (P20-C6): 11
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 8 | 97:1, 317:1, 334:1, 709:1, 1059:1, 1063:1, 1122:1, 1803:1 | `OSCLI "GSAVE """ + dlg.bmp$ + """ " + STR$dlg.x% + "," + STR$(dlg.y%-dlg.h%) + \` |
-| `UNTIL on a continued logical line is outside the compiled continuation subset` | 2 | 168:44, 178:44 | `UNTIL (ctl.flags% AND WS_TABSTOP) <> 0 AND \` |
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### OSCLI command (P20-C5): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DISPLAY` | 4 | 319:1, 336:1, 349:1, 1794:1 | `OSCLI "DISPLAY """ + dlg.bmp$ + """ " + STR$dlg.x% + "," + STR$(dlg.y%-dlg.h%)` |
-| `DEL` | 2 | 338:1, 350:1 | `OSCLI "DEL """ + @tmp$ + "dragtmp.bmp"""` |
-| `REFRESH` | 1 | 156:32 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### shared-body or unterminated DEF (P20-C6): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROC_refreshdialog(D%) : LOCAL X%,Y%` | 1 | 355:1 | `DEF PROC_refreshdialog(D%) : LOCAL X%,Y%` |
-| `DEF PROC_setdialogpalette` | 1 | 19:1 | `DEF PROC_setdialogpalette` |
-
-#### event handler (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 
@@ -2075,49 +1233,44 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
 
-### Compiler refusals on wasm32-wasi/binary64: 437
+### Compiler refusals on wasm32-wasi/binary64: 401
 
 Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 112 |
-| interpreter memory / raw layout | P20-C2 | 62 |
+| system variable read | P20-C2 | 111 |
+| interpreter memory / raw layout | P20-C2 | 100 |
 | indirect PROC/FN call through pointer | P20-C3 | 51 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 40 |
-| secondary: own DEF was refused | secondary | 31 |
+| 64-bit integer (%%) on binary64 route | P20-C2 | 41 |
+| secondary: own DEF was refused | secondary | 30 |
 | system variable assignment | P20-C2 | 24 |
 | name with @ suffix (library-private names) | P20-C4 | 23 |
-| address-of ^ | P20-C2 | 18 |
-| SYS call | P20-C3 | 17 |
-| star command | P20-C5 | 16 |
-| file I/O | P20-C5 | 15 |
-| record/control form | P20-C6 | 11 |
-| OSCLI command | P20-C5 | 7 |
-| indirection operator | P20-C2 | 4 |
-| shared-body or unterminated DEF | P20-C6 | 2 |
-| event handler | P20-C6 | 1 |
+| language form: unsupported-sys-call | unassigned | 17 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
 
-#### system variable read (P20-C2): 112
+#### system variable read (P20-C2): 111
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@char{}` | 98 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1120:33, 1120:59, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
+| `@char{}` | 101 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1064:30, 1120:33, 1120:59, 1122:28, 1123:50, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
 | `@vdu%` | 8 | 40:42, 87:34, 88:34, 146:12, 146:26, 254:7, 329:34, 329:58 | `IF W%=0 OR H%=0 dlg.scale = 1 : dlg.y% = @vdu%!212 * 2 - 2` |
-| `@platform%` | 2 | 767:25, 1409:4 | `IF INKEY(-256)<>&57 IF (@platform% AND &F) >= 3 IF X% = 0 THEN *OSK ON` |
-| `@tmp$` | 2 | 96:29, 1801:11 | `IF dlg.bmp$ = "" dlg.bmp$ = @tmp$ + "dlg" + STR$~(f%% AND &7FFFFFFF) + ".tmp.bmp"` |
 | `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
 | `@vdu{}` | 1 | 1393:7 | `= 2 * @vdu.l.x%` |
 
-#### interpreter memory / raw layout (P20-C2): 62
+#### interpreter memory / raw layout (P20-C2): 100
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 49 | 76:7, 84:22, 154:22, 346:22, 359:22, 391:22, 402:22, 410:22, 419:22, 427:22, 440:22, 453:22, 461:22, 462:22, 471:22, 472:22, 485:22, 486:21, 501:22, 502:21, 551:21, 570:21, 583:21, 592:21, 600:22, 606:28, 618:22, 627:22, 634:22, 641:22, 648:22, 655:22, 662:22, 669:22, 674:28, 684:22, 733:22, 867:22, 943:22, 1030:22, 1097:22, 1136:22, 1586:22, 1672:21, 1683:21, 1693:21, 1707:21, 1721:21, 1735:22 | `= d%%-PAGE+!340` |
-| `DIM raw memory and dynamic variables are forbidden` | 12 | 34:5, 683:5, 732:5, 866:5, 942:5, 1029:5, 1096:5, 1135:5, 1585:5, 1734:5, 1748:5, 1757:5 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
+| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 18 | 394:20, 487:20, 503:20, 552:20, 571:20, 694:17, 744:16, 878:16, 954:16, 1040:16, 1107:16, 1149:16, 1596:16, 1709:20, 1723:20, 1745:16, 1756:16, 1769:16 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
+| `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 12 | 34:5, 683:5, 732:5, 866:5, 942:5, 1029:5, 1096:5, 1135:5, 1585:5, 1734:5, 1748:5, 1757:5 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
+| `PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 11 | 488:1, 505:42, 507:1, 507:19, 536:1, 537:1, 554:1, 573:1, 1161:20, 1162:18, 1571:35 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 1403:6, 1409:34, 1410:6, 1420:29, 1801:33 | `a$ = $$T%` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 488:69, 510:29, 510:53, 539:12 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
 | `structure raw memory addresses are unsupported` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
 
 #### indirect PROC/FN call through pointer (P20-C3): 51
@@ -2127,18 +1280,17 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `FN(ptr)(...)` | 48 | 130:4, 142:4, 189:6, 190:18, 205:6, 225:6, 236:6, 243:6, 269:6, 271:6, 292:6, 300:6, 306:24, 368:4, 371:4, 372:4, 374:4, 604:4, 609:4, 789:6, 790:6, 904:17, 905:17, 933:4, 975:17, 976:17, 995:4, 996:33, 1007:4, 1008:33, 1020:4, 1068:17, 1069:17, 1087:4, 1200:43, 1257:4, 1290:4, 1306:4, 1324:4, 1616:17, 1633:4, 1651:4, 1656:4, 1788:17, 1825:16, 1826:16, 1835:4, 1836:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | 191:39, 206:39, 273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
 
-#### 64-bit integer (%%) on binary64 route (P20-C2): 40
+#### 64-bit integer (%%) on binary64 route (P20-C2): 41
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 40 | 32:7, 34:26, 80:7, 110:1, 112:4, 114:14, 117:51, 119:1, 120:1, 124:14, 127:1, 128:4, 139:1, 140:4, 150:13, 159:1, 184:1, 185:4, 206:16, 217:1, 218:1, 226:1, 230:1, 232:4, 247:4, 255:1, 262:1, 273:16, 274:15, 275:14, 287:19, 356:7, 360:1, 362:4, 364:4, 364:21, 367:18, 377:1, 378:1, 382:14 | `LOCAL d%%,dlg{}` |
+| `64-bit integer variables are not yet supported by the binary64 target profile` | 41 | 32:7, 34:26, 80:7, 96:51, 110:1, 112:4, 114:14, 117:51, 119:1, 120:1, 124:14, 127:1, 128:4, 139:1, 140:4, 150:13, 159:1, 184:1, 185:4, 206:16, 217:1, 218:1, 226:1, 230:1, 232:4, 247:4, 255:1, 262:1, 273:16, 274:15, 275:14, 287:19, 356:7, 360:1, 362:4, 364:4, 364:21, 367:18, 377:1, 378:1, 382:14 | `LOCAL d%%,dlg{}` |
 
-#### secondary: own DEF was refused (secondary): 31
+#### secondary: own DEF was refused (secondary): 30
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `PROC_setptr` | 30 | 37:1, 84:1, 113:1, 123:1, 154:1, 163:1, 167:1, 173:1, 177:1, 202:1, 220:1, 260:1, 263:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1 | `PROC_setptr(dlg{},d%%)` |
-| `PROC_refreshdialog` | 1 | 132:1 | `PROC_refreshdialog(D%)` |
 
 #### system variable assignment (P20-C2): 24
 
@@ -2153,79 +1305,17 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `@dlg` | 23 | 694:27, 744:27, 756:13, 763:13, 770:13, 783:11, 785:58, 793:11, 802:11, 821:11, 831:13, 848:13, 878:28, 954:31, 1040:26, 1107:28, 1149:27, 1596:28, 1745:28, 1756:27, 1769:27, 1829:16, 1841:16 | `ctl.handler%% = ^FN_static@dlg()` |
 
-#### address-of ^ (P20-C2): 18
+#### language form: unsupported-sys-call (unassigned): 17
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `^` | 18 | 394:20, 487:20, 503:20, 552:20, 571:20, 694:17, 744:16, 878:16, 954:16, 1040:16, 1107:16, 1149:16, 1596:16, 1709:20, 1723:20, 1745:16, 1756:16, 1769:16 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 17 | 95:22, 95:63, 1399:1, 1400:1, 1402:1, 1404:1, 1406:1, 1408:1, 1411:1, 1419:1, 1420:1, 1421:1, 1422:1, 1423:1, 1424:1, 1425:1, 1427:1 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
 
-#### SYS call (P20-C3): 17
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `CloseClipboard` | 2 | 1406:1, 1425:1 | `SYS "CloseClipboard"` |
-| `GlobalLock` | 2 | 1402:1, 1420:1 | `SYS "GlobalLock",H% TO T%` |
-| `GlobalUnlock` | 2 | 1404:1, 1421:1 | `SYS "GlobalUnlock",H%` |
-| `OpenClipboard` | 2 | 1399:1, 1422:1 | `SYS "OpenClipboard",@hwnd%` |
-| `EmptyClipboard` | 1 | 1423:1 | `SYS "EmptyClipboard"` |
-| `GetClipboardData` | 1 | 1400:1 | `SYS "GetClipboardData",1 TO H%` |
-| `GlobalAlloc` | 1 | 1419:1 | `SYS "GlobalAlloc",&2000,LEN(a$)+1 TO H%` |
-| `QueryPerformanceCounter` | 1 | 95:22 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
-| `SDL_free` | 1 | 1411:1 | `SYS "SDL_free", t%%` |
-| `SDL_GetClipboardText` | 1 | 1408:1 | `SYS "SDL_GetClipboardText" TO t%%` |
-| `SDL_GetPerformanceCounter` | 1 | 95:63 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
-| `SDL_SetClipboardText` | 1 | 1427:1 | `SYS "SDL_SetClipboardText",a$` |
-| `SetClipboardData` | 1 | 1424:1 | `SYS "SetClipboardData",1,H%` |
-
-#### star command (P20-C5): 16
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `*REFRESH` | 15 | 126:1, 138:1, 188:1, 204:1, 224:1, 235:1, 242:1, 267:1, 291:1, 299:1, 305:12, 309:1, 324:1, 337:1, 383:1 | `*REFRESH OFF` |
-| `*OSK` | 1 | 767:64 | `IF INKEY(-256)<>&57 IF (@platform% AND &F) >= 3 IF X% = 0 THEN *OSK ON` |
-
-#### file I/O (P20-C5): 15
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR` | 15 | 488:1, 488:69, 505:42, 507:1, 507:19, 510:29, 510:53, 536:1, 537:1, 539:12, 554:1, 573:1, 1161:20, 1162:18, 1571:35 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
-
-#### record/control form (P20-C6): 11
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions` | 8 | 97:1, 317:1, 334:1, 709:1, 1059:1, 1063:1, 1122:1, 1803:1 | `OSCLI "GSAVE """ + dlg.bmp$ + """ " + STR$dlg.x% + "," + STR$(dlg.y%-dlg.h%) + \` |
-| `UNTIL on a continued logical line is outside the compiled continuation subset` | 2 | 168:44, 178:44 | `UNTIL (ctl.flags% AND WS_TABSTOP) <> 0 AND \` |
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### OSCLI command (P20-C5): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DISPLAY` | 4 | 319:1, 336:1, 349:1, 1794:1 | `OSCLI "DISPLAY """ + dlg.bmp$ + """ " + STR$dlg.x% + "," + STR$(dlg.y%-dlg.h%)` |
-| `DEL` | 2 | 338:1, 350:1 | `OSCLI "DEL """ + @tmp$ + "dragtmp.bmp"""` |
-| `REFRESH` | 1 | 156:32 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
-#### indirection operator (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `$` | 2 | 1403:6, 1410:6 | `a$ = $$T%` |
-| `!` | 1 | 1409:34 | `IF @platform% AND &40 ELSE t%% = !^t%%` |
-| `statement-level $/!/? store` | 1 | 1420:29 | `SYS "GlobalLock",H% TO T% : $$T% = a$` |
-
-#### shared-body or unterminated DEF (P20-C6): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROC_refreshdialog(D%) : LOCAL X%,Y%` | 1 | 355:1 | `DEF PROC_refreshdialog(D%) : LOCAL X%,Y%` |
-| `DEF PROC_setdialogpalette` | 1 | 19:1 | `DEF PROC_setdialogpalette` |
-
-#### event handler (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 
@@ -2299,38 +1389,35 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 73 | 0 |  |
-| wasm32-wasi/binary64 | 84 | 14 |  |
+| native/native-bbcsdl | 54 | 0 |  |
+| wasm32-wasi/binary64 | 79 | 60 |  |
 
-### Compiler refusals on native/native-bbcsdl: 73
+### Compiler refusals on native/native-bbcsdl: 54
 
 | Group | Phase | Count |
 |---|---|---:|
-| SYS call | P20-C3 | 28 |
+| language form: unsupported-sys-call | unassigned | 29 |
 | system variable assignment | P20-C2 | 12 |
-| system variable read | P20-C2 | 11 |
-| indirection operator | P20-C2 | 11 |
-| address-of ^ | P20-C2 | 7 |
+| system variable read | P20-C2 | 9 |
+| indirection operator | P20-C2 | 2 |
 | name with @ suffix (library-private names) | P20-C4 | 2 |
-| shared-body or unterminated DEF | P20-C6 | 1 |
-| SYS() availability query | P20-C3 | 1 |
 
-#### SYS call (P20-C3): 28
+#### language form: unsupported-sys-call (unassigned): 29
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `TTF_RenderUTF8_Shaded` | 9 | 31:1, 33:1, 36:1, 38:1, 40:1, 42:1, 44:1, 49:1, 89:1 | `SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,utf8$,C%,FALSE TO s%%` |
-| `TTF_SizeUTF8` | 4 | 102:1, 103:1, 105:1, 106:1 | `SYS "TTF_SizeUTF8",@vdu.hf%,a$,^W%,^H%` |
-| `SDL_CreateTextureFromSurface` | 2 | 52:1, 91:1 | `SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%` |
-| `SDL_DestroyTexture` | 2 | 65:1, 96:1 | `SYS "SDL_DestroyTexture",t%%,@memhdc%` |
-| `SDL_FreeSurface` | 2 | 54:1, 93:1 | `SYS "SDL_FreeSurface",s%%` |
-| `SDL_RenderCopy` | 2 | 64:1, 95:1 | `SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{}` |
-| `SDL_SetTextureBlendMode` | 2 | 63:1, 94:1 | `SYS "SDL_SetTextureBlendMode",t%%,M%,@memhdc%` |
-| `SDL_ComposeCustomBlendMode` | 1 | 14:22 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
-| `SDL_QueryTexture` | 1 | 55:1 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
-| `TTF_RenderUTF8_Blended` | 1 | 29:1 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
-| `TTF_SetFontDirection` | 1 | 19:1 | `SYS "TTF_SetFontDirection",@vdu.hf%,dir%` |
-| `TTF_SetFontScriptName` | 1 | 18:1 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
+| `SYS "TTF_RenderUTF8_Shaded" is not in the native SDL provider table` | 9 | 31:5, 33:5, 36:5, 38:5, 40:5, 42:5, 44:5, 49:5, 89:5 | `SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,utf8$,C%,FALSE TO s%%` |
+| `SYS "TTF_SizeUTF8" is not in the native SDL provider table` | 4 | 102:5, 103:5, 105:5, 106:5 | `SYS "TTF_SizeUTF8",@vdu.hf%,a$,^W%,^H%` |
+| `SYS "SDL_CreateTextureFromSurface" is not in the native SDL provider table` | 2 | 52:5, 91:5 | `SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%` |
+| `SYS "SDL_DestroyTexture" is not in the native SDL provider table` | 2 | 65:5, 96:5 | `SYS "SDL_DestroyTexture",t%%,@memhdc%` |
+| `SYS "SDL_FreeSurface" is not in the native SDL provider table` | 2 | 54:5, 93:5 | `SYS "SDL_FreeSurface",s%%` |
+| `SYS "SDL_RenderCopy" is not in the native SDL provider table` | 2 | 64:5, 95:5 | `SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{}` |
+| `SYS "SDL_SetTextureBlendMode" is not in the native SDL provider table` | 2 | 63:5, 94:5 | `SYS "SDL_SetTextureBlendMode",t%%,M%,@memhdc%` |
+| `SYS "TTF_SetFontDirection" is not in the native SDL provider table` | 2 | 17:8, 19:5 | `IF SYS("TTF_SetFontDirection") THEN` |
+| `SYS "SDL_ComposeCustomBlendMode" is not in the native SDL provider table` | 1 | 14:26 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
+| `SYS "SDL_QueryTexture" is not in the native SDL provider table` | 1 | 55:5 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
+| `SYS "TTF_RenderUTF8_Blended" is not in the native SDL provider table` | 1 | 29:5 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
+| `SYS "TTF_SetFontScriptName" is not in the native SDL provider table` | 1 | 18:5 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
 
 #### system variable assignment (P20-C2): 12
 
@@ -2339,30 +1426,19 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `@vdu{}` | 8 | 70:18, 70:41, 71:18, 71:49, 72:18, 72:36, 73:18, 73:36 | `WHEN 0: IF T%>=0 @vdu.c.x%=rc.x% + T% : @vdu.c.y%=rc.y%` |
 | `@script` | 4 | 99:15, 111:13, 112:13, 114:12 | `DEF PROC_cp2xy@script(a$,N%,RETURN X%,RETURN Y%)` |
 
-#### system variable read (P20-C2): 11
+#### system variable read (P20-C2): 9
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@platform%` | 4 | 51:4, 53:4, 90:4, 92:4 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
+| `@vdu{}` | 6 | 24:4, 25:6, 25:23, 47:6, 47:23, 57:6 | `IF @vdu.m.c& AND &10 THEN` |
 | `@char{}` | 2 | 59:43, 61:43 | `WHEN  2: !x%% -= rc.w% : rc.x% -= rc.w% - @char.x%` |
-| `@hpal%` | 2 | 26:4, 48:4 | `C%=@hpal%!(@vdu%?65*4)` |
-| `@vdu{}` | 2 | 24:4, 57:6 | `IF @vdu.m.c& AND &10 THEN` |
 | `@vdu%` | 1 | 27:6 | `CASE @vdu%?64 AND 7 OF` |
 
-#### indirection operator (P20-C2): 11
+#### indirection operator (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `!` | 6 | 51:32, 53:32, 56:7, 56:20, 90:32, 92:32 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
-| `statement-level $/!/? store` | 4 | 58:10, 59:10, 60:10, 61:10 | `WHEN  0: !x%% += rc.w%` |
-| `?` | 1 | 117:4 | `IF ?p%% AND &C0 EOR &80 C%+=1 : IF C%=I% EXIT FOR` |
-
-#### address-of ^ (P20-C2): 7
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `^` | 4 | 25:5, 25:22, 47:5, 47:22 | `x%%=^@vdu.l.x% : y%%=^@vdu.l.y%` |
-| `PTR(...) address` | 3 | 116:12, 116:23, 119:10 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
+| `binary ?/! (operand)` | 2 | 26:10, 48:10 | `C%=@hpal%!(@vdu%?65*4)` |
 
 #### name with @ suffix (library-private names) (P20-C4): 2
 
@@ -2370,49 +1446,31 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `@script` | 2 | 67:11, 68:11 | `PROC_cp2xy@script(utf8$,A%,A%,M%)` |
 
-#### shared-body or unterminated DEF (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROC_script(utf8$,script$,dir%) : LO` | 1 | 12:1 | `DEF PROC_script(utf8$,script$,dir%) : LOCAL A%,T%,D% : A%=TRUE : T%=TRUE` |
-
-#### SYS() availability query (P20-C3): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `TTF_SetFontDirection` | 1 | 17:4 | `IF SYS("TTF_SetFontDirection") THEN` |
-
-### Compiler refusals on wasm32-wasi/binary64: 84
+### Compiler refusals on wasm32-wasi/binary64: 79
 
 | Group | Phase | Count |
 |---|---|---:|
-| SYS call | P20-C3 | 28 |
+| language form: unsupported-sys-call | unassigned | 29 |
+| interpreter memory / raw layout | P20-C2 | 18 |
 | system variable assignment | P20-C2 | 12 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 11 |
-| system variable read | P20-C2 | 11 |
-| indirection operator | P20-C2 | 11 |
-| address-of ^ | P20-C2 | 4 |
-| file I/O | P20-C5 | 3 |
+| system variable read | P20-C2 | 5 |
+| language form: unsupported-system-variable | unassigned | 2 |
 | name with @ suffix (library-private names) | P20-C4 | 2 |
-| shared-body or unterminated DEF | P20-C6 | 1 |
-| SYS() availability query | P20-C3 | 1 |
 
-#### SYS call (P20-C3): 28
+#### language form: unsupported-sys-call (unassigned): 29
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `TTF_RenderUTF8_Shaded` | 9 | 31:1, 33:1, 36:1, 38:1, 40:1, 42:1, 44:1, 49:1, 89:1 | `SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,utf8$,C%,FALSE TO s%%` |
-| `TTF_SizeUTF8` | 4 | 102:1, 103:1, 105:1, 106:1 | `SYS "TTF_SizeUTF8",@vdu.hf%,a$,^W%,^H%` |
-| `SDL_CreateTextureFromSurface` | 2 | 52:1, 91:1 | `SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%` |
-| `SDL_DestroyTexture` | 2 | 65:1, 96:1 | `SYS "SDL_DestroyTexture",t%%,@memhdc%` |
-| `SDL_FreeSurface` | 2 | 54:1, 93:1 | `SYS "SDL_FreeSurface",s%%` |
-| `SDL_RenderCopy` | 2 | 64:1, 95:1 | `SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{}` |
-| `SDL_SetTextureBlendMode` | 2 | 63:1, 94:1 | `SYS "SDL_SetTextureBlendMode",t%%,M%,@memhdc%` |
-| `SDL_ComposeCustomBlendMode` | 1 | 14:22 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
-| `SDL_QueryTexture` | 1 | 55:1 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
-| `TTF_RenderUTF8_Blended` | 1 | 29:1 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
-| `TTF_SetFontDirection` | 1 | 19:1 | `SYS "TTF_SetFontDirection",@vdu.hf%,dir%` |
-| `TTF_SetFontScriptName` | 1 | 18:1 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 29 | 14:22, 17:4, 18:1, 19:1, 29:1, 31:1, 33:1, 36:1, 38:1, 40:1, 42:1, 44:1, 49:1, 52:1, 54:1, 55:1, 63:1, 64:1, 65:1, 89:1, 91:1, 93:1, 94:1, 95:1, 96:1, 102:1, 103:1, 105:1, 106:1 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
+
+#### interpreter memory / raw layout (P20-C2): 18
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 11 | 51:32, 53:32, 56:7, 56:20, 58:10, 59:10, 60:10, 61:10, 90:32, 92:32, 117:4 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
+| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 25:5, 25:22, 47:5, 47:22 | `x%%=^@vdu.l.x% : y%%=^@vdu.l.y%` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 3 | 116:9, 116:20, 119:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
 
 #### system variable assignment (P20-C2): 12
 
@@ -2427,53 +1485,25 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `64-bit integer variables are not yet supported by the binary64 target profile` | 11 | 13:13, 25:1, 25:18, 47:1, 47:18, 51:28, 53:28, 90:28, 92:28, 115:10, 116:5 | `LOCAL C%,M%,s%%,t%%,x%%,y%%,rc{} : DIM rc{x%,y%,w%,h%}` |
 
-#### system variable read (P20-C2): 11
+#### system variable read (P20-C2): 5
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@platform%` | 4 | 51:4, 53:4, 90:4, 92:4 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
 | `@char{}` | 2 | 59:43, 61:43 | `WHEN  2: !x%% -= rc.w% : rc.x% -= rc.w% - @char.x%` |
-| `@hpal%` | 2 | 26:4, 48:4 | `C%=@hpal%!(@vdu%?65*4)` |
 | `@vdu{}` | 2 | 24:4, 57:6 | `IF @vdu.m.c& AND &10 THEN` |
 | `@vdu%` | 1 | 27:6 | `CASE @vdu%?64 AND 7 OF` |
 
-#### indirection operator (P20-C2): 11
+#### language form: unsupported-system-variable (unassigned): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `!` | 6 | 51:32, 53:32, 56:7, 56:20, 90:32, 92:32 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
-| `statement-level $/!/? store` | 4 | 58:10, 59:10, 60:10, 61:10 | `WHEN  0: !x%% += rc.w%` |
-| `?` | 1 | 117:4 | `IF ?p%% AND &C0 EOR &80 C%+=1 : IF C%=I% EXIT FOR` |
-
-#### address-of ^ (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `^` | 4 | 25:5, 25:22, 47:5, 47:22 | `x%%=^@vdu.l.x% : y%%=^@vdu.l.y%` |
-
-#### file I/O (P20-C5): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR` | 3 | 116:9, 116:20, 119:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 2 | 26:4, 48:4 | `C%=@hpal%!(@vdu%?65*4)` |
 
 #### name with @ suffix (library-private names) (P20-C4): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `@script` | 2 | 67:11, 68:11 | `PROC_cp2xy@script(utf8$,A%,A%,M%)` |
-
-#### shared-body or unterminated DEF (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DEF PROC_script(utf8$,script$,dir%) : LO` | 1 | 12:1 | `DEF PROC_script(utf8$,script$,dir%) : LOCAL A%,T%,D% : A%=TRUE : T%=TRUE` |
-
-#### SYS() availability query (P20-C3): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `TTF_SetFontDirection` | 1 | 17:4 | `IF SYS("TTF_SetFontDirection") THEN` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -2515,81 +1545,33 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 10 | 0 |  |
-| wasm32-wasi/binary64 | 14 | 9 |  |
+| native/native-bbcsdl | 0 | 0 |  |
+| wasm32-wasi/binary64 | 11 | 11 |  |
 
-### Compiler refusals on native/native-bbcsdl: 10
-
-| Group | Phase | Count |
-|---|---|---:|
-| address-of ^ | P20-C2 | 5 |
-| indirection operator | P20-C2 | 2 |
-| THEN; / empty-statement form | P20-C6 | 2 |
-| secondary: orphaned block keyword | secondary | 1 |
-
-#### address-of ^ (P20-C2): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PTR(...) address` | 5 | 22:12, 22:23, 30:12, 30:23, 33:10 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 2 | 23:4, 31:4 | `IF ?p%% AND &C0 EOR &80 N%+=1` |
-
-#### THEN; / empty-statement form (P20-C6): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 2 | 46:22, 124:22 | `ELSEIF C% >= &C0 THEN;` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 126:1 | `ELSE` |
-
-### Compiler refusals on wasm32-wasi/binary64: 14
+### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
-| file I/O | P20-C5 | 5 |
+
+### Compiler refusals on wasm32-wasi/binary64: 11
+
+| Group | Phase | Count |
+|---|---|---:|
+| interpreter memory / raw layout | P20-C2 | 7 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
-| indirection operator | P20-C2 | 2 |
-| THEN; / empty-statement form | P20-C6 | 2 |
-| secondary: orphaned block keyword | secondary | 1 |
 
-#### file I/O (P20-C5): 5
+#### interpreter memory / raw layout (P20-C2): 7
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `PTR` | 5 | 22:9, 22:20, 30:9, 30:20, 33:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
+| `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 22:9, 22:20, 30:9, 30:20, 33:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
+| `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 23:4, 31:4 | `IF ?p%% AND &C0 EOR &80 N%+=1` |
 
 #### 64-bit integer (%%) on binary64 route (P20-C2): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 21:10, 22:5, 29:10, 30:5 | `LOCAL N%,p%%` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `?` | 2 | 23:4, 31:4 | `IF ?p%% AND &C0 EOR &80 N%+=1` |
-
-#### THEN; / empty-statement form (P20-C6): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `;` | 2 | 46:22, 124:22 | `ELSEIF C% >= &C0 THEN;` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 126:1 | `ELSE` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
