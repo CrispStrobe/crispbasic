@@ -10,7 +10,7 @@
 // program's next graphics request the renderer runs *SCREENSAVE "OUT/NAME.bmp"
 // (operation 40, the dispatcher's OSCLI). These injected requests are kept
 // apart from the program's own trace (injected.jsonl).
-//   node drive.mjs --exe PATH --cwd DIR --out DIR [--pack RUNTIME] [--timeout MS]
+//   node drive.mjs --exe PATH --cwd DIR --out DIR [--pack RUNTIME] [--timeout MS] [--arg ARG]...
 import {appendFileSync, mkdirSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -18,7 +18,7 @@ import {runCompiledNativeGraphics} from '../../src/compiled-native-graphics-host
 import {createNativeSDLGraphics} from '../../src/native-sdl-graphics.mjs';
 
 const {values} = parseArgs({options: {exe: {type: 'string'}, cwd: {type: 'string'}, out: {type: 'string'},
-    pack: {type: 'string'}, timeout: {type: 'string'}}});
+    pack: {type: 'string'}, timeout: {type: 'string'}, arg: {type: 'string', multiple: true}}});
 const out = resolve(values.out);
 mkdirSync(out, {recursive: true});
 const controller = new AbortController();
@@ -65,7 +65,7 @@ const wrapper = {
 };
 let result, failure;
 try {
-    result = await runCompiledNativeGraphics(resolve(values.exe), {cwd: resolve(values.cwd), provider: wrapper,
+    result = await runCompiledNativeGraphics(resolve(values.exe), {cwd: resolve(values.cwd), provider: wrapper, args: values.arg || [],
         signal: controller.signal, timeoutMs: Number(values.timeout || 600000), maxOutputBytes: 64 * 1024 * 1024,
         maxGraphicsRequests: 1000000, maxGraphicsBytes: 64 * 1024 * 1024});
     await provider.close();

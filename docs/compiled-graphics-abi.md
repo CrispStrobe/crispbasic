@@ -507,7 +507,8 @@ Wherever BBCSDL selects a name both tables share, the two tables agree.
 | files | CD/CHDIR, DEL/DELETE/ERA/ERASE, LOCK, MD/MKDIR, RD/RMDIR, REN/RENAME, UNLOCK | Native target, which needs file I/O enabled: a local port of `bbccli.c`. It keeps `setup()` quoting, `,` termination, the 256-byte limit (204, Bad name), 253 Bad string, the `.bbc` default for DEL/LOCK/UNLOCK/RENAME, trailing-dot suppression, the errors 206/254/196, and chmod 0400/0600. On a graphics program, op 42 then moves the host to the new directory before its next host command. WASM: op 40 in the SDL host's file system; `*CD` without a name prints the host's getcwd (op 41, selector 7). |
 | process | BYE, QUIT | refused |
 | run | RUN (and the RUN fallback for unmatched names) | Native target with file I/O (P20-C5). Console: a port of `bbccos.c`: the text up to NUL or CR, a final `;` becomes `&`, stdout is flushed, `system()` runs in the program's directory, and a nonzero status raises 254, Bad command. Graphics program: op 40 runs the reference `oscli()` in the renderer, in the program's directory (op 42 first). Refused on WASM and Windows. |
-| other | COPY, DIR, DUMP, EXEC, HELP, INPUT, LIST, LOAD, MDISPLAY, OUTPUT, SAVE, TYPE | refused |
+| catalogue | DIR (and `*.`) | Native target with file I/O only, console or graphics. A port of the reference `DIRCMD`: the same `setup()` defaults (`*.bbc`), `wild()` matching, `Directory of` header and 20-column layout, written by the program itself because the layout reads the program's own COUNT and WIDTH; never forwarded to the renderer. Escape is not polled between entries. Refused on WASM and without file I/O. |
+| other | COPY, DUMP, EXEC, HELP, INPUT, LIST, LOAD, MDISPLAY, OUTPUT, SAVE, TYPE | refused |
 
 A refusal at run time prints `BASIC line N: OS command *NAME ...` on stderr
 and exits 1. `ON ERROR` cannot trap it, because it marks a compiler

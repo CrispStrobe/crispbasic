@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -77,10 +77,10 @@ async function tree(directory) {
     return entries;
 }
 
-function runReference(program, cwd) {
+function runReference(program, cwd, extraEnv = {}) {
     return new Promise((resolveRun, reject) => {
         const process_ = spawn(process.execPath, [join(root, 'scripts/run-sdl-native.mjs'), program],
-            {cwd, detached: true, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
+            {cwd, detached: true, env: {...process.env, ...env, ...extraEnv}, stdio: ['ignore', 'pipe', 'pipe']});
         const err = [];
         process_.stdout.resume();
         process_.stderr.on('data', chunk => err.push(chunk));
@@ -133,4 +133,50 @@ test('CHAIN, RUN name$, *RUN, SYS "system" and @dir$ through native BBCSDL match
     assert.match(log, /CHAIN x{300} -> 204 Bad name\|/);
     assert.match(log, /CHAIN empty -> 189 Couldn't open/);
     assert.match(log, /RUN false -> 254 Bad command\|system 0\|system 768\|/);
+});
+
+// SDLIDE's Run command, unchanged: *RUN @lib$+"../bbcsdl" with the program
+// file and a trailing ';' (do not wait). In the reference installation the
+// interpreter sits beside lib/; in the renderer app @lib$ is
+// Contents/Resources/lib/ and Resources/bbcsdl links to ../MacOS/bbcsdl.
+// Tokenized from: 10 F%=OPENOUT(@dir$+"kid.txt"):PRINT#F%,"kid":CLOSE#F%:QUIT 0
+const kid = Buffer.from('2d0a0046253dae2840646972242b226b69642e74787422293af12346252c226b6964223ad92346253a0620300d00ffff', 'hex');
+const runSource = [
+    'OSCLI "RUN """+@lib$+"../bbcsdl"" """+@dir$+"kid.bbc"" ;"',
+    'T%=TIME',
+    'REPEAT WAIT 5:F%=OPENIN "kid.txt":UNTIL F% OR TIME>T%+6000',
+    'IF F% CLOSE #F%',
+    'WAIT 100',
+    'QUIT 4', ''].join('\n');
+
+test('*RUN @lib$+"../bbcsdl" (the IDE child interpreter) through native BBCSDL matches BBCSDL itself', execution, async t => {
+    assert.ok(available, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
+    const directory = await realpath(await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-run-')));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    const referenceDir = join(directory, 'reference'), compiledDir = join(directory, 'compiled');
+    for (const dir of [referenceDir, compiledDir]) { await mkdir(dir); await writeFile(join(dir, 'kid.bbc'), kid); }
+    await writeFile(join(referenceDir, 'run.bas'), runSource, 'latin1');
+    // An installed BBCSDL has lib/ beside the interpreter (the test pack
+    // carries no libraries), so @lib$+"../bbcsdl" names the interpreter.
+    const install = join(directory, 'install');
+    await mkdir(join(install, 'lib'), {recursive: true});
+    for (const name of await readdir(pack)) {
+        if (name === 'lib') continue;
+        if (name === 'bbcsdl' || name === 'bbcsdl.exe') { await copyFile(join(pack, name), join(install, name)); await chmod(join(install, name), 0o755); }
+        else await symlink(join(pack, name), join(install, name));
+    }
+    const reference = await runReference(join(referenceDir, 'run.bas'), referenceDir, {CRISP_BASIC_SDL_RUNTIME_PACK: install});
+    assert.equal(reference.code, 4, reference.stderr.toString());
+
+    const executable = join(compiledDir, 'run');
+    await writeFile(join(directory, 'run.c'), compileSource(runSource, {allowNativeGraphics: true, allowFileIO: true, filename: 'run.bas'}).c);
+    const build = spawnSync(process.env.CRISP_BASIC_C99_CC || (process.platform === 'darwin' ? 'cc' : 'gcc'),
+        ['-std=c99', '-O1', ...sanitize, join(directory, 'run.c'), '-lm', '-o', executable], {encoding: 'utf8', timeout: 120000});
+    assert.ifError(build.error); assert.equal(build.status, 0, build.stderr);
+    const result = await runCompiledNativeSDL(executable, {cwd: compiledDir, timeoutMs: 90000, sdl: {runtimePack: pack, env}});
+    assert.equal(result.exitCode, 4, result.stderr.toString());
+    const referenceTree = (await tree(referenceDir)).filter(entry => !entry.startsWith('run.bas '));
+    const compiledTree = (await tree(compiledDir)).filter(entry => !entry.startsWith('run ') && !entry.startsWith('run.dSYM/'));
+    assert.ok(referenceTree.includes('kid.txt kid\r'), JSON.stringify(referenceTree));
+    assert.deepEqual(compiledTree, referenceTree);
 });

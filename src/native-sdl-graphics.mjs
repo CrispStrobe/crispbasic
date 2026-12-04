@@ -36,23 +36,23 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  */
 export function nativeSDLGraphicsSource() {
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
-seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0
+seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
 REPEAT
 f%=OPENIN("request.bin")
 IF f%=0 THEN
-WAIT 1
+PROCidle
 ELSE
 m%=FNword(f%)
 s%=FNword(f%)
 IF m%<>&31474243 THEN ERROR 254,"Invalid graphics request magic"
 IF s%<>seq%+1 THEN
 CLOSE#f%:f%=0
-WAIT 1
+PROCidle
 ELSE
-op%=-2:phase%=1:seq%=s%
+op%=-2:phase%=1:seq%=s%:lr%=TIME
 op%=FNword(f%)
 n%=FNword(f%)
 IF n%<0 OR n%>65536 OR EXT#f%<>16+n% THEN ERROR 254,"Invalid graphics request size"
@@ -155,6 +155,16 @@ ENDIF
 ENDIF
 UNTIL op%=-1
 QUIT
+REM Poll for the next request. Within two centiseconds of the last request
+REM the poll does not yield: a WAIT makes the next POINT wait for a frame
+REM (3 ms instead of 0.1 ms in the pinned host). Then, within half a second,
+REM WAIT 0 (one SDL_Delay(1)) keeps a round trip near a millisecond, so a
+REM program's ON TIME handlers are not outrun by the timer they serve; an
+REM idle renderer falls back to WAIT 1.
+DEF PROCidle
+IF TIME-lr%<2 THEN ENDPROC
+IF TIME-lr%<50 THEN WAIT 0 ELSE WAIT 1
+ENDPROC
 REM Revision 5: SYS. The provider has checked the call against its table.
 REM Strings become NUL-terminated copies passed by address; unused integer
 REM slots are 0, as no admitted function reads them.
@@ -564,7 +574,7 @@ export async function createNativeSDLGraphics(options = {}) {
         if (exitResult) throw error('renderer-exit', `Native SDL renderer exited (${exitResult.code ?? exitResult.signal})${diagnostics.length ? ': ' + diagnostics.toString('utf8') : ''}`);
     };
     async function waitResponse(expectedSequence, resultCount, timeoutMs) {
-        const deadline = performance.now() + timeoutMs;
+        const started = performance.now(), deadline = started + timeoutMs;
         for (;;) {
             if (failure) throw failure;
             // Read the published response before observing exit: errors and
@@ -586,7 +596,9 @@ export async function createNativeSDLGraphics(options = {}) {
             }
             assertLive();
             if (performance.now() >= deadline) throw error('timeout', `Native SDL renderer did not respond within ${timeoutMs} ms`);
-            await delay(5);
+            // Most replies arrive within a few milliseconds; poll those
+            // closely, then back off for blocking requests such as GET.
+            await delay(performance.now() - started < 50 ? 1 : 5);
         }
     }
     async function exchange(operation, payload, resultCount, requestSignal) {
@@ -654,6 +666,10 @@ export async function createNativeSDLGraphics(options = {}) {
         if (configuration.platform === 'darwin') {
             await execFileAsync('/usr/bin/ditto', ['-x', '-k', bundled.path, join(directory, 'app')], {timeout: startupTimeoutMs});
             executable = join(directory, 'app/CrispBASIC.app/Contents/MacOS/launcher');
+            // @lib$ is Contents/Resources/lib/, a directory in every BBCSDL
+            // installation, even when the pack carries no libraries: paths
+            // through it, such as the IDEs' @lib$+"../bbcsdl", must resolve.
+            await mkdir(join(directory, 'app/CrispBASIC.app/Contents/Resources/lib'), {recursive: true});
         }
         if (signal?.aborted) throw error('aborted', 'Native SDL graphics startup was cancelled');
         const childEnv = {...process.env, ...env, TMPDIR: join(directory, 'extract'), CRISP_BASIC_VDU_STDOUT: '0'};

@@ -199,7 +199,9 @@ export async function packageSDLApplication(application, {
             ...entries.map(entry => ({...entry, path: prefix + (entry.path === 'runtime/' + configuration.runtime ?
                 'MacOS/' + configuration.runtime : entry.path.startsWith('runtime/') && (runtimeEntry || entry.path.startsWith('runtime/lib/')) ?
                     'Resources/' + entry.path.slice('runtime/'.length) : 'Resources/' + entry.path)})),
-            ...(runtimeEntry ? [{path: prefix + 'Resources/bbcsdl', symlink: '../MacOS/bbcsdl'}] : [])
+            // BBCSDL's @lib$ is Resources/lib/ in every app; the reference
+            // starts child interpreters as @lib$+"../bbcsdl" (SDLIDE *RUN).
+            {path: prefix + 'Resources/bbcsdl', symlink: '../MacOS/bbcsdl'}
         ];
         if (process.platform === 'darwin') {
             const signed = await createSignedMacAppDistribution(appEntries, {configuration: signing});
