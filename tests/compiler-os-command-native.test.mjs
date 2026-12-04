@@ -50,6 +50,11 @@ const cases = [
         source: trap + '*HEX 32\n*HEX 0x20\n*FLOAT 40\n*FLOAT 050\n*LOWERCASE OFF\n*lowercase oFF\n*TV 1,2\nPRINT "defaults"\n*HEX 7\n'},
     {name: 'an unknown *FLOAT value is Bad command', source: trap + 'OSCLI "FLOAT " + STR$(41)\n'},
     {name: 'blank and comment commands do nothing', source: 'OSCLI ""\nOSCLI "   "\nOSCLI "|MKDIR x"\nOSCLI "  |x"\nPRINT "ok"\n'},
+    {name: 'GET$# with BY and TO follows the reference read loop',
+        source: 'f%=OPENOUT "g.dat":FOR i%=1 TO 40:BPUT#f%,ASC(MID$("ab"+CHR$0+"cd"+CHR$13+"ef"+CHR$10+"gh,ij|kl",1+(i% MOD 20),1)):NEXT:CLOSE#f%\n' +
+            'f%=OPENIN "g.dat"\nREPEAT\nPRINT LEN(GET$#f%);" ";\nUNTIL EOF#f%\nPRINT\nPTR#f%=0:PRINT GET$#f% BY 7;"|";GET$#f% BY 0;"|";GET$#f% TO ASC",";"|";GET$#f% TO 13;"|"\n' +
+            'PTR#f%=0:PRINT LEN(GET$#f% TO &100);" ";LEN(GET$#f% TO &8100);" ";LEN(GET$#f% TO -1);" ";EOF#f%\nPTR#f%=3:PRINT LEN(GET$#f% BY -1);" ";EOF#f%\nCLOSE#f%\n' +
+            'f%=OPENIN "g.dat":b%=5:PRINT GET$#f% BY (b%+1);"|";GET$#f% TO (ASC"|"+256);"|"\nCLOSE#f%\n'},
     {name: 'a CR ends the command text', source: 'OSCLI "MKDIR one" + CHR$13 + "ignored"\nPRINT "ok"\n'}
 ];
 
