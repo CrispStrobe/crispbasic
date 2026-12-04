@@ -270,7 +270,9 @@ compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
 compiled and 0.41 s interpreted. Timing starts at process launch and ends at
 the first editor status text. The compiled SDLIDE preview also opens the
 fixture, so the launch comparison includes the previews' different initial
-states.
+states. A matched headless SDLIDE typing trial injected 12 SDL text events
+per route and measured the median time through the drawing-queue barrier.
+The compiled editor measured 0.92 ms and the interpreter measured 1.83 ms.
 
 ```sh
 node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only

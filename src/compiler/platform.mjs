@@ -14,7 +14,38 @@ static void cb_platform_check_level(int32_t level) {
 }
 `;
 
-const native = String.raw`
+const nativeEventNotification = String.raw`
+#if defined(CB_HAS_EVENTS) && (defined(__linux__) || defined(__APPLE__))
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#define CB_NATIVE_EVENT_NOTIFICATION 1
+/* -1 selects the normal request-based event checks for other providers. */
+static int cb_platform_event_pending(void) {
+    static const volatile unsigned char *pending;
+    static int initialized;
+    if (!initialized) {
+        const char *path = getenv("CRISPBASIC_GFX_EVENT_FILE");
+        initialized = 1;
+        if (path && *path) {
+            struct stat info;
+            int fd = open(path, O_RDONLY);
+            void *mapping = MAP_FAILED;
+            if (fd >= 0) {
+                if (fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_size == 1)
+                    mapping = mmap(NULL, 1, PROT_READ, MAP_SHARED, fd, 0);
+                close(fd);
+            }
+            if (mapping == MAP_FAILED) cb_fail("cannot map native graphics event notification");
+            pending = mapping;
+        }
+    }
+    return pending ? *pending != 0 : -1;
+}
+#endif
+`;
+
+const native = (graphicsEvents = false) => String.raw`
 #ifdef _WIN32
 /* Keep BASIC's byte streams independent of the Windows text translation.
  * TIME is elapsed centiseconds; GetTickCount64 is not a wall clock. */
@@ -169,34 +200,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
 #include <unistd.h>
 #include <errno.h>
 #include <signal.h>
-#if defined(CB_HAS_EVENTS) && (defined(__linux__) || defined(__APPLE__))
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#define CB_NATIVE_EVENT_NOTIFICATION 1
-/* -1 selects the normal request-based event checks for other providers. */
-static int cb_platform_event_pending(void) {
-    static const volatile unsigned char *pending;
-    static int initialized;
-    if (!initialized) {
-        const char *path = getenv("CRISPBASIC_GFX_EVENT_FILE");
-        initialized = 1;
-        if (path && *path) {
-            struct stat info;
-            int fd = open(path, O_RDONLY);
-            void *mapping = MAP_FAILED;
-            if (fd >= 0) {
-                if (fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_size == 1)
-                    mapping = mmap(NULL, 1, PROT_READ, MAP_SHARED, fd, 0);
-                close(fd);
-            }
-            if (mapping == MAP_FAILED) cb_fail("cannot map native graphics event notification");
-            pending = mapping;
-        }
-    }
-    return pending ? *pending != 0 : -1;
-}
-#endif
+${graphicsEvents ? nativeEventNotification : ''}
 static int cb_gfx_req_fd = -1, cb_gfx_res_fd = -1, cb_gfx_fd_init = 0;
 static int cb_gfx_parse_fd(const char *name) {
     const char *raw = getenv(name);
@@ -440,12 +444,12 @@ static void cb_platform_delay(int32_t milliseconds) {
  * Native pins are a deterministic logical reference, never physical GPIO.
  * Firmware adapters require their real SDK/toolchain; there is no host fallback.
  */
-export function compilerPlatform(target = 'native') {
-    if (target === 'native') return common + native;
-    if (isLinuxCrossTarget(target)) return common + native;
+export function compilerPlatform(target = 'native', {graphicsEvents = false} = {}) {
+    if (target === 'native') return common + native(graphicsEvents);
+    if (isLinuxCrossTarget(target)) return common + native();
     if (target === 'pico') return common + pico;
     if (target === 'arduino-uno') return common + avr;
-    const extended = extendedCompilerPlatform(target, {avr, native});
+    const extended = extendedCompilerPlatform(target, {avr, native: native()});
     if (extended !== null) return common + extended;
     const sdk = sdkCompilerPlatform(target);
     if (sdk !== null) return common + sdk;

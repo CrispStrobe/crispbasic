@@ -6187,7 +6187,6 @@ function compileLinkedSource(
         return generateCompactC({...parsed, target, numericProfile});
     }
     if (isCompactTarget(target)) throw new TypeError(`${target} requires the explicitly bounded portable-integer numeric profile`);
-    const platform = compilerPlatform(target);
     if (!['native-bbcsdl', 'binary64', 'extended'].includes(numericProfile))
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
@@ -6196,6 +6195,7 @@ function compileLinkedSource(
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
         chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries});
+    const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents)});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');

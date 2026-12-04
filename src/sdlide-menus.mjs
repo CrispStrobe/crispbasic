@@ -26,12 +26,19 @@ export function readableSDLIDEMenus(source) {
     const overlay = 'IF m%(I%) AND &1000 THEN\n' +
         'IF Darkmode% GCOL 2,128 + COL_DISABLED ELSE GCOL 1,128 + COL_DISABLED\n' +
         'PLOT 99,W%,@vdu%!220*2\nPLOT 0,-W%,-@vdu%!220*2\nENDIF';
-    if (!menu.includes(text) || !menu.includes(overlay))
+    const draw = '*REFRESH OFF\nGCOL 128 + COL_GUIBKGD';
+    const drawn = 'NEXT\n*REFRESH';
+    if (![text, overlay, draw, drawn].every(anchor => menu.split(anchor).length === 2))
         throw new Error('Locked SDLIDE menu drawing no longer matches the contrast adjustment');
-    // Use solid foreground colours so anti-aliased disabled glyphs remain legible.
-    const adjusted = menu.replace(text, text.replace('ELSE\n',
-        'ELSE\nIF m%(I%) AND &1000 THEN\nIF Darkmode% THEN GCOL COL_DISABLED ELSE GCOL COL_BORDERS\nELSE\nGCOL COL_GUITEXT\nENDIF\n'))
-        .replace(overlay, '');
+    // Draw the disabled label directly, then restore the toolbar mask before
+    // drawing any controls. The menu bitmap has already captured its RGB.
+    const adjusted = menu.replace(draw, draw + '\n' +
+        'IF Darkmode% THEN COLOUR COL_DISABLED,&B8,&B8,&B8 ELSE COLOUR COL_DISABLED,&68,&68,&68')
+        .replace(text, text.replace('ELSE\n',
+            'ELSE\nIF m%(I%) AND &1000 THEN GCOL COL_DISABLED ELSE GCOL COL_GUITEXT\n'))
+        .replace(overlay, '')
+        .replace(drawn, 'NEXT\n' +
+            'IF Darkmode% THEN COLOUR COL_DISABLED,&7F,&7F,&7F ELSE COLOUR COL_DISABLED,&B0,&B0,&B0\n*REFRESH');
     return source.slice(0, start) + adjusted + source.slice(end);
 }
 
