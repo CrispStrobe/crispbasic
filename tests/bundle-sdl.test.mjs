@@ -18,7 +18,7 @@ assert.ok(existsSync(join(runtimePack, 'runtime.json')),
     'Full SDL runtime pack missing at ' + runtimePack + '; run npm run build:sdl:native or set CRISP_BASIC_SDL_RUNTIME_PACK');
 const runner = process.env.CRISP_BASIC_TEST_NATIVE_RUNNER ? JSON.parse(process.env.CRISP_BASIC_TEST_NATIVE_RUNNER) : undefined;
 const env = {...process.env,
-    ...(configuration.platform === 'linux' ? {SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER || 'offscreen'} : {}),
+    SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER || (configuration.platform === 'linux' ? 'offscreen' : 'dummy'),
     SDL_RENDER_DRIVER: process.env.SDL_RENDER_DRIVER || 'software',
     SDL_AUDIODRIVER: process.env.SDL_AUDIODRIVER || 'dummy', CRISP_BASIC_VDU_STDOUT: '1', CRISP_BASIC_BATCH: '1'};
 function run(binary, args, options) {
