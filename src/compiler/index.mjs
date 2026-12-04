@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
-import {parseOnOff, resolveOSCommand} from './os-command.mjs';
+import {parseCInteger, parseOnOff, resolveOSCommand} from './os-command.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
@@ -343,6 +343,14 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 i += 2;
                 continue;
             }
+            // Named system variables are a separate namespace, never ordinary
+            // variables. Structure forms such as @vdu.hf% start with @vdu.
+            const systemVariable = !dataExpression && ch === '@' && /^@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/.exec(text.slice(i));
+            if (systemVariable) {
+                add('sysvar', systemVariable[0], start);
+                i += systemVariable[0].length;
+                continue;
+            }
             if (/[A-Za-z_`]/.test(ch)) {
                 const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
@@ -629,7 +637,7 @@ class Parser {
         return this.tokens[this.i];
     }
     is(value) {
-        return !['string', 'number', 'name', 'data', 'oscommand'].includes(this.token.kind) && this.token.value === value;
+        return !['string', 'number', 'name', 'data', 'oscommand', 'sysvar'].includes(this.token.kind) && this.token.value === value;
     }
     take(value) {
         if (this.is(value)) return this.tokens[this.i++];
@@ -912,6 +920,16 @@ class Parser {
             return {kind: 'graphics-command', operation: 17,
                 args: [{kind: 'number', value: state.on ? '0' : '1', t}], t};
         }
+        if (resolved.name === 'sys') {
+            // The host stores the %i value in its char-sized *SYS flag byte.
+            const flags = parseCInteger(t.command.slice(resolved.argumentOffset));
+            if (!flags)
+                this.error('*SYS arguments of magnitude 2^31 or more have host-library-dependent values',
+                    t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-command', operation: 18,
+                args: [{kind: 'number', value: String(flags.value & 255), t}], t};
+        }
         this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
     }
     arrayAssignment(variable, op, t) {
@@ -1052,6 +1070,15 @@ class Parser {
                     args: [x, y], endLine: end.line, t};
             }
             return {kind: 'graphics-value', name: t.value, operation: 4, args: [], endLine: t.line, t};
+        }
+        if (t.kind === 'sysvar') {
+            this.i++;
+            if (t.value !== '@flags%')
+                this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
+            // The host owns *TEMPO, *SYS, *REFRESH and the interpreter flag
+            // byte; read the whole little-endian word from it each time.
+            this.graphics(t);
+            return {kind: 'graphics-value', name: t.value, operation: 19, args: [], endLine: t.line, t};
         }
         if (this.take('INKEY') || this.take('INKEY$')) {
             this.graphics(t);
@@ -1367,6 +1394,8 @@ class Parser {
             this.i++;
             return this.osCommand(t);
         }
+        if (t.kind === 'sysvar')
+            this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(

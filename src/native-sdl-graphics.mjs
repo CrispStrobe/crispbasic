@@ -108,6 +108,8 @@ IF a%(0) THEN
 ELSE
 *ESC ON
 ENDIF
+WHEN 18:OSCLI "SYS "+STR$(a%(0))
+WHEN 19:r%(0)=@flags%:rc%=1
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 PROCrespond(seq%,0,rc%,"")

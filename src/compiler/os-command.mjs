@@ -66,3 +66,23 @@ export function parseOnOff(argument) {
     if (significant.length > 8) return null;
     return {on: significant.length === 0};
 }
+
+/** A C `sscanf("%i")` read into an int that starts at zero, as used by *SYS:
+ * optional white space and sign, then 0x/0X hexadecimal, 0 octal or
+ * decimal digits; no digits leaves zero. Returns null when the magnitude
+ * reaches 2^31, where the stored value depends on the host C library. */
+export function parseCInteger(argument) {
+    let i = 0;
+    while (i < argument.length && ' \t\n\v\f\r'.includes(argument[i])) i++;
+    let negative = false;
+    if (argument[i] === '+' || argument[i] === '-') negative = argument[i++] === '-';
+    const rest = argument.slice(i);
+    let digits, base;
+    if (/^0[xX][0-9A-Fa-f]/.test(rest)) [digits, base] = [/^0[xX]([0-9A-Fa-f]+)/.exec(rest)[1], 16];
+    else if (rest[0] === '0') [digits, base] = [/^0([0-7]*)/.exec(rest)[1] || '0', 8];
+    else [digits, base] = [/^[0-9]*/.exec(rest)[0], 10];
+    if (!digits) return {value: 0};
+    const magnitude = BigInt(base === 10 ? digits : (base === 16 ? '0x' : '0o') + digits);
+    if (magnitude >= 1n << 31n) return null;
+    return {value: Number(negative ? -magnitude : magnitude)};
+}

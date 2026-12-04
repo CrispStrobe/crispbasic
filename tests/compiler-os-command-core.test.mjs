@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
-import {parseOnOff, resolveOSCommand} from '../src/compiler/os-command.mjs';
+import {parseCInteger, parseOnOff, resolveOSCommand} from '../src/compiler/os-command.mjs';
 import {GRAPHICS_OPERATIONS, graphicsOperation, graphicsOperationRevision} from '../src/graphics-protocol.mjs';
 
 const wasm = source => compileSource(source, {target: 'wasm32-wasi', filename: 'esc.bas'});
@@ -37,11 +37,12 @@ test('reference ON/OFF argument rule, including swallowed statement text', () =>
     assert.equal(parseOnOff('123456789'), null);
 });
 
-test('operation 17 is revision 3 with one argument and no result', () => {
+test('operations 17 and 18 are revision 3 with one argument and no result', () => {
     assert.equal(GRAPHICS_OPERATIONS.ESCAPE, 17);
-    assert.deepEqual(graphicsOperation(17), {argumentsCount: 1, resultsCount: 0});
-    assert.deepEqual([1, 12, 13, 16, 17].map(graphicsOperationRevision), [1, 1, 2, 2, 3]);
-    assert.throws(() => graphicsOperation(18), RangeError);
+    assert.equal(GRAPHICS_OPERATIONS.SYS_FLAGS, 18);
+    for (const operation of [17, 18]) assert.deepEqual(graphicsOperation(operation), {argumentsCount: 1, resultsCount: 0});
+    assert.deepEqual([1, 12, 13, 16, 17, 18].map(graphicsOperationRevision), [1, 1, 2, 2, 3, 3]);
+    assert.throws(() => graphicsOperation(20), RangeError);
 });
 
 test('*ESC compiles to one ordered Escape-state request with the reference value', () => {
@@ -68,8 +69,10 @@ test('blank and comment star commands are no-ops on every target, without a grap
 });
 
 test('other commands, hosts and ambiguous forms are refused with exact locations', () => {
-    refuses('PRINT 1\n*SYS 4\n', 'unsupported-os-command', 2, 1);
+    refuses('PRINT 1\n*TIMER 100\n', 'unsupported-os-command', 2, 1);
     refuses('x=1: *KEY 2 #\n', 'unsupported-os-command', 1, 6);
+    refuses('*SYS 2147483648\n', 'unsupported-os-command', 1, 1);
+    refuses('*SYS 4\n', 'unsupported-graphics-target', 1, 1, {target: 'native'});
     refuses('*ES OFF\n', 'unsupported-os-command', 1, 1); // the reference would RUN "ES OFF"
     refuses('*ESC 123456789\n', 'unsupported-os-command', 1, 1);
     refuses('*ESC OFF\n', 'unsupported-graphics-target', 1, 1, {target: 'native'});
@@ -85,4 +88,27 @@ test('native graphics opt-in admits *ESC', () => {
     const result = compileSource('*ESC OFF\n', {target: 'native', allowNativeGraphics: true, filename: 'n.bas'});
     assert.deepEqual(requests(result.c), [17]);
     assert.equal(result.metadata.graphicsTransport, 'native-pipe');
+});
+
+test('C %i reading for *SYS: bases, signs, stops and the char-sized flag byte', () => {
+    for (const [argument, value] of [['4', 4], ['', 0], ['x', 0], ['0x10', 16], ['0X1f', 31], ['010', 8], ['08', 0],
+        ['09', 0], ['0x', 0], ['-1', -1], ['+7', 7], ['-', 0], ['  12 34', 12], ['\t3', 3], ['2147483647', 2147483647],
+        ['-2147483647', -2147483647], ['4:PRINT', 4]])
+        assert.deepEqual(parseCInteger(argument), {value}, JSON.stringify(argument));
+    for (const argument of ['2147483648', '-2147483648', '0x80000000', '99999999999']) assert.equal(parseCInteger(argument), null);
+    const c = wasm('*SYS 4\n*SYS -1\n*SYS 0x104\n').c;
+    assert.deepEqual(requests(c), [18, 18, 18]);
+});
+
+test('@flags% reads the host word through operation 19; other system variables are refused by name', () => {
+    assert.deepEqual(graphicsOperation(19), {argumentsCount: 0, resultsCount: 1});
+    const c = wasm('F%=@flags%\nIF F% AND &40000000 ELSE *ESC ON\nPRINT ;(@flags% >> 8) AND 255\n').c;
+    assert.deepEqual(requests(c), [19, 17, 19]);
+    refuses('PRINT @flags%\n', 'unsupported-graphics-target', 1, 7, {target: 'native'});
+    refuses('x%=@vdu%\n', 'unsupported-system-variable', 1, 4);
+    refuses('@vdu.hf% = 0\n', 'unsupported-system-variable', 1, 1);
+    refuses('@flags% = 0\n', 'unsupported-system-variable', 1, 1);
+    refuses('PRINT @lib$\n', 'unsupported-system-variable', 1, 7);
+    // @% is still the ordinary format variable, and quoted @ is text.
+    assert.deepEqual(requests(wasm('@%=10\nPRINT "@flags%"\n').c), []);
 });

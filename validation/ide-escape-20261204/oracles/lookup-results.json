@@ -1,8 +1,9 @@
 {
  "bbccliSha256": "4e9d24dec62c616609dfbf41b85ab77659a22e8f941a63b3b4c710d248828fc2",
  "compiler": "cc",
- "cases": 1741,
+ "cases": 2077,
  "escCases": 789,
+ "sysCases": 346,
  "mismatches": 0,
  "commandCounts": {
   "bye": 12,
@@ -49,7 +50,7 @@
   "spool": 18,
   "spoolon": 16,
   "stereo": 16,
-  "sys": 10,
+  "sys": 346,
   "tempo": 22,
   "timer": 14,
   "tv": 8,
@@ -7400,7 +7401,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "sys": 0
    },
    "match": true
   },
@@ -7409,7 +7411,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "sys": 0
    },
    "match": true
   },
@@ -7418,7 +7421,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "sys": 0
    },
    "match": true
   },
@@ -7427,7 +7431,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "sys": 0
    },
    "match": true
   },
@@ -7436,7 +7441,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "sys": 0
    },
    "match": true
   },
@@ -7472,7 +7478,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "sys": 0
    },
    "match": true
   },
@@ -7481,7 +7488,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "sys": 0
    },
    "match": true
   },
@@ -7499,7 +7507,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "sys": 0
    },
    "match": true
   },
@@ -7508,7 +7517,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 5
+    "argumentOffset": 5,
+    "sys": 0
    },
    "match": true
   },
@@ -7517,7 +7527,8 @@
    "reference": {
     "kind": "command",
     "name": "sys",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "sys": 0
    },
    "match": true
   },
@@ -16257,6 +16268,3366 @@
     "name": "esc",
     "argumentOffset": 3,
     "on": false
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYSx",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SYS010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SYS+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SYS -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SYS\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SYS6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "SYS00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "sys 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sys4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sys ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sysx",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "sys0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "sys0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sys0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sys 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "sys010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "sys 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "sys+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "sys -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sys  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sys \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "sys\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "sys 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sys-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sys 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "sys6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "sys 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sys12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sys 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sys 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sys1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sys 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sys 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "sys00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "Sys4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "Sys ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sysx",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "Sys010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "Sys+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "Sys -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "Sys  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "Sys \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "Sys\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "Sys-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "Sys6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "Sys12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "Sys1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "Sys 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "Sys00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SY.4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SY. ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SY.010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY.-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY. +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SY.+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SY. -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SY.  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SY. \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SY.\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY.2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY. -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SY.-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SY.6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SY.12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY.255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SY.1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY.0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SY. 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "SY.00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sy.4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sy. ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "sy.010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy.-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy. +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "sy.+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "sy. -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sy.  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sy. \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "sy.\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy.2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy. -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sy.-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "sy.6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sy.12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy.255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sy.1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy.0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "sy. 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "sy.00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 3,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.4",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. ",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0x10",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 16
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0X1f",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 31
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0x104",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 4
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.010",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 8
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.08",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.09",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0x",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0xg",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. -1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.-1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. +7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.+7",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 7
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. -",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.-",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. +",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.+",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.   12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 7,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.  12 34",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 6,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. \t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.\t3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 3
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. -2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.-2147483647",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.6:PRINT \"x\"",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 6
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.12 ELSE *SYS 3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 12
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.255",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. -256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.-256",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0777",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 255
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.1e3",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 1
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.0b1",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 0
+   },
+   "match": true
+  },
+  {
+   "text": "SYS. 00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 5,
+    "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "SYS.00000000017",
+   "reference": {
+    "kind": "command",
+    "name": "sys",
+    "argumentOffset": 4,
+    "sys": 15
    },
    "match": true
   },

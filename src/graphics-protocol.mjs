@@ -9,11 +9,11 @@ export const MAX_GRAPHICS_TEXT_BYTES = 65536;
 export const GRAPHICS_OPERATIONS = Object.freeze({
     POINT: 1, TINT: 2, INKEY: 3, GET: 4, MOUSE: 5, WAIT: 6,
     SOUND: 7, ENVELOPE: 8, SOUND_OFF: 9, MOUSE_ON: 10, MOUSE_OFF: 11, MOUSE_TO: 12,
-    POS: 13, VPOS: 14, SCREEN_GET: 15, WIDTH: 16, ESCAPE: 17
+    POS: 13, VPOS: 14, SCREEN_GET: 15, WIDTH: 16, ESCAPE: 17, SYS_FLAGS: 18, FLAGS: 19
 });
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
-    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0]];
-/** First revision that defines each operation: 1–12, 13–16 and 17. */
+    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1]];
+/** First revision that defines each operation: 1–12, 13–16 and 17–19. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
     return operation > 16 ? 3 : operation > 12 ? 2 : 1;

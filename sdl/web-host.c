@@ -54,10 +54,10 @@ static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
 static uint32_t crisp_dispatch_active;
 static SDL_threadID crisp_dispatch_thread;
-static const unsigned char crisp_request_counts[17][2] = {
+static const unsigned char crisp_request_counts[19][2] = {
     {2,1}, {2,1}, {1,1}, {0,1}, {0,3}, {1,0},
     {4,0}, {14,0}, {0,0}, {1,0}, {0,0}, {2,0},
-    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}
+    {0,1}, {0,1}, {2,1}, {0,1}, {1,0}, {1,0}, {0,1}
 };
 /* The pinned interpreter's Boolean flags byte. Its ESCDIS bit is the state
  * that *ESC ON/OFF changes; putkey() then queues byte 27 instead of setting
@@ -67,6 +67,8 @@ static const unsigned char crisp_request_counts[17][2] = {
 extern int sysvar[];
 #define CRISP_SDL_FLAGS ((unsigned char *)((char *)sysvar + 183))
 #define CRISP_SDL_ESCDIS 0x40
+/* *SYS stores its value in the char at sysvar+181 (bin/wasm/bbcsdl.h). */
+#define CRISP_SDL_SYSFLG ((volatile char *)((char *)sysvar + 181))
 
 static int crisp_request_cancelled(void) {
     return __atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE) != 0;
@@ -138,6 +140,9 @@ static void crisp_request_run(void) {
             if (a[0]) __atomic_or_fetch(CRISP_SDL_FLAGS, CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
             else __atomic_and_fetch(CRISP_SDL_FLAGS, (unsigned char)~CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
             break;
+        case 18: *CRISP_SDL_SYSFLG = (char)a[0]; break;
+        /* @flags% is the int at sysvar+180: tempo, *SYS, *REFRESH, flags. */
+        case 19: memcpy(&r[0], (char *)sysvar + 180, sizeof r[0]); break;
     }
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
 }
@@ -233,7 +238,7 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation < 1 || operation > 17 || (operation == 16
+    if (operation < 1 || operation > 19 || (operation == 16
         ? arguments < 0 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY
         : arguments != crisp_request_counts[operation - 1][0]) ||
         results != crisp_request_counts[operation - 1][1]) return -1;

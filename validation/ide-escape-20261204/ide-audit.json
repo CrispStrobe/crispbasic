@@ -46,11 +46,11 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "085d3d1a61cd5c935b23a5edcd64f3de2cdeb002838143136f57627596c8e9a9"
+      "sha256": "5d7a32d22a6c8fce00250890d1f7ad0f973fbe0150fd128817f9cb78649c12b9"
     },
     {
       "path": "src/compiler/os-command.mjs",
-      "sha256": "41dcb17803f6c4ce5b126f0b39592c2478b3b3c7210ebc953e1653ed09bcca4c"
+      "sha256": "d80d182759ead5df8fe69b4c82f6dab0a2eeeef1d1f04bf74b562567d4344652"
     },
     {
       "path": "src/compiler/platform.mjs",
@@ -147,10 +147,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -159,10 +159,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -171,10 +171,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -183,10 +183,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -195,10 +195,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -207,10 +207,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -219,10 +219,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -231,10 +231,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -243,10 +243,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -255,10 +255,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -267,10 +267,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -279,10 +279,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -291,10 +291,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -303,10 +303,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -315,10 +315,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -327,10 +327,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -339,10 +339,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -351,10 +351,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -363,10 +363,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -375,10 +375,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -387,10 +387,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -399,10 +399,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -411,10 +411,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -423,10 +423,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -435,10 +435,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -447,10 +447,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -459,10 +459,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -471,10 +471,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -483,10 +483,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -495,10 +495,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -507,10 +507,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -519,10 +519,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -531,10 +531,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -543,10 +543,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -555,10 +555,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -567,10 +567,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         },
         {
@@ -581,10 +581,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:15:1: OS command *SYS is outside the compiled subset",
-            "line": 15,
+            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
+            "line": 16,
             "column": 1,
-            "basicLine": 15
+            "basicLine": 16
           }
         }
       ]

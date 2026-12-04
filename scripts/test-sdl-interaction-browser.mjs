@@ -24,7 +24,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -173,7 +173,7 @@ before(async () => {
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
     assert.equal(runtime.capabilities.compiledGraphics.revision, 3);
-    assert.equal(runtime.capabilities.compiledGraphics.operations, 17);
+    assert.equal(runtime.capabilities.compiledGraphics.operations, 19);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -493,7 +493,7 @@ async function textQueries(record, t, target) {
 }
 
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-    for (const fixture of ['readback', 'keyboard', 'mouse', 'timing', 'sound']) {
+    for (const fixture of ['readback', 'keyboard', 'mouse', 'timing', 'sound', 'system-flags']) {
         verify(`${target} ${fixture} matches actual full SDL source`, async (record, t) => {
             const reference = await open(t, fixture, {reference: true});
             if (fixture === 'keyboard') await keyboard(reference);
@@ -535,6 +535,15 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
                 assert.deepEqual(actual.requests.find(request => request.operation === 5).results, [246,554,4]);
             } else if (fixture === 'timing') {
                 assert.equal(text, 'timing-ok\r\n');
+            } else if (fixture === 'system-flags') {
+                // The *SYS byte and ESCDIS bit after each form, from the
+                // pinned bbccli.c rules (%i into a char; onoff).
+                assert.equal(text, ['0:0', '4:0', '4:0', '255:0', '8:0', '0:0', '0:0', '6:0', '12:0', '12:1', '12:0',
+                    '12:1', '12:1', '2:0'].join('\r\n') + '\r\n');
+                const show = [19, 19];
+                assert.deepEqual(actual.requests.map(request => request.operation), [...show,
+                    ...Array(8).fill([18, ...show]).flat(), ...Array(3).fill([17, ...show]).flat(),
+                    19, ...show, 17, 19, 18, ...show]);
                 const wait = actual.requests.find(request => request.operation === 6);
                 assert.ok(wait.elapsedMs >= 90 && wait.elapsedMs < 5000, 'real WAIT must elapse');
                 assert.ok(wait.ticksAfter - wait.ticksBefore >= 3, 'main-thread timers progress during compiled WAIT');
