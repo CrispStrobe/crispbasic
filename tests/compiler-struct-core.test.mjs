@@ -27,15 +27,18 @@ test('structures emit on all 21 C99 targets and explicitly refuse all 15 compact
     }
 });
 
-test('raw memory layout and pointer indirection on structures fail closed with forbidden-feature', () => {
+test('raw memory layout and pointer indirection on structures need hosted memory profile 1', () => {
+    // Profile 1 (native, native-bbcsdl) compiles them as struct views (W1b,
+    // tests/compiler-vdu-core.test.mjs); every other profile refuses them.
     for (const source of [
         'DIM s{x%}\nPRINT DIM(s{})\n',
         'DIM s{x%}\nPRINT s{}\n',
         'DIM s{x%}\nPRINT ?s{}\n',
         'DIM s{x%}\nPRINT !s{}\n'
     ]) {
-        assert.throws(() => compileSource(source, {filename: 'struct-raw.bas'}), error =>
-            error instanceof CompileError && error.code === 'forbidden-feature' && error.line === 2);
+        compileSource(source, {filename: 'struct-raw.bas'});
+        assert.throws(() => compileSource(source, {filename: 'struct-raw.bas', numericProfile: 'binary64'}), error =>
+            error instanceof CompileError && error.code === 'unsupported-memory-profile' && error.line === 2);
     }
 });
 
@@ -236,11 +239,11 @@ test('numeric names keep unsupported separators and continuation boundaries expl
         'LET 0%=1\n',
         'PRINT 1E2%\n'
     ]) assert.throws(() => compileSource(source, {filename: 'numeric-boundary.bas'}), CompileError);
-    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT DIM(a{})\n', {filename: 'numeric-layout.bas'}),
-        error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT DIM(a{})\n', {filename: 'numeric-layout.bas', numericProfile: 'binary64'}),
+        error => error instanceof CompileError && error.code === 'unsupported-memory-profile' &&
             error.line === 2 && error.basicLine === 90 && error.column === 8);
-    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT a{}\n', {filename: 'numeric-address.bas'}),
-        error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+    assert.throws(() => compileSource('10 DIM a{0%}\n90 PRINT a{}\n', {filename: 'numeric-address.bas', numericProfile: 'binary64'}),
+        error => error instanceof CompileError && error.code === 'unsupported-memory-profile' &&
             error.line === 2 && error.basicLine === 90 && error.column === 8);
 });
 
