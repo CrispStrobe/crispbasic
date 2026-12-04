@@ -531,17 +531,18 @@ static void cb_free_array(cb_array *array) {
     /* A binding, saved parameter, or staged actual owns one reference. Array
      * expression snapshots are borrowed only for the enclosing statement. */
     if(array->dimensions && --array->bounds[-1]==0) {
-        for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
 #ifdef CB_HAS_RAW_MEMORY
+        /* Before the values go: an array image writes them to its bytes. */
         cb_raw_forget(array->items);
 #endif
+        for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
         free(array->items);free(array->bounds-1);
     }
 #else
-    for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
 #ifdef CB_HAS_RAW_MEMORY
     cb_raw_forget(array->items);
 #endif
+    for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
     free(array->items);free(array->bounds);
 #endif
     array->items=NULL;array->bounds=NULL;array->count=array->dimensions=0;

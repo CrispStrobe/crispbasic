@@ -10,6 +10,16 @@ const relative = 'DEF FNrel(r$) LOCAL i% : i% = INSTR(r$, @lib$) : IF i% = 0 THE
 
 export const libraryCases = [
     {
+        name: 'stringlib FN_split: !^a$() reads the array pointer slot (ide-arrays)',
+        library: 'stringlib',
+        source: lines(
+            'INSTALL @lib$ + "stringlib"',
+            'n% = FN_split("a,b", ",", a$()) : PRINT n%;a$(0);a$(1)',
+            'n% = FN_split("x;y;z", ";", a$()) : PRINT n%;a$(0);a$(1);a$(2);DIM(a$(),1)',
+            'n% = FN_split("", ",", b$()) : PRINT n%'
+        )
+    },
+    {
         name: 'stringlib case, base and search routines',
         library: 'stringlib',
         source: lines(
@@ -112,11 +122,6 @@ export const libraryRefusals = [
         name: 'stringlib FN_title: a slice assignment from a function that can rebind its string',
         source: lines('INSTALL @lib$ + "stringlib"', 'PRINT FN_title("hello big world")'),
         output: 'Hello Big World\r\n', code: 'reentrant-slice', filename: 'lib/stringlib.bbc', line: 23
-    },
-    {
-        name: 'stringlib FN_split: !^a$() reads the array pointer slot',
-        source: lines('INSTALL @lib$ + "stringlib"', 'n% = FN_split("a,b", ",", a$()) : PRINT n%;a$(0);a$(1)'),
-        output: '         2ab\r\n', code: 'unsupported-raw-memory', filename: 'lib/stringlib.bbc', line: 104
     },
     {
         name: 'sortlib FN_sortinit: @fn% and the inline assembler',

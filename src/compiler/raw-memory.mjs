@@ -75,6 +75,7 @@ typedef struct cb_raw_image {
     unsigned char *valid;
     uintptr_t *span;            /* string elements: the bytes their descriptor names */
     size_t *span_length;
+    size_t *bounds, dimensions; /* an array image: its storage's extents (bounds[-1] counts references) */
 } cb_raw_image;
 typedef struct cb_raw_watch {
     uintptr_t page; cb_raw_image *image; size_t index; struct cb_raw_watch *next;
@@ -99,6 +100,12 @@ static cb_raw_free_node *cb_raw_free_lists[33];
 static cb_raw_foreign *cb_raw_foreigns;
 static size_t cb_raw_foreign_count, cb_raw_foreign_capacity;
 static cb_var *cb_raw_static_binding(int index);
+/* ^a(): the pointer slot of an array name (bbeval.c '^' on getput). */
+typedef struct { cb_array *array; uintptr_t address; int kind, kept; uint64_t written; } cb_raw_slot;
+static cb_raw_slot *cb_raw_slots;
+static size_t cb_raw_slot_count, cb_raw_slot_capacity;
+static void cb_raw_slots_prepare(uintptr_t a, size_t w, int write);
+static void cb_raw_slots_after_write(uintptr_t a, size_t w);
 
 static void cb_raw_refuse(const char *reason, uint64_t address) {
     fprintf(stderr, "BASIC line %lu: unsupported-memory-access: %s (address &%llX)\n", cb_line, reason,
@@ -328,6 +335,7 @@ static cb_raw_image *cb_raw_image_new(cb_var *items, cb_var **refs, size_t count
     image->items = items; image->refs = refs; image->count = count; image->kind = kind;
     image->stride = cb_raw_kind_width(kind);
     image->start = start; image->address = address;
+    image->bounds = NULL; image->dimensions = 0;
     image->snap = calloc(count ? count : 1, sizeof *image->snap);
     image->valid = calloc(count ? count : 1, 1);
     image->span = kind == 2 ? calloc(count ? count : 1, sizeof *image->span) : NULL;
@@ -717,6 +725,7 @@ static void cb_raw_prepare(uintptr_t a, size_t w, int write, cb_raw_image *skip,
     size_t at;
     cb_raw_refs watchers = {NULL, 0, 0};
     if (!w) return;
+    if (cb_raw_slot_count) cb_raw_slots_prepare(a, w, write);
     for (at = cb_raw_first_image(a); at < cb_raw_image_count && cb_raw_images[at]->start < a + w; at++) {
         cb_raw_image *image = cb_raw_images[at];
         size_t first, last, i;
@@ -739,6 +748,7 @@ static void cb_raw_prepare(uintptr_t a, size_t w, int write, cb_raw_image *skip,
 static void cb_raw_after_write(uintptr_t a, size_t w, cb_raw_image *skip, size_t skip_index) {
     size_t at;
     cb_raw_refs touched = {NULL, 0, 0}, watchers = {NULL, 0, 0};
+    if (cb_raw_slot_count) cb_raw_slots_after_write(a, w);
     for (at = cb_raw_first_image(a); at < cb_raw_image_count && cb_raw_images[at]->start < a + w; at++) {
         cb_raw_image *image = cb_raw_images[at];
         size_t first, last, i;
@@ -949,12 +959,18 @@ static cb_raw_image *cb_raw_expose(cb_var *items, size_t count, int kind, size_t
         for (d = 0; d < dimensions; d++) { uint32_t extent = (uint32_t)extents[d]; memcpy(h + 1 + 4 * d, &extent, 4); }
     }
     memset(cb_raw_host(address), 0, count * stride);
-    return cb_raw_image_new(items, NULL, count, kind, start, address);
+    image = cb_raw_image_new(items, NULL, count, kind, start, address);
+    if (dimensions) { image->bounds = (size_t *)extents; image->dimensions = dimensions; }
+    return image;
 }
 static void cb_raw_forget(const cb_var *items) {
     cb_raw_image *image;
     size_t i, at;
     if (!cb_raw_image_count || !items || !(image = cb_raw_find_items(items))) return;
+    /* The bytes outlive the storage: the reference never frees a heap array,
+     * so a pointer kept to it (PTR(a()) stored in memory) still names these
+     * values when an array is re-pointed at it later. */
+    if (image->dimensions) for (i = 0; i < image->count; i++) cb_raw_refresh(image, i);
     for (i = 0; i < image->count; i++) {
         if (image->kind == 2) cb_raw_watch_remove(image, i);
         if (image->valid[i] == 1) cb_release(image->snap[i]);
@@ -998,12 +1014,181 @@ static int64_t cb_raw_ptr_string_element(const cb_array *array, cb_var *element)
     cb_raw_image *image = cb_raw_expose(array->items, array->count, array->kind, array->dimensions, array->bounds);
     return cb_raw_string_pointer(image, (size_t)(element - array->items));
 }
-/* PTR(a()): the array's descriptor address; an undimensioned name holds 0. */
-static int64_t cb_raw_ptr_array(const cb_array *array) {
-    if (!array->dimensions && array->kind >= 0) cb_raw_error(26, "No such variable");
-    if (!array->dimensions) return 0;
+/* An array name's pointer: its descriptor's address, 0 for a name with no
+ * array and 1 for a LOCAL marker (bbexec.c LOCAL stores 1). */
+static int64_t cb_raw_array_pointer(const cb_array *array) {
+    if (!array->dimensions) return array->kind == -1 ? 1 : 0;
     return cb_raw_as_value(cb_raw_expose(array->items, array->count, array->kind, array->dimensions, array->bounds)->start);
 }
+/* PTR(a()): getvar() fails with 'No such variable' for an unknown name. */
+static int64_t cb_raw_ptr_array(const cb_array *array) {
+    if (!array->dimensions && array->kind >= 0) cb_raw_error(26, "No such variable");
+    return cb_raw_array_pointer(array);
+}
+/* ^a(): getput() creates the name; the slot is 8 (or 4) bytes in the heap
+ * that read as the current pointer. A write re-points the array as
+ * PTR(a()) = does. stringlib's '!^a$() = 0' clears only the low word: DIM
+ * tests that word (ILOAD), so the name is then undimensioned, and the slot
+ * keeps the written bytes until the array changes again. */
+static int64_t cb_raw_address_of_array(cb_array *array, int kind) {
+    size_t i;
+    if (!array->dimensions && array->kind >= 0) array->kind = -2;
+    for (i = 0; i < cb_raw_slot_count; i++) if (cb_raw_slots[i].array == array) break;
+    if (i == cb_raw_slot_count) {
+        uintptr_t address = cb_raw_heap(CB_RAW_POINTER_BYTES, 0);
+        cb_raw_slots = cb_raw_grow(cb_raw_slots, &cb_raw_slot_capacity, cb_raw_slot_count + 1, sizeof *cb_raw_slots);
+        cb_raw_slots[i].array = array; cb_raw_slots[i].address = address; cb_raw_slots[i].kind = kind;
+        cb_raw_slots[i].kept = 0; cb_raw_slots[i].written = 0;
+        cb_raw_slot_count++;
+    }
+    return cb_raw_as_value(cb_raw_slots[i].address);
+}
+static void cb_raw_slots_prepare(uintptr_t a, size_t w, int write) {
+    size_t i;
+    for (i = 0; i < cb_raw_slot_count; i++) {
+        uintptr_t at = cb_raw_slots[i].address;
+        if (at >= a + w || at + CB_RAW_POINTER_BYTES <= a) continue;
+        (void)write;
+        {
+            const cb_array *array = cb_raw_slots[i].array;
+            int kept = cb_raw_slots[i].kept && !array->dimensions && array->kind == -2;
+#if CB_RAW_POINTER_BYTES == 8
+            uint64_t value = kept ? cb_raw_slots[i].written : (uint64_t)cb_raw_array_pointer(array);
+#else
+            uint32_t value = kept ? (uint32_t)cb_raw_slots[i].written : (uint32_t)cb_raw_array_pointer(array);
+#endif
+            cb_raw_slots[i].kept = kept;
+            memcpy(cb_raw_host(at), &value, sizeof value);
+        }
+    }
+}
+#ifdef CB_ARRAY_REFERENCES
+static void cb_raw_array_repoint(cb_array *array, int kind, cb_value value);
+#endif
+static void cb_raw_slots_after_write(uintptr_t a, size_t w) {
+    size_t i;
+    for (i = 0; i < cb_raw_slot_count; i++) {
+        uintptr_t at = cb_raw_slots[i].address;
+        uint64_t value;
+        cb_array *array = cb_raw_slots[i].array;
+        if (at >= a + w || at + CB_RAW_POINTER_BYTES <= a) continue;
+#if CB_RAW_POINTER_BYTES == 8
+        memcpy(&value, cb_raw_host(at), 8);
+#else
+        { uint32_t narrow; memcpy(&narrow, cb_raw_host(at), 4); value = narrow; }
+#endif
+        if (value == (uint64_t)cb_raw_array_pointer(array)) continue;
+        if (!(uint32_t)value) {
+            cb_array none;
+            memset(&none, 0, sizeof none); none.kind = -2;
+            cb_free_array(array); *array = none;
+            cb_raw_slots[i].kept = value != 0; cb_raw_slots[i].written = value;
+            continue;
+        }
+        cb_raw_slots[i].kept = 0;
+#ifdef CB_ARRAY_REFERENCES
+        cb_raw_array_repoint(array, cb_raw_slots[i].kind, cb_integer_value((int64_t)value));
+#endif
+    }
+}
+#ifdef CB_ARRAY_REFERENCES
+/* PTR(a()) = p (bbexec.c TPTRL): getvar() first, 'No such variable' for an
+ * unknown name. */
+static void cb_raw_array_named(const cb_array *array) {
+    if (!array->dimensions && array->kind >= 0) cb_raw_error(26, "No such variable");
+}
+static void cb_raw_array_install(cb_array *array, cb_array next) {
+    cb_free_array(array);
+    *array = next;
+}
+/* The array name now holds p. 0 is no array and 1 a LOCAL marker. A p that
+ * is another array's descriptor shares that array's storage, so both names
+ * see every element. Any other p is a descriptor in the heap (arrlen()'s
+ * layout: dimension count, uint32 extents, row-major data); the array takes
+ * its values from those bytes and keeps them coherent as an image does. */
+static void cb_raw_array_repoint(cb_array *array, int kind, cb_value value) {
+    int64_t requested;
+    uintptr_t a, data, end;
+    unsigned char header[1 + 4 * 32];
+    size_t dimensions, count = 1, stride = cb_raw_kind_width(kind), d, i;
+    cb_raw_image *image;
+    cb_array next;
+    if (value.string) { cb_release(value); cb_raw_error(6, "Type mismatch"); }
+    requested = cb_raw_integer(value);
+    if (requested == 0 || requested == 1) {
+        memset(&next, 0, sizeof next);
+        next.kind = requested ? -1 : -2;
+        cb_raw_array_install(array, next);
+        return;
+    }
+    a = (uintptr_t)cb_raw_pointer(requested);
+#ifdef CB_STRUCT_VIEWS
+    cb_view_flush();
+#endif
+    for (i = 0; i < cb_raw_image_count; i++) {
+        image = cb_raw_images[i];
+        if (image->dimensions && image->start == a) {
+            if (image->kind != kind)
+                cb_raw_refuse("PTR() = names another array's descriptor with a different element type", (uint64_t)a);
+            next.kind = kind; next.dimensions = image->dimensions; next.count = image->count;
+            next.bounds = image->bounds; next.items = image->items;
+            cb_raw_array_install(array, cb_copy_array(&next));
+            return;
+        }
+    }
+    if (a < 0x10000u || cb_raw_resolve((uint64_t)a, 1, 1, 0).area != CB_RAW_RANGE)
+        cb_raw_refuse("PTR() = names an array descriptor outside the program's heap", (uint64_t)a);
+    for (i = 0; i < cb_raw_image_count; i++)
+        if (cb_raw_images[i]->start <= a && cb_raw_image_end(cb_raw_images[i]) > a)
+            cb_raw_refuse("PTR() = names bytes that overlap a compiled variable's image", (uint64_t)a);
+    cb_raw_read((uint64_t)a, header, 1, 1);
+    dimensions = header[0];
+    if (!dimensions || dimensions > 32)
+        cb_raw_refuse("PTR() = names bytes whose dimension count is not 1 to 32", (uint64_t)a);
+    cb_raw_read((uint64_t)a + 1, header + 1, 4 * dimensions, 1);
+    for (d = 0; d < dimensions; d++) {
+        uint32_t extent;
+        memcpy(&extent, header + 1 + 4 * d, 4);
+        if (!extent || extent > (uint32_t)INT32_MAX || extent > SIZE_MAX / count)
+            cb_raw_refuse("PTR() = names a descriptor with an extent outside the compiled array range", (uint64_t)a);
+        count *= extent;
+    }
+    data = a + 1 + 4 * dimensions;
+    if (count > (SIZE_MAX - data) / stride)
+        cb_raw_refuse("PTR() = names a descriptor whose data would pass the end of memory", (uint64_t)a);
+    end = data + count * stride;
+    (void)cb_raw_resolve((uint64_t)data, count * stride, 1, 0);
+    for (i = 0; i < cb_raw_image_count; i++)
+        if (cb_raw_images[i]->start < end && cb_raw_image_end(cb_raw_images[i]) > a)
+            cb_raw_refuse("PTR() = names bytes that overlap a compiled variable's image", (uint64_t)a);
+    for (i = 0; i < cb_raw_slot_count; i++)
+        if (cb_raw_slots[i].address < end && cb_raw_slots[i].address + CB_RAW_POINTER_BYTES > a)
+            cb_raw_refuse("PTR() = names bytes that overlap an array's pointer slot", (uint64_t)a);
+    cb_raw_prepare(data, count * stride, 0, NULL, 0);
+    if (count > SIZE_MAX / sizeof(cb_var)) cb_raw_error(0, "No room");
+    next.bounds = cb_allocate((dimensions + 1) * sizeof(size_t));
+    *next.bounds++ = 1;
+    for (d = 0; d < dimensions; d++) { uint32_t extent; memcpy(&extent, header + 1 + 4 * d, 4); next.bounds[d] = extent; }
+    next.items = cb_allocate(count * sizeof(cb_var));
+    for (i = 0; i < count; i++) { next.items[i].kind = kind; next.items[i].defined = 0; next.items[i].value = cb_integer_value(0); }
+    next.kind = kind; next.dimensions = dimensions; next.count = count;
+    image = cb_raw_image_new(next.items, NULL, count, kind, a, data);
+    image->bounds = next.bounds; image->dimensions = dimensions;
+    for (i = 0; i < count; i++) {
+        cb_raw_decode(image, i);
+        /* A string whose descriptor is pending stays "" until assigned. */
+        if (!next.items[i].defined) { next.items[i].value = cb_zero(kind); next.items[i].defined = 1; }
+    }
+    cb_raw_array_install(array, next);
+}
+/* A whole array given to a RETURN scalar parameter: its pointer (procfn()
+ * loads the slot as ATYPE; a LOCAL marker is 'Bad use of array'). */
+static int64_t cb_raw_array_argument_pointer(cb_array *array) {
+    if (!array->dimensions && array->kind == -1) cb_raw_error(14, "Bad use of array");
+    if (!array->dimensions && array->kind >= 0) array->kind = -2;
+    return cb_raw_array_pointer(array);
+}
+#endif
 static int64_t cb_raw_static_address(int index) {
     cb_raw_static_init();
     return cb_raw_as_value((uintptr_t)cb_raw_static_block.bytes + 4u * (unsigned)index);
@@ -1561,6 +1746,19 @@ export function parsePtr(parser) {
     return {kind: 'raw-ptr', target: variable, t};
 }
 
+/** PTR(a()) = p (bbexec.c TPTRL): re-points a whole array. The PTR and its
+ * '(' are already consumed. */
+export function parseArrayRepoint(parser, t) {
+    const target = parseRawTarget(parser, 'PTR()');
+    if (target.indices?.length !== 0)
+        parser.error('PTR() = re-points a whole array or structure; scalars, strings and elements are outside the compiled subset',
+            target.t, 'unsupported-raw-memory');
+    parser.expect(')');
+    parser.expect('=');
+    parser.hasArrayRepoint = true;
+    return {kind: 'array-repoint', target, value: parser.expression(), t};
+}
+
 /** A statement storing through an indirection target. */
 export function parseRawStore(parser, target, t) {
     let op;
@@ -1628,7 +1826,11 @@ export function rawExpression(gen, e) {
             return gen.temp(`cb_integer_value(cb_raw_address_of(&${gen.name(target)}))`);
         }
         if (!target.indices.length)
-            gen.error('^ of a whole array is the address of its pointer slot, which compiled arrays do not have', target.t, 'unsupported-raw-memory');
+        {
+            // A write through the slot re-points the array (needs shared storage).
+            gen.parser.hasArrayRepoint = true;
+            return gen.temp(`cb_integer_value(cb_raw_address_of_array(&${gen.name({...target, indices: [{}]})}, ${kindOf(target.name)}))`);
+        }
         const {element, array} = elementPointer(gen, target);
         return gen.temp(`cb_integer_value(cb_raw_address_of_element(&${array}, ${element}))`);
     }
@@ -1648,6 +1850,16 @@ export function rawExpression(gen, e) {
     if (target.indices === null) return gen.temp(`cb_integer_value(cb_raw_ptr_string(&${gen.name(target)}))`);
     const {element, array} = elementPointer(gen, target);
     return gen.temp(`cb_integer_value(cb_raw_ptr_string_element(&${array}, ${element}))`);
+}
+
+const kindOf = name => name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 :
+    name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
+
+export function rawArrayRepoint(gen, s) {
+    const name = gen.name({...s.target, indices: [{}]});
+    gen.emit(`cb_raw_array_named(&${name});`);
+    const value = gen.expression(s.value);
+    gen.emit(`cb_raw_array_repoint(&${name}, ${kindOf(s.target.name)}, ${value});`);
 }
 
 export function rawStore(gen, s) {

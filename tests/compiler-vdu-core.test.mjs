@@ -103,7 +103,7 @@ test('struct views: forms the compiled contract does not model are refused at th
     refuses('DIM s{a%}\nPRINT ^s{}\n', {target: 'native'}, 'unsupported-raw-memory', 2);
     refuses('DIM s{a%,t{b%}}\nPTR(s.t{}) = 0\n', {target: 'native'}, 'unsupported-raw-memory', 2);
     refuses('DIM s{a%}\nPRINT s{}\n', {target: 'native', numericProfile: 'binary64'}, 'unsupported-memory-profile', 2);
-    refuses('DIM a%(3)\nPTR(a%()) = 0\n', {target: 'native'}, 'unsupported-raw-memory', 2);
+    refuses('a$ = "x"\nPTR(a$) = 0\n', {target: 'native'}, 'unsupported-raw-memory', 2);
 });
 
 async function run(t, source, sanitize) {

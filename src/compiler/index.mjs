@@ -8,7 +8,7 @@ import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
 import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
-    parseRawStore, parseRawDim, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
+    parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
@@ -783,6 +783,7 @@ class Parser {
         this.hasReturnArrayParameters = false;
         this.hasPrivateBindings = false;
         this.hasArrayExpressions = false;
+        this.hasArrayRepoint = false;
         this.hasGosub = false;
         this.hasErrorTrapping = false;
         // Revision 5 event handlers: ON CLOSE/TIME/MOVE/MOUSE/SYS bodies.
@@ -2205,7 +2206,11 @@ class Parser {
                 this.hasStructViews = true;
                 return {kind: 'struct-repoint', ref, value: this.expression(), t};
             }
-            this.error('PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed',
+            if (name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) && after?.kind === 'operator' && after.value === '(') {
+                this.i += 2;
+                return parseArrayRepoint(this, t);
+            }
+            this.error('PTR() = re-points an array or structure; scalars and strings are outside the compiled subset',
                 t, 'unsupported-raw-memory');
         }
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
@@ -3846,7 +3851,7 @@ class Generator {
                 this.error('argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset',
                     argument.t, 'unsupported-return-string-side-effect');
         }
-        const returned = new Map(), owners = [];
+        const returned = new Map(), owners = [], arrayPointers = [];
         // Every parameter list captures saved bindings before evaluating its
         // actuals. Keep these snapshots and completed actual values on the
         // pending chain until reverse binding transfers ownership to the callee.
@@ -3947,6 +3952,24 @@ class Generator {
                     this.emit('cb_fail("type mismatch in array argument");');
                 return value;
             }
+            if (argument.kind === 'array-ref' && parameter?.returnParameter && !parameter.array && this.parser.memoryRefusal === null) {
+                // procfn(): a whole array given to a RETURN scalar loads its
+                // pointer slot (ATYPE); copyback stores the pointer back,
+                // re-pointing the array (dlglib PROC_setlistboxarray).
+                this.parser.rawMemoryToken ??= argument.t;
+                this.parser.memoryToken ??= argument.t;
+                this.parser.hasArrayRepoint = true;
+                const array = this.name(argument), target = this.fresh('return_target'), cell = this.fresh('pointer_cell');
+                if (parameter.name.endsWith('$')) this.emit('cb_raw_error(6, "Type mismatch");');
+                this.emit(`cb_var ${cell}; ${cell}.kind = CB_RAW_POINTER_BYTES == 8 ? 4 : 1; ${cell}.defined = 1;`);
+                this.emit(`${cell}.value = cb_integer_value(cb_raw_array_argument_pointer(&${array}));`);
+                this.emit(`cb_var *${target} = &${cell};`);
+                returned.set(index, target);
+                arrayPointers.push({array, cell, kind: variableKind(argument.name)});
+                const value = this.temp(`cb_get(${target})`);
+                stage(index, 1, 'scalar', value);
+                return value;
+            }
             if (argument.kind === 'array-ref')
                 this.error('whole arrays require an array parameter', argument.t, 'unsupported-array-argument');
             let value;
@@ -3973,15 +3996,21 @@ class Generator {
         if (def && this.parser.hasContinuations) this.sourceLine(e.endLine);
         const arguments_ = values.flatMap((value, index) => returned.has(index) ? [value, returned.get(index)] : [value]);
         const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
+        const repoint = () => {
+            for (const {array, cell, kind} of arrayPointers)
+                this.emit(`cb_raw_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
+        };
         if (e.kind === 'procedure') {
             this.emit(`${call};`);
             if (stagedCall) this.emit(`cb_pending_top = ${pending}.prev;`);
             for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
+            repoint();
             return null;
         }
         const result = this.temp(call);
         if (stagedCall) this.emit(`cb_pending_top = ${pending}.prev;`);
         for (const owner of owners) this.emit(`cb_free_array(&${owner});`);
+        repoint();
         const callerLine = this.parser.hasContinuations ? e.endLine : e.t.line;
         // Conversion of a returned value happens at the caller, including a
         // continued closing argument. A failed call never reaches this reset.
@@ -4764,6 +4793,9 @@ class Generator {
                 this.emit(`cb_slice_assign(${p}, ${s.mode}, ${a}, ${b}, ${s.b ? 1 : 0}, ${rhs});`);
                 break;
             }
+            case 'array-repoint':
+                rawArrayRepoint(this, s);
+                break;
             case 'struct-repoint': {
                 const value = this.expression(s.value);
                 this.emit(`cb_struct_repoint(&${this.structName(s.ref.base)}, ${value});`);
@@ -5704,7 +5736,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
