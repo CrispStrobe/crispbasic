@@ -2132,6 +2132,9 @@ static void cb_library_install(int unit, cb_value value) {
     if (cb_library_module[unit]) free(cb_library_module[unit]);
     cb_library_module[unit] = cb_library_copy(path);
     cb_library_installed[unit] = 1;
+#ifdef CB_HAS_ROUTINES
+    cb_routine_installed(unit);
+#endif
     cb_release(value);
 }
 /* procfn: a routine no DEF scan has found raises No such FN/PROC. */
@@ -2155,6 +2158,9 @@ static void cb_library_himem(uint64_t himem) {
     for (i = 0; i < cb_library_path_count; i++) free(cb_library_paths[i]);
     cb_library_path_count = 0;
     for (i = 0; i < CB_LIBRARY_COUNT; i++) cb_library_installed[i] = 0;
+#ifdef CB_HAS_ROUTINES
+    cb_routine_discard();
+#endif
 }
 #endif
 #endif

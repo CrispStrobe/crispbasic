@@ -12,6 +12,8 @@ import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, pars
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
+import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
+    routineTable, routineRuntime} from './routines.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -658,6 +660,7 @@ function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'raw-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
+    if (node.kind === 'routine-address' || node.kind === 'indirect-call') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (['builtin', 'variable', 'struct-member', 'graphics-value', 'host-value'].includes(node.kind))
@@ -1080,6 +1083,8 @@ class Parser {
         this.error('incomplete structure member reference', nameTok, 'syntax');
     }
     callArgument() {
+        const routine = parseRoutineReference(this);
+        if (routine) return routine;
         const t = this.token, open = this.tokens[this.i + 1], close = this.tokens[this.i + 2];
         if (t.kind === 'name' && !/^(PROC|FN)/.test(t.value) &&
             open?.kind === 'operator' && open.value === '(' && close?.kind === 'operator' && close.value === ')') {
@@ -1677,6 +1682,7 @@ class Parser {
             const variable = this.arrayReductionOperand();
             return {kind: 'array-reduce', name: 'MOD', variable, endLine: this.tokens[this.i - 1].line, t};
         }
+        if (t.kind === 'keyword' && t.value === 'FN' && !this.dataExpression) return parseIndirectCall(this);
         if (t.kind === 'keyword' && functions.has(t.value)) {
             this.i++;
             let args = [];
@@ -1978,7 +1984,17 @@ class Parser {
                     def.endLine = endTok.line;
                     def.endLineEntry = this.claimLineEntry(endTok);
                 }
-            } else def.body = this.sequence(['DEF']);
+            } else {
+                def.body = this.sequence(['DEF']);
+                // An FN body without a top-level result statement runs into
+                // the next DEF line, which the reference skips (case TDEF),
+                // and continues with that routine's records (dlglib
+                // FN_getproc into FN_setproc).
+                if (this.is('DEF') && !def.body.some(statement => statement.kind === 'return') &&
+                    this.tokens[this.i + 1]?.kind === 'name' && this.tokens[this.i + 1].value.startsWith('FN')) {
+                    this.fallIntoDefinition(def);
+                }
+            }
         }
         this.context = null;
         const existing = this.definitions.find(d => routineKey(d) === routineKey(def));
@@ -2024,14 +2040,17 @@ class Parser {
         // A linked PROC that runs into a library DEF the link did not
         // select: relink with that definition and parse again.
         if (this.linkUnit !== null && !this.link.selection.has(defTok.line)) throw new LinkRetry(defTok.line);
-        if (!nameTok.value.startsWith('PROC'))
-            this.error('a PROC body that runs into DEF FN is outside the compiled subset', defTok, 'definition-fallthrough');
+        if (!nameTok.value.startsWith(def.name.startsWith('FN') ? 'FN' : 'PROC'))
+            this.error(def.name.startsWith('FN') ? 'an FN body that runs into DEF PROC is outside the compiled subset' :
+                'a PROC body that runs into DEF FN is outside the compiled subset', defTok, 'definition-fallthrough');
         this.claimLineEntry(defTok);
         this.i++;
         this.context = null;
         const next = this.definition(defTok).definition;
         this.context = def;
-        def.body.push(this.sharedBody(next));
+        const call = this.sharedBody(next);
+        // An FN entry returns the shared records' result.
+        def.body.push(def.name.startsWith('FN') ? {kind: 'return', value: {...call, kind: 'call'}, t: call.t} : call);
     }
     sharedBody(target) {
         let hidden = target.sharedBody;
@@ -2046,7 +2065,7 @@ class Parser {
             const first = rest.length ? this.tokens.indexOf(rest[0].t) : this.tokens.indexOf(target.endTok);
             if (this.tokens[eol].line !== target.t.line || first < eol ||
                 this.tokens.slice(eol, first).some(token => token.kind !== 'eol' && !(token.kind === 'operator' && token.value === ':')))
-                this.error('a shared PROC body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
+                this.error('a shared PROC or FN body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
             if (target.endTok?.line === target.t.line)
                 this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
             if (this.definitions.some(d => d.key === `${routineKey(target)}\u0000shared`))
@@ -2054,7 +2073,9 @@ class Parser {
             hidden = {kind: 'definition', name: target.name, key: `${routineKey(target)}\u0000shared`, paren: false, params: [],
                 body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
             target.sharedBody = hidden;
-            target.body = [...own, {kind: 'procedure', name: target.name, key: hidden.key, paren: false, args: [], endLine: target.t.line, t: target.t}];
+            const entry = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
+                endLine: target.t.line, t: target.t};
+            target.body = [...own, target.name.startsWith('FN') ? {kind: 'return', value: entry, t: target.t} : entry];
             target.endLine = undefined;
             target.endLineEntry = undefined;
             this.definitions.push(hidden);
@@ -2990,6 +3011,7 @@ class Parser {
             if (!this.context && this.statementLevel === 1) this.mainTerminated = true;
             return {kind: 'error', code, value: this.expression(), t};
         }
+        if (t.kind === 'keyword' && t.value === 'PROC') return parseIndirectCall(this);
         if (t.kind === 'name' && t.value.startsWith('PROC')) {
             this.i++;
             const paren = !!this.take('(');
@@ -3202,7 +3224,12 @@ class Generator {
         this.caseValues = [];
         this.definition = null;
         this.frameInfo = null;
+        // Routines whose list entry or DEF pointer the program can obtain.
+        this.routines = [];
     }
+    routineKeyOf(def) { return routineKey(def); }
+    routineUnit(def) { return libraryUnitOf(def.t.line); }
+    isCompileError(error) { return error instanceof CompileError; }
     error(message, t, code = 'unsupported-syntax') {
         throw new CompileError(message, t, this.prepared.filename, code);
     }
@@ -3245,7 +3272,7 @@ class Generator {
     mayInput(node, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some((value) => this.mayInput(value, seen));
-        if (node.kind === 'input') return true;
+        if (node.kind === 'input' || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
             const definition = this.parser.definitions.find((d) => routineKey(d) === routineKey(node));
             if (definition) {
@@ -3265,7 +3292,7 @@ class Generator {
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
-        if (writes.some(variable => variable?.name?.endsWith('$'))) return true;
+        if (writes.some(variable => variable?.name?.endsWith('$')) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
             const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
             if (definition) {
@@ -3281,6 +3308,7 @@ class Generator {
     callsRoutine(node) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.callsRoutine(value));
+        if (isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) &&
             this.parser.definitions.some(def => routineKey(def) === routineKey(node))) return true;
         return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
@@ -3315,7 +3343,7 @@ class Generator {
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'sys-call'].includes(node.kind) ? node.variables : [];
-        if (writes.some(same)) return true;
+        if (writes.some(same) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
             const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
             if (definition) {
@@ -3639,6 +3667,10 @@ class Generator {
             case 'raw-address':
             case 'raw-ptr':
                 return rawExpression(this, e);
+            case 'routine-address':
+                return routineAddressExpression(this, e);
+            case 'indirect-call':
+                return indirectCall(this, e);
             case 'host-value':
                 this.sourceLine(this.parser.hasContinuations ? e.endLine : e.t.line);
                 return this.temp(e.name === '@platform%' ? 'cb_host_platform()' : `cb_host_string(${e.selector})`);
@@ -3836,6 +3868,8 @@ class Generator {
         if (e.args.length !== count) this.error(`${e.name} expects ${count} argument(s)`, e.t, 'arity');
         // A library routine exists only once its INSTALL has run (procfn:
         // No such FN/PROC, raised before any argument is evaluated).
+        // procfn(): the first call of any routine runs the DEF scan.
+        if (def && this.parser.hasRoutines) this.emit('cb_routine_scanned = 1;');
         const library = def ? libraryUnitOf(def.t.line) : -1;
         if (library >= 0 && library !== (this.definition ? libraryUnitOf(this.definition.t.line) : -1))
             this.emit(`cb_library_require(${library});`);
@@ -3851,7 +3885,7 @@ class Generator {
                 this.error('argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset',
                     argument.t, 'unsupported-return-string-side-effect');
         }
-        const returned = new Map(), owners = [], arrayPointers = [];
+        const returned = new Map(), owners = [], arrayPointers = [], routineCells = [];
         // Every parameter list captures saved bindings before evaluating its
         // actuals. Keep these snapshots and completed actual values on the
         // pending chain until reverse binding transfers ownership to the callee.
@@ -3972,6 +4006,27 @@ class Generator {
             }
             if (argument.kind === 'array-ref')
                 this.error('whole arrays require an array parameter', argument.t, 'unsupported-array-argument');
+            if (argument.kind === 'routine-ref') {
+                // argue(): FNname() / PROCname() given to a RETURN formal
+                // loads the routine's list entry as a pointer; copyback
+                // stores the formal into the entry.
+                if (!parameter?.returnParameter || parameter.array)
+                    this.error(`${argument.name}() is a routine reference; only a RETURN scalar parameter can receive it`,
+                        argument.t, 'unsupported-return-argument');
+                admitRawMemory(this.parser, argument.t, 'a routine reference');
+                const routine = this.routines.indexOf(this.parser.definitions.find(d => routineKey(d) === argument.name + '('));
+                if (routine < 0) this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
+                const cell = this.fresh('routine_cell'), target = this.fresh('return_target'), loaded = this.fresh('routine_loaded');
+                this.emit(`int64_t ${loaded} = cb_routine_value(${routine});`);
+                if (parameter.name.endsWith('$')) this.emit('cb_raw_error(6, "Type mismatch");');
+                this.emit(`cb_var ${cell}; ${cell}.kind = 4; ${cell}.defined = 1; ${cell}.value = cb_integer_value(${loaded});`);
+                this.emit(`cb_var *${target} = &${cell};`);
+                returned.set(index, target);
+                routineCells.push({routine, cell, loaded});
+                const value = this.temp(`cb_get(${target})`);
+                stage(index, 1, 'scalar', value);
+                return value;
+            }
             let value;
             if (parameter?.returnParameter) {
                 if (argument.kind !== 'variable' || !argument.callLvalue)
@@ -3999,6 +4054,8 @@ class Generator {
         const repoint = () => {
             for (const {array, cell, kind} of arrayPointers)
                 this.emit(`cb_raw_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
+            for (const {routine, cell, loaded} of routineCells)
+                this.emit(`cb_routine_written(${routine}, ${loaded}, cb_get(&${cell})); cb_release(${cell}.value);`);
         };
         if (e.kind === 'procedure') {
             this.emit(`${call};`);
@@ -4921,6 +4978,9 @@ class Generator {
             case 'procedure':
                 this.call(s);
                 break;
+            case 'indirect-procedure':
+                indirectCall(this, s);
+                break;
             case 'on-error': {
                 const scopeSlot = this.definition ? '&cb_scope' : 'NULL';
                 const gosubArg = this.parser.hasGosub ? `, ${this.frameInfo?.hasGosub ? '&cb_gosubs' : 'NULL'}` : '';
@@ -5415,6 +5475,7 @@ class Generator {
         }
     }
     build(main) {
+        if (this.parser.hasRoutines) collectRoutines(this, [main, this.parser.definitions]);
         const mainInfo = this.analyzeFrame(main);
         this.frameInfo = mainInfo;
         this.emit('static void cb_program(void) {');
@@ -5736,7 +5797,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -5758,6 +5819,7 @@ typedef long double cb_real;
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
