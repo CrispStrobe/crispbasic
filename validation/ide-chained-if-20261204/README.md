@@ -39,6 +39,24 @@ one abandoned dynamic string per active CASE on the wrong return path. The
 repaired generated C kept identical live allocation counts after one and
 25 invocations in all 18 comparisons across the two numeric profiles.
 
+## Generated WebAssembly
+
+Both selections were built from scratch at `e2d54046`. Each browser engine
+ran both matrices, with separate page and worker executions. The 44 applications
+common to the two selections produced byte-identical WASM.
+
+| Selection | Applications | Node direct/worker | Independent Node-WASI | Tests / application executions per browser |
+| --- | ---: | ---: | ---: | ---: |
+| [With trapping](wasm-trapping.json) | 64 | 256 | 46 | 66 / 256 |
+| [Standard](wasm-standard.json) | 44 | 176 | 26 | 46 / 176 |
+
+Both include 18 logical-board profiles. Chromium 151.0.7922.34, Firefox 153.0
+and WebKit 26.5 completed their respective tests with zero failures or skips.
+The [trapping](wasm-receipts-trapping.tar.gz) and
+[standard](wasm-receipts-standard.tar.gz) archives contain manifests, execution
+receipts and the new application assets. The [focused suite](focused-receipt.json)
+passed all 587 registered checks on the same compiler tree.
+
 The candidate includes #80, #81 and #82. Integration requires all 27
 selected jobs on the current head and current main under the repository's
 trusted policy.
