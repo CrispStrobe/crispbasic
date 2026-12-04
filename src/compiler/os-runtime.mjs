@@ -450,6 +450,14 @@ static cb_value cb_host_local_string(int32_t selector) {
         size_t total = 0;
         unsigned char *joined;
         cb_value result;
+#ifdef CB_GRAPHICS_HOST
+        /* BBCSDL (bbcsdl.c main): a bundled program runs when there are no
+         * arguments or the first starts with '-'; @cmd$ is then every
+         * argument joined by spaces. Any other first argument is loaded as
+         * the program instead. */
+        if (cb_os_argc >= 2 && cb_os_argv[1][0] != '-')
+            cb_os_refuse("@cmd$", " whose first argument does not start with '-': BBCSDL would load that argument as the program");
+#else
         for (i = 1; i < cb_os_argc; i++) {
             if (strstr(cb_os_argv[i], "-quit")) mode = -1;
             if (strstr(cb_os_argv[i], "-load")) mode = 1;
@@ -458,6 +466,7 @@ static cb_value cb_host_local_string(int32_t selector) {
         }
         if (mode > 0)
             cb_os_refuse("@cmd$", " with a -load or -help argument: the reference would not run the program");
+#endif
         for (i = 1; i < cb_os_argc; i++) if (i != removed) total += strlen(cb_os_argv[i]) + 1;
         joined = cb_allocate(total ? total : 1);
         total = 0;
