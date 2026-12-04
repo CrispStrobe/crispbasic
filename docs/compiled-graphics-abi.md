@@ -63,6 +63,9 @@ its own documented device behavior.
 | 20 | `*KEY n text` | raw bytes: key number 1–24, then the parsed definition | none |
 | 21 | (runtime) Escape report mode | 1 while an error handler is active, else 0 | none |
 | 22 | `SYS`, `SYS(name$)`, renderer handles | 1–65,536 raw bytes: an encoded SYS request | low and high 32 bits of a 64-bit value |
+| 40 | `*command`, `OSCLI` (host family) | raw command bytes (≤ 65,536), CR excluded | BASIC error code, 0 for success |
+| 41 | `@lib$`, `@dir$`, `@usr$`, `@tmp$`, `@cmd$`, `@platform%`, last error | selector 0–7, chunk offset | byte length, then up to 8 bytes packed little-endian |
+| 42 | (native runtime) directory sync | raw directory bytes (≤ 4,096) | 0 on success, else nonzero |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
@@ -375,3 +378,60 @@ byte with the interpreter. Receipts retain separate `hostTextQueries` and
 and display cleanup results. See the
 [qualification checkpoint](../validation/graphics-text-queries-20261201/README.md)
 for the exact source revisions and executed versus pending gates.
+
+## OS commands and host values (revision 5, operations 40–42)
+
+Revision 5 is shared: operation 22 is `SYS` and operations 23 and up are
+event handlers, both specified elsewhere. Operations 40–42 carry star
+commands, `OSCLI` and the host's string values; they are revision 5 too
+(`graphicsOperationRevision(op) === 5` for every op ≥ 40), and the SDL web
+receipt lists them as `hostOSOperations: [40, 41, 42]`.
+
+**Lookup.** A literal command (a star command or an `OSCLI` whose whole
+string is a literal) is resolved at compile time with the BBCSDL 51-name
+table model. An `OSCLI` string with a literal prefix is checked when the
+prefix already decides the lookup: no table name strictly extends the
+lowercase prefix, after leading spaces. Any other string goes to the
+run-time dispatcher. That dispatcher ports the same binary search, `.`
+abbreviation, RUN fallback and leading-`.` DIR rule, and cuts the text at
+the first CR. A program without the graphics host is a console program. It
+searches the console interpreter's 42-name table (`bbccos.c`), which lacks
+`display`, `ega`, `font`, `gsave`, `mdisplay`, `noega`, `osk`, `screensave`
+and `sys`. Like `bbccos.c`, it raises error 19, String too long, when a
+non-blank, non-`|` command has 260 or more bytes after its leading spaces.
+Wherever BBCSDL selects a name both tables share, the two tables agree.
+
+**Families.**
+
+| Family | Commands | Compiled behaviour |
+| --- | --- | --- |
+| settings | HEX, FLOAT, LOWERCASE, TV | HEX 32, FLOAT 40, LOWERCASE OFF and TV are no-ops. HEX 64, FLOAT 32/64/80 and LOWERCASE ON are refused: they change literal, shift, `~`, `INPUT#`, `\|` and `VAL` semantics at run time. Other values raise 254, Bad command. |
+| host | DISPLAY, EGA, ESC, FONT, FX, GSAVE, KEY, NOEGA, OSK, REFRESH, SCREENSAVE, SPOOL, SPOOLON, STEREO, SYS, TEMPO, TIMER, VOICE | Op 40 runs the reference `oscli()` in the SDL host. Its BASIC errors return as code plus message (op 41, selector 0) and are raised as trappable errors. Escape (17) propagates as an Escape. ESC, SYS and KEY with literal text keep ops 17, 18 and 20. |
+| files | CD/CHDIR, DEL/DELETE/ERA/ERASE, LOCK, MD/MKDIR, RD/RMDIR, REN/RENAME, UNLOCK | Native target, which needs file I/O enabled: a local port of `bbccli.c`. It keeps `setup()` quoting, `,` termination, the 256-byte limit (204, Bad name), 253 Bad string, the `.bbc` default for DEL/LOCK/UNLOCK/RENAME, trailing-dot suppression, the errors 206/254/196, and chmod 0400/0600. On a graphics program, op 42 then moves the host to the new directory before its next host command. WASM: op 40 in the SDL host's file system; `*CD` without a name prints the host's getcwd (op 41, selector 7). |
+| process | BYE, QUIT, RUN (and the RUN fallback) | refused |
+| other | COPY, DIR, DUMP, EXEC, HELP, INPUT, LIST, LOAD, MDISPLAY, OUTPUT, SAVE, TYPE | refused |
+
+A refusal at run time prints `BASIC line N: OS command *NAME ...` on stderr
+and exits 1. `ON ERROR` cannot trap it, because it marks a compiler
+boundary, not a BASIC error.
+
+**Host values** (op 41 selectors 1–6) are value-only. Assignment is refused.
+
+| Value | Native console | Native SDL | WASM SDL |
+| --- | --- | --- | --- |
+| `@lib$` | `bbccon` bundled start-up: the executable path (`/proc/self/exe`, `_NSGetExecutablePath`, else `realpath(argv[0])`) cut at the last separator, plus `lib/` | the executing BBCSDL's `lib/` | host `szLibrary` |
+| `@dir$` | realpath of the executable's directory, plus `/` | same as console (BBCSDL's `SetDir` of the bundled program) | host `szLoadDir` |
+| `@usr$` | `$HOME`, `$APPDATA` or `$HOMEPATH`, plus `/bbcbasic/`; created at start-up | host `szUserDir` | host `szUserDir` |
+| `@tmp$` | `$TMPDIR`, `$TMP`, `$TEMP` or `/tmp`, plus `/` (a trailing `/` in the variable gives `//`) | host `szTempDir` | host `szTempDir` |
+| `@cmd$` | `argv[1..]` joined by spaces, minus the first argument that contains `-quit`; `-load` and `-help` are refused | `argv[1..]` joined; refused when `argv[1]` does not start with `-`, because BBCSDL would load it as the program | host `szCmdLine` |
+| `@platform%` | OS (1 Linux, 2 macOS) \| 0x40 on 64-bit | host value (SDL version << 8 \| OS \| 0x40) | host value |
+
+A value longer than the reference's 255-byte slot, a Windows native host,
+or any other host is refused. `@fn%()` is refused because it holds the
+interpreter's internal routine addresses.
+
+**File input.** `GET$#ch` stops at CR, LF or NUL. `GET$#ch BY n` reads `n`
+bytes; a negative `n` means no limit, and `0` reads nothing without touching
+the channel. `GET$#ch TO t` stops at `t AND 255`, and also at CR if
+`t AND &8100` and at LF if `t AND &100`; a negative `t` never stops. Both
+operands are items, as in the reference's `itemi()`.

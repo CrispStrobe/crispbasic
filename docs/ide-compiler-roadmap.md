@@ -143,7 +143,10 @@ specify the required conversions.
 
 The IDE uses system values including `@platform%`, `@lib$`, `@dir$`, `@hwnd%`,
 `@memhdc%`, `@vdu{}` and members of `@char`. Provide each through a documented
-host contract or retain explicit refusal. `HIMEM` and `PAGE` now have
+host contract or retain explicit refusal. `@platform%`, `@lib$`, `@dir$`,
+`@usr$`, `@tmp$` and `@cmd$` now read through the W1a host contract
+(per target; see the graphics ABI document, revision 5, operation 41).
+`@fn%()` is refused. `HIMEM` and `PAGE` now have
 profile 1; `LOMEM`, `TOP` and `END` still need their own compiled behavior.
 Placing DIMmed blocks inside the reserved range is the next step that line
 4702 needs, together with `PROC_setptr`, `SYS` and structure addresses.
@@ -229,7 +232,14 @@ Acceptance:
 
 ## P20-C5 — Program launch, files and resource lifetime
 
-**Status: open.** Specify RUN, CHAIN, OS commands and child-program behavior:
+**Status: open.** W5 (validation/ide-oscmd-20261204) compiles star
+commands and `OSCLI`, literal or computed, through one run-time dispatcher
+over the reference command table. Host commands run in the SDL host
+(operation 40). Filesystem commands run natively, through the `bbccli.c`
+port, or in the WASM host. `*HEX 64`, `*FLOAT` other than 40,
+`*LOWERCASE ON`, RUN/CHAIN and the process family are refused precisely.
+`GET$#` BY/TO follows the reference read loop. RUN and CHAIN stay open below.
+Specify RUN, CHAIN, OS commands and child-program behavior:
 arguments, working directory, byte paths, environment, status, cancellation
 and resource ownership. An explicitly declared external runtime may execute
 the user's edited BASIC program when that is the supported original workflow;

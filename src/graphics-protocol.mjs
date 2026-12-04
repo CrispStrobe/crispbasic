@@ -11,11 +11,18 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     POINT: 1, TINT: 2, INKEY: 3, GET: 4, MOUSE: 5, WAIT: 6,
     SOUND: 7, ENVELOPE: 8, SOUND_OFF: 9, MOUSE_ON: 10, MOUSE_OFF: 11, MOUSE_TO: 12,
     POS: 13, VPOS: 14, SCREEN_GET: 15, WIDTH: 16, ESCAPE: 17, SYS_FLAGS: 18, FLAGS: 19, KEY: 20,
-    ESCAPE_REPORT: 21, SYS: 22
+    ESCAPE_REPORT: 21, SYS: 22,
+    // Revision 5 host OS services (ops 40 and up; 22-39 belong to SYS and
+    // event handlers): 40 runs the reference oscli() on raw command bytes
+    // and returns its error number; 41 reads host text [selector, offset] ->
+    // [length, 8 bytes]; 42 sets the directory for later operation-40 names.
+    OS_COMMAND: 40, HOST_TEXT: 41, HOST_DIRECTORY: 42
 });
+export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
+const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0], [null, 2]];
-/** First revision that defines each operation: 1–12, 13–16, 17–20, 21 and 22. */
+/** First revision that defines each operation: 1–12, 13–16, 17–20, 21, and 22 plus 40–42 (revision 5). */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
     return operation > 21 ? 5 : operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;
@@ -35,15 +42,15 @@ export function graphicsReply(reply, count, label = 'graphics results') {
     return {status: 0, results: graphicsValues(reply, count, label)};
 }
 export function graphicsOperation(operation) {
-    if (!Number.isInteger(operation) || operation < 1 || operation > counts.length)
+    if (!Number.isInteger(operation) || operation < 1 || (operation > counts.length && !hostOSCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
-    const [argumentsCount, resultsCount] = counts[operation - 1];
+    const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
     return {argumentsCount, resultsCount, ...(argumentsCount === null
         ? {argumentType: 'bytes', maxArguments: operation === GRAPHICS_OPERATIONS.KEY ? MAX_GRAPHICS_KEY_BYTES
-            : MAX_GRAPHICS_TEXT_BYTES} : {})};
+            : operation === GRAPHICS_OPERATIONS.HOST_DIRECTORY ? MAX_GRAPHICS_DIRECTORY_BYTES : MAX_GRAPHICS_TEXT_BYTES} : {})};
 }
 /** Validate the count before touching a guest pointer or allocating a copy. */
 export function graphicsArgumentByteLength(operation, count) {

@@ -69,8 +69,8 @@ test('blank and comment star commands are no-ops on every target, without a grap
 });
 
 test('other commands, hosts and ambiguous forms are refused with exact locations', () => {
-    refuses('PRINT 1\n*TIMER 100\n', 'unsupported-os-command', 2, 1);
-    refuses('x=1: *TV 255\n', 'unsupported-os-command', 1, 6);
+    refuses('PRINT 1\n*TIMER 100\n', 'unsupported-graphics-target', 2, 1, {target: 'native'});
+    refuses('x=1: *RUN 255\n', 'unsupported-os-command', 1, 6);
     refuses('*SYS 2147483648\n', 'unsupported-os-command', 1, 1);
     refuses('*SYS 4\n', 'unsupported-graphics-target', 1, 1, {target: 'native'});
     refuses('*ES OFF\n', 'unsupported-os-command', 1, 1); // the reference would RUN "ES OFF"
@@ -81,7 +81,9 @@ test('other commands, hosts and ambiguous forms are refused with exact locations
     assert.throws(() => wasm('PRINT 1:\\\n\\*ESC OFF\n'), CompileError);
     refuses('*ESC OFF \\\n\\x\n', 'unsupported-continuation', 1, 1);
     // A non-start '*' keeps the original multiplication/indirection boundary.
-    refuses('REPEAT:UNTIL 1:!x=1\n', 'forbidden-feature', 1);
+    // The '!' is indirection: outside hosted memory profile 1 it is a
+    // memory-profile refusal at its own column (W3).
+    refuses('REPEAT:UNTIL 1:!x=1\n', 'unsupported-memory-profile', 1, 16);
 });
 
 test('native graphics opt-in admits *ESC', () => {
@@ -108,7 +110,7 @@ test('@flags% reads the host word through operation 19; other system variables a
     refuses('x%=@vdu%\n', 'unsupported-system-variable', 1, 4);
     refuses('@vdu.hf% = 0\n', 'unsupported-system-variable', 1, 1);
     refuses('@flags% = 0\n', 'unsupported-system-variable', 1, 1);
-    refuses('PRINT @lib$\n', 'unsupported-system-variable', 1, 7);
+    refuses('PRINT @hwnd%\n', 'unsupported-system-variable', 1, 7);
     // @% is still the ordinary format variable, and quoted @ is text.
     assert.deepEqual(requests(wasm('@%=10\nPRINT "@flags%"\n').c), []);
 });

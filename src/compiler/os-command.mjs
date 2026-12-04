@@ -13,6 +13,11 @@ export const OS_COMMANDS = Object.freeze([
     'ren', 'rename', 'rmdir', 'run', 'save', 'screensave', 'spool', 'spoolon',
     'stereo', 'sys', 'tempo', 'timer', 'tv', 'type', 'unlock', 'voice'
 ]);
+// The console interpreter's table (bbccos.c): the same order without the
+// nine SDL-only names. A compiled program without the graphics host looks
+// commands up in this table at run time.
+export const OS_CONSOLE_COMMANDS = Object.freeze(OS_COMMANDS.filter(name =>
+    !['display', 'ega', 'font', 'gsave', 'mdisplay', 'noega', 'osk', 'screensave', 'sys'].includes(name)));
 const POWR2 = 32;
 
 const lower = text => text.replace(/[A-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + 32));
@@ -23,22 +28,22 @@ const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // Code-unit order; text
  * otherwise {kind: 'command', name, argumentOffset}, where name is the
  * reference table entry, 'dir' for a leading '.', or 'run' for an unmatched
  * name, and argumentOffset indexes the first argument byte in text. */
-export function resolveOSCommand(text) {
+export function resolveOSCommand(text, table = OS_COMMANDS) {
     let start = 0;
     while (text[start] === ' ') start++;
     if (start === text.length || text[start] === '|') return {kind: 'empty'};
     const cpy = lower(text.slice(start));
     let b = 0;
     for (let h = POWR2; h > 0; h >>= 1)
-        if (b + h < OS_COMMANDS.length && compare(cpy, OS_COMMANDS[b + h]) >= 0) b += h;
+        if (b + h < table.length && compare(cpy, table[b + h]) >= 0) b += h;
     // Without a dot the reference subtracts a null pointer; the resulting
     // index is neither zero nor a usable abbreviation length.
     const dot = cpy.indexOf('.');
-    if (dot > 0 && b + 1 < OS_COMMANDS.length && dot <= OS_COMMANDS[b + 1].length &&
-        OS_COMMANDS[b + 1].startsWith(cpy.slice(0, dot)))
+    if (dot > 0 && b + 1 < table.length && dot <= table[b + 1].length &&
+        table[b + 1].startsWith(cpy.slice(0, dot)))
         b++;
     let p = 0, q = 0;
-    const name = OS_COMMANDS[b];
+    const name = table[b];
     while (p < cpy.length && q < name.length && cpy[p] === name[q]) { p++; q++; }
     let command = name;
     if (cpy[p] === '.') p++;
@@ -123,4 +128,83 @@ export function parseKeyCommand(argument) {
     }
     if (term && at(src) !== term) return {error: 'bad-string'};
     return {key, bytes};
+}
+
+/** How a compiled program executes each reference command (P20-C5, W5).
+ * host: the graphics host runs the reference oscli() on the exact text
+ *   (revision 5 operation 40); its state (VDU, sound, fonts, spool file,
+ *   timer, keys) lives there.
+ * files: filesystem commands. Native programs with hosted file I/O run an
+ *   independent port of the reference code; WASM programs, whose only
+ *   filesystem is the graphics host's, forward them like `host`.
+ * settings: interpreter flags whose only admitted value is the default
+ *   (*HEX 32, *FLOAT 40, *LOWERCASE OFF) and the ignored *TV.
+ * Every other command (process launch, memory, listing, catalogue and
+ * stream redirection) is refused by name. */
+export const OS_COMMAND_FAMILIES = Object.freeze(Object.fromEntries([
+    ...['display', 'ega', 'esc', 'font', 'fx', 'gsave', 'key', 'noega', 'osk', 'refresh', 'screensave',
+        'spool', 'spoolon', 'stereo', 'sys', 'tempo', 'timer', 'voice'].map(name => [name, 'host']),
+    ...['cd', 'chdir', 'del', 'delete', 'era', 'erase', 'lock', 'md', 'mkdir', 'rd', 'ren', 'rename',
+        'rmdir', 'unlock'].map(name => [name, 'files']),
+    ...['float', 'hex', 'lowercase', 'tv'].map(name => [name, 'settings']),
+    ...['bye', 'quit', 'run'].map(name => [name, 'process']),
+    ...['copy', 'dir', 'dump', 'exec', 'help', 'input', 'list', 'load', 'mdisplay', 'output', 'save',
+        'type'].map(name => [name, 'refused'])
+]));
+
+const refusalReasons = {
+    bye: 'ends the interpreter session', quit: 'ends the interpreter session',
+    run: 'launches a host process', copy: 'is not in the admitted filesystem set',
+    dir: 'prints a host directory catalogue', dump: 'prints a host file dump', exec: 'redirects keyboard input from a file',
+    help: 'prints the interpreter version', input: 'redirects interpreter input', list: 'lists a tokenized program file',
+    load: 'writes interpreter memory', mdisplay: 'displays an image from interpreter memory',
+    output: 'redirects interpreter output', save: 'reads interpreter memory', type: 'prints a host file'
+};
+
+/** The compiled decision for one command whose argument text is known.
+ * Returns {action: 'noop'}, {action: 'run', family} (the runtime executes
+ * the text and raises any reference error), or {action: 'refuse', reason}. */
+export function classifyOSCommand(name, argument) {
+    const family = OS_COMMAND_FAMILIES[name];
+    if (family === 'process' || family === 'refused')
+        return {action: 'refuse', reason: `OS command *${name.toUpperCase()} ${refusalReasons[name]}; it is outside the compiled subset`};
+    if (family !== 'settings') return {action: 'run', family};
+    if (name === 'tv') return {action: 'noop'};
+    if (argument === undefined) return {action: 'run', family};
+    if (name === 'lowercase') {
+        const state = parseOnOff(argument);
+        if (!state) return {action: 'refuse', reason: 'OS command *LOWERCASE arguments with more than eight significant hexadecimal digits have host-library-dependent values'};
+        return state.on ? {action: 'refuse', reason: lowercaseRefusal} : {action: 'noop'};
+    }
+    const value = parseCInteger(argument);
+    if (!value) return {action: 'refuse', reason: `OS command *${name.toUpperCase()} arguments of magnitude 2^31 or more have host-library-dependent values`};
+    const settingDefault = name === 'hex' ? 32 : 40;
+    if (value.value === settingDefault) return {action: 'noop'};
+    if (name === 'hex' && value.value === 64) return {action: 'refuse', reason: hex64Refusal};
+    if (name === 'float' && [32, 64, 80].includes(value.value))
+        return {action: 'refuse', reason: `OS command *FLOAT ${value.value} changes the run-time number format of INPUT# and | indirection; only the default *FLOAT 40 is compiled`};
+    return {action: 'run', family}; // the reference raises 254 "Bad command"
+}
+export const hex64Refusal = 'OS command *HEX 64 changes run-time hexadecimal and binary literal, shift and ~ formatting semantics; only the default *HEX 32 is compiled';
+export const lowercaseRefusal = 'OS command *LOWERCASE ON changes run-time numeric parsing (a lowercase e exponent in program literals, VAL, INPUT and READ) and keyword case; only *LOWERCASE OFF is compiled';
+
+/** The lookup decision for a run-time command string whose leading bytes
+ * are known. Returns the resolveOSCommand result when every possible
+ * continuation selects the same command, else null. A prefix decides the
+ * binary search exactly when no table name strictly extends its lowercase
+ * form: every name is then either at most the prefix or above every
+ * extension of it, and a '.' after the prefix cannot select an
+ * abbreviation because the following name would have to start with the
+ * whole prefix. */
+export function resolveOSCommandPrefix(prefix) {
+    const cr = prefix.indexOf('\r'), nul = prefix.indexOf('\0');
+    if (nul >= 0 && (cr < 0 || nul < cr)) return null;
+    if (cr >= 0) return resolveOSCommand(prefix.slice(0, cr));
+    let start = 0;
+    while (prefix[start] === ' ') start++;
+    if (start === prefix.length) return null;
+    if (prefix[start] === '|') return {kind: 'empty'};
+    const known = lower(prefix.slice(start));
+    if (OS_COMMANDS.some(name => name.length > known.length && name.startsWith(known))) return null;
+    return resolveOSCommand(prefix);
 }

@@ -8,11 +8,11 @@ import {compileSource, collectCompilerDiagnostics, CompileError} from '../src/co
 const program = [
     'A% = 1',
     'SYS "SDL_Delay", 10',
-    'IF @platform% AND 7 THEN',
+    'IF @hwnd% AND 7 THEN',
     'PRINT A%',
     'ENDIF',
     'B% = EVAL("1") + 1 : PRINT B%',
-    '*TEMPO 3',
+    '*RUN prog',
     'PROCmissing',
     'END'
 ].join('\n');

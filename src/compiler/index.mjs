@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
-import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os-command.mjs';
+import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysProvider, SYS_VARIABLES} from './sys-call.mjs';
+import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
@@ -611,6 +612,17 @@ function tokenize(prepared, {dataExpression = false} = {}) {
 }
 
 const NUMBER_RESULT = 1, STRING_RESULT = 2;
+// Operation 41 selectors for the host strings; @platform% is selector 6.
+const hostStringSelectors = Object.freeze({'@lib$': 1, '@dir$': 2, '@usr$': 3, '@tmp$': 4, '@cmd$': 5});
+// The leading literal bytes of a string expression: {text, complete}.
+function stringPrefix(node) {
+    if (node.kind === 'string') return {text: node.value, complete: true};
+    if (node.kind !== 'binary' || node.op !== '+') return null;
+    const left = stringPrefix(node.left);
+    if (!left?.complete) return left;
+    const right = stringPrefix(node.right);
+    return right ? {text: left.text + right.text, complete: right.complete} : {text: left.text, complete: false};
+}
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
 // Possible types of a successfully returned value. Zero is the recursive
@@ -624,7 +636,7 @@ function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
-    if (['builtin', 'variable', 'struct-member', 'graphics-value'].includes(node.kind))
+    if (['builtin', 'variable', 'struct-member', 'graphics-value', 'host-value'].includes(node.kind))
         return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'call') {
         if (functionTypes?.has(routineKey(node))) return functionTypes.get(routineKey(node));
@@ -695,7 +707,7 @@ const relops = {
 
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
-        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal} = {}) {
+        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
@@ -708,6 +720,13 @@ class Parser {
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
+        // Native programs compute host values themselves and run admitted
+        // filesystem commands with hosted file I/O; other targets need the
+        // graphics host for both.
+        this.nativeHost = nativeHost;
+        this.hasOSCommands = false;
+        this.hasHostValues = false;
+        this.readsUserDirectory = false;
         // null admits PAGE/HIMEM through hosted memory profile 1; otherwise
         // the route's exact reason for refusing them.
         this.memoryRefusal = memoryRefusal;
@@ -1021,14 +1040,17 @@ class Parser {
     graphics(t) {
         this.graphicsToken ??= t;
     }
-    // A static star command. Only the reference's own classification of the
-    // literal text selects a compiled form; every other command is refused
-    // by its resolved name, including the RUN fallback for unmatched words.
-    osCommand(t) {
-        const resolved = resolveOSCommand(t.command);
+    // A static star command, or an OSCLI whose whole string is a literal:
+    // the reference's own classification of the text selects the compiled
+    // form (os-command.mjs). *ESC, *SYS and *KEY keep their dedicated host
+    // operations; every other admitted command runs through the run-time
+    // dispatcher, which executes the same text. Refused commands are refused
+    // by their resolved name, including the RUN fallback for unmatched words.
+    osCommand(t, text = t.command) {
+        const resolved = resolveOSCommand(text);
         if (resolved.kind === 'empty') return {kind: 'noop', t};
         if (resolved.name === 'esc') {
-            const state = parseOnOff(t.command.slice(resolved.argumentOffset));
+            const state = parseOnOff(text.slice(resolved.argumentOffset));
             if (!state)
                 this.error('*ESC arguments with more than eight significant hexadecimal digits have host-library-dependent values',
                     t, 'unsupported-os-command');
@@ -1038,7 +1060,7 @@ class Parser {
         }
         if (resolved.name === 'sys') {
             // The host stores the %i value in its char-sized *SYS flag byte.
-            const flags = parseCInteger(t.command.slice(resolved.argumentOffset));
+            const flags = parseCInteger(text.slice(resolved.argumentOffset));
             if (!flags)
                 this.error('*SYS arguments of magnitude 2^31 or more have host-library-dependent values',
                     t, 'unsupported-os-command');
@@ -1047,7 +1069,7 @@ class Parser {
                 args: [{kind: 'number', value: String(flags.value & 255), t}], t};
         }
         if (resolved.name === 'key') {
-            const definition = parseKeyCommand(t.command.slice(resolved.argumentOffset));
+            const definition = parseKeyCommand(text.slice(resolved.argumentOffset));
             if (definition.error)
                 this.error({
                     'bad-key': '*KEY requires a key number from 1 to 24; the reference raises error 251 (Bad key)',
@@ -1057,7 +1079,42 @@ class Parser {
             this.graphics(t);
             return {kind: 'graphics-bytes', operation: 20, bytes: [definition.key, ...definition.bytes], t};
         }
-        this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
+        if (this.osCommandDecision(resolved.name, text.slice(resolved.argumentOffset), t) === 'noop') return {kind: 'noop', t};
+        return {kind: 'os-command', text, t};
+    }
+    // The compile-time part of a command whose name is known: refuse it, or
+    // record what the run-time dispatcher needs (graphics host, file I/O).
+    osCommandDecision(name, argument, t) {
+        const decision = classifyOSCommand(name, argument);
+        if (decision.action === 'refuse') this.error(decision.reason, t, 'unsupported-os-command');
+        if (decision.action === 'noop') return 'noop';
+        this.hasOSCommands = true;
+        if (decision.family === 'host') this.graphics(t);
+        else if (decision.family === 'files') {
+            if (!this.nativeHost) this.graphics(t);
+            else if (!this.allowFileIO)
+                this.error(`OS command *${name.toUpperCase()} needs hosted file I/O; enable file I/O for the native target`,
+                    t, 'unsupported-os-command');
+        }
+        return 'run';
+    }
+    // OSCLI: a literal string is a static command. A string whose literal
+    // prefix decides the reference lookup is checked by that name; any other
+    // string reaches the run-time dispatcher, which refuses an unsupported
+    // command with its resolved name when it executes.
+    osCli(t) {
+        const value = this.expression();
+        const prefix = stringPrefix(value);
+        if (prefix?.complete && !prefix.text.includes('\0')) {
+            const cr = prefix.text.indexOf('\r');
+            return this.osCommand(t, cr < 0 ? prefix.text : prefix.text.slice(0, cr));
+        }
+        this.hasOSCommands = true;
+        const resolved = prefix && resolveOSCommandPrefix(prefix.text);
+        if (resolved?.kind === 'command' && !['esc', 'sys', 'key'].includes(resolved.name))
+            this.osCommandDecision(resolved.name, undefined, t);
+        else if (resolved?.kind === 'command') this.graphics(t);
+        return {kind: 'oscli', value, t};
     }
     // SYS (graphics ABI revision 5, operation 22). The call executes in
     // the native SDL renderer. See src/compiler/sys-call.mjs for the
@@ -1322,7 +1379,11 @@ class Parser {
         if (this.take('GET') || this.take('GET$')) {
             if (this.allowFileIO && t.value === 'GET$' && this.take('#')) {
                 this.hasFileIO = true;
-                return {kind: 'file-query', op: 'GET$', ch: this.primary(), t};
+                // GET$#ch, GET$#ch BY count, GET$#ch TO terminator: each
+                // operand is an item, as the reference's itemi() reads it.
+                const ch = this.primary();
+                const mode = this.take('BY') ? 1 : this.take('TO') ? 2 : 0;
+                return {kind: 'file-query', op: 'GET$', ch, mode, ...(mode ? {operand: this.primary()} : {}), t};
             }
             this.graphics(t);
             if (this.is('#'))
@@ -1346,6 +1407,18 @@ class Parser {
                 this.sysRoute(t, 'unsupported-system-variable');
                 return {kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line};
             }
+            const selector = hostStringSelectors[t.value];
+            if (selector || t.value === '@platform%') {
+                // W1a: the host's directories, command line and platform.
+                this.hasHostValues = true;
+                this.hasOSCommands = true;
+                if (t.value === '@usr$') this.readsUserDirectory = true;
+                if (!this.nativeHost) this.graphics(t);
+                return {kind: 'host-value', name: t.value, selector: selector ?? 6, endLine: t.line, t};
+            }
+            if (t.value === '@fn%')
+                this.error('system variable @fn%() holds the interpreter\'s internal routine addresses; compiled code has no such routines',
+                    t, 'unsupported-system-variable');
             if (t.value !== '@flags%')
                 this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
             // The host owns *TEMPO, *SYS, *REFRESH and the interpreter flag
@@ -1837,6 +1910,10 @@ class Parser {
             this.sysRoute(t, 'unsupported-system-variable');
             this.i += 2;
             return {kind: 'sys-variable-set', variable: SYS_VARIABLES[t.value], value: this.expression(), t};
+        }
+        if (t.kind === 'keyword' && t.value === 'OSCLI') {
+            this.i++;
+            return this.osCli(t);
         }
         if (t.kind === 'sysvar')
             this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
@@ -3090,6 +3167,18 @@ class Generator {
             case 'file-open':
                 return this.temp(`cb_file_open(${this.expression(e.path)}, ${e.mode})`);
             case 'file-query': {
+                if (e.op === 'GET$') {
+                    // Channel conversion precedes the BY/TO item, as in the reference.
+                    const channel = this.fresh('file_channel'), operand = this.fresh('file_operand');
+                    this.emit(`int64_t ${channel} = cb_file_channel(${this.expression(e.ch)});`);
+                    this.emit(`int32_t ${operand} = 0;`);
+                    if (e.operand) {
+                        const value = this.expression(e.operand);
+                        this.emit(`${operand} = cb_as_int32(${value});`);
+                        this.emit(`cb_release(${value});`);
+                    }
+                    return this.temp(`cb_file_get_bytes(${channel}, ${e.mode}, ${operand})`);
+                }
                 const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get', 'GET$': 'cb_file_get_line'}[e.op];
                 return this.temp(`${fn}(${this.expression(e.ch)})`);
             }
@@ -3132,6 +3221,9 @@ class Generator {
             case 'raw-address':
             case 'raw-ptr':
                 return rawExpression(this, e);
+            case 'host-value':
+                this.sourceLine(this.parser.hasContinuations ? e.endLine : e.t.line);
+                return this.temp(e.name === '@platform%' ? 'cb_host_platform()' : `cb_host_string(${e.selector})`);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -3771,6 +3863,20 @@ class Generator {
             case 'graphics-command':
                 this.graphicsRequest(s.operation, s.args, 0, s.t);
                 break;
+            case 'os-command': {
+                // The literal command text, executed by the run-time dispatcher.
+                const bytes = this.fresh('os_text');
+                this.emit(`static const unsigned char ${bytes}[${Math.max(1, s.text.length)}] = {${s.text.length ? Array.from(s.text, ch => ch.charCodeAt(0)).join(', ') : '0'}};`);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_os_command_bytes(${bytes}, ${s.text.length});`);
+                break;
+            }
+            case 'oscli': {
+                const value = this.expression(s.value);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_os_command(${value});`);
+                break;
+            }
             case 'graphics-bytes': {
                 // A constant payload from the literal command text.
                 const bytes = this.fresh('graphics_bytes');
@@ -4898,7 +5004,9 @@ class Generator {
             ...declarations,
             ...prototypes,
             ...this.lines,
-            `int main(void) { cb_platform_init(); ${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`,
+            this.parser.hasHostValues
+                ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`
+                : `int main(void) { cb_platform_init(); ${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`,
             ''
         ].join('\n');
     }
@@ -4906,13 +5014,13 @@ class Generator {
 
 /** Parse once for CrispBASIC's independent target code generators. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false,
-    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal} = {}) {
+    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal});
+    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal, nativeHost});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal}),
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal, nativeHost}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -4972,7 +5080,7 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
-        memoryRefusal: memoryRefusalFor(target, numericProfile),
+        memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics)});
     const wideNumericMember = numericProfile === 'binary64' &&
         parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
@@ -5008,8 +5116,8 @@ export function compileSource(
         '#define __USE_MINGW_SETJMP_NON_SEH 1',
         '#endif', '#endif', ''
     ].join('\n') : '';
-    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -5028,9 +5136,11 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
-            (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasOSCommands ? '\n' + osRuntime : '') +
+            (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
