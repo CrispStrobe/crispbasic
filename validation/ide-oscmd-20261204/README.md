@@ -64,19 +64,22 @@ host report revision 5.
 | sortlib | 25 → 20 | 33 → 28 |
 | script | 73 → 69 | 84 → 80 |
 
-SDLIDE: star commands 32 → 3, OSCLI 62 → 0, system variable reads 155 → 113.
+SDLIDE: star commands 32 → 4, OSCLI 62 → 0, system variable reads 155 → 113.
 TouchIDE: star commands 28 → 0, OSCLI 43 → 0, system variable reads 91 → 59.
 
 Some refusals appear only now, because the statements that used to stop
 recovery earlier now compile:
 
 - `FNgetcwd` (a refused `SYS`) at 3 call sites;
-- `*lowercase` (LOWERCASE ON) at SDLIDE 4179;
-- `@fn%()` at sortlib 3 and 11;
+- `*lowercase` (LOWERCASE ON) at SDLIDE 4179, grouped as star command `*LOWERCASE`;
+- `@fn%()` at sortlib 3 and 11, grouped as system variable read;
 - one indirection each in dlglib and sortlib.
 
-The three remaining SDLIDE star refusals are `OSCLI "RUN …"` (1567, 3450,
-3456).
+The four remaining SDLIDE star refusals are `OSCLI "RUN …"` (1567, 3450,
+3456) and `*lowercase` (4179). The tables are in
+[inventory/](inventory/): `tables-primary.md` for this branch and
+`tables-primary-base.md` for fb763c3. The audit is in
+[ide-audit.json](ide-audit.json).
 
 ## Remaining boundary
 
