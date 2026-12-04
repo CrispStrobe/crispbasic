@@ -7,7 +7,7 @@ import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 
 import {chainedIfCases} from './compiler-chained-if-cases.mjs';
-import {gosubReturnCases} from './compiler-gosub-return-cases.mjs';
+import {gosubReturnCases, profileTargetedReturns} from './compiler-gosub-return-cases.mjs';
 
 export const inlineIfContinuationCases = [
     ...chainedIfCases,
@@ -509,7 +509,7 @@ export const inlineIfContinuationOracleRefusals = [
     }
 ];
 
-export function registerCompilerInlineIfContinuation({name, createSession, numericProfile}) {
+export function registerCompilerInlineIfContinuation({name, createSession, numericProfile, nativeArchitecture}) {
     for (const fixture of inlineIfContinuationCases) {
         test(`continued inline IF / BBCSDL ${name}: ${fixture.name}`, async t => {
             const session = createSession();
@@ -522,6 +522,41 @@ export function registerCompilerInlineIfContinuation({name, createSession, numer
             assert.equal(result.status, 0, result.stderr.toString());
             assert.deepEqual(result.stdout, Buffer.from(fixture.output, 'latin1'));
             assert.equal(result.stderr.length, 0);
+        });
+    }
+    for (const fixture of profileTargetedReturns) {
+        test(`targeted RETURN profile / BBCSDL ${name}: ${fixture.name}`, async t => {
+            const session = createSession();
+            t.after(() => session.dispose());
+            const reference = await session.run(fixture.source, {filename: 'targeted-return.bas'});
+            assert.equal(reference.status, 'completed', JSON.stringify(reference));
+            const binary64 = numericProfile === 'binary64';
+            const actual = Buffer.from(reference.output).toString('latin1');
+            if (binary64 || nativeArchitecture === 'x64') {
+                assert.equal(actual, binary64 ? fixture.binary64 : fixture.native);
+            } else {
+                // Record the guest's own result. ARM guests have a separate ABI
+                // and the compiler refuses the unqualified native operation.
+                t.diagnostic(JSON.stringify({nativeArchitecture, source: fixture.name, output: actual}));
+                assert.ok([fixture.native, fixture.binary64].includes(actual), 'unclassified guest result: ' + actual);
+            }
+            if (!binary64 && fixture.routine) {
+                assert.throws(() => compileSource(fixture.source, {numericProfile}),
+                    error => error instanceof CompileError && error.code === 'unsupported-jump' &&
+                        error.basicLine === fixture.targetLine);
+                return;
+            }
+            const result = await execute(await build(await workspace(t), fixture.source,
+                ['-fsanitize=undefined', '-fno-sanitize-recover=all'], numericProfile));
+            if (binary64) {
+                assert.equal(result.status, 0, result.stderr.toString());
+                assert.deepEqual(result.stdout, Buffer.from(fixture.binary64));
+                assert.equal(result.stderr.length, 0);
+            } else {
+                assert.equal(result.status, 1);
+                assert.equal(result.stdout.length, 0, 'refusal precedes the target function and global handler');
+                assert.match(result.stderr.toString(), /^BASIC line 6: unsupported-jump:/);
+            }
         });
     }
     for (const fixture of inlineIfContinuationOracleRefusals) {

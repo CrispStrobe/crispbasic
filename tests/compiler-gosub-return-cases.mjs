@@ -127,3 +127,31 @@ export const gosubReturnCases = [
         output
     }))
 ];
+
+// Successful targeted RETURN has different native-x64 and WASM interpreter
+// behavior when a caller frame or another subroutine still needs to return.
+export const profileTargetedReturns = [
+    ...[false, true].map(fn => ({
+        name: fn ? 'FN targeted RETURN to a result' : 'PROC targeted RETURN to a continued ENDPROC',
+        source: source('10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END',
+            fn ? '20 PRINT ;FNwork:END' : '20 PROCwork:PRINT "caller":END',
+            '100 DEF ' + (fn ? 'FNwork' : 'PROCwork'), '110 n%=500:GOSUB 200',
+            fn ? '120 =7' : '120 GOTO 800', fn ? '200 RETURN n%' : '200 RETURN 500',
+            '500 PRINT "target"', ...(fn ? ['510 =1'] : ['510 IF 1 \\', '530 \\ IF 1 ENDPROC', '800 ENDPROC'])),
+        native: fn ? 'target\r\n7:510:Not in a function\r\n' : 'target\r\n13:530:Not in a procedure\r\n',
+        binary64: fn ? 'target\r\n1\r\n' : 'target\r\ncaller\r\n',
+        targetLine: 200,
+        routine: true
+    })),
+    {
+        name: 'nested main GOSUB with an effectful targeted RETURN',
+        source: source('10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END', '20 GOSUB 100',
+            '30 PRINT "caller":END', '100 GOSUB 300', '120 PRINT "wrong":RETURN',
+            '300 RETURN FNtarget', '500 PRINT "target":RETURN',
+            '900 DEF FNtarget', '910 PRINT "evaluated"', '920 =500'),
+        native: 'evaluated\r\ntarget\r\n38:500:Not in a subroutine\r\n',
+        binary64: 'evaluated\r\ntarget\r\ncaller\r\n',
+        targetLine: 300,
+        routine: false
+    }
+];

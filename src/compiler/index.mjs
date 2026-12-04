@@ -2964,6 +2964,7 @@ class Generator {
         this.emit('if (cb_gosubs.depth) {');
         this.indent++;
         if (value) this.emit(`cb_release(${value});`);
+        this.releaseExitedCases();
         this.emit('(void)cb_gosub_pop(&cb_gosubs, &cb_scope);');
         this.emit(`cb_fail("Not in a ${value ? 'function' : 'procedure'}");`);
         this.indent--;
@@ -3536,6 +3537,14 @@ class Generator {
                 break;
             case 'gosub-return':
                 if (s.target) {
+                    // Native BBCSDL and the WASM reference reach the target
+                    // with different surviving call and subroutine frames.
+                    if (this.numericProfile !== 'binary64') {
+                        if (this.definition)
+                            this.error('targeted RETURN in a PROC or FN requires the binary64 profile',
+                                s.t, 'unsupported-jump');
+                        this.emit('if (cb_gosubs.depth > 1) { fprintf(stderr, "BASIC line %lu: unsupported-jump: targeted RETURN from nested GOSUB requires the binary64 profile\\n", cb_line); exit(1); }');
+                    }
                     this.emit(`(void)cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'});`);
                     this.emitJumpTo(s.target);
                 } else {

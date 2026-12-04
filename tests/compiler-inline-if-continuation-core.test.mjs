@@ -8,6 +8,7 @@ import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {listCompilerTargets, verifyNativeCompiledExecutable} from '../src/compiler-targets.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
+import {profileTargetedReturns} from './compiler-gosub-return-cases.mjs';
 import {chainedIfJump} from './compiler-chained-if-cases.mjs';
 import {inlineIfContinuationCases, inlineIfContinuationOracleRefusals} from './compiler-inline-if-continuation-cases.mjs';
 
@@ -312,5 +313,27 @@ for (const numericProfile of richProfiles) {
         assert.equal(result.status, 1);
         assert.equal(result.stdout.length, 0);
         assert.match(result.stderr.toString(), /^BASIC line 3: unsupported-jump: cannot enter a continued [^\n]+\n$/);
+    });
+}
+
+for (const numericProfile of ['native-bbcsdl', 'extended']) {
+    for (const fixture of profileTargetedReturns.filter(item => item.routine)) {
+        test(numericProfile + ': refuse ' + fixture.name + ' at the RETURN statement', () => {
+            assert.throws(() => compileSource(fixture.source, {numericProfile}),
+                error => error instanceof CompileError && error.code === 'unsupported-jump' &&
+                    error.line === 6 && error.basicLine === fixture.targetLine);
+        });
+    }
+}
+
+for (const numericProfile of richProfiles) {
+    test(numericProfile + ': ordinary nested RETURN and depth-one targeted RETURN still resume correctly', async t => {
+        const code = source('10 GOSUB 100', '20 PRINT "caller":END',
+            '100 GOSUB 300', '110 RETURN 500', '300 PRINT "sub":RETURN',
+            '500 PRINT "target":END');
+        const result = await execute(t, code, numericProfile);
+        assert.equal(result.status, 0, result.stderr.toString());
+        assert.deepEqual(result.stdout, Buffer.from('sub\r\ntarget\r\n'));
+        assert.equal(result.stderr.length, 0);
     });
 }

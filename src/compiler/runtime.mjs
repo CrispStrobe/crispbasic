@@ -1050,7 +1050,7 @@ static void cb_array_expression_finish(cb_array *array,cb_var *values,uint64_t s
 typedef struct { size_t label; cb_scope_record *scope; } cb_gosub_entry;
 typedef struct { cb_gosub_entry *items; size_t depth, capacity; } cb_gosub_stack;
 #ifdef CB_HAS_ERROR_TRAPPING
-static int cb_gosub_local_handler(cb_gosub_stack *stack);
+static struct cb_err_frame *cb_gosub_handler_record(cb_gosub_stack *stack);
 static void cb_gosub_restore_handlers(cb_gosub_stack *stack);
 #endif
 static void cb_gosub_push(cb_gosub_stack *stack,size_t id,cb_scope_record *scope) {
@@ -1067,7 +1067,7 @@ static void cb_gosub_push(cb_gosub_stack *stack,size_t id,cb_scope_record *scope
 static void cb_gosub_check_local(cb_gosub_stack *stack,cb_scope_record *scope) {
     if(!stack->depth || scope!=stack->items[stack->depth-1].scope)return;
 #ifdef CB_HAS_ERROR_TRAPPING
-    if(cb_gosub_local_handler(stack))return;
+    if(cb_gosub_handler_record(stack))return;
 #endif
     cb_fail("Not in a FN or PROC");
 }
@@ -1766,9 +1766,6 @@ static cb_err_frame *cb_gosub_handler_record(cb_gosub_stack *stack) {
         if(frame->is_local && frame->gosub_slot==stack &&
            frame->saved_gosub_depth==stack->depth)return frame;
     return NULL;
-}
-static int cb_gosub_local_handler(cb_gosub_stack *stack) {
-    return cb_gosub_handler_record(stack)!=NULL;
 }
 static void cb_gosub_restore_handlers(cb_gosub_stack *stack) {
     cb_err_frame *last;
