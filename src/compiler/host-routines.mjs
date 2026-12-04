@@ -140,9 +140,10 @@ static void cb_asm_opt(cb_value value) {
     n = cb_as_int32(value); cb_release(value);
     cb_raw_liston_set((unsigned char)((cb_raw_liston_get() & 0x0F) | (((uint32_t)n << 4) & 0xF0)));
 }
+/* assemble()'s loop top: OPT bit 3 checks P% (or O%) against L%. */
 static void cb_asm_check(void) {
     unsigned char liston = cb_raw_liston_get();
-    if (liston & 0xD0) cb_raw_refuse("assembler OPT with listing, offset assembly (O%) or a limit (L%)", liston >> 4);
+    if (liston & 0x80) cb_raw_refuse("assembler OPT with a limit (L%, bit 3)", liston >> 4);
 }
 static void cb_asm_end_statement(void) {
     /* A listing is printed at each ':' while OPT has bit 0 set. */
@@ -152,7 +153,7 @@ static void cb_asm_close(void) { cb_raw_liston_set((unsigned char)((cb_raw_listo
 static void cb_asm_nop(cb_var *pc, cb_var *high) {
     uint32_t low;
     uint64_t address;
-    cb_asm_check();
+    if (cb_raw_liston_get() & 0x40) cb_raw_refuse("assembler OPT with offset assembly (O%, bit 2)", cb_raw_liston_get() >> 4);
     low = (uint32_t)cb_as_int32(cb_raw_current(pc));
 #if defined(__aarch64__)
     {

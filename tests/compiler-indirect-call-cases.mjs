@@ -247,8 +247,6 @@ export const indirectCompileRefusals = [
     {name: '^FNx( with arguments', source: lines('p%% = ^FNx(1)', 'END', 'DEF FNx(a) = a'), code: 'unsupported-indirect-call', line: 1},
     {name: 'PROC (p) with a space', source: lines('PROC (p%%)', 'END'), code: 'syntax', line: 1},
     {name: 'PROC(p)() with an empty list', source: lines('PROC(p%%)()', 'END'), code: 'unsupported-indirect-call', line: 1},
-    {name: 'PTR(PROC) reads tokenised program text', source: lines('PRINT $(PTR(PROCa)+1)', 'END', 'DEF PROCa : ENDPROC'),
-        code: 'unsupported-raw-memory', line: 1},
     {name: 'a routine reference for a value parameter', source: lines('PROCa(FNb())', 'END', 'DEF PROCa(x) : ENDPROC', 'DEF FNb(y) = y'),
         code: 'unsupported-return-argument', line: 1}
 ];

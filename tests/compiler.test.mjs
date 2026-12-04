@@ -11,7 +11,7 @@ const forbidden = [
     ['SYS', 'SYS "system","echo hello"'],
     ['OSCLI', 'OSCLI "dir"'],
     ['star OS command', '*HELP'],
-    ['CALL', 'CALL address%'],
+    ['CALL with a whole array', 'CALL address%, a()'],
     ['USR', 'PRINT USR(address%)'],
     ['dynamic library', 'LIBRARY "more.bbc"'],
     ['dynamic program', 'CHAIN "next.bbc"']

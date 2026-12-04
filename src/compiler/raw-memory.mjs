@@ -1763,8 +1763,15 @@ export function parsePtr(parser) {
     admitRawMemory(parser, t, 'PTR()');
     parser.expect('(');
     const target = parser.token;
-    if (target.kind === 'name' && /^(?:PROC|FN)/.test(target.value))
-        parser.error('PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)', target, 'unsupported-raw-memory');
+    if (target.kind === 'name' && /^(?:PROC|FN)/.test(target.value)) {
+        // TPTRR on a PROC/FN list entry (type 36): the DEF pointer, an
+        // address in the tokenised program text. Compiled programs have no
+        // program text, so the value is refused where it is evaluated
+        // (TouchIDE 919 copies PROCinit's tokenised records into a new file).
+        parser.i++;
+        parser.expect(')');
+        return {kind: 'refused-value', reason: `PTR(${target.value}) is the address of ${target.value}'s tokenised program text, which compiled programs do not have`, t: target};
+    }
     if (target.kind === 'sysvar')
         parser.error(`PTR of system variable ${target.value} needs its own host layout`, target, 'unsupported-system-variable');
     if (target.kind !== 'name') parser.error('PTR() requires a variable', target, 'syntax');

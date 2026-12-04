@@ -2249,6 +2249,8 @@ class Parser {
         this.hasHostRoutines = true;
         const target = this.expression(), parameters = [];
         while (this.take(',')) {
+            if (this.token.kind === 'name' && this.tokens[this.i + 1]?.value === '(' && this.tokens[this.i + 2]?.value === ')')
+                this.error('CALL parameters are compiled for scalar variables and array elements', this.token, 'unsupported-call');
             const v = this.variable();
             if (v.kind !== 'variable' || v.indices?.length === 0)
                 this.error('CALL parameters are compiled for scalar variables and array elements', v.t, 'unsupported-call');
@@ -3742,6 +3744,9 @@ class Generator {
                 );
             case 'struct-member':
                 return this.temp(`cb_get(${this.pointer(e)})`);
+            case 'refused-value':
+                this.emit(`cb_raw_refuse(${cstring(e.reason)}, 0);`);
+                return this.temp('cb_integer_value(0)');
             case 'fn-entry':
                 return this.temp(`cb_integer_value(cb_fn_entry(${this.expression(e.index)}))`);
             case 'variable':

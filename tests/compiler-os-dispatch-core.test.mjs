@@ -143,7 +143,7 @@ test('host values: native programs compute them, other targets read the graphics
     assert.equal(wasm.metadata.graphicsHostABI, 1);
     assert.match(wasm.c, /cb_host_string\(1\)/);
     assert.match(compile('IF (@platform% AND &F) >= 3 THEN PRINT\n', {target: 'native'}).c, /cb_host_platform\(\)/);
-    refuses('X%=@fn%(14)\n', 'unsupported-system-variable', 1, 4, {target: 'native'}, /internal routine addresses/);
+    refuses('X%%=@fn%(14)\n', 'unsupported-memory-profile', 1, 5, {target: 'wasm32-wasi'}, /@fn%\(\) needs hosted memory profile 1/);
     refuses('@lib$="x"\n', 'unsupported-system-variable', 1, 1, {target: 'native'});
     refuses('PRINT @LIB$\n', 'unsupported-system-variable', 1, 7, {target: 'native'});
     refuses('PRINT @lib$\n', 'unsupported-graphics-target', 1, 7, {target: 'arduino-nano', numericProfile: 'binary64'});

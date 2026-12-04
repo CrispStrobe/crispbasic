@@ -122,11 +122,6 @@ export const libraryRefusals = [
         name: 'stringlib FN_title: a slice assignment from a function that can rebind its string',
         source: lines('INSTALL @lib$ + "stringlib"', 'PRINT FN_title("hello big world")'),
         output: 'Hello Big World\r\n', code: 'reentrant-slice', filename: 'lib/stringlib.bbc', line: 23
-    },
-    {
-        name: 'sortlib FN_sortinit: @fn% and the inline assembler',
-        source: lines('INSTALL @lib$ + "sortlib"', 's%% = FN_sortinit(0, 0) : PRINT s%% <> 0'),
-        output: '        -1\r\n', code: 'unsupported-system-variable', filename: 'lib/sortlib.bbc', line: 3
     }
 ];
 
