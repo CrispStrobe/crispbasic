@@ -42,7 +42,7 @@
     },
     {
       "path": "src/compiler/eval.mjs",
-      "sha256": "06ab1bac6b9242734f7fcfac3e65e3286c2648fc19789f7b547b368ba6c10af2"
+      "sha256": "4b880d93f7a329518ef6bef295466ca2c4a7c82204a4ccc6bf012dc2a6a49f41"
     },
     {
       "path": "src/compiler/extended-platforms.mjs",
@@ -54,7 +54,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "f92280b6a91ad56ea72bc5d7d0dff5c7bc224a2cce40a3970e404f351703ff21"
+      "sha256": "cf9c2731e5e66742a4552b37611c61f1fd0753dbe9930ef8ec5613cb7e352433"
     },
     {
       "path": "src/compiler/linkage.mjs",
@@ -74,11 +74,15 @@
     },
     {
       "path": "src/compiler/raw-memory.mjs",
-      "sha256": "40f00409fd0b1fa1b24ebafdd22e21a42f23fcc22f9180478c70daa346d06be0"
+      "sha256": "c30f9f8be79b6a1e99e1657d2601bda44cd2c72c94839900d54d14dd6de07afa"
+    },
+    {
+      "path": "src/compiler/routines.mjs",
+      "sha256": "ffc9835359dd5604f8e13334a93ae3be65a330f28024f2ca82af3428602f138d"
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "9dec89a656acfde95d3de7b54dc9b410a3d70467fc389a9aff36938fa8a6ad74"
+      "sha256": "8adefc02390c242524557e32bff4902d6b43d152cdb594a032e08bf45e8d0889"
     },
     {
       "path": "src/compiler/sdk-boards.json",
@@ -178,11 +182,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "syntax",
-            "message": "examples/tools/SDLIDE.bbc:383:25: a PROC call is not an expression",
-            "line": 383,
-            "column": 25,
-            "basicLine": 383
+            "code": "unsupported-os-command",
+            "message": "examples/tools/SDLIDE.bbc:1567:1: OS command *RUN launches a host process; it is outside the compiled subset",
+            "line": 1567,
+            "column": 1,
+            "basicLine": 1567
           }
         },
         {

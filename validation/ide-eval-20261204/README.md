@@ -242,6 +242,29 @@ that route. Files: `inventory-before/`, `inventory-after/`.
 | SDLIDE native | 137:27 EVAL | 383:25 "a PROC call is not an expression" (a `FN_setproc` callback, P20-C3) |
 | TouchIDE native | 37:24 assignment to `@ox%` | 327:1 `CALL Sort%%`, "native calls are not portable" (sortlib, P20-C3) |
 
+### Rebased onto `269d387` (indirect calls, P20-C3)
+
+The branch was rebased onto `269d387`, which compiles `FN(ptr)`, `PROC(ptr)`,
+`^PROC`/`^FN` and `PTR(PROC)`. The conflicts were additive: imports, the
+expression switch, `build()` and the prelude defines. On that base, route
+`native/native-bbcsdl`:
+
+| Program | `269d387` alone | `269d387` + this branch |
+|---|---:|---:|
+| SDLIDE | 73 | 64 (linked 51) |
+| TouchIDE | 33 | 19 (linked 12) |
+| dlglib | — | 10 |
+
+Files: `inventory-rebased/`. `ide-audit.json` is the audit on the rebased
+tree; `ide-audit-ae54452.json` and `ide-audit-before.json` are the audits on
+the original base.
+
+First refusals on the rebased tree:
+
+- **SDLIDE native:** 1567:1, `*RUN`: "OS command \*RUN launches a host
+  process; it is outside the compiled subset".
+- **TouchIDE native:** 327:1, `CALL Sort%%`.
+
 ## Still open
 
 TouchIDE's own remaining refusals on the native route:
@@ -252,14 +275,15 @@ TouchIDE's own remaining refusals on the native route:
   `@dir$`'s string descriptor. It is CHAIN preparation and only matters
   together with CHAIN.
 - **358, 928 `CHAIN`.** P20-C5.
-- **919 `PTR(PROCinit)`.** P20-C3.
+- **919 `PTR(PROCinit)`.** P20-C3. It still refuses on the rebased tree
+  (see the inventory).
 - **sortlib internals:** `@fn%()`, the assembler, LOCAL DATA and READ in
   library code.
 
-SDLIDE's largest groups are other agents' areas:
+SDLIDE's largest remaining groups on the rebased tree are:
 
-- `FN(ptr)` and `^PROC`/`^FN` (P20-C3);
-- RETURN-argument forms;
+- RETURN-argument forms (9) and argument-side string mutation in RETURN
+  calls (4);
 - TTF SYS calls missing from the native SDL provider table;
 - `*RUN`.
 
