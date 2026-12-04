@@ -205,7 +205,6 @@ test('handler and RESTORE LOCAL forms outside the compiled subset refuse explici
     refuses('PROCa\nEND\nDEF PROCa\nRESTORE LOCAL\nENDPROC\n', 'unsupported-restore-local', 4, 1);
     refuses('PROCa\nEND\nDEF PROCa\nRESTORE LOCAL : PRINT\nENDPROC\n', 'unsupported-restore-local', 4, 1);
     refuses('PROCa\nEND\nDEF PROCa\nREPEAT : RESTORE LOCAL : UNTIL TRUE : ERROR 1, "x"\nENDPROC\n', 'unsupported-restore-local', 4, 10);
-    refuses('PROCa(x%)\nEND\nDEF PROCa(RETURN y%)\nRESTORE LOCAL : ERROR 1, "x"\nENDPROC\n', 'unsupported-restore-local', 4, 9);
     refuses('RESTORE LOCAL : ERROR 1, "x"\n', 'syntax', 1, 1);
     // Without an event provider the trap is a graphics-host requirement.
     assert.throws(() => compileSource('ON TIME RETURN\nEND\n', {filename: 'events.bas'}),
@@ -262,7 +261,70 @@ const restoreLocalPrograms = [
         'PROCb', 'ENDPROC', 'DEF PROCb', 'LOCAL z%', 'z%=7',
         'ON ERROR LOCAL RESTORE LOCAL : PRINT "b";z%;" "; : ERROR ERR+1, REPORT$', 'ERROR 42, "boom"', 'ENDPROC'),
     lines('ON ERROR PRINT "outer ";ERR;" ";DIM(a%(),1);" ";n% : END', 'DIM a%(2) : n%=1', 'v%=FNf(4)', 'END',
-        'DEF FNf(n%)', 'LOCAL a%() : DIM a%(n%)', 'ON ERROR LOCAL RESTORE LOCAL : ERROR 50, "x"', 'ERROR 1, "y"', '=0')
+        'DEF FNf(n%)', 'LOCAL a%() : DIM a%(n%)', 'ON ERROR LOCAL RESTORE LOCAL : ERROR 50, "x"', 'ERROR 1, "y"', '=0'),
+    // TouchIDE FNfindreplace: RESTORE LOCAL pops the body's records, then
+    // unret() copies RETURN formals (strings, numbers, arrays, crossed and
+    // shadowed names) to the caller's actuals, then restores the formals.
+    lines('f$ = "outer f" : r$ = "outer r" : n = 1 : k% = 2 : x$ = "x0" : y$ = "y0"',
+        'DIM arr(2) : arr() = 1, 2, 3',
+        'PROCtry(1) : PRINT x$, y$, n, k%',
+        'PROCtry(2) : PRINT x$, y$, n, k%',
+        'x$ = "x0"',
+        'PROCself : PRINT f$, r$',
+        'PROCarr : PRINT arr(0), arr(1), arr(2)',
+        'PROCnested : PRINT x$, y$',
+        'PRINT FNnormal(x$, y$), x$, y$',
+        'END',
+        'DEF PROCtry(mode%)',
+        'ON ERROR LOCAL PRINT "outer trap "; ERR; " "; REPORT$ : ENDPROC',
+        'PRINT FNfr(x$, y$, n, k%, mode%)',
+        'ENDPROC',
+        'DEF FNfr(RETURN f$, RETURN r$, RETURN a, RETURN b%, m%)',
+        'LOCAL z$, x$',
+        'ON ERROR LOCAL IF ERR = 17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR, REPORT$',
+        'f$ = "changed f" + STR$ m% : r$ = "changed r" : a = 42.5 : b% = 7 : z$ = "z" : x$ = "lx"',
+        'IF m% = 1 ERROR 100, "boom"',
+        'ERROR 17, "Escape"',
+        '= TRUE',
+        'DEF PROCself',
+        'ON ERROR LOCAL PRINT "self trap "; REPORT$ : ENDPROC',
+        'PROCs2(f$, r$)',
+        'ENDPROC',
+        'DEF PROCs2(RETURN r$, RETURN f$)',
+        'ON ERROR LOCAL RESTORE LOCAL : ERROR 101, "s2"',
+        'r$ = "R from f" : f$ = "F from r"',
+        'PRINT "inside "; f$; " "; r$',
+        'ERROR 1, "x"',
+        'ENDPROC',
+        'DEF PROCarr',
+        'ON ERROR LOCAL PRINT "arr trap "; REPORT$ : ENDPROC',
+        'PROCa2(arr())',
+        'ENDPROC',
+        'DEF PROCa2(RETURN q())',
+        'LOCAL t',
+        'ON ERROR LOCAL RESTORE LOCAL : PRINT "restored" : ERROR 102, "a2"',
+        'q() = 9, 8, 7',
+        'ERROR 1, "y"',
+        'ENDPROC',
+        'DEF PROCnested',
+        'ON ERROR LOCAL PRINT "nested trap "; REPORT$; " "; x$ : ENDPROC',
+        'PROCn1(x$)',
+        'ENDPROC',
+        'DEF PROCn1(RETURN x$)',
+        'ON ERROR LOCAL RESTORE LOCAL : ERROR ERR, REPORT$ + " via n1"',
+        'x$ = "n1 " + x$',
+        'PROCn2(y$)',
+        'ENDPROC',
+        'DEF PROCn2(RETURN y$)',
+        'ON ERROR LOCAL RESTORE LOCAL : ERROR ERR, REPORT$ + " via n2"',
+        'y$ = "n2 set"',
+        'ERROR 103, "deep"',
+        'ENDPROC',
+        'DEF FNnormal(RETURN p$, RETURN q$)',
+        'ON ERROR LOCAL IF ERR = 17 THEN p$ = "esc" : = 5 ELSE RESTORE LOCAL : ERROR ERR, REPORT$',
+        'q$ = "q set"',
+        'ERROR 17, "Escape"',
+        '= 0')
 ];
 test('RESTORE LOCAL matches the native console interpreter', consoleOptions, async t => {
     const {createNativeSession} = await import('../index.mjs');

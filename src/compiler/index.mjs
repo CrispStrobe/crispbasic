@@ -1188,12 +1188,9 @@ class Parser {
     // compiled form never continues the routine: the rest of its statement
     // list is simple statements ending in ERROR (checked by the generator).
     restoreLocal(t) {
-        const local = this.take('LOCAL');
+        this.take('LOCAL');
         if (!this.context)
             this.error('RESTORE LOCAL is only valid inside PROC or FN', t, 'syntax');
-        if (this.context.params.some(parameter => parameter.returnParameter))
-            this.error('RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset', local,
-                'unsupported-restore-local');
         this.hasErrorTrapping = true;
         this.context.restoresLocal = true;
         return {kind: 'restore-local', t};
@@ -4313,6 +4310,39 @@ class Generator {
         this.indent--;
         this.emit('}');
     }
+    // unret(): stage every formal's value, then assign the caller's actuals
+    // in the reference's reverse order.
+    copyBackReturns(returned, pending, owners) {
+        const values = returned.map(({parameter, index}, slot) => {
+            if (parameter.struct) {
+                // unret: the caller's descriptor takes the formal's
+                // {format, data}, including a PTR() = re-point.
+                const value = this.fresh('return_struct');
+                this.emit(`cb_struct *${value} = cb_struct_retain(${this.structName(parameter.name)}.ptr);`);
+                if (pending) {
+                    this.emit(`${owners}[${slot}].value.structure = ${value};`);
+                    this.emit(`${owners}[${slot}].kind = 3;`);
+                }
+                return {index, value, struct: true, slot};
+            }
+            const name = this.name(parameter);
+            let value;
+            if (parameter.array) {
+                value = this.fresh('return_array');
+                this.emit(`cb_array ${value} = cb_copy_array(&${name});`);
+            } else value = this.temp(`cb_get(&${name})`);
+            if (pending) {
+                this.emit(`${owners}[${slot}].value.${parameter.array ? 'array' : 'scalar'} = ${value};`);
+                this.emit(`${owners}[${slot}].kind = ${parameter.array ? 2 : 1};`);
+            }
+            return {index, value, array: parameter.array, slot};
+        });
+        for (const {index, value, array, struct, slot} of values.reverse()) {
+            if (struct) this.emit(`cb_struct_bind(cb_return_${index}, ${value}); cb_struct_release(${value});`);
+            else this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
+            if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
+        }
+    }
     restoreCall(returnValue = null) {
         const parameters = this.definition?.params ?? [];
         const returned = parameters.map((parameter, index) => ({parameter, index}))
@@ -4351,35 +4381,7 @@ class Generator {
                 this.indent--;
                 this.emit('}');
             }
-            const values = returned.map(({parameter, index}, slot) => {
-                if (parameter.struct) {
-                    // unret: the caller's descriptor takes the formal's
-                    // {format, data}, including a PTR() = re-point.
-                    const value = this.fresh('return_struct');
-                    this.emit(`cb_struct *${value} = cb_struct_retain(${this.structName(parameter.name)}.ptr);`);
-                    if (pending) {
-                        this.emit(`${owners}[${slot}].value.structure = ${value};`);
-                        this.emit(`${owners}[${slot}].kind = 3;`);
-                    }
-                    return {index, value, struct: true, slot};
-                }
-                const name = this.name(parameter);
-                let value;
-                if (parameter.array) {
-                    value = this.fresh('return_array');
-                    this.emit(`cb_array ${value} = cb_copy_array(&${name});`);
-                } else value = this.temp(`cb_get(&${name})`);
-                if (pending) {
-                    this.emit(`${owners}[${slot}].value.${parameter.array ? 'array' : 'scalar'} = ${value};`);
-                    this.emit(`${owners}[${slot}].kind = ${parameter.array ? 2 : 1};`);
-                }
-                return {index, value, array: parameter.array, slot};
-            });
-            for (const {index, value, array, struct, slot} of values.reverse()) {
-                if (struct) this.emit(`cb_struct_bind(cb_return_${index}, ${value}); cb_struct_release(${value});`);
-                else this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
-                if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
-            }
+            this.copyBackReturns(returned, pending, owners);
         }
         this.emit('cb_restore(&cb_scope);');
         if (this.parser.hasEvents) this.emit('cb_event_sync();');
@@ -5055,14 +5057,30 @@ class Generator {
             case 'restore-error':
                 this.emit('cb_err_restore();');
                 break;
-            case 'restore-local':
+            case 'restore-local': {
                 // Restore every record of this call, formals included, and
                 // the ON ERROR LOCAL handlers it installed (the following
-                // ERROR then reaches the previous handler).
+                // ERROR then reaches the previous handler). The reference
+                // pops the body's LOCAL and ON ERROR LOCAL records, then the
+                // RETCHK record (unret: RETURN formals are copied to the
+                // caller's actuals), then the formals' own records.
+                const returned = (this.definition?.params ?? []).map((parameter, index) => ({parameter, index}))
+                    .filter(({parameter}) => parameter.returnParameter);
+                if (returned.length) {
+                    this.hasStagedStructCalls = true;
+                    const pending = this.fresh('return_pending'), owners = this.fresh('return_values');
+                    this.emit('cb_restore_to(&cb_scope, cb_parameter_scope);');
+                    this.emit('cb_err_restore_local(&cb_cf);');
+                    this.emit(`cb_pending_argument ${owners}[${returned.length}] = {{0}};`);
+                    this.emit(`cb_pending_call ${pending} = {cb_pending_top, NULL, ${owners}, ${returned.length}u}; cb_pending_top = &${pending};`);
+                    this.copyBackReturns(returned, pending, owners);
+                    this.emit(`cb_pending_top = ${pending}.prev;`);
+                }
                 this.emit('cb_restore(&cb_scope);');
                 this.emit('cb_err_restore_local(&cb_cf);');
                 if (this.parser.hasEvents) this.emit('cb_event_sync();');
                 break;
+            }
             case 'event-trap': {
                 if (s.isLocal) {
                     // isloc(): a loop or subroutine record above the routine's
