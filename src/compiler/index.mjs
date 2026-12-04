@@ -10,6 +10,7 @@ import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfil
 import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
+import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 
 export class CompileError extends SourceError {
@@ -640,7 +641,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value',
-        'sys-address', 'sys-variable'].includes(node.kind)) return NUMBER_RESULT;
+        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'raw-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
@@ -873,7 +874,15 @@ class Parser {
                 return {kind: 'struct-array-query', name: nameTok.value, operand: nameTok, axis,
                     endLine: end.line, endBasicLine: end.basicLine, close, t};
             }
-            this.error('DIM(struct{}) raw byte-size layout is unsupported', t, 'forbidden-feature');
+            // DIM(s{}): the byte length of the structure's format (bbeval.c
+            // dimfunc), laid out as hosted memory profile 1 lays it out.
+            admitRawMemory(this, t, 'DIM(struct{})');
+            const ref = this.parseStructRef();
+            return {kind: 'struct-size', ref, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (this.token.kind === 'sysvar' && Object.hasOwn(VDU_STRUCTURES, this.token.value)) {
+            const ref = this.parseStructRef();
+            return {kind: 'number', value: String(VDU_STRUCTURES[ref.name].size), t};
         }
         const variable = this.wholeArrayOperand();
         let axis = null;
@@ -953,6 +962,11 @@ class Parser {
     }
     parseStructRef() {
         const t = this.token;
+        if (t.kind === 'sysvar' && Object.hasOwn(VDU_STRUCTURES, t.value)) {
+            const node = this.vduVariable(t);
+            if (node.kind !== 'sys-struct-ref') this.error('expected a structure reference ending with {}', t, 'syntax');
+            return node;
+        }
         if (t.kind !== 'name' || /^(PROC|FN)/.test(t.value))
             this.error('expected a structure reference', t, 'syntax');
         this.i++;
@@ -1217,6 +1231,62 @@ class Parser {
     // SYS (graphics ABI revision 5, operation 22). The call executes in
     // the native SDL renderer. See src/compiler/sys-call.mjs for the
     // provider table and what each class reproduces.
+    // W1b: @vdu%, @vdu{}, @char{} and @size{} live in the native SDL
+    // renderer. Members become indirections at renderer addresses (the raw
+    // memory runtime carries them there); @vdu% is the renderer's vduvar.
+    vduVariable(t) {
+        this.i++;
+        this.sysRoute(t, 'unsupported-system-variable');
+        admitRawMemory(this, t, `the VDU variable ${t.value}`);
+        this.hasVduVariables = true;
+        const adjacentTo = (left, right) => right.line === left.line && right.column === left.column + String(left.value).length;
+        if (t.value === '@vdu%') {
+            const pointer = {kind: 'vdu-pointer', t, endLine: t.line};
+            const op = this.token;
+            if ((this.is('!') || this.is('?')) && adjacentTo(t, op)) {
+                this.i++;
+                return {kind: 'raw-peek', type: op.value === '?' ? 1 : 4, address: null, base: pointer, offset: this.primary(), t: op};
+            }
+            return pointer;
+        }
+        const layout = VDU_STRUCTURES[t.value];
+        if (this.is('{')) {
+            if (!adjacentTo(t, this.token)) this.error('a structure name and its opening brace must be adjacent', this.token, 'syntax');
+            this.i++;
+            this.expect('}');
+            if (!this.is('.')) return {kind: 'sys-struct-ref', name: t.value, index: layout.index, t, endLine: t.line};
+        }
+        const path = [];
+        let previous = this.tokens[this.i - 1];
+        while (this.is('.') && adjacentTo(previous, this.token)) {
+            const dot = this.tokens[this.i++], ft = this.token;
+            if (ft.kind !== 'name' || /^(PROC|FN)/.test(ft.value) || !adjacentTo(dot, ft))
+                this.error('expected a structure member name after .', ft, 'syntax');
+            this.i++;
+            path.push(ft.value);
+            previous = ft;
+            if (this.is('{')) {
+                this.i++;
+                previous = this.expect('}');
+            }
+        }
+        if (!path.length) this.error(`system variable ${t.value} needs a member or {}`, t, 'unsupported-system-variable');
+        if (this.is('(') && adjacentTo(previous, this.token))
+            this.error(`${t.value}{} has no array members`, this.token, 'unsupported-system-variable');
+        const member = resolveVduMember(t.value, path);
+        if (member.error) this.error(member.error, t, 'unsupported-system-variable');
+        return {kind: 'raw-peek', type: member.type, address: {kind: 'vdu-address', offset: member.offset, t},
+            base: null, offset: null, t, vdu: `${t.value}.${path.join('.')}`, endLine: previous.line};
+    }
+    // A renderer handle followed directly by ! or ? (@hpal%!n): an
+    // indirection at a renderer address.
+    sysVariableInfix(node) {
+        const op = this.token, t = node.t;
+        if (!(this.is('!') || this.is('?')) || op.line !== t.line || op.column !== t.column + t.value.length) return node;
+        admitRawMemory(this, op, 'indirection');
+        this.i++;
+        return {kind: 'raw-peek', type: op.value === '?' ? 1 : 4, address: null, base: node, offset: this.primary(), t: op};
+    }
     sysRoute(t, code = 'unsupported-sys-call') {
         if (this.sysRefusal !== null) this.error(this.sysRefusal, t, code);
         this.hasSys = true;
@@ -1284,9 +1354,16 @@ class Parser {
                 const saved = this.i;
                 this.i++;
                 const node = this.parseStructAccess(at);
+                // BBCSDL passes a structure's data address. Its bytes are
+                // copied into renderer memory for the call and back after it.
+                if (node.kind === 'struct-ref' && (this.is(',') || this.is('TO') || this.endStatement())) {
+                    admitRawMemory(this, at, 'a structure argument');
+                    args.push({kind: 'sys-struct-arg', ref: node, t: at});
+                    continue;
+                }
                 this.i = saved;
                 if (node.kind === 'struct-ref' || node.kind === 'struct-array-ref')
-                    this.error(`${label} argument ${index} passes the structure ${at.value}{}, which lives in the compiled program's memory, not the renderer's`,
+                    this.error(`${label} argument ${index} passes the structure ${at.value}{} inside an expression; only a whole structure argument is copied to the renderer`,
                         at, 'unsupported-sys-call');
             }
             const argument = this.expression();
@@ -1394,6 +1471,15 @@ class Parser {
         if (!this.dataExpression && t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
             return parsePtr(this);
         if (!this.dataExpression && t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawUnary(this);
+        if (!this.dataExpression && t.kind === 'operator' && t.value === '^' && this.tokens[this.i + 1]?.kind === 'sysvar' &&
+            Object.hasOwn(VDU_STRUCTURES, this.tokens[this.i + 1].value)) {
+            // ^@vdu.l.x%: the member's renderer address.
+            this.i++;
+            const node = this.vduVariable(this.token);
+            if (node.kind !== 'raw-peek')
+                this.error(`^ of a whole system structure is the address of its descriptor in the interpreter's variable list`, t, 'unsupported-system-variable');
+            return {...node.address, t};
+        }
         if (!this.dataExpression && t.kind === 'operator' && t.value === '^') return parseAddressOf(this);
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
@@ -1497,6 +1583,13 @@ class Parser {
             }
             return {kind: 'graphics-value', name: t.value, operation: 4, args: [], endLine: t.line, t};
         }
+        if (t.kind === 'sysvar' && isVduVariable(t.value)) {
+            const node = this.vduVariable(t);
+            // A structure as a value is its data address (bbeval.c).
+            if (node.kind === 'sys-struct-ref')
+                return {kind: 'vdu-address', offset: VDU_STRUCTURES[node.name].base, t, endLine: t.line};
+            return node;
+        }
         if (t.kind === 'sysvar') {
             this.i++;
             const eventValue = EVENT_VALUES.indexOf(t.value);
@@ -1510,7 +1603,7 @@ class Parser {
                 // A renderer handle: meaningful only as a value passed back
                 // to the renderer's SYS, or compared.
                 this.sysRoute(t, 'unsupported-system-variable');
-                return {kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line};
+                return this.sysVariableInfix({kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line});
             }
             const selector = hostStringSelectors[t.value];
             if (selector || t.value === '@platform%') {
@@ -2020,6 +2113,21 @@ class Parser {
             this.i++;
             return this.osCli(t);
         }
+        if (t.kind === 'sysvar' && (isVduVariable(t.value) || Object.hasOwn(SYS_VARIABLES, t.value))) {
+            let target;
+            if (isVduVariable(t.value)) target = this.vduVariable(t);
+            else {
+                this.i++;
+                this.sysRoute(t, 'unsupported-system-variable');
+                target = this.sysVariableInfix({kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line});
+            }
+            if (target.kind === 'raw-peek') return parseRawStore(this, target, t);
+            if (target.kind === 'sys-struct-ref') {
+                this.expect('=');
+                return {kind: 'struct-assign', target, source: this.parseStructRef(), t};
+            }
+            this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
+        }
         if (t.kind === 'sysvar')
             this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
         if (t.kind === 'keyword' && t.value === 'HIMEM') {
@@ -2498,6 +2606,13 @@ class Parser {
             do {
                 if (!isPrivate && this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
                     variables.push({kind: 'raw-local', target: parseRawUnary(this), t: this.token});
+                    continue;
+                }
+                if (!isPrivate && this.token.kind === 'sysvar' && isVduVariable(this.token.value)) {
+                    const lt = this.token, target = this.vduVariable(lt);
+                    if (target.kind !== 'raw-peek')
+                        this.error(`LOCAL ${lt.value} needs a member or an indirection`, lt, 'unsupported-system-variable');
+                    variables.push({kind: 'raw-local', target, t: lt});
                     continue;
                 }
                 const v = this.variable(false, true, true, true);
@@ -3108,6 +3223,12 @@ class Generator {
         return slot;
     }
     emitStructBuild(fields, proto, register = null) {
+        if (proto?.kind === 'sys-struct-ref') {
+            const out = this.fresh('struct');
+            this.emit(`cb_struct *${out} = cb_struct_clone_zero(cb_vdu_template(${proto.index}));`);
+            if (register) register(out);
+            return out;
+        }
         if (proto) {
             const pslot = this.structSlotPtr(proto, true);
             const out = this.fresh('struct');
@@ -3346,6 +3467,14 @@ class Generator {
                 return this.temp(`cb_integer_value(cb_sys_resolve(${cstring(e.name)}, ${e.name.length}u))`);
             case 'sys-variable':
                 return this.temp(`cb_integer_value(cb_sys_variable(${e.variable}))`);
+            case 'vdu-pointer':
+                return this.temp('cb_integer_value(cb_vdu_pointer())');
+            case 'struct-size': {
+                const slot = this.structSlotPtr(e.ref);
+                return this.temp(`cb_integer_value((int64_t)cb_struct_dim_size(*${slot}))`);
+            }
+            case 'vdu-address':
+                return this.temp(`cb_integer_value(cb_vdu_pointer() + (${e.offset}))`);
             case 'raw-peek':
             case 'raw-address':
             case 'raw-ptr':
@@ -4096,16 +4225,33 @@ class Generator {
                 const count = s.args.length, values = this.fresh('sys_values'), counts = this.fresh('sys_counts');
                 if (count) this.emit(`cb_value ${values}[${count}]; int ${counts}[2] = {0, 0};`);
                 const owner = count ? this.pendingExpressionValues(count) : null;
+                const structures = [];
                 s.args.forEach((argument, index) => {
+                    if (argument.kind === 'sys-struct-arg') {
+                        // Its data address, counted as an integer argument.
+                        const slot = this.structSlotPtr(argument.ref), structure = this.fresh('sys_struct');
+                        this.emit(`cb_struct *${structure} = *${slot};`);
+                        this.emit(`${values}[${index}] = cb_integer_value(0);`);
+                        this.emit(`cb_sys_count(${counts}, ${values}[${index}]);`);
+                        structures.push({index, structure, scratch: this.fresh('sys_scratch'), length: this.fresh('sys_length')});
+                        return;
+                    }
                     const value = this.expression(argument);
                     this.stageExpressionValue(owner, index, value);
                     this.emit(`${values}[${index}] = ${value};`);
                     this.emit(`cb_sys_count(${counts}, ${value});`);
                 });
+                // After every argument, as the callee would see the bytes.
+                for (const {index, structure, scratch, length} of structures) {
+                    this.emit(`size_t ${length}; int64_t ${scratch} = cb_sys_struct_in(${structure}, &${length});`);
+                    this.emit(`${values}[${index}] = cb_integer_value(${scratch});`);
+                }
                 const pointer = s.variables.length ? this.pointer(s.variables[0], {createArray: true}) : null;
                 this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
                 const result = this.fresh('sys_result');
                 this.emit(`int64_t ${result} = cb_sys_call(${address}, ${count ? values : 'NULL'}, ${count});`);
+                for (const {structure, scratch, length} of structures)
+                    this.emit(`cb_sys_struct_out(${structure}, ${scratch}, ${length});`);
                 this.consumedExpressionValues(owner);
                 for (let index = 0; index < count; index++) this.emit(`cb_release(${values}[${index}]);`);
                 if (pointer)
@@ -4434,6 +4580,16 @@ class Generator {
                 break;
             }
             case 'struct-assign': {
+                // A system structure (@vdu{}, @char{}, @size{}) is bytes in
+                // the renderer; bbexec.c copies whole structures by length.
+                if (s.target.kind === 'sys-struct-ref' || s.source.kind === 'sys-struct-ref') {
+                    if (s.target.kind === 'sys-struct-ref' && s.source.kind === 'sys-struct-ref')
+                        this.emit(`cb_vdu_struct_copy(${s.target.index}, ${s.source.index});`);
+                    else if (s.target.kind === 'sys-struct-ref')
+                        this.emit(`cb_vdu_struct_store(${s.target.index}, *${this.structSlotPtr(s.source)});`);
+                    else this.emit(`cb_vdu_struct_load(${s.source.index}, *${this.structSlotPtr(s.target)});`);
+                    break;
+                }
                 const dst = this.structSlotPtr(s.target);
                 const src = this.structSlotPtr(s.source);
                 this.emit(`cb_struct_copy_values(*${dst}, *${src});`);
@@ -5330,7 +5486,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -5352,6 +5508,7 @@ typedef long double cb_real;
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +

@@ -75,7 +75,7 @@ typedef struct cb_raw_free_node { uintptr_t address; struct cb_raw_free_node *ne
 typedef struct cb_raw_foreign { uintptr_t address; size_t length; int writable; } cb_raw_foreign;
 typedef struct cb_raw_saved { int what; int type; int64_t address; cb_value value; uintptr_t stack; } cb_raw_saved;
 typedef struct { unsigned char *host; uintptr_t canonical; size_t available; int area; } cb_raw_place;
-enum { CB_RAW_RANGE = 1, CB_RAW_STATIC = 2, CB_RAW_FOREIGN = 3 };
+enum { CB_RAW_RANGE = 1, CB_RAW_STATIC = 2, CB_RAW_FOREIGN = 3, CB_RAW_REMOTE = 4 };
 static union { unsigned char bytes[CB_RAW_STATIC_SIZE]; uint64_t align; } cb_raw_static_block;
 static int cb_raw_ready, cb_raw_privileged;
 static uintptr_t cb_raw_zero, cb_raw_page, cb_raw_lomem, cb_raw_free, cb_raw_stack, cb_raw_limit;
@@ -112,6 +112,71 @@ static void *cb_raw_grow(void *items, size_t *capacity, size_t needed, size_t si
 }
 static unsigned char *cb_raw_host(uintptr_t address) { return (unsigned char *)address; }
 
+
+#ifdef CB_HAS_REMOTE_MEMORY
+/* ---- Renderer memory (graphics ABI revision 5, operations 50-53) ----
+ * The VDU variables, the palette and the blocks SDL allocates belong to the
+ * native SDL renderer process. An address that is not in this program's
+ * reservation, static block or a registered native region is the renderer's:
+ * every access becomes an ordered request, so it observes all output written
+ * before it, and a store is visible to all output written after it, exactly
+ * where the reference's own load or store would be. Nothing is cached except
+ * the two constant addresses the renderer reports when the window opens. The
+ * provider admits only regions it knows (VDU variables, palette, SDL_malloc
+ * and SDL_GetClipboardText blocks) and refuses any that overlap this
+ * program's own address ranges, which it receives here. */
+static int cb_remote_opened;
+static int64_t cb_remote_vdu, cb_remote_palette;
+static int64_t cb_remote_join(int32_t low, int32_t high) {
+    uint64_t bits = ((uint64_t)(uint32_t)high << 32) | (uint64_t)(uint32_t)low;
+    return bits <= (uint64_t)INT64_MAX ? (int64_t)bits : -(int64_t)(UINT64_MAX - bits) - 1;
+}
+static void cb_remote_split(int32_t *words, uint64_t value) {
+    words[0] = (int32_t)(uint32_t)(value & 0xFFFFFFFFu);
+    words[1] = (int32_t)(uint32_t)(value >> 32);
+}
+static void cb_remote_open(uintptr_t base, uintptr_t limit, uintptr_t statics) {
+    int32_t args[6], results[4] = {0, 0, 0, 0};
+    if (cb_remote_opened) return;
+    cb_remote_opened = 1;
+    cb_remote_split(args, (uint64_t)base);
+    cb_remote_split(args + 2, (uint64_t)limit);
+    cb_remote_split(args + 4, (uint64_t)statics);
+    cb_platform_graphics_request(50, args, 6, results, 4);
+    cb_remote_vdu = cb_remote_join(results[0], results[1]);
+    cb_remote_palette = cb_remote_join(results[2], results[3]);
+}
+static void cb_remote_read(uint64_t address, unsigned char *bytes, size_t length) {
+    while (length) {
+        int32_t args[3], results[16];
+        size_t chunk = length < 64u ? length : 64u, i;
+        cb_remote_split(args, address);
+        args[2] = (int32_t)chunk;
+        cb_platform_graphics_request(51, args, 3, results, 16);
+        for (i = 0; i < chunk; i++) bytes[i] = (unsigned char)(((uint32_t)results[i / 4] >> (8 * (i % 4))) & 255u);
+        bytes += chunk; address += chunk; length -= chunk;
+    }
+}
+static void cb_remote_write(uint64_t address, const unsigned char *bytes, size_t length) {
+    static unsigned char payload[8 + 4096];
+    while (length) {
+        size_t chunk = length < 4096u ? length : 4096u;
+        int i;
+        for (i = 0; i < 8; i++) payload[i] = (unsigned char)((address >> (8 * i)) & 255u);
+        memcpy(payload + 8, bytes, chunk);
+        cb_platform_graphics_request(52, (const int32_t *)(const void *)payload, (int32_t)(8 + chunk), NULL, 0);
+        bytes += chunk; address += chunk; length -= chunk;
+    }
+}
+/* Bytes before the terminator, or -1 when the region ends first. */
+static int32_t cb_remote_string_length(uint64_t address, int terminator) {
+    int32_t args[3], result[1] = {0};
+    cb_remote_split(args, address);
+    args[2] = terminator;
+    cb_platform_graphics_request(53, args, 3, result, 1);
+    return result[0];
+}
+#endif
 /* The reservation becomes the reference's user memory. POSIX maps it
  * readable and writable at once (MAP_NORESERVE keeps it lazy); Windows
  * commits pages as accesses reach them. */
@@ -139,6 +204,9 @@ static void cb_raw_init(void) {
     cb_raw_stack = cb_memory_base + (uintptr_t)cb_memory_himem;
     cb_raw_limit = cb_memory_base + (uintptr_t)cb_memory_maximum;
     cb_raw_ready = 1;
+#ifdef CB_HAS_REMOTE_MEMORY
+    cb_remote_open(cb_memory_base, cb_raw_limit, (uintptr_t)cb_raw_static_block.bytes);
+#endif
 }
 static void cb_raw_commit(uintptr_t address, size_t width) {
 #ifdef _WIN32
@@ -198,8 +266,14 @@ static cb_raw_place cb_raw_resolve(uint64_t requested, size_t width, int binary,
         place.available = cb_raw_foreigns[f].length - (size_t)(a - cb_raw_foreigns[f].address);
         place.area = CB_RAW_FOREIGN;
     } else {
+#ifdef CB_HAS_REMOTE_MEMORY
+        /* The renderer's memory: its provider checks the region. */
+        place.canonical = a; place.host = NULL; place.available = SIZE_MAX; place.area = CB_RAW_REMOTE;
+        return place;
+#else
         cb_raw_refuse("outside the reserved range and every region this program owns", (uint64_t)a);
         place.available = 0; place.area = 0;
+#endif
     }
     if (width > place.available) cb_raw_refuse("the access crosses the end of its memory region", (uint64_t)a);
     if (place.area == CB_RAW_RANGE) cb_raw_commit(a, width);
@@ -680,18 +754,24 @@ static cb_raw_place cb_raw_begin(uint64_t address, size_t width, int binary, int
         cb_raw_static_init();
         cb_raw_static_check((size_t)(place.canonical - (uintptr_t)cb_raw_static_block.bytes), width, write, bytes);
     }
-    if (place.area != CB_RAW_FOREIGN) cb_raw_prepare(place.canonical, width, write, NULL, 0);
+    if (place.area != CB_RAW_FOREIGN && place.area != CB_RAW_REMOTE) cb_raw_prepare(place.canonical, width, write, NULL, 0);
     return place;
 }
 static void cb_raw_write(uint64_t address, const unsigned char *bytes, size_t width, int binary) {
     cb_raw_place place;
     if (!width) return;
     place = cb_raw_begin(address, width, binary, 1, bytes);
+#ifdef CB_HAS_REMOTE_MEMORY
+    if (place.area == CB_RAW_REMOTE) { cb_remote_write((uint64_t)place.canonical, bytes, width); return; }
+#endif
     memmove(place.host, bytes, width);
     if (place.area != CB_RAW_FOREIGN) cb_raw_after_write(place.canonical, width, NULL, 0);
 }
 static void cb_raw_read(uint64_t address, unsigned char *bytes, size_t width, int binary) {
     cb_raw_place place = cb_raw_begin(address, width, binary, 0, NULL);
+#ifdef CB_HAS_REMOTE_MEMORY
+    if (place.area == CB_RAW_REMOTE) { cb_remote_read((uint64_t)place.canonical, bytes, width); return; }
+#endif
     memcpy(bytes, place.host, width);
 }
 
@@ -756,6 +836,20 @@ static cb_value cb_raw_peek(int64_t address, int type, int binary) {
         cb_raw_place place = cb_raw_begin(a, 1, binary, 0, NULL);
         size_t length = 0, chunk;
         unsigned char terminator = type == 128 ? 0x0D : 0;
+#ifdef CB_HAS_REMOTE_MEMORY
+        if (place.area == CB_RAW_REMOTE) {
+            int32_t found = cb_remote_string_length((uint64_t)place.canonical, terminator);
+            unsigned char *buffer;
+            cb_value text;
+            if (found < 0) cb_raw_refuse("an indirect string runs past the end of its memory region", a);
+            if ((uint32_t)found > CB_RAW_STRING_MAX) cb_raw_error(19, "String too long");
+            buffer = cb_allocate((size_t)found + 1);
+            cb_remote_read((uint64_t)place.canonical, buffer, (size_t)found);
+            text = cb_string_value(buffer, (size_t)found);
+            free(buffer);
+            return text;
+        }
+#endif
         for (;;) {
             unsigned char *found;
             chunk = place.available - length < 256 ? place.available - length : 256;
@@ -1008,6 +1102,116 @@ static void cb_raw_pending_array(const cb_array *array) {
     for (i = 0; i < image->count; i++) if (image->valid[i] == 2) cb_raw_pending_refuse();
 }
 
+#ifdef CB_HAS_STRUCTS
+/* ---- Structure byte layout (bbexec.c structure()) ----
+ * Members in format order with no padding: & 1, % 4, # 8, variant 10, %% 8,
+ * $ 8 (a descriptor), arrays inline row-major, nested structures inline. */
+static size_t cb_struct_layout_size(const cb_struct *s) {
+    size_t i, total = 0, end;
+    if (!s) cb_fail("Unknown structure");
+    for (i = 0; i < s->count; i++) {
+        const cb_struct_field *f = &s->fields[i];
+        size_t size = f->kind == 0 ? cb_raw_kind_width(f->scalar.kind)
+            : f->kind == 1 ? f->array.count * cb_raw_kind_width(f->array.kind) : cb_struct_layout_size(f->sub);
+        if (s->offsets) { end = s->offsets[i] + size; if (end > total) total = end; }
+        else total += size;
+    }
+    return total;
+}
+static size_t cb_struct_member_offset(const cb_struct *s, size_t index) {
+    size_t i, offset = 0;
+    if (s->offsets) return s->offsets[index];
+    for (i = 0; i < index; i++) {
+        const cb_struct_field *f = &s->fields[i];
+        offset += f->kind == 0 ? cb_raw_kind_width(f->scalar.kind)
+            : f->kind == 1 ? f->array.count * cb_raw_kind_width(f->array.kind) : cb_struct_layout_size(f->sub);
+    }
+    return offset;
+}
+/* DIM(s{}): the format's length; an undimensioned structure is error 56. */
+static size_t cb_struct_dim_size(const cb_struct *s) {
+    if (!s) cb_raw_error(56, "Bad use of structure");
+    return cb_struct_layout_size(s);
+}
+static void cb_struct_string_refuse(void) {
+    cb_raw_refuse("a structure string member's descriptor names this program's heap; its bytes cannot be copied", 0);
+}
+static void cb_struct_encode(cb_struct *s, unsigned char *out) {
+    size_t i, j;
+    for (i = 0; i < s->count; i++) {
+        cb_struct_field *f = &s->fields[i];
+        unsigned char *p = out + cb_struct_member_offset(s, i);
+        if (f->kind == 0) {
+            if (f->scalar.kind == 2) cb_struct_string_refuse();
+            cb_raw_encode_number(p, f->scalar.kind, cb_raw_current(&f->scalar));
+        } else if (f->kind == 1) {
+            size_t width = cb_raw_kind_width(f->array.kind);
+            if (f->array.kind == 2) cb_struct_string_refuse();
+            for (j = 0; j < f->array.count; j++) cb_raw_encode_number(p + j * width, f->array.kind, cb_raw_current(&f->array.items[j]));
+        } else cb_struct_encode(f->sub, p);
+    }
+}
+static void cb_struct_decode(cb_struct *s, const unsigned char *in) {
+    size_t i, j;
+    for (i = 0; i < s->count; i++) {
+        cb_struct_field *f = &s->fields[i];
+        const unsigned char *p = in + cb_struct_member_offset(s, i);
+        if (f->kind == 0) {
+            if (f->scalar.kind == 2) cb_struct_string_refuse();
+            cb_raw_set_var(&f->scalar, cb_raw_decode_number(p, f->scalar.kind));
+        } else if (f->kind == 1) {
+            size_t width = cb_raw_kind_width(f->array.kind);
+            if (f->array.kind == 2) cb_struct_string_refuse();
+            for (j = 0; j < f->array.count; j++) cb_raw_set_var(&f->array.items[j], cb_raw_decode_number(p + j * width, f->array.kind));
+        } else cb_struct_decode(f->sub, p);
+    }
+}
+#endif
+#ifdef CB_HAS_REMOTE_MEMORY
+/* @vdu%: the renderer's vduvar address, reported when the window opened. */
+static int64_t cb_vdu_pointer(void) { cb_raw_init(); return cb_remote_vdu; }
+#if defined(CB_HAS_STRUCTS) && defined(CB_HAS_SYS)
+/* SYS with a structure argument: BBCSDL passes the structure's data
+ * address. The callee runs in the renderer, so the bytes go to a block that
+ * SDL_malloc allocates there (the provider admits it as renderer memory),
+ * the call receives that block's address, and the bytes come back into the
+ * structure afterwards; SDL_free releases the block. */
+static int64_t cb_sys_struct_in(cb_struct *s, size_t *length) {
+    static int64_t allocate;
+    unsigned char *bytes;
+    cb_value size;
+    int64_t block;
+    size_t n;
+    if (!s) cb_raw_error(56, "Bad use of structure");
+    n = cb_struct_layout_size(s);
+    bytes = cb_allocate(n ? n : 1);
+    cb_struct_encode(s, bytes);
+    cb_raw_init();
+    if (!allocate) allocate = cb_sys_resolve("SDL_malloc", 10);
+    if (!allocate) cb_raw_refuse("the renderer has no SDL_malloc for a structure argument", 0);
+    size = cb_integer_value((int64_t)(n ? n : 1));
+    block = cb_sys_call(allocate, &size, 1);
+    if (!block) cb_raw_refuse("SDL_malloc could not allocate renderer memory for a structure argument", (uint64_t)n);
+    if (n) cb_remote_write((uint64_t)block, bytes, n);
+    free(bytes);
+    *length = n;
+    return block;
+}
+static void cb_sys_struct_out(cb_struct *s, int64_t block, size_t n) {
+    static int64_t release;
+    cb_value pointer = cb_integer_value(block);
+    if (n) {
+        unsigned char *bytes = cb_allocate(n);
+        cb_remote_read((uint64_t)block, bytes, n);
+        cb_struct_decode(s, bytes);
+        free(bytes);
+    }
+    if (!release) release = cb_sys_resolve("SDL_free", 8);
+    if (release) (void)cb_sys_call(release, &pointer, 1);
+}
+#endif
+#endif
+
 /* ---- Native-call provider interface (see the validation README) ---- */
 /* Make [address, address + length) current for a native callee and return
  * its host pointer. Call cb_raw_native_end afterwards with written != 0 if
@@ -1016,6 +1220,7 @@ static void *cb_raw_native_begin(int64_t address, size_t length, int writable) {
     cb_raw_place place;
     if (!length) length = 1;
     place = cb_raw_resolve(cb_raw_pointer(address), length, 0, writable);
+    if (place.area == CB_RAW_REMOTE) cb_raw_refuse("renderer memory has no address in this process", (uint64_t)place.canonical);
     if (place.area == CB_RAW_STATIC) { cb_raw_static_init(); cb_raw_static_check((size_t)(place.canonical - (uintptr_t)cb_raw_static_block.bytes), length, writable, place.host); }
     if (place.area != CB_RAW_FOREIGN) cb_raw_prepare(place.canonical, length, writable, NULL, 0);
     return place.host;
@@ -1024,7 +1229,7 @@ static void cb_raw_native_end(int64_t address, size_t length, int written) {
     cb_raw_place place;
     if (!written || !length) return;
     place = cb_raw_resolve(cb_raw_pointer(address), length, 0, 1);
-    if (place.area != CB_RAW_FOREIGN) cb_raw_after_write(place.canonical, length, NULL, 0);
+    if (place.area != CB_RAW_FOREIGN && place.area != CB_RAW_REMOTE) cb_raw_after_write(place.canonical, length, NULL, 0);
 }
 /* Admit memory a native callee returned (for example SDL_GetClipboardText)
  * until it is released; overlapping registrations are refused. */

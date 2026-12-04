@@ -12,6 +12,7 @@ import {hostSDLTarget, sdlNativeTarget} from '../scripts/sdl-native-targets.mjs'
 import {graphicsArguments, graphicsOperation, graphicsValues, GRAPHICS_ABI_REVISION,
     DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS} from './graphics-protocol.mjs';
 import {decodeSysRequest, sysCallRefusal, sysProvider, SYS_CALL, SYS_RESOLVE} from './compiler/sys-call.mjs';
+import {createRendererMemoryPolicy} from './renderer-memory.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const execFileAsync = promisify(execFile);
@@ -34,7 +35,7 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * an old response from satisfying a new operation.
  */
 export function nativeSDLGraphicsSource() {
-    return `DIM a%(13),r%(3),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cwd%% 4095
+    return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0
 osdir$="":oserr$="":home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
@@ -63,7 +64,7 @@ ELSE
 IF op%=22 THEN
 PROCsysread(f%,n%)
 ELSE
-IF op%=16 OR op%=20 OR op%=40 OR op%=42 THEN
+IF op%=16 OR op%=20 OR op%=40 OR op%=42 OR op%=52 THEN
 text$=STRING$(n%,CHR$0)
 IF n%>0 THEN
 FOR i%=1 TO n%
@@ -139,6 +140,10 @@ ELSE
 r%(0)=0:r%(1)=0:r%(2)=0:r%(3)=0
 ENDIF
 rc%=4
+WHEN 50:PROCsplit(@vdu%,0):PROCsplit(@hpal%,2):rc%=4
+WHEN 51:PROCmemread(FNjoin(a%(0),a%(1)),a%(2)):rc%=16
+WHEN 52:PROCmemwrite(text$)
+WHEN 53:r%(0)=FNmemstring(FNjoin(a%(0),a%(1)),a%(2),a%(3)):rc%=1
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 phase%=2
@@ -307,6 +312,40 @@ FOR j%=0 TO 7
 IF o%+j%<LEN(t$) THEN c%=ASC(MID$(t$,o%+j%+1,1)):r%(1+j% DIV 4)=r%(1+j% DIV 4) OR (c% << (8*(j% MOD 4)))
 NEXT
 ENDPROC
+REM Revision 5 renderer memory. The provider has checked every address
+REM against the regions it admitted; each request follows a thread sync.
+DEF PROCsplit(v%%,i%)
+LOCAL h%,l%%
+h%=v%% >> 32
+l%%=v%%-h%*4294967296:IF l%%>=2147483648 THEN l%%-=4294967296
+r%(i%)=l%%:r%(i%+1)=h%
+ENDPROC
+DEF FNjoin(l%,h%)
+LOCAL u%%
+u%%=l%:IF u%%<0 THEN u%%+=4294967296
+=h%*4294967296+u%%
+DEF PROCmemread(m%%,n%)
+LOCAL j%
+FOR j%=0 TO 15:r%(j%)=0:NEXT
+IF n%<1 OR n%>64 THEN ERROR 254,"Invalid memory read"
+FOR j%=0 TO n%-1
+r%(j% DIV 4)=r%(j% DIV 4) OR (?(m%%+j%) << (8*(j% MOD 4)))
+NEXT
+ENDPROC
+DEF PROCmemwrite(t$)
+LOCAL j%,m%%
+IF LEN(t$)<9 THEN ERROR 254,"Invalid memory write"
+m%%=FNjoin(ASC(t$)+(ASC(MID$(t$,2))<<8)+(ASC(MID$(t$,3))<<16)+(ASC(MID$(t$,4))<<24),ASC(MID$(t$,5))+(ASC(MID$(t$,6))<<8)+(ASC(MID$(t$,7))<<16)+(ASC(MID$(t$,8))<<24))
+FOR j%=9 TO LEN(t$):?(m%%+j%-9)=ASC(MID$(t$,j%,1)):NEXT
+ENDPROC
+DEF FNmemstring(m%%,t%,n%)
+LOCAL j%
+j%=0
+WHILE j%<n%
+IF ?(m%%+j%)=t% THEN =j%
+j%+=1
+ENDWHILE
+=-1
 DEF FNword(f%)
 LOCAL v%,j%
 v%=0
@@ -565,6 +604,9 @@ export async function createNativeSDLGraphics(options = {}) {
             }
             return request;
         };
+        // Revision 5 renderer memory (operations 50-53): the regions the
+        // compiled program may read or write in this renderer.
+        const memory = createRendererMemoryPolicy(message => error('memory-refused', message));
         const provider = {
             receipt,
             get pid() { return child.pid; },
@@ -588,6 +630,19 @@ export async function createNativeSDLGraphics(options = {}) {
                     shape = graphicsOperation(operation); values = graphicsArguments(operation, args);
                     if (operation === 22) sys = admitSys(values);
                 } catch (cause) { return Promise.reject(cause); }
+                if (memory.handles(operation)) {
+                    if (requests >= maxRequests) return Promise.reject(error('request-limit', `Native SDL requests exceed ${maxRequests}`));
+                    return enqueue(16 + (shape.argumentType === 'bytes' ? values.length : values.length * 4), async () => {
+                        // Checked when it executes: earlier replies may have
+                        // added or removed regions.
+                        const forwarded = memory.admit(operation, values);
+                        const reply = await exchange(operation, forwarded, shape.resultsCount, requestSignal);
+                        if (reply?.status === 17) return {status: 17};
+                        const results = graphicsValues(reply, shape.resultsCount, 'native SDL results');
+                        memory.completed(operation, results);
+                        return results;
+                    }, requestSignal, () => { requests++; });
+                }
                 if (requests >= maxRequests) return Promise.reject(error('request-limit', `Native SDL requests exceed ${maxRequests}`));
                 const payload = shape.argumentType === 'bytes' ? Buffer.from(values) : Buffer.alloc(values.length * 4);
                 if (shape.argumentType !== 'bytes') values.forEach((value, i) => payload.writeInt32LE(value, i * 4));
@@ -600,6 +655,11 @@ export async function createNativeSDLGraphics(options = {}) {
                         const address = (BigInt(results[1]) << 32n) | BigInt(results[0] >>> 0);
                         if (address !== 0n) sysCallable.set(address, sys.name);
                     }
+                    // Blocks SDL allocated or released become or stop being
+                    // renderer memory the program may address.
+                    if (sys?.sub === SYS_CALL)
+                        await memory.called(sys.name, sys.args, (BigInt(results[1]) << 32n) | BigInt(results[0] >>> 0),
+                            (operation, payload, count) => exchange(operation, payload, count, requestSignal));
                     return results;
                 }, requestSignal,
                 () => { requests++; });

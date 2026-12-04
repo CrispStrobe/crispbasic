@@ -198,11 +198,13 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     }
     if (cb_gfx_req_fd < 0 || cb_gfx_res_fd < 0 || cb_gfx_req_fd == cb_gfx_res_fd)
         cb_fail("native graphics host pipe is not connected");
-    if (arg_count < 0 || result_count < 0 || result_count > 4)
+    /* Renderer memory reads (operation 51) return 16 words; others at most 4. */
+    if (arg_count < 0 || result_count < 0 || result_count > (operation == 51 ? 16 : 4))
         cb_fail("invalid graphics request arity");
-    /* Byte payloads: WIDTH 16, KEY 20, SYS 22, OS command 40, directory 42. */
-    if (operation == 16 || operation == 20 || operation == 22 || operation == 40 || operation == 42) {
-        if (arg_count > (operation == 20 ? 1024 : operation == 42 ? 4096 : 65536)) cb_fail("graphics byte payload exceeds its host limit");
+    /* Byte payloads: WIDTH 16, KEY 20, SYS 22, OS command 40, directory 42,
+     * renderer memory write 52. */
+    if (operation == 16 || operation == 20 || operation == 22 || operation == 40 || operation == 42 || operation == 52) {
+        if (arg_count > (operation == 20 ? 1024 : operation == 42 ? 4096 : operation == 52 ? 4104 : 65536)) cb_fail("graphics byte payload exceeds its host limit");
         payload_bytes = arg_count;
     } else {
         if (arg_count > 14) cb_fail("invalid graphics request argument count");
@@ -218,7 +220,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     if (!cb_gfx_write_all(cb_gfx_req_fd, hdr, sizeof hdr))
         cb_fail("graphics host pipe write failed");
     if (payload_bytes > 0) {
-        if (operation == 16 || operation == 20 || operation == 22 || operation == 40 || operation == 42) {
+        if (operation == 16 || operation == 20 || operation == 22 || operation == 40 || operation == 42 || operation == 52) {
             if (!cb_gfx_write_all(cb_gfx_req_fd, (const unsigned char *)(const void *)args, (size_t)payload_bytes))
                 cb_fail("graphics host pipe payload write failed");
         } else {
@@ -239,7 +241,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     if (status != 0) cb_fail("graphics host request failed");
     if (rcount != result_count) cb_fail("graphics host result count mismatch");
     if (result_count > 0) {
-        unsigned char rbuf[16];
+        unsigned char rbuf[64];
         if (!cb_gfx_read_all(cb_gfx_res_fd, rbuf, (size_t)(result_count * 4)))
             cb_fail("graphics host result read failed");
         for (i = 0; i < result_count; i++) results[i] = cb_gfx_get_i32(rbuf + i * 4);

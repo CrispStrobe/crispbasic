@@ -1149,6 +1149,9 @@ struct cb_struct {
     size_t format_identity;
     size_t count;
     cb_struct_field *fields;
+    /* Member data offsets when they are not sequential (only @vdu{}'s
+     * format, src/compiler/vdu-variables.mjs); NULL otherwise. */
+    const size_t *offsets;
 };
 struct cb_struct_array {
     size_t references;
@@ -1221,6 +1224,7 @@ static cb_struct *cb_struct_new(size_t count) {
     s->references = 1;
     s->format_identity = ++cb_struct_format_identity;
     s->count = count;
+    s->offsets = NULL;
     s->fields = count ? cb_allocate(count * sizeof(cb_struct_field)) : NULL;
     if (count) memset(s->fields, 0, count * sizeof(cb_struct_field));
     return s;
@@ -1250,6 +1254,7 @@ static cb_struct *cb_struct_clone_zero(const cb_struct *proto) {
     if (!proto) cb_fail("type mismatch: unknown structure prototype");
     copy = cb_struct_new(proto->count);
     copy->format_identity = proto->format_identity;
+    copy->offsets = proto->offsets;
     for (i = 0; i < proto->count; i++) {
         const cb_struct_field *f = &proto->fields[i];
         if (f->kind == 0) {
