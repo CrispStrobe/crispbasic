@@ -207,6 +207,8 @@ function keywordAt(text, index) {
 
 // Tokens after which the pinned tokenizer re-enters statement-start mode.
 // Spaces keep that mode; the previous record's end also starts a statement.
+// Event and error registrations whose handler text may continue after ELSE.
+const elseTailEvents = new Set(['ERROR', 'CLOSE', 'TIME', 'MOVE', 'MOUSE', 'SYS']);
 const starCommandKeywords = new Set(['THEN', 'ELSE', 'REPEAT', 'ERROR', 'CLOSE', 'MOUSE', 'MOVE', 'SYS']);
 function starCommandPosition(previous) {
     return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
@@ -477,10 +479,39 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 group.at(-1)?.kind === 'eol' &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) && t !== first &&
                     !(['THEN', 'ELSE'].includes(t.value) && t.line === group.at(-1).line));
-            const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
+            // An ELSE-tail join: every marker directly follows ELSE, so each
+            // later record begins a new statement of the ELSE clause. The
+            // reference IF scans only its own record for ELSE, which here
+            // always holds one; ELSE and event/error registration skip to the
+            // record's CR, and the statement loop then skips every record
+            // that begins with the paired backslash. Joining is therefore
+            // exact for the admitted statements below.
+            const markers = group.filter(t => t.kind === 'continuation');
+            const elseTail = !blockIf && !inlineIf && !endprocChain && markers.every(m => {
+                const before = group[group.indexOf(m) - 1];
+                return before?.kind === 'keyword' && before.value === 'ELSE';
+            });
+            const elseTailControl = (t, index) => {
+                const previous = group[index - 1], next = group[index + 1];
+                switch (t.value) {
+                case 'IF': case 'ELSE': case 'ERROR': case 'QUIT': case 'END': case 'RETURN':
+                case 'ENDPROC': case 'RESTORE': case 'EXIT':
+                    return true;
+                // THEN closing the final record would open a block IF.
+                case 'THEN': return next?.kind !== 'eol' && next?.kind !== 'eof';
+                case 'ON': return next?.kind === 'keyword' && elseTailEvents.has(next.value);
+                case 'LOCAL': return previous?.kind === 'keyword' && (previous.value === 'RESTORE' ||
+                    (elseTailEvents.has(previous.value) && group[index - 2]?.value === 'ON'));
+                case 'REPEAT': case 'WHILE': case 'FOR':
+                    return previous?.kind === 'keyword' && previous.value === 'EXIT';
+                default: return false;
+                }
+            };
+            const control = group.find((t, index) => t.kind === 'keyword' && controls.has(t.value) &&
                 !(blockIf && (t === first || t === last)) &&
                 !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
-                !(endprocChain && (t.value === 'IF' || t === last)));
+                !(endprocChain && (t.value === 'IF' || t === last)) &&
+                !(elseTail && elseTailControl(t, index)));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
@@ -496,9 +527,16 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
+            if (elseTail)
+                first.continuedElseTailLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
+                if (elseTail) {
+                    t.continuedElseTail = true;
+                    if (t.line !== first.line) t.continuedElseTailPart = true;
+                }
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
@@ -611,6 +649,7 @@ class Parser {
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
         this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
+        this.continuedElseTailLines = new Set(this.tokens.flatMap(t => t.continuedElseTailLines ?? []));
         this.dataExpression = dataExpression;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -673,7 +712,7 @@ class Parser {
     claimLineEntry(tok) {
         // The end of a continued IF header belongs to its condition. It is
         // not an independently executable empty record at the body's entry.
-        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart) return undefined;
+        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart || tok?.continuedElseTailPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -1394,7 +1433,7 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.kind === 'name' ||
+        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.continuedElseTail || t.kind === 'name' ||
             (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
@@ -1538,6 +1577,13 @@ class Parser {
             }
             if (this.endStatement())
                 return {kind: 'vdu-bytes', bytes: [23, 1, 1, 0, 0, 0, 0, 0, 0, 0], t};
+            // The reference stores the handler's text address and runs it as
+            // an implicit GOSUB at a later statement boundary when its host
+            // queues the event. No compiled target declares that provider.
+            const event = this.token;
+            if (event.kind === 'keyword' && ['CLOSE', 'TIME', 'MOVE', 'MOUSE', 'SYS'].includes(event.value))
+                this.error(`ON ${event.value} event handlers are outside the compiled subset; no target declares an event provider`,
+                    event, 'unsupported-event-handler');
             const selector = this.expression();
             if (this.take('GOTO') || this.take('GOSUB')) {
                 const mode = this.tokens[this.i - 1].value === 'GOTO' ? 'goto' : 'gosub';
@@ -3070,6 +3116,8 @@ class Generator {
                 this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
             for (const num of this.parser.continuedInlineIfLines)
                 this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); exit(1);`);
+            for (const num of this.parser.continuedElseTailLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued ELSE clause\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
