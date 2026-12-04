@@ -27,7 +27,7 @@ const words = (...values) => {
 /** refuse(message) returns the Error to throw. */
 export function createRendererMemoryPolicy(refuse) {
     const regions = [];
-    let local = null;
+    let local = null, keyboard = 0n;
     const fail = message => { throw refuse(message); };
     const overlap = (base, length) => local?.find(([start, end]) => unsigned(base) < end && start < unsigned(base) + length);
     function add(base, length, writable, kind) {
@@ -81,6 +81,14 @@ export function createRendererMemoryPolicy(refuse) {
             const region = find(address, 1n, false);
             const limit = region.base + region.length - unsigned(address);
             return words(values[0], values[1], terminator, Number(limit > BigInt(MAX_STRING_SCAN) ? BigInt(MAX_STRING_SCAN) : limit));
+        },
+        keyboardQueue(address) {
+            if (address === 0n || (keyboard && address !== keyboard))
+                fail('the renderer reported an invalid keyboard queue address');
+            if (!keyboard) {
+                add(address, 256n, true, 'keyboard queue');
+                keyboard = address;
+            }
         },
         /** A SYS pointer argument ('ptr4', 'rect'): NULL, or bytes inside
          * one region, writable when the function writes them. Checked when

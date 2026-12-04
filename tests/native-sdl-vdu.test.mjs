@@ -56,6 +56,73 @@ test('VDU structures, the palette and SYS structure arguments match the referenc
     for (const operation of [22, 50, 51, 52]) assert.ok(operations.has(operation), `operation ${operation}`);
 });
 
+test('macOS logical rectangle fills preserve the pixel differences used by SDLIDE menus', {
+    ...sdlExecution, skip: (process.platform !== 'darwin' && 'macOS renderer') || sdlExecution.skip
+}, async t => {
+    const executable = await compileNative(t, [
+        'MODE 8', 'COLOUR 1,16,32,64', 'COLOUR 2,128,64,32', 'COLOUR 3,32,128,16',
+        'GCOL 0,1 : RECTANGLE FILL 60,60,180,180',
+        'GCOL 0,2 : RECTANGLE FILL 120,120,100,100',
+        'VDU 24,100;100;200;200;',
+        'GCOL 1,3 : RECTANGLE FILL 80,80,150,150',
+        'VDU 26',
+        'a%=TINT(110,110) : b%=TINT(160,160) : c%=TINT(90,90)',
+        'GCOL 2,3 : RECTANGLE FILL 100,100,100,100',
+        'd%=TINT(110,110) : e%=TINT(160,160)',
+        'PRINT a%;",";b%;",";c%;",";d%;",";e%'
+    ].join('\n') + '\n');
+    const result = await runCompiledNativeSDL(executable, {timeoutMs: 60000,
+        sdl: {runtimePack: pack, env: {...env, SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'}}});
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    const rgb = (red, green, blue) => red | green << 8 | blue << 16;
+    const expected = [rgb(48, 160, 80), rgb(160, 192, 48), rgb(16, 32, 64),
+        rgb(32, 128, 16), rgb(32, 128, 16)].join(',');
+    assert.ok(result.stdout.toString('latin1').endsWith(expected + '\r\n'), result.stdout.toString('latin1'));
+});
+
+test('plain graphics text measurement matches the VDU cursor advance', sdlExecution, async t => {
+    const font = join(pack, 'lib', 'DejaVuSans.ttf');
+    const fixture = [
+        'MODE 8', 'PROCmeasure', ...(existsSync(font) ? ['OSCLI "FONT """+@lib$+"DejaVuSans"",16"', 'PROCmeasure'] : []),
+        'END',
+        'DEF PROCmeasure',
+        'LOCAL table%%, ok%, n%, i%, match%',
+        'DIM table%% LOCAL 379',
+        'SYS "crisp_sdl_graphics_text_advances", table%%, @memhdc% TO ok%',
+        'PRINT "table:";ok%',
+        'FOR j%=1 TO 5',
+        'READ a$',
+        'n%=0',
+        'IF LEN(a$)>0 THEN',
+        'FOR i%=1 TO LEN(a$)',
+        'n%+=table%%!((ASCMID$(a$,i%)-32)*4)',
+        'NEXT',
+        'ENDIF',
+        'match%=(n%=FNadvance(a$))',
+        'VDU 4 : PRINT "match:";match%',
+        'NEXT',
+        'RESTORE', 'ENDPROC',
+        'DEF FNadvance(s$)',
+        'IF POS REM SDL thread sync.',
+        'LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.w.c&',
+        'VDU 5,23,16,64;0;0;0;',
+        '@vdu.l.y%=&1000',
+        'IF POS REM SDL thread sync.',
+        'PRINT s$;CHR$0;CHR$0;',
+        'IF POS REM SDL thread sync.',
+        '=2*@vdu.l.x%',
+        'DATA "       Run Program","",W,i,"To AV fi"'
+    ].join('\n') + '\n';
+    const executable = await compileNative(t, fixture);
+    const result = await runCompiledNativeSDL(executable, {timeoutMs: 60000,
+        sdl: {runtimePack: pack, env: {...env, SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'}}});
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    const display = result.stdout.toString('latin1');
+    const matches = [...display.matchAll(/match: *(-?\d+)/g)].map(([, value]) => Number(value));
+    assert.deepEqual(matches, Array(existsSync(font) ? 10 : 5).fill(-1), JSON.stringify(display));
+    assert.match(display, /table: *-1/);
+});
+
 test('struct views over SDL_malloc blocks follow the reference (SDLIDE compare)', sdlExecution, async t => {
     assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     const result = await runNative(await compileNative(t, [

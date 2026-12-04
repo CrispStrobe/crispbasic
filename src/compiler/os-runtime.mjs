@@ -632,7 +632,11 @@ static cb_value cb_host_string(int32_t selector) {
 #endif
 #ifdef CB_GRAPHICS_HOST
 #ifdef CB_OS_NATIVE
+#if defined(CRISPBASIC_SDL_IN_PROCESS)
+    if (selector != 5)
+#else
     if (selector != 2 && selector != 5)
+#endif
 #endif
     {
         size_t n = cb_host_text_read(selector);

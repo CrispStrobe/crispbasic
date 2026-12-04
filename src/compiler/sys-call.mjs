@@ -51,6 +51,7 @@ export const SYS_PROVIDERS = Object.freeze({
     SDL_SetHint: call(['cstr', 'cstr']),
     SDL_SetWindowFullscreen: call(['int', 'int']),
     SDL_SetWindowTitle: call(['int', 'cstr']),
+    crisp_sdl_graphics_text_advances: call(['ptr380', 'int'], 'writes 95 printable ASCII advances in graphics units'),
     // The script library (lib/script.bbc, INSTALLed by SDLIDE): SDL_ttf
     // 2.24.0, linked statically into the pinned renderer and resolved, like
     // every name, with dlsym(RTLD_DEFAULT) (bbcmos.c sysadr). Fonts, surfaces
@@ -112,7 +113,7 @@ export const SYS_PROVIDERS = Object.freeze({
 /** Bytes a pointer parameter names, and whether the function writes them;
  * null for a value parameter. */
 export const SYS_POINTER_PARAMS = Object.freeze({ptr4: Object.freeze({bytes: 4, write: true}),
-    rect: Object.freeze({bytes: 16, write: false})});
+    rect: Object.freeze({bytes: 16, write: false}), ptr380: Object.freeze({bytes: 380, write: true})});
 export const sysPointerParam = kind => Object.hasOwn(SYS_POINTER_PARAMS, kind) ? SYS_POINTER_PARAMS[kind] : null;
 
 /** The table entry for a literal name, or null. Own properties only: a

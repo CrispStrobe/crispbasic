@@ -63,12 +63,20 @@ static void cb_platform_init(void) {
     }
 }
 static void cb_platform_putchar(unsigned char byte) {
+#if defined(CB_GRAPHICS_HOST) && defined(CRISPBASIC_SDL_IN_PROCESS)
+    extern void crispbasic_sdl_vdu(unsigned char);
+    crispbasic_sdl_vdu(byte);
+#elif defined(CB_GRAPHICS_HOST) && defined(CRISPBASIC_SDL_IN_PROCESS_PROBE)
+    extern void crispbasic_sdl_probe_vdu(unsigned char);
+    crispbasic_sdl_probe_vdu(byte);
+#else
 #ifdef CB_GRAPHICS_HOST
     if (cb_gfx_output_count == UINT64_MAX) cb_fail("native graphics output counter overflow");
 #endif
     if (fputc(byte, stdout) == EOF) cb_fail("cannot write standard output");
 #ifdef CB_GRAPHICS_HOST
     ++cb_gfx_output_count;
+#endif
 #endif
 }
 static int cb_platform_getchar(void) {
@@ -135,7 +143,23 @@ static void cb_platform_delay(int32_t milliseconds) {
     }
 }
 #ifdef CB_GRAPHICS_HOST
-#ifdef _WIN32
+#if defined(CRISPBASIC_SDL_IN_PROCESS)
+static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args, int32_t arg_count,
+        int32_t *results, int32_t result_count) {
+    extern int32_t crispbasic_sdl_request(int32_t, const int32_t *, int32_t, int32_t *, int32_t);
+    const int32_t status = crispbasic_sdl_request(operation, args, arg_count, results, result_count);
+    if (status < 0) cb_fail("in-process SDL request failed");
+    return status;
+}
+#elif defined(CRISPBASIC_SDL_IN_PROCESS_PROBE)
+static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args, int32_t arg_count,
+        int32_t *results, int32_t result_count) {
+    extern int32_t crispbasic_sdl_probe_request(int32_t, const int32_t *, int32_t, int32_t *, int32_t);
+    const int32_t status = crispbasic_sdl_probe_request(operation, args, arg_count, results, result_count);
+    if (status < 0) cb_fail("operation is outside the in-process SDL menu probe");
+    return status;
+}
+#elif defined(_WIN32)
 static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args, int32_t arg_count, int32_t *results, int32_t result_count) {
     (void)operation; (void)args; (void)arg_count; (void)results; (void)result_count;
     cb_fail("native graphics pipe transport requires a POSIX host");

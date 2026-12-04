@@ -1,10 +1,11 @@
-# Unchanged SDLIDE and TouchIDE, compiled to C, built and driven (macOS arm64)
+# SDLIDE and TouchIDE native validation on macOS arm64
 
 This record covers the locked originals (BBCSDL `6c302988`, `ide/upstream.lock.json`)
 on the only route that emits C, native `native-bbcsdl` with file I/O and native
 graphics. They are compiled, linked, launched against the pinned BBCSDL renderer
 and driven through start-up, file loading and program launch. The same steps run in
-the pinned BBCSDL interpreter as the reference.
+the pinned BBCSDL interpreter as the reference. The compiled build receipts record
+the editor adjustments.
 
 Host: macOS 26.2 arm64, Apple clang 17.0.0. The machine was heavily loaded
 throughout (load average 10–15), which matters for the timing notes below.
@@ -37,6 +38,8 @@ input, so this probe calls the compiler API.)
 The renderer is the pinned BBCSDL pack (`build:sdl:native`) with the opt-in
 reference font layer: `npm run stage:sdl-fonts -- --upstream .build/BBCSDL
 --runtime-pack .build/sdl/native/macos-arm64/runtime --output …/runtime-fonts`.
+Stage the locked IDE resources on top of that pack with `npm run stage:ide`
+for SDLIDE’s keyword database and libraries.
 Without it, both IDEs stop on `*FONT` with error 246, No such font. A reference
 installation without its `lib/` fonts does the same. The layer adds the nine pinned
 `lib/` fonts, hash-locked in `sdl/reference-fonts.lock.json`, and their embedded
@@ -140,29 +143,165 @@ Program via the keyboard menu gave the same child run, with the same
    3 ms (p90 11 ms under load), and the main loop, F9 and Cmd+Q all work.
    (e3c412d)
 
+## Headless edit, save and run
+
+[headless.mjs](headless.mjs) injects keyboard and close events into the native
+SDL renderer and uses its `dummy` video driver. It copies each executable and
+the input fixture into a scratch directory with separate preferences and undo
+files. The original source blobs remain unchanged.
+
+On macOS arm64 both IDEs built with Apple Clang and zero warnings.
+SDLIDE saved an edit with Ctrl+S, read the renderer's keyboard macro state
+when the cursor moved, then opened the Run menu from a synthetic mouse click
+and ran the edited program from the menu. TouchIDE edited and saved the
+fixture and CHAINed it to exit 7. Both child screenshots matched the pinned
+interpreter. The separate TouchIDE `--new-file` run exercised the context
+menu and checked that the 107-byte starter file matched the output of the
+original BBCSDL routine.
+
+The compiled SDLIDE build suspends its timer inside `PROCtimer` with
+`ON TIME LOCAL OFF`. Returning from the procedure restores the trap.
+This keeps a slow renderer from repeatedly interrupting the timer handler
+and preventing the editor's main loop from processing input.
+
+The compiled previews put the per-session temporary directory under `/tmp`.
+A long directory under Application Support can truncate SDLIDE's 255-byte
+`*RUN` command, which contains both the interpreter and the temporary
+program paths.
+
+SDLIDE's toolbar images and add-ins have to sit beside the compiled
+executable. The build probe copies them from the locked upstream files.
+The staged renderer exposes the keyword database beside its `lib/` directory,
+where SDLIDE reads it.
+
 ## What still differs or is not covered
 
-- **Event timing under request-heavy handlers.** A compiled round trip costs
-  about 2–16 ms on this machine, against microseconds in the interpreter.
-  `cb_event_point` also polls the host (operation 24) at most once per
-  centisecond, which adds a round trip per statement when requests are slow. A
-  handler making a dozen (even six) POINT reads per 100 ms tick therefore still
-  nests and starves the main loop under this load, where the reference does not.
-  SDLIDE's own handler fits. A real fix needs the reply to carry an
-  "event pending" flag (an ABI change), so the host is polled only when
-  something is queued. The timing case was not added as a test because it is
-  load-dependent.
+- **Event timing under request-heavy handlers.** The compiled native SDL
+  provider now shares a pending-event byte with the application. The
+  application requests operation 24 when the renderer has an event or Escape
+  to deliver. Handlers can still overrun their timer period if their own
+  graphics requests take too long.
 - **Start-up time.** Compiled SDLIDE reaches its main loop in about 18 s, against
   about 1 s for the reference. That is about 860 start-up round trips
   (operation 41 host text, operation 22 SYS); this is speed, not behaviour.
-- **SDLIDE keyword database.** `@lib$+"../examples/keywords.txt"` is absent from
-  the renderer layout (only `lib/` is lifted into `Resources/`), so
-  keyword tooltips have no data. The interpreter-backed IDE app ships
-  `Resources/examples/`.
-- **Not exercised:** mouse and touch input (not injectable), the debugger,
-  profiler, menus beyond Run, add-ins, and saving. Nothing ran on Linux or
+- **Outside this coverage:** physical touch, the debugger, profiler, other
+  SDLIDE menus and add-ins. Nothing ran on Linux or
   Windows; the renderer's `@lib$` layout there was not checked.
 - `*DIR` does not poll Escape between entries (documented boundary).
+
+## Interpreter apps on macOS
+
+Use the runtime staged with IDE resources and the opt-in fonts, as in the
+reproduction below. Each archive contains one ad-hoc signed Apple silicon
+app that runs the locked tokenized editor directly in BBCSDL.
+
+```sh
+npm run bundle:ide -- --runtime-pack .build/sdl/native/macos-arm64/runtime-ide \
+  --readable-menus --output SDLIDE.app.zip
+npm run bundle:ide -- --runtime-pack .build/sdl/native/macos-arm64/runtime-ide \
+  --editor touchide --output TouchIDE.app.zip
+```
+
+Expand each archive into its own directory to avoid a folder-name collision.
+The extracted apps can be renamed in Finder.
+
+The readable-menu option draws active and disabled SDLIDE text with solid
+foreground colours. It measures printable ASCII labels from a snapshot of
+the current graphics font and retains VDU-based measurement for other text.
+An open menu redraws when its selection changes or the window resizes.
+The bundle records the original locked program hash and the adjusted program
+hash. Packaging with the default flags uses the original tokenized SDLIDE.
+
+SDLIDE draws its selected title, disabled toolbar icons and disabled rows by
+applying bitwise `GCOL` operations to their existing pixels. The macOS runtime
+handles logical filled rectangles directly. This applies to the locked
+interpreter IDE and to compiled programs using the same renderer.
+
+[sdlide-menu-images.mjs](sdlide-menu-images.mjs) captures the actual menu
+drawing with a dummy video driver. Use `--hidden-cocoa` to capture it with the
+normal macOS renderer while keeping the window hidden. Add
+`--readable-menus --fast-menus` to capture the packaged SDLIDE variant.
+
+## Menu timing on macOS arm64
+
+One headless click on the compiled SDLIDE Run menu took 1.22 s to reach its
+first input poll after drawing. An instrumented copy of the interpreter IDE
+on the same Mac took 49 ms from the synthetic click to the same point.
+The two runs used the dummy SDL video driver and were sampled separately.
+
+The smaller [menu probe](in-process-menu.mjs) measured representative Run-menu
+drawing across 24 repetitions on the same host. It checks matching text
+width and pixel colour on all three paths.
+
+| Path | Mean per draw |
+| --- | ---: |
+| Compiled, out-of-process SDL renderer | 93.3 ms |
+| BBCSDL interpreter | 2.1 ms |
+| Compiled, direct SDL calls in the BBCSDL process | 1.7 ms |
+
+The probe maps only the operations needed for this workload. The whole
+compiled preview apps use the out-of-process renderer.
+
+```sh
+node validation/ide-e2e-20261204/in-process-menu.mjs \
+  .build/sdl/native/macos-arm64/runtime-ide NEW_TIMING_DIR
+```
+
+The local [in-process IDE build](build-in-process-ide.mjs) loads compiled
+code in the renderer's process and exchanges requests in memory with the
+BBCSDL interpreter thread. It reuses the BASIC operation handlers. Use this
+build with the locked IDE sources and their fixtures. The standard native
+graphics path keeps the separate renderer with its address and SYS checks.
+
+Both in-process IDEs ran the fixture and reproduced its reference
+screenshot. After suppressing SDLIDE's nested timer callbacks, a separate
+headless sample measured 217 ms to the first Run-menu input poll. The full
+menu performs more work than the small drawing probe above.
+
+With the font snapshot and redraw changes, three alternating headless
+edit-and-run trials on the same Mac measured a median of 21 ms for the full
+Run menu, down from 142 ms for the prior in-process editor. The first menu
+frame matched the reference build pixel for pixel. The hidden-Cocoa File
+and Run captures also matched the readable-menu build pixel for pixel.
+
+```sh
+node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only
+node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
+node validation/ide-e2e-20261204/verify-in-process-ide.mjs SDLIDE \
+  IN_PROCESS/SDLIDE .build/sdl/native/macos-arm64/runtime-ide NEW_RUN_DIR
+node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
+  .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS
+```
+
+The verifier uses the dummy video driver. Set `CRISPBASIC_IDE_EDIT=1` to
+edit and save the fixture before launching it. Set `CRISPBASIC_IDE_NEW_FILE=1`
+for the TouchIDE starter-file scenario, or `CRISPBASIC_IDE_PROFILE=1`
+for SDLIDE menu timing by renderer operation.
+
+## Finder previews on macOS
+
+Bundle the compiled executables, locked resources and a standalone macOS
+Node.js distribution. The output contains two ad-hoc signed `.app` bundles.
+The apps start their own SDL renderer and use separate workspaces under
+`~/Library/Application Support/CrispBASIC IDE Preview`. SDLIDE opens a copy of
+`hello.bbc`; TouchIDE starts in its workspace file list.
+
+```sh
+node validation/ide-e2e-20261204/bundle-macos.mjs OUT \
+  .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS
+open "APPS/CrispBASIC SDLIDE.app"
+open "APPS/CrispBASIC TouchIDE.app"
+```
+
+For comparing colours, the optional contrast preview draws active and
+disabled glyphs directly with distinct palette colours. It records the
+adjustment in its build receipt and keeps a separate preview workspace.
+
+```sh
+node validation/ide-e2e-20261204/build-ide.mjs CONTRAST_OUT --only SDLIDE --readable-menus
+node validation/ide-e2e-20261204/bundle-macos.mjs CONTRAST_OUT \
+  .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS SDLIDE
+```
 
 ## Reproduce
 
@@ -172,14 +311,30 @@ npm run build:sdl:native
 npm run stage:sdl-fonts -- --upstream .build/BBCSDL \
   --runtime-pack .build/sdl/native/macos-arm64/runtime \
   --output .build/sdl/native/macos-arm64/runtime-fonts
+npm run stage:ide -- --upstream .build/BBCSDL \
+  --runtime-pack .build/sdl/native/macos-arm64/runtime-fonts \
+  --output .build/sdl/native/macos-arm64/runtime-ide
 node validation/ide-e2e-20261204/build-ide.mjs OUT
+node validation/ide-e2e-20261204/headless.mjs SDLIDE OUT/SDLIDE \
+  .build/sdl/native/macos-arm64/runtime-ide NEW_SDLIDE_RUN_DIR
+node validation/ide-e2e-20261204/headless.mjs touchide OUT/touchide \
+  .build/sdl/native/macos-arm64/runtime-ide NEW_TOUCHIDE_RUN_DIR
+node validation/ide-e2e-20261204/headless.mjs touchide OUT/touchide \
+  .build/sdl/native/macos-arm64/runtime-ide NEW_FILE_RUN_DIR --new-file
+```
+
+For the windowed reproduction with the macOS input probe:
+
+```sh
 swiftc -O validation/ide-e2e-20261204/wininput.swift -o OUT/wininput
 node validation/ide-e2e-20261204/drive.mjs --exe OUT/touchide --cwd DIR --out RUN \
-  --pack .build/sdl/native/macos-arm64/runtime-fonts &
+  --pack .build/sdl/native/macos-arm64/runtime-ide &
 DRIVE_OUT=RUN WININPUT=OUT/wininput \
   validation/ide-e2e-20261204/session.sh compiled touchide SHOTS PIDFILE
 ```
 
 `PIDFILE` holds the pid of the renderer's `bbcsdl`, the child of
 `RUN/renderer.pid`. For SDLIDE, add `--arg=-t --arg=<file>` and use the `sdlide`
-steps.
+steps. Keep the toolbar images and add-ins produced by `build-ide.mjs` beside
+the SDLIDE executable. TouchIDE starts in the directory containing its own
+executable.

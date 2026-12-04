@@ -420,6 +420,10 @@ SYS "getcwd",cwd%%,4096
 =$$cwd%%
 DEF PROChosttext(s%,o%)
 LOCAL t$,j%,c%
+REM Keyboard state needed by SDLIDE: the macro pointer and keyboard queue
+REM come from the reference statics. Only the queue is a writable region.
+IF s%=8 THEN r%(0)=8:PROCsplit(]436,1):ENDPROC
+IF s%=9 THEN r%(0)=8:PROCsplit(]428,1):ENDPROC
 CASE s% OF
 WHEN 0:t$=oserr$
 WHEN 1:t$=@lib$
@@ -811,6 +815,8 @@ export async function createNativeSDLGraphics(options = {}) {
                     if (reply?.status === 17) return {status: 17};
                     const results = graphicsValues(reply, shape.resultsCount, 'native SDL results');
                     if (operation === 80 && results[0] === 0) chained = true;
+                    if (operation === 41 && values[0] === 9 && results[0] === 8)
+                        memory.keyboardQueue((BigInt(results[2]) << 32n) | BigInt(results[1] >>> 0));
                     // Only addresses of admitted callable names may be called.
                     if (sys?.sub === SYS_RESOLVE && sys.entry.kind === 'call') {
                         const address = (BigInt(results[1]) << 32n) | BigInt(results[0] >>> 0);

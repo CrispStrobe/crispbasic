@@ -34,6 +34,8 @@
 //   else is refused at run time: the reference would read arbitrary memory.
 
 import {parseRoutineAddress, routinePrototypes} from './routines.mjs';
+import {SYS_POINTER_PARAMS} from './sys-call.mjs';
+const maxSysPointerBytes = Math.max(...Object.values(SYS_POINTER_PARAMS).map(({bytes}) => bytes));
 export const rawMemoryPrototypes = routinePrototypes + String.raw`
 #ifdef CB_HAS_RAW_MEMORY
 static size_t cb_raw_pending;
@@ -702,6 +704,9 @@ static const struct { unsigned short offset, size; const char *name; } cb_raw_st
     {444, 3, "lstopt, sclflg and optval"}, {447, 577, "OS-module data after the absolutely-addressed variables"}
 };
 static int cb_raw_static_modelled(size_t offset) {
+#if defined(CB_HAS_REMOTE_MEMORY) && CB_RAW_POINTER_BYTES == 8
+    if (offset >= 428 && offset < 444) return 1;
+#endif
     return (offset >= 332 && offset < 344) || (offset >= 348 && offset < 360) || offset == 419;
 }
 static void cb_raw_static_refuse(size_t offset) {
@@ -742,6 +747,19 @@ static void cb_raw_static_check(size_t offset, size_t width, int write, const un
     size_t i;
     if (offset + width <= 108) return;
     cb_raw_static_synthesize();
+#if defined(CB_HAS_REMOTE_MEMORY) && CB_RAW_POINTER_BYTES == 8
+    if (!write && offset < 444 && offset + width > 428) {
+        size_t field;
+        for (field = 428; field < 444; field += 8) {
+            if (offset < field + 8 && offset + width > field) {
+                int32_t args[2] = {field == 428 ? 9 : 8, 0}, results[3];
+                cb_platform_graphics_request(41, args, 2, results, 3);
+                if (results[0] != 8) cb_fail("renderer did not report keyboard state");
+                memcpy(cb_raw_static_block.bytes + field, results + 1, 8);
+            }
+        }
+    }
+#endif
     for (i = offset < 108 ? 108 : offset; i < offset + width; i++) {
         if (!cb_raw_static_modelled(i)) cb_raw_static_refuse(i);
         if (write && i == 419 && (bytes[i - offset] & 0x0F) == (cb_raw_liston_get() & 0x0F)) {
@@ -1630,7 +1648,7 @@ static void cb_sys_block_free(int64_t block) {
     if (!release) release = cb_sys_resolve("SDL_free", 8);
     if (release) (void)cb_sys_call(release, &pointer, 1);
 }
-/* A pointer parameter ('ptr4', 'rect' in sys-call.mjs). NULL and renderer
+/* A fixed-width pointer parameter (see sys-call.mjs). NULL and renderer
  * addresses pass unchanged; the provider checks the region. An address in
  * this program's own memory (^W%, ^rc.w%, a DIM block) names bytes the
  * renderer cannot reach, so they are copied into a renderer block, whose
@@ -1638,7 +1656,7 @@ static void cb_sys_block_free(int64_t block) {
  * nothing was copied). An address below &10000 would be dereferenced as it
  * is by the reference's callee and is refused. */
 static int64_t cb_sys_pointer_in(cb_value *value, size_t n, int64_t *local) {
-    unsigned char bytes[16];
+    unsigned char bytes[${maxSysPointerBytes}];
     cb_raw_place place;
     int64_t address, block;
     *local = 0;
@@ -1659,7 +1677,7 @@ static int64_t cb_sys_pointer_in(cb_value *value, size_t n, int64_t *local) {
 /* After the call: a written parameter's bytes come back into this
  * program's memory (raw writes update the variables they encode). */
 static void cb_sys_pointer_out(int64_t local, int64_t block, size_t n, int written) {
-    unsigned char bytes[16];
+    unsigned char bytes[${maxSysPointerBytes}];
     if (!block) return;
     if (written) {
         cb_remote_read((uint64_t)block, bytes, n);
