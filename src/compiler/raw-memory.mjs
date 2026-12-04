@@ -269,12 +269,23 @@ static cb_raw_place cb_raw_resolve(uint64_t requested, size_t width, int binary,
         place.area = CB_RAW_STATIC;
     } else if (a >= cb_memory_base && a < cb_raw_limit) {
         if (a < cb_raw_lomem) {
-            if (!(cb_raw_privileged && a - cb_memory_base < CB_RAW_ACCSLEN))
-                cb_raw_refuse(a - cb_memory_base < CB_RAW_ACCSLEN ?
-                    "the interpreter's string accumulator has no compiled contents" :
-                    a < cb_raw_page ? "memory below PAGE is the interpreter's workspace" :
-                    "memory between PAGE and LOMEM is the program image, which compiled programs do not have", (uint64_t)a);
-            place.available = (size_t)(cb_memory_base + CB_RAW_ACCSLEN - a);
+#ifdef CB_HAS_EVAL
+            /* IF EVAL(...) v$ = $(address): the tokenised text EVAL left in
+             * the accumulator, read-only, within that one statement. */
+            if (!write && cb_eval_window && cb_eval_snapshot && a - cb_memory_base < cb_eval_snapshot) {
+                cb_raw_commit(cb_memory_base, cb_eval_snapshot);
+                memcpy(cb_raw_host(cb_memory_base), cb_eval_accs, cb_eval_snapshot);
+                place.available = (size_t)(cb_memory_base + cb_eval_snapshot - a);
+            } else
+#endif
+            {
+                if (!(cb_raw_privileged && a - cb_memory_base < CB_RAW_ACCSLEN))
+                    cb_raw_refuse(a - cb_memory_base < CB_RAW_ACCSLEN ?
+                        "the interpreter's string accumulator has no compiled contents" :
+                        a < cb_raw_page ? "memory below PAGE is the interpreter's workspace" :
+                        "memory between PAGE and LOMEM is the program image, which compiled programs do not have", (uint64_t)a);
+                place.available = (size_t)(cb_memory_base + CB_RAW_ACCSLEN - a);
+            }
         } else place.available = (size_t)(cb_raw_limit - a);
 #ifdef CB_HAS_ROUTINES
         cb_routine_check_raw(a, width);

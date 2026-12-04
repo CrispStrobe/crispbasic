@@ -14,6 +14,7 @@ import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} fr
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
+import {evalPrelude, evalRuntime, readsEvalAccumulator} from './eval.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -654,6 +655,8 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
+    // EVAL's result type is the evaluated text's, known only at run time.
+    if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset'].includes(node.kind)) return NUMBER_RESULT;
@@ -764,6 +767,7 @@ class Parser {
         this.nativeHost = nativeHost;
         this.hasOSCommands = false;
         this.hasHostValues = false;
+        this.hasEval = false;
         this.readsUserDirectory = false;
         // null admits PAGE/HIMEM through hosted memory profile 1; otherwise
         // the route's exact reason for refusing them.
@@ -1544,6 +1548,19 @@ class Parser {
         if (t.kind === 'keyword' && t.value === 'SYS') {
             this.i++;
             return this.sysFunction(t);
+        }
+        if (t.kind === 'keyword' && t.value === 'EVAL' && !this.dataExpression) {
+            // Run-time EVAL (src/compiler/eval.mjs): the operand is an item.
+            if (!this.nativeHost)
+                this.error('EVAL needs the native target: its run-time evaluator reads the program\'s variables by name and the host\'s @ values', t, 'unsupported-eval');
+            this.i++;
+            const value = this.primary();
+            this.hasEval = true;
+            // EVAL may name @lib$ @dir$ @usr$ @tmp$ @cmd$ @platform%.
+            this.hasHostValues = true;
+            this.hasOSCommands = true;
+            this.readsUserDirectory = true;
+            return {kind: 'eval', value, t, endLine: this.tokens[this.i - 1].line};
         }
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
@@ -3671,6 +3688,8 @@ class Generator {
                 return routineAddressExpression(this, e);
             case 'indirect-call':
                 return indirectCall(this, e);
+            case 'eval':
+                return this.temp(`cb_eval(${this.expression(e.value)})`);
             case 'host-value':
                 this.sourceLine(this.parser.hasContinuations ? e.endLine : e.t.line);
                 return this.temp(e.name === '@platform%' ? 'cb_host_platform()' : `cb_host_string(${e.selector})`);
@@ -4402,6 +4421,7 @@ class Generator {
                     this.indent = indent;
                 }
             } else this.statement(s, eventPoint);
+            if (s._evalWindow) this.emit('cb_eval_window = 0;');
             this.indent--;
             this.emit('}');
         }
@@ -4418,6 +4438,9 @@ class Generator {
         if (this.parser.hasStructViews && s.kind !== 'noop') this.emit('cb_view_flush();');
         if (this.debug && s.kind !== 'noop')
             this.emit(`cb_debug_hook(${s.t.line}UL, ${s.t.basicLine ?? s.t.line}, cb_debug_frame_depth);`);
+        // IF EVAL(...) v$ = $(address): open the accumulator window unless
+        // another EVAL (an event handler's) ran since the guard's.
+        if (s._evalWindow) this.emit('cb_eval_window = cb_eval_serial == cb_eval_guard;');
         switch (s.kind) {
             case 'noop':
                 break;
@@ -5246,6 +5269,10 @@ class Generator {
                 if (s.physicalEmptyThen) this.emit(`(void)cb_truth(${v});`);
                 this.emit(`if (${s.physicalEmptyThen ? '1' : `cb_truth(${v})`}) {`);
                 this.indent++;
+                if (!s.physicalEmptyThen && readsEvalAccumulator(s.condition, s.yes.find(x => x.kind !== 'noop'))) {
+                    this.emit('cb_eval_guard = cb_eval_serial;');
+                    s.yes.find(x => x.kind !== 'noop')._evalWindow = true;
+                }
                 this.block(s.yes);
                 this.indent--;
                 if (s.no.length) {
@@ -5276,6 +5303,11 @@ class Generator {
                             this.indent++;
                         }
                         this.inlineFalseTarget = nextLabels[i];
+                        const [guard, guarded] = s.clauses[i];
+                        if (guard?.kind === 'inline-if-guard' && readsEvalAccumulator(guard.condition, guarded)) {
+                            guard._evalGuard = true;
+                            guarded._evalWindow = true;
+                        }
                         // IF a IF b THEN (block): a failed guard reaches the
                         // reference's THEN-at-CR scan, which searches for the
                         // block's own ELSE. Enter that branch directly.
@@ -5305,6 +5337,7 @@ class Generator {
                 const v = this.expression(s.condition);
                 this.inlineUsedLabels.add(this.inlineFalseTarget);
                 this.emit(`if (!cb_truth(${v})) goto ${this.inlineFalseTarget};`);
+                if (s._evalGuard) this.emit('cb_eval_guard = cb_eval_serial;');
                 break;
             }
             case 'for': {
@@ -5476,6 +5509,9 @@ class Generator {
     }
     build(main) {
         if (this.parser.hasRoutines) collectRoutines(this, [main, this.parser.definitions]);
+        // EVAL can name every static integer variable, mentioned or not.
+        if (this.parser.hasEval)
+            for (let i = 0; i <= 26; i++) if (i) this.name({name: String.fromCharCode(64 + i) + '%', indices: null});
         const mainInfo = this.analyzeFrame(main);
         this.frameInfo = mainInfo;
         this.emit('static void cb_program(void) {');
@@ -5649,6 +5685,14 @@ class Generator {
                 '};', `static cb_private_site ${site} = {0, ${slots.length}, ${site}_slots};`);
         }
         if (this.parser.rawMemoryToken) declarations.push(rawStaticBindings(this));
+        if (this.parser.hasEval) {
+            const strip = name => name.replace(/[({]$/, '');
+            declarations.push(evalRuntime([['@%', 'cb_format_control', 0],
+                ...[...this.variables].map(([name, c]) => [name, c, 0]),
+                ...[...this.arrays.keys()].map(name => [strip(name) + '(', null, 1]),
+                ...[...this.structs.keys()].map(name => [strip(name) + '{', null, 2])],
+            {hostValues: this.parser.hasHostValues}));
+        }
         declarations.push('static size_t cb_data_pos = 0;',
             'static void cb_read_item(cb_var *target);',
             'static void cb_restore_line(uint16_t target);');
@@ -5797,7 +5841,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -5815,6 +5859,7 @@ typedef long double cb_real;
             numeric +
             platform +
             '\n' +
+            (parser.hasEval ? evalPrelude : '') +
             runtime.replace(/\blong double\b/g, 'cb_real') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +

@@ -1918,6 +1918,9 @@ static void cb_err_exit_call(cb_call_frame *frame) {
 static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
     cb_err_frame *target = cb_err_top;
     if (!target || target->disabled || code <= 0) return;
+#ifdef CB_HAS_EVAL
+    cb_eval_window = 0; /* an error ends the statement that could read EVAL's accumulator */
+#endif
     cb_err_code = code;
 #ifdef CB_HAS_LIBRARIES
     /* bbmain.c report()/setlin(): a library record has line 0 and the
