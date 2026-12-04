@@ -206,7 +206,8 @@ binding refusal.
   for arm-none-eabi-gcc on this machine; unrelated). The third was
   `compiler-raw-memory-core`'s expectation that `^PROCa` is refused; it now
   compiles, the expectation was removed and the file passes 42/42.
-- Native and WASM parity files touched by this branch, run directly:
-  `compiler-indirect-call`, `compiler-library-linkage`, `compiler-definition`
-  and their WASM counterparts plus `compiler-indirect-call-wasm`: 34/34, and
-  the indirect-call native/core files under ASan+UBSan: 40/40.
+- Parity files touched by this branch, run directly:
+  `compiler-library-linkage`, `compiler-definition`, their WASM
+  counterparts and `compiler-indirect-call-wasm`: 34/34;
+  `compiler-indirect-call` (native) and `compiler-indirect-call-core` under
+  ASan+UBSan (`CRISP_BASIC_TEST_ASAN=1`): 40/40.
