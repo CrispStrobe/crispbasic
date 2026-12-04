@@ -66,7 +66,7 @@ async function fixtures() {
         return {name: id, source: matches[0].source, expected: latin1(matches[0].output)};
     }));
     const inlineIfIds = ['inline-if-skipped-call', 'inline-if-return-array', 'chain-guard-order', 'chain-return-frame',
-        ...(options.errorTrapping ? ['inline-if-error-copyback', 'chain-error-copyback'] : [])];
+        ...(options.errorTrapping ? ['inline-if-error-copyback', 'chain-error-copyback', 'chain-gosub-local-copyback'] : [])];
     common.push(...inlineIfIds.map(id => {
         const matches = inlineIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
         assert.equal(matches.length, 1, 'required independent continued inline-IF anchor: ' + id);
@@ -110,7 +110,7 @@ async function fingerprintSources() {
         'tests/fixtures/board-profile-cases.mjs', 'tests/fixtures/compiler-wasm-runner.mjs',
         'tests/compiler-consuming-value-cases.mjs', 'tests/compiler-struct-numeric-cases.mjs',
         'tests/compiler-block-if-continuation-cases.mjs', 'tests/compiler-inline-if-continuation-cases.mjs',
-        'tests/compiler-chained-if-cases.mjs'];
+        'tests/compiler-chained-if-cases.mjs', 'tests/compiler-gosub-return-cases.mjs'];
     async function walk(relative) {
         for (const entry of await readdir(path.join(root, relative), {withFileTypes: true})) {
             const name = relative + '/' + entry.name;
@@ -149,7 +149,7 @@ function checkResult(result, fixture, route) {
 
 const sourceInputs = await fingerprintSources();
 const expectedFixtures = await fixtures();
-assert.equal(expectedFixtures.length, options.errorTrapping ? 62 : 44,
+assert.equal(expectedFixtures.length, options.errorTrapping ? 64 : 44,
     'all existing applications and the explicitly requested error-handler programs are required');
 let manifest;
 if (options.reuse) {
