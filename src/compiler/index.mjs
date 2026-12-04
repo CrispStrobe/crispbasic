@@ -5,6 +5,8 @@ import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
+import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
+    parseRawStore, parseRawDim, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 
@@ -592,6 +594,8 @@ function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
+    if (node.kind === 'raw-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
+    if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (['builtin', 'variable', 'struct-member', 'graphics-value'].includes(node.kind))
@@ -676,6 +680,7 @@ class Parser {
         // the route's exact reason for refusing them.
         this.memoryRefusal = memoryRefusal;
         this.memoryToken = null;
+        this.rawMemoryToken = null;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -1066,6 +1071,10 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
+        if (!this.dataExpression && t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
+            return parsePtr(this);
+        if (!this.dataExpression && t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawUnary(this);
+        if (!this.dataExpression && t.kind === 'operator' && t.value === '^') return parseAddressOf(this);
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && (this.take('OPENIN') || this.take('OPENOUT') || this.take('OPENUP'))) {
@@ -1218,7 +1227,8 @@ class Parser {
                     ? this.callArgument() : this.expression()) : [];
             if (!this.dataExpression && t.value.startsWith('FN'))
                 return {kind: 'call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
-            return {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
+            const variable = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
+            return this.dataExpression ? variable : parseRawInfix(this, variable);
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
         // malformed primary in the expression so earlier reads/arithmetic
@@ -1521,6 +1531,11 @@ class Parser {
             (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
+        if (t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(') {
+            admitRawMemory(this, t, 'PTR() assignment');
+            this.error('PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed',
+                t, 'unsupported-raw-memory');
+        }
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
         if (this.allowFileIO && this.take('CLOSE')) {
@@ -1561,6 +1576,7 @@ class Parser {
             this.error(this.memoryRefusal ?? 'PAGE assignment relocates the interpreter\'s program; hosted memory profile 1 keeps PAGE fixed',
                 t, 'unsupported-memory-profile');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
+        if (t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawStore(this, parseRawUnary(this), t);
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
                 'assembler, indirection, dynamic variables and OS commands are forbidden',
@@ -1969,6 +1985,10 @@ class Parser {
                     continue;
                 }
                 const v = this.variable();
+                if (!v.indices && !this.endStatement() && !this.is(',')) {
+                    variables.push(parseRawDim(this, v));
+                    continue;
+                }
                 if (!v.indices)
                     this.error(
                         'DIM raw memory and dynamic variables are forbidden',
@@ -1992,7 +2012,18 @@ class Parser {
             }
             const variables = [];
             do {
+                if (!isPrivate && this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
+                    variables.push({kind: 'raw-local', target: parseRawUnary(this), t: this.token});
+                    continue;
+                }
                 const v = this.variable(false, true, true, true);
+                if (!isPrivate && v.kind === 'variable') {
+                    const infix = parseRawInfix(this, v);
+                    if (infix !== v) {
+                        variables.push({kind: 'raw-local', target: infix, t: v.t});
+                        continue;
+                    }
+                }
                 if (v.kind === 'struct-ref') {
                     if (v.baseIndices || v.path.length)
                         this.error(`${t.value} structure declarations must use plain name{}`, v.t, 'syntax');
@@ -2007,10 +2038,10 @@ class Parser {
                     variables.push(v);
                 }
             } while (this.take(','));
-            if (variables.some((v) => v.indices?.length))
+            if (variables.some((v) => v.kind !== 'raw-local' && v.indices?.length))
                 this.error(`${t.value} array declarations must use empty (); array-element bindings are outside the compiled subset`, t, 'syntax');
             for (const variable of variables)
-                if (variable.indices !== null) this.localizedArrays.add(variable.name);
+                if (variable.kind !== 'raw-local' && variable.indices !== null) this.localizedArrays.add(variable.name);
             if (isPrivate) this.hasPrivateBindings = true;
             return {kind: isPrivate ? 'private' : 'local', variables, t};
         }
@@ -2177,6 +2208,10 @@ class Parser {
         this.take('LET');
         if (this.token.kind === 'name' || this.is('TIME')) {
             const variable = this.variable(true, true, true);
+            if (variable.kind === 'variable') {
+                const infix = parseRawInfix(this, variable);
+                if (infix !== variable) return parseRawStore(this, infix, t);
+            }
             if (variable.kind === 'struct-ref') {
                 this.expect('=');
                 const source = this.parseStructRef();
@@ -2400,6 +2435,8 @@ class Generator {
     mayWriteString(node, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
+        // A raw store can decode into any variable whose address was taken.
+        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
@@ -2420,6 +2457,7 @@ class Generator {
     mayWriteScalar(node, name, seen = new Set()) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayWriteScalar(value, name, seen));
+        if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind)) return true;
         const same = variable => variable?.name === name && variable.indices === null;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
@@ -2546,7 +2584,7 @@ class Generator {
         return name;
     }
     pointer(variable, {owners = null, onOwner = null, createArray = false, readArray = false,
-        missingArrayError = 'no such variable'} = {}) {
+        missingArrayError = 'no such variable', arrayOut = null} = {}) {
         if (variable.kind === 'struct-member') {
             const slot = this.structSlotPtr(variable);
             if (variable.indices === null) {
@@ -2581,6 +2619,7 @@ class Generator {
         // SWAP global arrays; its caller still addresses the original storage.
         const arr = this.fresh('array'), index = this.fresh('index');
         this.emit(`cb_array ${arr} = cb_array_snapshot(&${name});`);
+        if (arrayOut) arrayOut.array = arr;
         if (owners) {
             this.emit(`${arr} = cb_copy_array(&${arr});`);
             owners.push(arr);
@@ -2700,6 +2739,10 @@ class Generator {
                 return this.temp(`cb_get(${this.pointer(e, {readArray: true})})`);
             case 'memory-value':
                 return this.temp(`cb_integer_value(${e.name === 'PAGE' ? 'cb_memory_page()' : 'cb_memory_himem_value()'})`);
+            case 'raw-peek':
+            case 'raw-address':
+            case 'raw-ptr':
+                return rawExpression(this, e);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -3656,6 +3699,10 @@ class Generator {
                         if (pending) this.emit(`${owner}.kind = 0; cb_pending_top = ${pending}.prev;`);
                         continue;
                     }
+                    if (v.kind === 'raw-dim') {
+                        rawDim(this, v);
+                        continue;
+                    }
                     const name = this.name(v);
                     this.markArrayName(name);
                     const dims = v.indices.map(x => {
@@ -3671,6 +3718,10 @@ class Generator {
             case 'local':
                 if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 for (const v of s.variables) {
+                    if (v.kind === 'raw-local') {
+                        rawLocal(this, v);
+                        continue;
+                    }
                     if (v.kind === 'struct-var') {
                         this.emit(`cb_local_struct(&cb_scope, &${this.structName(v.name)});`);
                         continue;
@@ -3742,6 +3793,9 @@ class Generator {
                 this.emit(`cb_file_bput(${ch}, ${val}, ${s.noNewline ? 1 : 0});`);
                 break;
             }
+            case 'raw-store':
+                rawStore(this, s);
+                break;
             case 'himem-set': {
                 const value = this.expression(s.value);
                 this.emit(`cb_memory_set_himem(cb_as_int64(${value}));`);
@@ -4296,6 +4350,7 @@ class Generator {
                         `{.scalar = {${slot.kind}, 0, {0, 0, NULL, 1, 0}}}}`) + ','),
                 '};', `static cb_private_site ${site} = {0, ${slots.length}, ${site}_slots};`);
         }
+        if (this.parser.rawMemoryToken) declarations.push(rawStaticBindings(this));
         declarations.push('static size_t cb_data_pos = 0;',
             'static void cb_read_item(cb_var *target);',
             'static void cb_restore_line(uint16_t target);');
@@ -4422,7 +4477,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -4443,6 +4498,7 @@ typedef long double cb_real;
             runtime.replace(/\blong double\b/g, 'cb_real') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
+            (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
@@ -4458,6 +4514,7 @@ typedef long double cb_real;
             ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.memoryToken ? {memoryProfile: 1} : {}),
+            ...(parser.rawMemoryToken ? {rawMemory: true} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length

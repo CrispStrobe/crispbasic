@@ -11,7 +11,7 @@ const program = [
     'IF @platform% AND 7 THEN',
     'PRINT A%',
     'ENDIF',
-    'B% = ?A% + 1 : PRINT B%',
+    'B% = EVAL("1") + 1 : PRINT B%',
     '*TEMPO 3',
     'PROCmissing',
     'END'
