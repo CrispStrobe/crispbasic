@@ -22,7 +22,7 @@
   },
   {
    "path": "src/compiler/index.mjs",
-   "sha256": "fcf24897cff720ed2081617b689217304018c21c3606ed35684b9b9d194901cb"
+   "sha256": "9adad2f40fe93004a59fdd07c4d478855f6485ba2b3aca03ee8ceb7f9227ed67"
   },
   {
    "path": "src/detokenize.mjs",
@@ -135,15 +135,14 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 829,
+     "diagnostics": 764,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 374,
-     "missingVsNative": 11,
+     "notOnNative": 308,
+     "missingVsNative": 10,
      "notOnNativeByMessage": {
       "unsupported-memory-profile: PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range": 2,
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 61,
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 66,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 65,
       "unsupported-file-io: file I/O is outside the compiled subset; use the interpreter or bundle": 141,
       "unsupported-graphics-form: compiled GET and GET$ support keyboard and screen queries only; file forms are outside this interface": 11,
@@ -6685,17 +6684,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 43,
-       "column": 17,
-       "basicLine": 43,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -6727,17 +6715,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 51,
-       "column": 17,
-       "basicLine": 51,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -6829,25 +6806,14 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
+       "code": "undefined-procedure",
+       "message": "undefined FN_sortinit",
        "line": 149,
-       "column": 1,
+       "column": 10,
        "basicLine": 149,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 152,
-       "column": 36,
-       "basicLine": 152,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "group": "library PROC/FN (needs INSTALL)",
+       "key": "FN_sortinit [sortlib]",
+       "phase": "P20-C4"
       },
       {
        "stage": "parse",
@@ -6858,17 +6824,6 @@
        "basicLine": 152,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 152,
-       "column": 55,
-       "basicLine": 152,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -8335,28 +8290,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1379,
-       "column": 15,
-       "basicLine": 1379,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1401,
-       "column": 1,
-       "basicLine": 1401,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -8387,17 +8320,6 @@
        "basicLine": 1405,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1406,
-       "column": 1,
-       "basicLine": 1406,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -8423,28 +8345,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1440,
-       "column": 11,
-       "basicLine": 1440,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1449,
-       "column": 1,
-       "basicLine": 1449,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -8475,17 +8375,6 @@
        "basicLine": 1453,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1454,
-       "column": 1,
-       "basicLine": 1454,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -8874,17 +8763,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1698,
-       "column": 19,
-       "basicLine": 1698,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -8973,17 +8851,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1718,
-       "column": 41,
-       "basicLine": 1718,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -9028,17 +8895,6 @@
        "phase": "P20-C4"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1744,
-       "column": 1,
-       "basicLine": 1744,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -9072,17 +8928,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1750,
-       "column": 1,
-       "basicLine": 1750,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -9102,39 +8947,6 @@
        "basicLine": 1753,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1754,
-       "column": 1,
-       "basicLine": 1754,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1785,
-       "column": 15,
-       "basicLine": 1785,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1793,
-       "column": 1,
-       "basicLine": 1793,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -9171,17 +8983,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1799,
-       "column": 1,
-       "basicLine": 1799,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -9201,17 +9002,6 @@
        "basicLine": 1805,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1806,
-       "column": 1,
-       "basicLine": 1806,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -9644,17 +9434,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2004,
-       "column": 39,
-       "basicLine": 2004,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
@@ -9751,17 +9530,6 @@
        "basicLine": 2037,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2046,
-       "column": 1,
-       "basicLine": 2046,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -12889,28 +12657,6 @@
        "phase": "P20-C4"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3882,
-       "column": 19,
-       "basicLine": 3882,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3886,
-       "column": 1,
-       "basicLine": 3886,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -12955,28 +12701,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3905,
-       "column": 1,
-       "basicLine": 3905,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3913,
-       "column": 11,
-       "basicLine": 3913,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -12985,28 +12709,6 @@
        "basicLine": 3929,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3947,
-       "column": 27,
-       "basicLine": 3947,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3952,
-       "column": 1,
-       "basicLine": 3952,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13029,17 +12731,6 @@
        "basicLine": 3953,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3953,
-       "column": 26,
-       "basicLine": 3953,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13098,17 +12789,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 3990,
-       "column": 1,
-       "basicLine": 3990,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13143,17 +12823,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4012,
-       "column": 38,
-       "basicLine": 4012,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined FN_lower",
        "line": 4024,
@@ -13175,28 +12844,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4065,
-       "column": 11,
-       "basicLine": 4065,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4066,
-       "column": 1,
-       "basicLine": 4066,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13205,28 +12852,6 @@
        "basicLine": 4066,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4066,
-       "column": 17,
-       "basicLine": 4066,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4067,
-       "column": 19,
-       "basicLine": 4067,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13263,17 +12888,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4074,
-       "column": 1,
-       "basicLine": 4074,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13285,50 +12899,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4075,
-       "column": 16,
-       "basicLine": 4075,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4076,
-       "column": 15,
-       "basicLine": 4076,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4081,
-       "column": 11,
-       "basicLine": 4081,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4082,
-       "column": 1,
-       "basicLine": 4082,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13337,28 +12907,6 @@
        "basicLine": 4082,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4082,
-       "column": 17,
-       "basicLine": 4082,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4083,
-       "column": 19,
-       "basicLine": 4083,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13395,17 +12943,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4090,
-       "column": 1,
-       "basicLine": 4090,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13414,28 +12951,6 @@
        "basicLine": 4090,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4091,
-       "column": 16,
-       "basicLine": 4091,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4092,
-       "column": 15,
-       "basicLine": 4092,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13505,28 +13020,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4141,
-       "column": 7,
-       "basicLine": 4141,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4142,
-       "column": 1,
-       "basicLine": 4142,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13535,28 +13028,6 @@
        "basicLine": 4142,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4142,
-       "column": 17,
-       "basicLine": 4142,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4143,
-       "column": 7,
-       "basicLine": 4143,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13579,28 +13050,6 @@
        "basicLine": 4144,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4151,
-       "column": 11,
-       "basicLine": 4151,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4153,
-       "column": 5,
-       "basicLine": 4153,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -13648,28 +13097,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4162,
-       "column": 11,
-       "basicLine": 4162,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4166,
-       "column": 1,
-       "basicLine": 4166,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -13678,17 +13105,6 @@
        "basicLine": 4166,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4168,
-       "column": 1,
-       "basicLine": 4168,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -14121,28 +13537,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4533,
-       "column": 47,
-       "basicLine": 4533,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4535,
-       "column": 23,
-       "basicLine": 4535,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-file-io",
        "message": "file I/O is outside the compiled subset; use the interpreter or bundle",
@@ -14242,17 +13636,6 @@
        "phase": "P20-C5"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4596,
-       "column": 29,
-       "basicLine": 4596,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-file-io",
        "message": "file I/O is outside the compiled subset; use the interpreter or bundle",
@@ -14264,17 +13647,6 @@
        "phase": "P20-C5"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4613,
-       "column": 1,
-       "basicLine": 4613,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -14284,17 +13656,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4621,
-       "column": 41,
-       "basicLine": 4621,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -14317,50 +13678,6 @@
        "group": "library PROC/FN (needs INSTALL)",
        "key": "PROC_setptr [dlglib]",
        "phase": "P20-C4"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4626,
-       "column": 14,
-       "basicLine": 4626,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4630,
-       "column": 14,
-       "basicLine": 4630,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4637,
-       "column": 1,
-       "basicLine": 4637,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4650,
-       "column": 37,
-       "basicLine": 4650,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -14448,17 +13765,6 @@
        "basicLine": 4677,
        "group": "interpreter memory / raw layout",
        "key": "structure raw memory addresses are unsupported",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4700,
-       "column": 1,
-       "basicLine": 4700,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -14734,28 +14040,6 @@
        "basicLine": 4758,
        "group": "system variable read",
        "key": "@vdu%",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4764,
-       "column": 10,
-       "basicLine": 4764,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 4766,
-       "column": 5,
-       "basicLine": 4766,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -15775,7 +15059,7 @@
       {
        "group": "library PROC/FN (needs INSTALL)",
        "phase": "P20-C4",
-       "count": 299,
+       "count": 300,
        "keys": [
         {
          "key": "PROC_button [dlglib]",
@@ -16513,6 +15797,18 @@
          }
         },
         {
+         "key": "FN_sortinit [sortlib]",
+         "count": 1,
+         "lines": [
+          "149:10"
+         ],
+         "example": {
+          "line": 149,
+          "code": "undefined-procedure",
+          "message": "undefined FN_sortinit"
+         }
+        },
+        {
          "key": "FN_upos [utf8lib]",
          "count": 1,
          "lines": [
@@ -17219,90 +16515,6 @@
           "line": 17,
           "code": "unsupported-memory-profile",
           "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range"
-         }
-        }
-       ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 66,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 66,
-         "lines": [
-          "43:17",
-          "51:17",
-          "149:1",
-          "152:36",
-          "152:55",
-          "1379:15",
-          "1401:1",
-          "1406:1",
-          "1440:11",
-          "1449:1",
-          "1454:1",
-          "1698:19",
-          "1718:41",
-          "1744:1",
-          "1750:1",
-          "1754:1",
-          "1785:15",
-          "1793:1",
-          "1799:1",
-          "1806:1",
-          "2004:39",
-          "2046:1",
-          "3882:19",
-          "3886:1",
-          "3905:1",
-          "3913:11",
-          "3947:27",
-          "3952:1",
-          "3953:26",
-          "3990:1",
-          "4012:38",
-          "4065:11",
-          "4066:1",
-          "4066:17",
-          "4067:19",
-          "4074:1",
-          "4075:16",
-          "4076:15",
-          "4081:11",
-          "4082:1",
-          "4082:17",
-          "4083:19",
-          "4090:1",
-          "4091:16",
-          "4092:15",
-          "4141:7",
-          "4142:1",
-          "4142:17",
-          "4143:7",
-          "4151:11",
-          "4153:5",
-          "4162:11",
-          "4166:1",
-          "4168:1",
-          "4533:47",
-          "4535:23",
-          "4596:29",
-          "4613:1",
-          "4621:41",
-          "4626:14",
-          "4630:14",
-          "4637:1",
-          "4650:37",
-          "4700:1",
-          "4764:10",
-          "4766:5"
-         ],
-         "example": {
-          "line": 43,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
          }
         }
        ]
@@ -19505,14 +18717,13 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 378,
+     "diagnostics": 328,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 266,
-     "missingVsNative": 6,
+     "notOnNative": 215,
+     "missingVsNative": 5,
      "notOnNativeByMessage": {
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 47,
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 51,
       "unsupported-system-variable: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 2,
       "unsupported-file-io: file I/O is outside the compiled subset; use the interpreter or bundle": 63,
       "unsupported-memory-profile: address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 6,
@@ -21365,14 +20576,14 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
+       "code": "undefined-procedure",
+       "message": "undefined FN_sortinit",
        "line": 36,
-       "column": 1,
+       "column": 10,
        "basicLine": 36,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "group": "library PROC/FN (needs INSTALL)",
+       "key": "FN_sortinit [sortlib]",
+       "phase": "P20-C4"
       },
       {
        "stage": "parse",
@@ -21394,17 +20605,6 @@
        "basicLine": 37,
        "group": "system variable assignment",
        "key": "@oy%",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 39,
-       "column": 1,
-       "basicLine": 39,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -21705,17 +20905,6 @@
        "phase": "P20-C3"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 335,
-       "column": 11,
-       "basicLine": 335,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "forbidden-feature",
        "message": "EVAL requires run-time parsing",
@@ -21747,17 +20936,6 @@
        "group": "library PROC/FN (needs INSTALL)",
        "key": "FN_instrr [stringlib]",
        "phase": "P20-C4"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 353,
-       "column": 5,
-       "basicLine": 353,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -21879,17 +21057,6 @@
        "group": "CHAIN/RUN",
        "key": "CHAIN",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 378,
-       "column": 39,
-       "basicLine": 378,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -22057,17 +21224,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 492,
-       "column": 1,
-       "basicLine": 492,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -22098,17 +21254,6 @@
        "basicLine": 495,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 496,
-       "column": 1,
-       "basicLine": 496,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -22134,17 +21279,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 514,
-       "column": 1,
-       "basicLine": 514,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -22175,17 +21309,6 @@
        "basicLine": 517,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 518,
-       "column": 1,
-       "basicLine": 518,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -22915,17 +22038,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1187,
-       "column": 4,
-       "basicLine": 1187,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -22948,17 +22060,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1189,
-       "column": 28,
-       "basicLine": 1189,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -22979,28 +22080,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1196,
-       "column": 19,
-       "basicLine": 1196,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1204,
-       "column": 1,
-       "basicLine": 1204,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -23036,17 +22115,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1209,
-       "column": 1,
-       "basicLine": 1209,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23066,17 +22134,6 @@
        "basicLine": 1213,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1214,
-       "column": 1,
-       "basicLine": 1214,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23133,17 +22190,6 @@
        "group": "file I/O",
        "key": "CLOSE",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1251,
-       "column": 27,
-       "basicLine": 1251,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -23278,17 +22324,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1275,
-       "column": 4,
-       "basicLine": 1275,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23297,17 +22332,6 @@
        "basicLine": 1275,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1287,
-       "column": 1,
-       "basicLine": 1287,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23344,17 +22368,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1293,
-       "column": 1,
-       "basicLine": 1293,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23374,17 +22387,6 @@
        "basicLine": 1296,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1297,
-       "column": 1,
-       "basicLine": 1297,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23408,17 +22410,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1384,
-       "column": 6,
-       "basicLine": 1384,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -23575,17 +22566,6 @@
        "phase": "P20-C4"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1632,
-       "column": 35,
-       "basicLine": 1632,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23594,17 +22574,6 @@
        "basicLine": 1636,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1642,
-       "column": 5,
-       "basicLine": 1642,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23762,28 +22731,6 @@
        "phase": "P20-C5"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1706,
-       "column": 15,
-       "basicLine": 1706,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1710,
-       "column": 1,
-       "basicLine": 1710,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23828,28 +22775,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1728,
-       "column": 1,
-       "basicLine": 1728,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1734,
-       "column": 11,
-       "basicLine": 1734,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23858,28 +22783,6 @@
        "basicLine": 1749,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1766,
-       "column": 19,
-       "basicLine": 1766,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1770,
-       "column": 1,
-       "basicLine": 1770,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23902,17 +22805,6 @@
        "basicLine": 1771,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1771,
-       "column": 26,
-       "basicLine": 1771,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -23971,17 +22863,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1804,
-       "column": 1,
-       "basicLine": 1804,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -23990,17 +22871,6 @@
        "basicLine": 1813,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1814,
-       "column": 30,
-       "basicLine": 1814,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -24015,28 +22885,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1869,
-       "column": 11,
-       "basicLine": 1869,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1870,
-       "column": 1,
-       "basicLine": 1870,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -24045,28 +22893,6 @@
        "basicLine": 1870,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1870,
-       "column": 17,
-       "basicLine": 1870,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1871,
-       "column": 19,
-       "basicLine": 1871,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -24125,28 +22951,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1884,
-       "column": 7,
-       "basicLine": 1884,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1885,
-       "column": 1,
-       "basicLine": 1885,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -24155,28 +22959,6 @@
        "basicLine": 1885,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1885,
-       "column": 17,
-       "basicLine": 1885,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1886,
-       "column": 7,
-       "basicLine": 1886,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -24202,28 +22984,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1894,
-       "column": 11,
-       "basicLine": 1894,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1895,
-       "column": 1,
-       "basicLine": 1895,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -24232,28 +22992,6 @@
        "basicLine": 1895,
        "group": "interpreter memory / raw layout",
        "key": "PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1895,
-       "column": 17,
-       "basicLine": 1895,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 1896,
-       "column": 7,
-       "basicLine": 1896,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -24961,17 +23699,6 @@
        "phase": "P20-C5"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2377,
-       "column": 11,
-       "basicLine": 2377,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -25093,17 +23820,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2392,
-       "column": 1,
-       "basicLine": 2392,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -25112,17 +23828,6 @@
        "basicLine": 2392,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2392,
-       "column": 19,
-       "basicLine": 2392,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -25280,17 +23985,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2410,
-       "column": 4,
-       "basicLine": 2410,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -25300,28 +23994,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2414,
-       "column": 4,
-       "basicLine": 2414,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2416,
-       "column": 4,
-       "basicLine": 2416,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -25344,17 +24016,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 2423,
-       "column": 4,
-       "basicLine": 2423,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -25956,75 +24617,6 @@
        ]
       },
       {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 51,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 51,
-         "lines": [
-          "36:1",
-          "39:1",
-          "335:11",
-          "353:5",
-          "378:39",
-          "492:1",
-          "496:1",
-          "514:1",
-          "518:1",
-          "1187:4",
-          "1189:28",
-          "1196:19",
-          "1204:1",
-          "1209:1",
-          "1214:1",
-          "1251:27",
-          "1275:4",
-          "1287:1",
-          "1293:1",
-          "1297:1",
-          "1384:6",
-          "1632:35",
-          "1642:5",
-          "1706:15",
-          "1710:1",
-          "1728:1",
-          "1734:11",
-          "1766:19",
-          "1770:1",
-          "1771:26",
-          "1804:1",
-          "1814:30",
-          "1869:11",
-          "1870:1",
-          "1870:17",
-          "1871:19",
-          "1884:7",
-          "1885:1",
-          "1885:17",
-          "1886:7",
-          "1894:11",
-          "1895:1",
-          "1895:17",
-          "1896:7",
-          "2377:11",
-          "2392:1",
-          "2392:19",
-          "2410:4",
-          "2414:4",
-          "2416:4",
-          "2423:4"
-         ],
-         "example": {
-          "line": 36,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: unsupported-sys-call",
        "phase": "unassigned",
        "count": 47,
@@ -26188,7 +24780,7 @@
       {
        "group": "library PROC/FN (needs INSTALL)",
        "phase": "P20-C4",
-       "count": 16,
+       "count": 17,
        "keys": [
         {
          "key": "FN_lower [stringlib]",
@@ -26237,6 +24829,18 @@
           "line": 300,
           "code": "undefined-procedure",
           "message": "undefined FN_trim"
+         }
+        },
+        {
+         "key": "FN_sortinit [sortlib]",
+         "count": 1,
+         "lines": [
+          "36:10"
+         ],
+         "example": {
+          "line": 36,
+          "code": "undefined-procedure",
+          "message": "undefined FN_sortinit"
          }
         }
        ]
@@ -27841,13 +26445,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 12,
+     "diagnostics": 8,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 12,
+     "notOnNative": 8,
      "missingVsNative": 0,
      "notOnNativeByMessage": {
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 4,
       "unsupported-memory-profile: PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 4,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 4
      }
@@ -27866,28 +26469,6 @@
      "fatal": null,
      "masked": [],
      "diagnostics": [
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 41,
-       "column": 7,
-       "basicLine": 42,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 42,
-       "column": 5,
-       "basicLine": 43,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
       {
        "stage": "parse",
        "code": "unsupported-memory-profile",
@@ -27930,28 +26511,6 @@
        "basicLine": 44,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 48,
-       "column": 7,
-       "basicLine": 49,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 49,
-       "column": 5,
-       "basicLine": 50,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -28036,28 +26595,6 @@
          }
         }
        ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 4,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 4,
-         "lines": [
-          "41:7",
-          "42:5",
-          "48:7",
-          "49:5"
-         ],
-         "example": {
-          "line": 41,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
-         }
-        }
-       ]
       }
      ]
     }
@@ -28127,23 +26664,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 15,
-     "fatal": {
-      "stage": "fatal",
-      "code": "target-precision",
-      "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "line": 29,
-      "column": 15,
-      "basicLine": 30,
-      "group": "64-bit integer (%%) on binary64 route",
-      "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "phase": "P20-C2"
-     },
+     "diagnostics": 11,
+     "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 15,
+     "notOnNative": 11,
      "missingVsNative": 3,
      "notOnNativeByMessage": {
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 4,
       "unsupported-memory-profile: PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 4,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 7
      }
@@ -28233,41 +26759,9 @@
     },
     "wasm32-wasi/binary64": {
      "route": "wasm32-wasi/binary64",
-     "fatal": {
-      "stage": "fatal",
-      "code": "target-precision",
-      "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "line": 29,
-      "column": 15,
-      "basicLine": 30,
-      "group": "64-bit integer (%%) on binary64 route",
-      "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "phase": "P20-C2"
-     },
+     "fatal": null,
      "masked": [],
      "diagnostics": [
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 5,
-       "column": 7,
-       "basicLine": 6,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 6,
-       "column": 5,
-       "basicLine": 7,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
       {
        "stage": "parse",
        "code": "unsupported-memory-profile",
@@ -28310,28 +26804,6 @@
        "basicLine": 8,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 13,
-       "column": 7,
-       "basicLine": 14,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 14,
-       "column": 5,
-       "basicLine": 15,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -28452,28 +26924,6 @@
          }
         }
        ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 4,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 4,
-         "lines": [
-          "5:7",
-          "6:5",
-          "13:7",
-          "14:5"
-         ],
-         "example": {
-          "line": 5,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
-         }
-        }
-       ]
       }
      ]
     }
@@ -28543,15 +26993,14 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 25,
+     "diagnostics": 17,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 19,
+     "notOnNative": 11,
      "missingVsNative": 2,
      "notOnNativeByMessage": {
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 10,
-      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1,
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 8
+      "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 1
      }
     }
    ],
@@ -28812,28 +27261,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 6,
-       "column": 23,
-       "basicLine": 7,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 6,
-       "column": 55,
-       "basicLine": 7,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -28922,28 +27349,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 17,
-       "column": 63,
-       "basicLine": 18,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 22,
-       "column": 1,
-       "basicLine": 23,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -28952,17 +27357,6 @@
        "basicLine": 26,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 27,
-       "column": 1,
-       "basicLine": 28,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -29008,39 +27402,6 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 34,
-       "column": 38,
-       "basicLine": 35,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 35,
-       "column": 30,
-       "basicLine": 36,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 36,
-       "column": 30,
-       "basicLine": 37,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       }
      ],
      "groups": [
@@ -29080,32 +27441,6 @@
           "line": 6,
           "code": "unsupported-memory-profile",
           "message": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
-         }
-        }
-       ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 8,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 8,
-         "lines": [
-          "6:23",
-          "6:55",
-          "17:63",
-          "22:1",
-          "27:1",
-          "34:38",
-          "35:30",
-          "36:30"
-         ],
-         "example": {
-          "line": 6,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
          }
         }
        ]
@@ -29315,23 +27650,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 401,
-     "fatal": {
-      "stage": "fatal",
-      "code": "target-precision",
-      "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "line": 494,
-      "column": 39,
-      "basicLine": 495,
-      "group": "64-bit integer (%%) on binary64 route",
-      "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "phase": "P20-C2"
-     },
+     "diagnostics": 434,
+     "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 157,
-     "missingVsNative": 115,
+     "notOnNative": 116,
+     "missingVsNative": 41,
      "notOnNativeByMessage": {
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 41,
       "unsupported-memory-profile: DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 12,
       "unsupported-memory-profile: PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range": 49,
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 17,
@@ -34042,30 +32366,9 @@
     },
     "wasm32-wasi/binary64": {
      "route": "wasm32-wasi/binary64",
-     "fatal": {
-      "stage": "fatal",
-      "code": "target-precision",
-      "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "line": 494,
-      "column": 39,
-      "basicLine": 495,
-      "group": "64-bit integer (%%) on binary64 route",
-      "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-      "phase": "P20-C2"
-     },
+     "fatal": null,
      "masked": [],
      "diagnostics": [
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 32,
-       "column": 7,
-       "basicLine": 33,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
       {
        "stage": "parse",
        "code": "unsupported-memory-profile",
@@ -34075,17 +32378,6 @@
        "basicLine": 35,
        "group": "interpreter memory / raw layout",
        "key": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 34,
-       "column": 26,
-       "basicLine": 35,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -34142,17 +32434,6 @@
        "basicLine": 77,
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 80,
-       "column": 7,
-       "basicLine": 81,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -34234,17 +32515,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 96,
-       "column": 51,
-       "basicLine": 97,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @char is outside the compiled subset",
@@ -34253,28 +32523,6 @@
        "basicLine": 103,
        "group": "system variable read",
        "key": "@char{}",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 110,
-       "column": 1,
-       "basicLine": 111,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 112,
-       "column": 4,
-       "basicLine": 113,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -34291,50 +32539,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 114,
-       "column": 14,
-       "basicLine": 115,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 117,
-       "column": 51,
-       "basicLine": 118,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 119,
-       "column": 1,
-       "basicLine": 120,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 120,
-       "column": 1,
-       "basicLine": 121,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined PROC_setptr",
        "line": 123,
@@ -34347,36 +32551,15 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 124,
-       "column": 14,
-       "basicLine": 125,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 127,
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 129,
        "column": 1,
-       "basicLine": 128,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 128,
-       "column": 4,
-       "basicLine": 129,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "basicLine": 130,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -34391,25 +32574,15 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 139,
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 141,
        "column": 1,
-       "basicLine": 140,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 140,
-       "column": 4,
-       "basicLine": 141,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "basicLine": 142,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -34446,17 +32619,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 150,
-       "column": 13,
-       "basicLine": 151,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined PROC_setptr",
        "line": 154,
@@ -34488,17 +32650,6 @@
        "group": "language form: unsupported-restore-local",
        "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 159,
-       "column": 1,
-       "basicLine": 160,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -34550,25 +32701,15 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 184,
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 186,
        "column": 1,
-       "basicLine": 185,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 185,
-       "column": 4,
-       "basicLine": 186,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "basicLine": 187,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -34627,17 +32768,6 @@
        "phase": "P20-C3"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 206,
-       "column": 16,
-       "basicLine": 207,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "statement PROC is outside the compiled subset",
@@ -34647,28 +32777,6 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "PROC(ptr)(...)",
        "phase": "P20-C3"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 217,
-       "column": 1,
-       "basicLine": 218,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 218,
-       "column": 1,
-       "basicLine": 219,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -34695,36 +32803,15 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 226,
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 233,
        "column": 1,
-       "basicLine": 227,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 230,
-       "column": 1,
-       "basicLine": 231,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 232,
-       "column": 4,
-       "basicLine": 233,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "basicLine": 234,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -34738,6 +32825,18 @@
        "phase": "P20-C3"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 240,
+       "column": 1,
+       "basicLine": 241,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "unsupported expression FN",
@@ -34747,17 +32846,6 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "FN(ptr)(...)",
        "phase": "P20-C3"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 247,
-       "column": 4,
-       "basicLine": 248,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -34782,17 +32870,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 255,
-       "column": 1,
-       "basicLine": 256,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @char is outside the compiled subset",
@@ -34814,17 +32891,6 @@
        "key": "PROC_setptr",
        "phase": "secondary",
        "secondary": true
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 262,
-       "column": 1,
-       "basicLine": 263,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -34861,17 +32927,6 @@
        "phase": "P20-C3"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 273,
-       "column": 16,
-       "basicLine": 274,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "statement PROC is outside the compiled subset",
@@ -34884,36 +32939,15 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 274,
-       "column": 15,
-       "basicLine": 275,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 275,
-       "column": 14,
-       "basicLine": 276,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 287,
-       "column": 19,
-       "basicLine": 288,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 289,
+       "column": 1,
+       "basicLine": 290,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -34925,6 +32959,18 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "FN(ptr)(...)",
        "phase": "P20-C3"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 297,
+       "column": 1,
+       "basicLine": 298,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35006,17 +33052,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 356,
-       "column": 7,
-       "basicLine": 357,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined PROC_setptr",
        "line": 359,
@@ -35040,28 +33075,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 360,
-       "column": 1,
-       "basicLine": 361,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 362,
-       "column": 4,
-       "basicLine": 363,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined PROC_setptr",
        "line": 363,
@@ -35071,39 +33084,6 @@
        "key": "PROC_setptr",
        "phase": "secondary",
        "secondary": true
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 364,
-       "column": 4,
-       "basicLine": 365,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 364,
-       "column": 21,
-       "basicLine": 365,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 367,
-       "column": 18,
-       "basicLine": 368,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -35151,28 +33131,6 @@
       },
       {
        "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 377,
-       "column": 1,
-       "basicLine": 378,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 378,
-       "column": 1,
-       "basicLine": 379,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
        "code": "undefined-procedure",
        "message": "undefined PROC_setptr",
        "line": 381,
@@ -35182,17 +33140,6 @@
        "key": "PROC_setptr",
        "phase": "secondary",
        "secondary": true
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 382,
-       "column": 14,
-       "basicLine": 383,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "generate",
@@ -35560,6 +33507,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 501,
+       "column": 1,
+       "basicLine": 502,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35569,6 +33528,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 502,
+       "column": 1,
+       "basicLine": 503,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35692,6 +33663,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 551,
+       "column": 1,
+       "basicLine": 552,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35758,6 +33741,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 570,
+       "column": 1,
+       "basicLine": 571,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35802,6 +33797,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 583,
+       "column": 1,
+       "basicLine": 584,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35811,6 +33818,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 592,
+       "column": 1,
+       "basicLine": 593,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35824,6 +33843,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 600,
+       "column": 1,
+       "basicLine": 601,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35833,6 +33864,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 603,
+       "column": 1,
+       "basicLine": 604,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35857,6 +33900,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 608,
+       "column": 1,
+       "basicLine": 609,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "unsupported expression FN",
@@ -35866,6 +33921,18 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "FN(ptr)(...)",
        "phase": "P20-C3"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 618,
+       "column": 1,
+       "basicLine": 619,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35879,6 +33946,30 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 621,
+       "column": 1,
+       "basicLine": 622,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 627,
+       "column": 1,
+       "basicLine": 628,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35888,6 +33979,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 634,
+       "column": 1,
+       "basicLine": 635,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35901,6 +34004,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 641,
+       "column": 1,
+       "basicLine": 642,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35910,6 +34025,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 648,
+       "column": 1,
+       "basicLine": 649,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35923,6 +34050,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 655,
+       "column": 1,
+       "basicLine": 656,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35932,6 +34071,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 662,
+       "column": 1,
+       "basicLine": 663,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35945,6 +34096,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 669,
+       "column": 1,
+       "basicLine": 670,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35954,6 +34117,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 673,
+       "column": 1,
+       "basicLine": 674,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -35978,6 +34153,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 684,
+       "column": 1,
+       "basicLine": 685,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -35987,6 +34174,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 685,
+       "column": 1,
+       "basicLine": 686,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36022,6 +34221,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 701,
+       "column": 1,
+       "basicLine": 702,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -36033,6 +34244,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 733,
+       "column": 1,
+       "basicLine": 734,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -36042,6 +34265,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 734,
+       "column": 1,
+       "basicLine": 735,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36075,6 +34310,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 751,
+       "column": 1,
+       "basicLine": 752,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36220,6 +34467,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 867,
+       "column": 1,
+       "basicLine": 868,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -36229,6 +34488,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 868,
+       "column": 1,
+       "basicLine": 869,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36262,6 +34533,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 885,
+       "column": 1,
+       "basicLine": 886,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36594,6 +34877,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 943,
+       "column": 1,
+       "basicLine": 944,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -36603,6 +34898,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 944,
+       "column": 1,
+       "basicLine": 945,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36636,6 +34943,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 961,
+       "column": 1,
+       "basicLine": 962,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36858,6 +35177,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 991,
+       "column": 1,
+       "basicLine": 992,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "unsupported expression FN",
@@ -36878,6 +35209,30 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "FN(ptr)(...)",
        "phase": "P20-C3"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1000,
+       "column": 1,
+       "basicLine": 1001,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1003,
+       "column": 1,
+       "basicLine": 1004,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -36990,6 +35345,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1030,
+       "column": 1,
+       "basicLine": 1031,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -36999,6 +35366,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1031,
+       "column": 1,
+       "basicLine": 1032,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -37032,6 +35411,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1047,
+       "column": 1,
+       "basicLine": 1048,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -37089,6 +35480,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1097,
+       "column": 1,
+       "basicLine": 1098,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -37098,6 +35501,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1098,
+       "column": 1,
+       "basicLine": 1099,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -37131,6 +35546,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1114,
+       "column": 1,
+       "basicLine": 1115,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -37199,6 +35626,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1136,
+       "column": 1,
+       "basicLine": 1137,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -37208,6 +35647,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1137,
+       "column": 1,
+       "basicLine": 1138,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -37252,6 +35703,30 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1159,
+       "column": 1,
+       "basicLine": 1160,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1160,
+       "column": 1,
+       "basicLine": 1161,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38025,6 +36500,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1586,
+       "column": 1,
+       "basicLine": 1587,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38034,6 +36521,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1587,
+       "column": 1,
+       "basicLine": 1588,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38067,6 +36566,18 @@
        "group": "system variable assignment",
        "key": "@dlg",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1606,
+       "column": 1,
+       "basicLine": 1607,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38113,6 +36624,18 @@
        "phase": "P20-C3"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1672,
+       "column": 1,
+       "basicLine": 1673,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38122,6 +36645,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1683,
+       "column": 1,
+       "basicLine": 1684,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38135,6 +36670,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1693,
+       "column": 1,
+       "basicLine": 1694,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38146,6 +36693,30 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1694,
+       "column": 1,
+       "basicLine": 1695,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1707,
+       "column": 1,
+       "basicLine": 1708,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38155,6 +36726,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1708,
+       "column": 1,
+       "basicLine": 1709,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38201,6 +36784,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1721,
+       "column": 1,
+       "basicLine": 1722,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38210,6 +36805,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1722,
+       "column": 1,
+       "basicLine": 1723,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38256,6 +36863,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1735,
+       "column": 1,
+       "basicLine": 1736,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38265,6 +36884,18 @@
        "group": "interpreter memory / raw layout",
        "key": "PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1736,
+       "column": 1,
+       "basicLine": 1737,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38300,6 +36931,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1749,
+       "column": 1,
+       "basicLine": 1750,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -38331,6 +36974,18 @@
        "group": "interpreter memory / raw layout",
        "key": "DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1758,
+       "column": 1,
+       "basicLine": 1759,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38388,6 +37043,18 @@
        "phase": "P20-C2"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1776,
+       "column": 1,
+       "basicLine": 1777,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "assignment to system variable @dlg is outside the compiled subset",
@@ -38410,6 +37077,42 @@
        "phase": "P20-C3"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1792,
+       "column": 1,
+       "basicLine": 1793,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1793,
+       "column": 1,
+       "basicLine": 1794,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1796,
+       "column": 1,
+       "basicLine": 1797,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "assignment to system variable @dlg is outside the compiled subset",
@@ -38430,6 +37133,18 @@
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
        "phase": "P20-C2"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1802,
+       "column": 1,
+       "basicLine": 1803,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38465,6 +37180,30 @@
        "phase": "P20-C4"
       },
       {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1831,
+       "column": 1,
+       "basicLine": 1832,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1833,
+       "column": 1,
+       "basicLine": 1834,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
+      },
+      {
        "stage": "parse",
        "code": "unsupported-syntax",
        "message": "unsupported expression FN",
@@ -38485,6 +37224,18 @@
        "group": "indirect PROC/FN call through pointer",
        "key": "FN(ptr)(...)",
        "phase": "P20-C3"
+      },
+      {
+       "stage": "generate",
+       "code": "undefined-procedure",
+       "message": "undefined PROC_setptr",
+       "line": 1839,
+       "column": 1,
+       "basicLine": 1840,
+       "group": "secondary: own DEF was refused",
+       "key": "PROC_setptr",
+       "phase": "secondary",
+       "secondary": true
       },
       {
        "stage": "parse",
@@ -38657,6 +37408,128 @@
           "line": 1393,
           "code": "unsupported-system-variable",
           "message": "system variable @vdu is outside the compiled subset"
+         }
+        }
+       ]
+      },
+      {
+       "group": "secondary: own DEF was refused",
+       "phase": "secondary",
+       "count": 104,
+       "keys": [
+        {
+         "key": "PROC_setptr",
+         "count": 104,
+         "lines": [
+          "37:1",
+          "84:1",
+          "113:1",
+          "123:1",
+          "129:1",
+          "141:1",
+          "154:1",
+          "163:1",
+          "167:1",
+          "173:1",
+          "177:1",
+          "186:1",
+          "202:1",
+          "220:1",
+          "233:1",
+          "240:1",
+          "260:1",
+          "263:1",
+          "289:1",
+          "297:1",
+          "346:1",
+          "359:1",
+          "363:1",
+          "381:1",
+          "391:1",
+          "402:1",
+          "410:1",
+          "419:1",
+          "427:1",
+          "440:1",
+          "453:1",
+          "461:1",
+          "462:1",
+          "471:1",
+          "472:1",
+          "485:1",
+          "486:1",
+          "501:1",
+          "502:1",
+          "551:1",
+          "570:1",
+          "583:1",
+          "592:1",
+          "600:1",
+          "603:1",
+          "608:1",
+          "618:1",
+          "621:1",
+          "627:1",
+          "634:1",
+          "641:1",
+          "648:1",
+          "655:1",
+          "662:1",
+          "669:1",
+          "673:1",
+          "684:1",
+          "685:1",
+          "701:1",
+          "733:1",
+          "734:1",
+          "751:1",
+          "867:1",
+          "868:1",
+          "885:1",
+          "943:1",
+          "944:1",
+          "961:1",
+          "991:1",
+          "1000:1",
+          "1003:1",
+          "1030:1",
+          "1031:1",
+          "1047:1",
+          "1097:1",
+          "1098:1",
+          "1114:1",
+          "1136:1",
+          "1137:1",
+          "1159:1",
+          "1160:1",
+          "1586:1",
+          "1587:1",
+          "1606:1",
+          "1672:1",
+          "1683:1",
+          "1693:1",
+          "1694:1",
+          "1707:1",
+          "1708:1",
+          "1721:1",
+          "1722:1",
+          "1735:1",
+          "1736:1",
+          "1749:1",
+          "1758:1",
+          "1776:1",
+          "1792:1",
+          "1793:1",
+          "1796:1",
+          "1802:1",
+          "1831:1",
+          "1833:1",
+          "1839:1"
+         ],
+         "example": {
+          "line": 37,
+          "code": "undefined-procedure",
+          "message": "undefined PROC_setptr"
          }
         }
        ]
@@ -38921,113 +37794,6 @@
           "line": 191,
           "code": "unsupported-syntax",
           "message": "statement PROC is outside the compiled subset"
-         }
-        }
-       ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 41,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 41,
-         "lines": [
-          "32:7",
-          "34:26",
-          "80:7",
-          "96:51",
-          "110:1",
-          "112:4",
-          "114:14",
-          "117:51",
-          "119:1",
-          "120:1",
-          "124:14",
-          "127:1",
-          "128:4",
-          "139:1",
-          "140:4",
-          "150:13",
-          "159:1",
-          "184:1",
-          "185:4",
-          "206:16",
-          "217:1",
-          "218:1",
-          "226:1",
-          "230:1",
-          "232:4",
-          "247:4",
-          "255:1",
-          "262:1",
-          "273:16",
-          "274:15",
-          "275:14",
-          "287:19",
-          "356:7",
-          "360:1",
-          "362:4",
-          "364:4",
-          "364:21",
-          "367:18",
-          "377:1",
-          "378:1",
-          "382:14"
-         ],
-         "example": {
-          "line": 32,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
-         }
-        }
-       ]
-      },
-      {
-       "group": "secondary: own DEF was refused",
-       "phase": "secondary",
-       "count": 30,
-       "keys": [
-        {
-         "key": "PROC_setptr",
-         "count": 30,
-         "lines": [
-          "37:1",
-          "84:1",
-          "113:1",
-          "123:1",
-          "154:1",
-          "163:1",
-          "167:1",
-          "173:1",
-          "177:1",
-          "202:1",
-          "220:1",
-          "260:1",
-          "263:1",
-          "346:1",
-          "359:1",
-          "363:1",
-          "381:1",
-          "391:1",
-          "402:1",
-          "410:1",
-          "419:1",
-          "427:1",
-          "440:1",
-          "453:1",
-          "461:1",
-          "462:1",
-          "471:1",
-          "472:1",
-          "485:1",
-          "486:1"
-         ],
-         "example": {
-          "line": 37,
-          "code": "undefined-procedure",
-          "message": "undefined PROC_setptr"
          }
         }
        ]
@@ -39955,13 +38721,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 79,
+     "diagnostics": 68,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 60,
+     "notOnNative": 49,
      "missingVsNative": 35,
      "notOnNativeByMessage": {
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 11,
       "unsupported-sys-call: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 29,
       "unsupported-memory-profile: address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 4,
       "unsupported-system-variable: SYS needs the native SDL provider; wasm32-wasi has no SYS provider": 2,
@@ -40878,17 +39643,6 @@
      "masked": [],
      "diagnostics": [
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 13,
-       "column": 13,
-       "basicLine": 14,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-sys-call",
        "message": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
@@ -40944,17 +39698,6 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 25,
-       "column": 1,
-       "basicLine": 26,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -40963,17 +39706,6 @@
        "basicLine": 26,
        "group": "interpreter memory / raw layout",
        "key": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 25,
-       "column": 18,
-       "basicLine": 26,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -41098,17 +39830,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 47,
-       "column": 1,
-       "basicLine": 48,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -41117,17 +39838,6 @@
        "basicLine": 48,
        "group": "interpreter memory / raw layout",
        "key": "address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 47,
-       "column": 18,
-       "basicLine": 48,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -41164,17 +39874,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 51,
-       "column": 28,
-       "basicLine": 52,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -41195,17 +39894,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 53,
-       "column": 28,
-       "basicLine": 54,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -41494,17 +40182,6 @@
        "phase": "unassigned"
       },
       {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 90,
-       "column": 28,
-       "basicLine": 91,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
        "stage": "parse",
        "code": "unsupported-memory-profile",
        "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
@@ -41525,17 +40202,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 92,
-       "column": 28,
-       "basicLine": 93,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
       },
       {
        "stage": "parse",
@@ -41678,28 +40344,6 @@
        "basicLine": 115,
        "group": "system variable assignment",
        "key": "@script",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 115,
-       "column": 10,
-       "basicLine": 116,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 116,
-       "column": 5,
-       "basicLine": 117,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -41890,35 +40534,6 @@
           "line": 99,
           "code": "unsupported-system-variable",
           "message": "assignment to system variable @script is outside the compiled subset"
-         }
-        }
-       ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 11,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 11,
-         "lines": [
-          "13:13",
-          "25:1",
-          "25:18",
-          "47:1",
-          "47:18",
-          "51:28",
-          "53:28",
-          "90:28",
-          "92:28",
-          "115:10",
-          "116:5"
-         ],
-         "example": {
-          "line": 13,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
          }
         }
        ]
@@ -42353,13 +40968,12 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 11,
+     "diagnostics": 7,
      "fatal": null,
      "maskedRecords": 0,
-     "notOnNative": 11,
+     "notOnNative": 7,
      "missingVsNative": 0,
      "notOnNativeByMessage": {
-      "target-precision: 64-bit integer variables are not yet supported by the binary64 target profile": 4,
       "unsupported-memory-profile: PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 5,
       "unsupported-memory-profile: indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range": 2
      }
@@ -42378,28 +40992,6 @@
      "fatal": null,
      "masked": [],
      "diagnostics": [
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 21,
-       "column": 10,
-       "basicLine": 22,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 22,
-       "column": 5,
-       "basicLine": 23,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
       {
        "stage": "parse",
        "code": "unsupported-memory-profile",
@@ -42431,28 +41023,6 @@
        "basicLine": 24,
        "group": "interpreter memory / raw layout",
        "key": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 29,
-       "column": 10,
-       "basicLine": 30,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "phase": "P20-C2"
-      },
-      {
-       "stage": "generate",
-       "code": "target-precision",
-       "message": "64-bit integer variables are not yet supported by the binary64 target profile",
-       "line": 30,
-       "column": 5,
-       "basicLine": 31,
-       "group": "64-bit integer (%%) on binary64 route",
-       "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
       },
       {
@@ -42533,28 +41103,6 @@
           "line": 23,
           "code": "unsupported-memory-profile",
           "message": "indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range"
-         }
-        }
-       ]
-      },
-      {
-       "group": "64-bit integer (%%) on binary64 route",
-       "phase": "P20-C2",
-       "count": 4,
-       "keys": [
-        {
-         "key": "64-bit integer variables are not yet supported by the binary64 target profile",
-         "count": 4,
-         "lines": [
-          "21:10",
-          "22:5",
-          "29:10",
-          "30:5"
-         ],
-         "example": {
-          "line": 21,
-          "code": "target-precision",
-          "message": "64-bit integer variables are not yet supported by the binary64 target profile"
          }
         }
        ]

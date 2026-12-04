@@ -12,7 +12,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 466 | 0 |  |
-| wasm32-wasi/binary64 | 829 | 374 |  |
+| wasm32-wasi/binary64 | 764 | 308 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 466
 
@@ -164,15 +164,14 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
 
-### Compiler refusals on wasm32-wasi/binary64: 829
+### Compiler refusals on wasm32-wasi/binary64: 764
 
 | Group | Phase | Count |
 |---|---|---:|
-| library PROC/FN (needs INSTALL) | P20-C4 | 299 |
+| library PROC/FN (needs INSTALL) | P20-C4 | 300 |
 | file I/O | P20-C5 | 159 |
 | system variable read | P20-C2 | 117 |
 | interpreter memory / raw layout | P20-C2 | 89 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 66 |
 | language form: unsupported-sys-call | unassigned | 61 |
 | system variable assignment | P20-C2 | 14 |
 | INSTALL | P20-C4 | 6 |
@@ -186,7 +185,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 
-#### library PROC/FN (needs INSTALL) (P20-C4): 299
+#### library PROC/FN (needs INSTALL) (P20-C4): 300
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -230,6 +229,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PROC_setdlgfocus [dlglib]` | 2 | 2378:26, 2393:1 | `IF Palette%(R%, C%) = P% PROC_setdlgfocus(D%, 200 + R%*10 + C%)` |
 | `PROC_setdlgrect [dlglib]` | 2 | 4742:1, 4929:1 | `PROC_setdlgrect(Compare%, 0, @vdu%!212 * 2 - 2, 0, 0)` |
 | `FN_showdialog [dlglib]` | 1 | 2549:6 | `R% = FN_showdialog(AboutBox%, &80000000, &80000000)` |
+| `FN_sortinit [sortlib]` | 1 | 149:10 | `Sort%% = FN_sortinit(0,2)` |
 | `FN_upos [utf8lib]` | 1 | 3355:18 | `IF Unicode% M% = FN_upos(a$, M%)` |
 | `PROC_groupbox [dlglib]` | 1 | 428:1 | `PROC_groupbox(ColorDlg%, "Syntax colouring", 100, 4, 86, 110, 48, 0)` |
 | `PROC_scriptsel [script]` | 1 | 3876:1 | `PROC_scriptsel(a$, Script$(S%), S% >> 4, ax%, cx%, Darkmode%)` |
@@ -274,12 +274,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 1401:7, 1449:7, 1744:7, 1793:7 | `p%% = ^Buffer$(CaretY%)` |
 | `structure raw memory addresses are unsupported` | 4 | 4664:7, 4668:13, 4677:7, 4700:10 | `WHILE ahead{}` |
 | `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 17:1, 4702:13 | `HIMEM = PAGE + &1000000` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 66
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 66 | 43:17, 51:17, 149:1, 152:36, 152:55, 1379:15, 1401:1, 1406:1, 1440:11, 1449:1, 1454:1, 1698:19, 1718:41, 1744:1, 1750:1, 1754:1, 1785:15, 1793:1, 1799:1, 1806:1, 2004:39, 2046:1, 3882:19, 3886:1, 3905:1, 3913:11, 3947:27, 3952:1, 3953:26, 3990:1, 4012:38, 4065:11, 4066:1, 4066:17, 4067:19, 4074:1, 4075:16, 4076:15, 4081:11, 4082:1, 4082:17, 4083:19, 4090:1, 4091:16, 4092:15, 4141:7, 4142:1, 4142:17, 4143:7, 4151:11, 4153:5, 4162:11, 4166:1, 4168:1, 4533:47, 4535:23, 4596:29, 4613:1, 4621:41, 4626:14, 4630:14, 4637:1, 4650:37, 4700:1, 4764:10, 4766:5 | `Session$ = STR$(N%% AND &7FFFFFF)` |
 
 #### language form: unsupported-sys-call (unassigned): 61
 
@@ -497,7 +491,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 118 | 0 |  |
-| wasm32-wasi/binary64 | 378 | 266 |  |
+| wasm32-wasi/binary64 | 328 | 215 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 118
 
@@ -595,17 +589,16 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
 
-### Compiler refusals on wasm32-wasi/binary64: 378
+### Compiler refusals on wasm32-wasi/binary64: 328
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 95 |
 | file I/O | P20-C5 | 71 |
 | system variable read | P20-C2 | 58 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 51 |
 | language form: unsupported-sys-call | unassigned | 47 |
 | system variable assignment | P20-C2 | 23 |
-| library PROC/FN (needs INSTALL) | P20-C4 | 16 |
+| library PROC/FN (needs INSTALL) | P20-C4 | 17 |
 | EVAL | P20-C4 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | INSTALL | P20-C4 | 2 |
@@ -651,12 +644,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
 | `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
 
-#### 64-bit integer (%%) on binary64 route (P20-C2): 51
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 51 | 36:1, 39:1, 335:11, 353:5, 378:39, 492:1, 496:1, 514:1, 518:1, 1187:4, 1189:28, 1196:19, 1204:1, 1209:1, 1214:1, 1251:27, 1275:4, 1287:1, 1293:1, 1297:1, 1384:6, 1632:35, 1642:5, 1706:15, 1710:1, 1728:1, 1734:11, 1766:19, 1770:1, 1771:26, 1804:1, 1814:30, 1869:11, 1870:1, 1870:17, 1871:19, 1884:7, 1885:1, 1885:17, 1886:7, 1894:11, 1895:1, 1895:17, 1896:7, 2377:11, 2392:1, 2392:19, 2410:4, 2414:4, 2416:4, 2423:4 | `Sort%% = FN_sortinit(0,0)` |
-
 #### language form: unsupported-sys-call (unassigned): 47
 
 | Key | Count | Positions | Example |
@@ -674,13 +661,14 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
 
-#### library PROC/FN (needs INSTALL) (P20-C4): 16
+#### library PROC/FN (needs INSTALL) (P20-C4): 17
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `FN_lower [stringlib]` | 7 | 301:6, 1606:16, 1611:16, 2300:6, 2304:10, 2315:6, 2320:10 | `d$ = FN_lower(name$(N%))` |
 | `FN_instrr [stringlib]` | 5 | 339:6, 340:16, 960:6, 961:9, 962:9 | `F% = FN_instrr(LEFT$(dir$), "/", 0)` |
 | `FN_trim [stringlib]` | 4 | 300:13, 1416:10, 1435:6, 2304:54 | `name$(N%) = FN_trim(name$(N%))` |
+| `FN_sortinit [sortlib]` | 1 | 36:10 | `Sort%% = FN_sortinit(0,0)` |
 
 #### EVAL (P20-C4): 4
 
@@ -855,19 +843,18 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 0 | 0 |  |
-| wasm32-wasi/binary64 | 12 | 12 |  |
+| wasm32-wasi/binary64 | 8 | 8 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
 
-### Compiler refusals on wasm32-wasi/binary64: 12
+### Compiler refusals on wasm32-wasi/binary64: 8
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 8 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
 
 #### interpreter memory / raw layout (P20-C2): 8
 
@@ -875,12 +862,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 43:4, 43:18, 50:4, 50:18 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 42:11, 42:22, 49:11, 49:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 41:7, 42:5, 48:7, 49:5 | `LOCAL p%%` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -900,7 +881,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 3 | 0 |  |
-| wasm32-wasi/binary64 | 15 | 15 | 29:15 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| wasm32-wasi/binary64 | 11 | 11 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 3
 
@@ -921,14 +902,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `slice RHS functions that can bind or modify string storage are outside the compiled subset` | 1 | 23:19 | `MID$(A$,S%+1,1) = FN_upper(MID$(A$,S%+1,1))` |
 
-### Compiler refusals on wasm32-wasi/binary64: 15
-
-Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
+### Compiler refusals on wasm32-wasi/binary64: 11
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 11 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
 
 #### interpreter memory / raw layout (P20-C2): 11
 
@@ -936,12 +914,6 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 7 | 7:4, 7:18, 15:4, 15:18, 30:21, 104:4, 127:1 | `IF ?p%% >= 65 IF ?p%% <= 90 ?p%% += 32` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 6:11, 6:22, 14:11, 14:22 | `FOR p%% = PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 5:7, 6:5, 13:7, 14:5 | `LOCAL p%%` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -961,7 +933,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 8 | 0 |  |
-| wasm32-wasi/binary64 | 25 | 19 |  |
+| wasm32-wasi/binary64 | 17 | 11 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 8
 
@@ -1004,12 +976,11 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `EVAL` | 1 | 25:8 | `?p%% = EVAL("&"+LEFT$(a$,2))` |
 
-### Compiler refusals on wasm32-wasi/binary64: 25
+### Compiler refusals on wasm32-wasi/binary64: 17
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 11 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 8 |
 | system variable read | P20-C2 | 3 |
 | indirection operator | P20-C2 | 2 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
@@ -1020,12 +991,6 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 10 | 5:63, 7:1, 7:25, 9:6, 15:6, 25:1, 31:23, 32:14, 33:43, 33:69 | `LOCAL P%, Q%, p%%, a$, sort%%, csort%%, patch%, patch&, x64%, ?419` |
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 8 | 6:23, 6:55, 17:63, 22:1, 27:1, 34:38, 35:30, 36:30 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
 
 #### system variable read (P20-C2): 3
 
@@ -1072,7 +1037,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 359 | 0 |  |
-| wasm32-wasi/binary64 | 401 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| wasm32-wasi/binary64 | 434 | 116 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 359
 
@@ -1163,17 +1128,14 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
 
-### Compiler refusals on wasm32-wasi/binary64: 401
-
-Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
+### Compiler refusals on wasm32-wasi/binary64: 434
 
 | Group | Phase | Count |
 |---|---|---:|
 | system variable read | P20-C2 | 111 |
+| secondary: own DEF was refused | secondary | 104 |
 | interpreter memory / raw layout | P20-C2 | 100 |
 | indirect PROC/FN call through pointer | P20-C3 | 51 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 41 |
-| secondary: own DEF was refused | secondary | 30 |
 | system variable assignment | P20-C2 | 24 |
 | name with @ suffix (library-private names) | P20-C4 | 23 |
 | language form: unsupported-sys-call | unassigned | 17 |
@@ -1190,6 +1152,12 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `@vdu%` | 8 | 40:42, 87:34, 88:34, 146:12, 146:26, 254:7, 329:34, 329:58 | `IF W%=0 OR H%=0 dlg.scale = 1 : dlg.y% = @vdu%!212 * 2 - 2` |
 | `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
 | `@vdu{}` | 1 | 1393:7 | `= 2 * @vdu.l.x%` |
+
+#### secondary: own DEF was refused (secondary): 104
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `PROC_setptr` | 104 | 37:1, 84:1, 113:1, 123:1, 129:1, 141:1, 154:1, 163:1, 167:1, 173:1, 177:1, 186:1, 202:1, 220:1, 233:1, 240:1, 260:1, 263:1, 289:1, 297:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1, 501:1, 502:1, 551:1, 570:1, 583:1, 592:1, 600:1, 603:1, 608:1, 618:1, 621:1, 627:1, 634:1, 641:1, 648:1, 655:1, 662:1, 669:1, 673:1, 684:1, 685:1, 701:1, 733:1, 734:1, 751:1, 867:1, 868:1, 885:1, 943:1, 944:1, 961:1, 991:1, 1000:1, 1003:1, 1030:1, 1031:1, 1047:1, 1097:1, 1098:1, 1114:1, 1136:1, 1137:1, 1159:1, 1160:1, 1586:1, 1587:1, 1606:1, 1672:1, 1683:1, 1693:1, 1694:1, 1707:1, 1708:1, 1721:1, 1722:1, 1735:1, 1736:1, 1749:1, 1758:1, 1776:1, 1792:1, 1793:1, 1796:1, 1802:1, 1831:1, 1833:1, 1839:1 | `PROC_setptr(dlg{},d%%)` |
 
 #### interpreter memory / raw layout (P20-C2): 100
 
@@ -1209,18 +1177,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `FN(ptr)(...)` | 48 | 130:4, 142:4, 189:6, 190:18, 205:6, 225:6, 236:6, 243:6, 269:6, 271:6, 292:6, 300:6, 306:24, 368:4, 371:4, 372:4, 374:4, 604:4, 609:4, 789:6, 790:6, 904:17, 905:17, 933:4, 975:17, 976:17, 995:4, 996:33, 1007:4, 1008:33, 1020:4, 1068:17, 1069:17, 1087:4, 1200:43, 1257:4, 1290:4, 1306:4, 1324:4, 1616:17, 1633:4, 1651:4, 1656:4, 1788:17, 1825:16, 1826:16, 1835:4, 1836:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | 191:39, 206:39, 273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 41
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 41 | 32:7, 34:26, 80:7, 96:51, 110:1, 112:4, 114:14, 117:51, 119:1, 120:1, 124:14, 127:1, 128:4, 139:1, 140:4, 150:13, 159:1, 184:1, 185:4, 206:16, 217:1, 218:1, 226:1, 230:1, 232:4, 247:4, 255:1, 262:1, 273:16, 274:15, 275:14, 287:19, 356:7, 360:1, 362:4, 364:4, 364:21, 367:18, 377:1, 378:1, 382:14 | `LOCAL d%%,dlg{}` |
-
-#### secondary: own DEF was refused (secondary): 30
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROC_setptr` | 30 | 37:1, 84:1, 113:1, 123:1, 154:1, 163:1, 167:1, 173:1, 177:1, 202:1, 220:1, 260:1, 263:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1 | `PROC_setptr(dlg{},d%%)` |
 
 #### system variable assignment (P20-C2): 24
 
@@ -1320,7 +1276,7 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 54 | 0 |  |
-| wasm32-wasi/binary64 | 79 | 60 |  |
+| wasm32-wasi/binary64 | 68 | 49 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 54
 
@@ -1376,14 +1332,13 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `@script` | 2 | 67:11, 68:11 | `PROC_cp2xy@script(utf8$,A%,A%,M%)` |
 
-### Compiler refusals on wasm32-wasi/binary64: 79
+### Compiler refusals on wasm32-wasi/binary64: 68
 
 | Group | Phase | Count |
 |---|---|---:|
 | language form: unsupported-sys-call | unassigned | 29 |
 | interpreter memory / raw layout | P20-C2 | 18 |
 | system variable assignment | P20-C2 | 12 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 11 |
 | system variable read | P20-C2 | 5 |
 | language form: unsupported-system-variable | unassigned | 2 |
 | name with @ suffix (library-private names) | P20-C4 | 2 |
@@ -1408,12 +1363,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `@vdu{}` | 8 | 70:18, 70:41, 71:18, 71:49, 72:18, 72:36, 73:18, 73:36 | `WHEN 0: IF T%>=0 @vdu.c.x%=rc.x% + T% : @vdu.c.y%=rc.y%` |
 | `@script` | 4 | 99:15, 111:13, 112:13, 114:12 | `DEF PROC_cp2xy@script(a$,N%,RETURN X%,RETURN Y%)` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 11
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 11 | 13:13, 25:1, 25:18, 47:1, 47:18, 51:28, 53:28, 90:28, 92:28, 115:10, 116:5 | `LOCAL C%,M%,s%%,t%%,x%%,y%%,rc{} : DIM rc{x%,y%,w%,h%}` |
 
 #### system variable read (P20-C2): 5
 
@@ -1476,19 +1425,18 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
 | native/native-bbcsdl | 0 | 0 |  |
-| wasm32-wasi/binary64 | 11 | 11 |  |
+| wasm32-wasi/binary64 | 7 | 7 |  |
 
 ### Compiler refusals on native/native-bbcsdl: 0
 
 | Group | Phase | Count |
 |---|---|---:|
 
-### Compiler refusals on wasm32-wasi/binary64: 11
+### Compiler refusals on wasm32-wasi/binary64: 7
 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 7 |
-| 64-bit integer (%%) on binary64 route | P20-C2 | 4 |
 
 #### interpreter memory / raw layout (P20-C2): 7
 
@@ -1496,12 +1444,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 22:9, 22:20, 30:9, 30:20, 33:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 23:4, 31:4 | `IF ?p%% AND &C0 EOR &80 N%+=1` |
-
-#### 64-bit integer (%%) on binary64 route (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `64-bit integer variables are not yet supported by the binary64 target profile` | 4 | 21:10, 22:5, 29:10, 30:5 | `LOCAL N%,p%%` |
 
 ### Lexical occurrences (all, independent of the compiler)
 

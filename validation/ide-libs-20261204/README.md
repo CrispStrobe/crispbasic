@@ -7,7 +7,7 @@ them was refused as an undefined PROC/FN. The compiler now links INSTALLed
 libraries statically, following the reference's INSTALL contract.
 
 Branch `work/ide-libs-20261204`, rebased onto `work/ide-escape-20261204` at
-58edac5 (control, memory, oscmd and events merged).
+89a030a (control, memory, oscmd, events and W8 `%%` on binary64 merged).
 
 ## Reference behaviour (BBCSDL bbexec.c `TINSTALL`, `procfn`, `defscan`; bbmain.c `setup`, `report`)
 
@@ -151,15 +151,15 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
 
 ## Inventory before and after (`--primary-only`)
 
-`inventory-before/` is escape head 58edac5, without linkage, and
+`inventory-before/` is escape head 89a030a, without linkage, and
 `inventory/` is this branch on top of it. The "own" column counts the IDE's own
 diagnostics. Linked diagnostics are diagnostics inside library code the IDE
 reaches, attributed to that library.
 
 | Program | native-bbcsdl before | after: own + linked | wasm32-wasi/binary64 before | after: own + linked |
 |---|---:|---:|---:|---:|
-| SDLIDE | 466 | 184 + 324 (dlglib 263, script 48, sortlib 13) | 829 | 535 + 417 |
-| TouchIDE | 118 | 99 + 13 (sortlib) | 378 | 360 + 36 |
+| SDLIDE | 466 | 184 + 324 (dlglib 263, script 48, sortlib 13) | 764 | 482 + 417 (dlglib 321, script 62, sortlib 22, stringlib 8, utf8lib 4) |
+| TouchIDE | 118 | 99 + 13 (sortlib) | 328 | 309 + 26 (sortlib 22, stringlib 4) |
 
 The higher totals in the after column are not new failures. Library bodies
 were invisible before linkage and are now compiled and counted.
@@ -172,20 +172,31 @@ Library calls refused as undefined (native):
 | stringlib | 25 | 0 | 16 | 0 |
 | utf8lib | 5 | 0 | — | — |
 | script | 4 | 0 | — | — |
-| sortlib | 1 | 0 | 1 | 0 |
+| sortlib (`FN_sortinit`) | 1 | 0 | 1 | 0 |
 | INSTALL statements | 6 | 0 | 2 | 0 |
+
+These calls are no longer undefined, but the linked bodies of two routines are
+still refused, and the inventory counts every call to them as secondary to
+that refusal:
+
+- `FN_sortinit` is refused at sortlib:3. It uses `@fn%`, the inline
+  assembler and DATA.
+- `PROC_setptr` (`DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%%`) is
+  refused at dlglib:1571. It has a structure RETURN parameter and re-points a
+  structure at raw memory. Its 104 calls inside dlglib, and the 7 in SDLIDE,
+  are classified "secondary: own DEF was refused" rather than undefined.
 
 Each library compiled standalone (native-bbcsdl / binary64; the counts
 include their own top-level code):
 
 | Library | Before | After |
 |---|---|---|
-| fnusing | 0 / 12 | 0 / 12 |
-| utf8lib | 0 / 11 | 0 / 11 |
-| stringlib | 3 / 15 | 3 / 15 |
-| sortlib | 8 / 25 | 8 / 25 |
-| script | 54 / 79 | 48 / 73 (`@` names: 2 → 0) |
-| dlglib | 359 / 401 | 324 / 357 (`@` names: 23 → 0) |
+| fnusing | 0 / 8 | 0 / 8 |
+| utf8lib | 0 / 7 | 0 / 7 |
+| stringlib | 3 / 11 | 3 / 11 |
+| sortlib | 8 / 17 | 8 / 17 |
+| script | 54 / 68 | 48 / 62 (`@` names: 2 → 0) |
+| dlglib | 359 / 434 | 324 / 399 (`@` names: 23 → 0) |
 
 The stringlib, utf8lib and fnusing code the IDEs reach compiles with zero
 refusals on the native route.
