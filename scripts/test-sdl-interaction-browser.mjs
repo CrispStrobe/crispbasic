@@ -24,7 +24,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key', 'escape-trapped'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key', 'escape-trapped', 'os-commands'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -565,6 +565,32 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             if (fixture === 'readback') await textQueries(record, t, target);
         });
     }
+
+    verify(`${target} OS commands and host values match actual full SDL source`, async (record, t) => {
+        // Host operations 40-42 (revision 5). The reference page runs the
+        // program as /program.bas, which becomes its @dir$ and @cmd$; the
+        // compiled program's host loaded no program. Every other byte,
+        // including host errors and *CD output, must be identical.
+        const reference = await open(t, 'os-commands', {reference: true});
+        const expected = await finished(reference);
+        const page = await open(t, 'os-commands');
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        record.reference = {exitCode: expected.exitCode, output: expected.stdout};
+        record.compiled = actual;
+        const lines = bytes => Buffer.from(bytes).toString('latin1').split('\r\n');
+        const want = lines(expected.stdout), got = lines(actual.stdout);
+        assert.equal(want[4], '/'); assert.equal(want[5], '[/program.bas]');
+        assert.match(got[4], /\/$/); assert.match(got[5], /^\[.*\]$/);
+        record.hostValues = {reference: want.slice(0, 6), compiled: got.slice(0, 6)};
+        assert.deepEqual([...got.slice(0, 4), ...got.slice(6)], [...want.slice(0, 4), ...want.slice(6)]);
+        assert.ok(want.includes('/tmp/oscmd') && want.includes('/tmp/oscmd/two') && want.includes('spooled'), want.join('|'));
+        const operations = new Set(actual.requests.map(request => request.operation));
+        for (const operation of [40, 41]) assert.ok(operations.has(operation), `operation ${operation} used`);
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'completed display disposal');
+        released(record.cleanup, 'completed os-commands');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'reference display disposal');
+    });
 
     verify(`${target} cancellation releases blocked input timing sound and readback requests`, async (record, t) => {
         record.cases = [];

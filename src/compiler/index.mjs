@@ -1233,7 +1233,7 @@ class Parser {
                 return {kind: 'host-value', name: t.value, selector: selector ?? 6, endLine: t.line, t};
             }
             if (t.value === '@fn%')
-                this.error('@fn%() holds the interpreter\'s internal routine addresses; compiled code has no such routines',
+                this.error('system variable @fn%() holds the interpreter\'s internal routine addresses; compiled code has no such routines',
                     t, 'unsupported-system-variable');
             if (t.value !== '@flags%')
                 this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');

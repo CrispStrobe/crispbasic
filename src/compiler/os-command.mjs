@@ -173,20 +173,20 @@ export function classifyOSCommand(name, argument) {
     if (argument === undefined) return {action: 'run', family};
     if (name === 'lowercase') {
         const state = parseOnOff(argument);
-        if (!state) return {action: 'refuse', reason: '*LOWERCASE arguments with more than eight significant hexadecimal digits have host-library-dependent values'};
+        if (!state) return {action: 'refuse', reason: 'OS command *LOWERCASE arguments with more than eight significant hexadecimal digits have host-library-dependent values'};
         return state.on ? {action: 'refuse', reason: lowercaseRefusal} : {action: 'noop'};
     }
     const value = parseCInteger(argument);
-    if (!value) return {action: 'refuse', reason: `*${name.toUpperCase()} arguments of magnitude 2^31 or more have host-library-dependent values`};
+    if (!value) return {action: 'refuse', reason: `OS command *${name.toUpperCase()} arguments of magnitude 2^31 or more have host-library-dependent values`};
     const settingDefault = name === 'hex' ? 32 : 40;
     if (value.value === settingDefault) return {action: 'noop'};
     if (name === 'hex' && value.value === 64) return {action: 'refuse', reason: hex64Refusal};
     if (name === 'float' && [32, 64, 80].includes(value.value))
-        return {action: 'refuse', reason: `*FLOAT ${value.value} changes the run-time number format of INPUT# and | indirection; only the default *FLOAT 40 is compiled`};
+        return {action: 'refuse', reason: `OS command *FLOAT ${value.value} changes the run-time number format of INPUT# and | indirection; only the default *FLOAT 40 is compiled`};
     return {action: 'run', family}; // the reference raises 254 "Bad command"
 }
-export const hex64Refusal = '*HEX 64 changes run-time hexadecimal and binary literal, shift and ~ formatting semantics; only the default *HEX 32 is compiled';
-export const lowercaseRefusal = '*LOWERCASE ON changes run-time numeric parsing (lowercase e exponents in VAL, INPUT and READ); only *LOWERCASE OFF is compiled';
+export const hex64Refusal = 'OS command *HEX 64 changes run-time hexadecimal and binary literal, shift and ~ formatting semantics; only the default *HEX 32 is compiled';
+export const lowercaseRefusal = 'OS command *LOWERCASE ON changes run-time numeric parsing (a lowercase e exponent in program literals, VAL, INPUT and READ) and keyword case; only *LOWERCASE OFF is compiled';
 
 /** The lookup decision for a run-time command string whose leading bytes
  * are known. Returns the resolveOSCommand result when every possible
