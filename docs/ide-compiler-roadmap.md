@@ -60,6 +60,11 @@ The [Escape-state slice](../validation/ide-escape-20261204/README.md) compiles
 `*ESC ON/OFF`, `*SYS n`, `*KEY n text` and `@flags%` reads as graphics
 operations 17–20 (revision 3); Escape under `ON ERROR` is error 17 (revision 4). SDLIDE's first refusal moves to
 `HIMEM = PAGE + &1000000` at 17:1 on all 37 routes; TouchIDE is unchanged.
+The [HIMEM slice](../validation/ide-himem-20261204/README.md) admits `PAGE`
+and `HIMEM` through hosted memory profile 1 on the native `native-bbcsdl`
+route only. That route's SDLIDE refusal moves to the Windows-branch
+`SYS "SetWindowText"` at 41:1; the other 36 routes refuse 17:1 with
+`unsupported-memory-profile` and their own reason. TouchIDE is unchanged.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
 `HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
@@ -106,7 +111,28 @@ or permit the IDE's `SYS "SDL_memcpy"` palette operation.
 
 ## P20-C2 — Hosted memory, layouts and system variables
 
-**Status: open.** Specify an explicit hosted memory profile before admitting
+**Status: open; hosted memory profile 1 covers `PAGE` and `HIMEM`.**
+
+Profile 1 applies only to the native target with `native-bbcsdl` numbers
+(exact signed 64-bit integers). A program using `PAGE` or `HIMEM` reserves an
+inaccessible address range laid out like the pinned SDL interpreter's user
+memory: `PAGE` = base + `&31C00`, initial `HIMEM` = `PAGE + &2000000`, range
+`&100000000` bytes on 64-bit hosts (`&10000000` on 32-bit), halved while the
+reservation fails. `HIMEM = n` follows `bbexec.c` THIMEML and `oshwm`
+exactly: truncate, align down to 4, narrow to a pointer; fatal error 0
+`No room` below `END + 512`, above the range, or with low 32 bits zero
+(oshwm's `heapptr` result); keep HIMEM as a 32-bit offset. Values are real
+native addresses, and no host allocation can fall between `PAGE` and
+`HIMEM`, so the comparison at SDLIDE 4702 classifies host pointers correctly.
+Compiled storage is not in the range: `END` is `PAGE`, and a lowered `HIMEM`
+neither limits `DIM` (the reference's `DIM space`) nor fails requests that would cut into the
+interpreter's own program. These two differences are declared, recorded
+against the reference and tested. WASM, boards, compact targets and native
+binary64 refuse with exact reasons. `PAGE =`, `LOMEM`, `TOP`, `END` as a
+value, indirection and memory `DIM` stay refused. The evidence is in
+[validation/ide-himem-20261204](../validation/ide-himem-20261204/README.md).
+
+Specify an explicit hosted memory profile before admitting
 raw structure or interpreter-memory operations. Do not silently reinterpret
 existing ordinary structure implementation objects as native memory.
 
@@ -117,8 +143,10 @@ specify the required conversions.
 
 The IDE uses system values including `@platform%`, `@lib$`, `@dir$`, `@hwnd%`,
 `@memhdc%`, `@vdu{}` and members of `@char`. Provide each through a documented
-host contract or retain explicit refusal. `HIMEM`, `PAGE` and related names
-need their own defined compiled behavior.
+host contract or retain explicit refusal. `HIMEM` and `PAGE` now have
+profile 1; `LOMEM`, `TOP` and `END` still need their own compiled behavior.
+Placing DIMmed blocks inside the reserved range is the next step that line
+4702 needs, together with `PROC_setptr`, `SYS` and structure addresses.
 
 Acceptance:
 
@@ -195,7 +223,8 @@ restores it at 4942. Exercise both previous states, a real Escape input,
 and a skipped restoration branch. TouchIDE also brackets interactive menu
 and edit calls with `*ESC ON/OFF` (165–167 and 227–229). Qualify each host
 that supplies the operation. The following SDLIDE commands `*SYS 4` and
-`*KEY 2 #` and its heap setup have distinct contracts.
+`*KEY 2 #` have distinct contracts; its heap setup at line 17 is P20-C2
+profile 1.
 
 Acceptance:
 

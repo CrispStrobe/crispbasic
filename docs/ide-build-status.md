@@ -376,11 +376,14 @@ replace the normal platform builds.
 
 ## Independent compiler boundary
 
-The [December 4 Escape-state audit](../validation/ide-escape-20261204/ide-audit.json)
-covers 36 catalog targets plus native binary64. All 37 attempts for SDLIDE
-now stop at `HIMEM = PAGE + &1000000` at physical 17:1. `*ESC OFF`, `*SYS 4`
-and `*KEY 2 #` (14–16) compile where a graphics host exists. All 37 for TouchIDE stop
-at the continued `ON CLOSE` at 397:64. Both original files retain their
+The [December 4 HIMEM audit](../validation/ide-himem-20261204/ide-audit.json)
+covers 36 catalog targets plus native binary64. `*ESC OFF`, `*SYS 4` and
+`*KEY 2 #` (14–16) compile where a graphics host exists, and
+`HIMEM = PAGE + &1000000` (17) compiles through hosted memory profile 1 on the
+native `native-bbcsdl` route. That route now stops at the Windows-branch
+`SYS "SetWindowText", @hwnd%, Title$` at physical 41:1. The other 36 SDLIDE
+attempts stop at 17:1 with `unsupported-memory-profile`. All 37 for TouchIDE
+stop at the continued `ON CLOSE` at 397:64. Both original files retain their
 locked hashes. The runnable native SDLIDE package uses the interpreter-backed
 route described above.
 

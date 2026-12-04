@@ -1027,6 +1027,33 @@ Values below -257 invoke interpreter internals and receive
 diagnostic for computed values. Wrapped integers and the native ARM targets'
 integer-conversion rules feed this same signed-32 mapping.
 
+### PAGE and HIMEM (hosted memory profile 1)
+
+`PAGE` and `HIMEM` reads and `HIMEM = expression` compile only for the
+native target with `native-bbcsdl` numbers. A program that uses them reserves
+an address range for itself without access rights. Its layout follows the
+pinned SDL interpreter: `PAGE` is the base plus `&31C00`, `HIMEM` starts at
+`PAGE + &2000000`, and the range is `&100000000` bytes on 64-bit hosts and
+`&10000000` on 32-bit hosts (halved while the reservation fails). Values are
+native addresses, so `link%% < PAGE OR link%% > HIMEM` correctly sorts a host
+pointer as outside. Absolute addresses are host-assigned, as in the reference.
+
+`HIMEM = n` follows `bbexec.c`: the value is truncated to an integer, aligned
+down to a multiple of 4 and narrowed to a pointer. Below `END + 512` (here
+`PAGE + 512`, see below), above
+the base plus the reservation size, or with low 32 bits zero, it fails with
+fatal error 0 `No room` (reported as error 512, not trappable). HIMEM is kept
+as a 32-bit offset from the base, as the interpreter's `heapptr` is.
+
+The compiled program's variables, arrays and strings live in host storage
+outside the range, so `END` equals `PAGE` and lowering `HIMEM` does not limit
+them. Two reference results therefore do not carry over: a request just
+above `PAGE` that would cut into the interpreter's own program and heap, and
+a later `DIM` that would exceed the lowered `HIMEM` (error 11, `DIM space`, in
+the reference). Both succeed in compiled code. `PAGE =`, `LOMEM`, `TOP`, `END` as a value, indirection and
+every other route refuse with `unsupported-memory-profile` or their earlier
+diagnostic. Evidence: [validation/ide-himem-20261204](validation/ide-himem-20261204/README.md).
+
 ## Refusals and current boundaries
 
 Function names do not constrain their result types: `DEF FNvalue$=5` returns a
@@ -1048,7 +1075,9 @@ whose successful result type is unambiguous remain supported.
 
 Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
 indirection (`!`, `?`, `$` and related forms), raw-memory `DIM`, dynamic program
-or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, or star OS commands. It
+or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, star OS commands other
+than the graphics-hosted `*ESC`, `*SYS` and `*KEY`, or `PAGE`/`HIMEM` outside hosted
+memory profile 1. It
 does not replace these with no-ops or interpreter calls. The full source is
 checked, including unreachable statements.
 

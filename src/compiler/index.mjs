@@ -4,7 +4,7 @@
 import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os-command.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
-import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
+import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 
@@ -55,6 +55,18 @@ const functions = new Set([
     'STR$',
     'VAL'
 ]);
+// PAGE and HIMEM exist only in hosted memory profile 1: the native target
+// with exact 64-bit integers. Every other route names why it refuses them.
+const defaultMemoryRefusal = 'PAGE and HIMEM need hosted memory profile 1 (native target, native-bbcsdl numbers)';
+function memoryRefusalFor(target, numericProfile) {
+    if (numericProfile === 'portable-integer')
+        return 'PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image';
+    if (target !== 'native')
+        return `PAGE and HIMEM need hosted memory profile 1; ${target} has no reserved native address range`;
+    if (numericProfile !== 'native-bbcsdl')
+        return `PAGE and HIMEM need hosted memory profile 1; ${numericProfile} numbers are not an exact address contract`;
+    return null;
+}
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
 const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
@@ -529,7 +541,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -598,7 +610,7 @@ const relops = {
 
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
-        rejectDataStructures = false} = {}) {
+        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
@@ -607,6 +619,10 @@ class Parser {
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
+        // null admits PAGE/HIMEM through hosted memory profile 1; otherwise
+        // the route's exact reason for refusing them.
+        this.memoryRefusal = memoryRefusal;
+        this.memoryToken = null;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -645,6 +661,10 @@ class Parser {
     }
     error(message, token = this.token, code = 'unsupported-syntax') {
         throw new CompileError(message, token, this.filename, code);
+    }
+    memoryProfile(t) {
+        if (this.memoryRefusal !== null) this.error(this.memoryRefusal, t, 'unsupported-memory-profile');
+        this.memoryToken ??= t;
     }
     expect(value) {
         const t = this.take(value);
@@ -1005,6 +1025,11 @@ class Parser {
             this.hasFileIO = true;
             this.expect('#');
             return {kind: 'file-query', op: t.value, ch: this.primary(), t};
+        }
+        if (t.kind === 'keyword' && (t.value === 'PAGE' || t.value === 'HIMEM')) {
+            this.memoryProfile(t);
+            this.i++;
+            return {kind: 'memory-value', name: t.value, t};
         }
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
@@ -1407,6 +1432,15 @@ class Parser {
         }
         if (t.kind === 'sysvar')
             this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
+        if (t.kind === 'keyword' && t.value === 'HIMEM') {
+            this.memoryProfile(t);
+            this.i++;
+            this.expect('=');
+            return {kind: 'himem-set', value: this.expression(), t};
+        }
+        if (t.kind === 'keyword' && t.value === 'PAGE')
+            this.error(this.memoryRefusal ?? 'PAGE assignment relocates the interpreter\'s program; hosted memory profile 1 keeps PAGE fixed',
+                t, 'unsupported-memory-profile');
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -2538,6 +2572,8 @@ class Generator {
                 // unknown name must fail before subscript evaluation without
                 // creating the null symbol produced by a declaration/write.
                 return this.temp(`cb_get(${this.pointer(e, {readArray: true})})`);
+            case 'memory-value':
+                return this.temp(`cb_integer_value(${e.name === 'PAGE' ? 'cb_memory_page()' : 'cb_memory_himem_value()'})`);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -3567,6 +3603,11 @@ class Generator {
                 this.emit(`cb_file_bput(${ch}, ${val}, ${s.noNewline ? 1 : 0});`);
                 break;
             }
+            case 'himem-set': {
+                const value = this.expression(s.value);
+                this.emit(`cb_memory_set_himem(cb_as_int64(${value}));`);
+                break;
+            }
             case 'file-ptr-set': {
                 const channel = this.expression(s.ch), ch = this.fresh('file_channel');
                 this.emit(`int64_t ${ch} = cb_file_channel(${channel});`);
@@ -4137,13 +4178,14 @@ class Generator {
 }
 
 /** Parse once for CrispBASIC's independent target code generators. */
-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false,
+    memoryRefusal = defaultMemoryRefusal} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO});
+    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO}),
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -4188,7 +4230,8 @@ export function compileSource(
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false,
+            memoryRefusal: memoryRefusalFor(target, numericProfile)});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -4200,7 +4243,8 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
+    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
+        memoryRefusal: memoryRefusalFor(target, numericProfile)});
     const wideNumericMember = numericProfile === 'binary64' &&
         parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
     if (wideNumericMember)
@@ -4235,8 +4279,8 @@ export function compileSource(
         '#define __USE_MINGW_SETJMP_NON_SEH 1',
         '#endif', '#endif', ''
     ].join('\n') : '';
-    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -4256,6 +4300,7 @@ typedef long double cb_real;
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
@@ -4270,6 +4315,7 @@ typedef long double cb_real;
             numericProfile,
             ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
+            ...(parser.memoryToken ? {memoryProfile: 1} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length
