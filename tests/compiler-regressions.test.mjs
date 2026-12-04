@@ -266,8 +266,6 @@ const refusals = [
     ...[
         ['EVAL', 'PRINT EVAL("1+1")'],
         ['inline assembler', '[ OPT 0 ]'],
-        ['indirection', 'PRINT ?0'],
-        ['raw memory DIM', 'DIM memory% 16'],
         ['dynamic variables', 'PRINT a%()'],
         ['OS calls', 'SYS "anything"'],
         ['OS commands', '*CAT']
@@ -276,12 +274,24 @@ const refusals = [
         source: `10 REM regression\n200 ${statement}\n`,
         line: 2,
         basicLine: 200
+    })),
+    // Raw memory is admitted only in hosted memory profile 1.
+    ...[
+        ['indirection', 'PRINT ?0'],
+        ['raw memory DIM', 'DIM memory% 16']
+    ].map(([name, statement]) => ({
+        name: `${name} outside hosted memory profile 1`,
+        source: `10 REM regression\n200 ${statement}\n`,
+        options: {target: 'wasm32-wasi'},
+        line: 2,
+        basicLine: 200,
+        message: /hosted memory profile 1/
     }))
 ];
 for (const fixture of refusals) {
     test(`compiler source refusal: ${fixture.name}`, () => {
         assert.throws(
-            () => compileSource(fixture.source, {filename: 'regression.bas'}),
+            () => compileSource(fixture.source, {filename: 'regression.bas', ...fixture.options}),
             (error) => {
                 assert.ok(error instanceof CompileError);
                 assert.equal(error.filename, 'regression.bas');

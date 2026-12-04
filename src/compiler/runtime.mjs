@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Independent C99 support routines for generated programs, never a BASIC VM.
+import {rawMemoryPrototypes} from './raw-memory.mjs';
+
 export default String.raw`
 /* Original CrispBASIC compiled runtime, BSD-3-Clause. */
 #ifdef CB_REAL_BINARY64
@@ -46,7 +48,7 @@ typedef struct cb_scope_record {
     } saved;
     struct cb_scope_record *next;
 } cb_scope_record;
-#ifdef CB_HAS_STRUCTS
+${rawMemoryPrototypes}#ifdef CB_HAS_STRUCTS
 static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot);
 static void cb_capture_struct_array(cb_scope_record **scope, cb_struct_array_var *slot);
 #endif
@@ -407,11 +409,17 @@ static void cb_ensure(cb_var *variable) {
     if(!variable->defined){variable->value=cb_zero(variable->kind);variable->defined=1;}
 }
 static cb_value cb_get(cb_var *variable) {
+#ifdef CB_HAS_RAW_MEMORY
+    if(cb_raw_pending)cb_raw_pending_var(variable,0);
+#endif
     if(!variable->defined)cb_fail("no such variable");
     return cb_copy(variable->value);
 }
 static void cb_set(cb_var *variable, cb_value value) {
     if((variable->kind==2)!=value.string)cb_fail("type mismatch in assignment");
+#ifdef CB_HAS_RAW_MEMORY
+    if(cb_raw_pending)cb_raw_pending_var(variable,1);
+#endif
     if(!value.string) {
         if(variable->kind==1||variable->kind==5) {
 #ifdef CB_NATIVE_ARMV7
@@ -515,10 +523,16 @@ static void cb_free_array(cb_array *array) {
      * expression snapshots are borrowed only for the enclosing statement. */
     if(array->dimensions && --array->bounds[-1]==0) {
         for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
+#ifdef CB_HAS_RAW_MEMORY
+        cb_raw_forget(array->items);
+#endif
         free(array->items);free(array->bounds-1);
     }
 #else
     for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
+#ifdef CB_HAS_RAW_MEMORY
+    cb_raw_forget(array->items);
+#endif
     free(array->items);free(array->bounds);
 #endif
     array->items=NULL;array->bounds=NULL;array->count=array->dimensions=0;
@@ -559,6 +573,9 @@ static void cb_dimension(cb_array *array,int kind,size_t dimensions,const int32_
 }
 static cb_array cb_array_snapshot(const cb_array *array) {
     if(!array->dimensions)cb_fail("array not dimensioned");
+#ifdef CB_HAS_RAW_MEMORY
+    if(cb_raw_pending)cb_raw_pending_array(array);
+#endif
     return *array;
 }
 #ifdef CB_ARRAY_REFERENCES
@@ -634,12 +651,20 @@ static cb_var *cb_element(const cb_array *array,size_t dimensions,size_t index) 
     return &array->items[index];
 }
 static void cb_local(cb_scope_record **scope,cb_var *variable) {
-    cb_scope_record *record=cb_allocate(sizeof *record);
+    cb_scope_record *record;
+#ifdef CB_HAS_RAW_MEMORY
+    if(cb_raw_pending)cb_raw_pending_var(variable,0);
+#endif
+    record=cb_allocate(sizeof *record);
     record->array=0;record->address=variable;record->saved.scalar=*variable;record->next=*scope;*scope=record;
     variable->value=cb_zero(variable->kind);variable->defined=1;
 }
 static void cb_capture(cb_scope_record **scope,cb_var *variable){
-    cb_scope_record *record=cb_allocate(sizeof *record);record->array=0;record->address=variable;record->saved.scalar=*variable;
+    cb_scope_record *record;
+#ifdef CB_HAS_RAW_MEMORY
+    if(cb_raw_pending)cb_raw_pending_var(variable,0);
+#endif
+    record=cb_allocate(sizeof *record);record->array=0;record->address=variable;record->saved.scalar=*variable;
     if(variable->defined)record->saved.scalar.value=cb_copy(variable->value);
     record->next=*scope;*scope=record;
 }
@@ -758,6 +783,9 @@ static int cb_private_restore(cb_scope_record *record) {
 static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
     while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;
         if(!r->address){free(r);continue;}
+#ifdef CB_HAS_RAW_MEMORY
+        if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+#endif
 #ifdef CB_PRIVATE_BINDINGS
         if(cb_private_restore(r)){free(r);continue;}
 #endif
@@ -794,6 +822,9 @@ static void cb_preserve_return_array_target(cb_scope_record *scope,cb_array *tar
  * parameters, including firmware with a small remaining flash budget. */
 static void cb_restore(cb_scope_record **scope) {
     while(*scope){cb_scope_record *r=*scope;*scope=r->next;
+#ifdef CB_HAS_RAW_MEMORY
+        if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+#endif
 #ifdef CB_PRIVATE_BINDINGS
         if(cb_private_restore(r)){free(r);continue;}
 #endif
@@ -2830,13 +2861,25 @@ static int64_t cb_memory_himem_value(void) {
  * outside [base, base + MAXIMUM_RAM], or when its 32-bit heapptr result, the
  * low half of the address, is zero. Nothing above HIMEM belongs to the
  * compiled program, so there is no stack to move and no library to drop. */
+#ifdef CB_HAS_RAW_MEMORY
+static uintptr_t cb_raw_end(void);
+static void cb_raw_himem_moved(uintptr_t old_himem, uintptr_t new_himem);
+#endif
 static void cb_memory_set_himem(int64_t request) {
-    uintptr_t n = (uintptr_t)((uint64_t)request & ~UINT64_C(3)), page;
+    uintptr_t n = (uintptr_t)((uint64_t)request & ~UINT64_C(3)), end;
     cb_memory_reserve();
-    page = cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET;
-    if (n < page + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum ||
+#ifdef CB_HAS_RAW_MEMORY
+    /* With raw memory, END is the top of the compiled heap in the range. */
+    end = cb_raw_end();
+#else
+    end = cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET;
+#endif
+    if (n < end + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum ||
             (uint32_t)n == 0)
         cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
+#ifdef CB_HAS_RAW_MEMORY
+    cb_raw_himem_moved(cb_memory_base + (uintptr_t)cb_memory_himem, n);
+#endif
     cb_memory_himem = (uint32_t)(n - cb_memory_base);
 }
 `;

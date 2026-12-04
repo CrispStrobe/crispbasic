@@ -148,6 +148,20 @@ profile 1; `LOMEM`, `TOP` and `END` still need their own compiled behavior.
 Placing DIMmed blocks inside the reserved range is the next step that line
 4702 needs, together with `PROC_setptr`, `SYS` and structure addresses.
 
+**Raw memory (W3, 2026-12-04).** Under profile 1 the reservation is now
+readable and writable, and indirection (`?` `!` `|` `]` `$` `$$`, unary,
+infix, stored and LOCAL), `^var`, `^a(i)`, `PTR(a$)`, `PTR(a())`, `DIM v n`
+and `DIM v LOCAL n` compile with the reference's byte layouts, errors and
+`allocs()` placement. DIM blocks live in the range from `LOMEM = PAGE + 3`,
+so a lowered `HIMEM` now limits them (`DIM space`, THIMEML's lower bound).
+Compiled variables stay the source of truth; an address gives them a
+coherent image in the heap. The interpreter's own memory (program image,
+accumulator contents, `stavar` fields other than vpage/lomem/pfree/himem/
+liston) is refused at run time. Structures stay non-raw: `^s{}`, `PTR(s{})`,
+`PTR(d{}) =`, `DIM(s{})` and `PTR(a()) =` remain refused. The contract, the
+native-call API for SYS and the receipts are in
+[validation/ide-memory-20261204](../validation/ide-memory-20261204/README.md).
+
 Acceptance:
 
 - Independent fixtures verify byte images and offsets on each admitted data
