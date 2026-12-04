@@ -378,8 +378,8 @@ replace the normal platform builds.
 
 The [December 4 Escape-state audit](../validation/ide-escape-20261204/ide-audit.json)
 covers 36 catalog targets plus native binary64. All 37 attempts for SDLIDE
-now stop at the OS command `*SYS 4` at physical 15:1; `*ESC OFF` at 14:1
-compiles where a graphics host exists. All 37 for TouchIDE stop
+now stop at `HIMEM = PAGE + &1000000` at physical 17:1. `*ESC OFF`, `*SYS 4`
+and `*KEY 2 #` (14–16) compile where a graphics host exists. All 37 for TouchIDE stop
 at the continued `ON CLOSE` at 397:64. Both original files retain their
 locked hashes. The runnable native SDLIDE package uses the interpreter-backed
 route described above.

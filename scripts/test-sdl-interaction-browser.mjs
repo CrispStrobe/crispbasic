@@ -24,7 +24,7 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -535,6 +535,9 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
                 assert.deepEqual(actual.requests.find(request => request.operation === 5).results, [246,554,4]);
             } else if (fixture === 'timing') {
                 assert.equal(text, 'timing-ok\r\n');
+                const wait = actual.requests.find(request => request.operation === 6);
+                assert.ok(wait.elapsedMs >= 90 && wait.elapsedMs < 5000, 'real WAIT must elapse');
+                assert.ok(wait.ticksAfter - wait.ticksBefore >= 3, 'main-thread timers progress during compiled WAIT');
             } else if (fixture === 'system-flags') {
                 // The *SYS byte and ESCDIS bit after each form, from the
                 // pinned bbccli.c rules (%i into a char; onoff).
@@ -544,9 +547,6 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
                 assert.deepEqual(actual.requests.map(request => request.operation), [...show,
                     ...Array(8).fill([18, ...show]).flat(), ...Array(3).fill([17, ...show]).flat(),
                     19, ...show, 17, 19, 18, ...show]);
-                const wait = actual.requests.find(request => request.operation === 6);
-                assert.ok(wait.elapsedMs >= 90 && wait.elapsedMs < 5000, 'real WAIT must elapse');
-                assert.ok(wait.ticksAfter - wait.ticksBefore >= 3, 'main-thread timers progress during compiled WAIT');
             } else if (fixture === 'sound') {
                 assert.equal(text, 'sound complete\r\n');
                 await page.waitForFunction(() => observedAudioSamples > 0, undefined, {timeout: 5000});
@@ -623,6 +623,37 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             record.cases.push({fixture, reference: source.result, ...outcome, cleanup});
         }
     });
+    verify(`${target} *KEY definitions expand through the original key reader`, async (record, t) => {
+        // F2 is key 2. The definition expands to "ab" and CR; after *KEY 2
+        // clears it, F2 returns its own key code again.
+        record.cases = [];
+        const fixture = 'function-key';
+        const reference = await open(t, fixture, {reference: true});
+        for (const text of ['waiting', 'plain']) {
+            await marker(reference, text);
+            await reference.waitForTimeout(300);
+            await reference.keyboard.press('F2');
+        }
+        const expected = await finished(reference);
+        const page = await open(t, fixture);
+        await page.evaluate(target => run(target), target);
+        const pendingGets = count => page.waitForFunction(count => requests.filter(request => request.operation === 4).length === count &&
+            !requests.at(-1).results && !requests.at(-1).failure, count, {timeout: 5000});
+        await pendingGets(1); await page.keyboard.press('F2');
+        await pendingGets(4); await page.keyboard.press('F2');
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout, 'complete binary output matches independent source');
+        const text = Buffer.from(actual.stdout).toString('latin1');
+        assert.match(text, /^waiting97:98:13\r\nplain\d+\r\n$/);
+        assert.deepEqual(actual.requests.map(request => request.operation), [20, 4, 4, 4, 20, 4]);
+        assert.deepEqual(actual.requests[0].args, [2, 97, 98, 13]);
+        assert.deepEqual(actual.requests[4].args, [2]);
+        const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'function-key compiled disposal');
+        released(cleanup, fixture);
+        await bounded(reference.evaluate(() => disposeDisplay()), 'function-key reference disposal');
+        record.cases.push({fixture, reference: expected, compiled: actual, cleanup});
+    });
+
     verify(`${target} *ESC OFF queues Escape as 27 and *ESC ON restores interruption`, async (record, t) => {
         // Escape is pressed only while the program waits for a key, so both
         // GET and INKEY observe the host's ESCDIS state, not a race.
