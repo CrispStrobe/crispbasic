@@ -41,8 +41,16 @@ const graphicsFiles = new Map([
 const compilerRefusals = new Map([
     ['interpreter:fixed line input and byte input', {code: 'unsupported-graphics-target', line: 3, token: 'graphics host'}],
     ...[...graphicsFiles].map(([filename, line]) => [`file:${filename}`,
-        {code: 'unsupported-graphics-target', line, token: 'graphics host'}])
+        {code: 'unsupported-graphics-target', line, token: 'graphics host'}]),
+    // Revision-5 OS commands: native programs read host values locally, so
+    // the first native refusal is the filesystem command without file I/O;
+    // board targets stop at the first host value, which needs the graphics host.
+    ['file:examples/compiler/interactive-os-commands.bas', {
+        native: {code: 'unsupported-os-command', line: 24, token: 'needs hosted file I/O'},
+        other: {code: 'unsupported-graphics-target', line: 2, token: 'graphics host'}}]
 ]);
+// The one SDL fixture whose refusal differs between the native and board profiles.
+graphicsFiles.set('examples/compiler/interactive-os-commands.bas', 2);
 const pinFiles = new Set([
     ...['8051', 'esp8266', 'microbit-breakout', 'microbit', 'nano', 'pico', 'stc15', 'stm32']
         .map(name => `examples/board-targets/${name}.bas`),
@@ -86,7 +94,8 @@ export async function discoverCorpus(directory = root) {
 }
 
 export function compileFixture(fixture, profile) {
-    const expected = compilerRefusals.get(fixture.id);
+    const reviewed = compilerRefusals.get(fixture.id);
+    const expected = reviewed?.native ? (profile.target === 'native' ? reviewed.native : reviewed.other) : reviewed;
     let generated;
     try {
         generated = compileSource(fixture.source, {...profile, filename: fixture.filename});
