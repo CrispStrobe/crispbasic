@@ -105,8 +105,8 @@ const malformed = [
         '10 IF 1+' + slash + ' ', '70 ' + slash + '0 PRINT "wrong"', '100 END')},
     {name: 'THEN occurs before the join', column: 12, source: source(
         '10 IF 1 THEN ' + slash, '70 ' + slash + 'PRINT "wrong"', '100 END')},
-    {name: 'condition has no final-record body', column: 7, source: source(
-        '10 IF 1+' + slash, '70 ' + slash + '0', '100 END')},
+    // A condition with no final-record body is compiled: the reference only
+    // evaluates it (continued-condition-only in compiler-control-forms-cases.mjs).
     {name: 'trailing-space THEN has no inline body', column: 7, source: source(
         '10 IF 1+' + slash, '70 ' + slash + '0 THEN ', '100 END')},
     {name: 'the true clause is empty before ELSE', column: 7, source: source(

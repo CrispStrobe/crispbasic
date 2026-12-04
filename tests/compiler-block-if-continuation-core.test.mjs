@@ -99,8 +99,8 @@ const malformed = [
         '10 IF 1+' + slash, '70 ' + slash + '0 THEN\t', '100 PRINT "wrong"', '110 ENDIF', '150 END')},
     {name: 'THEN before marker', column: 12, source: source(
         '10 IF 1 THEN ' + slash, '70 ' + slash, '100 PRINT "wrong"', '110 ENDIF', '150 END')},
-    {name: 'missing THEN', column: 7, source: source(
-        '10 IF 1+' + slash, '70 ' + slash + '0', '150 END')},
+    // A continued IF without THEN only evaluates its condition; it is compiled
+    // (see continued-condition-only in compiler-control-forms-cases.mjs).
     {name: 'colon before header', column: 13, source: source(
         '10 x%=1:IF x%+' + slash, '70 ' + slash + '0 THEN', '100 PRINT "wrong"', '110 ENDIF', '150 END')},
     {name: 'colon after THEN', column: 7, source: source(

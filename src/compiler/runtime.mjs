@@ -465,6 +465,18 @@ static int32_t cb_slice_parameter(cb_value value) {
 #endif
     return cb_as_int32(value);
 }
+/* An integer operand (the reference's expri), with the slice parameter's
+ * range contract: RESTORE +n. */
+static int32_t cb_integer_operand(cb_value value) {
+#ifndef CB_NATIVE_AARCH64
+    if(!value.integer) {
+        long double whole=truncl(cb_number(value));
+        if(whole < -9223372036854775808.0L || whole >= 9223372036854775808.0L)
+            cb_fail("number too big");
+    }
+#endif
+    return cb_as_int32(value);
+}
 static void cb_slice_target(cb_var *target) {
     if(!target->defined)cb_fail("no such variable");
     if(target->kind!=2)cb_fail("type mismatch");
@@ -1742,6 +1754,8 @@ typedef struct cb_err_frame {
 #endif
     int is_local;
     int active;
+    /* ON ERROR LOCAL OFF: a LOCAL record that traps nothing. */
+    int disabled;
 } cb_err_frame;
 static cb_call_frame *cb_call_top = NULL;
 static cb_err_frame *cb_err_top = NULL;
@@ -1792,6 +1806,7 @@ static void cb_err_arm(cb_err_frame *frame, cb_call_frame *owner, cb_scope_recor
     frame->saved_gosub_depth = gosub_slot ? gosub_slot->depth : 0;
 #endif
     frame->is_local = is_local;
+    frame->disabled = 0;
     frame->active = 1;
     if (!is_local) {
         /* Global ON ERROR replaces any active global handler chain. */
@@ -1824,7 +1839,7 @@ static void cb_err_exit_call(cb_call_frame *frame) {
 }
 static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
     cb_err_frame *target = cb_err_top;
-    if (!target || code <= 0) return;
+    if (!target || target->disabled || code <= 0) return;
     cb_err_code = code;
     cb_err_line = cb_basic_line;
     if (msg) {
@@ -1908,9 +1923,9 @@ static void cb_try_trap_fail(const char *message) {
     else if (!strcmp(message, "STEP cannot be zero")) { code = 35; text = "STEP cannot be zero"; }
     else if (!strcmp(message, "Not in a FN or PROC")) { code = 12; }
     else if (!strcmp(message, "Not in a subroutine")) { code = 38; text = "Not in a subroutine"; }
+    else if (!strcmp(message, "Not in a function")) { code = 7; }
 #ifdef CB_HAS_GOSUB
     else if (!strcmp(message, "Not in a procedure")) { code = 13; }
-    else if (!strcmp(message, "Not in a function")) { code = 7; }
 #endif
     else if (!strcmp(message, "ON range")) { code = 40; text = "ON range"; }
     else if (!strcmp(message, "No such line") || !strcmp(message, "no such line")) { code = 41; text = "No such line"; }
@@ -1945,7 +1960,7 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
 #ifdef CB_HAS_ERROR_TRAPPING
     static int32_t reporting = 0;
     static const unsigned char escape[] = "Escape";
-    const int32_t wanted = cb_err_top != NULL;
+    const int32_t wanted = cb_err_top != NULL && !cb_err_top->disabled;
     if (wanted != reporting) {
         reporting = wanted;
         status = cb_platform_graphics_call(21, &wanted, 1, NULL, 0);
@@ -1954,7 +1969,7 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
 #endif
     status = cb_platform_graphics_call(operation, args, arg_count, results, result_count);
 #ifdef CB_HAS_ERROR_TRAPPING
-    if (status == 17 && cb_err_top) cb_raise_error(17, escape, sizeof escape - 1);
+    if (status == 17 && cb_err_top && !cb_err_top->disabled) cb_raise_error(17, escape, sizeof escape - 1);
 #endif
     if (status != 0) cb_fail("graphics host reported Escape without an error handler");
 }
@@ -1965,7 +1980,7 @@ static void cb_basic_error(int32_t code,cb_value message){
      * The message expression is still evaluated and type-checked first. */
     if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);exit((int)status);}
 #ifdef CB_HAS_ERROR_TRAPPING
-    if(code>0&&cb_err_top){
+    if(code>0&&cb_err_top&&!cb_err_top->disabled){
         cb_string *rep=malloc(sizeof(cb_string)+s->length+1);
         if(!rep){fprintf(stderr,"BASIC line %lu: out of memory\n",cb_line);exit(1);}
         rep->references=1;rep->length=s->length;

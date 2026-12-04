@@ -380,6 +380,7 @@ class CompactGenerator {
         this.emit(`cb_line = ${s.t.line}UL;`);
         switch (s.kind) {
             case 'noop': return;
+            case 'syntax-error': this.emit('cb_fail("Syntax error");'); return;
             case 'assign': {
                 const pointer = this.pointer(s.variable);
                 const value = this.expression(s.value);
@@ -473,7 +474,7 @@ class CompactGenerator {
             case 'if': {
                 const condition = this.expression(s.condition);
                 this.emit(`if (${s.physicalEmptyThen ? '1' : condition}) {`); ++this.indent; this.block(s.yes); --this.indent;
-                if (s.no.length) { this.emit('} else {'); ++this.indent; this.emitLineLabel(s.elseLineEntry); this.block(s.no); --this.indent; }
+                if (s.no.length) { this.emit('} else {'); ++this.indent; if (s._guardElse) this.emit(`${s._guardElse}: ;`); this.emitLineLabel(s.elseLineEntry); this.block(s.no); --this.indent; }
                 this.emit('}'); this.emitLineLabel(s.endifLineEntry); return;
             }
             case 'inline-if': {
@@ -481,7 +482,12 @@ class CompactGenerator {
                 const labels = s.clauses.map((_, index) => index === s.clauses.length - 1 ? done : this.label('inline_next'));
                 for (let index = 0; index < s.clauses.length; index++) {
                     if (index) this.emit(`${labels[index - 1]}: ;`);
-                    this.inlineFalse = labels[index]; this.block(s.clauses[index]);
+                    this.inlineFalse = labels[index];
+                    // IF a IF b THEN (block): a failed guard enters the block's ELSE.
+                    const chained = s.clauses.length === 1 ? s.clauses[index].at(-1) : null;
+                    if (chained?.kind === 'if' && chained.block && chained.no.length && !chained.physicalEmptyThen)
+                        this.inlineFalse = chained._guardElse = this.label('chain_else');
+                    this.block(s.clauses[index]);
                     if (index + 1 < s.clauses.length) this.emit(`goto ${done};`);
                 }
                 this.emit(`${done}: ;`); this.inlineFalse = previous; return;
