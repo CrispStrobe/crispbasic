@@ -7,7 +7,8 @@ them was refused as an undefined PROC/FN. The compiler now links INSTALLed
 libraries statically, following the reference's INSTALL contract.
 
 Branch `work/ide-libs-20261204`, rebased onto `work/ide-escape-20261204` at
-89a030a (control, memory, oscmd, events and W8 `%%` on binary64 merged).
+d17ea00 (control, memory, oscmd, events, W8 `%%` on binary64 and W1b structs
+merged).
 
 ## Reference behaviour (BBCSDL bbexec.c `TINSTALL`, `procfn`, `defscan`; bbmain.c `setup`, `report`)
 
@@ -153,40 +154,44 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
 
 ## Inventory before and after (`--primary-only`)
 
-`inventory-before/` is escape head 89a030a, without linkage, and
-`inventory/` is this branch on top of it. The "own" column counts the IDE's own
+`inventory-before/` is escape head d17ea00, which includes W1b's VDU structs,
+struct views and PTR/RETURN of structures, without linkage. `inventory/` is
+this branch on top of it. The "own" column counts the IDE's own
 diagnostics. Linked diagnostics are diagnostics inside library code the IDE
 reaches, attributed to that library.
 
 | Program | native-bbcsdl before | after: own + linked | wasm32-wasi/binary64 before | after: own + linked |
 |---|---:|---:|---:|---:|
-| SDLIDE | 466 | 184 + 324 (dlglib 263, script 48, sortlib 13) | 764 | 482 + 417 (dlglib 321, script 62, sortlib 22, stringlib 8, utf8lib 4) |
-| TouchIDE | 118 | 99 + 13 (sortlib) | 328 | 309 + 26 (sortlib 22, stringlib 4) |
+| SDLIDE | 320 | 31 + 116 (dlglib 74, script 29, sortlib 13) | 764 | 477 + 344 (dlglib 248, script 62, sortlib 22, stringlib 8, utf8lib 4) |
+| TouchIDE | 39 | 20 + 13 (sortlib) | 328 | 309 + 26 (sortlib 22, stringlib 4) |
 
-The higher totals in the after column are not new failures. Library bodies
-were invisible before linkage and are now compiled and counted.
+On binary64 the after totals are higher, but these are not new failures:
+library bodies were invisible before linkage and are now compiled and counted.
 
-Library calls refused as undefined (native):
+Library calls refused as undefined (both routes):
 
 | Library | SDLIDE before | SDLIDE after | TouchIDE before | TouchIDE after |
 |---|---:|---:|---:|---:|
-| dlglib | 265 | 0 (7 `PROC_setptr` calls remain as secondary, because its own DEF is refused) | — | — |
+| dlglib | 265 | 0 | — | — |
 | stringlib | 25 | 0 | 16 | 0 |
 | utf8lib | 5 | 0 | — | — |
 | script | 4 | 0 | — | — |
 | sortlib (`FN_sortinit`) | 1 | 0 | 1 | 0 |
 | INSTALL statements | 6 | 0 | 2 | 0 |
 
-These calls are no longer undefined, but the linked bodies of two routines are
-still refused, and the inventory counts every call to them as secondary to
-that refusal:
+`FN_sortinit` links, but its body is refused at sortlib:3 (`@fn%`, the inline
+assembler, DATA); these refusals are counted in the 13 linked sortlib
+diagnostics. On the earlier bases, `PROC_setptr`
+(`DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%%`, dlglib:1571) was refused
+and its 104 calls in dlglib (7 in SDLIDE) were counted as secondary. With
+W1b it compiles.
 
-- `FN_sortinit` is refused at sortlib:3. It uses `@fn%`, the inline
-  assembler and DATA.
-- `PROC_setptr` (`DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%%`) is
-  refused at dlglib:1571. It has a structure RETURN parameter and re-points a
-  structure at raw memory. Its 104 calls inside dlglib, and the 7 in SDLIDE,
-  are classified "secondary: own DEF was refused" rather than undefined.
+The IDE audit (`ide-audit.json`) refuses 74 of 74 routes, so no route yet
+compiles a whole IDE. The first refusal on each native route:
+
+- SDLIDE at 137:27 (EVAL).
+- TouchIDE at 37:24 (assignment to `@ox%`). This is past the INSTALL at 34,
+  which had been its first refusal without linkage.
 
 Each library compiled standalone (native-bbcsdl / binary64; the counts
 include their own top-level code):
@@ -197,30 +202,44 @@ include their own top-level code):
 | utf8lib | 0 / 7 | 0 / 7 |
 | stringlib | 3 / 11 | 3 / 11 |
 | sortlib | 8 / 17 | 8 / 17 |
-| script | 54 / 68 | 48 / 62 (`@` names: 2 → 0) |
-| dlglib | 359 / 434 | 324 / 399 (`@` names: 23 → 0) |
+| script | 35 / 68 | 29 / 62 (`@` names: 2 → 0) |
+| dlglib | 128 / 328 | 93 / 293 (`@` names: 23 → 0) |
 
 The stringlib, utf8lib and fnusing code the IDEs reach compiles with zero
 refusals on the native route.
 
 ## Still open
 
-- **Indirect `FN(ptr)` / `PROC(ptr)` (51 in dlglib) and `^FN`/`^PROC`
-  addresses.** The plan:
-  - `^PROCx` yields a profile-1 address of a per-routine slot image;
-  - `PROC(p%)` dispatches through a table from slot address to routine,
-    checking the arity;
-  - an unknown address follows the reference's behaviour.
+- **Indirect calls and routine addresses.** This is now the largest
+  remaining linked blocker: 42 of the 74 linked dlglib diagnostics for
+  SDLIDE, plus the 9 callback values SDLIDE passes itself. The uses are:
+  - dlglib stores `^FN_textbox@dlg()` and similar (18 sites) in the
+    `handler%%` structure members, then compares them (`lb.handler%% <>
+    ^FN_listbox@dlg()`) and calls them through `FN(ctl.handler%%)(x, y,
+    p%%, msg, a, b)`. One call passes a structure argument (`lb{}`, 1257).
+  - `PROC(^h%%)` calls the routine whose pointer is held in a variable
+    (`FN_getproc(R%)`).
+  - `FN(^dlg.backcall%%)` calls a user callback.
 
-  This needs host-memory profile 1 and its own parity anchors. It is not
-  implemented.
+  A faithful design needs three parts:
+  - `^FNx()` must yield a stable profile-1 address of a slot that holds a
+    distinct routine token. Equality and storage in a `%%` member then
+    behave as in the reference.
+  - `FN(p)` and `PROC(p)` must read the token at `p` and dispatch through a
+    table of every routine whose address is taken, checking parameter count
+    and kinds the way the reference's `procfn` does for each argument.
+  - `^h%%` must give the address of a raw-backed variable.
+
+  Each part needs parity anchors against the native reference. This is not
+  implemented in W2. TouchIDE 919 `$(PTR(PROCinit)+1)` reads PROCinit's
+  tokenised program bytes. A compiled program has no tokenised source, so
+  that use stays refused.
 - **Callbacks passed to RETURN parameters.** `FNfrcb()` is passed at SDLIDE
   1852, 1952, 2015, 2259, 2320, 2548, 3065 and 4932, nine in all.
 - **A whole array passed to a RETURN integer** (`PROC_setlistboxarray`): 5
   uses.
-- **dlglib.** 263 diagnostics remain in the linked code: system variables
-  (@vdu%, @hwnd% …), raw memory, `RETURN d{}`, and indirect calls. These
-  depend on W1b/W3/W4.
+- **dlglib.** 74 diagnostics remain in the code SDLIDE links (natively):
+  42 indirect calls, raw memory and RETURN arguments.
 - **script.** 29 SYS calls remain.
 - **sortlib.** `@fn%`, the inline assembler and the DATA tables are refused.
 - **stringlib.** FN_title (reentrant slice) and FN_split (`!^a$()`).

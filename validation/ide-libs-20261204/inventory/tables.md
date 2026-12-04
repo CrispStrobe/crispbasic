@@ -11,50 +11,30 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 508 | 324 | 0 |  |
-| wasm32-wasi/binary64 | 899 | 417 | 464 |  |
+| native/native-bbcsdl | 147 | 116 | 0 |  |
+| wasm32-wasi/binary64 | 821 | 344 | 729 |  |
 
-### Compiler refusals on native/native-bbcsdl: 508
+### Compiler refusals on native/native-bbcsdl: 147
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 237 |
-| secondary: own DEF was refused | secondary | 80 |
 | indirect PROC/FN call through pointer | P20-C3 | 42 |
-| language form: unsupported-sys-call | unassigned | 35 |
-| system variable assignment | P20-C2 | 25 |
-| interpreter memory / raw layout | P20-C2 | 22 |
+| language form: unsupported-sys-call | unassigned | 31 |
 | language form: unsupported-raw-memory | unassigned | 10 |
 | PROC/FN reference as value (callback) | P20-C3 | 9 |
 | language form: unsupported-return-argument | unassigned | 9 |
+| interpreter memory / raw layout | P20-C2 | 8 |
+| system variable read | P20-C2 | 7 |
 | EVAL | P20-C4 | 5 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
 | whole array as a RETURN integer (array address) | P20-C2 | 5 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | star command | P20-C5 | 4 |
 | language form: unsupported-return-string-side-effect | unassigned | 4 |
-| indirection operator | P20-C2 | 4 |
-| language form: syntax | unassigned | 3 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
 | CALL/USR | P20-C3 | 2 |
+| indirection operator | P20-C2 | 2 |
 | language form: unsupported-restore-local | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
-
-#### system variable read (P20-C2): 237
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu%` | 107 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2584:60, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10, dlglib:40:42, dlglib:87:34, dlglib:88:34, dlglib:146:12, dlglib:146:26, dlglib:254:7, dlglib:329:34, dlglib:329:58, script:27:6 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
-| `@char{}` | 104 | 2653:45, 2657:21, 2673:43, 2683:24, 2692:22, 4902:17, dlglib:39:13, dlglib:74:19, dlglib:92:7, dlglib:102:69, dlglib:256:7, dlglib:316:7, dlglib:558:48, dlglib:559:24, dlglib:892:48, dlglib:892:60, dlglib:893:45, dlglib:893:57, dlglib:894:24, dlglib:897:16, dlglib:897:39, dlglib:899:8, dlglib:899:20, dlglib:901:8, dlglib:901:19, dlglib:907:18, dlglib:908:17, dlglib:908:46, dlglib:909:18, dlglib:909:46, dlglib:919:16, dlglib:919:39, dlglib:921:8, dlglib:921:20, dlglib:923:8, dlglib:923:19, dlglib:929:50, dlglib:929:62, dlglib:930:50, dlglib:930:62, dlglib:968:33, dlglib:968:54, dlglib:968:63, dlglib:969:28, dlglib:969:49, dlglib:969:58, dlglib:970:24, dlglib:973:23, dlglib:973:44, dlglib:973:53, dlglib:978:18, dlglib:979:17, dlglib:979:46, dlglib:980:18, dlglib:980:46, dlglib:987:23, dlglib:987:44, dlglib:987:53, dlglib:1016:35, dlglib:1016:56, dlglib:1016:65, dlglib:1017:35, dlglib:1017:56, dlglib:1017:65, dlglib:1064:30, dlglib:1120:33, dlglib:1120:59, dlglib:1122:28, dlglib:1123:50, dlglib:1124:18, dlglib:1142:30, dlglib:1176:30, dlglib:1177:48, dlglib:1178:24, dlglib:1181:43, dlglib:1182:21, dlglib:1184:30, dlglib:1184:77, dlglib:1189:35, dlglib:1190:37, dlglib:1195:10, dlglib:1196:11, dlglib:1203:23, dlglib:1242:31, dlglib:1242:81, dlglib:1246:41, dlglib:1246:82, dlglib:1247:32, dlglib:1247:59, dlglib:1249:38, dlglib:1272:58, dlglib:1283:27, dlglib:1286:27, dlglib:1288:31, dlglib:1288:81, dlglib:1301:19, dlglib:1303:31, dlglib:1303:81, dlglib:1314:62, dlglib:1352:7, dlglib:1352:29, dlglib:1360:10, script:59:43, script:61:43 | `t$ = " " + t$ + " " : P% = WIDTH(t$) : H% = @char.y% * 3` |
-| `@vdu{}` | 15 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4938:44, 4939:13, dlglib:1393:7, script:24:4, script:25:6, script:25:23, script:47:6, script:47:23, script:57:6 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
-| `@size{}` | 7 | 2654:14, 2654:32, 2655:14, 2655:32, 2682:12, 2693:15, 2693:29 | `IF V% + P% > @size.x% * 2 V% = @size.x% * 2 - P%` |
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@ox%` | 1 | dlglib:253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
-
-#### secondary: own DEF was refused (secondary): 80
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROC_setptr` | 80 | 4622:1, 4662:1, 4663:1, 4665:1, 4666:1, 4667:1, 4701:1, dlglib:37:1, dlglib:84:1, dlglib:113:1, dlglib:123:1, dlglib:129:1, dlglib:141:1, dlglib:154:1, dlglib:163:1, dlglib:167:1, dlglib:173:1, dlglib:177:1, dlglib:186:1, dlglib:202:1, dlglib:220:1, dlglib:233:1, dlglib:240:1, dlglib:260:1, dlglib:263:1, dlglib:289:1, dlglib:297:1, dlglib:346:1, dlglib:359:1, dlglib:363:1, dlglib:381:1, dlglib:391:1, dlglib:402:1, dlglib:410:1, dlglib:419:1, dlglib:427:1, dlglib:440:1, dlglib:461:1, dlglib:462:1, dlglib:471:1, dlglib:472:1, dlglib:501:1, dlglib:502:1, dlglib:551:1, dlglib:600:1, dlglib:603:1, dlglib:608:1, dlglib:618:1, dlglib:621:1, dlglib:627:1, dlglib:634:1, dlglib:641:1, dlglib:648:1, dlglib:669:1, dlglib:673:1, dlglib:684:1, dlglib:685:1, dlglib:701:1, dlglib:733:1, dlglib:734:1, dlglib:751:1, dlglib:867:1, dlglib:868:1, dlglib:885:1, dlglib:943:1, dlglib:944:1, dlglib:961:1, dlglib:991:1, dlglib:1000:1, dlglib:1003:1, dlglib:1030:1, dlglib:1031:1, dlglib:1047:1, dlglib:1097:1, dlglib:1098:1, dlglib:1114:1, dlglib:1136:1, dlglib:1137:1, dlglib:1159:1, dlglib:1160:1 | `PROC_setptr(new{}, new%%)` |
 
 #### indirect PROC/FN call through pointer (P20-C3): 42
 
@@ -63,7 +43,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN(ptr)(...)` | 39 | dlglib:130:4, dlglib:142:4, dlglib:189:6, dlglib:190:18, dlglib:205:6, dlglib:225:6, dlglib:236:6, dlglib:243:6, dlglib:269:6, dlglib:271:6, dlglib:292:6, dlglib:300:6, dlglib:306:24, dlglib:368:4, dlglib:371:4, dlglib:372:4, dlglib:374:4, dlglib:604:4, dlglib:609:4, dlglib:789:6, dlglib:790:6, dlglib:904:17, dlglib:905:17, dlglib:933:4, dlglib:975:17, dlglib:976:17, dlglib:995:4, dlglib:996:33, dlglib:1007:4, dlglib:1008:33, dlglib:1020:4, dlglib:1068:17, dlglib:1069:17, dlglib:1087:4, dlglib:1200:43, dlglib:1257:4, dlglib:1290:4, dlglib:1306:4, dlglib:1324:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | dlglib:191:39, dlglib:206:39, dlglib:273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
 
-#### language form: unsupported-sys-call (unassigned): 35
+#### language form: unsupported-sys-call (unassigned): 31
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
@@ -77,28 +57,9 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `SYS "system" is refused: it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program's` | 2 | 3470:5, 3472:5 | `SYS "system", "xdg-open " + url$ + "&"` |
 | `SYS "TTF_SetFontDirection" is not in the native SDL provider table` | 2 | script:17:8, script:19:5 | `IF SYS("TTF_SetFontDirection") THEN` |
 | `SYS "SDL_ComposeCustomBlendMode" is not in the native SDL provider table` | 1 | script:14:26 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
-| `SYS "SDL_memcpy" argument 1 passes the structure pal{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4883:79 | `IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", pal{}, @hpal` |
-| `SYS "SDL_memcpy" argument 1 passes the structure rc{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4884:78 | `IF NOT BB4W% IF @vdu.hr% THEN LOCAL rc{} : DIM rc{0%(3)} : SYS "SDL_memcpy", rc{}, @vdu.hr` |
-| `SYS "SDL_memcpy" argument 2 passes the structure pal{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4940:87 | `IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 16, pal{} ELSE SYS "SDL_memcpy", @hpal%, pal{` |
-| `SYS "SDL_memcpy" argument 2 passes the structure rc{}, which lives in the compiled program's memory, not the renderer's` | 1 | 4938:54 | `IF NOT BB4W% IF @vdu.hr% SYS "SDL_memcpy", @vdu.hr%, rc{}, 16` |
 | `SYS "SDL_QueryTexture" is not in the native SDL provider table` | 1 | script:55:5 | `SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc%` |
 | `SYS "TTF_RenderUTF8_Blended" is not in the native SDL provider table` | 1 | script:29:5 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
 | `SYS "TTF_SetFontScriptName" is not in the native SDL provider table` | 1 | script:18:5 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
-
-#### system variable assignment (P20-C2): 25
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 22 | 3794:13, 3794:36, 3830:1, 3831:1, 3869:1, 4419:13, 4419:36, 4438:1, 4885:1, 4885:16, 4937:1, dlglib:1369:1, dlglib:1370:1, dlglib:1389:1, script:70:18, script:70:41, script:71:18, script:71:49, script:72:18, script:72:36, script:73:18, script:73:36 | `IF Unicode% @vdu.m.c& OR= &80 ELSE @vdu.m.c& AND= &7F` |
-| `@vdu%` | 3 | 4110:1, 4822:40, 4824:40 | `@vdu%!64 = C%` |
-
-#### interpreter memory / raw layout (P20-C2): 22
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DIM(struct{}) raw byte-size layout is unsupported` | 9 | 4620:15, dlglib:34:9, dlglib:683:9, dlglib:732:9, dlglib:866:9, dlglib:942:9, dlglib:1029:9, dlglib:1096:9, dlglib:1135:9 | `SYS FNmalloc, DIM(edit{}) TO new%%` |
-| `PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed` | 8 | dlglib:505:42, dlglib:507:1, dlglib:507:19, dlglib:536:1, dlglib:537:1, dlglib:554:1, dlglib:1161:20, dlglib:1162:18 | `LOCAL T%,a$,a$() : PRIVATE t$(),col%() : PTR(col%()) = lb.cols%%` |
-| `structure raw memory addresses are unsupported` | 5 | 4664:7, 4668:13, 4677:7, 4700:10, dlglib:1160:18 | `WHILE ahead{}` |
 
 #### language form: unsupported-raw-memory (unassigned): 10
 
@@ -122,21 +83,25 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | dlglib:757:28, dlglib:764:28, dlglib:771:28, dlglib:783:19, dlglib:793:19, dlglib:802:19, dlglib:821:19, dlglib:832:28, dlglib:849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
 
+#### interpreter memory / raw layout (P20-C2): 8
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed` | 8 | dlglib:505:42, dlglib:507:1, dlglib:507:19, dlglib:536:1, dlglib:537:1, dlglib:554:1, dlglib:1161:20, dlglib:1162:18 | `LOCAL T%,a$,a$() : PRIVATE t$(),col%() : PTR(col%()) = lb.cols%%` |
+
+#### system variable read (P20-C2): 7
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `@ox%` | 2 | dlglib:87:57, dlglib:253:29 | `IF X%=&FFFFFFFF80000000 dlg.x% = @vdu%!208 - dlg.w%/2 + @ox%*2            ELSE dlg.x% = (X` |
+| `@oy%` | 2 | dlglib:88:68, dlglib:254:42 | `IF Y%=&FFFFFFFF80000000 dlg.y% = @vdu%!212 - @char.y% + dlg.h%/2 - @oy%*2 ELSE dlg.y% = (Y` |
+
 #### EVAL (P20-C4): 5
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `EVAL` | 5 | 137:27, 3173:23, 4201:4, 4839:44, sortlib:25:8 | `IF ASC(Cmd$) = &22 Cmd$ = EVAL(Cmd$)` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@char.x%` | 1 | 4882:7 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `@vdu.l.x%` | 1 | dlglib:1387:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.w.c&` |
-| `@vdu%!64` | 1 | 3722:7 | `LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%` |
-| `$^b&(0)` | 1 | 1671:22 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 #### whole array as a RETURN integer (array address) (P20-C2): 5
 
@@ -163,26 +128,25 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset` | 4 | 4287:20, 4288:20, 4289:20, 4290:20 | `PROCcentretext(X%, FN_stringwidth(" OVR "), LEFT$("OVR", oldo%))` |
 
-#### indirection operator (P20-C2): 4
+#### LOCAL/assignment of system variable or indirection (P20-C2): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `binary ?/! (operand)` | 2 | script:26:10, script:48:10 | `C%=@hpal%!(@vdu%?65*4)` |
-| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
-
-#### language form: syntax (unassigned): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `structure parameters must be plain name{}` | 1 | dlglib:1571:24 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
+| `$^b&(0)` | 1 | 1671:22 | `INPUT #F%, cx%, cy%, $^b&(0) : b&(LEN$^b&(0)) = 0` |
+| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 #### CALL/USR (P20-C3): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
+
+#### indirection operator (P20-C2): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
+| `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
 #### language form: unsupported-restore-local (unassigned): 1
 
@@ -196,55 +160,48 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `unsupported expression :` | 1 | sortlib:7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-### Compiler refusals on wasm32-wasi/binary64: 899
+### Compiler refusals on wasm32-wasi/binary64: 821
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 231 |
-| interpreter memory / raw layout | P20-C2 | 198 |
+| language form: unsupported-system-variable | unassigned | 264 |
+| interpreter memory / raw layout | P20-C2 | 195 |
 | file I/O | P20-C5 | 159 |
 | language form: unsupported-sys-call | unassigned | 107 |
-| secondary: own DEF was refused | secondary | 80 |
 | indirect PROC/FN call through pointer | P20-C3 | 42 |
-| system variable assignment | P20-C2 | 25 |
 | PROC/FN reference as value (callback) | P20-C3 | 9 |
 | language form: unsupported-return-argument | unassigned | 9 |
 | whole array as a RETURN integer (array address) | P20-C2 | 5 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | EVAL | P20-C4 | 4 |
 | star command | P20-C5 | 4 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | language form: unsupported-return-string-side-effect | unassigned | 4 |
-| language form: unsupported-system-variable | unassigned | 3 |
-| language form: syntax | unassigned | 3 |
+| system variable read | P20-C2 | 4 |
 | CALL/USR | P20-C3 | 2 |
+| language form: type | unassigned | 2 |
 | indirection operator | P20-C2 | 2 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 | language form: unsupported-restore-local | unassigned | 1 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 
-#### system variable read (P20-C2): 231
+#### language form: unsupported-system-variable (unassigned): 264
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu%` | 106 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:43, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1036:33, 1060:8, 1265:23, 1265:54, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3857:12, 3857:26, 4097:29, 4103:10, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4824:10, dlglib:40:42, dlglib:87:34, dlglib:88:34, dlglib:146:12, dlglib:146:26, dlglib:254:7, dlglib:329:34, dlglib:329:58, script:27:6 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
-| `@char{}` | 104 | 2653:45, 2657:21, 2673:43, 2683:24, 2692:22, 4902:17, dlglib:39:13, dlglib:74:19, dlglib:92:7, dlglib:102:69, dlglib:256:7, dlglib:316:7, dlglib:558:48, dlglib:559:24, dlglib:892:48, dlglib:892:60, dlglib:893:45, dlglib:893:57, dlglib:894:24, dlglib:897:16, dlglib:897:39, dlglib:899:8, dlglib:899:20, dlglib:901:8, dlglib:901:19, dlglib:907:18, dlglib:908:17, dlglib:908:46, dlglib:909:18, dlglib:909:46, dlglib:919:16, dlglib:919:39, dlglib:921:8, dlglib:921:20, dlglib:923:8, dlglib:923:19, dlglib:929:50, dlglib:929:62, dlglib:930:50, dlglib:930:62, dlglib:968:33, dlglib:968:54, dlglib:968:63, dlglib:969:28, dlglib:969:49, dlglib:969:58, dlglib:970:24, dlglib:973:23, dlglib:973:44, dlglib:973:53, dlglib:978:18, dlglib:979:17, dlglib:979:46, dlglib:980:18, dlglib:980:46, dlglib:987:23, dlglib:987:44, dlglib:987:53, dlglib:1016:35, dlglib:1016:56, dlglib:1016:65, dlglib:1017:35, dlglib:1017:56, dlglib:1017:65, dlglib:1064:30, dlglib:1120:33, dlglib:1120:59, dlglib:1122:28, dlglib:1123:50, dlglib:1124:18, dlglib:1142:30, dlglib:1176:30, dlglib:1177:48, dlglib:1178:24, dlglib:1181:43, dlglib:1182:21, dlglib:1184:30, dlglib:1184:77, dlglib:1189:35, dlglib:1190:37, dlglib:1195:10, dlglib:1196:11, dlglib:1203:23, dlglib:1242:31, dlglib:1242:81, dlglib:1246:41, dlglib:1246:82, dlglib:1247:32, dlglib:1247:59, dlglib:1249:38, dlglib:1272:58, dlglib:1283:27, dlglib:1286:27, dlglib:1288:31, dlglib:1288:81, dlglib:1301:19, dlglib:1303:31, dlglib:1303:81, dlglib:1314:62, dlglib:1352:7, dlglib:1352:29, dlglib:1360:10, script:59:43, script:61:43 | `t$ = " " + t$ + " " : P% = WIDTH(t$) : H% = @char.y% * 3` |
-| `@vdu{}` | 10 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4939:13, dlglib:1393:7, script:24:4, script:57:6 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
-| `@size{}` | 7 | 2654:14, 2654:32, 2655:14, 2655:32, 2682:12, 2693:15, 2693:29 | `IF V% + P% > @size.x% * 2 V% = @size.x% * 2 - P%` |
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@ox%` | 1 | dlglib:253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 264 | 347:13, 456:27, 457:14, 696:13, 696:24, 713:14, 714:14, 898:29, 898:43, 900:23, 900:37, 906:52, 927:33, 983:13, 983:24, 994:6, 1002:12, 1002:26, 1007:14, 1036:33, 1060:8, 1265:23, 1265:54, 1288:53, 1623:47, 1624:48, 1829:14, 1830:14, 1841:13, 1896:13, 1906:13, 1949:13, 1968:13, 2012:13, 2087:13, 2155:21, 2230:13, 2281:13, 2298:13, 2311:13, 2343:13, 2353:13, 2552:13, 2653:45, 2654:14, 2654:32, 2655:14, 2655:32, 2657:21, 2673:43, 2682:12, 2683:24, 2692:22, 2693:15, 2693:29, 2714:35, 2769:6, 2780:12, 2782:14, 2784:10, 2785:11, 2789:12, 2790:13, 2828:16, 2829:37, 2848:12, 2848:26, 2859:12, 2859:26, 2864:13, 2877:6, 3017:13, 3019:12, 3019:26, 3032:13, 3084:13, 3722:7, 3725:56, 3728:52, 3740:34, 3745:34, 3748:29, 3779:14, 3780:14, 3794:13, 3794:36, 3830:1, 3831:1, 3857:12, 3857:26, 3869:1, 4097:29, 4103:10, 4110:1, 4116:10, 4279:22, 4281:34, 4285:6, 4309:13, 4323:26, 4325:51, 4348:60, 4350:60, 4413:45, 4414:32, 4419:13, 4419:36, 4438:1, 4485:13, 4487:13, 4512:10, 4526:10, 4739:13, 4739:24, 4742:30, 4745:23, 4746:23, 4753:12, 4753:26, 4758:13, 4820:6, 4822:10, 4822:40, 4824:10, 4824:40, 4882:7, 4882:69, 4882:87, 4884:17, 4885:1, 4885:16, 4902:17, 4936:13, 4937:1, 4938:17, 4939:13, dlglib:39:13, dlglib:40:42, dlglib:74:19, dlglib:87:34, dlglib:88:34, dlglib:92:7, dlglib:102:69, dlglib:146:12, dlglib:146:26, dlglib:254:7, dlglib:256:7, dlglib:316:7, dlglib:329:34, dlglib:329:58, dlglib:558:48, dlglib:559:24, dlglib:892:48, dlglib:892:60, dlglib:893:45, dlglib:893:57, dlglib:894:24, dlglib:897:16, dlglib:897:39, dlglib:899:8, dlglib:899:20, dlglib:901:8, dlglib:901:19, dlglib:907:18, dlglib:908:17, dlglib:908:46, dlglib:909:18, dlglib:909:46, dlglib:919:16, dlglib:919:39, dlglib:921:8, dlglib:921:20, dlglib:923:8, dlglib:923:19, dlglib:929:50, dlglib:929:62, dlglib:930:50, dlglib:930:62, dlglib:968:33, dlglib:968:54, dlglib:968:63, dlglib:969:28, dlglib:969:49, dlglib:969:58, dlglib:970:24, dlglib:973:23, dlglib:973:44, dlglib:973:53, dlglib:978:18, dlglib:979:17, dlglib:979:46, dlglib:980:18, dlglib:980:46, dlglib:987:23, dlglib:987:44, dlglib:987:53, dlglib:1016:35, dlglib:1016:56, dlglib:1016:65, dlglib:1017:35, dlglib:1017:56, dlglib:1017:65, dlglib:1064:30, dlglib:1120:33, dlglib:1120:59, dlglib:1122:28, dlglib:1123:50, dlglib:1124:18, dlglib:1142:30, dlglib:1176:30, dlglib:1177:48, dlglib:1178:24, dlglib:1181:43, dlglib:1182:21, dlglib:1184:30, dlglib:1184:77, dlglib:1189:35, dlglib:1190:37, dlglib:1195:10, dlglib:1196:11, dlglib:1203:23, dlglib:1242:31, dlglib:1242:81, dlglib:1246:41, dlglib:1246:82, dlglib:1247:32, dlglib:1247:59, dlglib:1249:38, dlglib:1272:58, dlglib:1283:27, dlglib:1286:27, dlglib:1288:31, dlglib:1288:81, dlglib:1301:19, dlglib:1303:31, dlglib:1303:81, dlglib:1314:62, dlglib:1352:7, dlglib:1352:29, dlglib:1360:10, dlglib:1369:1, dlglib:1370:1, dlglib:1387:7, dlglib:1389:1, dlglib:1393:7, script:24:4, script:25:6, script:25:23, script:26:4, script:27:6, script:47:6, script:47:23, script:48:4, script:57:6, script:59:43, script:61:43, script:70:18, script:70:41, script:71:18, script:71:49, script:72:18, script:72:36, script:73:18, script:73:36 | `C% = (1.5 * @vdu%!220 + 7) AND -8` |
 
-#### interpreter memory / raw layout (P20-C2): 198
+#### interpreter memory / raw layout (P20-C2): 195
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 95 | 152:45, 152:64, 461:73, 478:63, 926:33, 1090:27, 1405:4, 1405:20, 1408:4, 1408:16, 1453:4, 1453:20, 1456:4, 1456:16, 1671:38, 1718:47, 1719:6, 1746:4, 1747:4, 1753:4, 1753:16, 1795:4, 1796:4, 1805:4, 1805:16, 2037:13, 2047:9, 2048:33, 2049:33, 2059:4, 2060:4, 2061:4, 3890:6, 3903:7, 3904:6, 3929:6, 3953:9, 3962:6, 3976:6, 3986:4, 3988:7, 3989:6, 3994:47, 3995:45, 4011:9, 4039:6, 4069:6, 4070:6, 4070:46, 4085:6, 4086:6, 4086:46, 4144:4, 4144:24, 4154:4, 4155:33, 4169:4, 4170:4, 4170:22, 4170:38, 4171:4, 4172:7, 4201:41, 4621:49, 4767:33, dlglib:1403:6, dlglib:1409:34, dlglib:1410:6, dlglib:1420:29, script:51:32, script:53:32, script:56:7, script:56:20, script:58:10, script:59:10, script:60:10, script:61:10, script:90:32, script:92:32, script:117:4, sortlib:5:63, sortlib:7:1, sortlib:7:25, sortlib:9:6, sortlib:15:6, sortlib:25:1, sortlib:31:23, sortlib:32:14, sortlib:33:43, sortlib:33:69, stringlib:7:4, stringlib:7:18, stringlib:15:4, stringlib:15:18, utf8lib:31:4 | `IF NOT BB4W% IF @platform% AND &40 Accs%% = ]332 ELSE Accs%% = !332` |
 | `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 36 | 17:1, 4702:13, dlglib:76:7, dlglib:84:22, dlglib:154:22, dlglib:346:22, dlglib:359:22, dlglib:391:22, dlglib:402:22, dlglib:410:22, dlglib:419:22, dlglib:427:22, dlglib:440:22, dlglib:461:22, dlglib:462:22, dlglib:471:22, dlglib:472:22, dlglib:501:22, dlglib:502:21, dlglib:551:21, dlglib:600:22, dlglib:606:28, dlglib:618:22, dlglib:627:22, dlglib:634:22, dlglib:641:22, dlglib:648:22, dlglib:669:22, dlglib:674:28, dlglib:684:22, dlglib:733:22, dlglib:867:22, dlglib:943:22, dlglib:1030:22, dlglib:1097:22, dlglib:1136:22 | `HIMEM = PAGE + &1000000` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 27 | 2046:7, 3886:7, 3952:7, 4066:7, 4074:7, 4082:7, 4090:7, 4142:7, 4153:11, 4153:22, 4166:7, 4173:31, 4766:11, 4766:22, dlglib:510:29, dlglib:510:53, dlglib:539:12, script:116:9, script:116:20, script:119:7, stringlib:6:11, stringlib:6:22, stringlib:14:11, stringlib:14:22, utf8lib:30:9, utf8lib:30:20, utf8lib:33:7 | `t%% = PTR(a$) + R% - 1` |
-| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 18 | 1401:7, 1449:7, 1744:7, 1793:7, dlglib:394:20, dlglib:503:20, dlglib:552:20, dlglib:694:17, dlglib:744:16, dlglib:878:16, dlglib:954:16, dlglib:1040:16, dlglib:1107:16, dlglib:1149:16, script:25:5, script:25:22, script:47:5, script:47:22 | `p%% = ^Buffer$(CaretY%)` |
+| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 14 | 1401:7, 1449:7, 1744:7, 1793:7, dlglib:394:20, dlglib:503:20, dlglib:552:20, dlglib:694:17, dlglib:744:16, dlglib:878:16, dlglib:954:16, dlglib:1040:16, dlglib:1107:16, dlglib:1149:16 | `p%% = ^Buffer$(CaretY%)` |
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 9 | dlglib:34:5, dlglib:683:5, dlglib:732:5, dlglib:866:5, dlglib:942:5, dlglib:1029:5, dlglib:1096:5, dlglib:1135:5, sortlib:6:5 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
-| `PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 8 | dlglib:505:42, dlglib:507:1, dlglib:507:19, dlglib:536:1, dlglib:537:1, dlglib:554:1, dlglib:1161:20, dlglib:1162:18 | `LOCAL T%,a$,a$() : PRIVATE t$(),col%() : PTR(col%()) = lb.cols%%` |
-| `structure raw memory addresses are unsupported` | 5 | 4664:7, 4668:13, 4677:7, 4700:10, dlglib:1160:18 | `WHILE ahead{}` |
+| `PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 9 | dlglib:505:42, dlglib:507:1, dlglib:507:19, dlglib:536:1, dlglib:537:1, dlglib:554:1, dlglib:1161:20, dlglib:1162:18, dlglib:1571:35 | `LOCAL T%,a$,a$() : PRIVATE t$(),col%() : PTR(col%()) = lb.cols%%` |
+| `a structure used as a value needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 4664:7, 4668:13, 4677:7, 4700:10, dlglib:1160:18 | `WHILE ahead{}` |
 
 #### file I/O (P20-C5): 159
 
@@ -273,25 +230,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 107 | 41:1, 42:1, 47:1, 49:1, 50:1, 60:1, 164:1, 166:1, 461:10, 478:10, 1270:14, 1288:10, 1289:14, 1569:1, 1614:1, 1616:1, 1683:1, 1684:1, 1685:1, 1686:1, 1687:1, 1688:1, 1689:1, 1690:1, 1692:1, 1705:1, 1706:1, 1708:1, 1709:1, 1711:1, 1713:1, 1715:1, 1717:1, 1720:1, 1995:1, 3396:1, 3398:1, 3454:1, 3464:1, 3468:1, 3470:1, 3472:1, 3474:1, 3482:1, 3484:1, 4620:1, 4801:21, 4805:1, 4806:1, 4810:21, 4814:1, 4815:1, 4883:10, 4883:61, 4884:60, 4936:22, 4938:26, 4939:22, 4940:10, 4940:61, 4941:10, dlglib:95:22, dlglib:95:63, dlglib:1399:1, dlglib:1400:1, dlglib:1402:1, dlglib:1404:1, dlglib:1406:1, dlglib:1408:1, dlglib:1411:1, dlglib:1419:1, dlglib:1420:1, dlglib:1421:1, dlglib:1422:1, dlglib:1423:1, dlglib:1424:1, dlglib:1425:1, dlglib:1427:1, script:14:22, script:17:4, script:18:1, script:19:1, script:29:1, script:31:1, script:33:1, script:36:1, script:38:1, script:40:1, script:42:1, script:44:1, script:49:1, script:52:1, script:54:1, script:55:1, script:63:1, script:64:1, script:65:1, script:89:1, script:91:1, script:93:1, script:94:1, script:95:1, script:96:1, script:102:1, script:103:1, script:105:1, script:106:1 | `SYS "SetWindowText", @hwnd%, Title$` |
 
-#### secondary: own DEF was refused (secondary): 80
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROC_setptr` | 80 | 4622:1, 4662:1, 4663:1, 4665:1, 4666:1, 4667:1, 4701:1, dlglib:37:1, dlglib:84:1, dlglib:113:1, dlglib:123:1, dlglib:129:1, dlglib:141:1, dlglib:154:1, dlglib:163:1, dlglib:167:1, dlglib:173:1, dlglib:177:1, dlglib:186:1, dlglib:202:1, dlglib:220:1, dlglib:233:1, dlglib:240:1, dlglib:260:1, dlglib:263:1, dlglib:289:1, dlglib:297:1, dlglib:346:1, dlglib:359:1, dlglib:363:1, dlglib:381:1, dlglib:391:1, dlglib:402:1, dlglib:410:1, dlglib:419:1, dlglib:427:1, dlglib:440:1, dlglib:461:1, dlglib:462:1, dlglib:471:1, dlglib:472:1, dlglib:501:1, dlglib:502:1, dlglib:551:1, dlglib:600:1, dlglib:603:1, dlglib:608:1, dlglib:618:1, dlglib:621:1, dlglib:627:1, dlglib:634:1, dlglib:641:1, dlglib:648:1, dlglib:669:1, dlglib:673:1, dlglib:684:1, dlglib:685:1, dlglib:701:1, dlglib:733:1, dlglib:734:1, dlglib:751:1, dlglib:867:1, dlglib:868:1, dlglib:885:1, dlglib:943:1, dlglib:944:1, dlglib:961:1, dlglib:991:1, dlglib:1000:1, dlglib:1003:1, dlglib:1030:1, dlglib:1031:1, dlglib:1047:1, dlglib:1097:1, dlglib:1098:1, dlglib:1114:1, dlglib:1136:1, dlglib:1137:1, dlglib:1159:1, dlglib:1160:1 | `PROC_setptr(new{}, new%%)` |
-
 #### indirect PROC/FN call through pointer (P20-C3): 42
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `FN(ptr)(...)` | 39 | dlglib:130:4, dlglib:142:4, dlglib:189:6, dlglib:190:18, dlglib:205:6, dlglib:225:6, dlglib:236:6, dlglib:243:6, dlglib:269:6, dlglib:271:6, dlglib:292:6, dlglib:300:6, dlglib:306:24, dlglib:368:4, dlglib:371:4, dlglib:372:4, dlglib:374:4, dlglib:604:4, dlglib:609:4, dlglib:789:6, dlglib:790:6, dlglib:904:17, dlglib:905:17, dlglib:933:4, dlglib:975:17, dlglib:976:17, dlglib:995:4, dlglib:996:33, dlglib:1007:4, dlglib:1008:33, dlglib:1020:4, dlglib:1068:17, dlglib:1069:17, dlglib:1087:4, dlglib:1200:43, dlglib:1257:4, dlglib:1290:4, dlglib:1306:4, dlglib:1324:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | dlglib:191:39, dlglib:206:39, dlglib:273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
-
-#### system variable assignment (P20-C2): 25
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 22 | 3794:13, 3794:36, 3830:1, 3831:1, 3869:1, 4419:13, 4419:36, 4438:1, 4885:1, 4885:16, 4937:1, dlglib:1369:1, dlglib:1370:1, dlglib:1389:1, script:70:18, script:70:41, script:71:18, script:71:49, script:72:18, script:72:36, script:73:18, script:73:36 | `IF Unicode% @vdu.m.c& OR= &80 ELSE @vdu.m.c& AND= &7F` |
-| `@vdu%` | 3 | 4110:1, 4822:40, 4824:40 | `@vdu%!64 = C%` |
 
 #### PROC/FN reference as value (callback) (P20-C3): 9
 
@@ -334,39 +278,30 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `*RUN` | 3 | 1567:1, 3450:1, 3456:1 | `OSCLI "RUN lp -c """ + file$ + """"` |
 | `*LOWERCASE` | 1 | 4179:20 | `IF Lowercase% THEN *lowercase` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@char.x%` | 1 | 4882:7 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `@vdu.l.x%` | 1 | dlglib:1387:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.w.c&` |
-| `@vdu%!64` | 1 | 3722:7 | `LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%` |
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
-
 #### language form: unsupported-return-string-side-effect (unassigned): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset` | 4 | 4287:20, 4288:20, 4289:20, 4290:20 | `PROCcentretext(X%, FN_stringwidth(" OVR "), LEFT$("OVR", oldo%))` |
 
-#### language form: unsupported-system-variable (unassigned): 3
+#### system variable read (P20-C2): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 3 | 1288:53, script:26:4, script:48:4 | `IF BB4W% SYS "GetForegroundWindow" TO K% : IF K% <> @hwnd% ENDPROC` |
-
-#### language form: syntax (unassigned): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `expected a structure reference` | 2 | 4882:69, 4882:87 | `LOCAL @char.x%, @char.y%, pal{}, svdu{} : DIM pal{0%(15)}, svdu{} = @vdu{} : svdu{} = @vdu` |
-| `structure parameters must be plain name{}` | 1 | dlglib:1571:24 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
+| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `@ox%` | 1 | dlglib:253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
 
 #### CALL/USR (P20-C3): 2
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
+
+#### language form: type (unassigned): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `structure arguments require a structure parameter` | 2 | 4665:23, 4666:19 | `PROC_setptr(behind{}, ep{})` |
 
 #### indirection operator (P20-C2): 2
 
@@ -392,6 +327,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | dlglib:156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -528,42 +469,29 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 112 | 13 | 0 |  |
-| wasm32-wasi/binary64 | 335 | 26 | 230 |  |
+| native/native-bbcsdl | 33 | 13 | 0 |  |
+| wasm32-wasi/binary64 | 335 | 26 | 308 |  |
 
-### Compiler refusals on native/native-bbcsdl: 112
+### Compiler refusals on native/native-bbcsdl: 33
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 63 |
-| system variable assignment | P20-C2 | 23 |
+| system variable assignment | P20-C2 | 7 |
 | EVAL | P20-C4 | 5 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
+| system variable read | P20-C2 | 5 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | CHAIN/RUN | P20-C5 | 2 |
 | language form: unsupported-raw-memory | unassigned | 2 |
 | language form: unsupported-restore-local | unassigned | 2 |
 | indirection operator | P20-C2 | 2 |
-| language form: unsupported-sys-call | unassigned | 1 |
 | CALL/USR | P20-C3 | 1 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 
-#### system variable read (P20-C2): 63
+#### system variable assignment (P20-C2): 7
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu%` | 41 | 224:21, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 714:21, 789:21, 892:21, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33 | `VDU 23,0,10\|23,0,18,@vdu%!216 DIV 4\|` |
-| `@size{}` | 13 | 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52 | `X% = (K% DIV 8) * @size.x% : Y% = (K% MOD 8) * @size.y% DIV 4` |
-| `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@dir$` | 2 | 355:6, 355:25 | `$PTR(@dir$) = dir$ : !(^@dir$+4) = LEN(dir$)` |
-| `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
-
-#### system variable assignment (P20-C2): 23
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 16 | 129:1, 129:19, 225:1, 232:1, 845:1, 846:1, 2038:1, 2056:1, 2057:1, 2119:1, 2141:1, 2142:1, 2207:1, 2229:1, 2230:1, 2266:1 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
 | `@ox%` | 2 | 37:24, 354:13 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@oy%` | 2 | 37:35, 354:24 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@panx%` | 1 | 70:1 | `@panx% = 0` |
@@ -576,13 +504,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `EVAL` | 5 | 337:31, 1920:4, 1922:4, 2307:44, sortlib:25:8 | `IF RIGHT$(file$) = "$" dir$ = EVAL(file$) : ENDPROC` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 5
+#### system variable read (P20-C2): 5
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu.c.x%` | 2 | 2083:7, 2174:7 | `LOCAL @vdu.c.x%,@vdu.c.y%,@vdu.t.a&,@vdu.t.b&,@vdu%!252,b$()` |
-| `@vdu.l.x%` | 2 | 2016:7, 2264:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.t.a&,@vdu.t.b&,@vdu%!252` |
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
+| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
+| `@dir$` | 2 | 355:6, 355:25 | `$PTR(@dir$) = dir$ : !(^@dir$+4) = LEN(dir$)` |
 
 #### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
 
@@ -615,17 +542,17 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `binary ?/! (assignment target)` | 1 | sortlib:7:24 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 | `statement-level $/!/? store` | 1 | sortlib:7:14 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-#### language form: unsupported-sys-call (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SYS "SDL_PushEvent" argument 1 passes the structure ev{}, which lives in the compiled program's memory, not the renderer's` | 1 | 13:22 | `SYS "SDL_PushEvent", ev{}` |
-
 #### CALL/USR (P20-C3): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 #### language form: unsupported-syntax (unassigned): 1
 
@@ -638,18 +565,18 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Group | Phase | Count |
 |---|---|---:|
 | interpreter memory / raw layout | P20-C2 | 110 |
+| language form: unsupported-system-variable | unassigned | 80 |
 | file I/O | P20-C5 | 71 |
-| system variable read | P20-C2 | 61 |
 | language form: unsupported-sys-call | unassigned | 47 |
-| system variable assignment | P20-C2 | 23 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
+| system variable assignment | P20-C2 | 7 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | EVAL | P20-C4 | 4 |
-| language form: unsupported-system-variable | unassigned | 2 |
+| system variable read | P20-C2 | 3 |
 | CHAIN/RUN | P20-C5 | 2 |
 | language form: unsupported-restore-local | unassigned | 2 |
 | indirection operator | P20-C2 | 2 |
 | CALL/USR | P20-C3 | 1 |
+| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 
 #### interpreter memory / raw layout (P20-C2): 110
 
@@ -660,6 +587,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 6 | 353:11, 353:18, 492:7, 514:7, 1204:7, 1287:7 | `FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT` |
 | `PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range` | 2 | 356:1, 356:21 | `HIMEM = HIMEM + 4 : HIMEM = PAGE + &2000000` |
 | `DIM of a memory block needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | sortlib:6:5 | `DIM p%% 1000 + &FFF : p%% = (p%% + &FFF) AND -&1000 : csort%% = p%%` |
+
+#### language form: unsupported-system-variable (unassigned): 80
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 80 | 61:4, 61:56, 129:1, 129:19, 224:21, 225:1, 232:1, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 617:23, 714:21, 789:21, 845:1, 846:1, 892:21, 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1523:23, 1526:64, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2016:7, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2038:1, 2056:1, 2057:1, 2083:7, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2119:1, 2141:1, 2142:1, 2174:7, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33, 2207:1, 2229:1, 2230:1, 2264:7, 2266:1, 2270:3 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
 
 #### file I/O (P20-C5): 71
 
@@ -680,40 +613,21 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `EXT#F` | 1 | 1016:6 | `L% = EXT#F%` |
 | `OPENUP` | 1 | 2313:6 | `F% = OPENUP(f$) : IF F% = 0 F% = OPENOUT(f$)` |
 
-#### system variable read (P20-C2): 61
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu%` | 41 | 224:21, 417:13, 418:13, 419:14, 420:14, 435:14, 436:14, 448:22, 449:22, 454:57, 455:57, 714:21, 789:21, 892:21, 1470:20, 1471:20, 1472:20, 1473:20, 1475:14, 1485:14, 1565:14, 1570:14, 1978:5, 1979:5, 1982:5, 1983:5, 2019:5, 2020:5, 2023:5, 2024:5, 2037:33, 2087:5, 2088:5, 2091:7, 2092:7, 2118:33, 2179:5, 2180:5, 2183:7, 2184:7, 2206:33 | `VDU 23,0,10\|23,0,18,@vdu%!216 DIV 4\|` |
-| `@size{}` | 13 | 1126:19, 1126:48, 1127:34, 1127:44, 1128:48, 1145:25, 1145:60, 1146:48, 1147:25, 1147:60, 1148:36, 1152:29, 1152:52 | `X% = (K% DIV 8) * @size.x% : Y% = (K% MOD 8) * @size.y% DIV 4` |
-| `@char{}` | 3 | 617:23, 1523:23, 1526:64 | `IF ABS(Y% - refy%) >= @char.y% OR ABS(X% - refx%) >= @char.x% drag% = TRUE` |
-| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
-| `@vdu{}` | 1 | 2270:3 | `= @vdu.l.x%` |
-
 #### language form: unsupported-sys-call (unassigned): 47
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 47 | 9:4, 9:28, 13:1, 61:10, 108:1, 110:1, 1111:1, 1177:1, 1178:1, 1179:1, 1180:1, 1181:1, 1182:1, 1183:1, 1185:1, 1187:16, 1188:1, 1190:1, 1256:1, 1257:1, 1259:1, 1261:1, 1263:1, 1266:1, 1268:1, 1270:1, 1272:1, 1380:1, 1382:1, 2379:1, 2380:1, 2404:1, 2405:1, 2407:1, 2408:1, 2413:1, 2418:1, 2422:1, 2424:1, 2425:1, 2427:1, 2428:1, 2429:1, 2433:1, 2434:1, 2435:1, 2436:1 | `IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO Chromebook%` |
 
-#### system variable assignment (P20-C2): 23
+#### system variable assignment (P20-C2): 7
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu{}` | 16 | 129:1, 129:19, 225:1, 232:1, 845:1, 846:1, 2038:1, 2056:1, 2057:1, 2119:1, 2141:1, 2142:1, 2207:1, 2229:1, 2230:1, 2266:1 | `@vdu.m.a& = &FF : @vdu.m.b& = &F : VDU 20 : *FX 20` |
 | `@ox%` | 2 | 37:24, 354:13 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@oy%` | 2 | 37:35, 354:24 | `VDU 23,23,1\|23,24,0\| : @ox% = 0 : @oy% = 0 : cd$ = @dir$ : dlevel% = 0` |
 | `@panx%` | 1 | 70:1 | `@panx% = 0` |
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
-
-#### LOCAL/assignment of system variable or indirection (P20-C2): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu.c.x%` | 2 | 2083:7, 2174:7 | `LOCAL @vdu.c.x%,@vdu.c.y%,@vdu.t.a&,@vdu.t.b&,@vdu%!252,b$()` |
-| `@vdu.l.x%` | 2 | 2016:7, 2264:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.t.a&,@vdu.t.b&,@vdu%!252` |
-| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 #### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
 
@@ -727,11 +641,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `EVAL` | 4 | 337:31, 1920:4, 1922:4, 2307:44 | `IF RIGHT$(file$) = "$" dir$ = EVAL(file$) : ENDPROC` |
 
-#### language form: unsupported-system-variable (unassigned): 2
+#### system variable read (P20-C2): 3
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 2 | 61:4, 61:56 | `IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo% = 0` |
+| `@fn%()` | 3 | sortlib:3:60, sortlib:11:30, sortlib:11:46 | `DEF FN_sortinit(D%, S%) IF (@platform% AND &F) >= 5 THEN = @fn%(14 - (D% <> 0))` |
 
 #### CHAIN/RUN (P20-C5): 2
 
@@ -757,6 +671,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
+
+#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `DATA` | 1 | sortlib:4:7 | `LOCAL DATA` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1080,39 +1000,19 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 324 | 0 | 0 |  |
-| wasm32-wasi/binary64 | 399 | 0 | 116 |  |
+| native/native-bbcsdl | 93 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 293 | 0 | 231 |  |
 
-### Compiler refusals on native/native-bbcsdl: 324
+### Compiler refusals on native/native-bbcsdl: 93
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 111 |
-| secondary: own DEF was refused | secondary | 104 |
 | indirect PROC/FN call through pointer | P20-C3 | 51 |
-| interpreter memory / raw layout | P20-C2 | 24 |
 | language form: unsupported-raw-memory | unassigned | 18 |
+| interpreter memory / raw layout | P20-C2 | 10 |
 | language form: unsupported-return-argument | unassigned | 9 |
-| system variable assignment | P20-C2 | 3 |
+| system variable read | P20-C2 | 4 |
 | language form: unsupported-restore-local | unassigned | 1 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
-| language form: syntax | unassigned | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
-
-#### system variable read (P20-C2): 111
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@char{}` | 101 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1064:30, 1120:33, 1120:59, 1122:28, 1123:50, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
-| `@vdu%` | 8 | 40:42, 87:34, 88:34, 146:12, 146:26, 254:7, 329:34, 329:58 | `IF W%=0 OR H%=0 dlg.scale = 1 : dlg.y% = @vdu%!212 * 2 - 2` |
-| `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
-| `@vdu{}` | 1 | 1393:7 | `= 2 * @vdu.l.x%` |
-
-#### secondary: own DEF was refused (secondary): 104
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROC_setptr` | 104 | 37:1, 84:1, 113:1, 123:1, 129:1, 141:1, 154:1, 163:1, 167:1, 173:1, 177:1, 186:1, 202:1, 220:1, 233:1, 240:1, 260:1, 263:1, 289:1, 297:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1, 501:1, 502:1, 551:1, 570:1, 583:1, 592:1, 600:1, 603:1, 608:1, 618:1, 621:1, 627:1, 634:1, 641:1, 648:1, 655:1, 662:1, 669:1, 673:1, 684:1, 685:1, 701:1, 733:1, 734:1, 751:1, 867:1, 868:1, 885:1, 943:1, 944:1, 961:1, 991:1, 1000:1, 1003:1, 1030:1, 1031:1, 1047:1, 1097:1, 1098:1, 1114:1, 1136:1, 1137:1, 1159:1, 1160:1, 1586:1, 1587:1, 1606:1, 1672:1, 1683:1, 1693:1, 1694:1, 1707:1, 1708:1, 1721:1, 1722:1, 1735:1, 1736:1, 1749:1, 1758:1, 1776:1, 1792:1, 1793:1, 1796:1, 1802:1, 1831:1, 1833:1, 1839:1 | `PROC_setptr(dlg{},d%%)` |
 
 #### indirect PROC/FN call through pointer (P20-C3): 51
 
@@ -1121,19 +1021,17 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN(ptr)(...)` | 48 | 130:4, 142:4, 189:6, 190:18, 205:6, 225:6, 236:6, 243:6, 269:6, 271:6, 292:6, 300:6, 306:24, 368:4, 371:4, 372:4, 374:4, 604:4, 609:4, 789:6, 790:6, 904:17, 905:17, 933:4, 975:17, 976:17, 995:4, 996:33, 1007:4, 1008:33, 1020:4, 1068:17, 1069:17, 1087:4, 1200:43, 1257:4, 1290:4, 1306:4, 1324:4, 1616:17, 1633:4, 1651:4, 1656:4, 1788:17, 1825:16, 1826:16, 1835:4, 1836:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | 191:39, 206:39, 273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
 
-#### interpreter memory / raw layout (P20-C2): 24
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `DIM(struct{}) raw byte-size layout is unsupported` | 12 | 34:9, 683:9, 732:9, 866:9, 942:9, 1029:9, 1096:9, 1135:9, 1585:9, 1734:9, 1748:9, 1757:9 | `DIM d%% DIM(dlg{}) + 2 : d%% = (d%% + 3) AND -4` |
-| `PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed` | 11 | 488:1, 505:42, 507:1, 507:19, 536:1, 537:1, 554:1, 573:1, 1161:20, 1162:18, 1571:35 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
-| `structure raw memory addresses are unsupported` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
-
 #### language form: unsupported-raw-memory (unassigned): 18
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `^PROC and ^FN addresses are code addresses; they need native-call support (P20-C3)` | 18 | 394:21, 487:21, 503:21, 552:21, 571:21, 694:18, 744:17, 878:17, 954:17, 1040:17, 1107:17, 1149:17, 1596:17, 1709:21, 1723:21, 1745:17, 1756:17, 1769:17 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
+
+#### interpreter memory / raw layout (P20-C2): 10
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `PTR() = re-points an array or structure at raw memory; compiled arrays and structures are not raw-backed` | 10 | 488:1, 505:42, 507:1, 507:19, 536:1, 537:1, 554:1, 573:1, 1161:20, 1162:18 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
 
 #### language form: unsupported-return-argument (unassigned): 9
 
@@ -1141,11 +1039,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | 757:28, 764:28, 771:28, 783:19, 793:19, 802:19, 821:19, 832:28, 849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
 
-#### system variable assignment (P20-C2): 3
+#### system variable read (P20-C2): 4
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu{}` | 3 | 1369:1, 1370:1, 1389:1 | `@vdu.c.x% = (X% + P%) DIV 2` |
+| `@ox%` | 2 | 87:57, 253:29 | `IF X%=&FFFFFFFF80000000 dlg.x% = @vdu%!208 - dlg.w%/2 + @ox%*2            ELSE dlg.x% = (X` |
+| `@oy%` | 2 | 88:68, 254:42 | `IF Y%=&FFFFFFFF80000000 dlg.y% = @vdu%!212 - @char.y% + dlg.h%/2 - @oy%*2 ELSE dlg.y% = (Y` |
 
 #### language form: unsupported-restore-local (unassigned): 1
 
@@ -1153,54 +1052,23 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu.l.x%` | 1 | 1387:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.w.c&` |
-
-#### language form: syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `structure parameters must be plain name{}` | 1 | 1571:24 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
-
-### Compiler refusals on wasm32-wasi/binary64: 399
+### Compiler refusals on wasm32-wasi/binary64: 293
 
 | Group | Phase | Count |
 |---|---|---:|
-| system variable read | P20-C2 | 111 |
-| secondary: own DEF was refused | secondary | 104 |
+| language form: unsupported-system-variable | unassigned | 114 |
 | interpreter memory / raw layout | P20-C2 | 100 |
 | indirect PROC/FN call through pointer | P20-C3 | 51 |
 | language form: unsupported-sys-call | unassigned | 17 |
 | language form: unsupported-return-argument | unassigned | 9 |
-| system variable assignment | P20-C2 | 3 |
 | language form: unsupported-restore-local | unassigned | 1 |
-| LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
-| language form: syntax | unassigned | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
+| system variable read | P20-C2 | 1 |
 
-#### system variable read (P20-C2): 111
+#### language form: unsupported-system-variable (unassigned): 114
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@char{}` | 101 | 39:13, 74:19, 92:7, 102:69, 256:7, 316:7, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1064:30, 1120:33, 1120:59, 1122:28, 1123:50, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
-| `@vdu%` | 8 | 40:42, 87:34, 88:34, 146:12, 146:26, 254:7, 329:34, 329:58 | `IF W%=0 OR H%=0 dlg.scale = 1 : dlg.y% = @vdu%!212 * 2 - 2` |
-| `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
-| `@vdu{}` | 1 | 1393:7 | `= 2 * @vdu.l.x%` |
-
-#### secondary: own DEF was refused (secondary): 104
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `PROC_setptr` | 104 | 37:1, 84:1, 113:1, 123:1, 129:1, 141:1, 154:1, 163:1, 167:1, 173:1, 177:1, 186:1, 202:1, 220:1, 233:1, 240:1, 260:1, 263:1, 289:1, 297:1, 346:1, 359:1, 363:1, 381:1, 391:1, 402:1, 410:1, 419:1, 427:1, 440:1, 453:1, 461:1, 462:1, 471:1, 472:1, 485:1, 486:1, 501:1, 502:1, 551:1, 570:1, 583:1, 592:1, 600:1, 603:1, 608:1, 618:1, 621:1, 627:1, 634:1, 641:1, 648:1, 655:1, 662:1, 669:1, 673:1, 684:1, 685:1, 701:1, 733:1, 734:1, 751:1, 867:1, 868:1, 885:1, 943:1, 944:1, 961:1, 991:1, 1000:1, 1003:1, 1030:1, 1031:1, 1047:1, 1097:1, 1098:1, 1114:1, 1136:1, 1137:1, 1159:1, 1160:1, 1586:1, 1587:1, 1606:1, 1672:1, 1683:1, 1693:1, 1694:1, 1707:1, 1708:1, 1721:1, 1722:1, 1735:1, 1736:1, 1749:1, 1758:1, 1776:1, 1792:1, 1793:1, 1796:1, 1802:1, 1831:1, 1833:1, 1839:1 | `PROC_setptr(dlg{},d%%)` |
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 114 | 39:13, 40:42, 74:19, 87:34, 88:34, 92:7, 102:69, 146:12, 146:26, 254:7, 256:7, 316:7, 329:34, 329:58, 558:48, 559:24, 892:48, 892:60, 893:45, 893:57, 894:24, 897:16, 897:39, 899:8, 899:20, 901:8, 901:19, 907:18, 908:17, 908:46, 909:18, 909:46, 919:16, 919:39, 921:8, 921:20, 923:8, 923:19, 929:50, 929:62, 930:50, 930:62, 968:33, 968:54, 968:63, 969:28, 969:49, 969:58, 970:24, 973:23, 973:44, 973:53, 978:18, 979:17, 979:46, 980:18, 980:46, 987:23, 987:44, 987:53, 1016:35, 1016:56, 1016:65, 1017:35, 1017:56, 1017:65, 1064:30, 1120:33, 1120:59, 1122:28, 1123:50, 1124:18, 1142:30, 1176:30, 1177:48, 1178:24, 1181:43, 1182:21, 1184:30, 1184:77, 1189:35, 1190:37, 1195:10, 1196:11, 1203:23, 1242:31, 1242:81, 1246:41, 1246:82, 1247:32, 1247:59, 1249:38, 1272:58, 1283:27, 1286:27, 1288:31, 1288:81, 1301:19, 1303:31, 1303:81, 1314:62, 1352:7, 1352:29, 1360:10, 1369:1, 1370:1, 1387:7, 1389:1, 1393:7, 1711:48, 1712:24, 1727:49, 1763:30, 1772:41 | `dlg.scale = @char.y% / 4` |
 
 #### interpreter memory / raw layout (P20-C2): 100
 
@@ -1212,7 +1080,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `PTR() assignment needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 11 | 488:1, 505:42, 507:1, 507:19, 536:1, 537:1, 554:1, 573:1, 1161:20, 1162:18, 1571:35 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 5 | 1403:6, 1409:34, 1410:6, 1420:29, 1801:33 | `a$ = $$T%` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 488:69, 510:29, 510:53, 539:12 | `PTR(col%()) = lb.cols%% : DIM col%(N%-1) : col%() = 0 : lb.cols%% = PTR(col%())` |
-| `structure raw memory addresses are unsupported` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
+| `a structure used as a value needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 1 | 1160:18 | `PROC_setptr(sb{},lb{}+lb.sb{})` |
 
 #### indirect PROC/FN call through pointer (P20-C3): 51
 
@@ -1233,35 +1101,17 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | 757:28, 764:28, 771:28, 783:19, 793:19, 802:19, 821:19, 832:28, 849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
 
-#### system variable assignment (P20-C2): 3
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 3 | 1369:1, 1370:1, 1389:1 | `@vdu.c.x% = (X% + P%) DIV 2` |
-
 #### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
-#### LOCAL/assignment of system variable or indirection (P20-C2): 1
+#### system variable read (P20-C2): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `@vdu.l.x%` | 1 | 1387:7 | `LOCAL @vdu.l.x%,@vdu.l.y%,@vdu.w.c&` |
-
-#### language form: syntax (unassigned): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `structure parameters must be plain name{}` | 1 | 1571:24 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
+| `@ox%` | 1 | 253:29 | `X% = ((clk%(2) AND &FFFF) + @ox%) * 2 - @vdu%!0` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1317,17 +1167,14 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 48 | 0 | 0 |  |
-| wasm32-wasi/binary64 | 62 | 0 | 49 |  |
+| native/native-bbcsdl | 29 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 62 | 0 | 62 |  |
 
-### Compiler refusals on native/native-bbcsdl: 48
+### Compiler refusals on native/native-bbcsdl: 29
 
 | Group | Phase | Count |
 |---|---|---:|
 | language form: unsupported-sys-call | unassigned | 29 |
-| system variable read | P20-C2 | 9 |
-| system variable assignment | P20-C2 | 8 |
-| indirection operator | P20-C2 | 2 |
 
 #### language form: unsupported-sys-call (unassigned): 29
 
@@ -1346,35 +1193,13 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `SYS "TTF_RenderUTF8_Blended" is not in the native SDL provider table` | 1 | 29:5 | `SYS "TTF_RenderUTF8_Blended",@vdu.hf%,utf8$,C% TO s%%` |
 | `SYS "TTF_SetFontScriptName" is not in the native SDL provider table` | 1 | 18:5 | `SYS "TTF_SetFontScriptName",@vdu.hf%,script$` |
 
-#### system variable read (P20-C2): 9
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 6 | 24:4, 25:6, 25:23, 47:6, 47:23, 57:6 | `IF @vdu.m.c& AND &10 THEN` |
-| `@char{}` | 2 | 59:43, 61:43 | `WHEN  2: !x%% -= rc.w% : rc.x% -= rc.w% - @char.x%` |
-| `@vdu%` | 1 | 27:6 | `CASE @vdu%?64 AND 7 OF` |
-
-#### system variable assignment (P20-C2): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 8 | 70:18, 70:41, 71:18, 71:49, 72:18, 72:36, 73:18, 73:36 | `WHEN 0: IF T%>=0 @vdu.c.x%=rc.x% + T% : @vdu.c.y%=rc.y%` |
-
-#### indirection operator (P20-C2): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `binary ?/! (operand)` | 2 | 26:10, 48:10 | `C%=@hpal%!(@vdu%?65*4)` |
-
 ### Compiler refusals on wasm32-wasi/binary64: 62
 
 | Group | Phase | Count |
 |---|---|---:|
 | language form: unsupported-sys-call | unassigned | 29 |
-| interpreter memory / raw layout | P20-C2 | 18 |
-| system variable assignment | P20-C2 | 8 |
-| system variable read | P20-C2 | 5 |
-| language form: unsupported-system-variable | unassigned | 2 |
+| language form: unsupported-system-variable | unassigned | 19 |
+| interpreter memory / raw layout | P20-C2 | 14 |
 
 #### language form: unsupported-sys-call (unassigned): 29
 
@@ -1382,33 +1207,18 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 29 | 14:22, 17:4, 18:1, 19:1, 29:1, 31:1, 33:1, 36:1, 38:1, 40:1, 42:1, 44:1, 49:1, 52:1, 54:1, 55:1, 63:1, 64:1, 65:1, 89:1, 91:1, 93:1, 94:1, 95:1, 96:1, 102:1, 103:1, 105:1, 106:1 | `PRIVATE B% : IF B%=0 SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO B%` |
 
-#### interpreter memory / raw layout (P20-C2): 18
+#### language form: unsupported-system-variable (unassigned): 19
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 19 | 24:4, 25:6, 25:23, 26:4, 27:6, 47:6, 47:23, 48:4, 57:6, 59:43, 61:43, 70:18, 70:41, 71:18, 71:49, 72:18, 72:36, 73:18, 73:36 | `IF @vdu.m.c& AND &10 THEN` |
+
+#### interpreter memory / raw layout (P20-C2): 14
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `indirection needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 11 | 51:32, 53:32, 56:7, 56:20, 58:10, 59:10, 60:10, 61:10, 90:32, 92:32, 117:4 | `IF @platform% AND &40 ELSE s%%=!^s%%` |
-| `address-of ^ needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 4 | 25:5, 25:22, 47:5, 47:22 | `x%%=^@vdu.l.x% : y%%=^@vdu.l.y%` |
 | `PTR() needs hosted memory profile 1; wasm32-wasi has no reserved native address range` | 3 | 116:9, 116:20, 119:7 | `FOR p%%=PTR(a$) TO PTR(a$)+LENa$-1` |
-
-#### system variable assignment (P20-C2): 8
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@vdu{}` | 8 | 70:18, 70:41, 71:18, 71:49, 72:18, 72:36, 73:18, 73:36 | `WHEN 0: IF T%>=0 @vdu.c.x%=rc.x% + T% : @vdu.c.y%=rc.y%` |
-
-#### system variable read (P20-C2): 5
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `@char{}` | 2 | 59:43, 61:43 | `WHEN  2: !x%% -= rc.w% : rc.x% -= rc.w% - @char.x%` |
-| `@vdu{}` | 2 | 24:4, 57:6 | `IF @vdu.m.c& AND &10 THEN` |
-| `@vdu%` | 1 | 27:6 | `CASE @vdu%?64 AND 7 OF` |
-
-#### language form: unsupported-system-variable (unassigned): 2
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 2 | 26:4, 48:4 | `C%=@hpal%!(@vdu%?65*4)` |
 
 ### Lexical occurrences (all, independent of the compiler)
 

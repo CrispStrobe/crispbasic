@@ -50,7 +50,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "b7e702e3a29ecf0a40ab1c031be527a1b566017241d98ec18157dc07a69b99e9"
+      "sha256": "67d51326c484aa505892ff48dc88604e212e853ecf90aa9b530e096713c96858"
     },
     {
       "path": "src/compiler/linkage.mjs",
@@ -66,15 +66,15 @@
     },
     {
       "path": "src/compiler/platform.mjs",
-      "sha256": "212e7e829ae1ee110fd002972acf32139aa0c118e010d3aad1b37723a1090126"
+      "sha256": "0943148ed24e561e8d86db3f9e6ab859398e5049b8cfa2c92511048941873e80"
     },
     {
       "path": "src/compiler/raw-memory.mjs",
-      "sha256": "10e36fa99b730e756e29af0ea4e5eae65e284623666ebf6270a3353f8c930fbd"
+      "sha256": "e17b57315c5e2cf5def620f9324f8a51031b283b59a41be16068dfcf7fb45c42"
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "e33024571d76de69f99f22367ff2be2a4eed162eb1928a6d8218c4e16f35104c"
+      "sha256": "4bcabfade89f23ba3ea3bdf4d669748b22656de3fcd3c7fbf7fd251558d24340"
     },
     {
       "path": "src/compiler/sdk-boards.json",
@@ -87,6 +87,10 @@
     {
       "path": "src/compiler/sys-call.mjs",
       "sha256": "ab57fa1217ebd14413afeab1a2db9c27b0d3a578539dccbc8d8d968d4b4d0ec7"
+    },
+    {
+      "path": "src/compiler/vdu-variables.mjs",
+      "sha256": "44fd0d3e7ee53bae2656100ef558438fe303763c79a5b7c2cc7cc8767a29ee44"
     },
     {
       "path": "src/detokenize.mjs",
@@ -632,11 +636,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-sys-call",
-            "message": "examples/tools/touchide.bbc:13:22: SYS \"SDL_PushEvent\" argument 1 passes the structure ev{}, which lives in the compiled program's memory, not the renderer's",
-            "line": 13,
-            "column": 22,
-            "basicLine": 13
+            "code": "unsupported-system-variable",
+            "message": "examples/tools/touchide.bbc:37:24: assignment to system variable @ox% is outside the compiled subset",
+            "line": 37,
+            "column": 24,
+            "basicLine": 37
           }
         },
         {

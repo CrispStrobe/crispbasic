@@ -231,10 +231,14 @@ follows the reference: a path string loads once; the program's DEF wins, then
 the last library; error 29 is raised before INSTALL; a HIMEM raise discards
 the libraries; errors in library code have ERL 0 and the module name in
 REPORT$. Computed paths are refused. EVAL stays refused: all 8 uses need
-run-time parsing. Linkage leaves 0 undefined stringlib, utf8lib, fnusing,
-script and sortlib calls. 7 dlglib calls remain undefined, because their own
-DEF is refused. Still open: indirect `FN(ptr)`/`PROC(ptr)` and `^FN`/`^PROC`;
-callbacks passed to RETURN parameters; the dlglib, script and sortlib bodies.
+run-time parsing. No call into the six libraries is still undefined. SDLIDE
+native: 320 → 31 own + 116 linked diagnostics. TouchIDE: 39 → 20 + 13.
+TouchIDE's first refusal has moved past its INSTALL to 37:24. Still open:
+- indirect `FN(ptr)`/`PROC(ptr)` with `^FN`/`^PROC` (42 of the 74 linked
+  dlglib diagnostics);
+- callbacks passed to RETURN parameters;
+- script's SYS calls;
+- sortlib's `@fn%`, assembler and DATA.
 Inventory actual INSTALL, library, callable-definition and
 dynamic-expression requirements in each IDE and its dependency closure.
 The [development resource manifest](../ide/resources.lock.json) is useful input;
