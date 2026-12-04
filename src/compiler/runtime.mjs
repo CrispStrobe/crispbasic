@@ -2645,7 +2645,9 @@ export const memoryProfilePrelude = `#if defined(__linux__) && !defined(_DEFAULT
  * out like the pinned SDL interpreter's user memory: PAGE is the reservation
  * base plus PAGE_OFFSET (bbcsdl.h: ACCSLEN + &21C00), HIMEM starts at the base
  * plus DEFAULT_RAM (version.h: PAGE_OFFSET + &2000000), and the reservation
- * is MAXIMUM_RAM bytes, halved while it fails and larger than DEFAULT_RAM.
+ * is MAXIMUM_RAM bytes (version.h), halved while that fails, as long as it
+ * stays larger than DEFAULT_RAM. Like the interpreter's heapptr, HIMEM is
+ * kept as a 32-bit offset from the base.
  * The compiled program keeps its variables, arrays and strings in host storage
  * outside the range, so nothing occupies it: END equals PAGE. The range has no
  * access rights; no compiled statement reads or writes through an address. A
@@ -2672,12 +2674,13 @@ export const memoryProfileRuntime = String.raw`
 #endif
 #endif
 #define CB_MEMORY_STACK_NEEDED 512u
-static uintptr_t cb_memory_base, cb_memory_top;
+static uintptr_t cb_memory_base;
+static uint32_t cb_memory_himem;
 static uint64_t cb_memory_maximum;
 static void cb_memory_reserve(void) {
     uint64_t size = CB_MEMORY_MAXIMUM_RAM;
     if (cb_memory_base) return;
-    while (size > CB_MEMORY_DEFAULT_RAM) {
+    do {
         void *range;
 #ifdef _WIN32
         range = VirtualAlloc(NULL, (SIZE_T)size, MEM_RESERVE, PAGE_NOACCESS);
@@ -2694,11 +2697,11 @@ static void cb_memory_reserve(void) {
         if (range) {
             cb_memory_base = (uintptr_t)range;
             cb_memory_maximum = size;
-            cb_memory_top = cb_memory_base + (uintptr_t)CB_MEMORY_DEFAULT_RAM;
+            cb_memory_himem = (uint32_t)CB_MEMORY_DEFAULT_RAM;
             return;
         }
         size /= 2;
-    }
+    } while (size > CB_MEMORY_DEFAULT_RAM);
     fprintf(stderr, "BASIC line %lu: Couldn't allocate memory\n", cb_line);
     exit(9);
 }
@@ -2708,18 +2711,18 @@ static int64_t cb_memory_page(void) {
 }
 static int64_t cb_memory_himem_value(void) {
     cb_memory_reserve();
-    return (int64_t)(uint64_t)cb_memory_top;
+    return (int64_t)(uint64_t)(cb_memory_base + (uintptr_t)cb_memory_himem);
 }
 /* bbexec.c THIMEML: align down to 4 and narrow to a pointer, then refuse
  * with fatal error 0 "No room" below END + STACK_NEEDED or outside oshwm's
- * [base, base + MAXIMUM_RAM]. Reaching nothing above the old HIMEM, there is
- * no interpreter stack to move and no installed library to discard. */
+ * [base, base + MAXIMUM_RAM]. Nothing above HIMEM belongs to the compiled
+ * program, so there is no interpreter stack to move and no library to drop. */
 static void cb_memory_set_himem(int64_t request) {
     uintptr_t n = (uintptr_t)((uint64_t)request & ~UINT64_C(3)), page;
     cb_memory_reserve();
     page = cb_memory_base + (uintptr_t)CB_MEMORY_PAGE_OFFSET;
     if (n < page + CB_MEMORY_STACK_NEEDED || (uint64_t)(n - cb_memory_base) > cb_memory_maximum)
         cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
-    cb_memory_top = n;
+    cb_memory_himem = (uint32_t)(n - cb_memory_base);
 }
 `;
