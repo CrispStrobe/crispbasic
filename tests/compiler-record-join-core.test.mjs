@@ -139,23 +139,33 @@ for (const item of malformed) {
     });
 }
 
-// TouchIDE 397-398: the join is admitted; the handler then refuses by name.
-test('a continued ON CLOSE LOCAL handler refuses as an event handler on every route', () => {
+// TouchIDE 397-398: the join is admitted and the handler compiles where a
+// graphics host provides events (revision 5); other routes refuse the
+// graphics requirement at ON, before any C is emitted.
+const graphicsRoutes = new Set(['wasm32-wasi', 'wasm32-brickwright']);
+test('a continued ON CLOSE LOCAL handler compiles only on event-provider routes', () => {
     const code = source('PROCe', 'END', 'DEF PROCe',
         'ON CLOSE LOCAL IF FNa QUIT ELSE ' + slash,
         slash + '              IF FNa QUIT ELSE RETURN', 'ENDPROC', 'DEF FNa = 0');
     for (const options of routes) {
+        if (graphicsRoutes.has(options.target)) {
+            assert.match(compileSource(code, {...options, filename: 'on-close.bas'}).c, /cb_event_set\(2, 1\);/);
+            continue;
+        }
         assert.throws(() => compileSource(code, {...options, filename: 'on-close.bas'}),
-            error => error instanceof CompileError && error.code === 'unsupported-event-handler' &&
-                error.line === 4 && error.column === 4 && /^ON CLOSE event handlers/.test(error.message.split(': ').at(-1)));
+            error => error instanceof CompileError && error.code === 'unsupported-graphics-target' &&
+                error.line === 4 && error.column === 1);
     }
+    assert.match(compileSource(code, {allowNativeGraphics: true, filename: 'on-close.bas'}).c, /cb_event_set\(2, 1\);/);
 });
 for (const event of ['TIME', 'MOVE', 'MOUSE', 'SYS']) {
-    test(`ON ${event} refuses as an event handler on every route`, () => {
+    test(`ON ${event} compiles only on event-provider routes`, () => {
         for (const options of routes) {
-            assert.throws(() => compileSource(source(`ON ${event} PRINT 1 : RETURN`, 'END'), options),
-                error => error instanceof CompileError && error.code === 'unsupported-event-handler' &&
-                    error.line === 1 && error.column === 4);
+            const code = source(`ON ${event} PRINT 1 : RETURN`, 'END');
+            if (graphicsRoutes.has(options.target)) { compileSource(code, options); continue; }
+            assert.throws(() => compileSource(code, options),
+                error => error instanceof CompileError && error.code === 'unsupported-graphics-target' &&
+                    error.line === 1 && error.column === 1);
         }
     });
 }

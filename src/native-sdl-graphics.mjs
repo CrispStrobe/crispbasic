@@ -34,8 +34,8 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * an old response from satisfying a new operation.
  */
 export function nativeSDLGraphicsSource() {
-    return `DIM a%(13),r%(2),si%%(15),ss$(15),sk%(15),cwd%% 4095
-seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0
+    return `DIM a%(13),r%(3),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cwd%% 4095
+seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0
 osdir$="":oserr$="":home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
@@ -82,12 +82,12 @@ ENDIF
 ENDIF
 CLOSE#f%:f%=0
 phase%=3
-IF pend%<>0 AND esc%<>0 AND op%>0 AND NOT(op%=21 AND a%(0)=0) THEN
+IF pend%<>0 AND esc%<>0 AND op%>0 AND op%<>23 AND NOT(op%=21 AND a%(0)=0) THEN
 pend%=0:phase%=5
 PROCrespond(seq%,-17,0,"")
 phase%=0
 ELSE
-IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 AND op%<>22 THEN SYS "getcsr",0,0
+IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 AND op%<>22 AND op%<>23 AND op%<>24 THEN SYS "getcsr",0,0
 CASE op% OF
 WHEN -1,0
 WHEN 1:r%(0)=POINT(a%(0),a%(1)):rc%=1
@@ -130,6 +130,15 @@ WHEN 40:PROCoscli(text$):rc%=1
 WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3
 WHEN 42:r%(0)=FNenter(text$):IF r%(0)=0 THEN osdir$=text$:r%(0)=FNenter(home$)
 rc%=1
+WHEN 23:PROCtrap(a%(0),a%(1))
+WHEN 24
+IF evr%<>evw% THEN
+r%(0)=evq%(evr%,0):r%(1)=evq%(evr%,1):r%(2)=evq%(evr%,2):r%(3)=evq%(evr%,3)
+evr%=(evr%+1) MOD 32
+ELSE
+r%(0)=0:r%(1)=0:r%(2)=0:r%(3)=0
+ENDIF
+rc%=4
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 phase%=2
@@ -218,6 +227,38 @@ LOCAL l%,h%,u%%
 l%=FNword(f%):h%=FNword(f%)
 u%%=l%:IF u%%<0 THEN u%%+=4294967296
 =h%*4294967296+u%%
+REM Revision 5 events. This interpreter's own SDL thread queues events
+REM for its traps; each trap's handler copies one event, stamped with the
+REM compiled handler id, into a 32-slot ring like putevt's. Before a trap
+REM changes, statement boundaries drain events queued under the old id.
+DEF PROCtrap(k%,h%)
+LOCAL i%
+IF k%<1 OR k%>5 THEN ERROR 254,"Invalid event trap"
+FOR i%=1 TO 40:NEXT
+evh%(k%)=h%
+IF h%=0 THEN
+CASE k% OF
+WHEN 1:ON TIME OFF
+WHEN 2:ON CLOSE OFF
+WHEN 3:ON MOVE OFF
+WHEN 4:ON SYS OFF
+WHEN 5:ON MOUSE OFF
+ENDCASE
+ELSE
+CASE k% OF
+WHEN 1:ON TIME PROCevq(1):RETURN
+WHEN 2:ON CLOSE PROCevq(2):RETURN
+WHEN 3:ON MOVE PROCevq(3):RETURN
+WHEN 4:ON SYS PROCevq(4):RETURN
+WHEN 5:ON MOUSE PROCevq(5):RETURN
+ENDCASE
+ENDIF
+ENDPROC
+DEF PROCevq(evk%)
+IF (evw%+1) MOD 32=evr% THEN ENDPROC
+evq%(evw%,0)=evh%(evk%):evq%(evw%,1)=@msg%:evq%(evw%,2)=@wparam%:evq%(evw%,3)=@lparam%
+evw%=(evw%+1) MOD 32
+ENDPROC
 DEF FNkeytext(t$)
 LOCAL e$,j%,c%
 IF LEN(t$)=0 THEN =""

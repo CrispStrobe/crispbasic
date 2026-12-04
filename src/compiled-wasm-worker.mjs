@@ -49,7 +49,7 @@ function streamingCallbacks(channel, envelope) {
 function graphicsCallbacks(channel, envelope) {
     if (channel === undefined) return {};
     if (typeof SharedArrayBuffer !== 'function' || !(channel instanceof SharedArrayBuffer) ||
-        channel.byteLength !== 4 * Int32Array.BYTES_PER_ELEMENT)
+        channel.byteLength !== 5 * Int32Array.BYTES_PER_ELEMENT)
         throw new TypeError('Invalid compiled graphics reply channel');
     const reply = new Int32Array(channel);
     let sequence = 0;

@@ -1931,6 +1931,16 @@ static void cb_err_restore(void) {
     old->prev = NULL;
     old->active = 0;
 }
+/* RESTORE LOCAL: the ON ERROR LOCAL records of this call, newest first.
+ * A global handler installed by the routine has no stack record. */
+static void cb_err_restore_local(cb_call_frame *frame) {
+    while (cb_err_top && cb_err_top->owner_call == frame && cb_err_top->is_local) {
+        cb_err_frame *old = cb_err_top;
+        cb_err_top = old->prev;
+        old->prev = NULL;
+        old->active = 0;
+    }
+}
 static void cb_try_trap_fail(const char *message) {
     int32_t code = 0;
     const char *text = message;
@@ -1979,6 +1989,24 @@ static void cb_report_print(void) {
     if (cb_err_report) cb_bytes(cb_err_report->data, cb_err_report->length);
 }
 #endif
+#ifdef CB_HAS_EVENTS
+/* Revision 5 event traps, in stavar order: TIME, CLOSE, MOVE, SYS, MOUSE.
+ * Each holds the compiled handler id (0: none) as an integer variable, so
+ * ON ... LOCAL saves and restores it with the routine's other LOCALs and an
+ * error discards it exactly as the reference discards its savloc record.
+ * cb_event_sent mirrors what the host was last told (operation 23). */
+static cb_var cb_event_traps[5] = {{1, 1, {0, 0, NULL, 1, 0}}, {1, 1, {0, 0, NULL, 1, 0}},
+    {1, 1, {0, 0, NULL, 1, 0}}, {1, 1, {0, 0, NULL, 1, 0}}, {1, 1, {0, 0, NULL, 1, 0}}};
+static int32_t cb_event_sent[5];
+/* @msg%, @wparam%, @lparam% of the last delivered event, as getevt sets them. */
+static int32_t cb_event_values[3];
+/* armed: a trap is set. alert: poll at the next event point regardless of
+ * the clock (an event was just delivered, a trap changed, or a waiting
+ * request returned). */
+static int cb_event_armed, cb_event_alert;
+static uint32_t cb_event_polled;
+static void cb_event_dispatch(int32_t id);
+#endif
 #ifdef CB_GRAPHICS_HOST
 /* Every compiled graphics request. With error trapping, the host's Escape
  * report mode (operation 21, revision 4) follows whether a handler is
@@ -2003,6 +2031,81 @@ static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
     if (status == 17 && cb_err_top && !cb_err_top->disabled) cb_raise_error(17, escape, sizeof escape - 1);
 #endif
     if (status != 0) cb_fail("graphics host reported Escape without an error handler");
+#ifdef CB_HAS_EVENTS
+    /* Events queued while INKEY, GET or WAIT waited run at the statement
+     * boundary that follows, as the reference's xtrap runs them. */
+    if (cb_event_armed && (operation == 3 || operation == 4 || operation == 6)) cb_event_alert = 1;
+#endif
+}
+#endif
+#ifdef CB_HAS_EVENTS
+static int32_t cb_event_trap_id(int slot) {
+    const cb_var *trap = &cb_event_traps[slot];
+    return trap->defined ? cb_as_int32(trap->value) : 0;
+}
+/* Tell the host about every trap that differs from what it holds. Operation
+ * 23 never reports Escape. Events the host queued for an earlier handler
+ * still run (the reference queues the handler address with each event), so
+ * a change also polls at the next event point. */
+static void cb_event_sync(void) {
+    int slot, armed = 0;
+    for (slot = 0; slot < 5; slot++) {
+        const int32_t id = cb_event_trap_id(slot);
+        if (id != cb_event_sent[slot]) {
+            int32_t args[2];
+            args[0] = slot + 1;
+            args[1] = id;
+            if (cb_platform_graphics_call(23, args, 2, NULL, 0) != 0) cb_fail("graphics host rejected an event trap");
+            cb_event_sent[slot] = id;
+            cb_event_alert = 1;
+        }
+        armed |= id != 0;
+    }
+    cb_event_armed = armed;
+}
+static void cb_event_set(int32_t event, int32_t id) {
+    cb_var *trap = &cb_event_traps[event - 1];
+    if (trap->defined) cb_release(trap->value);
+    trap->value = cb_integer_value(id);
+    trap->defined = 1;
+    cb_event_sync();
+}
+/* An event point is a compiled statement boundary where the reference's
+ * statement loop calls xtrap. The host is polled (operation 24) when it has
+ * reported more events, after a trap change or wait, and otherwise at most
+ * once per centisecond tick while a trap is set. Each poll delivers at most
+ * one event, whose handler runs as an implicit GOSUB; its RETURN is itself a
+ * boundary, so the loop polls again for the next queued event. */
+static void cb_event_point(void) {
+    cb_event_sync();
+    for (;;) {
+        int32_t results[4] = {0, 0, 0, 0};
+        unsigned long line;
+#ifdef CB_HAS_ERROR_TRAPPING
+        int32_t basic_line;
+#endif
+        if (!cb_event_alert) {
+            if (!cb_event_armed || cb_platform_time_cs() == cb_event_polled) return;
+        }
+        cb_event_alert = 0;
+        cb_platform_graphics_request(24, NULL, 0, results, 4);
+        cb_event_polled = cb_platform_time_cs();
+        if (!results[0]) return;
+        /* The handler's RETURN is a boundary too: poll again after it. */
+        cb_event_alert = 1;
+        cb_event_values[0] = results[1];
+        cb_event_values[1] = results[2];
+        cb_event_values[2] = results[3];
+        line = cb_line;
+#ifdef CB_HAS_ERROR_TRAPPING
+        basic_line = cb_basic_line;
+#endif
+        cb_event_dispatch(results[0]);
+        cb_line = line;
+#ifdef CB_HAS_ERROR_TRAPPING
+        cb_basic_line = basic_line;
+#endif
+    }
 }
 #endif
 static void cb_basic_error(int32_t code,cb_value message){

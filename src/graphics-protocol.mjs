@@ -11,18 +11,24 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     POINT: 1, TINT: 2, INKEY: 3, GET: 4, MOUSE: 5, WAIT: 6,
     SOUND: 7, ENVELOPE: 8, SOUND_OFF: 9, MOUSE_ON: 10, MOUSE_OFF: 11, MOUSE_TO: 12,
     POS: 13, VPOS: 14, SCREEN_GET: 15, WIDTH: 16, ESCAPE: 17, SYS_FLAGS: 18, FLAGS: 19, KEY: 20,
-    ESCAPE_REPORT: 21, SYS: 22,
-    // Revision 5 host OS services (ops 40 and up; 22-39 belong to SYS and
+    ESCAPE_REPORT: 21, SYS: 22, EVENT_TRAP: 23, EVENT_POLL: 24,
+    // Revision 5 host OS services (ops 40 and up; 22 is SYS, 23-39 belong to
     // event handlers): 40 runs the reference oscli() on raw command bytes
     // and returns its error number; 41 reads host text [selector, offset] ->
     // [length, 8 bytes]; 42 sets the directory for later operation-40 names.
     OS_COMMAND: 40, HOST_TEXT: 41, HOST_DIRECTORY: 42
 });
+/** Revision 5 event trap kinds (operation 23's first argument), in the
+ * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
+export const GRAPHICS_EVENT_KINDS = Object.freeze({TIME: 1, CLOSE: 2, MOVE: 3, SYS: 4, MOUSE: 5});
 export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
 const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
-    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0], [null, 2]];
-/** First revision that defines each operation: 1–12, 13–16, 17–20, 21, and 22 plus 40–42 (revision 5). */
+    [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
+    // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
+    // EVENT_TRAP (kind, id), 24 EVENT_POLL -> [id, msg, wparam, lparam].
+    [null, 2], [2, 0], [0, 4]];
+/** First revision that defines each operation: 1–12, 13–16, 17–20, 21, and 22–24 plus 40–42 (revision 5). */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
     return operation > 21 ? 5 : operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;

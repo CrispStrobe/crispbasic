@@ -298,7 +298,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     const pointer = runtime._crisp_sdl_request_buffer();
                     const view = () => {
                         const bytes = runtime.HEAPU8;
-                        if (!Number.isInteger(pointer) || pointer < 0 || pointer % 4 || pointer + 80 > bytes.length)
+                        if (!Number.isInteger(pointer) || pointer < 0 || pointer % 4 || pointer + 84 > bytes.length)
                             throw error('invalid-runtime', 'SDL graphics request memory range is invalid');
                         return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
                     };
@@ -309,7 +309,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         if (!Number.isInteger(textCapacity) || textCapacity < shape.maxArguments ||
                             textCapacity > MAX_QUEUE || !Number.isInteger(textPointer) || textPointer < 0 ||
                             textPointer + textCapacity > runtime.HEAPU8.length ||
-                            textPointer < pointer + 80 && textPointer + textCapacity > pointer)
+                            textPointer < pointer + 84 && textPointer + textCapacity > pointer)
                             throw error('invalid-runtime', 'SDL graphics text memory range is invalid');
                         runtime.HEAPU8.set(args, textPointer);
                     } else args.forEach((value, index) => outgoing.setInt32(pointer + index * 4, value, true));
@@ -324,8 +324,12 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     }
                     const incoming = view();
                     // Revision 4: word 19 is the request status (17: Escape
-                    // reported while ESCAPE_REPORT is on). Older packs leave it 0.
-                    const requestStatus = requestRevision() >= 4 ? incoming.getInt32(pointer + 76, true) : 0;
+                    // reported while ESCAPE_REPORT is on). Revision 5 has four
+                    // result words and moves the status to word 20. Older
+                    // packs leave it 0.
+                    const revision = requestRevision();
+                    const requestStatus = revision >= 5 ? incoming.getInt32(pointer + 80, true)
+                        : revision >= 4 ? incoming.getInt32(pointer + 76, true) : 0;
                     if (requestStatus === GRAPHICS_STATUS_ESCAPE) return {status: GRAPHICS_STATUS_ESCAPE};
                     if (requestStatus !== 0) throw error('invalid-runtime', 'SDL graphics request returned an invalid status');
                     return Array.from({length: shape.resultsCount}, (_, index) => incoming.getInt32(pointer + 64 + index * 4, true));

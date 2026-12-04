@@ -16,7 +16,8 @@ import {osRuntime} from '../src/compiler/os-runtime.mjs';
 import {GRAPHICS_OPERATIONS, graphicsArgumentByteLength, graphicsOperation, graphicsOperationRevision} from '../src/graphics-protocol.mjs';
 
 const compile = (source, options = {}) => compileSource(source, {filename: 'os.bas', ...options});
-const requests = c => [...c.matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
+// Program requests only: the shared runtime also contains the event poll (operation 24).
+const requests = c => [...c.slice(c.indexOf('static void cb_program(')).matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
 const refuses = (source, code, line, column, options = {target: 'wasm32-wasi'}, message) => assert.throws(
     () => compile(source, options), error => {
         assert.ok(error instanceof CompileError, String(error));

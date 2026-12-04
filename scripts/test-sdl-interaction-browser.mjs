@@ -24,7 +24,8 @@ const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
-    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key', 'escape-trapped', 'os-commands'];
+    'cancel-get', 'cancel-wait', 'cancel-point', 'cancel-tint', 'cancel-sound', 'escape-inkey', 'escape-disabled', 'system-flags', 'function-key', 'escape-trapped', 'os-commands',
+    'event-time', 'event-mouse', 'event-close', 'event-move', 'event-sys'];
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
@@ -173,7 +174,7 @@ before(async () => {
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
     assert.equal(runtime.capabilities.compiledGraphics.revision, 5);
-    assert.equal(runtime.capabilities.compiledGraphics.operations, 21);
+    assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
@@ -714,6 +715,64 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'trapped-Escape compiled disposal');
         released(cleanup, fixture);
         record.cases.push({fixture, reference: source, compiled: actual, cleanup});
+    });
+
+    verify(`${target} ON TIME, MOUSE, CLOSE, MOVE and SYS handlers match the reference SDL interpreter`, async (record, t) => {
+        // Revision 5. The timer and mouse clicks are real. The browser cannot
+        // produce SDL_QUIT, window or gesture events, so both runs receive
+        // them through the pack's crisp_sdl_test_push_event hook, which posts
+        // them into the unchanged upstream SDL event loop.
+        record.cases = [];
+        const push = (page, ...args) => page.evaluate(args => module._crisp_sdl_test_push_event(...args), args);
+        const inject = {
+            'event-time': async () => {},
+            'event-mouse': async page => {
+                await marker(page, 'CLICK:');
+                await page.waitForFunction(() => {
+                    const canvas = document.getElementById('canvas');
+                    return canvas.width === 640 && canvas.height === 512;
+                });
+                await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
+                    width: `${canvas.width}px`, height: `${canvas.height}px`, maxWidth: 'none', border: 'none',
+                    padding: '0', margin: '0', display: 'block', position: 'fixed', left: '0', top: '0'}));
+                await page.waitForTimeout(200);
+                await page.mouse.click(123, 234, {button: 'left'});
+                await page.waitForTimeout(200);
+                await page.mouse.click(300, 100, {button: 'right'});
+            },
+            'event-close': async page => {
+                await marker(page, 'ready'); await page.waitForTimeout(200);
+                assert.equal(await push(page, 1, 0, 0, 0), 1); assert.equal(await push(page, 1, 0, 0, 0), 1);
+            },
+            'event-move': async page => {
+                await marker(page, 'ready'); await page.waitForTimeout(200);
+                // SDL_WINDOWEVENT_RESIZED (5) 300x200, then MOVED (4) to 10,20.
+                assert.equal(await push(page, 2, 5, 300, 200), 1); assert.equal(await push(page, 2, 4, 10, 20), 1);
+            },
+            'event-sys': async page => {
+                await marker(page, 'ready'); await page.waitForTimeout(200);
+                assert.equal(await push(page, 3, 6554, 32768, 16384), 1);
+            }
+        };
+        for (const fixture of Object.keys(inject)) {
+            const reference = await open(t, fixture, {reference: true});
+            await inject[fixture](reference);
+            const source = await finished(reference);
+            await bounded(reference.evaluate(() => disposeDisplay()), fixture + ' reference disposal');
+            const page = await open(t, fixture);
+            await page.evaluate(target => run(target), target);
+            await inject[fixture](page);
+            const actual = await finished(page);
+            assert.deepEqual(actual.stdout, source.stdout, `${fixture}: complete binary output matches the reference`);
+            const delivered = actual.requests.filter(request => request.operation === 24 && request.results?.[0]);
+            assert.ok(actual.requests.some(request => request.operation === 23 && request.args[1] === 1), fixture);
+            assert.ok(delivered.length >= 1, fixture + ' delivered an event through operation 24');
+            const cleanup = await bounded(page.evaluate(() => disposeDisplay()), fixture + ' compiled disposal');
+            released(cleanup, fixture);
+            record.cases.push({fixture, reference: Buffer.from(source.stdout).toString('latin1'),
+                trapRequests: actual.requests.filter(request => request.operation === 23).map(request => request.args),
+                delivered: delivered.map(request => request.results), polls: actual.requests.filter(request => request.operation === 24).length});
+        }
     });
 
     verify(`${target} *ESC OFF queues Escape as 27 and *ESC ON restores interruption`, async (record, t) => {

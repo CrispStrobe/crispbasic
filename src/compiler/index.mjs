@@ -750,6 +750,10 @@ class Parser {
         this.hasArrayExpressions = false;
         this.hasGosub = false;
         this.hasErrorTrapping = false;
+        // Revision 5 event handlers: ON CLOSE/TIME/MOVE/MOUSE/SYS bodies.
+        this.eventHandlers = [];
+        this.hasEvents = false;
+        this.inEventHandler = false;
         this.hasStructs = false;
         this.maxStructArrayDimensions = 0;
         this.hasFileIO = false;
@@ -1039,6 +1043,90 @@ class Parser {
     }
     graphics(t) {
         this.graphicsToken ??= t;
+    }
+    // ON CLOSE/TIME/MOVE/MOUSE/SYS [LOCAL] (OFF | handler). As in bbexec.c,
+    // LOCAL saves the previous trap for restoration at the routine's exit,
+    // OFF clears it and continues the record, and a handler is the rest of
+    // the logical line, skipped at registration.
+    eventTrap(t, event) {
+        this.graphics(t);
+        this.hasEvents = true;
+        const kind = EVENT_KINDS[event.value];
+        const isLocal = !!this.take('LOCAL');
+        if (isLocal && !this.context)
+            this.error(`ON ${event.value} LOCAL is only valid inside PROC or FN`, t, 'syntax');
+        if (this.take('OFF')) return {kind: 'event-trap', event: kind, isLocal, id: 0, t};
+        if (this.inEventHandler)
+            this.error('an event handler that registers another handler is outside the compiled subset', event,
+                'unsupported-event-handler');
+        if (this.inInlineIf)
+            this.error(`ON ${event.value} inside a single-line IF makes ELSE part of the handler; this form is outside the compiled subset`,
+                event, 'unsupported-event-handler');
+        const handler = [];
+        this.inEventHandler = true;
+        try {
+            while (this.token.kind !== 'eol' && this.token.kind !== 'eof') {
+                if (this.take(':')) continue;
+                const stmt = this.statement();
+                handler.push(stmt);
+                if (!this.take(':')) {
+                    if (stmt.kind !== 'noop' && !this.endStatement())
+                        this.error(`unexpected ${this.token.value} after statement`, this.token, 'syntax');
+                    break;
+                }
+            }
+        } finally {
+            this.inEventHandler = false;
+        }
+        this.checkEventHandler(handler, event);
+        const id = this.eventHandlers.length + 1;
+        this.eventHandlers.push({id, event: kind, body: handler, context: this.context, t});
+        return {kind: 'event-trap', event: kind, isLocal, id, t};
+    }
+    // A handler runs in whatever dynamic scope is current, so it may use
+    // only statements that do not name the registering frame's control
+    // flow. Every path must end with RETURN, QUIT, END or ERROR: in the
+    // reference, a path that leaves the line continues with the program
+    // after the registration, which no compiled handler reproduces.
+    checkEventHandler(body, event) {
+        const walk = list => {
+            for (const s of list) {
+                if (s.kind === 'inline-if') { s.clauses.forEach(walk); continue; }
+                if (s.kind === 'event-trap' && s.id === 0 && !s.isLocal) continue;
+                if (!EVENT_HANDLER_STATEMENTS.has(s.kind))
+                    this.error(`${s.t.value ?? s.kind} inside an ON ${event.value} handler is outside the compiled subset`,
+                        s.t, 'unsupported-event-handler');
+            }
+        };
+        walk(body);
+        const terminates = list => {
+            const last = list.filter(s => s.kind !== 'noop').at(-1);
+            if (!last) return false;
+            if (['event-return', 'quit', 'end', 'error'].includes(last.kind)) return true;
+            if (last.kind !== 'inline-if' || last.clauses.length < 2) return false;
+            // Every guard failure continues with the next clause; the last
+            // clause must not have its own guard.
+            return last.clauses.every(terminates) && !last.clauses.at(-1).some(s => s.kind === 'inline-if-guard');
+        };
+        if (!terminates(body))
+            this.error(`an ON ${event.value} handler path can continue past its line; end every path with RETURN, QUIT, END or ERROR`,
+                event, 'unsupported-event-handler');
+    }
+    // RESTORE LOCAL unwinds the routine's own stack records up to its
+    // PROC/FN frame: LOCALs, formals, local arrays, LOCAL event traps and
+    // ON ERROR LOCAL handlers. Loop records are discarded too, so the only
+    // compiled form never continues the routine: the rest of its statement
+    // list is simple statements ending in ERROR (checked by the generator).
+    restoreLocal(t) {
+        const local = this.take('LOCAL');
+        if (!this.context)
+            this.error('RESTORE LOCAL is only valid inside PROC or FN', t, 'syntax');
+        if (this.context.params.some(parameter => parameter.returnParameter))
+            this.error('RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset', local,
+                'unsupported-restore-local');
+        this.hasErrorTrapping = true;
+        this.context.restoresLocal = true;
+        return {kind: 'restore-local', t};
     }
     // A static star command, or an OSCLI whose whole string is a literal:
     // the reference's own classification of the text selects the compiled
@@ -1401,6 +1489,13 @@ class Parser {
         }
         if (t.kind === 'sysvar') {
             this.i++;
+            const eventValue = EVENT_VALUES.indexOf(t.value);
+            if (eventValue >= 0) {
+                // Set by each delivered event, like getevt's iMsg/wParam/lParam.
+                this.graphics(t);
+                this.hasEvents = true;
+                return {kind: 'event-value', index: eventValue, t};
+            }
             if (Object.hasOwn(SYS_VARIABLES, t.value)) {
                 // A renderer handle: meaningful only as a value passed back
                 // to the renderer's SYS, or compared.
@@ -1994,6 +2089,7 @@ class Parser {
                 this.hasErrorTrapping = true;
                 return {kind: 'restore-error', t};
             }
+            if (this.is('LOCAL')) return this.restoreLocal(t);
             // RESTORE +n: the first DATA record at or after the n-th record
             // following this one (n <= 0 counts as 1; bbexec.c TRESTOR).
             if (this.take('+')) return {kind: 'restore-relative', count: this.expression(), t};
@@ -2053,11 +2149,12 @@ class Parser {
                 return {kind: 'vdu-bytes', bytes: [23, 1, 1, 0, 0, 0, 0, 0, 0, 0], t};
             // The reference stores the handler's text address and runs it as
             // an implicit GOSUB at a later statement boundary when its host
-            // queues the event. No compiled target declares that provider.
+            // queues the event (graphics ABI revision 5, operations 23/24).
             const event = this.token;
-            if (event.kind === 'keyword' && ['CLOSE', 'TIME', 'MOVE', 'MOUSE', 'SYS'].includes(event.value))
-                this.error(`ON ${event.value} event handlers are outside the compiled subset; no target declares an event provider`,
-                    event, 'unsupported-event-handler');
+            if (event.kind === 'keyword' && Object.hasOwn(EVENT_KINDS, event.value)) {
+                this.i++;
+                return this.eventTrap(t, event);
+            }
             const selector = this.expression();
             if (this.take('GOTO') || this.take('GOSUB')) {
                 const mode = this.tokens[this.i - 1].value === 'GOTO' ? 'goto' : 'gosub';
@@ -2100,6 +2197,9 @@ class Parser {
             return {kind, target: this.expression(), t};
         }
         if (this.take('RETURN')) {
+            // A bare RETURN on the handler's own line resumes the interrupted
+            // statement sequence; the handler compiles as a C function.
+            if (this.inEventHandler && this.endStatement()) return {kind: 'event-return', t};
             this.hasGosub = true;
             return {kind: 'gosub-return', target: this.endStatement() ? null : this.expression(), t};
         }
@@ -2693,6 +2793,22 @@ function literalInteger(expression) {
     }
     return null;
 }
+// Trap slots in stavar order (timtrp, clotrp, siztrp, systrp, moutrp).
+const EVENT_KINDS = Object.freeze({TIME: 1, CLOSE: 2, MOVE: 3, SYS: 4, MOUSE: 5});
+const EVENT_VALUES = ['@msg%', '@wparam%', '@lparam%'];
+const EVENT_HANDLER_STATEMENTS = new Set(['noop', 'assign', 'array-assign', 'array-expression-assign', 'slice-assign',
+    'struct-assign', 'swap', 'swap-struct', 'procedure', 'on-proc', 'print', 'vdu', 'vdu-bytes', 'vdu-circle', 'vdu-colour',
+    'vdu-ellipse', 'vdu-gcol', 'vdu-line', 'vdu-mode', 'vdu-origin', 'vdu-plot', 'vdu-rectangle', 'vdu-width',
+    'graphics-command', 'graphics-bytes', 'graphics-mouse', 'quit', 'end', 'error', 'report', 'inline-if',
+    'inline-if-guard', 'event-return',
+    // Straight-line statements of the other revision-5 and memory work
+    // items: SYS calls and @hwo% assignment, star commands and OSCLI, and
+    // indirection stores. None names the registering frame's control flow.
+    'sys-call', 'sys-variable-set', 'os-command', 'oscli', 'raw-store']);
+// Statements that may run between RESTORE LOCAL and its ERROR: none of
+// them reads a loop, CASE or subroutine record that RESTORE LOCAL discarded.
+const RESTORE_LOCAL_FOLLOWERS = new Set(['assign', 'array-assign', 'slice-assign', 'struct-assign', 'swap', 'procedure',
+    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report']);
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
@@ -2892,6 +3008,13 @@ class Generator {
             }
         }
         return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+    }
+    callsRoutine(node) {
+        if (!node || typeof node !== 'object') return false;
+        if (Array.isArray(node)) return node.some(value => this.callsRoutine(value));
+        if (['call', 'procedure'].includes(node.kind) &&
+            this.parser.definitions.some(def => routineKey(def) === routineKey(node))) return true;
+        return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
     }
     mayTouchMemory(node, seen = new Set()) {
         // Raw memory writes (indirection, SYS, CALL) could reach any string's
@@ -3224,6 +3347,8 @@ class Generator {
             case 'host-value':
                 this.sourceLine(this.parser.hasContinuations ? e.endLine : e.t.line);
                 return this.temp(e.name === '@platform%' ? 'cb_host_platform()' : `cb_host_string(${e.selector})`);
+            case 'event-value':
+                return this.temp(`cb_integer_value(cb_event_values[${e.index}])`);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -3737,6 +3862,33 @@ class Generator {
             this.emit('}');
         }
     }
+    // Each handler is a C function entered by cb_event_point at a statement
+    // boundary of whatever routine is running, as xtrap's implicit GOSUB is.
+    // Variables are global storage with LOCAL save/restore, so the handler
+    // sees the interrupted dynamic scope. A bare RETURN returns from it.
+    buildEventHandlers() {
+        for (const handler of this.parser.eventHandlers) {
+            this.frameInfo = this.analyzeFrame(handler.body);
+            this.emit(`static void cb_event_handler_${handler.id}(void) {`);
+            this.indent++;
+            if (this.debug) this.emit('const int cb_debug_frame_depth = cb_debug_depth;');
+            // No call frame: the handler owns no LOCALs or error handlers, so
+            // an error unwinds through it exactly as through a GOSUB.
+            this.block(handler.body, true);
+            this.indent--;
+            this.emit('}');
+        }
+        this.frameInfo = null;
+        this.emit('static void cb_event_dispatch(int32_t id) {');
+        this.indent++;
+        this.emit('switch (id) {');
+        for (const handler of this.parser.eventHandlers)
+            this.emit(`case ${handler.id}: cb_event_handler_${handler.id}(); break;`);
+        this.emit('default: cb_fail("graphics host delivered an unknown event handler");');
+        this.emit('}');
+        this.indent--;
+        this.emit('}');
+    }
     checkRoutineReturn(value) {
         if (!this.frameInfo.hasGosub) return;
         this.emit('if (cb_gosubs.depth) {');
@@ -3805,15 +3957,31 @@ class Generator {
             }
         }
         this.emit('cb_restore(&cb_scope);');
+        if (this.parser.hasEvents) this.emit('cb_event_sync();');
         if (this.debug) this.emit('cb_debug_depth = cb_debug_frame_depth - 1;');
         if (this.frameInfo?.hasGosub) this.emit('cb_gosub_free(&cb_gosubs);');
         if (this.parser.hasErrorTrapping) this.emit('cb_err_exit_call(&cb_cf);');
         if (pending) this.emit(`cb_pending_top = ${pending}.prev;`);
     }
-    block(body) {
+    // inline: the list continues a statement already being executed (an IF
+    // clause or a handler entry). The reference's statement loop reaches its
+    // first statement, and any statement after a true IF guard, through
+    // xeq1 without checking for events; every other statement follows a
+    // completed statement and is an event point.
+    block(body, inline = false) {
+        let previous = inline ? null : undefined;
+        const restore = body.findIndex(s => s.kind === 'restore-local');
+        if (restore >= 0) {
+            const rest = body.slice(restore + 1).filter(s => s.kind !== 'noop');
+            if (rest.at(-1)?.kind !== 'error' || rest.slice(0, -1).some(s => !RESTORE_LOCAL_FOLLOWERS.has(s.kind)))
+                this.error('RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list',
+                    body[restore].t, 'unsupported-restore-local');
+        }
         for (const s of body) {
             if (s.kind === 'noop' && !(s.lineEntry !== undefined && this.frameInfo?.targets.has(s.lineEntry)))
                 continue;
+            const eventPoint = previous !== null && previous?.kind !== 'inline-if-guard';
+            previous = s;
             // Reuse temporary storage between BASIC statements, especially on AVR.
             this.emit('{');
             this.indent++;
@@ -3821,20 +3989,24 @@ class Generator {
                 // Inventory recovery: record a generator refusal and drop the statement.
                 const mark = this.lines.length, indent = this.indent;
                 try {
-                    this.statement(s);
+                    this.statement(s, eventPoint);
                 } catch (error) {
                     if (!(error instanceof CompileError)) throw error;
                     this.parser.recover.push({stage: 'generate', error});
                     this.lines.length = mark;
                     this.indent = indent;
                 }
-            } else this.statement(s);
+            } else this.statement(s, eventPoint);
             this.indent--;
             this.emit('}');
         }
     }
-    statement(s) {
+    eventPoint() {
+        if (this.parser.hasEvents) this.emit('cb_event_point();');
+    }
+    statement(s, eventPoint = true) {
         this.emitLineLabel(s.lineEntry);
+        if (eventPoint) this.eventPoint();
         this.emit(`cb_line = ${s.t.line};`);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
@@ -4227,7 +4399,12 @@ class Generator {
                 // to the target itself during the RHS can tell the two orders
                 // apart; other string variables have their own storage.
                 const plain = s.target.kind === 'variable' && s.target.indices === null && !s.target.struct;
-                if (plain ? this.mayWriteScalar(s.value, s.target.name) || this.mayTouchMemory(s.value) : this.mayWriteString(s.value))
+                // A user routine called by the RHS reaches statement
+                // boundaries, where queued event handlers run (revision 5):
+                // their bodies are part of what the RHS can execute.
+                const reach = this.parser.hasEvents && this.callsRoutine(s.value)
+                    ? [s.value, ...this.parser.eventHandlers.map(handler => handler.body)] : s.value;
+                if (plain ? this.mayWriteScalar(reach, s.target.name) || this.mayTouchMemory(reach) : this.mayWriteString(reach))
                     this.error('slice RHS functions that can bind or modify string storage are outside the compiled subset',
                         s.value.t, 'reentrant-slice');
                 const count = s.mode === 1 ? s.b : s.a,
@@ -4409,6 +4586,31 @@ class Generator {
                 break;
             case 'restore-error':
                 this.emit('cb_err_restore();');
+                break;
+            case 'restore-local':
+                // Restore every record of this call, formals included, and
+                // the ON ERROR LOCAL handlers it installed (the following
+                // ERROR then reaches the previous handler).
+                this.emit('cb_restore(&cb_scope);');
+                this.emit('cb_err_restore_local(&cb_cf);');
+                if (this.parser.hasEvents) this.emit('cb_event_sync();');
+                break;
+            case 'event-trap': {
+                if (s.isLocal) {
+                    // isloc(): a loop or subroutine record above the routine's
+                    // own records makes LOCAL an error, as for PRIVATE.
+                    if (this.loops.length) {
+                        this.emit('cb_fail("Not in a FN or PROC");');
+                        break;
+                    }
+                    if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
+                    this.emit(`cb_local(&cb_scope, &cb_event_traps[${s.event - 1}]);`);
+                }
+                this.emit(`cb_event_set(${s.event}, ${s.id});`);
+                break;
+            }
+            case 'event-return':
+                this.emit('return;');
                 break;
             case 'file-close':
                 this.emit(`cb_file_close(${this.expression(s.ch)});`);
@@ -4633,7 +4835,7 @@ class Generator {
                             chained._guardElse = this.fresh('chain_else');
                             this.inlineFalseTarget = chained._guardElse;
                         }
-                        this.block(s.clauses[i]);
+                        this.block(s.clauses[i], true);
                         if (i + 1 < s.clauses.length) {
                             this.emit(`goto ${endLabel};`);
                             if (reachable) used.add(endLabel);
@@ -4682,6 +4884,7 @@ class Generator {
                 this.block(s.body);
                 this.loops.pop();
                 this.emitLineLabel(s.nextLineEntry);
+                this.eventPoint();
                 this.emit(`cb_line = ${s.nextLine};`);
                 this.emit(`if (!cb_for_next(${p}, ${end}, ${step})) break;`);
                 this.indent--;
@@ -4706,11 +4909,13 @@ class Generator {
                 this.loops.pop();
                 if (s.kind === 'repeat') {
                     this.emitLineLabel(s.untilLineEntry);
+                    this.eventPoint();
                     this.emit(`cb_line = ${s.untilLine};`);
                     const c = this.expression(s.condition);
                     this.emit(`if (cb_truth(${c})) break;`);
                 } else {
                     this.emitLineLabel(s.endwhileLineEntry);
+                    this.eventPoint();
                 }
                 this.indent--;
                 this.emit('}');
@@ -4903,6 +5108,8 @@ class Generator {
             });
             this.block(def.body);
             this.emitLineLabel(def.endLineEntry);
+            // ENDPROC is itself a statement after the body's last one.
+            if (def.endLineEntry !== undefined || def.endLine !== undefined) this.eventPoint();
             if (def.endLine !== undefined && (defInfo.hasGosub || def.params.some(parameter => parameter.returnParameter)))
                 this.sourceLine(def.endLine);
             if (!isFn) this.checkRoutineReturn(null);
@@ -4915,7 +5122,9 @@ class Generator {
             this.indent--;
             this.emit('}');
         }
+        this.definition = null;
         this.frameInfo = null;
+        if (this.parser.hasEvents) this.buildEventHandlers();
         const data = dataStates(this.parser);
         this.emit('static void cb_read_item(cb_var *target) {');
         this.indent++;
@@ -5117,7 +5326,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024

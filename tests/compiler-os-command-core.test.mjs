@@ -9,7 +9,8 @@ import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from '../s
 import {GRAPHICS_OPERATIONS, graphicsOperation, graphicsOperationRevision} from '../src/graphics-protocol.mjs';
 
 const wasm = source => compileSource(source, {target: 'wasm32-wasi', filename: 'esc.bas'});
-const requests = c => [...c.matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
+// Program requests only: the shared runtime also contains the event poll.
+const requests = c => [...c.slice(c.indexOf('static void cb_program(')).matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
 const refuses = (source, code, line, column, options = {target: 'wasm32-wasi'}) => assert.throws(
     () => compileSource(source, {filename: 'esc.bas', ...options}), error => {
         assert.ok(error instanceof CompileError, String(error));
@@ -43,6 +44,9 @@ test('operations 17 and 18 are revision 3 with one argument and no result', () =
     for (const operation of [17, 18]) assert.deepEqual(graphicsOperation(operation), {argumentsCount: 1, resultsCount: 0});
     assert.deepEqual([1, 12, 13, 16, 17, 18].map(graphicsOperationRevision), [1, 1, 2, 2, 3, 3]);
     assert.throws(() => graphicsOperation(0), RangeError);
+    // Revision 5 defines 22 (SYS), 23-24 (events) and 40-42 (OS); 25-39 and 43 are undefined.
+    assert.deepEqual([22, 23, 24, 40, 41, 42].map(graphicsOperationRevision), [5, 5, 5, 5, 5, 5]);
+    for (const operation of [25, 39, 43]) assert.throws(() => graphicsOperation(operation), RangeError);
 });
 
 test('*ESC compiles to one ordered Escape-state request with the reference value', () => {
