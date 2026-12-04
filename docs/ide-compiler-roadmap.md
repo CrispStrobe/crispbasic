@@ -459,7 +459,8 @@ Still open:
   are unqualified.
 
 The 72 other routes stay explicit refusals.
- Audit, compile, link and execute each exact locked source
+
+The goal remains: audit, compile, link and execute each exact locked source
 with its complete declared library/provider closure after those contracts
 compose. Qualify Linux x86-64/AArch64, macOS x86-64/ARM64 and Windows
 x86-64/ARM64 individually as implemented. ARMv7, browser and mobile execution
