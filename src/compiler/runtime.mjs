@@ -660,6 +660,12 @@ static cb_var *cb_element(const cb_array *array,size_t dimensions,size_t index) 
     if(dimensions>array->dimensions)cb_fail("Missing )");
     return &array->items[index];
 }
+/* LOCAL DATA (bbexec.c LDCHK): the DATA position is restored on return. */
+static void cb_local_size(cb_scope_record **scope,size_t *position) {
+    cb_scope_record *record=cb_allocate(sizeof *record);
+    record->array=7;record->address=position;record->saved.vector.count=*position;
+    record->next=*scope;*scope=record;
+}
 static void cb_local(cb_scope_record **scope,cb_var *variable) {
     cb_scope_record *record;
 #ifdef CB_HAS_RAW_MEMORY
@@ -802,6 +808,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
 #endif
+        if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS
         if(cb_private_restore(r)){free(r);continue;}
 #endif
@@ -841,6 +848,7 @@ static void cb_restore(cb_scope_record **scope) {
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
 #endif
+        if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS
         if(cb_private_restore(r)){free(r);continue;}
 #endif
@@ -1795,7 +1803,7 @@ static void cb_discard_scope_to(cb_scope_record **scope, cb_scope_record *end) {
     while (*scope != end) {
         cb_scope_record *record = *scope;
         *scope = record->next;
-        if (!record->address) { free(record); continue; }
+        if (!record->address || record->array == 7) { free(record); continue; }
 #ifdef CB_PRIVATE_BINDINGS
         /* Discarding PRIVATE's save/exit control records neither saves its
          * current value nor clears its active flag. BBCSDL keeps that site

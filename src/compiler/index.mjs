@@ -15,6 +15,7 @@ import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
 import {evalPrelude, evalRuntime, readsEvalAccumulator} from './eval.mjs';
+import {hostRoutineRuntime} from './host-routines.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -637,7 +638,7 @@ function tokenize(prepared, {dataExpression = false} = {}) {
 
 // Statement kinds whose meaning in library code depends on program line
 // numbers or the program's DATA chain.
-const libraryRefusedStatements = new Set(['goto', 'gosub', 'on-jump', 'read', 'restore', 'restore-relative']);
+const libraryRefusedStatements = new Set(['goto', 'gosub', 'on-jump']);
 const NUMBER_RESULT = 1, STRING_RESULT = 2;
 // Operation 41 selectors for the host strings; @platform% is selector 6.
 const hostStringSelectors = Object.freeze({'@lib$': 1, '@dir$': 2, '@usr$': 3, '@tmp$': 4, '@cmd$': 5});
@@ -768,6 +769,7 @@ class Parser {
         this.hasOSCommands = false;
         this.hasHostValues = false;
         this.hasEval = false;
+        this.hasHostRoutines = false;
         this.readsUserDirectory = false;
         // null admits PAGE/HIMEM through hosted memory profile 1; otherwise
         // the route's exact reason for refusing them.
@@ -1671,9 +1673,15 @@ class Parser {
                 if (!this.nativeHost) this.graphics(t);
                 return {kind: 'host-value', name: t.value, selector: selector ?? 6, endLine: t.line, t};
             }
-            if (t.value === '@fn%')
-                this.error('system variable @fn%() holds the interpreter\'s internal routine addresses; compiled code has no such routines',
-                    t, 'unsupported-system-variable');
+            if (t.value === '@fn%') {
+                // fnarr: the interpreter's entry points (host-routines.mjs).
+                admitRawMemory(this, t, '@fn%()');
+                this.hasHostRoutines = true;
+                this.expect('(');
+                const index = this.expression();
+                this.expect(')');
+                return {kind: 'fn-entry', index, endLine: this.tokens[this.i - 1].line, t};
+            }
             if (t.value !== '@flags%')
                 this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
             // The host owns *TEMPO, *SYS, *REFRESH and the interpreter flag
@@ -1682,6 +1690,15 @@ class Parser {
             return {kind: 'graphics-value', name: t.value, operation: 19, args: [], endLine: t.line, t};
         }
         if (this.take('INKEY') || this.take('INKEY$')) {
+            // INKEY(-256) identifies the interpreter: bbccon.c answers 's'
+            // without a window, so a native program without graphics keeps it.
+            const values = this.tokens.slice(this.i, this.i + 4).map(token => token?.value);
+            if (this.nativeHost && ((values[0] === '(' && values[1] === '-' && values[2] === '256' && values[3] === ')') ||
+                (values[0] === '-' && values[1] === '256' && !['(', '.'].includes(values[2])))) {
+                const argument = this.primary();
+                return {kind: 'graphics-value', name: t.value, operation: 3, args: [argument], identity: true,
+                    endLine: this.tokens[this.i - 1].line, t};
+            }
             this.graphics(t);
             const argument = this.primary();
             return {kind: 'graphics-value', name: t.value, operation: 3, args: [argument],
@@ -2103,7 +2120,7 @@ class Parser {
         try {
             const node = this.parseStatement();
             if (this.linkUnit !== null && libraryRefusedStatements.has(node.kind))
-                this.error('line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset ' +
+                this.error('line-number jumps in library code are outside the compiled library subset ' +
                     '(the reference resolves line numbers in the program, not the library)', this.tokens[start], 'unsupported-library-form');
             return node;
         } catch (error) {
@@ -2201,6 +2218,10 @@ class Parser {
         this.linkUnit = unit;
         this.mainTerminated = true;
         this.context = null;
+        // A library's DATA records, linked or not, are data for RESTORE +n
+        // in its linked code (bbexec.c TRESTOR searches the library text).
+        this.unitData = [];
+        this.unitRestores = false;
         const records = this.link.units[unit].recordMap;
         while (this.token.kind !== 'eof') {
             const t = this.token, previous = this.tokens[this.i - 1];
@@ -2211,9 +2232,61 @@ class Parser {
                 continue;
             }
             if (t.kind === 'eol') { this.i++; continue; }
+            if (recordStart && t.kind === 'keyword' && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
+                this.unitData.push({...this.tokens[this.i + 1], t});
             // Unlinked records take no part in route-level token checks.
             while (!['eol', 'eof'].includes(this.token.kind)) this.token.unlinked = true, this.i++;
         }
+        // Only RESTORE +n in the library's linked code can reach them.
+        if (this.unitRestores) this.dataEntries.push(...this.unitData);
+        this.unitData = [];
+    }
+    // bbexec.c TCALL: CALL address {, variable}. Each parameter is what
+    // getvar() accepts as a variable; the compiled forms are scalars and
+    // array elements (host-routines.mjs).
+    callStatement(t) {
+        admitRawMemory(this, t, 'CALL');
+        this.hasHostRoutines = true;
+        const target = this.expression(), parameters = [];
+        while (this.take(',')) {
+            const v = this.variable();
+            if (v.kind !== 'variable' || v.indices?.length === 0)
+                this.error('CALL parameters are compiled for scalar variables and array elements', v.t, 'unsupported-call');
+            parameters.push(v);
+        }
+        return {kind: 'call-statement', target, parameters, t};
+    }
+    // The inline assembler: one record, OPT and NOP (host-routines.mjs).
+    assembler(t) {
+        admitRawMemory(this, t, 'the inline assembler');
+        this.hasHostRoutines = true;
+        const items = [];
+        for (;;) {
+            const token = this.token;
+            if (token.kind === 'operator' && token.value === ']' && token.line === t.line) {
+                this.i++;
+                break;
+            }
+            if (token.line !== t.line || ['eol', 'eof'].includes(token.kind))
+                this.error('assembler code that continues past its record is outside the compiled subset', t, 'unsupported-assembler');
+            if (token.kind === 'operator' && token.value === ':') {
+                this.i++;
+                items.push({kind: 'separator'});
+                continue;
+            }
+            const mnemonic = (token.kind === 'name' || token.kind === 'keyword') ? token.value.toUpperCase() : '';
+            if (mnemonic === 'OPT') {
+                this.i++;
+                items.push({kind: 'opt', value: this.expression(), t: token});
+            } else if (mnemonic === 'NOP') {
+                this.i++;
+                items.push({kind: 'nop', t: token});
+            } else this.error(`assembler ${mnemonic || token.value} is outside the compiled subset (OPT and NOP are compiled)`,
+                token, 'unsupported-assembler');
+            if (!(this.is(':') || this.is(']')))
+                this.error('assembler operands are outside the compiled subset', this.token, 'unsupported-assembler');
+        }
+        return {kind: 'assembler', items, t};
     }
     softError(message, token, code) {
         if (!this.recover) this.error(message, token, code);
@@ -2322,6 +2395,14 @@ class Parser {
             this.i++;
             return this.install(t);
         }
+        if (t.kind === 'keyword' && t.value === 'CALL') {
+            this.i++;
+            return this.callStatement(t);
+        }
+        if (t.kind === 'operator' && t.value === '[') {
+            this.i++;
+            return this.assembler(t);
+        }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawStore(this, parseRawUnary(this), t);
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
@@ -2364,15 +2445,13 @@ class Parser {
             }
             return {kind: 'print', items, t};
         }
-        if (this.linkUnit !== null && this.is('DATA'))
-            this.error('DATA in library code is outside the compiled library subset', t, 'unsupported-library-form');
         if (this.take('DATA')) {
             const raw = this.tokens[this.i++];
             if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
             // BBCSDL searches DATA only at the start of a BASIC line. DATA
             // encountered elsewhere still skips the rest of its source line.
             const line = this.prepared.lines.find(record => record.line === t.line);
-            if (!line.text.slice(0, t.column - 1).trim()) this.dataEntries.push({...raw, t});
+            if (!line.text.slice(0, t.column - 1).trim()) (this.linkUnit !== null ? this.unitData : this.dataEntries).push({...raw, t});
             return {kind: 'noop', t};
         }
         if (this.take('READ')) {
@@ -2391,7 +2470,11 @@ class Parser {
             if (this.is('LOCAL')) return this.restoreLocal(t);
             // RESTORE +n: the first DATA record at or after the n-th record
             // following this one (n <= 0 counts as 1; bbexec.c TRESTOR).
-            if (this.take('+')) return {kind: 'restore-relative', count: this.expression(), t};
+            if (this.take('+')) {
+                // In a library, RESTORE +n names the library's own records.
+                if (this.linkUnit !== null) this.unitRestores = true;
+                return {kind: 'restore-relative', count: this.expression(), t};
+            }
             const first = this.token;
             const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
             if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
@@ -2784,6 +2867,15 @@ class Parser {
                 return {kind: 'local-error', t};
             }
             const variables = [];
+            if (!isPrivate && this.is('DATA')) {
+                // bbexec.c LOCAL DATA: an LDCHK record saves datptr.
+                const dt = this.tokens[this.i++], raw = this.token;
+                if (raw.kind === 'data') {
+                    if (raw.value.trim()) this.error('LOCAL DATA followed by more text is outside the compiled subset', raw, 'syntax');
+                    this.i++;
+                }
+                return {kind: 'local', variables: [{kind: 'local-data', t: dt}], t};
+            }
             do {
                 if (!isPrivate && this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
                     variables.push({kind: 'raw-local', target: parseRawUnary(this), t: this.token});
@@ -3167,11 +3259,15 @@ function dataStates(parser) {
         }
         return indices.get(key);
     };
+    // The next record is searched in the same text only: the program and
+    // each library end with their own terminator.
+    const unitOf = record => libraryUnitOf(records[record].line);
+    const next = record => record + 1 < records.length && unitOf(record + 1) === unitOf(record) ? at(record + 1) : -1;
     const starts = records.map((_, i) => at(i));
     const after = (record, offset) => {
         const text = records[record].value;
         while (text[offset] === ' ') offset++;
-        if (offset === text.length || text[offset] === ':') return at(record + 1);
+        if (offset === text.length || text[offset] === ':') return next(record);
         if (text[offset] === ',') return at(record, offset + 1);
         return at(record, offset, true);
     };
@@ -3200,7 +3296,7 @@ function dataStates(parser) {
         } else {
             const end = text.indexOf(',', cursor);
             state.string = text.slice(cursor, end < 0 ? text.length : end);
-            state.stringNext = end < 0 ? at(state.record + 1) : at(state.record, end + 1);
+            state.stringNext = end < 0 ? next(state.record) : at(state.record, end + 1);
         }
         const column = record.column + state.offset;
         const expressionParser = new Parser({filename: parser.filename, lines: [{
@@ -3646,6 +3742,8 @@ class Generator {
                 );
             case 'struct-member':
                 return this.temp(`cb_get(${this.pointer(e)})`);
+            case 'fn-entry':
+                return this.temp(`cb_integer_value(cb_fn_entry(${this.expression(e.index)}))`);
             case 'variable':
                 // DATA's un-tokenized names use the ordinary read path. An
                 // unknown name must fail before subscript evaluation without
@@ -3695,6 +3793,10 @@ class Generator {
             case 'event-value':
                 return this.temp(`cb_integer_value(cb_event_values[${e.index}])`);
             case 'graphics-value': {
+                if (e.identity && !this.parser.graphicsToken) {
+                    this.emit(`cb_release(${this.expression(e.args[0])});`);
+                    return this.temp(e.name.endsWith('$') ? 'cb_string_value((const unsigned char *)"s", 1)' : 'cb_integer_value(115)');
+                }
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
                 if (!e.name.endsWith('$')) return this.temp(`cb_integer_value(${result}[0])`);
@@ -4369,6 +4471,12 @@ class Generator {
             if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
         }
     }
+    // The program's first DATA state: library records follow the program's
+    // and are never reached by RESTORE or the start of the program.
+    programDataStart() {
+        const first = this.parser.dataEntries[0];
+        return first && libraryUnitOf(first.line) < 0 ? '0' : 'SIZE_MAX';
+    }
     restoreCall(returnValue = null) {
         const parameters = this.definition?.params ?? [];
         const returned = parameters.map((parameter, index) => ({parameter, index}))
@@ -4705,10 +4813,15 @@ class Generator {
                 // Each DATA record after this one serves every count that
                 // reaches a record at or before it; later counts are out of
                 // DATA. Records are physical lines, as in the reference.
+                // The search stays in the text holding this statement: the
+                // program's records or one library's.
                 let branch = 'if';
-                data.records.forEach((record, index) => {
+                const unit = libraryUnitOf(s.t.line);
+                const own = data.records.map((record, index) => ({record, index}))
+                    .filter(({record}) => libraryUnitOf(record.line) === unit);
+                own.forEach(({record, index}, k) => {
                     const at = this.prepared.lines.findIndex(line => line.line === record.line);
-                    const previous = index ? this.prepared.lines.findIndex(line => line.line === data.records[index - 1].line) : -1;
+                    const previous = k ? this.prepared.lines.findIndex(line => line.line === own[k - 1].record.line) : -1;
                     if (at <= here || (previous > here && previous === at)) return;
                     this.emit(`${branch} (${n} <= ${at - here}) cb_data_pos = ${data.starts[index]};`);
                     branch = 'else if';
@@ -4718,7 +4831,7 @@ class Generator {
             }
             case 'restore': {
                 if (s.line) this.emit(`cb_restore_line((uint16_t)cb_as_int64(${this.expression(s.line)}));`);
-                else this.emit('cb_data_pos = 0;');
+                else this.emit(`cb_data_pos = ${this.programDataStart()};`);
                 break;
             }
             case 'vdu-bytes':
@@ -4839,6 +4952,35 @@ class Generator {
                     else this.emit(`cb_raw((unsigned char)${val});`);
                 }
                 break;
+            case 'call-statement': {
+                // TCALL: the address, then each parameter's getvar(), then
+                // the call with C% (stavar[3]) as the count.
+                const target = this.expression(s.target), parameters = this.fresh('call_parameters');
+                const items = s.parameters.map(v => {
+                    const type = variableKind(v.name);
+                    if (v.indices === null) {
+                        // getvar() type 0: error 26.
+                        this.emit(`if (!${this.name(v)}.defined) cb_fail("no such variable");`);
+                        return `{&${this.name(v)}, NULL, 0, cb_call_type(${type})}`;
+                    }
+                    const element = this.pointer(v, {readArray: true}), name = this.name(v);
+                    return `{NULL, &${name}, (size_t)(${element} - ${name}.items), cb_call_type(${type})}`;
+                });
+                if (items.length) this.emit(`cb_call_parameter ${parameters}[${items.length}] = {${items.join(', ')}};`);
+                this.emit(`cb_call(${target}, ${items.length ? parameters : 'NULL'}, ${items.length}u, cb_as_int32(cb_raw_current(&${this.name({name: 'C%', indices: null})})));`);
+                break;
+            }
+            case 'assembler': {
+                const pc = this.name({name: 'P%', indices: null}), high = this.name({name: 'Q%', indices: null});
+                for (const item of s.items) {
+                    this.emit('cb_asm_check();');
+                    if (item.kind === 'separator') this.emit('cb_asm_end_statement();');
+                    else if (item.kind === 'opt') this.emit(`cb_asm_opt(${this.expression(item.value)});`);
+                    else this.emit(`cb_asm_nop(&${pc}, &${high});`);
+                }
+                this.emit('cb_asm_close();');
+                break;
+            }
             case 'swap': {
                 const leftWhole = s.left.indices?.length === 0;
                 const rightWhole = s.right.indices?.length === 0;
@@ -4987,6 +5129,10 @@ class Generator {
             case 'local':
                 if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 for (const v of s.variables) {
+                    if (v.kind === 'local-data') {
+                        this.emit('cb_local_size(&cb_scope, &cb_data_pos);');
+                        continue;
+                    }
                     if (v.kind === 'raw-local') {
                         rawLocal(this, v);
                         continue;
@@ -5706,7 +5852,7 @@ class Generator {
         this.indent++;
         for (const line of this.prepared.lines) {
             if (line.line >= LIBRARY_LINE_BASE) continue;
-            const next = data.records.findIndex(record => record.basicLine >= line.basicLine);
+            const next = data.records.findIndex(record => libraryUnitOf(record.line) < 0 && record.basicLine >= line.basicLine);
             this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
         }
         this.emit('default: cb_fail("no such line");');
@@ -5738,7 +5884,7 @@ class Generator {
                 ...[...this.structs.keys()].map(name => [strip(name) + '{', null, 2])],
             {hostValues: this.parser.hasHostValues}));
         }
-        declarations.push('static size_t cb_data_pos = 0;',
+        declarations.push(`static size_t cb_data_pos = ${this.programDataStart()};`,
             'static void cb_read_item(cb_var *target);',
             'static void cb_restore_line(uint16_t target);');
         const prototypes = this.parser.definitions.map(
@@ -5910,6 +6056,7 @@ typedef long double cb_real;
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
+            (parser.hasHostRoutines ? '\n' + hostRoutineRuntime : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
