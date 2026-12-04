@@ -17,6 +17,7 @@ import {CANONICAL_COMPILER_TARGETS} from '../tests/fixtures/compiler-target-case
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
 import {numericStructCases} from '../tests/compiler-struct-numeric-cases.mjs';
 import {blockIfContinuationCases} from '../tests/compiler-block-if-continuation-cases.mjs';
+import {inlineIfContinuationCases} from '../tests/compiler-inline-if-continuation-cases.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const options = {directory: '.build/compiled-wasm-applications', errorTrapping: false};
@@ -62,15 +63,25 @@ const blockIfFixtures = new Map([
 }));
 const blockIfApplications = new Map([...blockIfFixtures].flatMap(([name, reference]) =>
     ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
+const inlineIfFixtures = new Map([
+    'inline-if-skipped-call', 'inline-if-return-array',
+    ...(options.errorTrapping ? ['inline-if-error-copyback'] : [])
+].map(id => {
+    const matches = inlineIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
+    assert.equal(matches.length, 1, 'required independent continued inline-IF anchor: ' + id);
+    return [id, matches[0]];
+}));
+const inlineIfApplications = new Map([...inlineIfFixtures].flatMap(([name, reference]) =>
+    ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
 const requiredFixtureIds = [
     ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
-        ...numericFixtures.keys(), ...blockIfFixtures.keys(),
+        ...numericFixtures.keys(), ...blockIfFixtures.keys(), ...inlineIfFixtures.keys(),
         ...(options.errorTrapping ? ['error-trapping',
             ...consumingValueCases.filter(fixture => fixture.compiledWasmId).map(fixture => fixture.compiledWasmId)] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 50 : 36,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 56 : 40,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
@@ -107,7 +118,8 @@ for (const fixture of manifest.fixtures) {
         source: await pinnedFile(fixture.sourceFile, fixture.sourceSha256),
         c: await pinnedFile(fixture.cFile, fixture.cSha256)
     };
-    const anchoredApplication = numericApplications.get(fixture.id) || blockIfApplications.get(fixture.id);
+    const anchoredApplication = numericApplications.get(fixture.id) || blockIfApplications.get(fixture.id) ||
+        inlineIfApplications.get(fixture.id);
     if (anchoredApplication) {
         const reference = anchoredApplication.reference;
         assert.equal(fixture.target, anchoredApplication.target, fixture.id + ': exact language-anchor target');

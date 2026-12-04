@@ -7,6 +7,34 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-04
 
+### Continued inline-IF compiler continuation
+
+The new candidate preserves PR #81's compact-host repair `9a610dc` and adds
+paired inline conditions whose nonempty simple body and optional THEN/ELSE
+stay entirely on the final physical record. It implements SDLIDE's NOT
+FNsearch/array/RETURN pattern followed by `FindFlags% AND= &30000` without
+flattening body continuations or chained inline guards.
+
+The saved `d719fac` composition now has fresh executable recovery evidence:
+132 core tests plus 42 comparisons against each pinned interpreter pass, as
+does the complete 1,578-test native parity suite. The later inline candidate
+passes 257 dedicated core tests with UBSan, strict compact C89 and all jump
+families. The first 146 new native/WASM comparisons pass; the final fixture
+inventory preserves the exact former block-core inline refusal as an accepted
+anchor. Independent review additionally checks 40 adversarial source shapes
+against both interpreters and executes 70 generated C programs with UBSan,
+with ten expected refusals and zero mismatches. These counts overlap.
+
+The unchanged-source audit still verifies 74 explicit refusals and zero C.
+SDLIDE advances from 1880:67 to chained inline IF at 4270:67; TouchIDE retains
+continued ON at 397:64. The new suites are registered in native/WASM-reference,
+Windows and compact qualification. The full actual-WASM/browser matrix now
+requires 56 applications with error trapping (40 without), retaining every
+earlier fixture. Full candidate execution and current-head/current-main hosted
+qualification remain required; [evidence](validation/ide-inline-if-20261204/README.md)
+records exact stages. Chained IF/ENDPROC, events, memory/layout, SYS/ABI and
+whole-IDE compilation remain separate open work.
+
 ### Block-IF execution recovery and compact Windows bytes
 
 Fresh intake retains #80 and #81 on unchanged main `7d4e5a5e` and checks all

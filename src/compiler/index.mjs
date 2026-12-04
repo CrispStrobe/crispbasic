@@ -401,9 +401,10 @@ function tokenize(prepared, {dataExpression = false} = {}) {
     });
     if (dataExpression) return result;
     // Keep each token's original physical position. Conventional paired
-    // expression continuations may also form a complete block-IF header when
-    // THEN is the exact end of its final physical record. Other structural
-    // forms retain their separate physical-record scanning boundary.
+    // expression continuations may also form a complete block-IF header or
+    // an inline IF whose condition consumes every join. Inline bodies remain
+    // on the final physical record; their boundary is checked after parsing
+    // the condition. Other structural forms retain physical-record scanning.
     const tokens = [], group = [];
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
@@ -425,8 +426,13 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 !group.some(t => t.kind === 'operator' && t.value === ':') &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
                     t !== first && t !== last);
+            const inlineIf = !blockIf && first.kind === 'keyword' && first.value === 'IF' &&
+                group.at(-1)?.kind === 'eol' &&
+                !group.some(t => t.kind === 'keyword' && controls.has(t.value) && t !== first &&
+                    !(['THEN', 'ELSE'].includes(t.value) && t.line === group.at(-1).line));
             const control = group.find(t => t.kind === 'keyword' && controls.has(t.value) &&
-                !(blockIf && (t === first || t === last)));
+                !(blockIf && (t === first || t === last)) &&
+                !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))));
             if (control)
                 throw new CompileError(`${control.value} on a continued logical line is outside the compiled continuation subset`,
                     marker, prepared.filename, 'unsupported-continuation');
@@ -435,10 +441,18 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedBlockIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
+            if (inlineIf) {
+                first.continuedInlineIf = true;
+                first.continuedInlineIfEndLine = group.at(-1).line;
+                first.continuedInlineIfMarker = marker;
+                first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
+                    .map(t => t.basicLine))];
+            }
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
+                if (inlineIf && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (t.kind !== 'continuation') continue;
                 const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
                 const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
@@ -546,6 +560,7 @@ class Parser {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
+        this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
         this.dataExpression = dataExpression;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -600,7 +615,7 @@ class Parser {
     claimLineEntry(tok) {
         // The end of a continued IF header belongs to its condition. It is
         // not an independently executable empty record at the body's entry.
-        if (tok?.continuedBlockIfPart) return undefined;
+        if (tok?.continuedBlockIfPart || tok?.continuedInlineIfPart) return undefined;
         if (tok && tok.basicLine !== undefined && !this.seenLines.has(tok.basicLine)) {
             this.seenLines.add(tok.basicLine);
             return tok.basicLine;
@@ -1269,9 +1284,9 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.continuedBlockIf || t.kind === 'name' ||
+        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.kind === 'name' ||
             (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
-            this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and complete block-IF conditions',
+            this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
             this.error(fileIODiagnostic, t, 'unsupported-file-io');
@@ -1747,6 +1762,10 @@ class Parser {
         if (this.take('IF')) {
             const condition = this.expression();
             const hasThen = this.take('THEN');
+            if (t.continuedInlineIf && (this.token.line !== t.continuedInlineIfEndLine ||
+                ['eol', 'eof'].includes(this.token.kind)))
+                this.error('a continued inline IF requires its complete nonempty body on the final physical record',
+                    t.continuedInlineIfMarker, 'unsupported-continuation');
             if (hasThen && this.token.kind === 'eol') {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
@@ -1778,7 +1797,11 @@ class Parser {
             if (!hasThen && ['eol', 'eof'].includes(this.token.kind))
                 return {kind: 'if', condition, yes: [], no: [], t};
             if (this.inInlineIf) return {kind: 'inline-if-guard', condition, t};
-            const clauses = [[{kind: 'inline-if-guard', condition, t}, ...this.inlineClause(false)]];
+            const body = this.inlineClause(false);
+            if (t.continuedInlineIf && !body.length)
+                this.error('a continued inline IF requires its complete nonempty body on the final physical record',
+                    t.continuedInlineIfMarker, 'unsupported-continuation');
+            const clauses = [[{kind: 'inline-if-guard', condition, t}, ...body]];
             while (this.take('ELSE')) clauses.push(this.inlineClause(true));
             return {kind: 'inline-if', clauses, t};
         }
@@ -2912,6 +2935,8 @@ class Generator {
             // No-such-line error for a record that exists in the source.
             for (const num of this.parser.continuedBlockIfLines)
                 this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
+            for (const num of this.parser.continuedInlineIfLines)
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); exit(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');

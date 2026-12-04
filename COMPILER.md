@@ -581,7 +581,10 @@ at physical 1866:67; TouchIDE reaches continued ON at 397:64. The later
 [block-condition continuation](validation/ide-block-if-20261203/README.md)
 preserves 74 refusals but moves SDLIDE's first diagnostic to the inline
 continued IF at 1880:67; TouchIDE remains unchanged. The old SDLIDE member-name
-diagnostic at 4882:52 is removed. This source audit establishes neither linked
+diagnostic at 4882:52 is removed. The next
+[inline-condition slice](validation/ide-inline-if-20261204/README.md) advances
+SDLIDE to chained inline IFs at 4270:67; TouchIDE retains 397:64. All 74 routes
+still refuse, with zero emitted C. This source audit establishes neither linked
 IDE execution nor completion of the candidate's hosted qualification gate.
 
 ### Structure arrays and reference parameters
@@ -1214,14 +1217,59 @@ This terminal refusal cannot be caught by ON ERROR. The reference's partial
 record-entry behavior (Missing \\, error 55, in the preserved example) is not
 implemented by this boundary.
 
-The initial source slice has independent native/interpreter observations.
-The later jump correction and reconstructed composition still need fresh
-C execution and the selected hosted gate; see the
-[qualification record](validation/ide-block-if-20261203/README.md).
-The continued-inline and event contracts remain open.
+Fresh execution of the saved source, including the jump correction, passes
+132 core checks and 42 comparisons against each pinned interpreter. The
+[execution recovery](validation/ide-block-if-20261204/README.md) preserves the
+original hosted failures and compact Windows byte-stream repair. Each changed
+composition still requires its complete current-source hosted gate.
+
+### Continued inline-IF conditions
+
+An IF condition may span paired records with a nonempty inline body on the
+final physical record. THEN is optional in this form:
+
+```basic
+flags% = &30003
+IF 1 + \
+  \ 2 = 3 flags% AND= &30000 ELSE flags% = 0
+PRINT ;flags%
+END
+```
+
+IF must begin the logical record. The condition consumes every continuation;
+its body, optional THEN, and any inline ELSE clauses stay entirely on the final
+record. The existing assignment, PRINT, DIM, TIME assignment and PROC-call
+statements are admitted there, including colon-separated simple statements.
+A condition may finish immediately before the final join. Marker-only
+intermediate records retain their source identity.
+
+The original expression and inline-clause semantics apply: outer block skips
+do not evaluate skipped conditions; argument side effects remain ordered;
+array arguments and RETURN copyback complete before branch selection. Error
+locations retain the observed first, continued or callee record. Strings,
+dynamic DIM, structures, functions, RETURN parameters and error trapping retain
+their existing compact-profile limits.
+
+A statement prefix before IF, an inline body continued onto another record,
+THEN before a join, and empty or colon-only true bodies explicitly refuse.
+Nested inline IF and control-flow/event statements within a continued inline
+record remain outside this slice. These restrictions preserve physical-record
+branch scanning; flattening a continued body can incorrectly select an ELSE
+which both reference interpreters skip.
+
+As with block headers, the first record remains a valid jump target. Literal
+entry into any later record, including the final record containing the body,
+refuses with `unsupported-jump`. Computed GOTO/GOSUB, ON tables and targeted
+RETURN reaching those records terminate with status 1 and the physical
+source-line diagnostic `unsupported-jump: cannot enter a continued inline-IF
+condition`, outside ON ERROR trapping. Partial-record entry is not implemented.
+
+The [independent fixtures](tests/compiler-inline-if-continuation-cases.mjs)
+and [qualification evidence](validation/ide-inline-if-20261204/README.md)
+bind implementation and execution separately from whole-IDE support.
 
 Continuation support remains deliberately bounded. Except for the exact
-block-IF header above, control statements and definitions (inline `IF`, `ELSE`,
+block and inline IF condition forms above, control statements and definitions (`IF`, `ELSE`,
 loops, `CASE`, `DEF`, and related forms), `INPUT`,
 `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside

@@ -49,6 +49,10 @@ verifies both original source hashes and all 74 routes in memory. It still
 emits zero C, but SDLIDE advances to inline continued IF at 1880:67; TouchIDE
 remains at 397:64. Whole-file lexical/continuation checks precede
 statement parsing, so removing a refusal can expose an earlier source position.
+The [inline-condition continuation](../validation/ide-inline-if-20261204/README.md)
+admits the condition at 1880:67 and retains all 74 explicit refusals with zero
+emitted C. SDLIDE next reaches chained inline IFs at 4270:67, ending with
+ENDPROC on the final continued record; TouchIDE's first diagnostic is unchanged.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
 `HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
@@ -186,9 +190,8 @@ Acceptance:
 
 ## P20-C6 — Physical-record control and event handlers
 
-**Status: bounded block-condition implementation in
-[PR #81](https://github.com/CrispStrobe/crispbasic/pull/81); full qualification
-and inline/event work remain open.**
+**Status: bounded block and inline condition implementations; current-source
+hosted qualification, chained inline control and event work remain open.**
 
 Paired IF conditions are admitted only when IF begins the logical record and
 THEN ends its final physical record exactly. Independent fixtures cover nested
@@ -202,19 +205,31 @@ source-line unsupported-jump diagnostic. The first header record stays a valid
 entry. Marker-only records are included. This is an explicit unsupported
 boundary, not an implementation of the reference's partial-record entry.
 
-The initial continuation implementation has native/interpreter observations.
-An executor outage interrupted the new WASM-reference suite; the later guard
-and reconstructed composition await fresh C execution and the existing full
-hosted gate. Actual-WASM/browser qualification now selects three representative
-anchors without replacing the prior matrix. Preserve exact evidence and
-interrupted attempts in the [continuation record](../validation/ide-block-if-20261203/README.md).
+The saved #81 source and its jump guard now pass fresh execution: 132 core
+checks and 42 comparisons against each pinned interpreter, with zero failures.
+The [recovery record](../validation/ide-block-if-20261204/README.md) retains
+hosted Windows compact CRCRLF failures, the binary-stream repair and the
+Intel macOS timeout. The original outage remains documented in the
+[historical continuation record](../validation/ide-block-if-20261203/README.md).
+The repaired and later compositions require their own full hosted gate.
 
-Next, specify the original SDLIDE inline condition at physical 1880:67, whose
-final record contains `FindFlags% AND= &30000` and no terminal THEN. Keep its
-true/false physical-record skipping and source locations distinct from the
-qualified block-header grammar. Do not globally join continued IF, ELSE, ON
-and handler bodies: existing fixtures show skipped branches and registration
-scanning physical records differently from expression continuation.
+The [inline slice](../validation/ide-inline-if-20261204/README.md) admits
+SDLIDE's condition at 1880:67 with `FindFlags% AND= &30000` on the final record.
+IF begins the logical record, the condition consumes every join, and the
+nonempty simple body plus optional THEN/ELSE stays on the final physical
+record. Both reference interpreters establish side effects, array/RETURN
+behavior, skipped nested conditions and source errors. Static and computed
+partial-header jumps have explicit guards equivalent to the block boundary.
+The generated-WASM/browser matrix retains all earlier fixtures and adds three
+inline anchors: 56 applications with error trapping, 40 without.
+
+Next, specify SDLIDE's chained inline condition at 4270:67, with multiple IFs
+before and after the join and ENDPROC on the final record. This needs separate
+true/false physical-record skipping and return behavior. Prefixes, continued
+bodies, nested inline guards and control statements remain refused by the
+current slice. Do not globally join continued IF, ELSE, ON and handler bodies:
+existing fixtures show skipped branches and registration scanning physical
+records differently from expression continuation.
 
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
 contract, including LOCAL save/restore, OFF, event values, safe-point delivery,
