@@ -67,7 +67,7 @@
     "test:compiler:graphics": "node --test tests/compiler-graphics-core.test.mjs tests/compiler-graphics.test.mjs",
     "test:sdl-interaction:browser": "node scripts/test-sdl-interaction-browser.mjs",
     "test:compiler:graphics-native": "node --test tests/compiler-native-graphics-options.test.mjs tests/compiler-native-graphics-host.test.mjs",
-    "test:compiler:sdl-native": "node --test tests/native-sdl-graphics.test.mjs tests/compiled-native-sdl.test.mjs tests/sdl-launcher-signal.test.mjs",
+    "test:compiler:sdl-native": "node --test tests/native-sdl-graphics.test.mjs tests/compiled-native-sdl.test.mjs tests/native-sdl-escape-key.test.mjs tests/sdl-launcher-signal.test.mjs",
     "run:compiled:sdl": "node scripts/run-compiled-sdl-native.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "audit:ide": "node scripts/audit-ide.mjs",

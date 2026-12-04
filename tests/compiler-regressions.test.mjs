@@ -362,6 +362,6 @@ __attribute__((constructor)) static void initialize(void){atexit(report);}
 registerCompilerNumericErrors({
     name: 'native',
     createSession: () => createNativeSession(nativeOptions()),
-    saturatingIntegerConversions: target.name === 'linux-arm64',
+    saturatingIntegerConversions: target.architecture === 'arm64',
     armv7Native: target.name === 'linux-armv7'
 });
