@@ -3,8 +3,8 @@
 // src/native-sdl-graphics.mjs, and through its provider policy.
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
 import {mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -171,4 +171,44 @@ test('the provider refuses calls the table does not admit, before the renderer s
         assert.ok(result, source);
         assert.match(result.message, pattern, source);
     }
+});
+
+// SDL_ttf through pointer parameters (validation/ide-ttf-20261204). The
+// font is the pinned checkout's lib/DejaVuSans.ttf; expected bytes are the
+// reference's for the same program, synchronised after each PRINT (see
+// that README: unsynchronised SDL_ttf calls race the GUI thread there).
+const upstream = resolve(process.env.CRISP_BASIC_UPSTREAM || join(root, '.build/BBCSDL'));
+function pinnedFont(directory) {
+    const lock = JSON.parse(readFileSync(join(root, 'ide/upstream.lock.json'), 'utf8'));
+    const font = spawnSync('git', ['-C', upstream, 'show', `${lock.bbcSDL.commit}:lib/DejaVuSans.ttf`], {maxBuffer: 16 << 20});
+    if (font.status !== 0) return null;
+    writeFileSync(join(directory, 'DejaVuSans.ttf'), font.stdout);
+    return join(directory, 'DejaVuSans');
+}
+
+test('SDL_ttf sizes and texture queries write ^variables and structure members as in the reference', sdlExecution, async t => {
+    assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
+    const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-ttf-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    const font = pinnedFont(directory);
+    if (!font) { t.skip('pinned BBCSDL checkout unavailable for the font'); return; }
+    const result = await runNative(await compileNative(t, [
+        'ON ERROR PRINT "E";ERR;" ";REPORT$ : END', 'MODE 8',
+        `OSCLI "FONT ""${font}"",12" : IF POS REM sync`, 'DIM rc{x%,y%,w%,h%}', 'W% = -7 : H% = -9',
+        'SYS "TTF_SizeUTF8",@vdu.hf%,"Hello",^W%,^H% TO r%', 'PRINT W%,H%,r% : IF POS REM sync',
+        'SYS "TTF_SizeUTF8",0,"Hello",^rc.w%,^rc.h% TO r%', 'PRINT rc.w%,rc.h%,r% : IF POS REM sync',
+        'SYS "TTF_RenderUTF8_Shaded",@vdu.hf%,"Hello",&FFFFFF,0 TO s%%',
+        'SYS "SDL_CreateTextureFromSurface",@memhdc%,s%% TO t%%', 'SYS "SDL_FreeSurface",s%%',
+        'SYS "SDL_QueryTexture",t%%,FALSE,FALSE,^rc.w%,^rc.h%,@memhdc% TO r%', 'PRINT rc.w%,rc.h%,r%',
+        'SYS "SDL_RenderCopy",@memhdc%,t%%,FALSE,rc{} TO r%', 'PRINT r%', 'SYS "SDL_DestroyTexture",t%%,@memhdc%'].join('\n') + '\n'));
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), '\x16\x08' + ['        40        19         0', '         0         0        -1',
+        '        40        19         0', '         0', ''].join('\r\n'));
+});
+
+test('the provider refuses a pointer argument outside every renderer region', sdlExecution, async t => {
+    assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
+    const result = await runNative(await compileNative(t, 'x%% = ^W%\nSYS "TTF_SizeUTF8", 0, "x", &23456789, 0\n')).then(() => null, error => error);
+    assert.ok(result);
+    assert.match(result.message, /renderer memory &23456789 \(4 bytes\) is outside every region/);
 });

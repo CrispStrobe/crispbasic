@@ -275,3 +275,127 @@ test('the renderer-side decoder and call policy', () => {
     // A C string reader stops at the first NUL either way.
     assert.equal(sysCallRefusal('SDL_SetWindowTitle', title, [int(1n), string('T\0'), int(2n)]), null);
 });
+
+// ---------------------------------------------------------------------------
+// Pointer parameters ('ptr4', 'rect'): the script library's SDL_ttf calls
+// (validation/ide-ttf-20261204).
+
+test('pointer parameters admit ^variable and ^structure members; other forms keep their refusals', () => {
+    for (const name of ['TTF_SizeUTF8', 'TTF_RenderUTF8_Shaded', 'TTF_RenderUTF8_Blended', 'TTF_SetFontDirection',
+        'TTF_SetFontScriptName', 'SDL_QueryTexture', 'SDL_RenderCopy', 'SDL_ComposeCustomBlendMode'])
+        assert.equal(sysProvider(name)?.kind, 'call', name);
+    const c = compileSource('DIM rc{x%,y%,w%,h%}\nSYS "TTF_SizeUTF8", @vdu.hf%, "x", ^W%, ^rc.h%\n' +
+        'SYS "SDL_QueryTexture", 1, 0, ^w%, ^rc.w%, ^rc.h%\nSYS "SDL_RenderCopy", @memhdc%, 1, FALSE, rc{}\n', native).c;
+    assert.match(c, /cb_sys_pointer_in\(/);
+    assert.match(c, /cb_sys_pointer_out\([^;]*, 4u, 1\)/);
+    assert.match(c, /cb_struct_member_address\(\*[a-z_0-9]+, "\\150\\045"\)/);
+    assert.match(c, /cb_sys_pointer_disjoint\(/);
+    // A value parameter still refuses ^; a pointer parameter wants ^ alone.
+    refusal('SYS "TTF_SizeUTF8", ^x%, "x", 0, 0\n', native, 'unsupported-sys-call', 1, 21, /argument 1 passes an address/);
+    refusal('SYS "TTF_SizeUTF8", 0, "x", ^x% + 4, 0\n', native, 'unsupported-sys-call', 1, 29, /argument 3 must be \^variable alone/);
+    refusal('SYS "TTF_SizeUTF8", 0, "x", "w", 0\n', native, 'unsupported-sys-call', 1, 29, /argument 3 is a string/);
+    refusal('DIM s{a%(2)}\nSYS "TTF_SizeUTF8", 0, "x", ^s.a%(1), 0\n', native, 'unsupported-raw-memory', 2, 30, /array member/);
+    refusal('SYS "TTF_SizeUTF8", 0, "x", ^x%, 0\n', {target: 'native', allowNativeGraphics: true, numericProfile: 'binary64'},
+        'unsupported-sys-call', 1, 1, /binary64/);
+});
+
+// Fake renderer memory: ops 50-53 and SDL_malloc/SDL_free, written
+// separately from src/renderer-memory.mjs.
+function memoryRenderer(functions) {
+    const blocks = new Map(), trace = [];
+    let next = 0x7000000000n;
+    const symbols = {SDL_malloc: 0x10000n, SDL_free: 0x20000n, TTF_SizeUTF8: 0x30000n, SDL_RenderCopy: 0x40000n};
+    const find = address => { for (const [base, bytes] of blocks) if (address >= base && address < base + BigInt(bytes.length)) return [bytes, Number(address - base)]; throw new Error(`no block at ${address}`); };
+    const join = (low, high) => (BigInt(high >>> 0) << 32n) | BigInt(low >>> 0);
+    const memory = {
+        read: (address, n) => { const [bytes, at] = find(address); return bytes.subarray(at, at + n); },
+        write: (address, data) => { const [bytes, at] = find(address); Buffer.from(data).copy(bytes, at); }
+    };
+    return {trace, provider: {request(operation, args) {
+        if (operation === 50) { trace.push('open'); return [...words(0x6000000000n), ...words(0x6100000000n)]; }
+        if (operation === 51) {
+            const address = join(args[0], args[1]), out = Buffer.alloc(64);
+            memory.read(address, args[2]).copy(out);
+            trace.push({read: address, bytes: args[2]});
+            return Array.from({length: 16}, (_, i) => out.readInt32LE(i * 4));
+        }
+        if (operation === 52) {
+            const b = Buffer.from(args), address = b.readBigUInt64LE(0);
+            memory.write(address, b.subarray(8));
+            trace.push({write: address, bytes: [...b.subarray(8)]});
+            return [];
+        }
+        if (operation !== 22) return operation === 21 ? [] : [0];
+        const request = decode(args);
+        if (request.resolve !== undefined) return words(symbols[request.resolve] ?? 0);
+        const name = Object.keys(symbols).find(key => symbols[key] === request.address);
+        trace.push({call: name, args: request.args});
+        if (name === 'SDL_malloc') { const base = next; next += 0x1000n; blocks.set(base, Buffer.alloc(Number(request.args[0]))); return words(base); }
+        if (name === 'SDL_free') { blocks.delete(request.args[0]); return words(0); }
+        return words(functions[name](memory, ...request.args));
+    }}};
+}
+
+test('a pointer into the program is copied to a renderer block and back; NULL and renderer addresses pass unchanged', posix, async t => {
+    const size = (memory, font, text, w, h) => {
+        const out = Buffer.alloc(4);
+        if (w) { out.writeInt32LE(text.length * 7); memory.write(w, out); }
+        if (h) { out.writeInt32LE(-13); memory.write(h, out); }
+        return 0n;
+    };
+    const fake = memoryRenderer({TTF_SizeUTF8: size});
+    const result = await run(t, ['DIM rc{x%,y%,w%,h%}', 'W% = 5 : rc.h% = 9 : rc.x% = 1',
+        'SYS "TTF_SizeUTF8", 1, "abc", ^W%, ^rc.h% TO r%', 'PRINT W%, rc.h%, rc.x%, r%',
+        'SYS "TTF_SizeUTF8", 1, "abcd", 0, ^w%', 'PRINT w%',
+        'SYS "SDL_malloc", 8 TO m%%', 'SYS "TTF_SizeUTF8", 1, "ab", m%%, m%%+4', 'PRINT !m%%, m%%!4'].join('\n') + '\n', fake);
+    assert.equal(result.exitCode, 0, result.error);
+    assert.equal(result.text, '        21       -13         1         0\n       -13\n        14       -13\n');
+    const calls = fake.trace.filter(entry => entry.call === 'TTF_SizeUTF8');
+    // The first call receives two fresh blocks, not the program's addresses.
+    assert.ok(calls[0].args[2] >= 0x7000000000n && calls[0].args[3] >= 0x7000000000n && calls[0].args[2] !== calls[0].args[3]);
+    assert.equal(calls[1].args[2], 0n);
+    // A renderer block passes as it is: no copy, no extra allocation.
+    const m = fake.trace.filter(entry => entry.call === 'SDL_malloc').at(-1);
+    assert.equal(calls[2].args[3] - calls[2].args[2], 4n);
+    assert.ok(calls[2].args[2] >= 0x7000000000n);
+    assert.equal(m.args[0], 8n);
+    // Copy in (op 52) before the call, copy out (op 51) and SDL_free after.
+    const first = fake.trace.indexOf(calls[0]);
+    assert.deepEqual(fake.trace.slice(first - 4, first).map(e => e.call ?? Object.keys(e)[0]), ['SDL_malloc', 'write', 'SDL_malloc', 'write']);
+    assert.deepEqual(fake.trace.slice(first + 1, first + 5).map(e => e.call ?? Object.keys(e)[0]), ['read', 'SDL_free', 'read', 'SDL_free']);
+});
+
+test('overlapping copied pointers and low addresses are refused at run time', posix, async t => {
+    const fake = memoryRenderer({TTF_SizeUTF8: () => 0n});
+    const same = await run(t, 'SYS "TTF_SizeUTF8", 1, "a", ^W%, ^W%\n', fake);
+    assert.equal(same.exitCode, 1);
+    assert.match(same.error, /SYS refused: two SYS pointer arguments name overlapping bytes/);
+    const low = await run(t, 'x%% = ^W%\nSYS "TTF_SizeUTF8", 1, "a", &FFFF, 0\n', memoryRenderer({TTF_SizeUTF8: () => 0n}));
+    assert.equal(low.exitCode, 1);
+    assert.match(low.error, /SYS refused: a SYS pointer argument below &10000/);
+});
+
+test('the provider admits a pointer argument only as NULL or inside a renderer region', async () => {
+    const {createRendererMemoryPolicy} = await import('../src/renderer-memory.mjs');
+    const {sysPointerParam} = await import('../src/compiler/sys-call.mjs');
+    const policy = createRendererMemoryPolicy(message => new Error(message));
+    const split = value => [Number(BigInt.asIntN(32, value & 0xFFFFFFFFn)), Number(BigInt.asIntN(32, value >> 32n))];
+    policy.pointer(0n, 4, true);
+    assert.throws(() => policy.pointer(0x7000000000n, 4, true), /before its window was opened/);
+    policy.admit(50, [...split(0x100000n), ...split(0x2100000n), ...split(0x3000000n)]);
+    policy.completed(50, [...split(0x6000000000n), ...split(0x6100000000n)]);
+    await policy.called('SDL_malloc', [{kind: 'int', value: 16n}], 0x7000000000n, async () => null);
+    policy.pointer(0x7000000000n + 12n, 4, true);
+    policy.pointer(0x7000000000n, 16, false);
+    policy.pointer(0x6000000000n, 4, true);
+    assert.throws(() => policy.pointer(0x7000000000n + 13n, 4, true), /outside every region/);
+    assert.throws(() => policy.pointer(0x200000n, 4, true), /outside every region/);
+    await policy.called('SDL_GetClipboardText', [], 0x7300000000n, async () => [5]);
+    assert.throws(() => policy.pointer(0x7300000000n, 4, true), /read-only/);
+    assert.deepEqual(sysPointerParam('ptr4'), {bytes: 4, write: true});
+    assert.deepEqual(sysPointerParam('rect'), {bytes: 16, write: false});
+    assert.equal(sysPointerParam('int'), null);
+    assert.match(sysCallRefusal('TTF_SizeUTF8', sysProvider('TTF_SizeUTF8'),
+        [{kind: 'int', value: 1n}, {kind: 'string', value: Buffer.from('a')}, {kind: 'string', value: Buffer.from('w')}, {kind: 'int', value: 0n}]),
+        /argument 3 is a string/);
+});
