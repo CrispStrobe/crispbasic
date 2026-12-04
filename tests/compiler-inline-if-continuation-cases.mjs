@@ -6,7 +6,10 @@ import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 
+import {chainedIfCases} from './compiler-chained-if-cases.mjs';
+
 export const inlineIfContinuationCases = [
+    ...chainedIfCases,
     {
         "id": "simple-bare-0-noelse",
         "name": "simple-bare-0-noelse",

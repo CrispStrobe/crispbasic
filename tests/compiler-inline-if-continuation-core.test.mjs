@@ -8,6 +8,7 @@ import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {listCompilerTargets, verifyNativeCompiledExecutable} from '../src/compiler-targets.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
+import {chainedIfJump} from './compiler-chained-if-cases.mjs';
 import {inlineIfContinuationCases, inlineIfContinuationOracleRefusals} from './compiler-inline-if-continuation-cases.mjs';
 
 const slash = '\\';
@@ -245,5 +246,71 @@ for (const numericProfile of richProfiles) {
             assert.deepEqual(result.stdout, Buffer.from('no\r\ntail\r\n'), mode);
             assert.equal(result.stderr.length, 0);
         }
+    });
+}
+
+test('each target preserves its PROC/FN profile for two-record guard chains', () => {
+    for (const target of targets) {
+        const code = fixture('chain-guard-order').source;
+        if (target.numericProfile === 'portable-integer') {
+            assert.throws(() => compileSource(code, {target: target.id}),
+                error => error instanceof CompileError && error.code === 'target-profile' &&
+                    error.message.includes('user PROC/FN definitions require the full C99 profile'));
+        } else {
+            const {metadata} = compileSource(code, {target: target.id});
+            assert.equal(metadata.target, target.id);
+            assert.equal(metadata.independentImplementation, true);
+        }
+    }
+});
+
+const rejectedChains = [
+    ['a preceding statement', 'x%=1:IF 1 ' + slash, slash + ' IF 1 ENDPROC'],
+    ['THEN before the join', 'IF 1 THEN ' + slash, slash + ' IF 1 ENDPROC'],
+    ['THEN after the join', 'IF 1 ' + slash, slash + ' IF 1 THEN ENDPROC'],
+    ['an ELSE body', 'IF 1 ' + slash, slash + ' IF 1 ENDPROC ELSE PRINT "no"'],
+    ['a trailing body', 'IF 1 ' + slash, slash + ' IF 1 ENDPROC:PRINT "no"'],
+    ['a trailing colon', 'IF 1 ' + slash, slash + ' IF 1 ENDPROC:'],
+    ['another terminal statement', 'IF 1 ' + slash, slash + ' IF 1 PRINT "yes"'],
+    ['a marker-only intermediate record', 'IF 1 ' + slash, slash + slash, slash + ' IF 1 ENDPROC'],
+    ['a third guard record', 'IF 1 ' + slash, slash + ' IF 1 ' + slash, slash + ' IF 1 ENDPROC'],
+    ['an expression crossing the join', 'IF 1 IF 1+' + slash, slash + ' 0 IF 1 ENDPROC'],
+    ['a delimiter crossing the join', 'IF (1' + slash, slash + ') IF 1 ENDPROC'],
+    ['an expression missing after the first IF', 'IF ' + slash, slash + ' IF 1 ENDPROC']
+];
+
+for (const [reason, ...lines] of rejectedChains) {
+    test('continued ENDPROC chain refuses ' + reason, () => {
+        const code = source('PROCcheck:END', 'DEF PROCcheck', ...lines, 'ENDPROC');
+        for (const options of routes)
+            assert.throws(() => compileSource(code, options), error => error instanceof CompileError &&
+                error.code === 'unsupported-continuation' && error.line === 3);
+    });
+}
+
+test('continued ENDPROC chain cannot terminate the main program or a function', () => {
+    for (const lines of [
+        ['IF 1 ' + slash, slash + ' IF 1 ENDPROC', 'END'],
+        ['PRINT ;FNvalue:END', 'DEF FNvalue', 'IF 1 ' + slash, slash + ' IF 1 ENDPROC', '=1']
+    ]) {
+        for (const options of routes)
+            assert.throws(() => compileSource(source(...lines), options),
+                error => error instanceof CompileError && ['syntax', 'unsupported-continuation'].includes(error.code));
+    }
+});
+
+test('a literal GOTO inside a PROC cannot enter the second chained-guard record', () => {
+    for (const target of targets.filter(item => item.numericProfile !== 'portable-integer'))
+        assert.throws(() => compileSource(chainedIfJump('GOTO 180'), {target: target.id}),
+            error => error instanceof CompileError && error.code === 'unsupported-jump' &&
+                error.line === 3 && error.basicLine === 110);
+});
+
+for (const numericProfile of richProfiles) {
+    test(numericProfile + ': a computed GOTO inside a PROC refuses second-record guard entry', async t => {
+        const result = await execute(t, chainedIfJump('n%=180:GOTO n%'), numericProfile);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout.length, 0);
+        assert.match(result.stderr.toString(), /^BASIC line 3: unsupported-jump: cannot enter a continued [^\n]+\n$/);
     });
 }

@@ -64,8 +64,8 @@ const blockIfFixtures = new Map([
 const blockIfApplications = new Map([...blockIfFixtures].flatMap(([name, reference]) =>
     ['wasm32-wasi', 'wasm32-brickwright'].map(target => [`${target}-${name}`, {target, reference}])));
 const inlineIfFixtures = new Map([
-    'inline-if-skipped-call', 'inline-if-return-array',
-    ...(options.errorTrapping ? ['inline-if-error-copyback'] : [])
+    'inline-if-skipped-call', 'inline-if-return-array', 'chain-guard-order', 'chain-return-frame',
+    ...(options.errorTrapping ? ['inline-if-error-copyback', 'chain-error-copyback'] : [])
 ].map(id => {
     const matches = inlineIfContinuationCases.filter(fixture => fixture.compiledWasmId === id);
     assert.equal(matches.length, 1, 'required independent continued inline-IF anchor: ' + id);
@@ -81,7 +81,7 @@ const requiredFixtureIds = [
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 56 : 40,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 62 : 44,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
