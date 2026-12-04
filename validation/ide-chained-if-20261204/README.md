@@ -39,6 +39,29 @@ one abandoned dynamic string per active CASE on the wrong return path. The
 repaired generated C kept identical live allocation counts after one and
 25 invocations in all 18 comparisons across the two numeric profiles.
 
+## Compiler and repository checks
+
+The [results](qualification.json) and [full test logs](suite-results.tar.gz)
+are from Linux x64 on `e2d54046`. The native/WASM parity and executing corpus
+runs verified unchanged tracked files, HEAD and interpreter binaries before
+and after execution.
+
+| Check | Result |
+| --- | --- |
+| Full native reference suite | 1,693 passed, zero skipped |
+| Full WASM reference suite | 1,582 passed, zero skipped |
+| Complete compiler suite | 2,807 passed, 39 skipped, one debugger LeakSanitizer host failure |
+| Executing corpus | 97 programs, 340 C emissions, 48 expected refusals, 170 generated executions and 154 exact comparisons, zero failures. 38 unavailable interpreter/host combinations remain unexecuted. |
+| Source / workflow contracts / external-corpus parity tests | 465 source passes and one skip, 114 workflow passes, 15 external-corpus test passes |
+| Consumer export at the tested source | 1,515 tracked files checked, 465 source tests passed and one platform skip |
+| End-user compiler CLI | Linux x64 executed the seven-guard trace and the local GOSUB recovery case in native-bbcsdl, extended and binary64 profiles. All six ELF executables returned the exact expected bytes. |
+
+The unmodified debugger test fails on this host when LeakSanitizer attempts
+process inspection under ptrace. A fresh run on the #82 repair tree reproduced
+the same fatal error. The full compiler run retains that failure.
+ASan/UBSan and explicit allocation counts were used for the CASE ownership
+regressions. Some checks above exercise the same programs.
+
 ## Generated WebAssembly
 
 Both selections were built from scratch at `e2d54046`. Each browser engine

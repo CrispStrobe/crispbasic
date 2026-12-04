@@ -26,6 +26,14 @@ per original, all 74 attempts refuse independent C emission.
 [Language contract](COMPILER.md#continued-guard-chains-ending-in-endproc) ·
 [Execution and audit](validation/ide-chained-if-20261204/README.md).
 
+The guarded-return [candidate PR](https://github.com/CrispStrobe/crispbasic/pull/83)
+has local execution evidence at `e2d54046`. All 1,693 native-reference and
+1,582 WASM-reference checks passed. The 97-program corpus produced zero
+failures. Chromium, Firefox and WebKit each passed both the 64-application
+trapping matrix and the 44-application standard matrix. The full compiler
+suite has 2,807 passes, 39 skips and the debugger LeakSanitizer host failure
+also reproduced on the #82 repair tree.
+
 For integration, #82's first qualification on `21ad006` passed 25 of 27
 required jobs. Its Windows ARM64 and x64 jobs both reached a Git line-ending
 mismatch in an exact-source assertion. The repair in `111c2feb` pins LF for the
