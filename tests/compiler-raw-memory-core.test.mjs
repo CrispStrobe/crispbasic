@@ -62,7 +62,7 @@ test('raw memory is admitted only in hosted memory profile 1', () => {
 });
 
 test('forms the compiled contract cannot model are refused at their source line', () => {
-    refuses('PRINT ^PROCa\nEND\nDEF PROCa : ENDPROC\n', {target: 'native'}, 'unsupported-raw-memory', 1);
+    // ^PROCa is compiled since P20-C3 (tests/compiler-indirect-call-core.test.mjs).
     refuses('DIM s{a%}\nPRINT ^s{}\n', {target: 'native'}, 'unsupported-raw-memory', 2);
     refuses('a$ = "x"\nPTR(a$) = 0\n', {target: 'native'}, 'unsupported-raw-memory', 2);
     refuses('DIM p%% LOCAL 10\n', {target: 'native'}, 'unsupported-raw-memory', 1);
