@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <setjmp.h>
+#include <unistd.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #include <SDL.h>
@@ -20,6 +21,8 @@ extern void mouseon(int), mouseoff(void), mouseto(int, int);
 extern void sound(short, signed char, unsigned char, unsigned char), quiet(void);
 extern void envel(signed char *);
 extern void trap(void), crisp_sdl_stream_notify_exit(int), error(int, const char *);
+extern void oscli(char *);
+extern char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 extern jmp_buf env;
 
 /* SDL 2.28.4 uses the literal selector #canvas. Bind that selector inside this
@@ -80,6 +83,13 @@ extern int stavar[];
 #define CRISP_SDL_KEYSTR (*(char ***)((char *)stavar + 424))
 /* *SYS stores its value in the char at sysvar+181 (bin/wasm/bbcsdl.h). */
 #define CRISP_SDL_SYSFLG ((volatile char *)((char *)sysvar + 181))
+/* Revision 5 host OS services. errtxt (stavar+364, bin/wasm/BBC.h) is the
+ * message the reference's error() stored; platform is sysvar+348. */
+#define CRISP_SDL_ERRTXT (*(const char **)((char *)stavar + 364))
+#define CRISP_SDL_PLATFORM (*(unsigned int *)((char *)sysvar + 348))
+static unsigned char crisp_os_error[256];
+static uint32_t crisp_os_error_length;
+static char crisp_os_cwd[4100];
 
 static int crisp_request_cancelled(void) {
     return __atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE) != 0;
@@ -119,6 +129,31 @@ static void crisp_request_run(void) {
         error(17, NULL);
     }
     if (crisp_request_operation == 21) crisp_escape_report = a[0] != 0;
+    if (crisp_request_operation == 41) {
+        /* Host text needs no display fence and never raises an error. */
+        const unsigned char *text = NULL;
+        uint32_t length = 0, platform;
+        char cwd[4100];
+        switch (a[0]) {
+            case 0: text = crisp_os_error; length = crisp_os_error_length; break;
+            case 1: text = (const unsigned char *)szLibrary; break;
+            case 2: text = (const unsigned char *)szLoadDir; break;
+            case 3: text = (const unsigned char *)szUserDir; break;
+            case 4: text = (const unsigned char *)szTempDir; break;
+            case 5: text = (const unsigned char *)szCmdLine; break;
+            case 6: platform = CRISP_SDL_PLATFORM; text = (const unsigned char *)&platform; length = 4; break;
+            case 7: if (getcwd(cwd, sizeof cwd)) text = (const unsigned char *)cwd; break;
+        }
+        if (text && a[0] >= 1 && a[0] != 6) length = (uint32_t)strlen((const char *)text);
+        if (length > 65536u) length = 0;
+        r[0] = (int32_t)length;
+        for (uint32_t i = 0; i < 8; ++i) {
+            const uint32_t at = (uint32_t)a[1] + i;
+            if (a[1] >= 0 && at < length) r[1 + i / 4] |= (int32_t)((uint32_t)text[at] << (8 * (i % 4)));
+        }
+        __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+        return;
+    }
     if (crisp_escape_report && crisp_escape_pending) {
         /* An Escape that arrived between requests interrupts the statement
          * that issues the next request, before it takes effect. */
@@ -187,6 +222,34 @@ static void crisp_request_run(void) {
             break;
         }
         case 21: break;
+        case 40: {
+            /* The reference oscli() on the exact command text. Its BASIC
+             * errors complete this request with the error number; the text
+             * stays for operation 41. Escape, cancellation and QUIT jumps
+             * continue to the outer handler. */
+            jmp_buf saved;
+            int code;
+            crisp_request_bytes[crisp_request_length] = 13;
+            crisp_os_error_length = 0;
+            memcpy(&saved, &env, sizeof env);
+            code = setjmp(env);
+            if (code == 0) oscli((char *)crisp_request_bytes);
+            memcpy(&env, &saved, sizeof env);
+            if (code != 0) {
+                if (code < 0 || code > 255 || code == 17 || crisp_request_cancelled()) longjmp(env, code);
+                const char *text = CRISP_SDL_ERRTXT;
+                uint32_t n = 0;
+                while (text && text[n] && n < sizeof crisp_os_error) { crisp_os_error[n] = (unsigned char)text[n]; ++n; }
+                crisp_os_error_length = n;
+                r[0] = code;
+            }
+            break;
+        }
+        case 42:
+            memcpy(crisp_os_cwd, crisp_request_bytes, crisp_request_length);
+            crisp_os_cwd[crisp_request_length] = 0;
+            r[0] = chdir(crisp_os_cwd) != 0;
+            break;
     }
     crisp_request_running = 0;
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
@@ -285,14 +348,19 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 4; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 5; }
 EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_request_bytes_buffer(void) { return crisp_request_bytes; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_bytes_capacity(void) { return CRISP_SDL_REQUEST_TEXT_CAPACITY; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation < 1 || operation > 21 || (operation == 16 || operation == 20
+    if (operation >= 40 && operation <= 42) {
+        /* Revision 5: 40 and 42 carry bytes, 41 two integers. */
+        if (operation == 41 ? arguments != 2 || results != 3
+            : arguments < 0 || (uint32_t)arguments > (operation == 42 ? 4096u : CRISP_SDL_REQUEST_TEXT_CAPACITY) || results != 1)
+            return -1;
+    } else if (operation < 1 || operation > 21 || (operation == 16 || operation == 20
         ? arguments < (operation == 20) || (uint32_t)arguments > (operation == 20 ? 1024u : CRISP_SDL_REQUEST_TEXT_CAPACITY)
         : arguments != crisp_request_counts[operation - 1][0]) ||
         results != crisp_request_counts[operation - 1][1]) return -1;
@@ -300,7 +368,7 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE) == 1 ||
         __atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE) || crisp_request_cancelled()) return 0;
     crisp_request_operation = (uint32_t)operation;
-    if (operation == 16 || operation == 20) {
+    if (operation == 16 || operation == 20 || operation == 40 || operation == 42) {
         crisp_request_length = (uint32_t)arguments;
         memset(crisp_request_bytes + crisp_request_length, 0, 4);
     }

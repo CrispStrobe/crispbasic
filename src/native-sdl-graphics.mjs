@@ -33,8 +33,9 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * an old response from satisfying a new operation.
  */
 export function nativeSDLGraphicsSource() {
-    return `DIM a%(13),r%(2)
+    return `DIM a%(13),r%(2),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0
+osdir$="":oserr$="":home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
 REPEAT
@@ -58,7 +59,7 @@ IF op%=0 THEN
 phase%=4
 WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE
 ELSE
-IF op%=16 OR op%=20 THEN
+IF op%=16 OR op%=20 OR op%=40 OR op%=42 THEN
 text$=STRING$(n%,CHR$0)
 IF n%>0 THEN
 FOR i%=1 TO n%
@@ -119,6 +120,10 @@ OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
 WHEN 21
 IF a%(0)=0 AND pend%<>0 THEN pend%=0:esc%=0:ERROR 17,"Escape"
 esc%=a%(0)<>0
+WHEN 40:PROCoscli(text$):rc%=1
+WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3
+WHEN 42:r%(0)=FNenter(text$):IF r%(0)=0 THEN osdir$=text$:r%(0)=FNenter(home$)
+rc%=1
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 phase%=2
@@ -143,6 +148,40 @@ IF c%=34 OR c%=124 THEN e$+="|"+CHR$(c%) ELSE e$+=CHR$(c%)
 ENDIF
 NEXT
 =e$+""""
+REM Revision 5: the reference OSCLI in the program's directory. A BASIC
+REM error completes the request with ERR; REPORT$ is host text 0.
+DEF PROCoscli(c$)
+LOCAL e%
+oserr$="":r%(0)=0
+IF osdir$<>"" THEN IF FNenter(osdir$) THEN ERROR 254,"Cannot enter the program directory"
+ON ERROR LOCAL RESTORE ERROR:e%=FNenter(home$):IF ERR=17 THEN ERROR 17,REPORT$ ELSE r%(0)=ERR:oserr$=REPORT$:ENDPROC
+OSCLI c$
+IF osdir$<>"" THEN e%=FNenter(home$)
+ENDPROC
+DEF FNenter(d$)
+LOCAL e%
+SYS "chdir",d$ TO e%
+=e%
+DEF FNcwd
+SYS "getcwd",cwd%%,4096
+=$$cwd%%
+DEF PROChosttext(s%,o%)
+LOCAL t$,j%,c%
+CASE s% OF
+WHEN 0:t$=oserr$
+WHEN 1:t$=@lib$
+WHEN 2:t$=@dir$
+WHEN 3:t$=@usr$
+WHEN 4:t$=@tmp$
+WHEN 5:t$=@cmd$
+WHEN 6:t$=CHR$(@platform% AND 255)+CHR$((@platform% >>> 8) AND 255)+CHR$((@platform% >>> 16) AND 255)+CHR$(@platform% >>> 24)
+WHEN 7:t$=FNcwd
+ENDCASE
+r%(0)=LEN(t$):r%(1)=0:r%(2)=0
+FOR j%=0 TO 7
+IF o%+j%<LEN(t$) THEN c%=ASC(MID$(t$,o%+j%+1,1)):r%(1+j% DIV 4)=r%(1+j% DIV 4) OR (c% << (8*(j% MOD 4)))
+NEXT
+ENDPROC
 DEF FNword(f%)
 LOCAL v%,j%
 v%=0
