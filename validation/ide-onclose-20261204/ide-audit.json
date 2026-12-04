@@ -38,7 +38,7 @@
     },
     {
       "path": "src/compiler/extended-platforms.mjs",
-      "sha256": "197a8a25b7596660d6c3221ce9b78d986d2ae35758ec17377cc349792b8272ba"
+      "sha256": "3f09528e5c5a8e9de80f5fc9f5eda7f6370c91e42e19420eb6ba7bcc5d353c5b"
     },
     {
       "path": "src/compiler/freestanding-platforms.mjs",
@@ -46,7 +46,7 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "024fbbc8145bd454ed4f78b9d7dc4ff9af84a6a46c27cd8332e3a6c5a3372fe3"
+      "sha256": "59ce47858a04f0db9f5d47189dc4fb8afadbf6f402e65a53ed23ade633b00d43"
     },
     {
       "path": "src/compiler/os-command.mjs",
@@ -54,11 +54,11 @@
     },
     {
       "path": "src/compiler/platform.mjs",
-      "sha256": "d59a7cfe4d9ac223c8dd6a4ca570a6c9c35477e9d0f4b694572cf562404e07ff"
+      "sha256": "8502e8afcf4d3c7f62b8c2f55a72339b31dd5da0e9fee809673e1fcfc0b06da0"
     },
     {
       "path": "src/compiler/runtime.mjs",
-      "sha256": "235c621fa64e3662e1845b5c4f98eec87d9bcfb14e5e52d02c002311b8632dab"
+      "sha256": "4043936a86dd18a47b57f7b3ad911f6046d8c17ec6ba4f85d829a8418de1d22a"
     },
     {
       "path": "src/compiler/sdk-boards.json",
@@ -147,10 +147,10 @@
           "status": "refused",
           "diagnostic": {
             "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
-            "line": 17,
+            "message": "examples/tools/SDLIDE.bbc:41:1: OS calls are not portable",
+            "line": 41,
             "column": 1,
-            "basicLine": 17
+            "basicLine": 41
           }
         },
         {
@@ -158,8 +158,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; pico has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -170,8 +170,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; arduino-uno has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -182,8 +182,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; arduino-nano has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -194,8 +194,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; arduino-mega has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -206,8 +206,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; atmega168p has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -218,8 +218,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; wasm32-wasi has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -230,8 +230,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; wasm32-brickwright has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -242,8 +242,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; microbit-v2 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -254,8 +254,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; esp8266 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -266,8 +266,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; stm32 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -278,8 +278,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; pybadge has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -290,8 +290,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; esp32 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -302,8 +302,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; esp32-c3 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -314,8 +314,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; esp32-s3 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -326,8 +326,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; rp2040-sram has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -338,8 +338,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; riscv32 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -350,8 +350,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; lx386 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -362,8 +362,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; lxthumb2 has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -374,8 +374,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; lxppc has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -386,8 +386,8 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; lx68k has no reserved native address range",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -398,8 +398,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -410,8 +410,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -422,8 +422,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -434,8 +434,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -446,8 +446,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -458,8 +458,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -470,8 +470,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -482,8 +482,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -494,8 +494,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -506,8 +506,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -518,8 +518,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -530,8 +530,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -542,8 +542,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -554,8 +554,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -566,8 +566,8 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; compact targets have no interpreter memory image",
             "line": 17,
             "column": 1,
             "basicLine": 17
@@ -580,8 +580,8 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "forbidden-feature",
-            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "code": "unsupported-memory-profile",
+            "message": "examples/tools/SDLIDE.bbc:17:1: PAGE and HIMEM need hosted memory profile 1; binary64 numbers are not an exact address contract",
             "line": 17,
             "column": 1,
             "basicLine": 17
