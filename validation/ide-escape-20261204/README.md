@@ -23,24 +23,33 @@ The [unchanged-source audit](ide-audit.json) checks both locked IDE hashes on
 | [Compiled behavior](oracles/compiled.json), [comparison](oracles/comparison.json) | The [probe](oracles/escape-probe.mjs) compiles the same programs for `wasm32-wasi`. `WAIT 0` replaces each flag read, and the recording host substitutes the state last set by operation 17. All 123 compiled programs built with Emscripten 3.1.64 and ran; their output equals the native reference byte for byte (zero mismatches, zero refusals). |
 | WASM reference | [Not an oracle](oracles/reference-wasm.json): the restricted WASM host links no OSCLI and no system variables. All 123 programs refuse there by design. |
 
-The browser SDL interaction suite has a new `escape-disabled` fixture. It
-presses the real Escape key during `GET` and `INKEY` with Escape disabled
-(both return 27), then during `GET` after `*ESC ON` (interruption). It
+The browser SDL interaction suite has three new fixtures, and each one
 compares the reference SDL interpreter with the compiled program and records
-the exact operation sequence.
+the exact operation sequence:
+
+- `escape-disabled` presses the real Escape key during `GET` and `INKEY` with
+  Escape disabled (both return 27), then during `GET` after `*ESC ON`
+  (interruption). The compiled program made exactly `17[1]`, `4→27`,
+  `3[60000]→27`, `17[0]` and then `GET`, which the Escape failed. The
+  reference printed the same bytes and exited 17 at line 9.
+- `system-flags` runs eight `*SYS` forms (decimal, hex, octal, sign, overflow
+  into the char byte, no digits), three `*ESC` forms and the IDE's
+  save/conditional-restore idiom. It prints the `*SYS` byte and the ESCDIS bit
+  of `@flags%` after each one. The output is identical to the reference SDL
+  interpreter, which is the only interpreter whose table has `*SYS`.
+- `function-key` defines `*KEY 2 "ab|M"` and presses the real F2 key. Three
+  `GET`s return 97, 98 and 13 through the original key reader. After `*KEY 2`
+  clears the key, F2 returns its own code again. Requests were
+  `20[2,97,98,13]`, `4`, `4`, `4`, `20[2]`, `4`, and the bytes are identical to the reference.
 
 [Chromium run](browser/sdl-interaction-chromium.json.gz) on macOS arm64.
-The SDL web pack and applications were built with the pinned Emscripten
-3.1.64, and the shared Chromium for Testing was used.
-The new case passed on `wasm32-wasi` and `wasm32-brickwright`. Both
-compiled programs made exactly `17[1]`, `4→27`, `3[60000]→27`, `17[0]` and
-then `GET`, which the Escape failed. The reference SDL interpreter printed the
-same bytes and exited 17 at line 9. The run passed 14 of 16 cases. The
-`wasm32-wasi` readback case hit the 90 s limit, and the keyboard case hit an
-SDL `startup-timeout`. The host load average was about 270 from parallel
-sessions. Both cases passed in the immediately preceding run or on the other
-target, and neither involves operation 17; they need a quieter rerun.
-[Log](browser/sdl-interaction-chromium.log.gz).
+The SDL web pack (revision 3, 20 operations) and applications were built with
+the pinned Emscripten 3.1.64, and the shared Chromium for Testing was used.
+All 20 cases passed on `wasm32-wasi` and `wasm32-brickwright`, including the
+existing readback, keyboard, mouse, timing, sound, cancellation and Escape
+cases. [Log](browser/sdl-interaction-chromium.log.gz). An earlier run under a
+host load average of about 270 timed out in two unrelated cases; this run,
+on a quieter host, had none.
 
 The first full SDL web build caught a real defect. In the pinned WASM headers
 `flags` is a macro for `@flags%` at `sysvar+183`, not a symbol, so the host now
