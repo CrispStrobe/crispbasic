@@ -1,6 +1,7 @@
 # `%%` on binary64 routes (inventory W8) and restored formals/LOCALs, 2026-12-04
 
-Branch `work/ide-int64-20261204`, based on `work/ide-integrate-20261204`.
+Branch `work/ide-int64-20261204`, rebased onto `work/ide-escape-20261204` at
+`58edac5`.
 Reference: BBCSDL `6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f`, the WASM
 interpreter (`createWasmSession`, Emscripten 3.1.64) and the native console
 interpreter (`createNativeSession`, macOS arm64 build). As COMPILER.md's
@@ -105,4 +106,52 @@ compact `portable-integer` generator has no PROC/FN or LOCAL.
 
 ## Inventory (`--primary-only`, wasm32-wasi/binary64)
 
-See `inventory/before.txt` and `inventory/after.txt`.
+`node scripts/inventory-ide.mjs --upstream .build/BBCSDL --primary-only`,
+before = `58edac5`, after = this branch (`inventory/before.txt`,
+`inventory/after.txt`). The native route is unchanged.
+
+| Program | before | after | `target-precision` removed | newly visible |
+| --- | ---: | ---: | ---: | --- |
+| SDLIDE | 829 | 764 | 66 | 1 `undefined FN_sortinit` |
+| TouchIDE | 378 | 328 | 51 | 1 `undefined FN_sortinit` |
+| fnusing | 12 | 8 | 4 | |
+| stringlib | 15 (fatal) | 11 | 4 | fatal `%%` refusal gone |
+| sortlib | 25 | 17 | 8 | |
+| dlglib | 401 (fatal) | 434 | 41 | fatal gone; 74 `undefined PROC_setptr` |
+| script | 79 | 68 | 11 | |
+| utf8lib | 11 | 7 | 4 | |
+
+All 117 IDE and 72 library `target-precision` diagnostics are gone. The
+newly visible diagnostics were hidden behind a `%%` refusal on the same
+statement or behind the library's fatal refusal. They are cross-library
+linkage, and the native route reports the same ones.
+
+## Audit
+
+`node scripts/audit-ide.mjs` (`audit-ide.json`): 74/74 attempts refused on
+both base and branch, with identical first refusals. The IDEs stop at `PAGE`,
+`SYS` or `@lib$` before any `%%`.
+
+## Suites
+
+- `test:compiler`: 3109 pass, 13 fail, 31 skipped (run before the rebase,
+  concurrently with the WASM suite). One failure was caused by this change:
+  the file-error allocation balance now counts the global `s$` that a `LOCAL`
+  restores as `""` (constant `[2,2]`, no accumulation), and its expectation
+  was updated. Of the rest, 2 fail identically on the base (RP2040 needs an
+  `arm-none-eabi` newlib/picolibc, and the direct cross API test). The others
+  were gcc/debug-session timeouts under load and pass when rerun alone.
+- `test:compiler:wasm-parity` (EMCC 3.1.64): 1749/1754. The 5 failures were
+  WASM reference-session timeouts (`status: timeout`) under load and pass
+  when rerun alone on the rebased head.
+- On the rebased head: the wide-integer suites, every updated test file,
+  file I/O, array lookup, consuming value and OS command (760/760), the 5
+  rerun WASM tests and the debug suites all pass.
+
+## Open
+
+- Binary64 board/SDK routes (Pico, Uno, other AVR/ARM boards) still refuse
+  `%%`. Qualifying them needs their toolchains and simulators, including the
+  AVR binary64 decimal formatter on int64 values.
+- `PRINT#`/`INPUT#` record encoding of `%%` on native binary64 was not
+  compared, because the WASM reference has no filesystem.
