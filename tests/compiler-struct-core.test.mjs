@@ -244,9 +244,11 @@ test('numeric names keep unsupported separators and continuation boundaries expl
             error.line === 2 && error.basicLine === 90 && error.column === 8);
 });
 
-test('new numeric int64 member forms retain an explicit binary64 precision boundary', () => {
+test('numeric int64 member forms compile on binary64 routes and stay refused on boards', () => {
     for (const source of ['10 DIM a{0%%}\n', '10 DIM a{0%%(1)}\n', '10 PRINT a.0%%\n']) {
-        assert.throws(() => compileSource(source, {numericProfile: 'binary64', filename: 'numeric-wide.bas'}),
+        for (const target of ['native', 'wasm32-wasi', 'wasm32-brickwright'])
+            compileSource(source, {target, numericProfile: 'binary64', filename: 'numeric-wide.bas'});
+        assert.throws(() => compileSource(source, {target: 'pico', filename: 'numeric-wide.bas'}),
             error => error instanceof CompileError && error.code === 'target-precision' &&
                 error.line === 1 && error.basicLine === 10 && error.filename === 'numeric-wide.bas');
     }

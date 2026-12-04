@@ -104,12 +104,12 @@ boundaries are retained: `CLSx`, `RND2` and `ENDvalue` are valid variable names;
 
 | Area | Compiled syntax and behavior |
 | --- | --- |
-| Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, 8-bit unsigned byte variables ending in `&`, and strings ending in `$`. Identifiers may contain letters, digits, `_`, and `` ` `` (starting with a letter, `_`, or `` ` ``). Extended-profile native programs also accept `%%` integer variables. |
+| Variables | Default numeric variables, double variables ending in `#`, 32-bit integer variables ending in `%`, 8-bit unsigned byte variables ending in `&`, and strings ending in `$`. Identifiers may contain letters, digits, `_`, and `` ` `` (starting with a letter, `_`, or `` ` ``). `%%` 64-bit integer variables are accepted on the native profiles and on the binary64 native, `wasm32-wasi` and `wasm32-brickwright` routes; binary64 board routes refuse them. |
 | Expressions | Arithmetic, signed `DIV`/`MOD`, exponentiation, comparisons (`=`, `==`, `<>`, `><`, `<`, `>`, `<=`, `=<`, `>=`, `=>`), `AND`/`OR`/`EOR`/`NOT`, and shifts (`<<`, `>>`, `>>>`). Comparisons and shifts share BBCSDL's non-chaining relational precedence level below `+`/`-`, and string expressions terminate before non-concatenation arithmetic operators (so `PRINT "a"-1` prints two items). Operands are evaluated in source order. True is `-1`; false is `0`. |
 | Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `^=`, `AND=`, `DIV=`, `EOR=`, `MOD=`, `OR=` (for strings, `=` and `+=`) and optional `LET`. Scalar assignment targets are created initialized to zero/empty before RHS evaluation (`getput` semantics). Numeric conversion and overflow checks follow the target interpreter rather than relying on C signed overflow. |
 | Arrays | `DIM` with inclusive upper bounds and one or more dimensions; numeric, integer, byte and string elements; computed subscripts; runtime dimension and bounds checks. Whole-array scalar fills, comma-separated initializer lists, C99 copies/arithmetic/compound assignments, rank/upper-bound queries, numeric/string `SUM`, string-byte `SUMLEN` and C99 numeric `MOD` norms are supported within the grammar below. Repeating DIM with the same shape retains existing elements. Bounds and indices use checked integer conversion and signed-32 narrowing; each index is checked before evaluating later indices. |
 | Procedures/functions | `DEF PROCname(...)`, `PROCname(...)`, `ENDPROC`, `DEF FNname(...)`, single-line `= expression` results, inline statement bodies, multiline functions, recursion, scalar value and `RETURN` parameters, and named whole-array reference and `RETURN` parameters (`PROC`/`FN` names may also start with a digit or `` ` ``). Zero-argument calls may omit parentheses. |
-| Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
+| Local scope | Scalar `LOCAL` and `LOCAL array%()` followed by `DIM`. Parameters and locals have BBC BASIC's dynamic scope, with saved bindings restored on return. Parameter bindings are captured before argument side effects. A scalar formal or `LOCAL` that did not exist before the call is created first, so after return it reads as `0` or `""` rather than raising `No such variable`; arrays return to an undimensioned name and structures to an undeclared one. A LOCAL array allocation belongs to the executing `DIM` frame, including when a nested function dimensions an inherited LOCAL name. |
 | Conditionals | Single-line `IF ... [THEN] ... [ELSE ...]` (matching BBCSDL physical-line `ELSE` chaining and empty `:` clauses), bare `IF expression` at the end of its physical record, block `IF ... THEN` / `ELSE` / `ENDIF`, and `CASE ... OF` with comma-separated `WHEN` values (after a match, the rest of that list is still evaluated for its effects and errors, but not compared), optional `OTHERWISE`, and `ENDCASE`. `IF`, `WHILE` and `UNTIL` convert numeric conditions via checked integer conversion (`expri()`). |
 | Computed procedure dispatch | `ON index PROCfirst(...),PROCsecond(...) [ELSE statements]` on C99 targets. The signed-32 selector is one-based; only the selected call captures bindings and evaluates arguments. An out-of-range selector takes the physical-line `ELSE`, or raises error 40 (`ON range`) if none immediately follows the call list. |
 | Loops | `FOR ... TO ... STEP ... NEXT`, `WHILE ... ENDWHILE`, `REPEAT ... UNTIL`, and `EXIT FOR [var]`/`WHILE`/`REPEAT`. A `NEXT` list can close matching nested loops. `FOR` captures typed bounds and step on entry, preserves post-test entry behavior, and compares the incremented value before storage conversion. |
@@ -461,8 +461,8 @@ C99 procedures and functions accept named array references using empty,
 adjacent `name()` parentheses in both the formal parameter and the call.
 Parameters can mix scalars and arrays; a scalar and an array with the same
 spelling remain distinct bindings. The element types must match exactly:
-default numeric, `#`, `%`, `&`, `$`, and native-profile `%%` are separate types.
-Binary64 retains its existing refusal of `%%` storage.
+default numeric, `#`, `%`, `&`, `$`, and `%%` are separate types. Binary64
+board routes retain their refusal of `%%` storage.
 
 ```basic
 DIM numbers%(1), words$(1)
@@ -540,9 +540,9 @@ retain their usual meanings outside member-name positions.
 
 The admitted forms compose with nested structures, scalar and array members,
 strings, structure arrays, copies, prototypes, reference parameters, and
-dimensioned LOCAL/PRIVATE scopes. Native profiles that already admit `%%`
-also admit numeric member names with that suffix. Binary64 profiles explicitly
-refuse those newly admitted `%%` forms with `target-precision`; they do not
+dimensioned LOCAL/PRIVATE scopes. Routes that admit `%%` variables
+also admit numeric member names with that suffix. Binary64 board routes
+explicitly refuse those forms with `target-precision`; they do not
 silently round wide integers. Compact targets continue to refuse structures.
 
 References containing numeric members require adjacent names, dots and
@@ -1457,9 +1457,24 @@ a separate signed 64-bit representation. Unsuffixed variables, arrays, scalar
 parameters and `LOCAL` bindings retain that integer tag; assigning an exact
 integer above 2^53 does not silently round it through binary64. Ordinary `%`
 arithmetic likewise retains exact intermediate integers before its checked
-32-bit assignment conversion. The explicit binary64 profile currently refuses
-`%%` variable declarations with a source diagnostic; it does not claim complete
-wide-integer variable/loop support on those targets.
+32-bit assignment conversion.
+
+`%%` variables, arrays, members, parameters, `LOCAL`/`PRIVATE` bindings and
+`FOR` controls store a signed 64-bit integer in every C99 profile. This is the
+reference representation: BBCSDL's WASM and ARM builds keep a binary64 `double`
+and a tagged 64-bit integer in the same variant, so `%%` storage and integer
+arithmetic are exact while real arithmetic rounds to binary64. Integer
+`+`, `-` and `*` that overflow 64 bits promote to a binary64 real; `DIV`,
+`MOD`, shifts and bitwise operators use the int64 operands. Assigning a real
+truncates toward zero; under `binary64` a value outside the int64 range is
+error 20 `Number too big`, as in the WASM reference, where the native AArch64
+profile saturates like its interpreter build. Narrowing to `%` is the checked
+32-bit conversion. PRINT and `STR$` follow `@%`, so a value beyond nine digits
+prints in exponent form unless `@%` asks for more digits. The binary64
+profile admits `%%` on the hosted native, `wasm32-wasi` and
+`wasm32-brickwright` routes, which are qualified against the WASM reference
+including real WASM builds. Pico, Uno and the other binary64 board routes keep
+a `target-precision` refusal until they are qualified on their toolchains.
 
 Native x87 real arithmetic normalizes an exponent-zero result, including
 negative zero and subnormals, to positive integer zero. This applies at each

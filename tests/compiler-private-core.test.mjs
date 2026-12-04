@@ -76,8 +76,9 @@ test('PRIVATE scalar string writes participate in RETURN argument-side lifetime 
     });
 });
 
-test('PRIVATE retains the binary64 wide-integer storage refusal', () => {
-    assert.throws(() => compileSource('END\nDEF PROCtest\nPRIVATE x%%\nENDPROC\n', {numericProfile: 'binary64'}), error => {
+test('PRIVATE int64 compiles on binary64 and keeps the board refusal', () => {
+    compileSource('END\nDEF PROCtest\nPRIVATE x%%\nENDPROC\n', {numericProfile: 'binary64'});
+    assert.throws(() => compileSource('END\nDEF PROCtest\nPRIVATE x%%\nENDPROC\n', {target: 'pico'}), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.code, 'target-precision');
         return true;

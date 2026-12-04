@@ -89,6 +89,16 @@ function sysRefusalFor(target, numericProfile, nativeGraphics) {
         return 'SYS executes in the native SDL renderer; it needs the native graphics pipe (allowNativeGraphics)';
     return null;
 }
+// Binary64 %% storage keeps the reference interpreter's int64 variant: the
+// WASM BBCSDL build stores the same tagged int64 as its native siblings, and
+// only real-to-integer range checks differ (checked, not saturating). The
+// hosted native and both WASM routes are qualified against that reference;
+// firmware/board routes keep an explicit refusal until they are qualified.
+const wideIntegerBinary64Targets = new Set(['native', 'wasm32-wasi', 'wasm32-brickwright']);
+function wideIntegerRefusalFor(target, numericProfile) {
+    if (numericProfile !== 'binary64' || wideIntegerBinary64Targets.has(target)) return null;
+    return `64-bit integer variables are not yet qualified on the ${target} binary64 route`;
+}
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
 const fileIODiagnostic = 'file I/O is outside the compiled subset; use the interpreter or bundle';
 const forbidden = new Map([
@@ -2957,12 +2967,8 @@ class Generator {
                 this.error('@% is the scalar numeric formatting control, not an array', variable.t);
             return 'cb_format_control';
         }
-        if (this.numericProfile === 'binary64' && variable.name.endsWith('%%'))
-            this.error(
-                '64-bit integer variables are not yet supported by the binary64 target profile',
-                variable.t,
-                'target-precision'
-            );
+        if (variable.name.endsWith('%%') && wideIntegerRefusalFor(this.target, this.numericProfile))
+            this.error(wideIntegerRefusalFor(this.target, this.numericProfile), variable.t, 'target-precision');
         const table = variable.indices === null ? this.variables : this.arrays;
         if (!table.has(variable.name))
             table.set(variable.name, `cb_${variable.indices === null ? 'v' : 'a'}_${table.size}`);
@@ -5291,11 +5297,9 @@ export function compileSource(
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics)});
-    const wideNumericMember = numericProfile === 'binary64' &&
-        parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
-    if (wideNumericMember)
-        parser.error('64-bit integer numeric members are outside the binary64 target profile',
-            wideNumericMember, 'target-precision');
+    const wideRefusal = wideIntegerRefusalFor(target, numericProfile),
+        wideNumericMember = wideRefusal && parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
+    if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)

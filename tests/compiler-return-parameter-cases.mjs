@@ -218,7 +218,7 @@ export const returnParameterCases = [
             "a%%=9223372036854775806", "PROCchange(a%%)", "PRINT ;a%%=9223372036854775807",
             "END", "DEF PROCchange(RETURN x%%)", "x%%+=1",
             "ENDPROC"),
-        output: "-1\r\n", nativeOnly: true},
+        output: "-1\r\n"},
     {id: "early-proc-return", name: "an early ENDPROC copies RETURN values back",
         source: source(
             "a%=1", "PROCchange(a%)", "PRINT ;a%",
@@ -338,8 +338,7 @@ export const returnParameterRefusals = [
 ];
 
 export function registerCompilerReturnParameters({name, createSession, numericProfile}) {
-    for (const fixture of [...returnParameterCases, ...returnParameterErrors]
-        .filter(fixture => numericProfile !== 'binary64' || !fixture.nativeOnly)) {
+    for (const fixture of [...returnParameterCases, ...returnParameterErrors]) {
         test(`compiler RETURN parameter / ${name}: ${fixture.name}`, async t => {
             const session = createSession();
             t.after(() => session.dispose());

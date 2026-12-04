@@ -118,9 +118,10 @@ test('compact array reductions retain their explicit integer-only boundary', () 
     }
 });
 
-test('binary64 reductions retain the existing explicit int64-array storage refusal', () => {
-    assert.throws(() => compileSource('DIM a%%(1)\na%%()=1,2\nPRINT SUM(a%%())\nEND\n',
-        {numericProfile: 'binary64'}), error => {
+test('binary64 reductions admit int64 arrays on qualified routes only', () => {
+    const source = 'DIM a%%(1)\na%%()=1,2\nPRINT SUM(a%%())\nEND\n';
+    assert.equal(compileSource(source, {numericProfile: 'binary64'}).metadata.numericProfile, 'binary64');
+    assert.throws(() => compileSource(source, {target: 'pico'}), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.code, 'target-precision');
         return true;

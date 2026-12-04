@@ -114,9 +114,11 @@ test('pointer-sensitive string formal argument side effects remain explicit comp
     }
 });
 
-test('RETURN input retains the binary64 int64 storage boundary', () => {
+test('RETURN int64 input compiles on binary64 routes and stays refused on boards', () => {
     const fixture = returnParameterCases.find(item => item.id === 'native-int64-return');
-    assert.throws(() => compileSource(fixture.source, {numericProfile: 'binary64'}), error => {
+    for (const target of ['native', 'wasm32-wasi', 'wasm32-brickwright'])
+        compileSource(fixture.source, {target, numericProfile: 'binary64'});
+    assert.throws(() => compileSource(fixture.source, {target: 'arduino-uno'}), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.code, 'target-precision');
         return true;

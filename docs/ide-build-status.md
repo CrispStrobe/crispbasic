@@ -433,9 +433,9 @@ structures, strings, prototypes, parameters and dimensioned scope. Its value
 model admits `pal.0%(5)` without claiming a native address for `pal{}`. Typed
 nested reference chains and whitespace separating numeric reference paths are
 explicitly refused. Outer declarations require an unsuffixed adjacent `name{`
-and, for structure arrays, adjacent `{(`. `@` names and binary64 numeric `%%`
-members remain outside
-the new surface. Numeric DATA structure references retain a conservative
+and, for structure arrays, adjacent `{(`. `@` names remain outside the new
+surface; binary64 numeric `%%` members are admitted on the native and WASM
+routes and refused only on binary64 board routes. Numeric DATA structure references retain a conservative
 source-wide refusal when any numeric READ is present; quoted literals and
 string-only literal DATA have their separate supported behavior.
 

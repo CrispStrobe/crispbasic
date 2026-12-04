@@ -92,8 +92,8 @@ refuse whenever a numeric READ exists; quote literal DATA in mixed programs.
 String-only literal DATA retains its supported behavior. Active undimensioned
 LOCAL use has an explicit runtime unsupported diagnostic, except direct
 prototype use retains Bad DIM (10); ordinary missing/PRIVATE/restored-null
-lookup gives No such variable (26). The `@` boundary and binary64 numeric `%%`
-refusals remain. See [the precise contract](../COMPILER.md#digit-leading-structure-members-and-lookup-boundaries).
+lookup gives No such variable (26). The `@` boundary remains; binary64 `%%`
+is admitted on the native and WASM routes (W8) and refused only on boards. See [the precise contract](../COMPILER.md#digit-leading-structure-members-and-lookup-boundaries).
 
 Acceptance:
 

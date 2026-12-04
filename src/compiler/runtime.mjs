@@ -655,6 +655,9 @@ static void cb_local(cb_scope_record **scope,cb_var *variable) {
 #ifdef CB_HAS_RAW_MEMORY
     if(cb_raw_pending)cb_raw_pending_var(variable,0);
 #endif
+    /* LOCAL creates a missing name before saving it, so returning restores
+     * a present zero (or empty string), not a never-seen binding. */
+    cb_ensure(variable);
     record=cb_allocate(sizeof *record);
     record->array=0;record->address=variable;record->saved.scalar=*variable;record->next=*scope;*scope=record;
     variable->value=cb_zero(variable->kind);variable->defined=1;
@@ -664,8 +667,11 @@ static void cb_capture(cb_scope_record **scope,cb_var *variable){
 #ifdef CB_HAS_RAW_MEMORY
     if(cb_raw_pending)cb_raw_pending_var(variable,0);
 #endif
+    /* Formal discovery creates a missing scalar before any actual is
+     * evaluated; the restored binding is then a present zero or "". */
+    cb_ensure(variable);
     record=cb_allocate(sizeof *record);record->array=0;record->address=variable;record->saved.scalar=*variable;
-    if(variable->defined)record->saved.scalar.value=cb_copy(variable->value);
+    record->saved.scalar.value=cb_copy(variable->value);
     record->next=*scope;*scope=record;
 }
 #ifdef CB_ARRAY_REFERENCES

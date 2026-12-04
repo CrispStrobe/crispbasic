@@ -118,7 +118,7 @@ test('dynamic LOCAL arrays and scalar bindings emit cleanup for function results
     assert.match(result.c, /cb_capture\(&cb_parameters_/);
 });
 
-test('binary64 profile is explicit, browser safe and rejects wide integer variables', () => {
+test('binary64 profile is explicit, browser safe and refuses wide integers only on boards', () => {
     const result = compileSource('a=1/3\nPRINT a\nEND\n', {numericProfile: 'binary64'});
     assert.equal(result.metadata.numericProfile, 'binary64');
     assert.match(result.c, /#define CB_REAL_BINARY64 1/);
@@ -130,6 +130,8 @@ test('binary64 profile is explicit, browser safe and rejects wide integer variab
             (error) => error.code === 'target-precision' && error.line === 1
         );
     }
+    for (const target of ['native', 'wasm32-wasi', 'wasm32-brickwright'])
+        assert.equal(compileSource('a%%=1\nEND\n', {target, numericProfile: 'binary64'}).metadata.numericProfile, 'binary64');
     assert.throws(() => compileSource('END', {numericProfile: 'guess'}), /unknown numeric profile/);
 });
 
