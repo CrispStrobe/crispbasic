@@ -2090,7 +2090,8 @@ static void cb_event_dispatch(int32_t id);
 static cb_string **cb_library_paths;
 static size_t cb_library_path_count, cb_library_path_capacity;
 #ifdef CB_HAS_MEMORY_PROFILE
-static int64_t cb_memory_himem_value(void);
+/* Defined with the memory profile runtime: the current HIMEM address. */
+static int64_t cb_library_current_himem(void);
 /* libase: HIMEM when the first library of the chain was installed. */
 static uint64_t cb_library_base;
 #endif
@@ -2111,7 +2112,7 @@ static void cb_library_install(int unit, cb_value value) {
         exit(1);
     }
 #ifdef CB_HAS_MEMORY_PROFILE
-    if (!cb_library_base) cb_library_base = (uint64_t)cb_memory_himem_value();
+    if (!cb_library_base) cb_library_base = (uint64_t)cb_library_current_himem();
 #endif
     for (i = 0; i < cb_library_path_count; i++)
         if (cb_library_paths[i]->length == path->length &&
@@ -3111,11 +3112,15 @@ static int64_t cb_memory_himem_value(void) {
     cb_memory_reserve();
     return (int64_t)(uint64_t)(cb_memory_base + (uintptr_t)cb_memory_himem);
 }
+#ifdef CB_HAS_LIBRARIES
+static int64_t cb_library_current_himem(void) { return cb_memory_himem_value(); }
+#endif
 /* bbexec.c THIMEML: align down to 4 and narrow to a pointer, then refuse
  * with fatal error 0 "No room" below END + STACK_NEEDED or when oshwm fails:
  * outside [base, base + MAXIMUM_RAM], or when its 32-bit heapptr result, the
  * low half of the address, is zero. Nothing above HIMEM belongs to the
- * compiled program, so there is no stack to move and no library to drop. */
+ * compiled program, so there is no stack to move; linked libraries are
+ * discarded when HIMEM rises above their base (cb_library_himem). */
 #ifdef CB_HAS_RAW_MEMORY
 static uintptr_t cb_raw_end(void);
 static void cb_raw_himem_moved(uintptr_t old_himem, uintptr_t new_himem);
