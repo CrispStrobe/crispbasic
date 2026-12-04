@@ -13,6 +13,11 @@ export const OS_COMMANDS = Object.freeze([
     'ren', 'rename', 'rmdir', 'run', 'save', 'screensave', 'spool', 'spoolon',
     'stereo', 'sys', 'tempo', 'timer', 'tv', 'type', 'unlock', 'voice'
 ]);
+// The console interpreter's table (bbccos.c): the same order without the
+// nine SDL-only names. A compiled program without the graphics host looks
+// commands up in this table at run time.
+export const OS_CONSOLE_COMMANDS = Object.freeze(OS_COMMANDS.filter(name =>
+    !['display', 'ega', 'font', 'gsave', 'mdisplay', 'noega', 'osk', 'screensave', 'sys'].includes(name)));
 const POWR2 = 32;
 
 const lower = text => text.replace(/[A-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + 32));
@@ -23,22 +28,22 @@ const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // Code-unit order; text
  * otherwise {kind: 'command', name, argumentOffset}, where name is the
  * reference table entry, 'dir' for a leading '.', or 'run' for an unmatched
  * name, and argumentOffset indexes the first argument byte in text. */
-export function resolveOSCommand(text) {
+export function resolveOSCommand(text, table = OS_COMMANDS) {
     let start = 0;
     while (text[start] === ' ') start++;
     if (start === text.length || text[start] === '|') return {kind: 'empty'};
     const cpy = lower(text.slice(start));
     let b = 0;
     for (let h = POWR2; h > 0; h >>= 1)
-        if (b + h < OS_COMMANDS.length && compare(cpy, OS_COMMANDS[b + h]) >= 0) b += h;
+        if (b + h < table.length && compare(cpy, table[b + h]) >= 0) b += h;
     // Without a dot the reference subtracts a null pointer; the resulting
     // index is neither zero nor a usable abbreviation length.
     const dot = cpy.indexOf('.');
-    if (dot > 0 && b + 1 < OS_COMMANDS.length && dot <= OS_COMMANDS[b + 1].length &&
-        OS_COMMANDS[b + 1].startsWith(cpy.slice(0, dot)))
+    if (dot > 0 && b + 1 < table.length && dot <= table[b + 1].length &&
+        table[b + 1].startsWith(cpy.slice(0, dot)))
         b++;
     let p = 0, q = 0;
-    const name = OS_COMMANDS[b];
+    const name = table[b];
     while (p < cpy.length && q < name.length && cpy[p] === name[q]) { p++; q++; }
     let command = name;
     if (cpy[p] === '.') p++;

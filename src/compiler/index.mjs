@@ -2,7 +2,7 @@
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
-import {hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
+import {fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
@@ -1201,7 +1201,11 @@ class Parser {
         if (this.take('GET') || this.take('GET$')) {
             if (this.allowFileIO && t.value === 'GET$' && this.take('#')) {
                 this.hasFileIO = true;
-                return {kind: 'file-query', op: 'GET$', ch: this.primary(), t};
+                // GET$#ch, GET$#ch BY count, GET$#ch TO terminator: each
+                // operand is an item, as the reference's itemi() reads it.
+                const ch = this.primary();
+                const mode = this.take('BY') ? 1 : this.take('TO') ? 2 : 0;
+                return {kind: 'file-query', op: 'GET$', ch, mode, ...(mode ? {operand: this.primary()} : {}), t};
             }
             this.graphics(t);
             if (this.is('#'))
@@ -2741,6 +2745,18 @@ class Generator {
             case 'file-open':
                 return this.temp(`cb_file_open(${this.expression(e.path)}, ${e.mode})`);
             case 'file-query': {
+                if (e.op === 'GET$') {
+                    // Channel conversion precedes the BY/TO item, as in the reference.
+                    const channel = this.fresh('file_channel'), operand = this.fresh('file_operand');
+                    this.emit(`int64_t ${channel} = cb_file_channel(${this.expression(e.ch)});`);
+                    this.emit(`int32_t ${operand} = 0;`);
+                    if (e.operand) {
+                        const value = this.expression(e.operand);
+                        this.emit(`${operand} = cb_as_int32(${value});`);
+                        this.emit(`cb_release(${value});`);
+                    }
+                    return this.temp(`cb_file_get_bytes(${channel}, ${e.mode}, ${operand})`);
+                }
                 const fn = {BGET: 'cb_file_bget', EOF: 'cb_file_eof', EXT: 'cb_file_ext', PTR: 'cb_file_ptr_get', 'GET$': 'cb_file_get_line'}[e.op];
                 return this.temp(`${fn}(${this.expression(e.ch)})`);
             }
@@ -4533,7 +4549,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
-            (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +

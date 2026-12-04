@@ -41,6 +41,23 @@ enum { CB_OS_BYE, CB_OS_CD, CB_OS_CHDIR, CB_OS_COPY, CB_OS_DEL, CB_OS_DELETE, CB
     CB_OS_MD, CB_OS_MDISPLAY, CB_OS_MKDIR, CB_OS_NOEGA, CB_OS_OSK, CB_OS_OUTPUT, CB_OS_QUIT, CB_OS_RD, CB_OS_REFRESH,
     CB_OS_REN, CB_OS_RENAME, CB_OS_RMDIR, CB_OS_RUN, CB_OS_SAVE, CB_OS_SCREENSAVE, CB_OS_SPOOL, CB_OS_SPOOLON,
     CB_OS_STEREO, CB_OS_SYS, CB_OS_TEMPO, CB_OS_TIMER, CB_OS_TV, CB_OS_TYPE, CB_OS_UNLOCK, CB_OS_VOICE };
+#ifndef CB_GRAPHICS_HOST
+/* A program without the graphics host runs as the console interpreter
+ * (bbccos.c), whose table lacks the nine SDL-only names. The binary search
+ * and abbreviation run over that table; the selected name is then mapped to
+ * its index in cb_os_names, which only names the dispatcher cases. */
+static const char *const cb_os_console_names[42] = {
+    "bye", "cd", "chdir", "copy", "del", "delete", "dir", "dump", "era", "erase",
+    "esc", "exec", "float", "fx", "help", "hex", "input", "key", "list", "load",
+    "lock", "lowercase", "md", "mkdir", "output", "quit", "rd", "refresh", "ren", "rename",
+    "rmdir", "run", "save", "spool", "spoolon", "stereo", "tempo", "timer", "tv", "type",
+    "unlock", "voice"};
+#define CB_OS_TABLE cb_os_console_names
+#define CB_OS_TABLE_SIZE 42
+#else
+#define CB_OS_TABLE cb_os_names
+#define CB_OS_TABLE_SIZE 51
+#endif
 /* cmd is CR-terminated (and NUL-terminated after the CR). Returns -1 for a
  * blank or | comment command, otherwise the selected table index; *arg is
  * the first argument byte after spaces. Mirrors the binary search, '.'
@@ -61,13 +78,17 @@ static int cb_os_lookup(const unsigned char *cmd, size_t *arg) {
     copy[length] = 0;
     p = 0;
     do {
-        if (b + h < 51 && strcmp((const char *)copy, cb_os_names[b + h]) >= 0) b += h;
+        if (b + h < CB_OS_TABLE_SIZE && strcmp((const char *)copy, CB_OS_TABLE[b + h]) >= 0) b += h;
         h /= 2;
     } while (h > 0);
     for (dot = 0; dot < length; dot++) if (copy[dot] == '.') { has_dot = 1; break; }
-    if (has_dot && dot > 0 && b + 1 < 51 && dot <= strlen(cb_os_names[b + 1]) &&
-        strncmp((const char *)copy, cb_os_names[b + 1], dot) == 0) b++;
-    name = cb_os_names[b];
+    if (has_dot && dot > 0 && b + 1 < CB_OS_TABLE_SIZE && dot <= strlen(CB_OS_TABLE[b + 1]) &&
+        strncmp((const char *)copy, CB_OS_TABLE[b + 1], dot) == 0) b++;
+    name = CB_OS_TABLE[b];
+#ifndef CB_GRAPHICS_HOST
+    b = 0;
+    while (strcmp(cb_os_names[b], name) != 0) b++;
+#endif
     while (copy[p] && name[q] && copy[p] == (unsigned char)name[q]) { p++; q++; }
     if (copy[p] == '.') p++;
     else if (name[q]) {
@@ -195,6 +216,16 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
     int index;
     while (end < length && text[end] != 13) end++;
     if (end > 65535) cb_os_refuse("OSCLI strings longer than 65535 bytes", " exceed the reference string limit");
+#ifndef CB_GRAPHICS_HOST
+    {
+        /* The console interpreter copies the command into a MAX_PATH (260)
+         * buffer after leading spaces and raises String too long when no CR
+         * falls inside it; blank and | commands return before the check. */
+        size_t start = 0;
+        while (start < end && text[start] == ' ') start++;
+        if (start < end && text[start] != '|' && end - start >= 260) cb_os_error(19, "String too long");
+    }
+#endif
     free(cb_os_cmd);
     cb_os_cmd = cmd = cb_allocate(end + 2);
     if (end) memcpy(cmd, text, end);
@@ -513,5 +544,49 @@ static void cb_host_startup(void) {
     cb_host_values_init();
     if (cb_host_usr_ok) (void)mkdir(cb_host_usr, 0777);
 #endif
+}
+`;
+
+/* GET$#ch [BY count | TO terminator] (P20-C5): the reference's single read
+ * loop. Without BY or TO the terminator is &100: NUL, CR or LF ends the
+ * string and is consumed. TO t stops at byte t AND &FF, and also at CR when
+ * t AND &8100 and at LF when t AND &100; a negative t has no terminator. BY n
+ * reads n bytes (a negative n reads to the end of the file); BY 0 reads
+ * nothing and never looks at the channel. */
+export const fileGetRuntime = String.raw`
+static cb_value cb_file_get_bytes(int64_t channel, int mode, int32_t operand) {
+    struct cb_file_state *file;
+    size_t capacity = 64, length = 0;
+    int32_t term = mode == 1 ? -1 : mode == 2 ? operand : 0x100;
+    int64_t count = mode == 1 ? operand : INT32_MAX;
+    unsigned char *bytes;
+    cb_value result;
+    int byte, at_end;
+    if (count == 0) return cb_string_value((const unsigned char *)"", 0);
+    file = cb_file_handle(channel);
+    bytes = cb_allocate(capacity);
+    cb_file_line_bytes = bytes;
+    while (count < 0 || count-- > 0) {
+        byte = cb_file_read_byte(file, &at_end);
+        if (at_end) break;
+        if (term >= 0) {
+            if (byte == (term & 0xFF)) break;
+            if (byte == 13 && (term & 0x8100)) break;
+            if (byte == 10 && (term & 0x100)) break;
+        }
+        if (length == capacity) {
+            unsigned char *larger;
+            if (capacity > SIZE_MAX / 2) cb_file_unsupported("out of memory");
+            capacity *= 2;
+            larger = realloc(bytes, capacity);
+            if (!larger) cb_file_unsupported("out of memory");
+            bytes = larger;
+            cb_file_line_bytes = bytes;
+        }
+        bytes[length++] = (unsigned char)byte;
+    }
+    result = cb_string_value(bytes, length);
+    cb_file_cleanup();
+    return result;
 }
 `;
