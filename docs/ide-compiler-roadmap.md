@@ -165,6 +165,20 @@ liston) is refused at run time. Structures stay non-raw: `^s{}`, `PTR(s{})`,
 native-call API for SYS and the receipts are in
 [validation/ide-memory-20261204](../validation/ide-memory-20261204/README.md).
 
+**VDU structures, renderer memory and struct views (W1b, 2026-12-04).**
+`@vdu%`, `@vdu{}`, `@char{}` and `@size{}` (members, assignment, LOCAL,
+struct copy, `DIM()`, `^member`) compile on the native SDL route at the
+pinned 64-bit vduvar layout. Their bytes, the palette and `SDL_malloc`
+blocks are renderer memory, reached through graphics ABI revision 5,
+operations 50–53, inside regions the renderer reported or allocated. Whole
+structures passed to `SYS` are staged through a renderer block. A structure
+used as a value, `PTR(s{})`, `PTR(s{}) =`, `DIM(s{})` and `RETURN s{}`
+compile: a structure with a data address is a *view* of those bytes (BASIC's
+heap or renderer memory), so dlglib's overlapping formats and SDLIDE's
+compare lists behave as in the reference. `^s{}` and `PTR(a()) =` stay
+refused. Evidence:
+[validation/ide-vdu-20261204](../validation/ide-vdu-20261204/README.md).
+
 Acceptance:
 
 - Independent fixtures verify byte images and offsets on each admitted data
