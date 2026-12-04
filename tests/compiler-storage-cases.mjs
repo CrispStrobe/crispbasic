@@ -268,7 +268,12 @@ testCase('whole-array SWAP preserves undefined-array and type errors', async t =
 });
 
 testCase('whole-array SWAP refuses unqualified LOCAL lifetimes and mixed operands', () => {
-    const source = '10 DIM a$(1),b$(2)\n20 SWAP a$(),b$()\n30 END\n40 DEF PROCunused\n50 LOCAL a$()\n60 ENDPROC\n';
+    // Without GOSUB in a routine, no routine frame is live in the main
+    // program, so the main SWAP names the global arrays (main-swap-localized
+    // in compiler-control-forms-cases.mjs). A routine GOSUB keeps it refused.
+    compileSource('10 DIM a$(1),b$(2)\n20 SWAP a$(),b$()\n30 END\n40 DEF PROCunused\n50 LOCAL a$()\n60 ENDPROC\n');
+    const source = '10 DIM a$(1),b$(2)\n20 SWAP a$(),b$()\n30 END\n40 DEF PROCunused\n50 LOCAL a$()\n' +
+        '55 GOSUB 70\n60 ENDPROC\n70 RETURN\n';
     assert.throws(() => compileSource(source, {filename: 'local-swap.bas'}), error => {
         assert.equal(error.code, 'unsupported-array-swap');
         assert.equal(error.line, 2);

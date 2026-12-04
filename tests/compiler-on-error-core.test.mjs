@@ -64,8 +64,10 @@ test('ON ERROR emits on all 21 C99 targets and explicitly refuses all 15 compact
     }
 });
 
-test('ON ERROR LOCAL and LOCAL ERROR outside PROC/FN fail closed', () => {
-    for (const source of ['ON ERROR LOCAL PRINT ERR\n', 'LOCAL ERROR\n']) {
+// ON ERROR LOCAL at top level is compiled (no isloc check in the reference;
+// see top-level-local-handlers in compiler-control-forms-cases.mjs).
+test('LOCAL ERROR outside PROC/FN fails closed', () => {
+    for (const source of ['LOCAL ERROR\n']) {
         assert.throws(() => compileSource(source, {filename: 'err-scope.bas'}), error =>
             error instanceof CompileError && error.code === 'syntax' && error.line === 1);
     }

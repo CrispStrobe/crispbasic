@@ -454,12 +454,6 @@ export const inlineIfContinuationOracleRefusals = [
         "output": "tail\r\n"
     },
     {
-        "id": "refused-bare-empty-0",
-        "name": "retained boundary: bare-empty-0",
-        "source": "IF 0+\\\n\\0\nPRINT \"tail\"\nEND\n",
-        "output": "tail\r\n"
-    },
-    {
         "id": "refused-nested-inline-0",
         "name": "retained boundary: nested-inline-0",
         "source": "IF 0+\\\n\\0 THEN IF 0 THEN PRINT \"bad\" ELSE PRINT \"nested no\" ELSE PRINT \"last\"\nPRINT \"tail\"\nEND\n",

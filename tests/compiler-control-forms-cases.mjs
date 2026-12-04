@@ -195,6 +195,12 @@ export const controlFormCases = [
         output: 'a\r\nv1\r\nv2\r\nb\r\nv0\r\nE18 Division by zero L13\r\n'
     },
     {
+        id: 'continued-condition-zero', compact: true,
+        name: 'a false continued condition without a body (formerly the bare-empty-0 boundary)',
+        source: lines('IF 0+' + b, b + '0', 'PRINT "tail"', 'END'),
+        output: 'tail\r\n'
+    },
+    {
         id: 'trace-off', compact: true,
         name: 'TRACE OFF is an empty statement while tracing is never on',
         source: lines('PRINT "a" : TRACE OFF : PRINT "b"', 'TRACE OFF', 'PRINT "c"'),
