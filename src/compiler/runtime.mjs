@@ -73,6 +73,15 @@ static cb_var cb_format_control = {1, 1, {0, 2314, NULL, 1, 2314}};
 static int32_t cb_basic_line;
 static void cb_try_trap_fail(const char *message);
 #endif
+#ifdef CB_HAS_LIBRARIES
+/* Static linkage of INSTALLed libraries. A unit's routines are visible once
+ * an INSTALL of it has run; cb_library_module holds the path string of its
+ * latest INSTALL, which REPORT$ names. Library records are encoded as
+ * ((unit + 1) << 16) | record in cb_basic_line; their ERL is 0. */
+static unsigned char cb_library_installed[CB_LIBRARY_COUNT];
+static cb_string *cb_library_module[CB_LIBRARY_COUNT];
+static int32_t cb_err_module = -1;
+#endif
 static void cb_fail(const char *message) {
 #ifdef CB_HAS_ERROR_TRAPPING
     cb_try_trap_fail(message);
@@ -1909,7 +1918,14 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
     cb_err_frame *target = cb_err_top;
     if (!target || target->disabled || code <= 0) return;
     cb_err_code = code;
+#ifdef CB_HAS_LIBRARIES
+    /* bbmain.c report()/setlin(): a library record has line 0 and the
+     * error text names the module. */
+    cb_err_module = cb_basic_line >= 0x10000 ? cb_basic_line / 0x10000 - 1 : -1;
+    cb_err_line = cb_basic_line >= 0x10000 ? 0 : cb_basic_line;
+#else
     cb_err_line = cb_basic_line;
+#endif
     if (msg) {
         if (cb_err_report) {
             if (--cb_err_report->references == 0) free(cb_err_report);
@@ -2019,10 +2035,33 @@ static void cb_try_trap_fail(const char *message) {
     cb_raise_error(code, (const unsigned char *)text, strlen(text));
 }
 static cb_value cb_report_string(void) {
+#ifdef CB_HAS_LIBRARIES
+    static const unsigned char in_module[] = " in module ";
+    if (cb_err_module >= 0 && cb_library_module[cb_err_module]) {
+        const cb_string *module = cb_library_module[cb_err_module];
+        size_t own = cb_err_report ? cb_err_report->length : 0, length = own + sizeof in_module - 1 + module->length;
+        unsigned char *bytes = cb_allocate(length + 1);
+        cb_value value;
+        if (own) memcpy(bytes, cb_err_report->data, own);
+        memcpy(bytes + own, in_module, sizeof in_module - 1);
+        if (module->length) memcpy(bytes + own + sizeof in_module - 1, module->data, module->length);
+        value = cb_string_value(bytes, length);
+        free(bytes);
+        return value;
+    }
+#endif
     if (!cb_err_report) return cb_string_value((const unsigned char *)"", 0);
     return cb_string_value(cb_err_report->data, cb_err_report->length);
 }
 static void cb_report_print(void) {
+#ifdef CB_HAS_LIBRARIES
+    if (cb_err_module >= 0 && cb_library_module[cb_err_module]) {
+        cb_value value = cb_report_string();
+        cb_bytes(value.text->data, value.text->length);
+        cb_release(value);
+        return;
+    }
+#endif
     if (cb_err_report) cb_bytes(cb_err_report->data, cb_err_report->length);
 }
 #endif
@@ -2043,6 +2082,79 @@ static int32_t cb_event_values[3];
 static int cb_event_armed, cb_event_alert;
 static uint32_t cb_event_polled;
 static void cb_event_dispatch(int32_t id);
+#endif
+#ifdef CB_HAS_LIBRARIES
+/* INSTALL (bbexec.c TINSTALL): the path string is the key; an INSTALL of a
+ * string already in the chain does nothing. The library itself was linked
+ * at compile time from hash-locked source, so nothing is read here. */
+static cb_string **cb_library_paths;
+static size_t cb_library_path_count, cb_library_path_capacity;
+#ifdef CB_HAS_MEMORY_PROFILE
+static int64_t cb_memory_himem_value(void);
+/* libase: HIMEM when the first library of the chain was installed. */
+static uint64_t cb_library_base;
+#endif
+static cb_string *cb_library_copy(const cb_string *text) {
+    cb_string *copy = cb_allocate(sizeof(cb_string) + text->length + 1);
+    copy->references = 1;
+    copy->length = text->length;
+    if (text->length) memcpy(copy->data, text->data, text->length);
+    copy->data[text->length] = 0;
+    return copy;
+}
+static void cb_library_install(int unit, cb_value value) {
+    cb_string *path = cb_text(value);
+    size_t i;
+    /* The chain record stores v.s.l + 5 in its length byte. */
+    if (path->length > 250) {
+        fprintf(stderr, "BASIC line %lu: unsupported-install: an INSTALL path longer than 250 bytes overflows the reference's library record\n", cb_line);
+        exit(1);
+    }
+#ifdef CB_HAS_MEMORY_PROFILE
+    if (!cb_library_base) cb_library_base = (uint64_t)cb_memory_himem_value();
+#endif
+    for (i = 0; i < cb_library_path_count; i++)
+        if (cb_library_paths[i]->length == path->length &&
+                (!path->length || !memcmp(cb_library_paths[i]->data, path->data, path->length))) {
+            cb_release(value);
+            return;
+        }
+    if (cb_library_path_count == cb_library_path_capacity) {
+        size_t capacity = cb_library_path_capacity ? cb_library_path_capacity * 2 : 8;
+        cb_string **grown = realloc(cb_library_paths, capacity * sizeof *grown);
+        if (!grown) cb_fail("out of memory");
+        cb_library_paths = grown;
+        cb_library_path_capacity = capacity;
+    }
+    cb_library_paths[cb_library_path_count++] = cb_library_copy(path);
+    if (cb_library_module[unit]) free(cb_library_module[unit]);
+    cb_library_module[unit] = cb_library_copy(path);
+    cb_library_installed[unit] = 1;
+    cb_release(value);
+}
+/* procfn: a routine no DEF scan has found raises No such FN/PROC. */
+static void cb_library_require(int unit) {
+    if (cb_library_installed[unit]) return;
+#ifdef CB_HAS_ERROR_TRAPPING
+    {
+        static const unsigned char message[] = "No such FN/PROC";
+        cb_raise_error(29, message, sizeof message - 1);
+    }
+#endif
+    fprintf(stderr, "BASIC line %lu: error 29: No such FN/PROC\n", cb_line);
+    exit(1);
+}
+#ifdef CB_HAS_MEMORY_PROFILE
+/* THIMEML: HIMEM raised above libase discards every library. */
+static void cb_library_himem(uint64_t himem) {
+    size_t i;
+    if (!cb_library_base || himem <= cb_library_base) return;
+    cb_library_base = 0;
+    for (i = 0; i < cb_library_path_count; i++) free(cb_library_paths[i]);
+    cb_library_path_count = 0;
+    for (i = 0; i < CB_LIBRARY_COUNT; i++) cb_library_installed[i] = 0;
+}
+#endif
 #endif
 #ifdef CB_GRAPHICS_HOST
 /* Every compiled graphics request. With error trapping, the host's Escape
@@ -3024,5 +3136,8 @@ static void cb_memory_set_himem(int64_t request) {
     cb_raw_himem_moved(cb_memory_base + (uintptr_t)cb_memory_himem, n);
 #endif
     cb_memory_himem = (uint32_t)(n - cb_memory_base);
+#ifdef CB_HAS_LIBRARIES
+    cb_library_himem((uint64_t)n);
+#endif
 }
 `;

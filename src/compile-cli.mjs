@@ -19,6 +19,8 @@ By default write program.c and build a native executable with GCC.
   --allow-file-io     Enable managed file byte streams for the native C99 target
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
   --allow-native-graphics Opt in to the native pipe graphics host ABI on native C99
+  --library-dir PATH  Link INSTALL @lib$ + "<name>" statically from this lib folder;
+                      every file must match ide/libraries.lock.json byte for byte
   --cc PATH           Target C compiler executable (passed without a shell)
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT
@@ -69,6 +71,7 @@ export async function runCompileCli(
                 cc: {type: 'string'},
                 'numeric-profile': {type: 'string'},
                 'allow-native-graphics': {type: 'boolean'},
+                'library-dir': {type: 'string'},
                 'pico-sdk': {type: 'string'},
                 'wasi-sysroot': {type: 'string'},
                 'wasm-ld': {type: 'string'},
@@ -136,7 +139,8 @@ export async function runCompileCli(
             target,
             allowFileIO: values['allow-file-io'] ?? false,
             allowNativeGraphics: values['allow-native-graphics'] ?? false,
-            ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {})
+            ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {}),
+            ...(values['library-dir'] ? {libraries: (await import('./library-lock.mjs')).loadLockedLibraries({directory: values['library-dir']})} : {})
         });
         await atomicWrite(cPath, compiled.c);
         let result = {

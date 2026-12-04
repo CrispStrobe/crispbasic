@@ -11,6 +11,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
+import {loadLockedLibraries} from '../src/library-lock.mjs';
 import {decodeInterpreterSource} from '../src/detokenize.mjs';
 import {collectCompilerDiagnostics} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
@@ -210,7 +211,9 @@ const primaryRoutes = ['native/native-bbcsdl', 'wasm32-wasi/binary64'];
 const stripLocation = message => message.replace(/^.*?:\d+:\d+: /, '');
 const structural = /^(statement (ELSE|ENDIF|ENDCASE|ENDWHILE|UNTIL|NEXT|WHEN|OTHERWISE|ENDPROC) is outside|unexpected (ELSE|ENDIF|ENDPROC|NEXT|UNTIL|ENDWHILE|ENDCASE|WHEN|OTHERWISE)\b|NEXT contains variables|expected ENDPROC|expected (ENDIF|ENDWHILE|UNTIL|NEXT|ENDCASE))/;
 
-function classify(program, diagnostic) {
+function classify(owner, diagnostic) {
+    // A diagnostic in linked library code names the library's file.
+    const program = programs.find(p => p.path === diagnostic.filename) ?? owner;
     const text = program.lines[diagnostic.line - 1] ?? '';
     const lex = program.lex[diagnostic.line - 1];
     const at = text.slice(diagnostic.column - 1);
@@ -250,7 +253,8 @@ function classify(program, diagnostic) {
     }
     if (code === 'undefined-procedure' && (m = /undefined (\S+)/.exec(message))) {
         const where = definers(m[1]);
-        if (where.includes(program.name))
+        if (where.includes(program.name) || (owner.kind === 'ide' && where.length &&
+            where.every(name => (owner.installed ??= new Set(libraryClosure(owner).map(entry => entry.name))).has(name))))
             return {group: 'secondary: own DEF was refused', key: m[1], phase: 'secondary', secondary: true};
         if (where.length) return {group: 'library PROC/FN (needs INSTALL)', key: m[1] + ' [' + where.join(',') + ']', phase: 'P20-C4'};
         return {group: 'undefined PROC/FN', key: m[1], phase: 'P20-C4'};
@@ -286,6 +290,12 @@ function classify(program, diagnostic) {
         return {group: 'record/control form', key: message, phase: 'P20-C6'};
     if (code === 'target-precision') return {group: '64-bit integer (%%) on binary64 route', key: message, phase: 'P20-C2'};
     if (/DIM raw memory/.test(message)) return {group: 'interpreter memory / raw layout', key: message, phase: 'P20-C2'};
+    if (code === 'unsupported-return-argument' && /^(FN|PROC)[\w@`]+\(\)/.test(at))
+        return {group: 'PROC/FN reference as value (callback)', key: /^(FN|PROC)[\w@`]+\(\)/.exec(at)[0], phase: 'P20-C3'};
+    if (code === 'unsupported-array-argument' && /^\w+[$%&#]*\(\)/.test(at))
+        return {group: 'whole array as a RETURN integer (array address)', key: message, phase: 'P20-C2'};
+    if (code === 'unsupported-library-form') return {group: 'library code: line jumps, READ/RESTORE/DATA', key: message, phase: 'P20-C4'};
+    if (code === 'unsupported-install') return {group: 'INSTALL', key: message, phase: 'P20-C4'};
     if (message === 'a PROC call is not an expression') return {group: 'PROC/FN reference as value (callback)', key: at.split(/[,)]/)[0], phase: 'P20-C3'};
     if (structural.test(message))
         return {group: 'secondary: orphaned block keyword', key: message, phase: 'secondary', secondary: true};
@@ -297,15 +307,19 @@ function classify(program, diagnostic) {
 // and retry, recording each masked record. Lexical-only evidence for them.
 // A masked UNTIL/WHILE record keeps a neutral loop keyword so later blocks
 // still close; other masked records become empty lines.
+// IDEs link the hash-locked libraries they INSTALL (static linkage, W2);
+// diagnostics in linked library code carry the library's filename.
+const linkedLibraries = loadLockedLibraries({checkout});
 function attempt(program, route) {
     const shift = program.kind === 'library' ? 1 : 0;
     const lines = [...program.lines], masked = [];
-    const fix = d => d && {...d, line: d.line - shift, message: stripLocation(d.message)};
+    const fix = d => d && {...d, line: d.line - (d.filename === program.path ? shift : 0), message: stripLocation(d.message)};
     for (;;) {
         const source = (shift ? 'END\n' : '') + lines.join('\n');
-        const result = collectCompilerDiagnostics(source, {...route, filename: program.path});
+        const result = collectCompilerDiagnostics(source, {...route, filename: program.path,
+            ...(program.kind === 'ide' ? {libraries: linkedLibraries} : {})});
         const fatal = fix(result.fatal);
-        if (fatal && !result.diagnostics.length && masked.length < 50 && lines[fatal.line - 1]?.trim()) {
+        if (fatal && fatal.filename === program.path && !result.diagnostics.length && masked.length < 50 && lines[fatal.line - 1]?.trim()) {
             let first = fatal.line - 1, last = fatal.line - 1;
             while (first > 0 && /\\\s*$/.test(lines[first - 1])) first--;
             while (last < lines.length - 1 && /\\\s*$/.test(lines[last])) last++;
@@ -326,17 +340,21 @@ const results = [];
 for (const program of programs) {
     const programRoutes = program.kind === 'ide' && !values['primary-only'] ? routes : routes.filter(r => primaryRoutes.includes(routeId(r)));
     const attempts = programRoutes.map(route => attempt(program, route));
-    for (const a of attempts) for (const d of a.diagnostics) Object.assign(d, classify(program, d));
+    for (const a of attempts) for (const d of a.diagnostics) {
+        Object.assign(d, classify(program, d));
+        if (d.filename && d.filename !== program.path) d.linkedLibrary = programs.find(p => p.path === d.filename)?.name ?? d.filename;
+    }
     for (const a of attempts) if (a.fatal) Object.assign(a.fatal, classify(program, a.fatal));
     for (const a of attempts) for (const m of a.masked) Object.assign(m, classify(program, m));
-    const primaryKey = d => `${d.line}:${d.column}:${d.code}:${d.message}`;
+    const primaryKey = d => `${d.filename}:${d.line}:${d.column}:${d.code}:${d.message}`;
     const base = new Set(attempts.find(a => a.route === 'native/native-bbcsdl').diagnostics.map(primaryKey));
     const routeSummary = attempts.map(a => {
         const own = new Set(a.diagnostics.map(primaryKey));
         const extra = a.diagnostics.filter(d => !base.has(primaryKey(d)));
         const extraGroups = {};
         for (const d of extra) extraGroups[d.code + ': ' + d.message] = (extraGroups[d.code + ': ' + d.message] ?? 0) + 1;
-        return {route: a.route, diagnostics: a.diagnostics.length, fatal: a.fatal, maskedRecords: a.masked.length,
+        return {route: a.route, diagnostics: a.diagnostics.length,
+            inLinkedLibraries: a.diagnostics.filter(d => d.linkedLibrary).length, fatal: a.fatal, maskedRecords: a.masked.length,
             notOnNative: extra.length, missingVsNative: [...base].filter(k => !own.has(k)).length, notOnNativeByMessage: extraGroups};
     });
     const occurrences = scan(program);
@@ -355,8 +373,9 @@ function groupDiagnostics(diagnostics) {
         g.count++;
         const k = g.keys.get(d.key) ?? {key: d.key, count: 0, lines: [], example: null};
         k.count++;
-        k.lines.push(d.line + ':' + d.column);
-        k.example ??= {line: d.line, code: d.code, message: d.message};
+        const linked = d.linkedLibrary ? d.linkedLibrary + ':' : '';
+        k.lines.push(linked + d.line + ':' + d.column);
+        k.example ??= {line: d.line, code: d.code, message: d.message, ...(d.linkedLibrary ? {library: d.linkedLibrary} : {})};
         g.keys.set(d.key, k);
         groups.set(d.group, g);
     }
@@ -381,12 +400,13 @@ for (const r of results) {
 }
 
 const sourcePaths = ['scripts/inventory-ide.mjs', 'src/compiler/index.mjs', 'src/detokenize.mjs', 'src/source.mjs',
-    'ide/upstream.lock.json', 'sdl/upstream.lock.json', 'src/compiler-target-catalog.mjs'];
+    'ide/upstream.lock.json', 'ide/libraries.lock.json', 'sdl/upstream.lock.json', 'src/compiler-target-catalog.mjs',
+    'src/compiler/linkage.mjs', 'src/library-lock.mjs'];
 const receipt = {schemaVersion: 1, format: 'crispbasic-ide-refusal-inventory',
     scope: 'Compiler refusals collected with opt-in recovery (tooling only) plus a lexical occurrence scan; no C toolchain, no execution',
     method: {
         recovery: 'A refused statement is skipped to its boundary (: / end of record / ELSE); a refused outermost expression is skipped lexically and replaced by 0; a refused generator statement is dropped. Route-level checks after parsing and whole-file passes still stop at the first refusal (reported as fatal).',
-        limits: 'Refusals later in an already-refused statement or expression are hidden from the compiler pass (see the lexical scan). Diagnostics classed secondary are consequences of earlier recovery. Libraries are compiled standalone as END followed by the library text.'
+        limits: 'Refusals later in an already-refused statement or expression are hidden from the compiler pass (see the lexical scan). Diagnostics classed secondary are consequences of earlier recovery. Libraries are compiled standalone as END followed by the library text; IDEs link the hash-locked libraries they INSTALL (ide/libraries.lock.json), and diagnostics in linked library code name the library.'
     },
     upstream: {repository: lock.bbcSDL.repository, commit},
     host: {platform: process.platform, architecture: process.arch, node: process.version},
@@ -403,9 +423,9 @@ function tables() {
         'Line:column positions are physical lines of the decoded locked sources (library lines exclude the inserted `END`).', ''];
     for (const r of results) {
         out.push(`## ${r.name} (${r.path})`, '', `${r.physicalLines} physical lines, ${r.bytes} bytes, SHA-256 \`${r.sha256}\`.`, '');
-        out.push('### Routes', '', '| Route | Diagnostics | Not on native | Fatal (stops recovery) |', '|---|---:|---:|---|');
+        out.push('### Routes', '', '| Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |', '|---|---:|---:|---:|---|');
         for (const s of r.routeSummary)
-            out.push(`| ${s.route} | ${s.diagnostics} | ${s.notOnNative} | ${s.fatal ? `${s.fatal.line}:${s.fatal.column} ${s.fatal.code}: ${s.fatal.message}` : ''} |`);
+            out.push(`| ${s.route} | ${s.diagnostics} | ${s.inLinkedLibraries} | ${s.notOnNative} | ${s.fatal ? `${s.fatal.line}:${s.fatal.column} ${s.fatal.code}: ${s.fatal.message}` : ''} |`);
         out.push('');
         for (const [route, a] of Object.entries(r.primary)) {
             out.push(`### Compiler refusals on ${route}: ${a.diagnostics.length}`, '');
@@ -416,7 +436,7 @@ function tables() {
             for (const g of a.groups) {
                 out.push(`#### ${g.group} (${g.phase}): ${g.count}`, '', '| Key | Count | Positions | Example |', '|---|---:|---|---|');
                 for (const k of g.keys) {
-                    const ex = (programs.find(p => p.name === r.name).lines[k.example.line - 1] ?? '').trim().replaceAll('|', '\\|');
+                    const ex = (programs.find(p => p.name === (k.example.library ?? r.name)).lines[k.example.line - 1] ?? '').trim().replaceAll('|', '\\|');
                     out.push(`| \`${k.key.replaceAll('|', '\\|')}\` | ${k.count} | ${compactLines(k.lines)} | \`${ex.slice(0, 90)}\` |`);
                 }
                 out.push('');
@@ -435,5 +455,6 @@ if (values.out) {
     writeFileSync(join(dir, 'inventory.json'), JSON.stringify(receipt, null, 1) + '\n');
     writeFileSync(join(dir, 'tables.md'), tables() + '\n');
     for (const r of results)
-        console.log(r.name, Object.entries(r.primary).map(([k, a]) => `${k}=${a.diagnostics.length}${a.fatal ? ' fatal' : ''}`).join(' '));
+        console.log(r.name, Object.entries(r.primary).map(([k, a]) => `${k}=${a.diagnostics.length}` +
+            `${a.diagnostics.some(d => d.linkedLibrary) ? ` (linked ${a.diagnostics.filter(d => d.linkedLibrary).length})` : ''}${a.fatal ? ' fatal' : ''}`).join(' '));
 } else console.log(JSON.stringify(receipt, null, 1));

@@ -12,12 +12,20 @@ import {rawMemoryRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, pars
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
+import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
+
+// The units of the program being compiled, so that a diagnostic at a linked
+// library record names the library file and its physical line.
+let linkContext = null;
 
 export class CompileError extends SourceError {
     constructor(message, token, filename, code = 'unsupported-syntax') {
-        super(message, {filename, line: token?.line ?? 1, column: token?.column ?? 1, code});
+        const unit = linkContext && token?.line >= LIBRARY_LINE_BASE ? linkContext.units[libraryUnitOf(token.line)] : null;
+        if (unit) filename = unit.filename;
+        super(message, {filename, line: unit ? token.line % LIBRARY_LINE_BASE : token?.line ?? 1, column: token?.column ?? 1, code});
         this.name = 'CompileError';
-        this.basicLine = token?.basicLine ?? this.line;
+        // Library records have line number 0 in the reference (ERL 0).
+        this.basicLine = unit ? 0 : token?.basicLine ?? this.line;
         this.diagnostics = [
             {
                 severity: 'error',
@@ -395,7 +403,9 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 continue;
             }
             if (/[A-Za-z_`]/.test(ch)) {
-                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
+                // '@' is a name character after the first (bbmain.c range1), so
+                // FN_listbox@dlg is one routine name, as libraries use it.
+                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`@]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
                 if (fn) {
                     add('name', fn[0], start);
                     i += fn[0].length;
@@ -622,6 +632,9 @@ function tokenize(prepared, {dataExpression = false} = {}) {
     return tokens;
 }
 
+// Statement kinds whose meaning in library code depends on program line
+// numbers or the program's DATA chain.
+const libraryRefusedStatements = new Set(['goto', 'gosub', 'on-jump', 'read', 'restore', 'restore-relative']);
 const NUMBER_RESULT = 1, STRING_RESULT = 2;
 // Operation 41 selectors for the host strings; @platform% is selector 6.
 const hostStringSelectors = Object.freeze({'@lib$': 1, '@dir$': 2, '@usr$': 3, '@tmp$': 4, '@cmd$': 5});
@@ -718,8 +731,19 @@ const relops = {
 
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
-        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false} = {}) {
-        this.tokens = tokenize(prepared, {dataExpression});
+        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
+        link = null} = {}) {
+        // A linked program's tokens: the program's, then each library unit's,
+        // each stream ending in its own eof token.
+        this.tokens = link ? [tokenize(prepared, {dataExpression}),
+            ...link.units.map(unit => tokenize({...prepared, filename: unit.filename, lines: unit.records}))].flat()
+            : tokenize(prepared, {dataExpression});
+        this.link = link;
+        // Index of the library unit being parsed, or null in the program.
+        this.linkUnit = null;
+        this.hasLibraries = !!link;
+        this.shadowedDefinitions = 0;
+        if (link) prepared = {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]};
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
         this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
@@ -1956,10 +1980,24 @@ class Parser {
             } else def.body = this.sequence(['DEF']);
         }
         this.context = null;
-        if (this.definitions.some((d) => routineKey(d) === routineKey(def)))
-            this.error(`duplicate definition ${def.name}`, t, 'syntax');
+        const existing = this.definitions.find(d => routineKey(d) === routineKey(def));
+        if (existing) {
+            // Every DEF scan (bbexec.c defscan) overwrites an entry it finds,
+            // and the program is scanned after the library chain: within one
+            // file the last DEF of a name wins, and the program's DEF wins
+            // over any library's. The loser stays compiled but unreachable.
+            const mine = libraryUnitOf(def.t.line), theirs = libraryUnitOf(existing.t.line);
+            if (mine === theirs || mine === -1) this.shadow(existing);
+            else if (theirs === -1) this.shadow(def);
+            else this.error(`${def.name} is defined by both ${this.link.units[theirs].filename} and ${this.link.units[mine].filename}; ` +
+                'a call reaches the one INSTALLed last at run time, which the compiled linkage does not select', t, 'library-collision');
+        }
         this.definitions.push(def);
         return {kind: 'noop', multilineDef: !isSingleLineDef, definition: def, t};
+    }
+    shadow(def) {
+        def.key = `${routineKey(def)}\u0000shadowed${++this.shadowedDefinitions}`;
+        def.shadowed = true;
     }
     procedureBody() {
         // A DEF section marker inside the body is an empty statement.
@@ -1982,6 +2020,9 @@ class Parser {
         // become a hidden parameterless PROC that every entry calls last, so
         // they are emitted once; ENDPROC there returns through each caller.
         const defTok = this.token, nameTok = this.tokens[this.i + 1];
+        // A linked PROC that runs into a library DEF the link did not
+        // select: relink with that definition and parse again.
+        if (this.linkUnit !== null && !this.link.selection.has(defTok.line)) throw new LinkRetry(defTok.line);
         if (!nameTok.value.startsWith('PROC'))
             this.error('a PROC body that runs into DEF FN is outside the compiled subset', defTok, 'definition-fallthrough');
         this.claimLineEntry(defTok);
@@ -2007,6 +2048,8 @@ class Parser {
                 this.error('a shared PROC body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
             if (target.endTok?.line === target.t.line)
                 this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
+            if (this.definitions.some(d => d.key === `${routineKey(target)}\u0000shared`))
+                this.error('two definitions of one name both continue a shared PROC body; this is outside the compiled subset', target.t, 'definition-fallthrough');
             hidden = {kind: 'definition', name: target.name, key: `${routineKey(target)}\u0000shared`, paren: false, params: [],
                 body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
             target.sharedBody = hidden;
@@ -2021,7 +2064,11 @@ class Parser {
         this.statementLevel++;
         const start = this.i, context = this.context, blockIfDepth = this.blockIfDepth;
         try {
-            return this.parseStatement();
+            const node = this.parseStatement();
+            if (this.linkUnit !== null && libraryRefusedStatements.has(node.kind))
+                this.error('line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset ' +
+                    '(the reference resolves line numbers in the program, not the library)', this.tokens[start], 'unsupported-library-form');
+            return node;
         } catch (error) {
             if (!this.recover || !(error instanceof CompileError)) throw error;
             // Inventory recovery: record, skip to the statement boundary.
@@ -2068,6 +2115,67 @@ class Parser {
             }
             if (!operator()) return;
             this.i++;
+        }
+    }
+    install(t) {
+        // INSTALL is linked statically: the path must be a literal or
+        // @lib$ + a literal that the caller's hash-locked table resolves.
+        const first = this.token, plus = this.tokens[this.i + 1], literal = this.tokens[this.i + 2];
+        const form = first.kind === 'sysvar' && first.value === '@lib$' && plus?.kind === 'operator' && plus.value === '+' &&
+            literal?.kind === 'string' ? 'lib' : first.kind === 'string' ? 'path' : null;
+        const computed = () => this.error('INSTALL with a computed path loads whatever that path names at run time; ' +
+            'compiled programs link only libraries named by a string literal or @lib$ + a string literal', t, 'unsupported-install');
+        if (form === null) computed();
+        const path = this.expression();
+        if (!this.endStatement()) computed();
+        const text = (form === 'lib' ? literal : first).value;
+        const spelling = form === 'lib' ? `@lib$ + ${JSON.stringify(text)}` : JSON.stringify(text);
+        if (this.linkUnit !== null)
+            this.error('INSTALL inside a library is outside the compiled library subset', t, 'unsupported-install');
+        const key = installKey(form, text);
+        if (key === null)
+            this.error(`INSTALL ${spelling}: only plain file names (letters, digits, _ . -) can be resolved at compile time`, t, 'unsupported-install');
+        const unit = this.link ? this.link.units.findIndex(candidate => candidate.keys.includes(key)) : -1;
+        if (unit < 0)
+            this.error(`INSTALL ${spelling}: ${form === 'lib' ? '@lib$' : 'the current directory'}'s ${libraryFileName(text)} is not in the ` +
+                'locked library set supplied to the compiler', t, 'unsupported-install');
+        if (this.link.units[unit].numbered)
+            this.error(`INSTALL ${spelling}: a library with line numbers is outside the compiled library subset`, t, 'unsupported-install');
+        return {kind: 'install', unit, path, t};
+    }
+    parseProgram(strict = true) {
+        const main = this.sequence();
+        if (strict && this.pendingNext?.length)
+            this.error('NEXT contains variables without enclosing FOR loops', this.pendingNext[0].t, 'syntax');
+        if (this.token.kind !== 'eof') {
+            if (strict) this.error(`unexpected ${this.token.value}`, this.token, 'syntax');
+            return main;
+        }
+        if (this.link) for (let unit = 0; unit < this.link.units.length; unit++) {
+            this.i++;
+            this.parseUnit(unit);
+        }
+        this.linkUnit = null;
+        return main;
+    }
+    parseUnit(unit) {
+        // The reference never executes a library's top-level records: only
+        // the definitions selected by the link are parsed.
+        this.linkUnit = unit;
+        this.mainTerminated = true;
+        this.context = null;
+        const records = this.link.units[unit].recordMap;
+        while (this.token.kind !== 'eof') {
+            const t = this.token, previous = this.tokens[this.i - 1];
+            const recordStart = ['eol', 'eof'].includes(previous.kind) &&
+                !records.get(t.line).text.slice(0, t.column - 1).trim();
+            if (recordStart && t.kind === 'keyword' && t.value === 'DEF' && this.link.selection.has(t.line)) {
+                this.statement();
+                continue;
+            }
+            if (t.kind === 'eol') { this.i++; continue; }
+            // Unlinked records take no part in route-level token checks.
+            while (!['eol', 'eof'].includes(this.token.kind)) this.token.unlinked = true, this.i++;
         }
     }
     softError(message, token, code) {
@@ -2168,6 +2276,10 @@ class Parser {
             this.i++;
             return this.sysStatement(t);
         }
+        if (t.kind === 'keyword' && t.value === 'INSTALL') {
+            this.i++;
+            return this.install(t);
+        }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (t.kind === 'operator' && rawUnaryOperators.has(t.value)) return parseRawStore(this, parseRawUnary(this), t);
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
@@ -2210,6 +2322,8 @@ class Parser {
             }
             return {kind: 'print', items, t};
         }
+        if (this.linkUnit !== null && this.is('DATA'))
+            this.error('DATA in library code is outside the compiled library subset', t, 'unsupported-library-form');
         if (this.take('DATA')) {
             const raw = this.tokens[this.i++];
             if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
@@ -3088,6 +3202,10 @@ class Generator {
         throw new CompileError(message, t, this.prepared.filename, code);
     }
     emit(line = '') {
+        // Library records have line number 0 in the reference; the encoded
+        // record number stays in cb_basic_line for ERL and REPORT$.
+        if (this.parser.hasLibraries)
+            line = line.replace(/\bcb_line = (\d+);/g, (match, number) => Number(number) >= LIBRARY_LINE_BASE ? 'cb_line = 0;' : match);
         this.lines.push('    '.repeat(this.indent) + line);
     }
     sourceLine(line, condition = null) {
@@ -3711,6 +3829,11 @@ class Generator {
         if (!def && !builtin) this.error(`undefined ${e.name}`, e.t, 'undefined-procedure');
         const count = def ? def.params.length : builtin[0];
         if (e.args.length !== count) this.error(`${e.name} expects ${count} argument(s)`, e.t, 'arity');
+        // A library routine exists only once its INSTALL has run (procfn:
+        // No such FN/PROC, raised before any argument is evaluated).
+        const library = def ? libraryUnitOf(def.t.line) : -1;
+        if (library >= 0 && library !== (this.definition ? libraryUnitOf(this.definition.t.line) : -1))
+            this.emit(`cb_library_require(${library});`);
         const hasReturns = def?.params.some(parameter => parameter.returnParameter);
         if (hasReturns) {
             // BBCSDL diagnoses moved formal strings but preserves in-place
@@ -4854,6 +4977,11 @@ class Generator {
             case 'raw-store':
                 rawStore(this, s);
                 break;
+            case 'install': {
+                const path = this.expression(s.path);
+                this.emit(`cb_library_install(${s.unit}, ${path});`);
+                break;
+            }
             case 'himem-set': {
                 const value = this.expression(s.value);
                 this.emit(`cb_memory_set_himem(cb_as_int64(${value}));`);
@@ -5403,6 +5531,7 @@ class Generator {
         this.emit('switch (target) {');
         this.indent++;
         for (const line of this.prepared.lines) {
+            if (line.line >= LIBRARY_LINE_BASE) continue;
             const next = data.records.findIndex(record => record.basicLine >= line.basicLine);
             this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
         }
@@ -5452,34 +5581,50 @@ class Generator {
     }
 }
 
-/** Parse once for CrispBASIC's independent target code generators. */
+/** Parse once for CrispBASIC's independent target code generators.
+ * `libraries` (optional) resolves literal INSTALL paths for static linkage:
+ * an object keyed by '@lib$/<file>' (INSTALL @lib$ + "<name>") or '<file>'
+ * (INSTALL "<name>"), after the reference's ".bbc" extension rule, whose
+ * values are {filename, source, sha256} with the SHA-256 of the file bytes
+ * the source was decoded from. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false,
-    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false} = {}) {
+    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false, libraries = null} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal, nativeHost});
-    discovery.sequence();
-    const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal, nativeHost}),
-        main = parser.sequence();
-    if (parser.pendingNext?.length)
-        parser.error(
-            'NEXT contains variables without enclosing FOR loops',
-            parser.pendingNext[0].t,
-            'syntax'
-        );
-    if (parser.token.kind !== 'eof') parser.error(`unexpected ${parser.token.value}`, parser.token, 'syntax');
-    const checkedTypes = inferFunctionTypes(parser.definitions);
-    for (const def of parser.definitions)
-        if (checkedTypes.get(routineKey(def)) !== functionTypes.get(routineKey(def)))
-            parser.error('FN return type changes with expression boundaries; use an explicitly typed variable or the interpreter',
-                def.t, 'ambiguous-function-boundary');
-    return {prepared, parser, main};
+    const link = linkLibraries(prepared, libraries, tokenize);
+    linkContext = link;
+    const forced = new Set();
+    for (;;) {
+        try {
+            const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal, nativeHost, link});
+            discovery.parseProgram(false);
+            const functionTypes = inferFunctionTypes(discovery.definitions);
+            const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal, nativeHost, link}),
+                main = parser.parseProgram();
+            const checkedTypes = inferFunctionTypes(parser.definitions);
+            for (const def of parser.definitions)
+                if (checkedTypes.get(routineKey(def)) !== functionTypes.get(routineKey(def)))
+                    parser.error('FN return type changes with expression boundaries; use an explicitly typed variable or the interpreter',
+                        def.t, 'ambiguous-function-boundary');
+            return {prepared: parser.prepared, parser, main, link};
+        } catch (error) {
+            if (!(error instanceof LinkRetry) || forced.has(error.line)) throw error;
+            forced.add(error.line);
+            link.selection = selectSegments(link.units, link.programKeys, link.mainTokens, forced);
+        }
+    }
 }
 
 /** Compile without invoking a C toolchain. The returned C99 translation unit
  * contains generated statements and a small independent support runtime. */
-export function compileSource(
+export function compileSource(source, options = {}) {
+    try {
+        return compileLinkedSource(source, options);
+    } finally {
+        linkContext = null;
+    }
+}
+function compileLinkedSource(
     source,
     {
         filename = 'main.bas',
@@ -5487,7 +5632,8 @@ export function compileSource(
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
         allowFileIO = false,
         allowNativeGraphics = false,
-        debug = false
+        debug = false,
+        libraries = null
     } = {}
 ) {
     // The standard WASI and Brickwright hosts intentionally have no filesystem
@@ -5519,11 +5665,14 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
+    const {prepared, parser, main, link} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
-        sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics)});
+        sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics), libraries});
+    if (debug && parser.hasLibraries)
+        parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
+            'unsupported-install');
     const wideRefusal = wideIntegerRefusalFor(target, numericProfile),
-        wideNumericMember = wideRefusal && parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
+        wideNumericMember = wideRefusal && parser.tokens.find(token => !token.unlinked && token.numericMember && token.value.endsWith('%%'));
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
@@ -5555,7 +5704,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasOSCommands && enableFileIO ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -5597,6 +5746,9 @@ typedef long double cb_real;
             ...(parser.memoryToken ? {memoryProfile: 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),
+            ...(parser.hasLibraries ? {libraries: link.units.map(unit => ({install: unit.keys, filename: unit.filename, sha256: unit.sha256,
+                definitions: parser.definitions.filter(def => libraryUnitOf(def.t.line) === link.units.indexOf(unit) && !def.key)
+                    .map(def => routineKey(def))}))} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length
@@ -5624,15 +5776,16 @@ export function collectCompilerDiagnostics(source, options = {}) {
     } finally {
         recoverySink = null;
     }
-    const describe = (error, stage) => ({stage, code: error.code, message: error.message, line: error.line,
+    const describe = (error, stage) => ({stage, code: error.code, message: error.message, filename: error.filename, line: error.line,
         column: error.column, ...(error.basicLine !== undefined ? {basicLine: error.basicLine} : {})});
     const seen = new Set(), diagnostics = [];
     for (const {stage, error} of records) {
-        const key = `${error.line}:${error.column}:${error.code}:${error.message}`;
+        const key = `${error.filename}:${error.line}:${error.column}:${error.code}:${error.message}`;
         if (seen.has(key)) continue;
         seen.add(key);
         diagnostics.push(describe(error, stage));
     }
-    diagnostics.sort((a, b) => a.line - b.line || a.column - b.column);
+    diagnostics.sort((a, b) => (a.filename === b.filename ? 0 : a.filename === (options.filename ?? 'main.bas') ? -1 : b.filename === (options.filename ?? 'main.bas') ? 1 :
+        a.filename < b.filename ? -1 : 1) || a.line - b.line || a.column - b.column);
     return {diagnostics, fatal: fatal ? describe(fatal, 'fatal') : null};
 }
