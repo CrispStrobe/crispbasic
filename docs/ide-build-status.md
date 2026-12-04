@@ -376,6 +376,13 @@ replace the normal platform builds.
 
 ## Independent compiler boundary
 
+The [December 4 unchanged-source audit](../validation/ide-chained-if-20261204/ide-audit.json)
+covers 36 catalog targets plus native binary64. All 37 attempts for SDLIDE
+stop at its OS command `*ESC OFF` at physical 14:1. All 37 for TouchIDE stop
+at the continued `ON CLOSE` at 397:64. Both original files retain their
+locked hashes. The runnable native SDLIDE package uses the interpreter-backed
+route described above.
+
 Reproduce the unchanged-source audit after acquiring the pinned BBCSDL tree:
 
 ```sh

@@ -586,6 +586,8 @@ diagnostic at 4882:52 is removed. The next
 SDLIDE to chained inline IFs at 4270:67; TouchIDE retains 397:64. All 74 routes
 still refuse, with zero emitted C. This source audit establishes neither linked
 IDE execution nor completion of the candidate's hosted qualification gate.
+The [two-record guard audit](validation/ide-chained-if-20261204/ide-audit.json)
+removes the 4270:67 refusal and reaches SDLIDE's first OS command at 14:1.
 
 ### Structure arrays and reference parameters
 
@@ -1268,8 +1270,52 @@ The [independent fixtures](tests/compiler-inline-if-continuation-cases.mjs)
 and [qualification evidence](validation/ide-inline-if-20261204/README.md)
 bind implementation and execution separately from whole-IDE support.
 
-Continuation support remains deliberately bounded. Except for the exact
-block and inline IF condition forms above, control statements and definitions (`IF`, `ELSE`,
+### Continued guard chains ending in ENDPROC
+
+Inside a PROC, two physical records can contain successive inline IF guards
+followed by a single ENDPROC. Each condition fits on its own record. The
+paired backslashes go between guards immediately before the next IF. Each
+record must contain at least one guard.
+
+```basic
+DEF PROCrefresh(oldX%, x%, oldY%, y%, force%)
+IF oldX% = x% IF oldY% = y% \
+  \ IF NOT force% ENDPROC
+PRINT "refresh"
+ENDPROC
+```
+
+Guards evaluate once, left to right. The first false value skips the remaining
+guards on both records and continues on the next physical record. If every
+guard succeeds, ENDPROC follows the ordinary procedure return rules, including
+LOCAL restoration and RETURN-parameter copyback on success. A literal or
+computed GOTO can target the first guard record. Entry at the second record
+has the continued inline-IF jump diagnostic described above.
+
+A GOSUB in the current procedure must return to its caller before ENDPROC
+can return from the procedure. Reaching ENDPROC with a pending subroutine
+raises BASIC error 13 on the ENDPROC record. A pending GOSUB in the caller
+allows the callee to return normally. The same frame check applies to
+ordinary ENDPROC and to FN results. A function evaluates its result first,
+including any effects or errors from that expression. A successful result
+in the wrong frame raises error 7. A successful procedure return performs
+RETURN-parameter copyback. A failed exit can transfer control to a handler.
+
+At subroutine exit, bindings and LOCAL handlers introduced inside the
+subroutine are restored. An enclosing LOCAL handler resumes at its saved
+GOSUB depth. A global handler takes control with no pending subroutines.
+[Interpreter examples](tests/compiler-gosub-return-cases.mjs) cover early and
+terminating ENDPROC, FN result evaluation, handler selection and copyback.
+
+This form requires a leading IF, exactly one join, and ENDPROC as the sole
+body. THEN, ELSE, colon-separated statements, a split inside a predicate,
+and additional joins are outside this form. A user-defined PROC continues to
+require a full C99 target. The [numbered fixtures](tests/compiler-chained-if-cases.mjs)
+exercise physical error locations on both sides of the join.
+
+### Other continuation boundaries
+
+Except for the block, inline and guarded ENDPROC forms above, control statements and definitions (`IF`, `ELSE`,
 loops, `CASE`, `DEF`, and related forms), `INPUT`,
 `LOCAL`, `READ`, `RESTORE`, `DATA` and `REM` cannot share a continued
 logical line. Ordinary continued assignments and output are allowed inside

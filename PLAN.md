@@ -7,6 +7,31 @@ checkout of this repository without prior session context.
 
 ## Current Status — 2026-12-04
 
+### Chained IF and early ENDPROC in SDLIDE
+
+The independent compiler accepts the seven-guard procedure return at physical
+4270–4271. A false guard on either record skips all remaining guards and
+continues in the procedure. The all-true path returns to the caller. Reference
+and generated-C runs cover all 128 truth combinations at each possible split
+in this seven-guard example. A GOSUB that reaches ENDPROC in its own procedure
+exposed an earlier return-frame defect. The repair preserves BASIC error 13
+for ENDPROC, error 7 for a completed FN result, handler depth and eligible
+RETURN copyback. Compact targets retain their user-PROC refusal.
+
+The unchanged-source audit now reaches the OS command `*ESC OFF` at SDLIDE
+14:1. TouchIDE still reaches continued `ON CLOSE` at 397:64. Across 37 routes
+per original, all 74 attempts refuse independent C emission.
+[Language contract](COMPILER.md#continued-guard-chains-ending-in-endproc) ·
+[Execution and audit](validation/ide-chained-if-20261204/README.md).
+
+For integration, #82's first qualification on `21ad006` passed 25 of 27
+required jobs. Its Windows ARM64 and x64 jobs both reached a Git line-ending
+mismatch in an exact-source assertion. The repair in `111c2feb` pins LF for the
+14 compact C adapters. Each subsequent candidate needs the complete hosted
+qualification on its current head and main. The next SDLIDE milestone is the
+host's Escape-key behavior, specified under
+[P20-C5](docs/ide-compiler-roadmap.md#p20-c5--program-launch-files-and-resource-lifetime).
+
 ### Continued inline-IF compiler continuation
 
 The new candidate preserves PR #81's compact-host repair `9a610dc` and adds

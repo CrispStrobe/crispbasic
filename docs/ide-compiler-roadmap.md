@@ -53,6 +53,9 @@ The [inline-condition continuation](../validation/ide-inline-if-20261204/README.
 admits the condition at 1880:67 and retains all 74 explicit refusals with zero
 emitted C. SDLIDE next reaches chained inline IFs at 4270:67, ending with
 ENDPROC on the final continued record; TouchIDE's first diagnostic is unchanged.
+The [guard-chain audit](../validation/ide-chained-if-20261204/ide-audit.json)
+now reaches statement parsing at SDLIDE 14:1, `*ESC OFF`. All 37 routes per IDE
+still refuse. TouchIDE continues to stop at its physical 397:64 join.
 
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
 `HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
@@ -177,6 +180,16 @@ and resource ownership. An explicitly declared external runtime may execute
 the user's edited BASIC program when that is the supported original workflow;
 it must not replace independent compilation of the IDE itself.
 
+For SDLIDE, start with the Escape-key control at 14:1. Specify the host's
+enabled/disabled state, its observable input and interruption behavior, and
+its interaction with the saved `@flags%` value. The message box saves that
+value at 4881, disables Escape after a colon at 4885, and conditionally
+restores it at 4942. Exercise both previous states, a real Escape input,
+and a skipped restoration branch. TouchIDE also brackets interactive menu
+and edit calls with `*ESC ON/OFF` (165–167 and 227–229). Qualify each host
+that supplies the operation. The following SDLIDE commands `*SYS 4` and
+`*KEY 2 #` and its heap setup have distinct contracts.
+
 Acceptance:
 
 - Exact open/save/reopen bytes, spaces/non-ASCII paths, child success/failure,
@@ -190,8 +203,8 @@ Acceptance:
 
 ## P20-C6 — Physical-record control and event handlers
 
-**Status: bounded block and inline condition implementations; current-source
-hosted qualification, chained inline control and event work remain open.**
+**Status** — Block and simple inline conditions, plus the two-record
+guarded ENDPROC, have bounded implementations. Event handlers remain open.
 
 For continued block-IF conditions, IF must begin the logical record and
 THEN must end its final physical record exactly. Independent fixtures cover nested
@@ -233,13 +246,12 @@ one host LeakSanitizer/ptrace failure also reproduced on unchanged `d719fac`;
 its original log and the completed checks remain separate evidence. The
 complete current-head/current-main hosted integration gate is still required.
 
-Next, specify SDLIDE's chained inline condition at 4270:67, with multiple IFs
-before and after the join and ENDPROC on the final record. This needs separate
-true/false physical-record skipping and return behavior. Prefixes, continued
-bodies, nested inline guards and control statements remain refused by the
-current slice. Do not globally join continued IF, ELSE, ON and handler bodies:
-existing fixtures show skipped branches and registration scanning physical
-records differently from expression continuation.
+The [guard-chain implementation](../COMPILER.md#continued-guard-chains-ending-in-endproc)
+covers SDLIDE's four predicates before the join and three after it. The first
+false result skips all remaining guards on both records. Seven true results
+return from the procedure. Qualification covers all six split positions,
+error cursors, LOCAL restoration, RETURN copyback and partial-record jumps.
+Other continued control statements retain their separate physical-record rules.
 
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider
 contract, including LOCAL save/restore, OFF, event values, safe-point delivery,
