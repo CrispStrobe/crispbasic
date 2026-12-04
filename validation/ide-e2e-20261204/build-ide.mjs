@@ -15,7 +15,7 @@ import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {decodeInterpreterSource} from '../../src/detokenize.mjs';
-import {fastSDLIDEMenus, readableSDLIDEMenus} from '../../src/sdlide-menus.mjs';
+import {fastSDLIDEMenus, loadSDLIDEKeywords, readableSDLIDEMenus} from '../../src/sdlide-menus.mjs';
 import {compileSource} from '../../src/compiler/index.mjs';
 import {loadLockedLibraries} from '../../src/library-lock.mjs';
 import {validateIDEResourceLock} from '../../src/ide-resources.mjs';
@@ -94,6 +94,8 @@ for (const file of lock.files) {
         sourceAdjustments.push('suspend SDLIDE timer while its handler is running');
         adjusted = fastSDLIDEMenus(adjusted);
         sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
+        adjusted = loadSDLIDEKeywords(adjusted);
+        sourceAdjustments.push('read the original LF-delimited keyword database');
         if (values['readable-menus']) {
             adjusted = readableSDLIDEMenus(adjusted);
             sourceAdjustments.push('explicit SDLIDE menu text colours');

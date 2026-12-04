@@ -32,7 +32,7 @@ async function runInProcess(demo) {
         symlink(join(runtime, 'lib'), join(temporary, 'lib'))]);
     const env = {...process.env, CRISP_BASIC_SOURCE: join(program, 'dispatcher.bas'),
         CRISP_BASIC_PROGRAM_PATH: join(work, 'dispatcher.bas'), CRISP_BASIC_CWD: work, CRISP_BASIC_BATCH: '1',
-        CRISPBASIC_IN_PROCESS_LIBRARY: join(program, 'editor.dylib'), CFFIXED_USER_HOME: user, TMPDIR: temporary,
+        CRISPBASIC_IN_PROCESS_LIBRARY: join(program, 'editor.dylib'), CFFIXED_USER_HOME: user, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
         SDL_VIDEODRIVER: headless ? 'dummy' : 'cocoa',
         ...(headless ? {SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'} : {})};
     if (name === 'SDLIDE') env.CRISPBASIC_IN_PROCESS_DOCUMENT = demo;

@@ -1,4 +1,22 @@
 // SPDX-License-Identifier: BSD-3-Clause
+export function loadSDLIDEKeywords(source) {
+    const header = 'INPUT #F%,tip$ : INPUT #F%,tip$';
+    const row = 'INPUT #F%, tip$ : IF ASCtip$ = &A tip$ = MID$(tip$, 2)';
+    if (source.split(header).length !== 2 || source.split(row).length !== 2)
+        throw new Error('Locked SDLIDE keyword reader no longer matches');
+    return source.replace(header, 'tip$ = FNcrisp_keywordline(F%) : tip$ = FNcrisp_keywordline(F%)')
+        .replace(row, 'tip$ = FNcrisp_keywordline(F%)') + `
+DEF FNcrisp_keywordline(channel%)
+LOCAL byte%, line$
+WHILE NOT EOF#channel%
+byte%=BGET#channel%
+IF byte%=10 THEN =line$
+IF byte%<>13 THEN line$+=CHR$byte%
+ENDWHILE
+=line$
+`;
+}
+
 export function readableSDLIDEMenus(source) {
     const start = source.indexOf('DEF FNmenu(D%, m$(), m%(), X%, Y%)');
     const end = source.indexOf('\nDEF ', start + 1);

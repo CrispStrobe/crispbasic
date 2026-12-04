@@ -9,7 +9,7 @@ import {packageSDLApplication, validateSDLAssetPath} from './bundle-sdl.mjs';
 import {isTokenizedBbc} from './file-source.mjs';
 import {decodeInterpreterSource} from './detokenize.mjs';
 import {prepareSource} from './source.mjs';
-import {fastSDLIDEMenus, readableSDLIDEMenus} from './sdlide-menus.mjs';
+import {fastSDLIDEMenus, loadSDLIDEKeywords, readableSDLIDEMenus} from './sdlide-menus.mjs';
 import {validateIDEResourceLock} from './ide-resources.mjs';
 import {sdlNativeTarget} from '../scripts/sdl-native-targets.mjs';
 
@@ -122,7 +122,7 @@ export async function bundleSDLIDE({runtimePack, output, target, editor = 'sdlid
     if (readableMenus) {
         if (configuration.platform !== 'darwin') throw new Error('The readable menu build is qualified on macOS');
         if (digest(program) !== lockedProgram.sha256) throw new Error('IDE program changed during packaging');
-        const source = fastSDLIDEMenus(readableSDLIDEMenus(decodeInterpreterSource(program, {filename})));
+        const source = loadSDLIDEKeywords(fastSDLIDEMenus(readableSDLIDEMenus(decodeInterpreterSource(program, {filename}))));
         const prepared = prepareSource(source, {filename});
         const assets = lock.files.filter(({path}) => dirname(path) === dirname(entryPoint) &&
             path !== entryPoint && path !== 'examples/tools/touchide.bbc')

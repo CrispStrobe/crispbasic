@@ -208,7 +208,8 @@ test('SDL_ttf sizes and texture queries write ^variables and structure members a
 
 test('the provider refuses a pointer argument outside every renderer region', sdlExecution, async t => {
     assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
-    const result = await runNative(await compileNative(t, 'x%% = ^W%\nSYS "TTF_SizeUTF8", 0, "x", &23456789, 0\n')).then(() => null, error => error);
+    // Stay outside the BASIC heap even when BBCSDL can reserve a large low-address arena.
+    const result = await runNative(await compileNative(t, 'x%% = ^W%\nSYS "TTF_SizeUTF8", 0, "x", &1234567823456789, 0\n')).then(() => null, error => error);
     assert.ok(result);
-    assert.match(result.message, /renderer memory &23456789 \(4 bytes\) is outside every region/);
+    assert.match(result.message, /renderer memory &1234567823456789 \(4 bytes\) is outside every region/);
 });

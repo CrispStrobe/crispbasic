@@ -10,6 +10,14 @@ export function patchSDLSource(path, original, {platform} = {}) {
         replace('#include "bbcsdl.h"', '#include "bbcsdl.h"\n#include "source-loader.h"\nint crisp_sdl_batch_mode = 0;');
         if (platform === 'win32') replace('#define realpath(N,R) _fullpath((R),(N),_MAX_PATH)',
             '#define realpath(N,R) crisp_sdl_realpath((N),(R))');
+        if (platform === 'darwin') replace('GetTempPath (MAX_PATH, szTempDir) ;',
+            `/* The IDE and its debugger share files in @tmp$. Keep child
+     * interpreters in the same private directory as their launcher. */
+    const char *crisp_tmp = getenv("CRISPBASIC_SDL_TEMP_DIR") ;
+    if (crisp_tmp && crisp_tmp[0] == '/' && strlen(crisp_tmp) <= 254)
+        snprintf(szTempDir, 256, "%s%s", crisp_tmp, crisp_tmp[strlen(crisp_tmp)-1] == '/' ? "" : "/") ;
+    else
+        GetTempPath (256, szTempDir) ;`);
         replace('if (*szAutoRun && (NULL != (ProgFile = SDL_RWFromFile (szAutoRun, "rb"))))',
 `const char *crisp_source = crisp_sdl_getenv("CRISP_BASIC_SOURCE");
 if (crisp_source && *crisp_source)
