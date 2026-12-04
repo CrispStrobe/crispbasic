@@ -338,15 +338,11 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                         prepared.filename,
                         'syntax'
                     );
+                // bbeval.c accumulates the digits in 64 bits (higher bits shift
+                // out) and, unless *HEX 64 is on, keeps the low 32 bits sign-
+                // extended. *HEX is refused, so the default always applies.
                 const value = BigInt((ch === '&' ? '0x' : '0b') + m[0].slice(1));
-                if (value > 0xffffffffffffffffn)
-                    throw new CompileError(
-                        'numeric literal exceeds 64 bits',
-                        {line, basicLine, column: start + 1},
-                        prepared.filename,
-                        'numeric-range'
-                    );
-                add('number', BigInt.asIntN(value <= 0xffffffffn ? 32 : 64, value).toString(), start);
+                add('number', BigInt.asIntN(32, value).toString(), start);
                 i += m[0].length;
                 continue;
             }
