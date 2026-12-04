@@ -86,3 +86,11 @@ test('liston bit 3 is readable at ?419 but a write may not change it', posix, as
     assert.equal(result.stdout, '        56\r\nsame\r\n');
     assert.match(result.stderr, /static block offset 419 is a read-only value/);
 });
+
+test('CHAIN refuses while the flag is on: the reference keeps liston for the chained program', () => {
+    const graphics = {filename: 'lower.bas', target: 'native', allowNativeGraphics: true, allowFileIO: true};
+    const on = compileSource('*LOWERCASE ON\nCHAIN "next"\n', graphics).c;
+    assert.match(on, /if \(cb_lowercase\) \{ cb_release\(value\); cb_chain_refuse\("with \*LOWERCASE ON/);
+    assert.match(on, /#define CB_HAS_LOWERCASE 1/);
+    assert.doesNotMatch(compileSource('*LOWERCASE OFF\nCHAIN "next"\n', graphics).c, /#define CB_HAS_LOWERCASE 1/);
+});

@@ -681,6 +681,10 @@ static void cb_chain(cb_value value) {
 #ifdef CB_HAS_LIBRARIES
     if (cb_library_path_count) { cb_release(value); cb_chain_refuse("with libraries still INSTALLed (HIMEM was not raised above them): the reference keeps them for the chained program, and here they exist only as compiled code"); }
 #endif
+#ifdef CB_HAS_LOWERCASE
+    /* bbccli.c keeps liston across CHAIN; the renderer's interpreter has its own. */
+    if (cb_lowercase) { cb_release(value); cb_chain_refuse("with *LOWERCASE ON: the reference keeps the flag for the chained program, and the renderer's interpreter that runs it has its own"); }
+#endif
 #ifdef CB_HAS_MEMORY_PROFILE
     if (cb_memory_base && cb_memory_himem != (uint32_t)CB_MEMORY_DEFAULT_RAM) {
         flags |= 1u;
