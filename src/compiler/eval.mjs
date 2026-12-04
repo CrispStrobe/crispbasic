@@ -16,8 +16,8 @@
 // - Supported items: decimal, & and % constants, quoted strings, ( ), unary
 //   + - NOT, TRUE, FALSE, PI, scalar variables by name (the program's
 //   globals and A%..Z%, @%), and @lib$ @dir$ @usr$ @tmp$ @cmd$ @platform%.
-//   Every binary operator except SUM and <<< is evaluated with the compiled
-//   program's own operator semantics.
+//   Binary operators use the compiled program's own operator semantics;
+//   SUM (math() TSUM, a wrapping integer add) and <<< are implemented here.
 // - Names that do not exist give the reference's errors: 26 for a variable,
 //   16 for an unknown @ name or a non-item. Every other item (functions, FN,
 //   arrays, structures, indirection, other system variables) is a run-time
