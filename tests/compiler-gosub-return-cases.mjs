@@ -62,6 +62,43 @@ export const gosubReturnCases = [
             '210 IF 1 ENDPROC', '230 RETURN', '300 ENDPROC'),
         output: local ? 'original:13\r\n' : 'inside:13\r\n'
     })),
+    {
+        id: 'gosub-preserve-proc-bindings',
+        name: 'the outer LOCAL handler observes changed PROC bindings and ENDPROC restores the caller',
+        source: source('10 s$="global":DIM q%(1):q%(0)=9',
+            '20 PROCwork:PRINT "back:";s$;":";q%(0):END',
+            '100 DEF PROCwork', '110 LOCAL s$,q%():s$="proc":DIM q%(1):q%(0)=2',
+            '120 ON ERROR LOCAL PRINT ;ERR;":";ERL;":";s$;":";q%(0):ENDPROC',
+            '130 GOSUB 200', '140 GOTO 300', '200 s$="sub":q%(0)=3',
+            '210 IF 1 ENDPROC', '220 RETURN', '300 ENDPROC'),
+        output: '13:210:sub:3\r\nback:global:9\r\n'
+    },
+    ...[false, true].map(wrongReturn => ({
+        id: wrongReturn ? 'gosub-inner-global-return' : 'gosub-global-explicit-error',
+        name: 'a global handler clears nested GOSUBs on ' + (wrongReturn ? 'wrong ENDPROC' : 'an explicit ERROR'),
+        source: source('10 ON ERROR PRINT "base:";ERR:END', '20 PROCwork:PRINT "caller":END',
+            '100 DEF PROCwork', '110 GOSUB 200', '120 PRINT "outer":GOTO 500',
+            '200 GOSUB 300', '210 PRINT "inner":RETURN',
+            '300 ON ERROR PRINT "at:";ERR;":";ERL:GOTO 400',
+            wrongReturn ? '310 IF 1 ENDPROC' : '310 ERROR 19,"probe"', '320 RETURN',
+            '400 ON ERROR PRINT "return:";ERR;":";ERL:END', '410 RETURN', '500 ENDPROC'),
+        output: (wrongReturn ? 'at:13:310' : 'at:19:310') + '\r\nreturn:38:410\r\n'
+    })),
+    ...[false, true].map(outerLocal => ({
+        id: outerLocal ? 'gosub-shadow-local' : 'gosub-shadow-global',
+        name: 'wrong ENDPROC restores the discarded subroutine LOCAL bindings before ' +
+            (outerLocal ? 'a lower LOCAL' : 'a global') + ' handler',
+        source: source('10 s$="global":DIM q%(1):q%(0)=9',
+            '20 ON ERROR PRINT "global:";ERR;":";s$;":";q%(0):END',
+            '30 PROCwork:PRINT "back:";s$;":";q%(0):END',
+            '100 DEF PROCwork', '110 LOCAL s$,q%():s$="proc":DIM q%(1):q%(0)=2',
+            ...(outerLocal ? ['120 ON ERROR LOCAL PRINT "outer:";ERR;":";ERL;":";s$;":";q%(0):ENDPROC'] : []),
+            '130 GOSUB 200', '140 GOTO 300', '200 ON ERROR LOCAL PRINT "inner":RETURN',
+            '205 LOCAL s$,q%():s$="sub":DIM q%(1):q%(0)=3', '210 IF 1 ENDPROC',
+            '220 RETURN', '300 ENDPROC'),
+        output: outerLocal ? 'outer:13:210:proc:2\r\nback:global:9\r\n' :
+            'global:13:proc:2\r\n'
+    })),
     ...[false, true].map(fn => ({
         id: fn ? 'gosub-nested-fn' : 'gosub-nested-proc',
         name: 'the outer subroutine handler can RETURN after a nested ' + (fn ? 'FN result' : 'ENDPROC'),

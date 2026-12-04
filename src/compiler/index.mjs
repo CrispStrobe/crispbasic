@@ -2916,7 +2916,7 @@ class Generator {
         const retId = this.frameInfo.gosubReturns.length + 1;
         const retLabel = `cb_gosub_ret_${this.frameInfo.frameId}_${retId}`;
         this.frameInfo.gosubReturns.push(retLabel);
-        this.emit(`cb_gosub_push(&cb_gosubs, ${retId}u);`);
+        this.emit(`cb_gosub_push(&cb_gosubs, ${retId}u, ${this.definition ? 'cb_scope' : 'NULL'});`);
         this.emitJumpTo(targetExpr, lineVar);
         this.emit(`${retLabel}:;`);
     }
@@ -2927,7 +2927,7 @@ class Generator {
             this.emit('if (0) {');
             this.indent++;
             this.emit(`cb_gosub_dispatch_${info.frameId}:;`);
-            this.emit('switch (cb_gosub_pop(&cb_gosubs)) {');
+            this.emit(`switch (cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'})) {`);
             this.indent++;
             info.gosubReturns.forEach((label, index) => this.emit(`case ${index + 1}u: goto ${label};`));
             this.emit('default: cb_fail("Not in a subroutine");');
@@ -2958,6 +2958,16 @@ class Generator {
             this.indent--;
             this.emit('}');
         }
+    }
+    checkRoutineReturn(value) {
+        if (!this.frameInfo.hasGosub) return;
+        this.emit('if (cb_gosubs.depth) {');
+        this.indent++;
+        if (value) this.emit(`cb_release(${value});`);
+        this.emit('(void)cb_gosub_pop(&cb_gosubs, &cb_scope);');
+        this.emit(`cb_fail("Not in a ${value ? 'function' : 'procedure'}");`);
+        this.indent--;
+        this.emit('}');
     }
     restoreCall(returnValue = null) {
         const parameters = this.definition?.params ?? [];
@@ -3389,6 +3399,7 @@ class Generator {
                 }
                 break;
             case 'local':
+                if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 for (const v of s.variables) {
                     if (v.kind === 'struct-var') {
                         this.emit(`cb_local_struct(&cb_scope, &${this.structName(v.name)});`);
@@ -3415,6 +3426,7 @@ class Generator {
                     this.emit('cb_fail("Not in a FN or PROC");');
                     break;
                 }
+                if (this.frameInfo.hasGosub) this.emit('cb_gosub_check_local(&cb_gosubs, cb_scope);');
                 const site = this.fresh('private');
                 const slots = s.variables.map(variable =>
                     variable.kind === 'struct-var'
@@ -3524,7 +3536,7 @@ class Generator {
                 break;
             case 'gosub-return':
                 if (s.target) {
-                    this.emit('(void)cb_gosub_pop(&cb_gosubs);');
+                    this.emit(`(void)cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'});`);
                     this.emitJumpTo(s.target);
                 } else {
                     this.releaseExitedCases();
@@ -3793,6 +3805,7 @@ class Generator {
             }
             case 'return': {
                 const value = s.value ? this.expression(s.value) : null;
+                this.checkRoutineReturn(value);
                 for (const item of this.caseValues) this.emit(`cb_release(${item.name});`);
                 this.restoreCall(value);
                 this.emit(value ? `return ${value};` : 'return;');
@@ -3914,8 +3927,9 @@ class Generator {
             });
             this.block(def.body);
             this.emitLineLabel(def.endLineEntry);
-            if (def.endLine !== undefined && def.params.some(parameter => parameter.returnParameter))
-                this.emit(`cb_line = ${def.endLine};`);
+            if (def.endLine !== undefined && (defInfo.hasGosub || def.params.some(parameter => parameter.returnParameter)))
+                this.sourceLine(def.endLine);
+            if (!isFn) this.checkRoutineReturn(null);
             this.restoreCall();
             this.emitFrameDispatchers();
             if (isFn) {

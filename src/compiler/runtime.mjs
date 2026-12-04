@@ -742,7 +742,7 @@ static int cb_private_restore(cb_scope_record *record) {
     return 0;
 }
 #endif
-#if defined(CB_RETURN_PARAMETERS) || defined(CB_HAS_ERROR_TRAPPING)
+#if defined(CB_RETURN_PARAMETERS) || defined(CB_HAS_ERROR_TRAPPING) || defined(CB_HAS_GOSUB)
 static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
     while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;
         if(!r->address){free(r);continue;}
@@ -1047,20 +1047,40 @@ static void cb_array_expression_finish(cb_array *array,cb_var *values,uint64_t s
     free(values);
 }
 #ifdef CB_HAS_GOSUB
-typedef struct { size_t *items; size_t depth, capacity; } cb_gosub_stack;
-static void cb_gosub_push(cb_gosub_stack *stack,size_t id) {
+typedef struct { size_t label; cb_scope_record *scope; } cb_gosub_entry;
+typedef struct { cb_gosub_entry *items; size_t depth, capacity; } cb_gosub_stack;
+#ifdef CB_HAS_ERROR_TRAPPING
+static int cb_gosub_local_handler(cb_gosub_stack *stack);
+static void cb_gosub_restore_handlers(cb_gosub_stack *stack);
+#endif
+static void cb_gosub_push(cb_gosub_stack *stack,size_t id,cb_scope_record *scope) {
     if(stack->depth==stack->capacity) {
-        size_t next=stack->capacity?stack->capacity*2:16,*p;
-        if(next>SIZE_MAX/sizeof(size_t))cb_fail("out of memory");
-        p=realloc(stack->items,next*sizeof(size_t));
+        cb_gosub_entry *p;
+        size_t next=stack->capacity?stack->capacity*2:16;
+        if(next<stack->capacity || next>SIZE_MAX/sizeof *p)cb_fail("out of memory");
+        p=realloc(stack->items,next*sizeof *p);
         if(!p)cb_fail("out of memory");
         stack->items=p;stack->capacity=next;
     }
-    stack->items[stack->depth++]=id;
+    stack->items[stack->depth++]=(cb_gosub_entry){id,scope};
 }
-static size_t cb_gosub_pop(cb_gosub_stack *stack) {
+static void cb_gosub_check_local(cb_gosub_stack *stack,cb_scope_record *scope) {
+    if(!stack->depth || scope!=stack->items[stack->depth-1].scope)return;
+#ifdef CB_HAS_ERROR_TRAPPING
+    if(cb_gosub_local_handler(stack))return;
+#endif
+    cb_fail("Not in a FN or PROC");
+}
+static size_t cb_gosub_pop(cb_gosub_stack *stack,cb_scope_record **scope) {
+    cb_gosub_entry entry;
     if(!stack->depth)cb_fail("Not in a subroutine");
-    return stack->items[--stack->depth];
+    entry=stack->items[stack->depth-1];
+    if(scope)cb_restore_to(scope,entry.scope);
+#ifdef CB_HAS_ERROR_TRAPPING
+    cb_gosub_restore_handlers(stack);
+#endif
+    stack->depth--;
+    return entry.label;
 }
 static void cb_gosub_free(cb_gosub_stack *stack) {
     free(stack->items);stack->items=NULL;stack->depth=stack->capacity=0;
@@ -1736,6 +1756,28 @@ static void cb_err_unlink(cb_err_frame *frame) {
     }
     frame->active = 0;
 }
+#ifdef CB_HAS_GOSUB
+/* A LOCAL handler is a stack record at the depth where it was installed.
+ * Crossing that record restores the handler that preceded it. A global
+ * handler installed without such a record survives a subroutine return. */
+static cb_err_frame *cb_gosub_handler_record(cb_gosub_stack *stack) {
+    cb_err_frame *frame;
+    for(frame=cb_err_top;frame;frame=frame->prev)
+        if(frame->is_local && frame->gosub_slot==stack &&
+           frame->saved_gosub_depth==stack->depth)return frame;
+    return NULL;
+}
+static int cb_gosub_local_handler(cb_gosub_stack *stack) {
+    return cb_gosub_handler_record(stack)!=NULL;
+}
+static void cb_gosub_restore_handlers(cb_gosub_stack *stack) {
+    cb_err_frame *last;
+    while((last=cb_gosub_handler_record(stack))!=NULL) {
+        while(cb_err_top!=last)cb_err_unlink(cb_err_top);
+        cb_err_unlink(last);
+    }
+}
+#endif
 static void cb_err_arm(cb_err_frame *frame, cb_call_frame *owner, cb_scope_record **scope_slot,
 #ifdef CB_HAS_GOSUB
     cb_gosub_stack *gosub_slot,
@@ -1818,8 +1860,11 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
     if (target->scope_slot)
         cb_discard_scope_to(target->scope_slot, target->is_local ? target->saved_scope : NULL);
 #ifdef CB_HAS_GOSUB
-    if (target->gosub_slot && target->gosub_slot->depth > target->saved_gosub_depth)
-        target->gosub_slot->depth = target->saved_gosub_depth;
+    if (target->gosub_slot) {
+        if (!target->is_local) target->gosub_slot->depth = 0;
+        else if (target->gosub_slot->depth > target->saved_gosub_depth)
+            target->gosub_slot->depth = target->saved_gosub_depth;
+    }
 #endif
     longjmp(target->env, 1);
 }
@@ -1864,7 +1909,12 @@ static void cb_try_trap_fail(const char *message) {
     else if (!strcmp(message, "no such variable")) { code = 26; text = "No such variable"; }
     else if (!strcmp(message, "out of DATA")) { code = 42; text = "Out of data"; }
     else if (!strcmp(message, "STEP cannot be zero")) { code = 35; text = "STEP cannot be zero"; }
+    else if (!strcmp(message, "Not in a FN or PROC")) { code = 12; }
     else if (!strcmp(message, "Not in a subroutine")) { code = 38; text = "Not in a subroutine"; }
+#ifdef CB_HAS_GOSUB
+    else if (!strcmp(message, "Not in a procedure")) { code = 13; }
+    else if (!strcmp(message, "Not in a function")) { code = 7; }
+#endif
     else if (!strcmp(message, "ON range")) { code = 40; text = "ON range"; }
     else if (!strcmp(message, "No such line") || !strcmp(message, "no such line")) { code = 41; text = "No such line"; }
     else if (!strcmp(message, "string too long")) { code = 19; text = "String too long"; }
