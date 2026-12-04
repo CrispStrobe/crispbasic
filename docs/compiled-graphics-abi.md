@@ -251,14 +251,18 @@ channel, as import return value 17, and as response status 17 on the native
 pipe. The program then raises BASIC error 17 with `REPORT$` "Escape" through
 its normal error machinery.
 
-Two differences remain, and both are inherent in a compiled program running
-apart from its host:
+The native SDL dispatcher (a BASIC program in the pinned interpreter)
+reports the same way. Its global handler catches the interpreter's own,
+already acknowledged error 17 while report mode is on. It answers a
+request that is executing with response code -17 (the JS side's
+`{status: 17}`). An Escape during reading re-reads the request; one while an
+output chunk is drawn finishes the chunk; one while a reply is written
+repeats that reply. Each of those then leaves the Escape pending.
 
-- Escape is observed at the program's next graphics request, not at the
-  next statement. Output written between the key press and that request is
-  still displayed.
-- The native SDL dispatcher accepts operation 21 but does not yet report.
-  Escape still ends a native program, as in revision 3.
+One difference remains, inherent in a compiled program running apart from
+its host: Escape is observed at the program's next graphics request, not
+at the next statement. Output written between the key press and that
+request is still displayed.
 
 
 `tests/compiler-graphics-core.test.mjs` verifies target boundaries, parser

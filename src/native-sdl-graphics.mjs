@@ -34,9 +34,9 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  */
 export function nativeSDLGraphicsSource() {
     return `DIM a%(13),r%(2)
-seq%=0:op%=0
-ON ERROR PROCfailed:QUIT 70
-PROCrespond(0,0,0,"")
+seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0
+ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
+IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
 REPEAT
 f%=OPENIN("request.bin")
 IF f%=0 THEN
@@ -46,20 +46,17 @@ m%=FNword(f%)
 s%=FNword(f%)
 IF m%<>&31474243 THEN ERROR 254,"Invalid graphics request magic"
 IF s%<>seq%+1 THEN
-CLOSE#f%
+CLOSE#f%:f%=0
 WAIT 1
 ELSE
-seq%=s%
+op%=-2:phase%=1:seq%=s%
 op%=FNword(f%)
 n%=FNword(f%)
 IF n%<0 OR n%>65536 OR EXT#f%<>16+n% THEN ERROR 254,"Invalid graphics request size"
 rc%=0
 IF op%=0 THEN
-IF n%>0 THEN
-FOR i%=1 TO n%
-VDU BGET#f%
-NEXT
-ENDIF
+phase%=4
+WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE
 ELSE
 IF op%=16 OR op%=20 THEN
 text$=STRING$(n%,CHR$0)
@@ -77,7 +74,13 @@ NEXT
 ENDIF
 ENDIF
 ENDIF
-CLOSE#f%
+CLOSE#f%:f%=0
+phase%=3
+IF pend%<>0 AND esc%<>0 AND op%>0 AND NOT(op%=21 AND a%(0)=0) THEN
+pend%=0:phase%=5
+PROCrespond(seq%,-17,0,"")
+phase%=0
+ELSE
 IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 THEN SYS "getcsr",0,0
 CASE op% OF
 WHEN -1,0
@@ -114,9 +117,14 @@ WHEN 20
 IF LEN(text$)<1 THEN ERROR 254,"Invalid graphics key payload"
 OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
 WHEN 21
+IF a%(0)=0 AND pend%<>0 THEN pend%=0:esc%=0:ERROR 17,"Escape"
+esc%=a%(0)<>0
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
+phase%=2
 PROCrespond(seq%,0,rc%,"")
+phase%=0
+ENDIF
 ENDIF
 ENDIF
 UNTIL op%=-1
@@ -170,6 +178,25 @@ CLOSE#out%
 out%=OPENOUT("ready.bin")
 PROCword(out%,sequence%)
 CLOSE#out%
+ENDPROC
+REM Revision 4: the interpreter has already acknowledged this Escape.
+REM Reading: re-read the request. Drawing output: finish the chunk.
+REM Executing: complete with -17. Responding: repeat the reply.
+DEF PROCescaped
+pend%=1
+IF phase%=4 THEN
+IF f%<>0 THEN
+WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE
+CLOSE#f%:f%=0
+ENDIF
+rc%=0:phase%=2
+ENDIF
+IF f%<>0 THEN CLOSE#f%:f%=0
+IF phase%=1 THEN phase%=0:seq%=s%-1:ENDPROC
+IF phase%=3 AND op%>0 THEN phase%=5
+IF phase%=3 THEN rc%=0:phase%=2
+IF phase%=5 THEN pend%=0:PROCrespond(seq%,-17,0,""):phase%=0:ENDPROC
+IF phase%=2 THEN PROCrespond(seq%,0,rc%,""):phase%=0
 ENDPROC
 DEF PROCfailed
 LOCAL code%,message$
@@ -256,6 +283,8 @@ export async function createNativeSDLGraphics(options = {}) {
                 if (bytes.length < 16 || bytes.length > 1040 || bytes.readUInt32LE() !== MAGIC ||
                     bytes.readInt32LE(4) !== expectedSequence) throw error('invalid-response', 'Invalid native SDL response identity');
                 const status = bytes.readInt32LE(8), count = bytes.readInt32LE(12);
+                // -17: Escape reported while ESCAPE_REPORT is on (revision 4).
+                if (status === -17 && count === 0 && bytes.length === 16) return {status: 17};
                 if (status !== 0) throw error('renderer-error', `Native SDL request failed with ERR ${status}: ${bytes.subarray(16).toString('latin1')}`);
                 if (count !== resultCount || bytes.length !== 16 + count * 4)
                     throw error('invalid-response', 'Invalid native SDL result count');
@@ -375,8 +404,10 @@ export async function createNativeSDLGraphics(options = {}) {
                 if (requests >= maxRequests) return Promise.reject(error('request-limit', `Native SDL requests exceed ${maxRequests}`));
                 const payload = shape.argumentType === 'bytes' ? Buffer.from(values) : Buffer.alloc(values.length * 4);
                 if (shape.argumentType !== 'bytes') values.forEach((value, i) => payload.writeInt32LE(value, i * 4));
-                return enqueue(payload.length + 16, async () => graphicsValues(
-                    await exchange(operation, payload, shape.resultsCount, requestSignal), shape.resultsCount, 'native SDL results'), requestSignal,
+                return enqueue(payload.length + 16, async () => {
+                    const reply = await exchange(operation, payload, shape.resultsCount, requestSignal);
+                    return reply?.status === 17 ? {status: 17} : graphicsValues(reply, shape.resultsCount, 'native SDL results');
+                }, requestSignal,
                 () => { requests++; });
             },
             close() {

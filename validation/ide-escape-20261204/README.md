@@ -43,9 +43,9 @@ the exact operation sequence:
   `20[2,97,98,13]`, `4`, `4`, `4`, `20[2]`, `4`, and the bytes are identical to the reference.
 
 [Chromium run](browser/sdl-interaction-chromium.json.gz) on macOS arm64.
-The SDL web pack (revision 3, 20 operations) and applications were built with
+The SDL web pack (revision 4, 21 operations) and applications were built with
 the pinned Emscripten 3.1.64, and the shared Chromium for Testing was used.
-All 20 cases passed on `wasm32-wasi` and `wasm32-brickwright`, including the
+All 22 cases passed on `wasm32-wasi` and `wasm32-brickwright`, including the
 existing readback, keyboard, mouse, timing, sound, cancellation and Escape
 cases. [Log](browser/sdl-interaction-chromium.log.gz). An earlier run under a
 host load average of about 270 timed out in two unrelated cases; this run,
@@ -55,17 +55,45 @@ The first full SDL web build caught a real defect. In the pinned WASM headers
 `flags` is a macro for `@flags%` at `sysvar+183`, not a symbol, so the host now
 addresses that byte directly.
 
+## Escape under `ON ERROR` (revision 4)
+
+Escape with a handler active is now BASIC error 17. Operation 21 switches
+the host's report mode to follow whether a handler is active; the
+[graphics ABI](../../docs/compiled-graphics-abi.md) describes the
+contract. Evidence:
+
+- The `escape-trapped` Chromium case presses real Escape keys during `GET`
+  and then during `INKEY` inside the handler. The reference SDL interpreter
+  and the compiled program print the same bytes,
+  `firstE17:Escape` / `secondE17:Escape`, and both exit 0. The compiled
+  requests are `21[1]`, `4→{status 17}` and `3[60000]→{status 17}`.
+  An earlier fixture draft left `n%` undefined; the reference reported
+  error 26 for it, and the fixture now sets `n%=0` first.
+- `tests/compiler-escape-report.test.mjs` runs real WASM on both targets,
+  directly and through the worker session. It checks `ON ERROR LOCAL`
+  inside a procedure (report mode goes on and off with the handler), a
+  global handler interrupted during `WAIT`, `INKEY` and `MOUSE ON`, and that a
+  program without a handler never sends operation 21.
+- `tests/compiler-native-graphics-host.test.mjs` sends status 17 through the
+  native pipe to a generated C program.
+- `tests/native-sdl-escape-key.test.mjs` runs the real dispatcher in native
+  BBCSDL on macOS arm64 and raises ESCFLG inside `GET` and `INKEY`. Both
+  complete with -17, and the dispatcher continues. With report mode off,
+  the Escape is untrapped exactly as in revision 3: status 17 "Escape",
+  exit 70.
+
+The full Chromium suite passes 22 of 22 on macOS arm64.
+
 ## Remaining boundary
 
-- With Escape enabled, an Escape key still ends the compiled program through
-  its host. It is not yet a trappable BASIC error 17 (`ON ERROR` cannot see it).
+- Escape is observed at the program's next graphics request, not at the
+  next statement. Output written between the key press and that request
+  is still displayed.
 - The console interpreter has a different, 42-entry command table without
   `*SYS`. `*SYS` and `*KEY` are therefore checked against the SDL
-  interpreter in the browser `system-flags` case and against the compiled
+  interpreter in the browser `system-flags` case, against native BBCSDL
+  (`tests/native-sdl-escape-key.test.mjs`) and against the compiled
   `bbccli.c` code. Escape semantics are checked against the console too.
-- The native SDL renderer's BASIC dispatcher gained `WHEN 17` (separate
-  `*ESC OFF` / `*ESC ON` lines, so no ELSE is swallowed), plus `WHEN 18–20`. It has not run
-  here: its pack builder is Linux-only and its tests have no key injection.
 - `HIMEM = PAGE + &1000000` at 17:1 is the next SDLIDE refusal. It needs the
   P20-C2 hosted memory profile: line 4702 compares native pointers against
   `PAGE` and `HIMEM`.
