@@ -160,15 +160,19 @@ for (const event of ['TIME', 'MOVE', 'MOUSE', 'SYS']) {
     });
 }
 
-// TouchIDE 2404-2405: a SYS call joined before TO now reports SYS by name.
-test('a continued SYS ... TO refuses as an OS call on every route', () => {
+// TouchIDE 2404-2405: a SYS call joined before TO. Without the native SDL
+// provider (revision 5) every route refuses it by its route's reason.
+test('a continued SYS ... TO refuses without the native SDL provider on every route', () => {
     const code = source('SYS `GetMethodID`, env%%, clazz%%, "getExternalFilesDirs", ' + slash,
         slash + '                  "(Ljava/lang/String;)[Ljava/io/File;" TO GetExternalFilesDirs%%', 'END');
     for (const options of routes) {
         assert.throws(() => compileSource(code, options),
-            error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+            error => error instanceof CompileError && error.code === 'unsupported-sys-call' &&
                 error.line === 1 && error.column === 1);
     }
+    // With it, `GetMethodID` is a variable (a backtick is a name character):
+    // a call by address, which the renderer admits only for its own results.
+    assert.match(compileSource(code, {allowNativeGraphics: true}).c, /= cb_sys_call\(/);
     for (const options of routes) {
         assert.throws(() => compileSource(source('SYS "f", 1, ' + slash, slash + ' 2 TO x% : PRINT', 'END'), options),
             error => error instanceof CompileError && error.code === 'unsupported-continuation' &&

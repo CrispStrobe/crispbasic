@@ -2,6 +2,7 @@
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os-command.mjs';
+import {sysProvider, SYS_VARIABLES} from './sys-call.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
@@ -68,6 +69,21 @@ function memoryRefusalFor(target, numericProfile) {
         return `PAGE and HIMEM need hosted memory profile 1; ${target} has no reserved native address range`;
     if (numericProfile !== 'native-bbcsdl')
         return `PAGE and HIMEM need hosted memory profile 1; ${numericProfile} numbers are not an exact address contract`;
+    return null;
+}
+// SYS executes in the native SDL renderer (graphics ABI revision 5,
+// operation 22): the native target, exact 64-bit integers for addresses,
+// and the opted-in native graphics pipe that reaches the renderer.
+const defaultSysRefusal = 'SYS needs the native SDL provider (native target, native-bbcsdl numbers, native graphics)';
+function sysRefusalFor(target, numericProfile, nativeGraphics) {
+    if (numericProfile === 'portable-integer')
+        return 'SYS needs the native SDL provider; compact targets have no native calls';
+    if (target !== 'native')
+        return `SYS needs the native SDL provider; ${target} has no SYS provider`;
+    if (numericProfile !== 'native-bbcsdl')
+        return `SYS needs the native SDL provider; ${numericProfile} numbers cannot hold 64-bit native addresses exactly`;
+    if (!nativeGraphics)
+        return 'SYS executes in the native SDL renderer; it needs the native graphics pipe (allowNativeGraphics)';
     return null;
 }
 const fileIOKeywords = new Set(['OPENIN', 'OPENOUT', 'OPENUP', 'BGET', 'BPUT', 'CLOSE', 'EOF', 'EXT', 'PTR']);
@@ -590,7 +606,8 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query', 'memory-value',
+        'sys-address', 'sys-variable'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -659,7 +676,7 @@ const relops = {
 
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
-        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal} = {}) {
+        rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
@@ -676,6 +693,10 @@ class Parser {
         // the route's exact reason for refusing them.
         this.memoryRefusal = memoryRefusal;
         this.memoryToken = null;
+        // null admits SYS through the native SDL provider; otherwise the
+        // route's exact reason for refusing it.
+        this.sysRefusal = sysRefusal;
+        this.hasSys = false;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -1016,6 +1037,133 @@ class Parser {
         }
         this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
     }
+    // SYS (graphics ABI revision 5, operation 22). The call executes in
+    // the native SDL renderer. See src/compiler/sys-call.mjs for the
+    // provider table and what each class reproduces.
+    sysRoute(t, code = 'unsupported-sys-call') {
+        if (this.sysRefusal !== null) this.error(this.sysRefusal, t, code);
+        this.hasSys = true;
+        this.graphics(t);
+    }
+    sysNameEnd(token) {
+        return token.kind === 'eof' || token.kind === 'eol' ||
+            (!['string', 'number', 'name', 'data', 'oscommand', 'sysvar'].includes(token.kind) &&
+                [',', ':', 'ELSE', 'TO'].includes(token.value));
+    }
+    sysEntry(name, t, functionForm = false) {
+        const entry = sysProvider(name);
+        if (!entry)
+            this.error(`SYS "${name}" is not in the native SDL provider table`, t, 'unsupported-sys-call');
+        if (entry.kind === 'refused')
+            this.error(`SYS "${name}" is refused: ${entry.reason}`, t, 'unsupported-sys-call');
+        if (functionForm && entry.kind !== 'call' && entry.kind !== 'absent')
+            this.error(`SYS("${name}") is not in the native SDL provider table`, t, 'unsupported-sys-call');
+        return entry;
+    }
+    // A function name may be a string literal only: the table is checked
+    // here. A numeric expression is an address that the renderer returned.
+    sysStatement(t) {
+        this.sysRoute(t);
+        const first = this.token;
+        if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
+            this.i++;
+            const name = first.value, entry = this.sysEntry(name, first);
+            if (entry.kind === 'absent') {
+                // Missing in the renderer: error 51 before any argument is
+                // evaluated, so the reference never reads the rest. Present:
+                // refused before the arguments as well.
+                this.skipSysTail();
+                return {kind: 'sys-call', name, absent: entry.platform, args: [], variables: [], t,
+                    endLine: this.tokens[this.i - 1].line};
+            }
+            const args = this.sysArguments(name, entry);
+            const variables = this.sysDestination(name);
+            return {kind: 'sys-call', name, entry, args, variables, t, endLine: this.tokens[this.i - 1].line};
+        }
+        if (first.kind === 'string')
+            this.error('SYS with a computed function name is outside the native SDL provider table; name the function with a string literal',
+                first, 'unsupported-sys-call');
+        const address = this.expression();
+        const type = expressionTypes(address, this.functionTypes);
+        if (this.functionTypes && type !== NUMBER_RESULT)
+            this.error('SYS with a computed function name is outside the native SDL provider table; name the function with a string literal',
+                first, 'unsupported-sys-call');
+        const args = this.sysArguments(null, null);
+        const variables = this.sysDestination(null);
+        return {kind: 'sys-call', address, args, variables, t, endLine: this.tokens[this.i - 1].line};
+    }
+    sysArguments(name, entry) {
+        const args = [], label = name === null ? 'SYS by address' : `SYS "${name}"`;
+        while (this.take(',')) {
+            const at = this.token, index = args.length + 1;
+            if (this.is('^'))
+                this.error(`${label} argument ${index} passes an address in the compiled program's memory (^), which the renderer process cannot use`,
+                    at, 'unsupported-sys-call');
+            if (at.kind === 'keyword' && at.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
+                this.error(`${label} argument ${index} passes PTR(), an address in the compiled program's memory`,
+                    at, 'unsupported-sys-call');
+            if (at.kind === 'name' && ['{', '.'].includes(this.tokens[this.i + 1]?.value) &&
+                this.tokens[this.i + 1]?.kind === 'operator') {
+                const saved = this.i;
+                this.i++;
+                const node = this.parseStructAccess(at);
+                this.i = saved;
+                if (node.kind === 'struct-ref' || node.kind === 'struct-array-ref')
+                    this.error(`${label} argument ${index} passes the structure ${at.value}{}, which lives in the compiled program's memory, not the renderer's`,
+                        at, 'unsupported-sys-call');
+            }
+            const argument = this.expression();
+            if (entry && entry.params[args.length] === 'int' &&
+                expressionTypes(argument, this.functionTypes) === STRING_RESULT)
+                this.error(`${label} argument ${index} is a string where the function takes an integer or pointer`,
+                    at, 'unsupported-sys-call');
+            args.push(argument);
+        }
+        if (entry && args.length < entry.params.length)
+            this.error(`${label} needs ${entry.params.length} argument${entry.params.length === 1 ? '' : 's'}; with fewer it reads registers the reference leaves undefined`,
+                this.token, 'unsupported-sys-call');
+        if (args.length > 255) this.error(`${label} has more than 255 arguments`, this.token, 'unsupported-sys-call');
+        return args;
+    }
+    // TO stores the result as BBCSDL does for 32-bit (%) and 64-bit (%%)
+    // integer variables. Other destinations change the call (a real
+    // destination uses the floating-point return register on ARM).
+    sysDestination(name) {
+        const to = this.take('TO');
+        if (!to) return [];
+        const label = name === null ? 'SYS by address' : `SYS "${name}"`, at = this.token;
+        const variable = this.variable();
+        if (variable.kind !== 'variable' || variable.indices !== null || !/[A-Za-z0-9_`@]%%?$/.test(variable.name))
+            this.error(`${label} TO needs a scalar integer variable (% or %%); other destinations change how BBCSDL calls the function`,
+                at, 'unsupported-sys-call');
+        return [variable];
+    }
+    // The argument text of a call that cannot happen is never interpreted.
+    skipSysTail() {
+        let depth = 0;
+        for (;;) {
+            const token = this.token;
+            if (token.kind === 'eof' || token.kind === 'eol') return;
+            const operator = !['string', 'number', 'name', 'data', 'oscommand', 'sysvar'].includes(token.kind);
+            if (depth <= 0 && operator && (token.value === ':' || token.value === 'ELSE')) return;
+            if (operator && ['(', '[', '{'].includes(token.value)) depth++;
+            if (operator && [')', ']', '}'].includes(token.value)) depth--;
+            this.i++;
+        }
+    }
+    // SYS(name$) or SYS name$ in an expression: the renderer's sysadr().
+    sysFunction(t) {
+        this.sysRoute(t);
+        const open = this.take('(');
+        const literal = this.token;
+        if (literal.kind !== 'string' || (open ? this.tokens[this.i + 1]?.value !== ')' : false))
+            this.error('SYS() with a computed function name is outside the native SDL provider table; name the function with a string literal',
+                literal, 'unsupported-sys-call');
+        this.i++;
+        if (open) this.expect(')');
+        this.sysEntry(literal.value, literal, true);
+        return {kind: 'sys-address', name: literal.value, t, endLine: this.tokens[this.i - 1].line};
+    }
     arrayAssignment(variable, op, t) {
         // Array operands are staged in destination storage type from left to
         // right. Scalar operands retain their normal precedence above the
@@ -1083,6 +1231,10 @@ class Parser {
             this.memoryProfile(t);
             this.i++;
             return {kind: 'memory-value', name: t.value, t};
+        }
+        if (t.kind === 'keyword' && t.value === 'SYS') {
+            this.i++;
+            return this.sysFunction(t);
         }
         if (t.kind === 'keyword' && forbidden.has(t.value))
             this.error(forbidden.get(t.value), t, 'forbidden-feature');
@@ -1162,6 +1314,12 @@ class Parser {
         }
         if (t.kind === 'sysvar') {
             this.i++;
+            if (Object.hasOwn(SYS_VARIABLES, t.value)) {
+                // A renderer handle: meaningful only as a value passed back
+                // to the renderer's SYS, or compared.
+                this.sysRoute(t, 'unsupported-system-variable');
+                return {kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line};
+            }
             if (t.value !== '@flags%')
                 this.error(`system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
             // The host owns *TEMPO, *SYS, *REFRESH and the interpreter flag
@@ -1560,6 +1718,10 @@ class Parser {
         if (t.kind === 'keyword' && t.value === 'PAGE')
             this.error(this.memoryRefusal ?? 'PAGE assignment relocates the interpreter\'s program; hosted memory profile 1 keeps PAGE fixed',
                 t, 'unsupported-memory-profile');
+        if (t.kind === 'keyword' && t.value === 'SYS') {
+            this.i++;
+            return this.sysStatement(t);
+        }
         if (forbidden.has(t.value)) this.error(forbidden.get(t.value), t, 'forbidden-feature');
         if (['[', ']', '!', '?', '$', '|', '*', '@'].includes(t.value))
             this.error(
@@ -2424,7 +2586,7 @@ class Generator {
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'sys-call'].includes(node.kind) ? node.variables : [];
         if (writes.some(same)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(node.name)) {
             const definition = this.parser.definitions.find(def => def.name === node.name);
@@ -2700,6 +2862,12 @@ class Generator {
                 return this.temp(`cb_get(${this.pointer(e, {readArray: true})})`);
             case 'memory-value':
                 return this.temp(`cb_integer_value(${e.name === 'PAGE' ? 'cb_memory_page()' : 'cb_memory_himem_value()'})`);
+            case 'sys-address':
+                // SYS(name$): the renderer's sysadr(), 0 when it is missing.
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cb_sys_resolve(${cstring(e.name)}, ${e.name.length}u))`);
+            case 'sys-variable':
+                return this.temp(`cb_integer_value(cb_sys_variable(${e.variable}))`);
             case 'graphics-value': {
                 const result = this.graphicsRequest(e.operation, e.args, 1, e.t, e.endLine);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -3324,6 +3492,46 @@ class Generator {
                 this.emit(`static const unsigned char ${bytes}[${s.bytes.length}] = {${s.bytes.join(', ')}};`);
                 this.sourceLine(s.t.line);
                 this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${bytes}, ${s.bytes.length}, NULL, 0);`);
+                break;
+            }
+            case 'sys-call': {
+                // Revision 5, operation 22. Order follows bbexec.c: resolve
+                // the name (error 51 before any argument), check the address
+                // (error 8), evaluate arguments left to right (error 31 past
+                // 16 integer/string or 8 real arguments), locate the TO
+                // variable, call in the renderer, then store the result.
+                const address = this.fresh('sys_address');
+                if (s.name !== undefined) {
+                    this.sourceLine(s.t.line);
+                    this.emit(`int64_t ${address} = cb_sys_resolve(${cstring(s.name)}, ${s.name.length}u);`);
+                    this.emit(`if (${address} == 0) cb_sys_error(51, "No such system call");`);
+                    if (s.absent) {
+                        this.emit(`cb_sys_refuse(${cstring(`SYS "${s.name}" exists in this renderer, but the provider table lists it as a ${s.absent} name that is not called on this host`)});`);
+                        break;
+                    }
+                    this.emit(`if ((uint64_t)${address} < UINT64_C(65536)) cb_sys_error(8, "Address out of range");`);
+                } else {
+                    const value = this.expression(s.address);
+                    this.emit(`int64_t ${address} = cb_sys_address(${value});`);
+                }
+                const count = s.args.length, values = this.fresh('sys_values'), counts = this.fresh('sys_counts');
+                if (count) this.emit(`cb_value ${values}[${count}]; int ${counts}[2] = {0, 0};`);
+                const owner = count ? this.pendingExpressionValues(count) : null;
+                s.args.forEach((argument, index) => {
+                    const value = this.expression(argument);
+                    this.stageExpressionValue(owner, index, value);
+                    this.emit(`${values}[${index}] = ${value};`);
+                    this.emit(`cb_sys_count(${counts}, ${value});`);
+                });
+                const pointer = s.variables.length ? this.pointer(s.variables[0], {createArray: true}) : null;
+                this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                const result = this.fresh('sys_result');
+                this.emit(`int64_t ${result} = cb_sys_call(${address}, ${count ? values : 'NULL'}, ${count});`);
+                this.consumedExpressionValues(owner);
+                for (let index = 0; index < count; index++) this.emit(`cb_release(${values}[${index}]);`);
+                if (pointer)
+                    this.emit(`cb_set(${pointer}, cb_integer_value(${s.variables[0].name.endsWith('%%') ? result : `cb_sys_int(${result})`}));`);
+                if (!pointer) this.emit(`(void)${result};`);
                 break;
             }
             case 'graphics-mouse': {
@@ -4321,13 +4529,13 @@ class Generator {
 
 /** Parse once for CrispBASIC's independent target code generators. */
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false,
-    memoryRefusal = defaultMemoryRefusal} = {}) {
+    memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal});
+    const discovery = new Parser(prepared, {allowFileIO, memoryRefusal, sysRefusal});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal}),
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, memoryRefusal, sysRefusal}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -4373,7 +4581,8 @@ export function compileSource(
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
         const parsed = parseCompilerSource(source, {filename, allowFileIO: false,
-            memoryRefusal: memoryRefusalFor(target, numericProfile)});
+            memoryRefusal: memoryRefusalFor(target, numericProfile),
+            sysRefusal: sysRefusalFor(target, numericProfile, false)});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -4386,7 +4595,8 @@ export function compileSource(
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
     const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO,
-        memoryRefusal: memoryRefusalFor(target, numericProfile)});
+        memoryRefusal: memoryRefusalFor(target, numericProfile),
+        sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics)});
     const wideNumericMember = numericProfile === 'binary64' &&
         parser.tokens.find(token => token.numericMember && token.value.endsWith('%%'));
     if (wideNumericMember)
@@ -4422,7 +4632,7 @@ export function compileSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -4458,6 +4668,7 @@ typedef long double cb_real;
             ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.memoryToken ? {memoryProfile: 1} : {}),
+            ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             variables: generator.variables.size,
             arrays: generator.arrays.size,
             procedures: parser.definitions.length

@@ -200,8 +200,8 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
         cb_fail("native graphics host pipe is not connected");
     if (arg_count < 0 || result_count < 0 || result_count > 3)
         cb_fail("invalid graphics request arity");
-    if (operation == 16 || operation == 20) {
-        if (arg_count > (operation == 16 ? 65536 : 1024)) cb_fail("graphics byte payload exceeds its host limit");
+    if (operation == 16 || operation == 20 || operation == 22) {
+        if (arg_count > (operation == 20 ? 1024 : 65536)) cb_fail("graphics byte payload exceeds its host limit");
         payload_bytes = arg_count;
     } else {
         if (arg_count > 14) cb_fail("invalid graphics request argument count");
@@ -217,7 +217,7 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
     if (!cb_gfx_write_all(cb_gfx_req_fd, hdr, sizeof hdr))
         cb_fail("graphics host pipe write failed");
     if (payload_bytes > 0) {
-        if (operation == 16 || operation == 20) {
+        if (operation == 16 || operation == 20 || operation == 22) {
             if (!cb_gfx_write_all(cb_gfx_req_fd, (const unsigned char *)(const void *)args, (size_t)payload_bytes))
                 cb_fail("graphics host pipe payload write failed");
         } else {

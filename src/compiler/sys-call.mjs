@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// The native SDL SYS provider table (graphics ABI revision 5, operation 22).
+// A SYS call executes in the renderer process that owns the SDL window: the
+// pinned BBCSDL interpreter there resolves the name with its own sysadr()
+// (dlsym) and calls the function with its own SYS statement. The compiled
+// program is a separate process, so only values can cross: integers, strings
+// copied into the renderer, and handles or pointers that the renderer itself
+// produced. The table is closed. It lists the names the two locked IDEs use,
+// each with a class that says how far it can be reproduced exactly.
+//
+// - 'call': the call is executed. `params` are the arguments the function
+//   reads: 'int' (an integer value, handle or renderer pointer), 'cstr' (a
+//   string read up to its first NUL, or a renderer pointer) and 'bytes' (a
+//   string read by length, or a renderer pointer). Further arguments are
+//   passed as the reference passes them and are ignored by the function; the
+//   IDEs append @memhdc% so that BBCSDL runs the call on its GUI thread.
+// - 'absent': a Windows, Emscripten or Android name that the IDEs call only
+//   on another platform. The renderer resolves it exactly as the reference
+//   does. When it is missing, the program gets the reference's error 51
+//   before any argument is evaluated, so the argument text is never compiled.
+//   When this host does export the name (macOS has a ShowWindow), calling it
+//   would not be the IDE's intent and is refused at run time.
+// - 'refused': present on the host, but not reproducible from another
+//   process. The compiler refuses it with the reason.
+const call = (params, note) => Object.freeze({kind: 'call', params: Object.freeze(params), note});
+const absent = platform => Object.freeze({kind: 'absent', platform});
+const refused = reason => Object.freeze({kind: 'refused', reason});
+
+export const SYS_PROVIDERS = Object.freeze({
+    // SDL 2 functions the IDEs call on SDL platforms.
+    SDL_CaptureMouse: call(['int']),
+    SDL_CloseAudioDevice: call(['int']),
+    SDL_free: call(['int']),
+    SDL_GetClipboardText: call([], 'returns a renderer pointer'),
+    SDL_GetPerformanceCounter: call([]),
+    SDL_GetWindowFlags: call(['int']),
+    SDL_HasClipboardText: call([]),
+    SDL_IsChromebook: call([], 'exported only on Android'),
+    SDL_malloc: call(['int'], 'returns a renderer pointer'),
+    SDL_MaximizeWindow: call(['int']),
+    SDL_memcpy: call(['int', 'bytes', 'int']),
+    SDL_PushEvent: call(['int']),
+    SDL_SetClipboardText: call(['cstr']),
+    SDL_SetHint: call(['cstr', 'cstr']),
+    SDL_SetWindowFullscreen: call(['int', 'int']),
+    SDL_SetWindowTitle: call(['int', 'cstr']),
+    // Android only (TouchIDE's storage lookup).
+    SDL_AndroidGetActivity: absent('android'),
+    SDL_AndroidGetJNIEnv: absent('android'),
+    // Windows API names in BB4W branches.
+    CloseClipboard: absent('windows'),
+    DeleteObject: absent('windows'),
+    EmptyClipboard: absent('windows'),
+    GetClipboardData: absent('windows'),
+    GetForegroundWindow: absent('windows'),
+    GetPaletteEntries: absent('windows'),
+    GetProcAddress: absent('windows'),
+    GlobalAlloc: absent('windows'),
+    GlobalLock: absent('windows'),
+    GlobalUnlock: absent('windows'),
+    IsClipboardFormatAvailable: absent('windows'),
+    IsZoomed: absent('windows'),
+    LoadLibraryA: absent('windows'),
+    MultiByteToWideChar: absent('windows'),
+    OpenClipboard: absent('windows'),
+    QueryPerformanceCounter: absent('windows'),
+    SelectObject: absent('windows'),
+    SendMessage: absent('windows'),
+    SetClipboardData: absent('windows'),
+    SetPaletteEntries: absent('windows'),
+    SetStretchBltMode: absent('windows'),
+    SetWindowText: absent('windows'),
+    ShellExecute: absent('windows'),
+    ShellExecuteA: absent('windows'),
+    ShowWindow: absent('windows'),
+    WideCharToMultiByte: absent('windows'),
+    WinExec: absent('windows'),
+    // Browser builds only.
+    emscripten_run_script_string: absent('emscripten'),
+    // Present on macOS and Linux, but it runs a shell in the renderer
+    // process, whose working directory, environment and standard streams
+    // are the renderer's private ones, not the program's.
+    system: refused('it runs a shell in the renderer process, whose working directory, environment and standard streams differ from the compiled program\'s')
+});
+
+/** The table entry for a literal name, or null. Own properties only: a
+ * name such as "constructor" is not an entry. */
+export function sysProvider(name) {
+    return typeof name === 'string' && Object.hasOwn(SYS_PROVIDERS, name) ? SYS_PROVIDERS[name] : null;
+}
+
+// Operation 22 payload: one sub-operation byte, then its fields. All
+// integers are little-endian. Replies carry two signed 32-bit words: the
+// low and high halves of a 64-bit value.
+export const SYS_RESOLVE = 1;   // name bytes            -> address, 0 if absent
+export const SYS_CALL = 2;      // int64 address, u8 count, arguments -> 64-bit result
+export const SYS_VARIABLE = 3;  // u8 variable           -> 64-bit value
+export const SYS_ARG_INTEGER = 1; // int64
+export const SYS_ARG_REAL = 2;    // binary64 bits; never admitted by the table
+export const SYS_ARG_STRING = 3;  // u32 length, bytes (the renderer appends NUL)
+export const SYS_VARIABLES = Object.freeze({'@hwnd%': 1, '@memhdc%': 2});
+export const SYS_MAX_NAME_BYTES = 255;
+// A BBCSDL string holds 65,535 bytes; the renderer's copy adds the NUL.
+export const SYS_MAX_STRING_BYTES = 65534;
+// The reference raises error 31 beyond 16 integer or 8 real arguments.
+export const SYS_MAX_ARGUMENTS = 16;
+
+/** Decode an operation-22 payload (a Uint8Array). Throws a TypeError for a
+ * malformed one. Strings stay bytes; names are Latin-1. */
+export function decodeSysRequest(bytes) {
+    if (!(bytes instanceof Uint8Array)) throw new TypeError('SYS request: payload must be bytes');
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const fail = message => { throw new TypeError(`SYS request: ${message}`); };
+    if (bytes.length < 1) fail('empty payload');
+    const sub = bytes[0];
+    if (sub === SYS_RESOLVE) {
+        const name = bytes.subarray(1);
+        if (!name.length || name.length > SYS_MAX_NAME_BYTES || name.includes(0)) fail('invalid name');
+        return {sub, name: String.fromCharCode(...name)};
+    }
+    if (sub === SYS_VARIABLE) {
+        if (bytes.length !== 2 || ![1, 2].includes(bytes[1])) fail('invalid system variable');
+        return {sub, variable: bytes[1]};
+    }
+    if (sub !== SYS_CALL) fail('unknown sub-operation');
+    if (bytes.length < 10) fail('short call');
+    const address = view.getBigInt64(1, true), count = bytes[9], args = [];
+    let offset = 10;
+    for (let i = 0; i < count; i++) {
+        if (offset >= bytes.length) fail('short argument list');
+        const tag = bytes[offset++];
+        if (tag === SYS_ARG_INTEGER || tag === SYS_ARG_REAL) {
+            if (offset + 8 > bytes.length) fail('short numeric argument');
+            args.push(tag === SYS_ARG_INTEGER ? {kind: 'int', value: view.getBigInt64(offset, true)}
+                : {kind: 'real', value: view.getFloat64(offset, true)});
+            offset += 8;
+        } else if (tag === SYS_ARG_STRING) {
+            if (offset + 4 > bytes.length) fail('short string length');
+            const length = view.getUint32(offset, true);
+            offset += 4;
+            if (length > SYS_MAX_STRING_BYTES || offset + length > bytes.length) fail('invalid string length');
+            args.push({kind: 'string', value: bytes.slice(offset, offset + length)});
+            offset += length;
+        } else fail('unknown argument kind');
+    }
+    if (offset !== bytes.length) fail('trailing bytes');
+    return {sub, address, args};
+}
+
+/** Check a decoded call against a 'call' entry. Returns null when admitted,
+ * otherwise the reason. The reference passes every argument; a function
+ * that reads fewer is unaffected, one that reads more would read registers
+ * the reference leaves undefined, so the call is refused. */
+export function sysCallRefusal(name, entry, args) {
+    if (args.length < entry.params.length)
+        return `SYS "${name}" needs ${entry.params.length} argument${entry.params.length === 1 ? '' : 's'}; with fewer it reads undefined registers`;
+    for (let i = 0; i < args.length; i++) {
+        const param = entry.params[i], arg = args[i];
+        if (arg.kind === 'real')
+            return `SYS "${name}" argument ${i + 1} is a floating-point value; BBCSDL passes it in a floating-point register, which no admitted parameter reads`;
+        if (arg.kind === 'string' && param === 'int')
+            return `SYS "${name}" argument ${i + 1} is a string where the function takes an integer or pointer`;
+        if (arg.kind === 'string' && param === 'bytes' && arg.value.length && arg.value[arg.value.length - 1] === 0)
+            return `SYS "${name}" argument ${i + 1} ends with NUL; BBCSDL then passes the string in place and the function reads past it`;
+    }
+    return null;
+}

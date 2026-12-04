@@ -1979,6 +1979,96 @@ static void cb_basic_error(int32_t code,cb_value message){
 #endif
     fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);
 }
+#ifdef CB_HAS_SYS
+/* SYS, graphics ABI revision 5, operation 22. The call executes in the
+ * native SDL renderer process (src/compiler/sys-call.mjs). Payloads are
+ * little-endian bytes; replies are the low and high 32-bit halves of a
+ * 64-bit value. One static buffer suffices: every argument is evaluated
+ * before encoding starts, and no BASIC code runs while a request is built. */
+static unsigned char cb_sys_buffer[65536];
+static void cb_sys_put(unsigned char *p, uint64_t value, int bytes) {
+    int i;
+    for (i = 0; i < bytes; i++) p[i] = (unsigned char)((value >> (8 * i)) & 255u);
+}
+static int64_t cb_sys_request(size_t length) {
+    int32_t results[2] = {0, 0};
+    uint64_t value;
+    cb_platform_graphics_request(22, (const int32_t *)(const void *)cb_sys_buffer, (int32_t)length, results, 2);
+    value = ((uint64_t)(uint32_t)results[1] << 32) | (uint64_t)(uint32_t)results[0];
+    return value <= (uint64_t)INT64_MAX ? (int64_t)value : -(int64_t)(UINT64_MAX - value) - 1;
+}
+/* A refusal is not a BASIC error: ON ERROR cannot trap it. */
+static void cb_sys_refuse(const char *message) {
+    fflush(stdout);
+    fprintf(stderr, "BASIC line %lu: SYS refused: %s\n", cb_line, message);
+    exit(1);
+}
+static void cb_sys_error(int32_t code, const char *message) {
+    cb_basic_error(code, cb_string_value((const unsigned char *)message, strlen(message)));
+}
+static int64_t cb_sys_resolve(const char *name, size_t length) {
+    cb_sys_buffer[0] = 1;
+    memcpy(cb_sys_buffer + 1, name, length);
+    return cb_sys_request(length + 1);
+}
+static int64_t cb_sys_variable(int variable) {
+    cb_sys_buffer[0] = 3;
+    cb_sys_buffer[1] = (unsigned char)variable;
+    return cb_sys_request(2);
+}
+/* SYS by address. BBCSDL converts a real with a C cast; only integers,
+ * which renderer resolutions return, are admitted. */
+static int64_t cb_sys_address(cb_value value) {
+    if (value.string) cb_sys_refuse("a SYS function given as a string expression is outside the provider table");
+    if (!value.integer) cb_sys_refuse("a SYS function address must be an integer value");
+    if ((uint64_t)value.whole < UINT64_C(65536)) cb_sys_error(8, "Address out of range");
+    return value.whole;
+}
+/* bbexec.c counts integer and string arguments separately from reals. */
+static void cb_sys_count(int *counts, cb_value value) {
+    if (!value.string && !value.integer) { if (++counts[1] > 8) cb_sys_error(31, "Incorrect arguments"); }
+    else if (++counts[0] > 16) cb_sys_error(31, "Incorrect arguments");
+}
+static int64_t cb_sys_call(int64_t address, const cb_value *values, int count) {
+    size_t at = 10;
+    int i;
+    cb_sys_buffer[0] = 2;
+    cb_sys_put(cb_sys_buffer + 1, (uint64_t)address, 8);
+    cb_sys_buffer[9] = (unsigned char)count;
+    for (i = 0; i < count; i++) {
+        cb_value value = values[i];
+        if (value.string) {
+            cb_string *text = cb_text(value);
+            if (text->length > 65534u || text->length + 5u > sizeof cb_sys_buffer - at)
+                cb_sys_refuse("SYS string arguments exceed the renderer request limit (65,534 bytes each, 65,536 in all)");
+            cb_sys_buffer[at++] = 3;
+            cb_sys_put(cb_sys_buffer + at, (uint64_t)text->length, 4);
+            at += 4;
+            if (text->length) memcpy(cb_sys_buffer + at, text->data, text->length);
+            at += text->length;
+        } else {
+            uint64_t bits;
+            if (9u > sizeof cb_sys_buffer - at) cb_sys_refuse("SYS arguments exceed the 65,536-byte renderer request limit");
+            if (value.integer) {
+                cb_sys_buffer[at++] = 1;
+                bits = (uint64_t)value.whole;
+            } else {
+                double real = (double)value.number;
+                cb_sys_buffer[at++] = 2;
+                memcpy(&bits, &real, sizeof bits);
+            }
+            cb_sys_put(cb_sys_buffer + at, bits, 8);
+            at += 8;
+        }
+    }
+    return cb_sys_request(at);
+}
+/* TO a 32-bit variable: bbexec.c stores (int) of the 64-bit result. */
+static int64_t cb_sys_int(int64_t value) {
+    uint32_t bits = (uint32_t)(uint64_t)value;
+    return bits <= INT32_MAX ? (int64_t)bits : (int64_t)bits - INT64_C(4294967296);
+}
+#endif
 static void cb_quit(cb_value value){
     int32_t status=cb_as_int32(value),code;cb_release(value);
     /* QUIT narrows to signed 32 bits before inverting the status into the

@@ -11,6 +11,7 @@ import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, sdlNativeTarget} from '../scripts/sdl-native-targets.mjs';
 import {graphicsArguments, graphicsOperation, graphicsValues, GRAPHICS_ABI_REVISION,
     DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS} from './graphics-protocol.mjs';
+import {decodeSysRequest, sysCallRefusal, sysProvider, SYS_CALL, SYS_RESOLVE} from './compiler/sys-call.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const execFileAsync = promisify(execFile);
@@ -33,7 +34,7 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * an old response from satisfying a new operation.
  */
 export function nativeSDLGraphicsSource() {
-    return `DIM a%(13),r%(2)
+    return `DIM a%(13),r%(2),si%%(15),ss$(15),sk%(15)
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
@@ -58,6 +59,9 @@ IF op%=0 THEN
 phase%=4
 WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE
 ELSE
+IF op%=22 THEN
+PROCsysread(f%,n%)
+ELSE
 IF op%=16 OR op%=20 THEN
 text$=STRING$(n%,CHR$0)
 IF n%>0 THEN
@@ -74,6 +78,7 @@ NEXT
 ENDIF
 ENDIF
 ENDIF
+ENDIF
 CLOSE#f%:f%=0
 phase%=3
 IF pend%<>0 AND esc%<>0 AND op%>0 AND NOT(op%=21 AND a%(0)=0) THEN
@@ -81,7 +86,7 @@ pend%=0:phase%=5
 PROCrespond(seq%,-17,0,"")
 phase%=0
 ELSE
-IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 THEN SYS "getcsr",0,0
+IF op%>0 AND op%<>1 AND op%<>2 AND op%<>5 AND op%<>12 AND op%<>13 AND op%<>14 AND op%<>15 AND op%<>22 THEN SYS "getcsr",0,0
 CASE op% OF
 WHEN -1,0
 WHEN 1:r%(0)=POINT(a%(0),a%(1)):rc%=1
@@ -119,6 +124,7 @@ OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
 WHEN 21
 IF a%(0)=0 AND pend%<>0 THEN pend%=0:esc%=0:ERROR 17,"Escape"
 esc%=a%(0)<>0
+WHEN 22:PROCsys:rc%=2
 OTHERWISE:ERROR 254,"Unknown graphics operation"
 ENDCASE
 phase%=2
@@ -129,6 +135,67 @@ ENDIF
 ENDIF
 UNTIL op%=-1
 QUIT
+REM Revision 5: SYS. The provider has checked the call against its table.
+REM Strings become NUL-terminated copies passed by address; unused integer
+REM slots are 0, as no admitted function reads them.
+DEF PROCsysread(f%,n%)
+LOCAL j%,k%,t%,l%
+IF n%<1 THEN ERROR 254,"Invalid SYS request"
+sys%=BGET#f%
+IF sys%=1 THEN
+IF n%<2 OR n%>256 THEN ERROR 254,"Invalid SYS name"
+sn$=""
+FOR j%=2 TO n%:sn$+=CHR$(BGET#f%):NEXT
+ENDIF
+IF sys%=3 THEN
+IF n%<>2 THEN ERROR 254,"Invalid SYS variable"
+sv%=BGET#f%
+ENDIF
+IF sys%=2 THEN
+IF n%<10 THEN ERROR 254,"Invalid SYS call"
+sf%%=FNword64(f%)
+sc%=BGET#f%
+IF sc%>16 THEN ERROR 254,"Invalid SYS argument count"
+FOR j%=0 TO 15:si%%(j%)=0:ss$(j%)="":sk%(j%)=0:NEXT
+FOR j%=0 TO sc%-1
+t%=BGET#f%
+IF t%=1 THEN
+si%%(j%)=FNword64(f%)
+ELSE
+IF t%<>3 THEN ERROR 254,"Invalid SYS argument kind"
+l%=FNword(f%)
+IF l%<0 OR l%>65534 THEN ERROR 254,"Invalid SYS string"
+ss$(j%)=STRING$(l%+1,CHR$0)
+FOR k%=1 TO l%:MID$(ss$(j%),k%,1)=CHR$(BGET#f%):NEXT
+sk%(j%)=1
+ENDIF
+NEXT
+ENDIF
+IF sys%<1 OR sys%>3 THEN ERROR 254,"Invalid SYS sub-operation"
+IF PTR#f%<>EXT#f% THEN ERROR 254,"Invalid SYS payload length"
+ENDPROC
+DEF PROCsys
+LOCAL j%
+IF sys%=1 THEN sr%%=SYS(sn$)
+IF sys%=3 THEN
+IF sv%=1 THEN sr%%=@hwnd% ELSE sr%%=@memhdc%
+ENDIF
+IF sys%=2 THEN
+FOR j%=0 TO 15
+IF sk%(j%) THEN si%%(j%)=PTR(ss$(j%))
+NEXT
+SYS sf%%,si%%(0),si%%(1),si%%(2),si%%(3),si%%(4),si%%(5),si%%(6),si%%(7),si%%(8),si%%(9),si%%(10),si%%(11),si%%(12),si%%(13),si%%(14),si%%(15) TO sr%%
+ENDIF
+r%(1)=sr%% >> 32
+su%%=sr%%-r%(1)*4294967296:IF su%%>=2147483648 THEN su%%-=4294967296
+r%(0)=su%%
+ENDPROC
+REM Without *HEX 64, << keeps only 32 bits: combine and split by arithmetic.
+DEF FNword64(f%)
+LOCAL l%,h%,u%%
+l%=FNword(f%):h%=FNword(f%)
+u%%=l%:IF u%%<0 THEN u%%+=4294967296
+=h%*4294967296+u%%
 DEF FNkeytext(t$)
 LOCAL e$,j%,c%
 IF LEN(t$)=0 THEN =""
@@ -380,6 +447,27 @@ export async function createNativeSDLGraphics(options = {}) {
             upstreamCommit: bundled.metadata.upstreamCommit, sourceSha256: bundled.metadata.sourceSha256,
             dispatcherSourceSha256: digest(Buffer.from(source, 'ascii')), bundleSha256: bundled.sha256,
             runtimeFiles: bundled.metadata.runtimeFiles});
+        // Revision 5 SYS policy. The compiler checks literal names; this
+        // host checks every request again, including calls by address.
+        const sysCallable = new Map();
+        const admitSys = bytes => {
+            const request = decodeSysRequest(bytes);
+            if (request.sub === SYS_RESOLVE) {
+                const entry = sysProvider(request.name);
+                if (!entry || entry.kind === 'refused')
+                    throw error('sys-refused', `SYS "${request.name}" is not an admitted native SDL provider`);
+                return {...request, entry};
+            }
+            if (request.sub === SYS_CALL) {
+                const name = sysCallable.get(request.address);
+                if (name === undefined)
+                    throw error('sys-refused', `SYS by address &${BigInt.asUintN(64, request.address).toString(16).toUpperCase()} was not returned by this renderer for an admitted function`);
+                const refusal = sysCallRefusal(name, sysProvider(name), request.args);
+                if (refusal) throw error('sys-refused', refusal);
+                return {...request, name};
+            }
+            return request;
+        };
         const provider = {
             receipt,
             get pid() { return child.pid; },
@@ -398,15 +486,24 @@ export async function createNativeSDLGraphics(options = {}) {
                 }, requestSignal, () => { outputBytes += snapshot.length; });
             },
             request(operation, args, {signal: requestSignal} = {}) {
-                let values, shape;
-                try { shape = graphicsOperation(operation); values = graphicsArguments(operation, args); }
-                catch (cause) { return Promise.reject(cause); }
+                let values, shape, sys;
+                try {
+                    shape = graphicsOperation(operation); values = graphicsArguments(operation, args);
+                    if (operation === 22) sys = admitSys(values);
+                } catch (cause) { return Promise.reject(cause); }
                 if (requests >= maxRequests) return Promise.reject(error('request-limit', `Native SDL requests exceed ${maxRequests}`));
                 const payload = shape.argumentType === 'bytes' ? Buffer.from(values) : Buffer.alloc(values.length * 4);
                 if (shape.argumentType !== 'bytes') values.forEach((value, i) => payload.writeInt32LE(value, i * 4));
                 return enqueue(payload.length + 16, async () => {
                     const reply = await exchange(operation, payload, shape.resultsCount, requestSignal);
-                    return reply?.status === 17 ? {status: 17} : graphicsValues(reply, shape.resultsCount, 'native SDL results');
+                    if (reply?.status === 17) return {status: 17};
+                    const results = graphicsValues(reply, shape.resultsCount, 'native SDL results');
+                    // Only addresses of admitted callable names may be called.
+                    if (sys?.sub === SYS_RESOLVE && sys.entry.kind === 'call') {
+                        const address = (BigInt(results[1]) << 32n) | BigInt(results[0] >>> 0);
+                        if (address !== 0n) sysCallable.set(address, sys.name);
+                    }
+                    return results;
                 }, requestSignal,
                 () => { requests++; });
             },
