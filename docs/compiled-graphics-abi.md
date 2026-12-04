@@ -62,19 +62,22 @@ its own documented device behavior.
 | 19 | `@flags%` | none | the host's little-endian `@flags%` word |
 | 20 | `*KEY n text` | raw bytes: key number 1–24, then the parsed definition | none |
 | 21 | (runtime) Escape report mode | 1 while an error handler is active, else 0 | none |
+| 22 | reserved for `SYS` (revision 5, its own slice) | | |
+| 23 | `ON CLOSE/TIME/MOVE/MOUSE/SYS [LOCAL]` (runtime trap sync) | trap kind 1–5 (TIME, CLOSE, MOVE, SYS, MOUSE), handler id or 0 | none |
+| 24 | (runtime) event poll | none | handler id (0: queue empty), `@msg%`, `@wparam%`, `@lparam%` |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
 validates the operation, both ranges and both counts before reading or writing
 application memory or calling a provider. Fixed arrays remain bounded by
-fourteen arguments and three result values. The 65,536-byte text limit is an
+fourteen arguments and four result values (three before revision 5). The 65,536-byte text limit is an
 explicit graphics-host resource bound: longer strings fail, never truncate.
 
 Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
-appends 17–20 and revision 4 appends 21. The current SDL pack source
-advertises `compiledGraphics: {version: 1, revision: 4, operations: 21,
-maxArguments: 14, maxTextBytes: 65536, maxResults: 3, ordered: true}` in its
-verified build receipt. `_crisp_sdl_request_revision()` returns 4; a
-revision-3 pack refuses operation 21, and a revision-2 pack refuses 17–21,
+appends 17–20, revision 4 appends 21 and revision 5 appends 22–24. The current SDL pack source
+advertises `compiledGraphics: {version: 1, revision: 5, operations: 24,
+maxArguments: 14, maxTextBytes: 65536, maxResults: 4, ordered: true}` in its
+verified build receipt. `_crisp_sdl_request_revision()` returns 5; a
+revision-4 pack refuses 22–24, a revision-3 pack refuses 21–24, and a revision-2 pack refuses 17–24,
 before the mailbox is touched. An older
 pack with request exports but no revision export is revision 1; it can still
 serve operations 1–12. `createSDLStream().supportsOperation(op)` identifies
@@ -245,7 +248,8 @@ The host catches the resulting error-17 jump instead of ending:
 - Turning report mode off with an Escape still pending raises the
   original untrapped error 17.
 
-Status 17 travels as word 19 of the SDL mailbox, as `{status: 17}` from an
+Status 17 travels as word 19 of the SDL mailbox (word 20 from revision 5,
+whose fourth result word is 19), as `{status: 17}` from an
 `onGraphics` provider (`graphicsReply()`), as state 2 in the worker reply
 channel, as import return value 17, and as response status 17 on the native
 pipe. The program then raises BASIC error 17 with `REPORT$` "Escape" through
@@ -262,7 +266,85 @@ repeats that reply. Each of those then leaves the Escape pending.
 One difference remains, inherent in a compiled program running apart from
 its host: Escape is observed at the program's next graphics request, not
 at the next statement. Output written between the key press and that
-request is still displayed.
+request is still displayed. While an event trap is set (revision 5) the
+event polls are such requests, so Escape is then observed within about a
+centisecond of statement execution.
+
+## Event handlers (revision 5)
+
+`ON CLOSE`, `ON TIME`, `ON MOVE`, `ON MOUSE` and `ON SYS` compile for
+targets with a graphics host. The reference (bbexec.c, bbcmos.c, bbcsdl.c)
+stores the handler's text address in `clotrp`, `timtrp`, `siztrp`, `systrp`
+or `moutrp`; its SDL thread queues `(handler, @msg%, @wparam%, @lparam%)` in
+a 32-slot ring with `putevt()` only while the trap is set, and the statement
+loop's `xtrap()` dequeues one event at the top of each statement and enters
+the handler as an implicit `GOSUB`. A compiled program reproduces that
+contract:
+
+- Each handler (the rest of the logical line) compiles to a C function with
+  a numeric id. Every path must end in `RETURN`, `QUIT`, `END` or `ERROR`;
+  a path that leaves the line (an `IF` without `ELSE`, for example) would
+  continue with the program after the registration in the reference and is
+  refused. `GOTO`, `GOSUB`, loops, `LOCAL`, `ON ERROR` and nested handler
+  registration inside a handler are refused, and so is a handler registered
+  inside a single-line `IF`.
+- Traps are integer variables holding the id, so `ON ... LOCAL` saves and
+  restores them with the routine's LOCALs (and an error discards them the
+  way the reference discards its `savloc` record). `LOCAL` with a loop
+  record above the routine frame raises error 12, as `isloc()` does.
+  Whenever a trap differs from what the host was told, the program sends
+  operation 23. The host stores the id where the reference stores the text
+  address, so its own unchanged event code decides what to queue.
+  Operation 23 never reports Escape.
+- At each *event point* the program polls with operation 24 and runs the
+  returned handler. Event points are the compiled statement boundaries where
+  the reference's loop calls `xtrap()`: before every statement except the
+  first of an `IF` clause or a handler and a statement after a true `IF`
+  guard (both are reached through `xeq1`), and before `UNTIL`, `NEXT`,
+  `ENDWHILE`'s re-test and `ENDPROC`. Each poll delivers one event; the
+  handler's `RETURN` is itself a boundary, so the program polls again, and
+  queued events nest exactly as in the reference.
+- Polling is throttled: the program polls when it has just delivered an
+  event, after a trap change, after `INKEY`, `GET` or `WAIT` returns (the
+  reference delivers events queued during those waits at the next
+  statement, never inside them), and otherwise at most once per change of
+  the centisecond clock while a trap is set. A program with no trap set
+  never polls.
+- `@msg%`, `@wparam%` and `@lparam%` read the values of the last delivered
+  event (0 before the first), as `getevt()` sets them.
+
+Hosts:
+
+- The SDL web pack stores the id in the upstream trap slot (`stavar+388..404`)
+  and dequeues from the upstream ring (`eventq`, `evtqw`, `evtqr`) with
+  `getevt()`'s own steps. Timer, mouse, window and gesture events therefore
+  go through unchanged `bbcsdl.c`. The pack exports
+  `crisp_sdl_test_push_event(kind, a, b, c)` to post an `SDL_QUIT`,
+  `SDL_WINDOWEVENT` or `SDL_MULTIGESTURE` that a browser cannot produce;
+  both the reference interpreter and compiled programs receive it through
+  the same loop. Emscripten turns closing a page into `SDL_APP_TERMINATING`,
+  which the reference ignores: in a browser neither the reference nor a
+  compiled program ever runs `ON CLOSE` for a real page close.
+- The native SDL dispatcher registers its own BASIC handlers
+  (`PROCevq(kind)`) for the kinds the program sets, and copies each event,
+  stamped with the program's current id for that kind, into a 32-slot ring
+  that operation 24 reads. Before a trap changes it executes 40 statement
+  boundaries so events already queued under the old id are stamped with it.
+  Closing the window or `SIGTERM` produces `SDL_QUIT` in that interpreter.
+
+Observable differences from the reference:
+
+- An event that arrives while no event is known to be pending is delivered
+  at the first event point after the next centisecond tick, not at the next
+  statement. Events queued during `INKEY`, `GET` and `WAIT` (and the
+  reference delivers nothing during those) run at the following statement
+  boundary, as in the reference.
+- The native dispatcher's ring adds to the interpreter's own 31-slot ring,
+  so a burst can hold more undelivered events before any are dropped.
+- A `CASE` branch whose first statement is on the `WHEN` line has an event
+  point that the reference reaches through `xeq1` without one; other
+  multi-line forms have not been audited statement by statement. Event timing is asynchronous, so only the position of
+  an event relative to these statements can differ.
 
 
 `tests/compiler-graphics-core.test.mjs` verifies target boundaries, parser
