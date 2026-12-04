@@ -1384,6 +1384,40 @@ static cb_var *cb_struct_field_var(cb_struct *s, const char *name) {
 #endif
     return &f->scalar;
 }
+/* A scalar member given to a RETURN formal (bbexec.c argue/unret). A bound
+ * structure's member is its address when the call starts: the cell carries
+ * the value and unret()'s store goes to that address, whatever the
+ * structure points at by then and whatever the callee wrote there. An
+ * unbound structure keeps its own variables; it is retained so that the
+ * member outlives a re-pointing during the call, as the reference's old
+ * data block does. */
+typedef struct cb_member_return { cb_var cell; int64_t address; cb_struct *owner; int done; } cb_member_return;
+static cb_var *cb_struct_return_member(cb_struct *s, const char *name, cb_member_return *m) {
+    cb_var *field = cb_struct_field_var(s, name);
+    m->done = 0; m->address = 0; m->owner = NULL;
+    m->cell.kind = field->kind; m->cell.defined = 0;
+#ifdef CB_STRUCT_VIEWS
+    if (s->bound) {
+        m->address = cb_view_member_address(s, (size_t)(cb_struct_find(s, name, 0) - s->fields));
+        m->cell.defined = 1;
+        m->cell.value = cb_copy(field->defined ? field->value : cb_zero(field->kind));
+        return &m->cell;
+    }
+#endif
+    m->owner = cb_struct_retain(s);
+    return field;
+}
+/* unret()'s store; an error unwinding the call drops it instead. */
+static void cb_member_return_finish(cb_member_return *m, int store) {
+    if (m->done) return;
+    m->done = 1;
+    if (m->owner) { cb_struct_release(m->owner); return; }
+#ifdef CB_STRUCT_VIEWS
+    if (store) cb_view_return_store(m->address, &m->cell);
+#endif
+    (void)store;
+    cb_release(m->cell.value);
+}
 static cb_array *cb_struct_field_array(cb_struct *s, const char *name) {
     cb_struct_field *f = cb_struct_find(s, name, 1);
 #ifdef CB_STRUCT_VIEWS
@@ -1782,7 +1816,7 @@ typedef struct {
     int kind;
     union { cb_value scalar; cb_array array;
 #ifdef CB_HAS_STRUCTS
-        cb_struct *structure; cb_struct_array *structures;
+        cb_struct *structure; cb_struct_array *structures; cb_member_return *member;
 #endif
     } value;
 } cb_pending_argument;
@@ -1802,6 +1836,7 @@ static void cb_pending_discard(cb_pending_call *call) {
 #ifdef CB_HAS_STRUCTS
         else if (arg->kind == 3) cb_struct_release(arg->value.structure);
         else if (arg->kind == 4) cb_struct_array_release(arg->value.structures);
+        else if (arg->kind == 5) cb_member_return_finish(arg->value.member, 0);
 #endif
     }
     /* Discard saved bindings without restoring them until every parameter has
@@ -1809,6 +1844,21 @@ static void cb_pending_discard(cb_pending_call *call) {
      * visible when a later evaluation or conversion raises an error. */
     if (call->scope_slot) cb_discard_scope_to(call->scope_slot, NULL);
 }
+#ifdef CB_HAS_STRUCTS
+/* The callee's copyback into a structure member's cell stores at once, as
+ * unret() does, so RESTORE LOCAL followed by ERROR stores too. */
+static void cb_member_return_commit(cb_var *target) {
+    cb_pending_call *call;
+    size_t i;
+    for (call = cb_pending_top; call; call = call->prev)
+        for (i = 0; i < call->count; i++)
+            if (call->arguments[i].kind == 5 && &call->arguments[i].value.member->cell == target) {
+                call->arguments[i].kind = 0;
+                cb_member_return_finish(call->arguments[i].value.member, 1);
+                return;
+            }
+}
+#endif
 #endif
 typedef struct cb_call_frame {
     struct cb_call_frame *prev;

@@ -1108,7 +1108,8 @@ class Parser {
         const argument = this.expression();
         // RETURN actuals are writable names (possibly subscripted), not
         // arbitrary expressions that happen to reduce to a variable node.
-        return {...argument, callLvalue: (argument.kind === 'variable' || argument.kind === 'struct-member') && argument.t === t,
+        return {...argument, callLvalue: argument.kind === 'variable' ? argument.t === t :
+            argument.kind === 'struct-member' && t.kind === 'name' && t.value === argument.base,
             callEndLine: this.tokens[this.i - 1].line};
     }
     graphics(t) {
@@ -3114,7 +3115,7 @@ const EVENT_HANDLER_STATEMENTS = new Set(['noop', 'assign', 'array-assign', 'arr
 // Statements that may run between RESTORE LOCAL and its ERROR: none of
 // them reads a loop, CASE or subroutine record that RESTORE LOCAL discarded.
 const RESTORE_LOCAL_FOLLOWERS = new Set(['assign', 'array-assign', 'slice-assign', 'struct-assign', 'swap', 'procedure',
-    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report']);
+    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report', 'os-command', 'oscli']);
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
@@ -3902,7 +3903,7 @@ class Generator {
                 this.error('argument-side mutation of a scalar string formal in a RETURN call is outside the compiled subset',
                     argument.t, 'unsupported-return-string-side-effect');
         }
-        const returned = new Map(), owners = [], arrayPointers = [], routineCells = [];
+        const returned = new Map(), owners = [], arrayPointers = [], routineCells = [], memberReturns = [];
         // Every parameter list captures saved bindings before evaluating its
         // actuals. Keep these snapshots and completed actual values on the
         // pending chain until reverse binding transfers ownership to the callee.
@@ -4045,6 +4046,24 @@ class Generator {
                 return value;
             }
             let value;
+            if (parameter?.returnParameter && argument.kind === 'struct-member' && argument.indices === null && argument.callLvalue) {
+                // argue(): getput() on s.m yields the member's address when
+                // the call starts; unret() stores the formal there.
+                if (this.parser.hasContinuations) this.sourceLine(argument.t.line);
+                const slot = this.structSlotPtr(argument), target = this.fresh('return_target'), member = this.fresh('member');
+                this.emit(`cb_member_return ${member};`);
+                this.emit(`cb_var *${target} = cb_struct_return_member(*${slot}, ${cstring(argument.field)}, &${member});`);
+                // Error unwinding drops the store; the callee's copyback
+                // (cb_member_return_commit) performs it.
+                stage(count + index, 5, 'member', `&${member}`);
+                if (this.parser.hasContinuations) this.sourceLine(argument.callEndLine);
+                value = this.temp(`cb_get(${target})`);
+                returned.set(index, target);
+                memberReturns.push(member);
+                stage(index, 1, 'scalar', value);
+                this.emit(`(void)${parameter.name.endsWith('$') ? 'cb_text' : 'cb_number'}(${value});`);
+                return value;
+            }
             if (parameter?.returnParameter) {
                 if (argument.kind !== 'variable' || !argument.callLvalue)
                     this.error('RETURN parameters require an unparenthesized scalar variable or array element',
@@ -4073,6 +4092,7 @@ class Generator {
                 this.emit(`cb_raw_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
             for (const {routine, cell, loaded} of routineCells)
                 this.emit(`cb_routine_written(${routine}, ${loaded}, cb_get(&${cell})); cb_release(${cell}.value);`);
+            for (const member of memberReturns) this.emit(`cb_member_return_finish(&${member}, 1);`);
         };
         if (e.kind === 'procedure') {
             this.emit(`${call};`);
@@ -4340,6 +4360,12 @@ class Generator {
         for (const {index, value, array, struct, slot} of values.reverse()) {
             if (struct) this.emit(`cb_struct_bind(cb_return_${index}, ${value}); cb_struct_release(${value});`);
             else this.emit(`${array ? 'cb_bind_array' : 'cb_set'}(cb_return_${index}, ${value});`);
+            if (!struct && !array && this.parser.hasErrorTrapping) {
+                // A structure member's cell stores as unret() does.
+                this.emit('#if defined(CB_STAGED_STRUCT_CALLS) && defined(CB_HAS_STRUCTS)');
+                this.emit(`cb_member_return_commit(cb_return_${index});`);
+                this.emit('#endif');
+            }
             if (pending) this.emit(`${owners}[${slot}].kind = 0;`);
         }
     }

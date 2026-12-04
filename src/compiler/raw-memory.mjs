@@ -48,6 +48,8 @@ static void cb_view_field(cb_struct *s, size_t index);
 static void cb_view_whole(cb_struct *s);
 static void cb_view_forget(cb_struct *s);
 static void cb_view_flush(void);
+static int64_t cb_view_member_address(cb_struct *s, size_t index);
+static void cb_view_return_store(int64_t address, cb_var *cell);
 #endif
 #endif
 `;
@@ -1527,6 +1529,17 @@ static void cb_view_store_all(cb_struct *s) {
             }
         } else cb_view_store_all(f->sub);
     }
+}
+/* A member of a bound structure given to a RETURN formal (bbexec.c argue,
+ * unret): argue() takes the member's address when the call starts and
+ * unret() stores the formal there when it returns, whatever the structure
+ * points at by then and whatever the callee wrote to those bytes. */
+static int64_t cb_view_member_address(cb_struct *s, size_t index) {
+    return cb_view_address(s, cb_struct_member_offset(s, index));
+}
+static void cb_view_return_store(int64_t address, cb_var *cell) {
+    cb_view_flush();
+    cb_view_store(address, cell->kind, cb_raw_current(cell));
 }
 /* s{} as a value and PTR(s{}): the data pointer (bbeval.c, TPTRR STYPE).
  * A structure that has no address yet gets its bytes in BASIC's heap, as
