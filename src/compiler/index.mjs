@@ -1053,18 +1053,14 @@ class Parser {
     // RESTORE LOCAL unwinds the routine's own stack records up to its
     // PROC/FN frame: LOCALs, formals, local arrays, LOCAL event traps and
     // ON ERROR LOCAL handlers. Loop records are discarded too, so the only
-    // compiled form is the one that never continues the routine: an
-    // immediately following ERROR.
+    // compiled form never continues the routine: the rest of its statement
+    // list is simple statements ending in ERROR (checked by the generator).
     restoreLocal(t) {
         const local = this.take('LOCAL');
         if (!this.context)
             this.error('RESTORE LOCAL is only valid inside PROC or FN', t, 'syntax');
         if (this.context.params.some(parameter => parameter.returnParameter))
             this.error('RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset', local,
-                'unsupported-restore-local');
-        const next = this.tokens[this.i + 1];
-        if (!this.is(':') || next?.kind !== 'keyword' || next.value !== 'ERROR')
-            this.error('RESTORE LOCAL is compiled only when an ERROR statement follows it directly', local,
                 'unsupported-restore-local');
         this.hasErrorTrapping = true;
         this.context.restoresLocal = true;
@@ -2331,6 +2327,10 @@ const EVENT_HANDLER_STATEMENTS = new Set(['noop', 'assign', 'array-assign', 'arr
     'vdu-ellipse', 'vdu-gcol', 'vdu-line', 'vdu-mode', 'vdu-origin', 'vdu-plot', 'vdu-rectangle', 'vdu-width',
     'graphics-command', 'graphics-bytes', 'graphics-mouse', 'quit', 'end', 'error', 'report', 'inline-if',
     'inline-if-guard', 'event-return']);
+// Statements that may run between RESTORE LOCAL and its ERROR: none of
+// them reads a loop, CASE or subroutine record that RESTORE LOCAL discarded.
+const RESTORE_LOCAL_FOLLOWERS = new Set(['assign', 'array-assign', 'slice-assign', 'struct-assign', 'swap', 'procedure',
+    'print', 'vdu', 'vdu-bytes', 'graphics-command', 'graphics-bytes', 'report']);
 const variableKind = (name) =>
     name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.endsWith('%') ? 1 : name.endsWith('#') ? 3 : name.endsWith('&') ? 5 : 0;
 
@@ -3431,6 +3431,13 @@ class Generator {
     // completed statement and is an event point.
     block(body, inline = false) {
         let previous = inline ? null : undefined;
+        const restore = body.findIndex(s => s.kind === 'restore-local');
+        if (restore >= 0) {
+            const rest = body.slice(restore + 1).filter(s => s.kind !== 'noop');
+            if (rest.at(-1)?.kind !== 'error' || rest.slice(0, -1).some(s => !RESTORE_LOCAL_FOLLOWERS.has(s.kind)))
+                this.error('RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list',
+                    body[restore].t, 'unsupported-restore-local');
+        }
         for (const s of body) {
             if (s.kind === 'noop' && !(s.lineEntry !== undefined && this.frameInfo?.targets.has(s.lineEntry)))
                 continue;

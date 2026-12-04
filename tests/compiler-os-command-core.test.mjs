@@ -9,7 +9,8 @@ import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from '../s
 import {GRAPHICS_OPERATIONS, graphicsOperation, graphicsOperationRevision} from '../src/graphics-protocol.mjs';
 
 const wasm = source => compileSource(source, {target: 'wasm32-wasi', filename: 'esc.bas'});
-const requests = c => [...c.matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
+// Program requests only: the shared runtime also contains the event poll.
+const requests = c => [...c.slice(c.indexOf('static void cb_program(')).matchAll(/cb_platform_graphics_request\((\d+),/g)].map(m => Number(m[1]));
 const refuses = (source, code, line, column, options = {target: 'wasm32-wasi'}) => assert.throws(
     () => compileSource(source, {filename: 'esc.bas', ...options}), error => {
         assert.ok(error instanceof CompileError, String(error));

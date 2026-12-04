@@ -182,6 +182,9 @@ test('RESTORE LOCAL restores LOCALs and the previous handler before ERROR', opti
         'ERROR 42, "boom"', 'ENDPROC');
     const {bytes} = await compile(t, source);
     assert.equal((await both(bytes)).stdout, 'outer 42 1 2\n');
+    // The library form: simple statements may run before the ERROR.
+    const later = await compile(t, source.replace('RESTORE LOCAL : ERROR ERR, REPORT$', 'RESTORE LOCAL : PRINT ;x%;" "; : ERROR ERR, REPORT$'));
+    assert.equal((await both(later.bytes)).stdout, '1 outer 42 1 2\n');
 });
 
 const refuses = (source, code, line, column) => {
@@ -199,7 +202,9 @@ test('handler and RESTORE LOCAL forms outside the compiled subset refuse explici
     refuses('IF x% ON TIME RETURN\nEND\n', 'unsupported-event-handler', 1, 10);
     refuses('ON TIME LOCAL OFF\nEND\n', 'syntax', 1, 1);
     refuses('ON TIME RETURN 20\nEND\n', 'unsupported-event-handler', 1, 9);
-    refuses('PROCa\nEND\nDEF PROCa\nRESTORE LOCAL\nENDPROC\n', 'unsupported-restore-local', 4, 9);
+    refuses('PROCa\nEND\nDEF PROCa\nRESTORE LOCAL\nENDPROC\n', 'unsupported-restore-local', 4, 1);
+    refuses('PROCa\nEND\nDEF PROCa\nRESTORE LOCAL : PRINT\nENDPROC\n', 'unsupported-restore-local', 4, 1);
+    refuses('PROCa\nEND\nDEF PROCa\nREPEAT : RESTORE LOCAL : UNTIL TRUE : ERROR 1, "x"\nENDPROC\n', 'unsupported-restore-local', 4, 10);
     refuses('PROCa(x%)\nEND\nDEF PROCa(RETURN y%)\nRESTORE LOCAL : ERROR 1, "x"\nENDPROC\n', 'unsupported-restore-local', 4, 9);
     refuses('RESTORE LOCAL : ERROR 1, "x"\n', 'syntax', 1, 1);
     // Without an event provider the trap is a graphics-host requirement.
@@ -227,4 +232,39 @@ test('SDLIDE and TouchIDE handler lines compile in isolation', () => {
         'DEF FNoktoditch = TRUE', 'DEF FNexit = TRUE', 'DEF FNsafetoexit(c%, u%) = TRUE');
     for (const target of ['wasm32-wasi', 'wasm32-brickwright']) compileSource(source, {target, filename: 'ide-events.bas'});
     compileSource(source, {allowNativeGraphics: true, filename: 'ide-events.bas'});
+});
+
+// RESTORE LOCAL needs no host: native C against the pinned console
+// interpreter (built by npm run build:native, or named by
+// CRISP_BASIC_TEST_NATIVE_EXECUTABLE).
+const consoleReference = (await import('./native-test-target.mjs')).executable;
+const {existsSync} = await import('node:fs');
+const consoleOptions = {skip: !existsSync(consoleReference) && 'native console interpreter not built', timeout: 120000};
+const restoreLocalPrograms = [
+    lines('ON ERROR PRINT "outer ";ERR;" ";x%;" ";y%;" ";z% : END', 'x%=1 : y%=2 : z%=3', 'PROCa(9)', 'END',
+        'DEF PROCa(y%)', 'LOCAL x%', 'x%=5', 'ON ERROR LOCAL PRINT "first" : END',
+        'ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : PRINT ;x%;" "; : ERROR ERR, REPORT$ ELSE PRINT "esc"',
+        'PROCb', 'ENDPROC', 'DEF PROCb', 'LOCAL z%', 'z%=7',
+        'ON ERROR LOCAL RESTORE LOCAL : PRINT "b";z%;" "; : ERROR ERR+1, REPORT$', 'ERROR 42, "boom"', 'ENDPROC'),
+    lines('ON ERROR PRINT "outer ";ERR;" ";DIM(a%(),1);" ";n% : END', 'DIM a%(2) : n%=1', 'v%=FNf(4)', 'END',
+        'DEF FNf(n%)', 'LOCAL a%() : DIM a%(n%)', 'ON ERROR LOCAL RESTORE LOCAL : ERROR 50, "x"', 'ERROR 1, "y"', '=0')
+];
+test('RESTORE LOCAL matches the native console interpreter', consoleOptions, async t => {
+    const {createNativeSession} = await import('../index.mjs');
+    const session = createNativeSession({executable: consoleReference});
+    t.after(() => session.dispose());
+    const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-restore-local-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    for (const [index, source] of restoreLocalPrograms.entries()) {
+        const reference = await session.run(source);
+        assert.equal(reference.status, 'completed', JSON.stringify(reference.error));
+        const cPath = path.join(directory, `p${index}.c`), executable = path.join(directory, `p${index}`);
+        await writeFile(cPath, compileSource(source, {filename: 'restore-local.bas'}).c);
+        const build = spawnSync(process.env.CRISP_BASIC_C99_CC || (process.platform === 'darwin' ? 'cc' : 'gcc'),
+            ['-std=c99', '-O1', cPath, '-lm', '-o', executable], {encoding: 'utf8', timeout: 60000});
+        assert.equal(build.status, 0, build.stderr);
+        const run = spawnSync(executable, {encoding: 'latin1', timeout: 10000});
+        assert.equal(run.stdout, reference.text, source);
+        t.diagnostic(JSON.stringify(reference.text));
+    }
 });
