@@ -16,7 +16,9 @@ and generated-C runs cover all 128 truth combinations at each possible split
 in this seven-guard example. A GOSUB that reaches ENDPROC in its own procedure
 exposed an earlier return-frame defect. The repair preserves BASIC error 13
 for ENDPROC, error 7 for a completed FN result, handler depth and eligible
-RETURN copyback. Compact targets retain their user-PROC refusal.
+RETURN copyback. Failed returns release active CASE selectors. Targeted RETURN
+has a profile-specific boundary where native x64 and WASM reference frames
+diverge. Compact targets retain their user-PROC refusal.
 
 The unchanged-source audit now reaches the OS command `*ESC OFF` at SDLIDE
 14:1. TouchIDE still reaches continued `ON CLOSE` at 397:64. Across 37 routes

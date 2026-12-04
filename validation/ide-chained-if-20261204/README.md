@@ -10,20 +10,34 @@ refuses its continued ON at 397:64. The two programs emit zero C.
 
 | Check | Inputs and result |
 | --- | --- |
-| Seven guards | [Source and trace digests](guard-splits.json) cover all 128 truth combinations and six split positions. Both pinned interpreters and both generated C profiles produced the expected trace at each split. The recorded local commit `0d9f97e` and remote `421866ff` have the same Git tree. |
+| Seven guards | [Source and trace digests](guard-splits.json) cover all 128 truth combinations and six split positions. Both pinned interpreters and both generated C profiles produced the expected trace at each split. The clean replay at `e2d54046` records the commit and compiler hash. |
 | Guard effects and ownership | [Fifteen independent programs](reference-observations.json) with byte output from native and WASM BBCSDL cover short-circuiting, outer block skips, LOCAL restoration, RETURN copyback and first-record jumps. |
 | Guard error locations | [148 observations](error-locations.json) cover 37 expressions in four positions. The [numbered BASIC](error-locations.bas.gz) produces the [3,797 expected bytes](error-output.bin.gz) in both pinned interpreters and both UBSan-generated profiles. |
 | Subroutine return | [Independent observations](subroutine-oracles.json) of 22 fixtures cover wrong-frame ENDPROC and FN results, error locations, handler selection and binding restoration. |
-| Windows checkout on #82 | All [27 original jobs](pr82-original-jobs.json) identify test-merge `2de4b6aa`. Both Windows native C runs failed at source-file equality. The remaining 25 jobs succeeded. Commit `111c2feb` sets LF checkout for 14 compact C adapters. Fresh autocrlf checkouts verified the repair on Linux and exercised the 256-byte stream test. |
+| Windows checkout on #82 | All [27 original jobs](pr82-original-jobs.json) identify test-merge `2de4b6aa`. Both Windows native C runs failed at source-file equality. The remaining 25 jobs succeeded. Commit `111c2feb` sets LF checkout for 14 compact C adapters. Clean Linux checkouts with autocrlf enabled [reproduced the failure](windows-autocrlf-before.log.gz) and [exercised the 256-byte stream test](windows-autocrlf-after.log.gz) after the repair. |
 
-The guard truth and error-location matrices were first run at the guard
-checkpoint. Further subroutine probes exposed an earlier defect shared with
+The guard and error-location matrices were replayed on the corrected source at
+`e2d54046`. Further subroutine probes exposed an earlier defect shared with
 ordinary inline IF. Both interpreters report error 13 at the actual ENDPROC
 when a GOSUB in that invocation is still active. The implementation also
 preserves error 7 for a completed FN result in the wrong frame, and the
 original expression error when evaluation fails first. The generated-WASM
 matrix includes an application that handles the error locally, then
 successfully copies a RETURN parameter back to its caller.
+
+The [catalog run](catalog.json) at `e2d54046` checked the 37 accepted fixture
+programs across 37 routes. Full C99 profiles produced 814 C outputs. All 555
+compact attempts refused the unsupported procedure/function profile. The same
+run compared 101 earlier block/inline cases with the #82 repair. All 3,737
+emission or refusal outcomes matched, including diagnostic locations and text.
+
+The [targeted RETURN experiment](targeted-return-contexts.json) ran 48 contexts
+on each pinned interpreter. [24 contexts diverged](targeted-return-summary.json)
+after reaching the target. The compiler records the native/extended profile
+boundary in its diagnostic. The [allocation replay](ownership.json) caught
+one abandoned dynamic string per active CASE on the wrong return path. The
+repaired generated C kept identical live allocation counts after one and
+25 invocations in all 18 comparisons across the two numeric profiles.
 
 The candidate includes #80, #81 and #82. Integration requires all 27
 selected jobs on the current head and current main under the repository's

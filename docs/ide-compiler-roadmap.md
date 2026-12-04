@@ -251,6 +251,11 @@ covers SDLIDE's four predicates before the join and three after it. The first
 false result skips all remaining guards on both records. Seven true results
 return from the procedure. Qualification covers all six split positions,
 error cursors, LOCAL restoration, RETURN copyback and partial-record jumps.
+A pending procedure-local GOSUB exposed incorrect routine exits. Wrong-frame
+ENDPROC and FN results now preserve their errors, scope and retained values.
+Native-targeted RETURN inside a PROC/FN, or under nested top-level GOSUBs,
+remains open because the native x64 and WASM interpreters diverge after a
+successful transfer. See the [profile comparison](../validation/ide-chained-if-20261204/targeted-return-summary.json).
 Other continued control statements retain their separate physical-record rules.
 
 Implement ON CLOSE/TIME/MOVE/MOUSE/SYS against a declared event-provider

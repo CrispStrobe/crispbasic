@@ -1307,6 +1307,16 @@ GOSUB depth. A global handler takes control with no pending subroutines.
 [Interpreter examples](tests/compiler-gosub-return-cases.mjs) cover early and
 terminating ENDPROC, FN result evaluation, handler selection and copyback.
 
+The optional line target on RETURN has a separate profile boundary. Native
+x64 BBCSDL and WASM BBCSDL can both reach the specified line with different
+remaining procedure or subroutine frames. The binary64 profile follows the
+WASM behavior. In native-bbcsdl and extended profiles, a targeted RETURN in
+a PROC/FN raises a compile-time `unsupported-jump`. At top level with more
+than one pending GOSUB, the generated program terminates with a source-line
+`unsupported-jump` before evaluating the target expression. A single
+top-level GOSUB can still use a targeted RETURN. Ordinary RETURN retains its
+subroutine behavior. [Observed target and frame combinations](validation/ide-chained-if-20261204/targeted-return-summary.json).
+
 This form requires a leading IF, exactly one join, and ENDPROC as the sole
 body. THEN, ELSE, colon-separated statements, a split inside a predicate,
 and additional joins are outside this form. A user-defined PROC continues to
