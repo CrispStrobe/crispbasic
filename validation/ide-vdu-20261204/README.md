@@ -130,6 +130,25 @@ profile 1, `native-bbcsdl` numbers).
   edges, read-only clipboard text, `SDL_free`, overlap refusal), compile
   shape and refusals.
 
+- **Suites on the rebased head** (onto `work/ide-escape-20261204` 89a030a):
+  `test:compiler` is green except two RP2040 and cross-build tests. Those
+  need an `arm-none-eabi` newlib that this machine does not have, and they
+  fail the same way without this change. Three `native-sdl-graphics` tests
+  failed when the whole suite ran in parallel, because each compares
+  temporary-directory listings and the parallel run left extra ones behind.
+  Run serially, `native-sdl-graphics`, `native-sdl-vdu` and `native-sdl-sys`
+  pass 16/16. `struct-core` expectations were updated: a struct value and
+  `DIM(s{})` now compile under profile 1, and every other profile refuses
+  them with `unsupported-memory-profile`.
+- **Not run:** the browser suite. Operations 50–53 and `SYS` exist only on
+  the native pipe, and the browser pack does not offer them.
+- **IDE audit** (`ide-audit.json`): the first native refusals are SDLIDE
+  137 (`EVAL`) and TouchIDE 34 (`INSTALL` library loading). TouchIDE 13
+  (`SYS "SDL_PushEvent", ev{}`) is no longer a refusal: the structure goes
+  through the renderer, with operation 52 carrying the bytes in and
+  operation 51 carrying them back. No new operation-22 sub-operation is
+  needed.
+
 ## Inventory (`--primary-only`, native/native-bbcsdl)
 
 | Program | Base 8276408 | After |
