@@ -11,34 +11,32 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 546 | 326 | 0 |  |
-| wasm32-wasi/binary64 | 990 | 419 | 585 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| native/native-bbcsdl | 508 | 324 | 0 |  |
+| wasm32-wasi/binary64 | 952 | 417 | 585 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
 
-### Compiler refusals on native/native-bbcsdl: 546
+### Compiler refusals on native/native-bbcsdl: 508
 
 | Group | Phase | Count |
 |---|---|---:|
 | system variable read | P20-C2 | 237 |
 | secondary: own DEF was refused | secondary | 80 |
 | indirect PROC/FN call through pointer | P20-C3 | 42 |
-| event handler | P20-C6 | 36 |
 | language form: unsupported-sys-call | unassigned | 35 |
 | system variable assignment | P20-C2 | 25 |
 | interpreter memory / raw layout | P20-C2 | 22 |
 | language form: unsupported-raw-memory | unassigned | 10 |
 | PROC/FN reference as value (callback) | P20-C3 | 9 |
 | language form: unsupported-return-argument | unassigned | 9 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 6 |
 | EVAL | P20-C4 | 5 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
 | whole array as a RETURN integer (array address) | P20-C2 | 5 |
+| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | star command | P20-C5 | 4 |
 | language form: unsupported-return-string-side-effect | unassigned | 4 |
 | indirection operator | P20-C2 | 4 |
 | language form: syntax | unassigned | 3 |
 | CALL/USR | P20-C3 | 2 |
-| secondary: orphaned block keyword | secondary | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 
 #### system variable read (P20-C2): 237
@@ -64,16 +62,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `FN(ptr)(...)` | 39 | dlglib:130:4, dlglib:142:4, dlglib:189:6, dlglib:190:18, dlglib:205:6, dlglib:225:6, dlglib:236:6, dlglib:243:6, dlglib:269:6, dlglib:271:6, dlglib:292:6, dlglib:300:6, dlglib:306:24, dlglib:368:4, dlglib:371:4, dlglib:372:4, dlglib:374:4, dlglib:604:4, dlglib:609:4, dlglib:789:6, dlglib:790:6, dlglib:904:17, dlglib:905:17, dlglib:933:4, dlglib:975:17, dlglib:976:17, dlglib:995:4, dlglib:996:33, dlglib:1007:4, dlglib:1008:33, dlglib:1020:4, dlglib:1068:17, dlglib:1069:17, dlglib:1087:4, dlglib:1200:43, dlglib:1257:4, dlglib:1290:4, dlglib:1306:4, dlglib:1324:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | dlglib:191:39, dlglib:206:39, dlglib:273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
-
-#### event handler (P20-C6): 36
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 14 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4, dlglib:90:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
 
 #### language form: unsupported-sys-call (unassigned): 35
 
@@ -134,12 +122,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `RETURN parameters require an unparenthesized scalar variable or array element` | 9 | dlglib:757:28, dlglib:764:28, dlglib:771:28, dlglib:783:19, dlglib:793:19, dlglib:802:19, dlglib:821:19, dlglib:832:28, dlglib:849:28 | `\  tb.caret%,tb.anchor%,tb.scroll%,tb.focus%,tb.text$)` |
 
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 6 | dlglib:156:16, sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
-
 #### EVAL (P20-C4): 5
 
 | Key | Count | Positions | Example |
@@ -161,6 +143,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `whole arrays require an array parameter` | 5 | 2233:37, 2234:37, 2257:37, 3114:38, 4716:37 | `PROC_setlistboxarray(FontDlg%, 103, style$(), 4)` |
+
+#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
 #### star command (P20-C5): 4
 
@@ -196,17 +184,11 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 2 | 2150:24, 3240:1 | `IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)` |
 
-#### secondary: orphaned block keyword (secondary): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 700:68 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
-#### record/control form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | dlglib:156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | dlglib:156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### language form: unsupported-syntax (unassigned): 1
 
@@ -214,7 +196,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `unsupported expression :` | 1 | sortlib:7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-### Compiler refusals on wasm32-wasi/binary64: 990
+### Compiler refusals on wasm32-wasi/binary64: 952
 
 Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
 
@@ -226,10 +208,9 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | 64-bit integer (%%) on binary64 route | P20-C2 | 121 |
 | language form: unsupported-sys-call | unassigned | 107 |
 | indirect PROC/FN call through pointer | P20-C3 | 42 |
-| event handler | P20-C6 | 36 |
 | secondary: own DEF was refused | secondary | 34 |
 | system variable assignment | P20-C2 | 25 |
-| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 6 |
+| library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
 | EVAL | P20-C4 | 4 |
 | star command | P20-C5 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
@@ -239,10 +220,9 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | CALL/USR | P20-C3 | 2 |
 | indirection operator | P20-C2 | 2 |
 | PROC/FN reference as value (callback) | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 
 #### system variable read (P20-C2): 231
 
@@ -307,16 +287,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `FN(ptr)(...)` | 39 | dlglib:130:4, dlglib:142:4, dlglib:189:6, dlglib:190:18, dlglib:205:6, dlglib:225:6, dlglib:236:6, dlglib:243:6, dlglib:269:6, dlglib:271:6, dlglib:292:6, dlglib:300:6, dlglib:306:24, dlglib:368:4, dlglib:371:4, dlglib:372:4, dlglib:374:4, dlglib:604:4, dlglib:609:4, dlglib:789:6, dlglib:790:6, dlglib:904:17, dlglib:905:17, dlglib:933:4, dlglib:975:17, dlglib:976:17, dlglib:995:4, dlglib:996:33, dlglib:1007:4, dlglib:1008:33, dlglib:1020:4, dlglib:1068:17, dlglib:1069:17, dlglib:1087:4, dlglib:1200:43, dlglib:1257:4, dlglib:1290:4, dlglib:1306:4, dlglib:1324:4 | `IF FN(ctl.handler%%)(dlg.x%,dlg.y%,f%%,DLG_GAINFOCUS,0,0)` |
 | `PROC(ptr)(...)` | 3 | dlglib:191:39, dlglib:206:39, dlglib:273:39 | `IF R% >= &FF00 h%% = FN_getproc(R%) : PROC(^h%%)(D%,ctl.id%)` |
 
-#### event handler (P20-C6): 36
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 14 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4, dlglib:90:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
 #### secondary: own DEF was refused (secondary): 34
 
 | Key | Count | Positions | Example |
@@ -330,11 +300,11 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `@vdu{}` | 22 | 3794:13, 3794:36, 3830:1, 3831:1, 3869:1, 4419:13, 4419:36, 4438:1, 4885:1, 4885:16, 4937:1, dlglib:1369:1, dlglib:1370:1, dlglib:1389:1, script:70:18, script:70:41, script:71:18, script:71:49, script:72:18, script:72:36, script:73:18, script:73:36 | `IF Unicode% @vdu.m.c& OR= &80 ELSE @vdu.m.c& AND= &7F` |
 | `@vdu%` | 3 | 4110:1, 4822:40, 4824:40 | `@vdu%!64 = C%` |
 
-#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 6
+#### library code: line jumps, READ/RESTORE/DATA (P20-C4): 5
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 6 | dlglib:156:16, sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
 #### EVAL (P20-C4): 4
 
@@ -396,12 +366,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
 
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 700:68 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
 #### language form: unsupported-array-initializer (unassigned): 1
 
 | Key | Count | Positions | Example |
@@ -414,11 +378,11 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `statement , is outside the compiled subset` | 1 | 4702:46 | `IF link%% < PAGE OR link%% > HIMEM SYS FNfree, link%%` |
 
-#### record/control form (P20-C6): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | dlglib:156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | dlglib:156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -555,26 +519,24 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 121 | 13 | 0 |  |
-| wasm32-wasi/binary64 | 405 | 36 | 291 |  |
+| native/native-bbcsdl | 112 | 13 | 0 |  |
+| wasm32-wasi/binary64 | 396 | 36 | 291 |  |
 
-### Compiler refusals on native/native-bbcsdl: 121
+### Compiler refusals on native/native-bbcsdl: 112
 
 | Group | Phase | Count |
 |---|---|---:|
 | system variable read | P20-C2 | 63 |
 | system variable assignment | P20-C2 | 23 |
-| record/control form | P20-C6 | 6 |
 | EVAL | P20-C4 | 5 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
-| event handler | P20-C6 | 4 |
 | CHAIN/RUN | P20-C5 | 2 |
 | language form: unsupported-raw-memory | unassigned | 2 |
+| language form: unsupported-restore-local | unassigned | 2 |
 | indirection operator | P20-C2 | 2 |
 | language form: unsupported-sys-call | unassigned | 1 |
 | CALL/USR | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
 
 #### system variable read (P20-C2): 63
@@ -599,12 +561,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
 
-#### record/control form (P20-C6): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-
 #### EVAL (P20-C4): 5
 
 | Key | Count | Positions | Example |
@@ -625,15 +581,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
 
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
-
 #### CHAIN/RUN (P20-C5): 2
 
 | Key | Count | Positions | Example |
@@ -645,6 +592,12 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)` | 2 | 919:17, 919:36 | `PRINT #F%,$(PTR(PROCinit)+1),$(PTR(PROCinit)+1+PTR#F%) : BPUT#F%,0` |
+
+#### language form: unsupported-restore-local (unassigned): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
 
 #### indirection operator (P20-C2): 2
 
@@ -665,19 +618,13 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
 
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 397:59 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-
 #### language form: unsupported-syntax (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `unsupported expression :` | 1 | sortlib:7:27 | `]^P% = p%% : [OPT 0:nop:] : *HEX 32` |
 
-### Compiler refusals on wasm32-wasi/binary64: 405
+### Compiler refusals on wasm32-wasi/binary64: 396
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -687,16 +634,14 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | system variable read | P20-C2 | 61 |
 | language form: unsupported-sys-call | unassigned | 47 |
 | system variable assignment | P20-C2 | 23 |
-| record/control form | P20-C6 | 6 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 5 |
 | library code: line jumps, READ/RESTORE/DATA | P20-C4 | 5 |
-| event handler | P20-C6 | 4 |
 | EVAL | P20-C4 | 4 |
 | language form: unsupported-system-variable | unassigned | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
+| language form: unsupported-restore-local | unassigned | 2 |
 | indirection operator | P20-C2 | 2 |
 | CALL/USR | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 
 #### interpreter memory / raw layout (P20-C2): 110
 
@@ -760,12 +705,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | `@pany%` | 1 | 71:1 | `@pany% = 0` |
 | `@zoom%` | 1 | 72:1 | `@zoom% = &8000` |
 
-#### record/control form (P20-C6): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-
 #### LOCAL/assignment of system variable or indirection (P20-C2): 5
 
 | Key | Count | Positions | Example |
@@ -779,15 +718,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)` | 5 | sortlib:21:1, sortlib:29:1, sortlib:40:1, sortlib:63:1, sortlib:90:1 | `READ a$` |
-
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
 
 #### EVAL (P20-C4): 4
 
@@ -807,6 +737,12 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
+#### language form: unsupported-restore-local (unassigned): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
+
 #### indirection operator (P20-C2): 2
 
 | Key | Count | Positions | Example |
@@ -819,12 +755,6 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 397:59 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1171,10 +1101,10 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 
 | Route | Diagnostics | In linked library code | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---:|---|
-| native/native-bbcsdl | 325 | 0 | 0 |  |
-| wasm32-wasi/binary64 | 358 | 0 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| native/native-bbcsdl | 324 | 0 | 0 |  |
+| wasm32-wasi/binary64 | 357 | 0 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
 
-### Compiler refusals on native/native-bbcsdl: 325
+### Compiler refusals on native/native-bbcsdl: 324
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -1185,8 +1115,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 | language form: unsupported-raw-memory | unassigned | 18 |
 | language form: unsupported-return-argument | unassigned | 9 |
 | system variable assignment | P20-C2 | 3 |
-| event handler | P20-C6 | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
@@ -1239,17 +1168,11 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `@vdu{}` | 3 | 1369:1, 1370:1, 1389:1 | `@vdu.c.x% = (X% + P%) DIV 2` |
 
-#### event handler (P20-C6): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
-
-#### record/control form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 
@@ -1269,7 +1192,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
 
-### Compiler refusals on wasm32-wasi/binary64: 358
+### Compiler refusals on wasm32-wasi/binary64: 357
 
 Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
 
@@ -1282,8 +1205,7 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | secondary: own DEF was refused | secondary | 30 |
 | language form: unsupported-sys-call | unassigned | 17 |
 | system variable assignment | P20-C2 | 3 |
-| event handler | P20-C6 | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
@@ -1340,17 +1262,11 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `@vdu{}` | 3 | 1369:1, 1370:1, 1389:1 | `@vdu.c.x% = (X% + P%) DIV 2` |
 
-#### event handler (P20-C6): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
-
-#### record/control form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 

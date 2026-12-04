@@ -11,16 +11,15 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 502 | 0 |  |
-| wasm32-wasi/binary64 | 865 | 374 |  |
+| native/native-bbcsdl | 466 | 0 |  |
+| wasm32-wasi/binary64 | 829 | 374 |  |
 
-### Compiler refusals on native/native-bbcsdl: 502
+### Compiler refusals on native/native-bbcsdl: 466
 
 | Group | Phase | Count |
 |---|---|---:|
 | library PROC/FN (needs INSTALL) | P20-C4 | 300 |
 | system variable read | P20-C2 | 119 |
-| event handler | P20-C6 | 35 |
 | system variable assignment | P20-C2 | 14 |
 | INSTALL | P20-C4 | 6 |
 | language form: unsupported-sys-call | unassigned | 6 |
@@ -31,7 +30,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | CALL/USR | P20-C3 | 2 |
 | language form: syntax | unassigned | 2 |
 | PROC/FN reference as value (callback) | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 
 #### library PROC/FN (needs INSTALL) (P20-C4): 300
 
@@ -91,16 +89,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `@vdu{}` | 8 | 898:29, 900:23, 1007:14, 4884:17, 4936:13, 4938:17, 4938:44, 4939:13 | `WHEN 154: PROCcontextmenu(2*@vdu.c.x%, 2*(@vdu%!212-@vdu.c.y%)-@vdu%!220) : REM F10` |
 | `@size{}` | 7 | 2654:14, 2654:32, 2655:14, 2655:32, 2682:12, 2693:15, 2693:29 | `IF V% + P% > @size.x% * 2 V% = @size.x% * 2 - P%` |
 | `@char{}` | 6 | 2653:45, 2657:21, 2673:43, 2683:24, 2692:22, 4902:17 | `t$ = " " + t$ + " " : P% = WIDTH(t$) : H% = @char.y% * 3` |
-
-#### event handler (P20-C6): 35
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 13 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
 
 #### system variable assignment (P20-C2): 14
 
@@ -176,13 +164,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
 
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 700:68 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
-### Compiler refusals on wasm32-wasi/binary64: 865
+### Compiler refusals on wasm32-wasi/binary64: 829
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -192,7 +174,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | interpreter memory / raw layout | P20-C2 | 89 |
 | 64-bit integer (%%) on binary64 route | P20-C2 | 66 |
 | language form: unsupported-sys-call | unassigned | 61 |
-| event handler | P20-C6 | 35 |
 | system variable assignment | P20-C2 | 14 |
 | INSTALL | P20-C4 | 6 |
 | EVAL | P20-C4 | 4 |
@@ -201,7 +182,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | LOCAL/assignment of system variable or indirection | P20-C2 | 2 |
 | language form: syntax | unassigned | 2 |
 | PROC/FN reference as value (callback) | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 | language form: unsupported-system-variable | unassigned | 1 |
 | language form: unsupported-array-initializer | unassigned | 1 |
 | language form: unsupported-syntax | unassigned | 1 |
@@ -307,16 +287,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 61 | 41:1, 42:1, 47:1, 49:1, 50:1, 60:1, 164:1, 166:1, 461:10, 478:10, 1270:14, 1288:10, 1289:14, 1569:1, 1614:1, 1616:1, 1683:1, 1684:1, 1685:1, 1686:1, 1687:1, 1688:1, 1689:1, 1690:1, 1692:1, 1705:1, 1706:1, 1708:1, 1709:1, 1711:1, 1713:1, 1715:1, 1717:1, 1720:1, 1995:1, 3396:1, 3398:1, 3454:1, 3464:1, 3468:1, 3470:1, 3472:1, 3474:1, 3482:1, 3484:1, 4620:1, 4801:21, 4805:1, 4806:1, 4810:21, 4814:1, 4815:1, 4883:10, 4883:61, 4884:60, 4936:22, 4938:26, 4939:22, 4940:10, 4940:61, 4941:10 | `SYS "SetWindowText", @hwnd%, Title$` |
 
-#### event handler (P20-C6): 35
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON TIME` | 17 | 703:4, 1034:4, 1284:4, 1660:4, 1836:4, 1944:4, 2007:4, 2225:4, 2306:4, 2544:4, 2705:4, 2873:4, 3027:4, 3501:4, 3773:4, 4540:4, 4878:4 | `ON TIME PROCtimer(FALSE) : RETURN` |
-| `ON MOUSE` | 13 | 704:4, 1285:4, 1837:4, 1945:4, 2008:4, 2226:4, 2307:4, 2545:4, 2706:4, 2874:4, 3028:4, 4542:4, 4879:4 | `ON MOUSE PROCmouse(@wparam%, @lparam%) : RETURN` |
-| `ON MOVE` | 2 | 702:4, 4541:4 | `ON MOVE PROCmove(@msg%, @wparam%, @lparam%) : RETURN` |
-| `ON SYS` | 2 | 705:4, 4539:4 | `ON SYS PROCscroll(@lparam%) : RETURN` |
-| `ON CLOSE` | 1 | 700:4 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
-
 #### system variable assignment (P20-C2): 14
 
 | Key | Count | Positions | Example |
@@ -372,12 +342,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `PROClistclick(` | 1 | 383:25 | `IDlistbox% = FN_setproc(PROClistclick())` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 700:68 | `ON CLOSE IF @lparam%=0 IF FNoktoditch IF FNexit PROCcleanup : QUIT ELSE RETURN` |
 
 #### language form: unsupported-system-variable (unassigned): 1
 
@@ -532,26 +496,24 @@ Line:column positions are physical lines of the decoded locked sources (library 
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 127 | 0 |  |
-| wasm32-wasi/binary64 | 387 | 266 |  |
+| native/native-bbcsdl | 118 | 0 |  |
+| wasm32-wasi/binary64 | 378 | 266 |  |
 
-### Compiler refusals on native/native-bbcsdl: 127
+### Compiler refusals on native/native-bbcsdl: 118
 
 | Group | Phase | Count |
 |---|---|---:|
 | system variable read | P20-C2 | 60 |
 | system variable assignment | P20-C2 | 23 |
 | library PROC/FN (needs INSTALL) | P20-C4 | 17 |
-| record/control form | P20-C6 | 6 |
-| event handler | P20-C6 | 4 |
 | EVAL | P20-C4 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | INSTALL | P20-C4 | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
 | language form: unsupported-raw-memory | unassigned | 2 |
+| language form: unsupported-restore-local | unassigned | 2 |
 | language form: unsupported-sys-call | unassigned | 1 |
 | CALL/USR | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 
 #### system variable read (P20-C2): 60
 
@@ -582,21 +544,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_instrr [stringlib]` | 5 | 339:6, 340:16, 960:6, 961:9, 962:9 | `F% = FN_instrr(LEFT$(dir$), "/", 0)` |
 | `FN_trim [stringlib]` | 4 | 300:13, 1416:10, 1435:6, 2304:54 | `name$(N%) = FN_trim(name$(N%))` |
 | `FN_sortinit [sortlib]` | 1 | 36:10 | `Sort%% = FN_sortinit(0,0)` |
-
-#### record/control form (P20-C6): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
 
 #### EVAL (P20-C4): 4
 
@@ -630,6 +577,12 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)` | 2 | 919:17, 919:36 | `PRINT #F%,$(PTR(PROCinit)+1),$(PTR(PROCinit)+1+PTR#F%) : BPUT#F%,0` |
 
+#### language form: unsupported-restore-local (unassigned): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
+
 #### language form: unsupported-sys-call (unassigned): 1
 
 | Key | Count | Positions | Example |
@@ -642,13 +595,7 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
 
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 397:59 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-
-### Compiler refusals on wasm32-wasi/binary64: 387
+### Compiler refusals on wasm32-wasi/binary64: 378
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -659,15 +606,13 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | language form: unsupported-sys-call | unassigned | 47 |
 | system variable assignment | P20-C2 | 23 |
 | library PROC/FN (needs INSTALL) | P20-C4 | 16 |
-| record/control form | P20-C6 | 6 |
-| event handler | P20-C6 | 4 |
 | EVAL | P20-C4 | 4 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 4 |
 | INSTALL | P20-C4 | 2 |
 | language form: unsupported-system-variable | unassigned | 2 |
 | CHAIN/RUN | P20-C5 | 2 |
+| language form: unsupported-restore-local | unassigned | 2 |
 | CALL/USR | P20-C3 | 1 |
-| secondary: orphaned block keyword | secondary | 1 |
 
 #### interpreter memory / raw layout (P20-C2): 95
 
@@ -737,21 +682,6 @@ Line:column positions are physical lines of the decoded locked sources (library 
 | `FN_instrr [stringlib]` | 5 | 339:6, 340:16, 960:6, 961:9, 962:9 | `F% = FN_instrr(LEFT$(dir$), "/", 0)` |
 | `FN_trim [stringlib]` | 4 | 300:13, 1416:10, 1435:6, 2304:54 | `name$(N%) = FN_trim(name$(N%))` |
 
-#### record/control form (P20-C6): 6
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 6 | 425:35, 1452:54, 1965:52, 2017:49, 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR<>17 RESTORE LOCAL : ERROR ERR, REPORT$ ELSE \` |
-
-#### event handler (P20-C6): 4
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `ON CLOSE` | 1 | 397:4 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
-| `ON MOVE` | 1 | 32:4 | `ON MOVE Reset% OR= @msg% == 5 : RETURN` |
-| `ON SYS` | 1 | 31:4 | `ON SYS Zoom% += @wparam% : RETURN` |
-| `ON TIME` | 1 | 125:4 | `ON TIME PROCtimer : RETURN` |
-
 #### EVAL (P20-C4): 4
 
 | Key | Count | Positions | Example |
@@ -784,17 +714,17 @@ Line:column positions are physical lines of the decoded locked sources (library 
 |---|---:|---|---|
 | `CHAIN` | 2 | 358:24, 928:20 | `CLOSE #0 : TRACE OFF : CHAIN dir$ + file$` |
 
+#### language form: unsupported-restore-local (unassigned): 2
+
+| Key | Count | Positions | Example |
+|---|---:|---|---|
+| `RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset` | 2 | 2084:52, 2175:52 | `ON ERROR LOCAL IF ERR=17 THEN = FALSE ELSE RESTORE LOCAL : ERROR ERR,REPORT$` |
+
 #### CALL/USR (P20-C3): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
 | `CALL` | 1 | 327:1 | `CALL Sort%%, type&(1), name$(1)` |
-
-#### secondary: orphaned block keyword (secondary): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `statement ELSE is outside the compiled subset` | 1 | 397:59 | `ON CLOSE LOCAL IF FNsafetoexit(changed%, undolevel%) QUIT ELSE \` |
 
 ### Lexical occurrences (all, independent of the compiler)
 
@@ -1141,10 +1071,10 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 
 | Route | Diagnostics | Not on native | Fatal (stops recovery) |
 |---|---:|---:|---|
-| native/native-bbcsdl | 360 | 0 |  |
-| wasm32-wasi/binary64 | 402 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
+| native/native-bbcsdl | 359 | 0 |  |
+| wasm32-wasi/binary64 | 401 | 157 | 494:39 target-precision: 64-bit integer variables are not yet supported by the binary64 target profile |
 
-### Compiler refusals on native/native-bbcsdl: 360
+### Compiler refusals on native/native-bbcsdl: 359
 
 | Group | Phase | Count |
 |---|---|---:|
@@ -1155,8 +1085,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 | system variable assignment | P20-C2 | 24 |
 | name with @ suffix (library-private names) | P20-C4 | 23 |
 | language form: unsupported-raw-memory | unassigned | 18 |
-| event handler | P20-C6 | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
@@ -1210,17 +1139,11 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `^PROC and ^FN addresses are code addresses; they need native-call support (P20-C3)` | 18 | 394:21, 487:21, 503:21, 552:21, 571:21, 694:18, 744:17, 878:17, 954:17, 1040:17, 1107:17, 1149:17, 1596:17, 1709:21, 1723:21, 1745:17, 1756:17, 1769:17 | `IF ctl.handler%% = ^FN_textbox@dlg() IF NOT ctl.focus% ctl.caret% = LEN(t$)` |
 
-#### event handler (P20-C6): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
-
-#### record/control form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 
@@ -1240,7 +1163,7 @@ Fatal: 29:15 `target-precision` 64-bit integer variables are not yet supported b
 |---|---:|---|---|
 | `ENDPROC outside PROC` | 1 | 1571:52 | `DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC` |
 
-### Compiler refusals on wasm32-wasi/binary64: 402
+### Compiler refusals on wasm32-wasi/binary64: 401
 
 Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported by the binary64 target profile
 
@@ -1254,8 +1177,7 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 | system variable assignment | P20-C2 | 24 |
 | name with @ suffix (library-private names) | P20-C4 | 23 |
 | language form: unsupported-sys-call | unassigned | 17 |
-| event handler | P20-C6 | 1 |
-| record/control form | P20-C6 | 1 |
+| language form: unsupported-restore-local | unassigned | 1 |
 | LOCAL/assignment of system variable or indirection | P20-C2 | 1 |
 | language form: syntax | unassigned | 1 |
 | secondary: orphaned block keyword | secondary | 1 |
@@ -1319,17 +1241,11 @@ Fatal: 494:39 `target-precision` 64-bit integer variables are not yet supported 
 |---|---:|---|---|
 | `SYS needs the native SDL provider; wasm32-wasi has no SYS provider` | 17 | 95:22, 95:63, 1399:1, 1400:1, 1402:1, 1404:1, 1406:1, 1408:1, 1411:1, 1419:1, 1420:1, 1421:1, 1422:1, 1423:1, 1424:1, 1425:1, 1427:1 | `IF INKEY(-256) = &57 SYS "QueryPerformanceCounter", ^f%% ELSE SYS "SDL_GetPerformanceCount` |
 
-#### event handler (P20-C6): 1
+#### language form: unsupported-restore-local (unassigned): 1
 
 | Key | Count | Positions | Example |
 |---|---:|---|---|
-| `ON MOUSE` | 1 | 90:4 | `ON MOUSE LOCAL click%() = @msg%,@wparam%,@lparam% : RETURN` |
-
-#### record/control form (P20-C6): 1
-
-| Key | Count | Positions | Example |
-|---|---:|---|---|
-| `unsupported expression LOCAL` | 1 | 156:24 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
+| `RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list` | 1 | 156:16 | `ON ERROR LOCAL RESTORE LOCAL : OSCLI "REFRESH ON" : ERROR ERR,REPORT$ + LEFT$(" at line " ` |
 
 #### LOCAL/assignment of system variable or indirection (P20-C2): 1
 

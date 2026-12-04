@@ -6,7 +6,8 @@ script, sortlib, stringlib and utf8lib. Before this branch every call into
 them was refused as an undefined PROC/FN. The compiler now links INSTALLed
 libraries statically, following the reference's INSTALL contract.
 
-Branch `work/ide-libs-20261204`, based on `work/ide-integrate-20261204`.
+Branch `work/ide-libs-20261204`, rebased onto `work/ide-integrate-20261204`
+at 37b0113 (which includes the events merge).
 
 ## Reference behaviour (BBCSDL bbexec.c `TINSTALL`, `procfn`, `defscan`; bbmain.c `setup`, `report`)
 
@@ -144,15 +145,15 @@ SDLIDE's native route now stops at 137:27 (EVAL), past all six INSTALLs.
 
 ## Inventory before and after (`--primary-only`)
 
-`inventory-before/` is the merged integrate head without linkage, and
-`inventory/` is this branch. The "own" column counts the IDE's own
+`inventory-before/` is integrate head 37b0113, without linkage, and
+`inventory/` is this branch on top of it. The "own" column counts the IDE's own
 diagnostics. Linked diagnostics are diagnostics inside library code the IDE
 reaches, attributed to that library.
 
 | Program | native-bbcsdl before | after: own + linked | wasm32-wasi/binary64 before | after: own + linked |
 |---|---:|---:|---:|---:|
-| SDLIDE | 502 | 220 + 326 (dlglib 265, script 48, sortlib 13) | 865 | 571 + 419 |
-| TouchIDE | 127 | 108 + 13 (sortlib) | 387 | 369 + 36 |
+| SDLIDE | 466 | 184 + 324 (dlglib 263, script 48, sortlib 13) | 829 | 535 + 417 |
+| TouchIDE | 118 | 99 + 13 (sortlib) | 378 | 360 + 36 |
 
 The higher totals in the after column are not new failures. Library bodies
 were invisible before linkage and are now compiled and counted.
@@ -161,7 +162,7 @@ Library calls refused as undefined (native):
 
 | Library | SDLIDE before | SDLIDE after | TouchIDE before | TouchIDE after |
 |---|---:|---:|---:|---:|
-| dlglib | 265 | 7 (`PROC_setptr`, whose own DEF is refused) | — | — |
+| dlglib | 265 | 0 (7 `PROC_setptr` calls remain as secondary, because its own DEF is refused) | — | — |
 | stringlib | 25 | 0 | 16 | 0 |
 | utf8lib | 5 | 0 | — | — |
 | script | 4 | 0 | — | — |
@@ -178,7 +179,7 @@ include their own top-level code):
 | stringlib | 3 / 15 | 3 / 15 |
 | sortlib | 8 / 25 | 8 / 25 |
 | script | 54 / 79 | 48 / 73 (`@` names: 2 → 0) |
-| dlglib | 360 / 402 | 325 / 358 (`@` names: 23 → 0) |
+| dlglib | 359 / 401 | 324 / 357 (`@` names: 23 → 0) |
 
 The stringlib, utf8lib and fnusing code the IDEs reach compiles with zero
 refusals on the native route.
@@ -198,7 +199,7 @@ refusals on the native route.
   1852, 1952, 2015, 2259, 2320, 2548, 3065 and 4932, nine in all.
 - **A whole array passed to a RETURN integer** (`PROC_setlistboxarray`): 5
   uses.
-- **dlglib.** 265 diagnostics remain in the linked code: system variables
+- **dlglib.** 263 diagnostics remain in the linked code: system variables
   (@vdu%, @hwnd% …), raw memory, `RETURN d{}`, and indirect calls. These
   depend on W1b/W3/W4.
 - **script.** 29 SYS calls remain.

@@ -22,7 +22,7 @@
   },
   {
    "path": "src/compiler/index.mjs",
-   "sha256": "a1cef3cdebd56a2e4fefafaf306d99f8d1055e61b66e7e700bd5cbfd9d626169"
+   "sha256": "6d66c98e71b547ed47cc260731d4e76f1912f2b57b08ab0d23b9e0a4e040bc4c"
   },
   {
    "path": "src/detokenize.mjs",
@@ -138,8 +138,8 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 546,
-     "inLinkedLibraries": 326,
+     "diagnostics": 508,
+     "inLinkedLibraries": 324,
      "fatal": null,
      "maskedRecords": 0,
      "notOnNative": 0,
@@ -148,8 +148,8 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 990,
-     "inLinkedLibraries": 419,
+     "diagnostics": 952,
+     "inLinkedLibraries": 417,
      "fatal": {
       "stage": "fatal",
       "code": "target-precision",
@@ -273,79 +273,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 700,
-       "column": 4,
-       "basicLine": 700,
-       "group": "event handler",
-       "key": "ON CLOSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "statement ELSE is outside the compiled subset",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 700,
-       "column": 68,
-       "basicLine": 700,
-       "group": "secondary: orphaned block keyword",
-       "key": "statement ELSE is outside the compiled subset",
-       "phase": "secondary",
-       "secondary": true
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 702,
-       "column": 4,
-       "basicLine": 702,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 703,
-       "column": 4,
-       "basicLine": 703,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 704,
-       "column": 4,
-       "basicLine": 704,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 705,
-       "column": 4,
-       "basicLine": 705,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -517,18 +444,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1034,
-       "column": 4,
-       "basicLine": 1034,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -577,30 +492,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1284,
-       "column": 4,
-       "basicLine": 1284,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1285,
-       "column": 4,
-       "basicLine": 1285,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-os-command",
        "message": "OS command *RUN launches a host process; it is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -637,18 +528,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1660,
-       "column": 4,
-       "basicLine": 1660,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-syntax",
        "message": "expected a static variable name",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -682,30 +561,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1836,
-       "column": 4,
-       "basicLine": 1836,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1837,
-       "column": 4,
-       "basicLine": 1837,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -757,30 +612,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1944,
-       "column": 4,
-       "basicLine": 1944,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1945,
-       "column": 4,
-       "basicLine": 1945,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -814,30 +645,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2007,
-       "column": 4,
-       "basicLine": 2007,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2008,
-       "column": 4,
-       "basicLine": 2008,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -898,30 +705,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2225,
-       "column": 4,
-       "basicLine": 2225,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2226,
-       "column": 4,
-       "basicLine": 2226,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -1009,30 +792,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2306,
-       "column": 4,
-       "basicLine": 2306,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2307,
-       "column": 4,
-       "basicLine": 2307,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -1078,30 +837,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2544,
-       "column": 4,
-       "basicLine": 2544,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2545,
-       "column": 4,
-       "basicLine": 2545,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "generate",
@@ -1285,30 +1020,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2705,
-       "column": 4,
-       "basicLine": 2705,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2706,
-       "column": 4,
-       "basicLine": 2706,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -1489,30 +1200,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2873,
-       "column": 4,
-       "basicLine": 2873,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2874,
-       "column": 4,
-       "basicLine": 2874,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -1558,30 +1245,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3027,
-       "column": 4,
-       "basicLine": 3027,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3028,
-       "column": 4,
-       "basicLine": 3028,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -1705,18 +1368,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3501,
-       "column": 4,
-       "basicLine": 3501,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-syntax",
        "message": "expected a static variable name",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -1786,18 +1437,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3773,
-       "column": 4,
-       "basicLine": 3773,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -2233,54 +1872,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4539,
-       "column": 4,
-       "basicLine": 4539,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4540,
-       "column": 4,
-       "basicLine": 4540,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4541,
-       "column": 4,
-       "basicLine": 4541,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4542,
-       "column": 4,
-       "basicLine": 4542,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "forbidden-feature",
        "message": "DIM(struct{}) raw byte-size layout is unsupported",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -2612,30 +2203,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4878,
-       "column": 4,
-       "basicLine": 4878,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4879,
-       "column": 4,
-       "basicLine": 4879,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-syntax",
        "message": "expected a static variable name",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -2946,19 +2513,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "lib/dlglib.bbc",
-       "line": 90,
-       "column": 4,
-       "basicLine": 0,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @char is outside the compiled subset",
        "filename": "lib/dlglib.bbc",
@@ -3106,29 +2660,16 @@
        "linkedLibrary": "dlglib"
       },
       {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
+       "stage": "generate",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
        "filename": "lib/dlglib.bbc",
        "line": 156,
        "column": 16,
        "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 24,
-       "basicLine": 0,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6",
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
+       "phase": "unassigned",
        "linkedLibrary": "dlglib"
       },
       {
@@ -7635,104 +7176,6 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
-       "count": 36,
-       "keys": [
-        {
-         "key": "ON TIME",
-         "count": 17,
-         "lines": [
-          "703:4",
-          "1034:4",
-          "1284:4",
-          "1660:4",
-          "1836:4",
-          "1944:4",
-          "2007:4",
-          "2225:4",
-          "2306:4",
-          "2544:4",
-          "2705:4",
-          "2873:4",
-          "3027:4",
-          "3501:4",
-          "3773:4",
-          "4540:4",
-          "4878:4"
-         ],
-         "example": {
-          "line": 703,
-          "code": "unsupported-event-handler",
-          "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOUSE",
-         "count": 14,
-         "lines": [
-          "704:4",
-          "1285:4",
-          "1837:4",
-          "1945:4",
-          "2008:4",
-          "2226:4",
-          "2307:4",
-          "2545:4",
-          "2706:4",
-          "2874:4",
-          "3028:4",
-          "4542:4",
-          "4879:4",
-          "dlglib:90:4"
-         ],
-         "example": {
-          "line": 704,
-          "code": "unsupported-event-handler",
-          "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOVE",
-         "count": 2,
-         "lines": [
-          "702:4",
-          "4541:4"
-         ],
-         "example": {
-          "line": 702,
-          "code": "unsupported-event-handler",
-          "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON SYS",
-         "count": 2,
-         "lines": [
-          "705:4",
-          "4539:4"
-         ],
-         "example": {
-          "line": 705,
-          "code": "unsupported-event-handler",
-          "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON CLOSE",
-         "count": 1,
-         "lines": [
-          "700:4"
-         ],
-         "example": {
-          "line": 700,
-          "code": "unsupported-event-handler",
-          "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: unsupported-sys-call",
        "phase": "unassigned",
        "count": 35,
@@ -8219,31 +7662,6 @@
        ]
       },
       {
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "phase": "P20-C4",
-       "count": 6,
-       "keys": [
-        {
-         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 6,
-         "lines": [
-          "dlglib:156:16",
-          "sortlib:21:1",
-          "sortlib:29:1",
-          "sortlib:40:1",
-          "sortlib:63:1",
-          "sortlib:90:1"
-         ],
-         "example": {
-          "line": 156,
-          "code": "unsupported-library-form",
-          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "dlglib"
-         }
-        }
-       ]
-      },
-      {
        "group": "EVAL",
        "phase": "P20-C4",
        "count": 5,
@@ -8354,6 +7772,30 @@
           "line": 2233,
           "code": "unsupported-array-argument",
           "message": "whole arrays require an array parameter"
+         }
+        }
+       ]
+      },
+      {
+       "group": "library code: line jumps, READ/RESTORE/DATA",
+       "phase": "P20-C4",
+       "count": 5,
+       "keys": [
+        {
+         "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
+         "count": 5,
+         "lines": [
+          "sortlib:21:1",
+          "sortlib:29:1",
+          "sortlib:40:1",
+          "sortlib:63:1",
+          "sortlib:90:1"
+         ],
+         "example": {
+          "line": 21,
+          "code": "unsupported-library-form",
+          "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
+          "library": "sortlib"
          }
         }
        ]
@@ -8514,39 +7956,20 @@
        ]
       },
       {
-       "group": "secondary: orphaned block keyword",
-       "phase": "secondary",
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
        "count": 1,
        "keys": [
         {
-         "key": "statement ELSE is outside the compiled subset",
+         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
          "count": 1,
          "lines": [
-          "700:68"
-         ],
-         "example": {
-          "line": 700,
-          "code": "unsupported-syntax",
-          "message": "statement ELSE is outside the compiled subset"
-         }
-        }
-       ]
-      },
-      {
-       "group": "record/control form",
-       "phase": "P20-C6",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression LOCAL",
-         "count": 1,
-         "lines": [
-          "dlglib:156:24"
+          "dlglib:156:16"
          ],
          "example": {
           "line": 156,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL",
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
           "library": "dlglib"
          }
         }
@@ -9072,79 +8495,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 700,
-       "column": 4,
-       "basicLine": 700,
-       "group": "event handler",
-       "key": "ON CLOSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "statement ELSE is outside the compiled subset",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 700,
-       "column": 68,
-       "basicLine": 700,
-       "group": "secondary: orphaned block keyword",
-       "key": "statement ELSE is outside the compiled subset",
-       "phase": "secondary",
-       "secondary": true
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 702,
-       "column": 4,
-       "basicLine": 702,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 703,
-       "column": 4,
-       "basicLine": 703,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 704,
-       "column": 4,
-       "basicLine": 704,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 705,
-       "column": 4,
-       "basicLine": 705,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -9325,18 +8675,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1034,
-       "column": 4,
-       "basicLine": 1034,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -9478,30 +8816,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1284,
-       "column": 4,
-       "basicLine": 1284,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1285,
-       "column": 4,
-       "basicLine": 1285,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -9886,18 +9200,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1660,
-       "column": 4,
-       "basicLine": 1660,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -10477,30 +9779,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1836,
-       "column": 4,
-       "basicLine": 1836,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1837,
-       "column": 4,
-       "basicLine": 1837,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -10534,30 +9812,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1944,
-       "column": 4,
-       "basicLine": 1944,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 1945,
-       "column": 4,
-       "basicLine": 1945,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -10666,30 +9920,6 @@
        "group": "64-bit integer (%%) on binary64 route",
        "key": "64-bit integer variables are not yet supported by the binary64 target profile",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2007,
-       "column": 4,
-       "basicLine": 2007,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2008,
-       "column": 4,
-       "basicLine": 2008,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -10897,30 +10127,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2225,
-       "column": 4,
-       "basicLine": 2225,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2226,
-       "column": 4,
-       "basicLine": 2226,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -10954,30 +10160,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2306,
-       "column": 4,
-       "basicLine": 2306,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2307,
-       "column": 4,
-       "basicLine": 2307,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -11245,30 +10427,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2544,
-       "column": 4,
-       "basicLine": 2544,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2545,
-       "column": 4,
-       "basicLine": 2545,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -11434,30 +10592,6 @@
        "group": "system variable read",
        "key": "@size{}",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2705,
-       "column": 4,
-       "basicLine": 2705,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2706,
-       "column": 4,
-       "basicLine": 2706,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -11641,30 +10775,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2873,
-       "column": 4,
-       "basicLine": 2873,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 2874,
-       "column": 4,
-       "basicLine": 2874,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -11710,30 +10820,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3027,
-       "column": 4,
-       "basicLine": 3027,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3028,
-       "column": 4,
-       "basicLine": 3028,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -12058,18 +11144,6 @@
        "group": "file I/O",
        "key": "OPENIN",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3501,
-       "column": 4,
-       "basicLine": 3501,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -12742,18 +11816,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 3773,
-       "column": 4,
-       "basicLine": 3773,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -14101,54 +13163,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4539,
-       "column": 4,
-       "basicLine": 4539,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4540,
-       "column": 4,
-       "basicLine": 4540,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4541,
-       "column": 4,
-       "basicLine": 4541,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4542,
-       "column": 4,
-       "basicLine": 4542,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-file-io",
        "message": "file I/O is outside the compiled subset; use the interpreter or bundle",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -15188,30 +14202,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4878,
-       "column": 4,
-       "basicLine": 4878,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/SDLIDE.bbc",
-       "line": 4879,
-       "column": 4,
-       "basicLine": 4879,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-syntax",
        "message": "expected a static variable name",
        "filename": "examples/tools/SDLIDE.bbc",
@@ -15623,19 +14613,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "lib/dlglib.bbc",
-       "line": 90,
-       "column": 4,
-       "basicLine": 0,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @char is outside the compiled subset",
        "filename": "lib/dlglib.bbc",
@@ -15963,29 +14940,16 @@
        "linkedLibrary": "dlglib"
       },
       {
-       "stage": "parse",
-       "code": "unsupported-library-form",
-       "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
+       "stage": "generate",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
        "filename": "lib/dlglib.bbc",
        "line": 156,
        "column": 16,
        "basicLine": 0,
-       "group": "library code: line jumps, READ/RESTORE/DATA",
-       "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-       "phase": "P20-C4",
-       "linkedLibrary": "dlglib"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "lib/dlglib.bbc",
-       "line": 156,
-       "column": 24,
-       "basicLine": 0,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6",
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
+       "phase": "unassigned",
        "linkedLibrary": "dlglib"
       },
       {
@@ -22196,104 +21160,6 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
-       "count": 36,
-       "keys": [
-        {
-         "key": "ON TIME",
-         "count": 17,
-         "lines": [
-          "703:4",
-          "1034:4",
-          "1284:4",
-          "1660:4",
-          "1836:4",
-          "1944:4",
-          "2007:4",
-          "2225:4",
-          "2306:4",
-          "2544:4",
-          "2705:4",
-          "2873:4",
-          "3027:4",
-          "3501:4",
-          "3773:4",
-          "4540:4",
-          "4878:4"
-         ],
-         "example": {
-          "line": 703,
-          "code": "unsupported-event-handler",
-          "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOUSE",
-         "count": 14,
-         "lines": [
-          "704:4",
-          "1285:4",
-          "1837:4",
-          "1945:4",
-          "2008:4",
-          "2226:4",
-          "2307:4",
-          "2545:4",
-          "2706:4",
-          "2874:4",
-          "3028:4",
-          "4542:4",
-          "4879:4",
-          "dlglib:90:4"
-         ],
-         "example": {
-          "line": 704,
-          "code": "unsupported-event-handler",
-          "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOVE",
-         "count": 2,
-         "lines": [
-          "702:4",
-          "4541:4"
-         ],
-         "example": {
-          "line": 702,
-          "code": "unsupported-event-handler",
-          "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON SYS",
-         "count": 2,
-         "lines": [
-          "705:4",
-          "4539:4"
-         ],
-         "example": {
-          "line": 705,
-          "code": "unsupported-event-handler",
-          "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON CLOSE",
-         "count": 1,
-         "lines": [
-          "700:4"
-         ],
-         "example": {
-          "line": 700,
-          "code": "unsupported-event-handler",
-          "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
        "group": "secondary: own DEF was refused",
        "phase": "secondary",
        "count": 34,
@@ -22402,13 +21268,12 @@
       {
        "group": "library code: line jumps, READ/RESTORE/DATA",
        "phase": "P20-C4",
-       "count": 6,
+       "count": 5,
        "keys": [
         {
          "key": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-         "count": 6,
+         "count": 5,
          "lines": [
-          "dlglib:156:16",
           "sortlib:21:1",
           "sortlib:29:1",
           "sortlib:40:1",
@@ -22416,10 +21281,10 @@
           "sortlib:90:1"
          ],
          "example": {
-          "line": 156,
+          "line": 21,
           "code": "unsupported-library-form",
           "message": "line-number jumps, READ and RESTORE of DATA in library code are outside the compiled library subset (the reference resolves line numbers in the program, not the library)",
-          "library": "dlglib"
+          "library": "sortlib"
          }
         }
        ]
@@ -22685,25 +21550,6 @@
        ]
       },
       {
-       "group": "secondary: orphaned block keyword",
-       "phase": "secondary",
-       "count": 1,
-       "keys": [
-        {
-         "key": "statement ELSE is outside the compiled subset",
-         "count": 1,
-         "lines": [
-          "700:68"
-         ],
-         "example": {
-          "line": 700,
-          "code": "unsupported-syntax",
-          "message": "statement ELSE is outside the compiled subset"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: unsupported-array-initializer",
        "phase": "unassigned",
        "count": 1,
@@ -22742,20 +21588,20 @@
        ]
       },
       {
-       "group": "record/control form",
-       "phase": "P20-C6",
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
        "count": 1,
        "keys": [
         {
-         "key": "unsupported expression LOCAL",
+         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
          "count": 1,
          "lines": [
-          "dlglib:156:24"
+          "dlglib:156:16"
          ],
          "example": {
           "line": 156,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL",
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
           "library": "dlglib"
          }
         }
@@ -24547,7 +23393,7 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 121,
+     "diagnostics": 112,
      "inLinkedLibraries": 13,
      "fatal": null,
      "maskedRecords": 0,
@@ -24557,7 +23403,7 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 405,
+     "diagnostics": 396,
      "inLinkedLibraries": 36,
      "fatal": null,
      "maskedRecords": 0,
@@ -24596,30 +23442,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS \"SDL_PushEvent\" argument 1 passes the structure ev{}, which lives in the compiled program's memory, not the renderer's",
        "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 31,
-       "column": 4,
-       "basicLine": 31,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 32,
-       "column": 4,
-       "basicLine": 32,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -24680,18 +23502,6 @@
        "group": "system variable assignment",
        "key": "@zoom%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 125,
-       "column": 4,
-       "basicLine": 125,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -24839,31 +23649,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 397,
-       "column": 4,
-       "basicLine": 397,
-       "group": "event handler",
-       "key": "ON CLOSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "statement ELSE is outside the compiled subset",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 397,
-       "column": 59,
-       "basicLine": 397,
-       "group": "secondary: orphaned block keyword",
-       "key": "statement ELSE is outside the compiled subset",
-       "phase": "secondary",
-       "secondary": true
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -24909,18 +23694,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 425,
-       "column": 35,
-       "basicLine": 425,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -25260,18 +24033,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 1452,
-       "column": 54,
-       "basicLine": 1452,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -25416,18 +24177,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 1965,
-       "column": 52,
-       "basicLine": 1965,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -25485,18 +24234,6 @@
        "group": "LOCAL/assignment of system variable or indirection",
        "key": "@vdu.l.x%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 2017,
-       "column": 49,
-       "basicLine": 2017,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -25608,15 +24345,15 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
        "line": 2084,
        "column": 52,
        "basicLine": 2084,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -25728,15 +24465,15 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
        "line": 2175,
        "column": 52,
        "basicLine": 2175,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -26287,30 +25024,6 @@
        ]
       },
       {
-       "group": "record/control form",
-       "phase": "P20-C6",
-       "count": 6,
-       "keys": [
-        {
-         "key": "unsupported expression LOCAL",
-         "count": 6,
-         "lines": [
-          "425:35",
-          "1452:54",
-          "1965:52",
-          "2017:49",
-          "2084:52",
-          "2175:52"
-         ],
-         "example": {
-          "line": 425,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL"
-         }
-        }
-       ]
-      },
-      {
        "group": "EVAL",
        "phase": "P20-C4",
        "count": 5,
@@ -26404,61 +25117,6 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
-       "count": 4,
-       "keys": [
-        {
-         "key": "ON CLOSE",
-         "count": 1,
-         "lines": [
-          "397:4"
-         ],
-         "example": {
-          "line": 397,
-          "code": "unsupported-event-handler",
-          "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOVE",
-         "count": 1,
-         "lines": [
-          "32:4"
-         ],
-         "example": {
-          "line": 32,
-          "code": "unsupported-event-handler",
-          "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON SYS",
-         "count": 1,
-         "lines": [
-          "31:4"
-         ],
-         "example": {
-          "line": 31,
-          "code": "unsupported-event-handler",
-          "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON TIME",
-         "count": 1,
-         "lines": [
-          "125:4"
-         ],
-         "example": {
-          "line": 125,
-          "code": "unsupported-event-handler",
-          "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
        "group": "CHAIN/RUN",
        "phase": "P20-C5",
        "count": 2,
@@ -26494,6 +25152,26 @@
           "line": 919,
           "code": "unsupported-raw-memory",
           "message": "PTR(PROC) and PTR(FN) are definition addresses; they need native-call support (P20-C3)"
+         }
+        }
+       ]
+      },
+      {
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
+       "count": 2,
+       "keys": [
+        {
+         "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+         "count": 2,
+         "lines": [
+          "2084:52",
+          "2175:52"
+         ],
+         "example": {
+          "line": 2084,
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset"
          }
         }
        ]
@@ -26570,25 +25248,6 @@
        ]
       },
       {
-       "group": "secondary: orphaned block keyword",
-       "phase": "secondary",
-       "count": 1,
-       "keys": [
-        {
-         "key": "statement ELSE is outside the compiled subset",
-         "count": 1,
-         "lines": [
-          "397:59"
-         ],
-         "example": {
-          "line": 397,
-          "code": "unsupported-syntax",
-          "message": "statement ELSE is outside the compiled subset"
-         }
-        }
-       ]
-      },
-      {
        "group": "language form: unsupported-syntax",
        "phase": "unassigned",
        "count": 1,
@@ -26650,30 +25309,6 @@
        "group": "language form: unsupported-sys-call",
        "key": "SYS needs the native SDL provider; wasm32-wasi has no SYS provider",
        "phase": "unassigned"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 31,
-       "column": 4,
-       "basicLine": 31,
-       "group": "event handler",
-       "key": "ON SYS",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 32,
-       "column": 4,
-       "basicLine": 32,
-       "group": "event handler",
-       "key": "ON MOVE",
-       "phase": "P20-C6"
       },
       {
        "stage": "generate",
@@ -26842,18 +25477,6 @@
        "group": "file I/O",
        "key": "CLOSE",
        "phase": "P20-C5"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 125,
-       "column": 4,
-       "basicLine": 125,
-       "group": "event handler",
-       "key": "ON TIME",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -27277,31 +25900,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 397,
-       "column": 4,
-       "basicLine": 397,
-       "group": "event handler",
-       "key": "ON CLOSE",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "statement ELSE is outside the compiled subset",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 397,
-       "column": 59,
-       "basicLine": 397,
-       "group": "secondary: orphaned block keyword",
-       "key": "statement ELSE is outside the compiled subset",
-       "phase": "secondary",
-       "secondary": true
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -27347,18 +25945,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 425,
-       "column": 35,
-       "basicLine": 425,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -28886,18 +27472,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 1452,
-       "column": 54,
-       "basicLine": 1452,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -29846,18 +28420,6 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 1965,
-       "column": 52,
-       "basicLine": 1965,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
-      },
-      {
-       "stage": "parse",
        "code": "unsupported-system-variable",
        "message": "system variable @vdu% is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
@@ -29915,18 +28477,6 @@
        "group": "LOCAL/assignment of system variable or indirection",
        "key": "@vdu.l.x%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
-       "filename": "examples/tools/touchide.bbc",
-       "line": 2017,
-       "column": 49,
-       "basicLine": 2017,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -30038,15 +28588,15 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
        "line": 2084,
        "column": 52,
        "basicLine": 2084,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -30158,15 +28708,15 @@
       },
       {
        "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
        "filename": "examples/tools/touchide.bbc",
        "line": 2175,
        "column": 52,
        "basicLine": 2175,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+       "phase": "unassigned"
       },
       {
        "stage": "parse",
@@ -32284,30 +30834,6 @@
        ]
       },
       {
-       "group": "record/control form",
-       "phase": "P20-C6",
-       "count": 6,
-       "keys": [
-        {
-         "key": "unsupported expression LOCAL",
-         "count": 6,
-         "lines": [
-          "425:35",
-          "1452:54",
-          "1965:52",
-          "2017:49",
-          "2084:52",
-          "2175:52"
-         ],
-         "example": {
-          "line": 425,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL"
-         }
-        }
-       ]
-      },
-      {
        "group": "LOCAL/assignment of system variable or indirection",
        "phase": "P20-C2",
        "count": 5,
@@ -32378,61 +30904,6 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
-       "count": 4,
-       "keys": [
-        {
-         "key": "ON CLOSE",
-         "count": 1,
-         "lines": [
-          "397:4"
-         ],
-         "example": {
-          "line": 397,
-          "code": "unsupported-event-handler",
-          "message": "ON CLOSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON MOVE",
-         "count": 1,
-         "lines": [
-          "32:4"
-         ],
-         "example": {
-          "line": 32,
-          "code": "unsupported-event-handler",
-          "message": "ON MOVE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON SYS",
-         "count": 1,
-         "lines": [
-          "31:4"
-         ],
-         "example": {
-          "line": 31,
-          "code": "unsupported-event-handler",
-          "message": "ON SYS event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        },
-        {
-         "key": "ON TIME",
-         "count": 1,
-         "lines": [
-          "125:4"
-         ],
-         "example": {
-          "line": 125,
-          "code": "unsupported-event-handler",
-          "message": "ON TIME event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
        "group": "EVAL",
        "phase": "P20-C4",
        "count": 4,
@@ -32495,6 +30966,26 @@
        ]
       },
       {
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
+       "count": 2,
+       "keys": [
+        {
+         "key": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset",
+         "count": 2,
+         "lines": [
+          "2084:52",
+          "2175:52"
+         ],
+         "example": {
+          "line": 2084,
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL would copy back RETURN parameters; this is outside the compiled subset"
+         }
+        }
+       ]
+      },
+      {
        "group": "indirection operator",
        "phase": "P20-C2",
        "count": 2,
@@ -32542,25 +31033,6 @@
           "line": 327,
           "code": "forbidden-feature",
           "message": "native calls are not portable"
-         }
-        }
-       ]
-      },
-      {
-       "group": "secondary: orphaned block keyword",
-       "phase": "secondary",
-       "count": 1,
-       "keys": [
-        {
-         "key": "statement ELSE is outside the compiled subset",
-         "count": 1,
-         "lines": [
-          "397:59"
-         ],
-         "example": {
-          "line": 397,
-          "code": "unsupported-syntax",
-          "message": "statement ELSE is outside the compiled subset"
          }
         }
        ]
@@ -35536,7 +34008,7 @@
    "routeSummary": [
     {
      "route": "native/native-bbcsdl",
-     "diagnostics": 325,
+     "diagnostics": 324,
      "inLinkedLibraries": 0,
      "fatal": null,
      "maskedRecords": 0,
@@ -35546,7 +34018,7 @@
     },
     {
      "route": "wasm32-wasi/binary64",
-     "diagnostics": 358,
+     "diagnostics": 357,
      "inLinkedLibraries": 0,
      "fatal": {
       "stage": "fatal",
@@ -35678,18 +34150,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "lib/dlglib.bbc",
-       "line": 90,
-       "column": 4,
-       "basicLine": 91,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -35829,16 +34289,16 @@
        "secondary": true
       },
       {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "stage": "generate",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
        "filename": "lib/dlglib.bbc",
        "line": 156,
-       "column": 24,
+       "column": 16,
        "basicLine": 157,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
+       "phase": "unassigned"
       },
       {
        "stage": "generate",
@@ -40101,39 +38561,20 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
        "count": 1,
        "keys": [
         {
-         "key": "ON MOUSE",
+         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
          "count": 1,
          "lines": [
-          "90:4"
-         ],
-         "example": {
-          "line": 90,
-          "code": "unsupported-event-handler",
-          "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
-       "group": "record/control form",
-       "phase": "P20-C6",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression LOCAL",
-         "count": 1,
-         "lines": [
-          "156:24"
+          "156:16"
          ],
          "example": {
           "line": 156,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL"
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list"
          }
         }
        ]
@@ -40370,18 +38811,6 @@
        "group": "system variable read",
        "key": "@vdu%",
        "phase": "P20-C2"
-      },
-      {
-       "stage": "parse",
-       "code": "unsupported-event-handler",
-       "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider",
-       "filename": "lib/dlglib.bbc",
-       "line": 90,
-       "column": 4,
-       "basicLine": 91,
-       "group": "event handler",
-       "key": "ON MOUSE",
-       "phase": "P20-C6"
       },
       {
        "stage": "parse",
@@ -40687,16 +39116,16 @@
        "phase": "P20-C2"
       },
       {
-       "stage": "parse",
-       "code": "unsupported-syntax",
-       "message": "unsupported expression LOCAL",
+       "stage": "generate",
+       "code": "unsupported-restore-local",
+       "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
        "filename": "lib/dlglib.bbc",
        "line": 156,
-       "column": 24,
+       "column": 16,
        "basicLine": 157,
-       "group": "record/control form",
-       "key": "unsupported expression LOCAL",
-       "phase": "P20-C6"
+       "group": "language form: unsupported-restore-local",
+       "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
+       "phase": "unassigned"
       },
       {
        "stage": "generate",
@@ -45132,39 +43561,20 @@
        ]
       },
       {
-       "group": "event handler",
-       "phase": "P20-C6",
+       "group": "language form: unsupported-restore-local",
+       "phase": "unassigned",
        "count": 1,
        "keys": [
         {
-         "key": "ON MOUSE",
+         "key": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list",
          "count": 1,
          "lines": [
-          "90:4"
-         ],
-         "example": {
-          "line": 90,
-          "code": "unsupported-event-handler",
-          "message": "ON MOUSE event handlers are outside the compiled subset; no target declares an event provider"
-         }
-        }
-       ]
-      },
-      {
-       "group": "record/control form",
-       "phase": "P20-C6",
-       "count": 1,
-       "keys": [
-        {
-         "key": "unsupported expression LOCAL",
-         "count": 1,
-         "lines": [
-          "156:24"
+          "156:16"
          ],
          "example": {
           "line": 156,
-          "code": "unsupported-syntax",
-          "message": "unsupported expression LOCAL"
+          "code": "unsupported-restore-local",
+          "message": "RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list"
          }
         }
        ]
