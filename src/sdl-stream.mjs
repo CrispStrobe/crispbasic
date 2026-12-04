@@ -208,7 +208,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             try { graphicsOperation(operation); } catch { return false; }
             const revision = requestRevision();
             return Number.isInteger(revision) && revision >= graphicsOperationRevision(operation) &&
-                revision <= GRAPHICS_ABI_REVISION && (operation !== 16 ||
+                revision <= GRAPHICS_ABI_REVISION && (graphicsOperation(operation).argumentType !== 'bytes' ||
                     ['_crisp_sdl_request_bytes_buffer', '_crisp_sdl_request_bytes_capacity']
                         .every(name => typeof runtime[name] === 'function'));
         };

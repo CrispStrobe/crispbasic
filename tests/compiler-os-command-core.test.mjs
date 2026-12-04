@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
-import {parseCInteger, parseOnOff, resolveOSCommand} from '../src/compiler/os-command.mjs';
+import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from '../src/compiler/os-command.mjs';
 import {GRAPHICS_OPERATIONS, graphicsOperation, graphicsOperationRevision} from '../src/graphics-protocol.mjs';
 
 const wasm = source => compileSource(source, {target: 'wasm32-wasi', filename: 'esc.bas'});
@@ -42,7 +42,7 @@ test('operations 17 and 18 are revision 3 with one argument and no result', () =
     assert.equal(GRAPHICS_OPERATIONS.SYS_FLAGS, 18);
     for (const operation of [17, 18]) assert.deepEqual(graphicsOperation(operation), {argumentsCount: 1, resultsCount: 0});
     assert.deepEqual([1, 12, 13, 16, 17, 18].map(graphicsOperationRevision), [1, 1, 2, 2, 3, 3]);
-    assert.throws(() => graphicsOperation(20), RangeError);
+    assert.throws(() => graphicsOperation(21), RangeError);
 });
 
 test('*ESC compiles to one ordered Escape-state request with the reference value', () => {
@@ -70,7 +70,7 @@ test('blank and comment star commands are no-ops on every target, without a grap
 
 test('other commands, hosts and ambiguous forms are refused with exact locations', () => {
     refuses('PRINT 1\n*TIMER 100\n', 'unsupported-os-command', 2, 1);
-    refuses('x=1: *KEY 2 #\n', 'unsupported-os-command', 1, 6);
+    refuses('x=1: *TV 255\n', 'unsupported-os-command', 1, 6);
     refuses('*SYS 2147483648\n', 'unsupported-os-command', 1, 1);
     refuses('*SYS 4\n', 'unsupported-graphics-target', 1, 1, {target: 'native'});
     refuses('*ES OFF\n', 'unsupported-os-command', 1, 1); // the reference would RUN "ES OFF"
@@ -111,4 +111,21 @@ test('@flags% reads the host word through operation 19; other system variables a
     refuses('PRINT @lib$\n', 'unsupported-system-variable', 1, 7);
     // @% is still the ordinary format variable, and quoted @ is text.
     assert.deepEqual(requests(wasm('@%=10\nPRINT "@flags%"\n').c), []);
+});
+
+test('*KEY sends its key number and reference-parsed bytes as operation 20', () => {
+    for (const [argument, key, bytes] of [['2 #', 2, [35]], ['2', 2, []], ['24 "a|"b" x', 24, [97, 34, 98]],
+        ['3 |!A|M|?||x', 3, [193, 13, 127, 124, 120]], ['4 |@x', 4, [0, 120]], ['5 """a"', 5, [97]], ['6 #:PRINT', 6, [35, 58, 80, 82, 73, 78, 84]]])
+        assert.deepEqual(parseKeyCommand(argument), {key, bytes}, argument);
+    for (const [argument, error] of [['25 x', 'bad-key'], ['0', 'bad-key'], ['x', 'bad-key'], ['6 ""', 'bad-string'],
+        ['2 "abc', 'bad-string'], ['2 |', 'escape-past-end'], ['2 x|!', 'escape-past-end']])
+        assert.deepEqual(parseKeyCommand(argument), {error}, argument);
+    const c = wasm('*KEY 2 #\n*KEY 2\n').c;
+    assert.deepEqual(requests(c), [20, 20]);
+    assert.match(c, /static const unsigned char cb_graphics_bytes_\d*\[2\] = \{2, 35\};/);
+    assert.match(c, /static const unsigned char cb_graphics_bytes_\d*\[1\] = \{2\};/);
+    refuses('*KEY 25 x\n', 'unsupported-os-command', 1, 1);
+    refuses('*KEY 6 ""\n', 'unsupported-os-command', 1, 1);
+    refuses('*KEY 2 #\n', 'unsupported-graphics-target', 1, 1, {target: 'native'});
+    assert.deepEqual(graphicsOperation(20), {argumentsCount: null, resultsCount: 0, argumentType: 'bytes', maxArguments: 1024});
 });

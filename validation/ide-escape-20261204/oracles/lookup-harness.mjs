@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {OS_COMMANDS, parseCInteger, parseOnOff, resolveOSCommand} from '../../../src/compiler/os-command.mjs';
+import {OS_COMMANDS, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from '../../../src/compiler/os-command.mjs';
 
 const checkout = process.argv[2];
 const source = readFileSync(join(checkout, 'src/bbccli.c'));
@@ -20,9 +20,15 @@ const c = `#include <stdio.h>
 #include <ctype.h>
 #define NCMDS 51
 #define POWR2 32
+#include <setjmp.h>
+#include <stdlib.h>
 static char sysflg ;
+static char *keytable[25], **keystr = keytable ;
+static jmp_buf failed ;
+static void error (int code, const char *message) { (void)message ; longjmp (failed, code) ; }
 ${range(49, 63)}
 ${range(162, 169)}
+${range(130, 159)}
 static void classify (char *cmd)
 {
 	int b = 0, h = POWR2, n ;
@@ -31,6 +37,20 @@ static void classify (char *cmd)
 	char *original = cmd ;
 ${range(239, 287)}
 	int sys = -1 ;
+	if (b == KEY)
+	{
+		int offset = (int)(p - original) ;
+		int code = setjmp (failed) ;
+		if (code) { printf ("%d %d -1 -1 error%d\\n", KEY, offset, code) ; return ; }
+${range(645, 655)}
+		char *keytext = malloc (b + 1) ;
+		parse (keytext, p, 0) ;
+		printf ("%d %d -1 -1 key%d", KEY, offset, n) ;
+		for (int i = 0 ; i < b ; i++) printf (":%d", (unsigned char) keytext[i]) ;
+		printf ("\\n") ;
+		free (keytext) ;
+		return ;
+	}
 	if (b == SYS)
 	{
 ${range(920, 922)}
@@ -79,32 +99,44 @@ try {
         '1e3', '0b1', '00000000017'];
     for (const form of ['SYS', 'sys', 'Sys', 'SY.', 'sy.', 'SYS.']) for (const argument of sysArguments)
         words.push(form + ' ' + argument, form + argument);
+    const keyArguments = ['2 #', '2', '1 x', '24 y', '25 x', '0 x', '-1 x', '+3 z', '2#', '2  #  ', '2 "a|"b" junk',
+        '2 "abc', '2 |!A|M|?||x', '3 |@x', '4 |!|!B', '5 "|!"', '6 ""', '7 "  sp  "', '8 |[|]|^|_|`|a|z|{', '9 ||', '10 x"y',
+        '11 "x', '12 |!|@', '99999999999 x', '2 \t#', '\t2 #', '13 |"', '14 "|""', '2 #:PRINT 1', 'x', '', '15 """a"', '16 """"', '17 " ""', '18 x""'];
+    for (const form of ['KEY', 'key', 'KE.', 'K.']) for (const argument of keyArguments)
+        words.push(form + ' ' + argument, form + argument);
     words.push('', ' ', '|', ' |x', '.', '. x', '*', '*esc', '/esc', '**ESC OFF', 'e', 'E.', 'zz', 'a', 'ESCAPE', 'ESC.OFF',
         'ESCOFF', 'ESC1', 'escon', 'ES', 'EX.', 'EXEC.', 'del.', 'RUN', 'run x', 'ÿ', '\x80', 'Ab.c');
     const input = words.map(w => Buffer.from(w, 'latin1').toString('hex')).join('\n') + '\n';
     const output = execFileSync(join(work, 'harness'), {input}).toString().trim().split('\n');
     if (output.length !== words.length) throw new Error('harness output count');
-    let mismatches = 0, esc = 0, sysCases = 0, counts = {};
+    let mismatches = 0, esc = 0, sysCases = 0, keyCases = 0, counts = {};
     const results = words.map((word, i) => {
         const model = resolveOSCommand(word);
-        const [b, offset, on, sys] = output[i] === 'empty' ? [] : output[i].split(' ').map(Number);
+        const fields = output[i] === 'empty' ? [] : output[i].split(' ');
+        const [b, offset, on, sys] = fields.slice(0, 4).map(Number), extra = fields[4];
         const reference = output[i] === 'empty' ? {kind: 'empty'} : {
             kind: 'command', name: names[b], argumentOffset: offset,
-            ...(on >= 0 ? {on: on === 1} : {}), ...(sys >= 0 ? {sys} : {})};
+            ...(on >= 0 ? {on: on === 1} : {}), ...(sys >= 0 ? {sys} : {}),
+            ...(extra?.startsWith('error') ? {keyError: {251: 'bad-key', 253: 'bad-string'}[extra.slice(5)]} : {}),
+            ...(extra?.startsWith('key') ? {key: Number(extra.slice(3).split(':')[0]),
+                bytes: extra.split(':').slice(1).map(Number)} : {})};
         const state = model.kind === 'command' && model.name === 'esc' ? parseOnOff(word.slice(model.argumentOffset)) : null;
         const flags = model.kind === 'command' && model.name === 'sys' ? parseCInteger(word.slice(model.argumentOffset)) : null;
+        const keyed = model.kind === 'command' && model.name === 'key' ? parseKeyCommand(word.slice(model.argumentOffset)) : null;
         const modelled = model.kind === 'empty' ? model : {...model, ...(state ? {on: state.on} : {}),
-            ...(flags ? {sys: flags.value & 255} : {})};
+            ...(flags ? {sys: flags.value & 255} : {}),
+            ...(keyed ? (keyed.error ? {keyError: keyed.error} : {key: keyed.key, bytes: keyed.bytes}) : {})};
         const match = JSON.stringify(modelled) === JSON.stringify(reference);
         if (!match) { mismatches++; console.error('MISMATCH', JSON.stringify(word), modelled, reference); }
         if (reference.name === 'esc') esc++;
         if (reference.name === 'sys') sysCases++;
+        if (reference.name === 'key') keyCases++;
         counts[reference.name ?? 'empty'] = (counts[reference.name ?? 'empty'] || 0) + 1;
         return {text: word, reference, match};
     });
-    const report = {bbccliSha256: sha256, compiler: process.env.CC || 'cc', cases: words.length, escCases: esc, sysCases,
+    const report = {bbccliSha256: sha256, compiler: process.env.CC || 'cc', cases: words.length, escCases: esc, sysCases, keyCases,
         mismatches, commandCounts: counts, results};
     writeFileSync(new URL('./lookup-results.json', import.meta.url), JSON.stringify(report, null, 1) + '\n');
-    console.log(JSON.stringify({cases: words.length, escCases: esc, sysCases, mismatches}));
+    console.log(JSON.stringify({cases: words.length, escCases: esc, sysCases, keyCases, mismatches}));
     if (mismatches) process.exitCode = 1;
 } finally { if (!process.env.KEEP_HARNESS) rmSync(work, {recursive: true, force: true}); }

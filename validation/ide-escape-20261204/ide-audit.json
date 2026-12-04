@@ -46,15 +46,15 @@
     },
     {
       "path": "src/compiler/index.mjs",
-      "sha256": "5d7a32d22a6c8fce00250890d1f7ad0f973fbe0150fd128817f9cb78649c12b9"
+      "sha256": "eb1136090083b212f00c4c836daee1a02514a8bacd0d24c92affffc7ebb1f3d4"
     },
     {
       "path": "src/compiler/os-command.mjs",
-      "sha256": "d80d182759ead5df8fe69b4c82f6dab0a2eeeef1d1f04bf74b562567d4344652"
+      "sha256": "2f54e5667d1ae2e27cb32a929d00122488c1871819c2a53124a37330c9927e85"
     },
     {
       "path": "src/compiler/platform.mjs",
-      "sha256": "a05895ca844553a8ff718f79f6684fee2151c1a2896a1c87e23167e5e2999cfd"
+      "sha256": "d59a7cfe4d9ac223c8dd6a4ca570a6c9c35477e9d0f4b694572cf562404e07ff"
     },
     {
       "path": "src/compiler/runtime.mjs",
@@ -146,11 +146,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -158,11 +158,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -170,11 +170,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -182,11 +182,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -194,11 +194,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -206,11 +206,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -218,11 +218,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -230,11 +230,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -242,11 +242,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -254,11 +254,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -266,11 +266,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -278,11 +278,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -290,11 +290,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -302,11 +302,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -314,11 +314,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -326,11 +326,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -338,11 +338,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -350,11 +350,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -362,11 +362,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -374,11 +374,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -386,11 +386,11 @@
           "numericProfile": "binary64",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -398,11 +398,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -410,11 +410,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -422,11 +422,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -434,11 +434,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -446,11 +446,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -458,11 +458,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -470,11 +470,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -482,11 +482,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -494,11 +494,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -506,11 +506,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -518,11 +518,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -530,11 +530,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -542,11 +542,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -554,11 +554,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -566,11 +566,11 @@
           "numericProfile": "portable-integer",
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         },
         {
@@ -580,11 +580,11 @@
           "allowNativeGraphics": true,
           "status": "refused",
           "diagnostic": {
-            "code": "unsupported-os-command",
-            "message": "examples/tools/SDLIDE.bbc:16:1: OS command *KEY is outside the compiled subset",
-            "line": 16,
+            "code": "forbidden-feature",
+            "message": "examples/tools/SDLIDE.bbc:17:1: direct interpreter memory access is unsupported",
+            "line": 17,
             "column": 1,
-            "basicLine": 16
+            "basicLine": 17
           }
         }
       ]

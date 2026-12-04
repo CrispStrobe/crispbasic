@@ -86,3 +86,41 @@ export function parseCInteger(argument) {
     if (magnitude >= 1n << 31n) return null;
     return {value: Number(negative ? -magnitude : magnitude)};
 }
+
+/** *KEY n text: strtol(base 10) for n, then the reference GSTRANS-like
+ * parse(): leading spaces skipped; a run of leading quotes opens a quoted
+ * string that ends at the next quote;
+ * `|!` sets bit 7 of the next byte; `|c` maps '?'..'_' with c^64 and keeps
+ * other bytes. Returns {key, bytes} with the parsed bytes (which may contain
+ * NUL, stored as by the reference), or {error} for the reference's runtime
+ * errors "Bad key"/"Bad string" and for an escape that reads past the end
+ * of the line, whose reference behavior is undefined. */
+export function parseKeyCommand(argument) {
+    let i = 0;
+    while (i < argument.length && ' \t\n\v\f\r'.includes(argument[i])) i++;
+    const number = /^[+-]?[0-9]+/.exec(argument.slice(i));
+    if (!number) return {error: 'bad-key'};
+    const key = Number(number[0]);
+    if (!Number.isSafeInteger(key) || key < 1 || key > 24) return {error: 'bad-key'};
+    let src = i + number[0].length;
+    const at = index => index < argument.length ? argument.charCodeAt(index) : 0x0d;
+    while (at(src) === 0x20) src++;
+    let term = 0;
+    // parse() recurses for a quote at the start of each quoted call, so
+    // every leading quote is skipped: `""` reaches the line end (Bad string).
+    if (at(src) === 0x22) { term = 0x22; while (at(src) === 0x22) src++; }
+    const bytes = [];
+    while (at(src) !== 0x0d && at(src) !== term) {
+        let c, m = 0;
+        while ((c = at(src++)) === 0x7c) {
+            if (src >= argument.length) return {error: 'escape-past-end'};
+            c = at(src++);
+            if (c === 0x21) { m = 0x80; if (src >= argument.length) return {error: 'escape-past-end'}; continue; }
+            if (c >= 0x3f && c < 0x60) c ^= 0x40;
+            break;
+        }
+        bytes.push((c | m) & 255);
+    }
+    if (term && at(src) !== term) return {error: 'bad-string'};
+    return {key, bytes};
+}

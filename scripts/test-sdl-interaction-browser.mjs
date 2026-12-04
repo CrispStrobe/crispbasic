@@ -173,7 +173,7 @@ before(async () => {
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
     assert.equal(runtime.capabilities.compiledGraphics.revision, 3);
-    assert.equal(runtime.capabilities.compiledGraphics.operations, 19);
+    assert.equal(runtime.capabilities.compiledGraphics.operations, 20);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));

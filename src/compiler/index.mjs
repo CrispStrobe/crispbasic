@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
-import {parseCInteger, parseOnOff, resolveOSCommand} from './os-command.mjs';
+import {parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand} from './os-command.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import runtime, {fileIORuntime, debugRuntime} from './runtime.mjs';
@@ -929,6 +929,17 @@ class Parser {
             this.graphics(t);
             return {kind: 'graphics-command', operation: 18,
                 args: [{kind: 'number', value: String(flags.value & 255), t}], t};
+        }
+        if (resolved.name === 'key') {
+            const definition = parseKeyCommand(t.command.slice(resolved.argumentOffset));
+            if (definition.error)
+                this.error({
+                    'bad-key': '*KEY requires a key number from 1 to 24; the reference raises error 251 (Bad key)',
+                    'bad-string': '*KEY has an unterminated quoted string; the reference raises error 253 (Bad string)',
+                    'escape-past-end': '*KEY ends inside a | escape, which reads past the reference line buffer'
+                }[definition.error], t, 'unsupported-os-command');
+            this.graphics(t);
+            return {kind: 'graphics-bytes', operation: 20, bytes: [definition.key, ...definition.bytes], t};
         }
         this.error(`OS command *${resolved.name.toUpperCase()} is outside the compiled subset`, t, 'unsupported-os-command');
     }
@@ -3132,6 +3143,14 @@ class Generator {
             case 'graphics-command':
                 this.graphicsRequest(s.operation, s.args, 0, s.t);
                 break;
+            case 'graphics-bytes': {
+                // A constant payload from the literal command text.
+                const bytes = this.fresh('graphics_bytes');
+                this.emit(`static const unsigned char ${bytes}[${s.bytes.length}] = {${s.bytes.join(', ')}};`);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${bytes}, ${s.bytes.length}, NULL, 0);`);
+                break;
+            }
             case 'graphics-mouse': {
                 // The pinned host samples before resolving the first target.
                 // Assign sequentially: an earlier destination may be an index

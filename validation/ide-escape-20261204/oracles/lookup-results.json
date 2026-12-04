@@ -1,9 +1,10 @@
 {
  "bbccliSha256": "4e9d24dec62c616609dfbf41b85ab77659a22e8f941a63b3b4c710d248828fc2",
  "compiler": "cc",
- "cases": 2077,
+ "cases": 2357,
  "escCases": 789,
  "sysCases": 346,
+ "keyCases": 292,
  "mismatches": 0,
  "commandCounts": {
   "bye": 12,
@@ -28,7 +29,7 @@
   "help": 18,
   "hex": 8,
   "input": 16,
-  "key": 12,
+  "key": 292,
   "list": 20,
   "load": 16,
   "lock": 10,
@@ -3261,7 +3262,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3270,7 +3272,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3279,7 +3282,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3288,7 +3292,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3297,7 +3302,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3306,7 +3312,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 2
+    "argumentOffset": 2,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3315,7 +3322,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3333,7 +3341,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3342,7 +3351,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3360,7 +3370,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 4
+    "argumentOffset": 4,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3369,7 +3380,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 5
+    "argumentOffset": 5,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -3378,7 +3390,8 @@
    "reference": {
     "kind": "command",
     "name": "key",
-    "argumentOffset": 3
+    "argumentOffset": 3,
+    "keyError": "bad-key"
    },
    "match": true
   },
@@ -19628,6 +19641,3638 @@
     "name": "sys",
     "argumentOffset": 4,
     "sys": 15
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY -1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY-1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY +3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY+3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY \t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY\t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEYx",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY 18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KEY18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "key2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "key 1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key 0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key -1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key-1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key +3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key+3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key 6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key 7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key 12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key \t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key\t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "keyx",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "key 15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "key 17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key 18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "key18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. -1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.-1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. +3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.+3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. \t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.\t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE.16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE. 18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 4,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "KE.18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "K.2",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": []
+   },
+   "match": true
+  },
+  {
+   "text": "K. 1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 1,
+    "bytes": [
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.24 y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 24,
+    "bytes": [
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.25 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.0 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. -1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.-1 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. +3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.+3 z",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 3,
+    "bytes": [
+     122
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2  #  ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     35,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 \"a|\"b\" junk",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     97,
+     34,
+     98
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 \"abc",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 |!A|M|?||x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     193,
+     13,
+     127,
+     124,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.3 |@x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 3,
+    "bytes": [
+     0,
+     120
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.4 |!|!B",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 4,
+    "bytes": [
+     194
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K.5 \"|!\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K.6 \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.7 \"  sp  \"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 7,
+    "bytes": [
+     32,
+     32,
+     115,
+     112,
+     32,
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.8 |[|]|^|_|`|a|z|{",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 8,
+    "bytes": [
+     27,
+     29,
+     30,
+     31,
+     96,
+     97,
+     122,
+     123
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.9 ||",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 9,
+    "bytes": [
+     124
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.10 x\"y",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 10,
+    "bytes": [
+     120,
+     34,
+     121
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K.11 \"x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.12 |!|@",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 12,
+    "bytes": [
+     128
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.99999999999 x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 \t#",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     9,
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. \t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.\t2 #",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     35
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.13 |\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 13,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.14 \"|\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 14,
+    "bytes": [
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.2 #:PRINT 1",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 2,
+    "bytes": [
+     35,
+     58,
+     80,
+     82,
+     73,
+     78,
+     84,
+     32,
+     49
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.x",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. ",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K.",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-key"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.15 \"\"\"a\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 15,
+    "bytes": [
+     97
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K.16 \"\"\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "keyError": "bad-string"
+   },
+   "match": true
+  },
+  {
+   "text": "K. 17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.17 \" \"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 17,
+    "bytes": [
+     32
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K. 18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 3,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
+   },
+   "match": true
+  },
+  {
+   "text": "K.18 x\"\"",
+   "reference": {
+    "kind": "command",
+    "name": "key",
+    "argumentOffset": 2,
+    "key": 18,
+    "bytes": [
+     120,
+     34,
+     34
+    ]
    },
    "match": true
   },
