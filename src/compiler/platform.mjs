@@ -145,6 +145,34 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
 #include <unistd.h>
 #include <errno.h>
 #include <signal.h>
+#if defined(CB_HAS_EVENTS) && (defined(__linux__) || defined(__APPLE__))
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#define CB_NATIVE_EVENT_NOTIFICATION 1
+/* -1 selects the normal request-based event checks for other providers. */
+static int cb_platform_event_pending(void) {
+    static const volatile unsigned char *pending;
+    static int initialized;
+    if (!initialized) {
+        const char *path = getenv("CRISPBASIC_GFX_EVENT_FILE");
+        initialized = 1;
+        if (path && *path) {
+            struct stat info;
+            int fd = open(path, O_RDONLY);
+            void *mapping = MAP_FAILED;
+            if (fd >= 0) {
+                if (fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_size == 1)
+                    mapping = mmap(NULL, 1, PROT_READ, MAP_SHARED, fd, 0);
+                close(fd);
+            }
+            if (mapping == MAP_FAILED) cb_fail("cannot map native graphics event notification");
+            pending = mapping;
+        }
+    }
+    return pending ? *pending != 0 : -1;
+}
+#endif
 static int cb_gfx_req_fd = -1, cb_gfx_res_fd = -1, cb_gfx_fd_init = 0;
 static int cb_gfx_parse_fd(const char *name) {
     const char *raw = getenv(name);

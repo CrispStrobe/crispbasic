@@ -34,12 +34,14 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * publishes complete requests and monotonically increasing identities prevent
  * an old response from satisfying a new operation.
  */
-export function nativeSDLGraphicsSource() {
+export function nativeSDLGraphicsSource({eventNotification = false} = {}) {
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
-seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:lr%=TIME
+seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:evp%%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
 ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
-IF started%=0 THEN PROCrespond(0,0,0,""):started%=1
+IF started%=0 THEN
+${eventNotification ? 'PROCeventmap\n' : ''}PROCrespond(0,0,0,""):started%=1
+ENDIF
 REPEAT
 f%=OPENIN("request.bin")
 IF f%=0 THEN
@@ -85,6 +87,7 @@ CLOSE#f%:f%=0
 phase%=3
 IF pend%<>0 AND esc%<>0 AND op%>0 AND op%<>23 AND NOT(op%=21 AND a%(0)=0) THEN
 pend%=0:phase%=5
+PROCeventflag
 PROCrespond(seq%,-17,0,"")
 phase%=0
 ELSE
@@ -124,7 +127,11 @@ WHEN 20
 IF LEN(text$)<1 THEN ERROR 254,"Invalid graphics key payload"
 OSCLI "KEY "+STR$(ASC(text$))+" "+FNkeytext(MID$(text$,2))
 WHEN 21
-IF a%(0)=0 AND pend%<>0 THEN pend%=0:esc%=0:ERROR 17,"Escape"
+IF a%(0)=0 AND pend%<>0 THEN
+pend%=0:esc%=0
+PROCeventflag
+ERROR 17,"Escape"
+ENDIF
 esc%=a%(0)<>0
 WHEN 22:PROCsys:rc%=2
 WHEN 40:PROCoscli(text$):rc%=1
@@ -136,6 +143,7 @@ WHEN 24
 IF evr%<>evw% THEN
 r%(0)=evq%(evr%,0):r%(1)=evq%(evr%,1):r%(2)=evq%(evr%,2):r%(3)=evq%(evr%,3)
 evr%=(evr%+1) MOD 32
+PROCeventflag
 ELSE
 r%(0)=0:r%(1)=0:r%(2)=0:r%(3)=0
 ENDIF
@@ -298,6 +306,24 @@ DEF PROCevq(evk%)
 IF (evw%+1) MOD 32=evr% THEN ENDPROC
 evq%(evw%,0)=evh%(evk%):evq%(evw%,1)=@msg%:evq%(evw%,2)=@wparam%:evq%(evw%,3)=@lparam%
 evw%=(evw%+1) MOD 32
+IF evp%%<>0 THEN ?evp%%=1
+ENDPROC
+REM mmap shares one byte with the compiled process. Operation 24 still
+REM carries the event itself and preserves the request's output watermark.
+DEF PROCeventmap
+LOCAL fd%
+SYS "open","event-pending.bin",2 TO fd%
+IF fd%<0 THEN ERROR 254,"Cannot open event notification"
+SYS "mmap",0,1,3,1,fd%,0 TO evp%%
+SYS "close",fd%
+IF evp%%=-1 THEN evp%%=0:ERROR 254,"Cannot map event notification"
+ENDPROC
+DEF PROCeventflag
+IF evp%%=0 THEN ENDPROC
+REM Clear before rechecking the queue: a trap can run between statements
+REM and publish 1 itself, or leave an event for this recheck to see.
+?evp%%=0
+IF evr%<>evw% OR pend%<>0 THEN ?evp%%=1
 ENDPROC
 DEF FNkeytext(t$)
 LOCAL e$,j%,c%
@@ -484,6 +510,7 @@ REM Reading: re-read the request. Drawing output: finish the chunk.
 REM Executing: complete with -17. Responding: repeat the reply.
 DEF PROCescaped
 pend%=1
+IF evp%%<>0 THEN ?evp%%=1
 IF phase%=4 THEN
 IF f%<>0 THEN
 WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE
@@ -495,13 +522,18 @@ IF f%<>0 THEN CLOSE#f%:f%=0
 IF phase%=1 THEN phase%=0:seq%=s%-1:ENDPROC
 IF phase%=3 AND op%>0 THEN phase%=5
 IF phase%=3 THEN rc%=0:phase%=2
-IF phase%=5 THEN pend%=0:PROCrespond(seq%,-17,0,""):phase%=0:ENDPROC
+IF phase%=5 THEN
+pend%=0
+PROCeventflag
+PROCrespond(seq%,-17,0,""):phase%=0:ENDPROC
+ENDIF
 IF phase%=2 THEN PROCrespond(seq%,0,rc%,""):phase%=0
 ENDPROC
 DEF PROCfailed
 LOCAL code%,message$
 code%=ERR:message$=LEFT$(REPORT$,1024)
 ON ERROR OFF
+IF evp%%<>0 THEN ?evp%%=1
 CLOSE#0
 PROCrespond(seq%,code%,0,message$)
 ENDPROC
@@ -653,7 +685,9 @@ export async function createNativeSDLGraphics(options = {}) {
     }
     try {
         await mkdir(join(directory, 'extract'));
-        const source = nativeSDLGraphicsSource();
+        const eventPendingPath = join(directory, 'event-pending.bin');
+        await writeFile(eventPendingPath, Buffer.alloc(1), {flag: 'wx', mode: 0o600});
+        const source = nativeSDLGraphicsSource({eventNotification: true});
         const bundled = await bundleSDL(source, {filename: join(directory, 'renderer.bas'),
             output: join(directory, configuration.platform === 'darwin' ? 'renderer.app.zip' : 'renderer'),
             runtimePack: pack, target, title: 'CrispBASIC compiled graphics',
@@ -725,7 +759,7 @@ export async function createNativeSDLGraphics(options = {}) {
         // compiled program may read or write in this renderer.
         const memory = createRendererMemoryPolicy(message => error('memory-refused', message));
         const provider = {
-            receipt,
+            receipt, eventPendingPath,
             get pid() { return child.pid; },
             get closed() { return closing || disposed; },
             get stats() { return {requests, outputBytes, queuedBytes, pending, sequence}; },

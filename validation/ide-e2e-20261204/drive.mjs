@@ -48,6 +48,7 @@ async function injected(context) {
     }
 }
 const wrapper = {
+    eventPendingPath: provider.eventPendingPath,
     onOutput: (bytes, context) => provider.onOutput(bytes, context),
     async request(operation, args, context) {
         await injected(context);

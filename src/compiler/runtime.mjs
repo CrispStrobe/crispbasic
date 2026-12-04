@@ -2298,11 +2298,11 @@ static void cb_event_set(int32_t event, int32_t id) {
     cb_event_sync();
 }
 /* An event point is a compiled statement boundary where the reference's
- * statement loop calls xtrap. The host is polled (operation 24) when it has
- * reported more events, after a trap change or wait, and otherwise at most
- * once per centisecond tick while a trap is set. Each poll delivers at most
- * one event, whose handler runs as an implicit GOSUB; its RETURN is itself a
- * boundary, so the loop polls again for the next queued event. */
+ * statement loop calls xtrap. The native SDL notification byte lets us
+ * skip operation 24 while its queue is empty. Other hosts check after a
+ * trap change, wait or delivered event, and at most once per centisecond
+ * otherwise. Each poll delivers one event as an implicit GOSUB; its RETURN
+ * is itself a boundary. */
 static void cb_event_point(void) {
     cb_event_sync();
     for (;;) {
@@ -2310,6 +2310,11 @@ static void cb_event_point(void) {
         unsigned long line;
 #ifdef CB_HAS_ERROR_TRAPPING
         int32_t basic_line;
+#endif
+#ifdef CB_NATIVE_EVENT_NOTIFICATION
+        const int pending = cb_platform_event_pending();
+        if (pending == 0) return;
+        if (pending < 0)
 #endif
         if (!cb_event_alert) {
             if (!cb_event_armed || cb_platform_time_cs() == cb_event_polled) return;

@@ -68,7 +68,7 @@ async function compiled(t, directory, source, signals) {
         .map(([pid]) => Number(pid));
     const requests = [];
     let marker = 0;
-    const wrapped = {onOutput: (bytes, options) => provider.onOutput(bytes, options),
+    const wrapped = {eventPendingPath: provider.eventPendingPath, onOutput: (bytes, options) => provider.onOutput(bytes, options),
         async request(operation, args, options) {
             if (operation === 6 && args[0] === 77) {
                 const [pid] = interpreter();
@@ -78,6 +78,8 @@ async function compiled(t, directory, source, signals) {
                 await sleep(150);
             }
             const reply = await provider.request(operation, args, options);
+            if (operation === 24)
+                assert.ok(reply[0], 'the renderer should only be polled for a queued event');
             requests.push([operation, ...Array.from(args)]);
             return reply;
         }};
