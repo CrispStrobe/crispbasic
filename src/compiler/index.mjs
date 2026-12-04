@@ -514,8 +514,12 @@ function tokenize(prepared, {dataExpression = false} = {}) {
             const colon = group.findIndex(t => t.kind === 'operator' && t.value === ':');
             const whenList = !elseTail && first.kind === 'keyword' && first.value === 'WHEN' &&
                 markers.every(m => colon < 0 || group.indexOf(m) < colon);
+            // A SYS call's arguments and TO join through nxt(). Every SYS is
+            // refused by name, so admitting the join only reports that name.
+            const sysCall = !elseTail && !whenList && first.kind === 'keyword' && first.value === 'SYS' &&
+                colon < 0 && group.filter(t => t.kind === 'keyword' && controls.has(t.value)).length <= 1;
             const control = group.find((t, index) => t.kind === 'keyword' && controls.has(t.value) &&
-                !(whenList && t === first) &&
+                !(whenList && t === first) && !(sysCall && t.value === 'TO') &&
                 !(blockIf && (t === first || t === last)) &&
                 !(inlineIf && (t === first || ['THEN', 'ELSE'].includes(t.value))) &&
                 !(endprocChain && (t.value === 'IF' || t === last)) &&
@@ -535,14 +539,16 @@ function tokenize(prepared, {dataExpression = false} = {}) {
                 first.continuedInlineIfLines = [...new Set(group.filter(t => t.line !== first.line)
                     .map(t => t.basicLine))];
             }
-            if (elseTail || whenList)
+            if (elseTail || whenList || sysCall)
                 first.continuedEntryGuards = [...new Set(group.filter(t => t.line !== first.line)
-                    .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause' : 'a continued WHEN list']);
+                    .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause'
+                        : whenList ? 'a continued WHEN list' : 'a continued SYS statement']);
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
                 if (elseTail) t.continuedElseTail = true;
-                if ((elseTail || whenList) && t.line !== first.line) t.continuedRecordPart = true;
+                if ((elseTail || whenList || sysCall) && t.line !== first.line) t.continuedRecordPart = true;
+                if (sysCall && t === first) t.continuedSys = true;
                 if (blockIf && t.line !== first.line) t.continuedBlockIfPart = true;
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
@@ -1441,7 +1447,7 @@ class Parser {
         const t = this.token;
         if (this.is('SPC') || this.is('TAB'))
             this.error('SPC and TAB are supported only as PRINT formatting items', t, 'unsupported-print-format');
-        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.continuedElseTail || t.kind === 'name' ||
+        if (t.continued && !(t.continuedBlockIf || t.continuedInlineIf || t.continuedEndprocChain || t.continuedElseTail || t.continuedSys || t.kind === 'name' ||
             (t.kind === 'keyword' && ['PRINT', 'LET', 'TIME', 'DIM'].includes(t.value))))
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');

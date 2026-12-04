@@ -159,3 +159,19 @@ for (const event of ['TIME', 'MOVE', 'MOUSE', 'SYS']) {
         }
     });
 }
+
+// TouchIDE 2404-2405: a SYS call joined before TO now reports SYS by name.
+test('a continued SYS ... TO refuses as an OS call on every route', () => {
+    const code = source('SYS `GetMethodID`, env%%, clazz%%, "getExternalFilesDirs", ' + slash,
+        slash + '                  "(Ljava/lang/String;)[Ljava/io/File;" TO GetExternalFilesDirs%%', 'END');
+    for (const options of routes) {
+        assert.throws(() => compileSource(code, options),
+            error => error instanceof CompileError && error.code === 'forbidden-feature' &&
+                error.line === 1 && error.column === 1);
+    }
+    for (const options of routes) {
+        assert.throws(() => compileSource(source('SYS "f", 1, ' + slash, slash + ' 2 TO x% : PRINT', 'END'), options),
+            error => error instanceof CompileError && error.code === 'unsupported-continuation' &&
+                error.line === 1 && error.column === 13);
+    }
+});
