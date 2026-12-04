@@ -72,8 +72,8 @@ add('to-truncation', [trap,
     ...[0, 1, -1, 2147483647, 2147483648, 4294967295, 4294967296, 6442450945, -2147483649]
         .flatMap(v => [`SYS "SDL_memcpy", ${v}, "x", 0 TO r%`, `SYS "SDL_memcpy", ${v}, "x", 0 TO r%%`,
             `PRINT r%;" ";r%% = ${v}`])]);
-// A real argument: the reference passes it in a floating-point register, so
-// the function reads an undefined integer register. Declared refusal.
+// The largest decimal literal as an argument. (A real argument would be
+// refused by the provider; tests/native-sdl-sys.test.mjs covers that.)
 add('real-argument', [trap, 'SYS "SDL_memcpy", 9223372036854775807, "x", 0 TO r%%', 'PRINT r%% = 9223372036854775807']);
 // TouchIDE line 61's assignment, and the audio handle read back.
 add('hwo', [trap, 'h% = @hwo%', '@hwo% = 0', 'PRINT @hwo%', '@hwo% = h%', 'PRINT @hwo% = h%']);
@@ -144,16 +144,13 @@ if (mode === 'reference' || mode === 'compiled') {
         const com = compiled.results.find(result => result.id === ref.id);
         // A host-exported absent name: the reference would call it; the
         // compiled program is refused before its arguments. Not comparable.
-        if (ref.id === 'real-argument')
-            return {id: ref.id, outcome: /floating-point value/.test(com.hostError ?? '') ? 'declared-refusal' : 'mismatch',
-                reference: {status: ref.status, stdout: ref.stdout}, compiled: com.hostError ?? com.stdout};
         if (ref.stdout === 'present\r\n' || ref.stdout === 'present\n')
             return {id: ref.id, outcome: 'declared-present-on-host', reference: ref.stdout, compiled: com.stdout ?? com.hostError};
         const same = com.stdout === ref.stdout && com.status === ref.status;
         return {id: ref.id, outcome: same ? 'match' : 'mismatch', reference: {status: ref.status, stdout: ref.stdout},
             compiled: {status: com.status, stdout: com.stdout, refused: com.refused, hostError: com.hostError}};
     });
-    const summary = Object.fromEntries(['match', 'mismatch', 'declared-present-on-host', 'declared-refusal'].map(k => [k, rows.filter(r => r.outcome === k).length]));
+    const summary = Object.fromEntries(['match', 'mismatch', 'declared-present-on-host'].map(k => [k, rows.filter(r => r.outcome === k).length]));
     writeFileSync(out('comparison'), JSON.stringify({schemaVersion: 1, host, summary, rows}, null, 1) + '\n');
     console.log(JSON.stringify(summary));
     for (const row of rows.filter(r => r.outcome === 'mismatch')) console.log(JSON.stringify(row));
