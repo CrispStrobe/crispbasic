@@ -119,6 +119,11 @@ function scan(program) {
             add('OSCLI', literal ? firstWord(literal.value) : '(computed)', line, m.index + 1);
         }
         for (const m of code.matchAll(/@([A-Za-z_][A-Za-z0-9_]*)?(%%|%|\$|&|\.|\{)?/g)) {
+            const prefix = /([A-Za-z0-9_]+)$/.exec(code.slice(0, m.index))?.[1];
+            if (prefix && !/^(LEN|VAL|ASC|EVAL|NOT|AND|OR|EOR|MOD|DIV|TO|STEP|THEN|ELSE|PRINT|RETURN)$/.test(prefix)) {
+                add('name with @ suffix', '@' + (m[1] ?? ''), line, m.index + 1);
+                continue;
+            }
             const base = '@' + (m[1] ?? '');
             const key = m[2] === '.' || m[2] === '{' ? base + '{}' : base + (m[2] ?? '');
             add('system variable', key, line, m.index + 1);
@@ -290,6 +295,8 @@ function classify(program, diagnostic) {
 // A whole-file refusal before parsing (no diagnostics at all) hides the rest.
 // Fallback: blank that logical record (its physical lines keep their numbers)
 // and retry, recording each masked record. Lexical-only evidence for them.
+// A masked UNTIL/WHILE record keeps a neutral loop keyword so later blocks
+// still close; other masked records become empty lines.
 function attempt(program, route) {
     const shift = program.kind === 'library' ? 1 : 0;
     const lines = [...program.lines], masked = [];
@@ -303,7 +310,10 @@ function attempt(program, route) {
             while (first > 0 && /\\\s*$/.test(lines[first - 1])) first--;
             while (last < lines.length - 1 && /\\\s*$/.test(lines[last])) last++;
             masked.push({...fatal, maskedLines: [first + 1, last + 1]});
+            // Keep loop structure: a masked UNTIL/WHILE record keeps its keyword.
+            const head = /^\s*(UNTIL|WHILE)\b/.exec(lines[first])?.[1];
             for (let k = first; k <= last; k++) lines[k] = '';
+            if (head) lines[first] = head === 'UNTIL' ? 'UNTIL TRUE' : 'WHILE FALSE';
             continue;
         }
         return {route: routeId(route), fatal, masked,
