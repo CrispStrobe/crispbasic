@@ -376,6 +376,39 @@ replace the normal platform builds.
 
 ## Independent compiler boundary
 
+### Current state (December 4, `work/ide-e2e-20261204`)
+
+`node scripts/audit-ide.mjs` now emits C for both unchanged IDEs on exactly one
+route, native `native-bbcsdl` with file I/O and native graphics: 2 of 74
+attempts. The other 72 refuse. SDLIDE's 36 refuse at 17:1
+(`unsupported-memory-profile`): `HIMEM = PAGE + &1000000` needs hosted memory
+profile 1, which no compact, board, WASM or `lx*` target has, and binary64 has
+no exact address contract. TouchIDE's 36 refuse at 9:4 (`unsupported-sys-call`):
+`SYS("SDL_IsChromebook")` needs the native SDL provider, and binary64 cannot hold
+native addresses.
+
+The two emitted programs were linked and run on macOS arm64 against the pinned
+BBCSDL renderer. Results are in the
+[end-to-end record](../validation/ide-e2e-20261204/README.md):
+
+| | SDLIDE | TouchIDE |
+| --- | --- | --- |
+| C / binary | 11.1 MB / 2.47 MB, 0 warnings | 4.1 MB / 0.90 MB, 0 warnings |
+| `cc -Os` time | 30 s (71 s under heavy load) | 14 s (33 s) |
+| Drawn and driven | main window, `-t` file load, F9 `*RUN @lib$+"../bbcsdl"` child run, Cmd+Q quit | file list, selection, file menu, Edit listing, CHAIN run (exit 7) |
+| Against the reference | same screens; child output identical | `chained.bmp` byte-identical; start-up VDU stream an exact prefix (redraw count differs) |
+
+Running them needs the opt-in reference font layer (`npm run stage:sdl-fonts`).
+Without it, `*FONT` raises 246 No such font, as a reference installation without
+its `lib/` fonts does. The remaining differences are recorded there:
+
+- slow renderer round trips (start-up, and ON TIME handlers that make many
+  requests per tick);
+- the absent SDLIDE keyword database in the renderer layout;
+- input paths that were not exercised (mouse, touch, debugger, saving);
+- no Linux or Windows run.
+
+
 The [December 4 HIMEM audit](../validation/ide-himem-20261204/ide-audit.json)
 covers 36 catalog targets plus native binary64. `*ESC OFF`, `*SYS 4` and
 `*KEY 2 #` (14–16) compile where a graphics host exists, and

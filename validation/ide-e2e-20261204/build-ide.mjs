@@ -65,4 +65,5 @@ for (const file of lock.files) {
     receipt.programs.push(entry);
     console.error(JSON.stringify(entry));
 }
+writeFileSync(join(out, "build.json"), JSON.stringify(receipt, null, 2) + "\n");
 console.log(JSON.stringify(receipt, null, 2));

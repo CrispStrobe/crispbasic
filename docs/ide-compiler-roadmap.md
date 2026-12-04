@@ -66,6 +66,16 @@ route only. That route's SDLIDE refusal moves to the Windows-branch
 `SYS "SetWindowText"` at 41:1; the other 36 routes refuse 17:1 with
 `unsupported-memory-profile` and their own reason. TouchIDE is unchanged.
 
+Later slices (SYS and host providers, libraries, CHAIN/RUN, events,
+`*LOWERCASE`) brought both IDEs to whole-file C emission on the native
+`native-bbcsdl` route: **2 emitted, 72 refused**. SDLIDE's other 36 routes
+refuse PAGE/HIMEM at 17:1; TouchIDE's refuse `SYS` at 9:4. The
+[end-to-end record](../validation/ide-e2e-20261204/README.md) links both and
+drives them on macOS arm64 against the pinned renderer. It also adds the native
+`*DIR` port TouchIDE needs, the `@lib$+"../bbcsdl"` child path SDLIDE's Run
+uses, and shorter renderer round trips: compiled SDLIDE's `*TIMER 100` handler
+had been nesting without end.
+
 Locked SDLIDE already uses `*ESC OFF` at physical 14, `*SYS 4` at 15, and
 `HIMEM = PAGE + &1000000` at 17; native `SYS` calls occur from line 41.
 TouchIDE uses `*ESC OFF` at line 6 and both a `SYS(...)` query and a `SYS`
@@ -430,7 +440,26 @@ Acceptance:
 
 ## P20-C7 — Unchanged whole-IDE qualification
 
-**Status: open.** Audit, compile, link and execute each exact locked source
+**Status: open; first macOS arm64 evidence.** Both locked IDEs compile, link
+with zero warnings and run on macOS arm64 (native `native-bbcsdl`, pinned
+renderer with the opt-in reference fonts). The recorded runs cover start-up,
+drawing, opening a file, editing in TouchIDE, CHAIN (TouchIDE) and `*RUN`
+(SDLIDE) of a program, and quitting, compared with the interpreter; see the
+[end-to-end record](../validation/ide-e2e-20261204/README.md).
+
+Still open:
+
+- Event timing differs when a handler makes many renderer round trips per
+  timer tick (milliseconds each compiled, microseconds in the interpreter).
+  Handlers can then nest where the reference's would not. A reply-carried
+  "event pending" flag would remove the per-statement poll.
+- Start-up is about 18 s for SDLIDE.
+- The renderer layout lacks `examples/keywords.txt`.
+- Mouse and touch input, the debugger, saving, add-ins and every other platform
+  are unqualified.
+
+The 72 other routes stay explicit refusals.
+ Audit, compile, link and execute each exact locked source
 with its complete declared library/provider closure after those contracts
 compose. Qualify Linux x86-64/AArch64, macOS x86-64/ARM64 and Windows
 x86-64/ARM64 individually as implemented. ARMv7, browser and mobile execution
