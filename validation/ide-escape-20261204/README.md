@@ -24,7 +24,24 @@ The browser SDL interaction suite has a new `escape-disabled` fixture. It
 presses the real Escape key during `GET` and `INKEY` with Escape disabled
 (both return 27), then during `GET` after `*ESC ON` (interruption). It
 compares the reference SDL interpreter with the compiled program and records
-the exact operation sequence. PENDING_BROWSER
+the exact operation sequence.
+
+[Chromium run](browser/sdl-interaction-chromium.json.gz) on macOS arm64.
+The SDL web pack and applications were built with the pinned Emscripten
+3.1.64, and the shared Chromium for Testing was used.
+The new case passed on `wasm32-wasi` and `wasm32-brickwright`. Both
+compiled programs made exactly `17[1]`, `4→27`, `3[60000]→27`, `17[0]` and
+then `GET`, which the Escape failed. The reference SDL interpreter printed the
+same bytes and exited 17 at line 9. The run passed 14 of 16 cases. The
+`wasm32-wasi` readback case hit the 90 s limit, and the keyboard case hit an
+SDL `startup-timeout`. The host load average was about 270 from parallel
+sessions. Both cases passed in the immediately preceding run or on the other
+target, and neither involves operation 17; they need a quieter rerun.
+[Log](browser/sdl-interaction-chromium.log.gz).
+
+The first full SDL web build caught a real defect. In the pinned WASM headers
+`flags` is a macro for `@flags%` at `sysvar+183`, not a symbol, so the host now
+addresses that byte directly.
 
 ## Remaining boundary
 
@@ -32,4 +49,7 @@ the exact operation sequence. PENDING_BROWSER
   its host. It is not yet a trappable BASIC error 17 (`ON ERROR` cannot see it).
 - `@flags%` is not compiled, so SDLIDE's dialog save/restore at 4881–4942
   cannot read the state back yet.
+- The native SDL renderer's BASIC dispatcher gained `WHEN 17` (separate
+  `*ESC OFF` / `*ESC ON` lines, so no ELSE is swallowed). It has not run
+  here: its pack builder is Linux-only and its tests have no key injection.
 - `*SYS 4` at 15:1 is the next SDLIDE refusal, then `*KEY 2 #` and HIMEM.
