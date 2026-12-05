@@ -3,6 +3,18 @@
 import {nativeTarget, verifyNativeBinary} from './native-targets.mjs';
 import {verifyMachONativeExecutable, verifyPeNativeExecutable} from '../src/compiler-native-artifacts.mjs';
 
+// The dynamic Linux pack carries these shared libraries and their complete notices.
+export const linuxSDLDependencies = [
+    {library: 'libSDL2-2.0.so.0', package: 'libsdl2-dev'},
+    {library: 'libSDL2_ttf-2.0.so.0', package: 'libsdl2-ttf-dev'},
+    {library: 'libSDL2_net-2.0.so.0', package: 'libsdl2-net-dev'}
+];
+
+export const linuxSDLSourceNotices = [
+    'include/SDL2_gfxPrimitives_font.h', 'include/stb_image.h', 'include/dr_mp3.h',
+    'include/SDL_stbimage.h', 'src/SDL2_gfxPrimitives.c', 'src/SDL2_rotozoom.c', 'src/flood.c'
+];
+
 export const SDL_NATIVE_TARGETS = Object.freeze([
     'linux-x64', 'linux-arm64', 'linux-armv7', 'macos-x64', 'macos-arm64', 'windows-x64', 'windows-arm64'
 ]);
