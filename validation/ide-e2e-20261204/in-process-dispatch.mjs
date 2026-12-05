@@ -27,6 +27,17 @@ m%=FNword(f%)`);
     replace('text$=STRING$(n%,CHR$0)\nIF n%>0 THEN\nFOR i%=1 TO n%\nMID$(text$,i%,1)=CHR$(BGET#f%)\nNEXT\nENDIF',
         'text$=STRING$(n%,CHR$0)\nIF n% THEN SYS bridgemem%%,PTR(text$),reqpos%%,n%');
     replace('WHEN 40:PROCoscli(text$):rc%=1', 'WHEN 40:PROCoscli(text$):syncPending%=TRUE:rc%=1');
+    replace('WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3',
+        'WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3\nWHEN 54:PROChosttext(a%(0),a%(1)):rc%=16');
+    replace('r%(0)=LEN(t$):r%(1)=0:r%(2)=0\nFOR j%=0 TO 7', `r%(0)=LEN(t$):r%(1)=0:r%(2)=0
+IF op%=54 THEN
+SYS bridgezero%%,^r%(1),0,60
+c%=LEN(t$)-o%
+IF c%>60 THEN c%=60
+IF c%>0 AND o%>=0 THEN SYS bridgemem%%,^r%(1),PTR(t$)+o%,c%
+ENDPROC
+ENDIF
+FOR j%=0 TO 7`);
     replace('WHEN 22:PROCsys:rc%=2', 'WHEN 22:PROCsys:syncPending%=TRUE:rc%=2');
     replace('FOR j%=0 TO 15:r%(j%)=0:NEXT\nIF n%<1 OR n%>64 THEN ERROR 254,"Invalid memory read"\nFOR j%=0 TO n%-1\nr%(j% DIV 4)=r%(j% DIV 4) OR (?(m%%+j%) << (8*(j% MOD 4)))\nNEXT',
         'IF n%<1 OR n%>64 THEN ERROR 254,"Invalid memory read"\nSYS bridgezero%%,^r%(0),0,64\nSYS bridgemem%%,^r%(0),m%%,n%');
@@ -54,7 +65,7 @@ DEF PROCsync
 REM WIDTH synchronises itself. Host text and directory operations use
 REM interpreter state. Reading successive VDU fields only needs a barrier
 REM after output, OSCLI or SYS has queued display work.
-IF op%=16 OR op%=41 OR op%=42 THEN ENDPROC
+IF op%=16 OR op%=41 OR op%=42 OR op%=54 THEN ENDPROC
 IF (op%=51 OR op%=52) AND NOT syncPending% THEN ENDPROC
 SYS "getcsr",0,0
 syncPending%=FALSE
