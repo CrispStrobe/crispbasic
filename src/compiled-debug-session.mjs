@@ -110,6 +110,8 @@ export function createCompiledDebugSession(executable, {
     function requestInspection(cmd, eventType, resultKey, payload, insidePage = false) {
         stopped(insidePage);
         const command = encodeDebugCommand(cmd, payload);
+        // Array subscripts can be accessor properties that issue another command.
+        stopped(insidePage);
         return new Promise((resolve, reject) => {
             writeCommand(cmd, command);
             inspectionWaiter = {resolve, reject, eventType, resultKey};
@@ -225,7 +227,9 @@ export function createCompiledDebugSession(executable, {
         setBreakpoints(lines, options = {}) {
             stopped();
             const selected = validateBreakpoints(lines, options);
-            send(options.lineKind === 'basic' ? 'setBasicBreakpoints' : 'setBreakpoints', {lines: selected});
+            const cmd = options.lineKind === 'basic' ? 'setBasicBreakpoints' : 'setBreakpoints';
+            stopped();
+            send(cmd, {lines: selected});
         },
         step() { resume('step'); return waitForStop(); },
         next() { resume('next'); return waitForStop(); },
