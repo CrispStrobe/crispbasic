@@ -494,6 +494,16 @@ static int load_source(const unsigned char *source, unsigned int size,
     return 1;
 }
 
+void crisp_clear_library_state(void)
+{
+#ifdef CRISPLIB_INI
+    cl_front_ini_used = 0;
+#endif
+#ifdef CRISPLIB_JSON
+    CL_FRONT_JSON_RESET();
+#endif
+}
+
 int crisp_run(const unsigned char *source, unsigned int length, int enable_simulation)
 {
     if (started) {
@@ -501,12 +511,6 @@ int crisp_run(const unsigned char *source, unsigned int length, int enable_simul
         return 1;
     }
     started = 1;
-#ifdef CRISPLIB_INI
-    cl_front_ini_used = 0;
-#endif
-#ifdef CRISPLIB_JSON
-    CL_FRONT_JSON_RESET();
-#endif
     if (enable_simulation != 0 && enable_simulation != 1) {
         source_error(255, "Invalid simulation capability flag", 0);
         return 1;
