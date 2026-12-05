@@ -40,19 +40,21 @@ export function registerCompilerData({name, createSession, numericProfile}) {
         {name:'RESTORE evaluates an absolute expression and retains line-number wrapping', source:
             '10 n=80:RESTORE (n+10)\n20 READ a:PRINT a\n30 RESTORE 65626\n40 READ a:PRINT a\n50 END\n90 DATA 9\n'}
     ];
-    // These companions deliberately use the live interpreter rather than
-    // assuming the closing-delimiter precedence of a dimensioned array.
-    for (const [label, setup, item] of [
-        ['valid subscript', 'DIM arr(1):arr(0)=7', 'arr(0'],
-        ['division before close', 'DIM arr(1)', 'arr(1/0'],
-        ['out-of-range subscript', 'DIM arr(1)', 'arr(2'],
-        ['too many dimensions', 'DIM arr(1)', 'arr(0,0'],
-        ['nested malformed subscript', 'DIM arr(1)', 'arr(missing(0']
-    ]) fixtures.push({
-        name: 'unclosed numeric DATA array: ' + label,
-        source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 ' + setup +
-            '\n30 READ a:PRINT ;a\n40 END\n100 DATA ' + item + '\n'
-    });
+    const arrayDataCases = [
+        ['valid subscript without close', 'arr(0', '27:100:Missing )'],
+        ['valid closed operand', 'arr(0)', '7'],
+        ['division before close', 'arr(1/0', '18:100:Division by zero'],
+        ['out-of-range subscript', 'arr(2', '15:100:Bad subscript'],
+        ['extra dimension', 'arr(0,0', '27:100:Missing )'],
+        ['extra dimension before division', 'arr(0,1/0', '27:100:Missing )'],
+        ['nested unknown array', 'arr(missing(0', '26:100:No such variable'],
+        ['string subscript', 'arr("x"', '6:100:Type mismatch']
+    ].map(([label, operand, output]) => ({
+        name: 'numeric DATA array: ' + label,
+        source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 DIM arr(1):arr(0)=7\n' +
+            '30 READ a:PRINT ;a\n40 END\n100 DATA ' + operand + '\n',
+        output: output + '\r\n'
+    }));
     fixtures.push({
         name: 'unclosed DATA stays literal for string READ before numeric RESTORE',
         source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 READ s$:PRINT s$\n' +
@@ -62,7 +64,7 @@ export function registerCompilerData({name, createSession, numericProfile}) {
         'READ a%%\nPRINT ;a%%=9007199254740993;",";a%%-9007199254740992\nEND\nDATA 9007199254740993\n'});
     registerCompilerParity({name, createSession, numericProfile, fixtures});
 
-    for (const fixture of [...dataErrorCases, ...dataSyntaxCases]) test(`independent C99 / BBCSDL ${name}: ${fixture.name}`, async t => {
+    for (const fixture of [...dataErrorCases, ...dataSyntaxCases, ...arrayDataCases]) test(`independent C99 / BBCSDL ${name}: ${fixture.name}`, async t => {
         const session = createSession();
         t.after(() => session.dispose());
         const reference = await session.run(fixture.source, {filename: 'data-error-identity.bas'});
