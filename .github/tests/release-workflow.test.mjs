@@ -421,10 +421,10 @@ test('native compiled SDL requires real Linux and macOS execution and retains it
 
 test('Linux x64 qualifies both compiled editors against the staged runtime and retains their receipts', () => {
     const linux = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'native');
-    const step = linux.split('      - name: Compile the editors and exercise their Linux x64 file workflows')[1]?.split('      - name:')[0];
+    const step = linux.split('      - name: Exercise both compiled Linux x64 editors with the SDL dummy display')[1]?.split('      - name:')[0];
     assert.ok(step);
     assert.match(step, /if: matrix.target == 'linux-x64'/);
-    assert.ok(step.includes('build-ide.mjs .build/linux-compiled-ides'));
+    assert.ok(step.includes('build-ide.mjs .build/linux-compiled-ides --readable-menus'));
     for (const [editor, directory, options] of [
         ['SDLIDE', 'linux-sdlide-check', ''], ['touchide', 'linux-touchide-check', ''],
         ['touchide', 'linux-touchide-new', ' --new-file']
