@@ -361,3 +361,16 @@ test('CrispLib Base64 decoding emits checked calls only for opted-in application
         assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*base64/);
     }
 });
+
+test('Gregorian month lengths reserve the API only when selected', () => {
+    const source = 'PRINT FNcldaysinmonth(2000,2)\n';
+    const definition = 'DEF FNcldaysinmonth(y,m)=99\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibCalendar: true};
+        assert.throws(() => compileSource(source, {target}), /FNcldaysinmonth/);
+        assert.match(compileSource(source, options).c, /cl_basic_days_in_month/);
+        assert.throws(() => compileSource('PRINT FNcldaysinmonth(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /calendar/);
+    }
+});

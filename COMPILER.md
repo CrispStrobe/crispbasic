@@ -1810,3 +1810,27 @@ The optional `--allow-crisplib-base64` flag enables two integer functions in ric
 `FNclb64put(index,byte)` stages ASCII codes in order, up to 124 bytes. Index zero starts a request. Use `FNclb64put(-1,0)` for empty input. `FNclb64read(capacity,-1)` returns the decoded length, and a zero-based field returns a decoded byte. The capacity is 0 through 93. For example, staging 81, 81, 61, 61 (`QQ==`) returns byte 65 at field zero. The first successful read finalizes the request in place. Every new program starts empty.
 
 The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/984a363143b37ca5b3e2d7c8deb73117e5cd98b2/docs/base64-basic-logo.md).
+
+## Gregorian month lengths
+
+Use `FNcldaysinmonth(year,month)` to obtain the number of days in a
+proleptic Gregorian calendar month. Years 1 through 9999 and months 1
+through 12 are accepted. February 1900 has 28 days, February 2000 has
+29, and October 1582 has 31 under this calendar. An out-of-range or
+fractional numeric argument returns zero. A string raises a type error.
+
+```basic
+10 PRINT ;FNcldaysinmonth(1900,2)
+20 PRINT ;FNcldaysinmonth(2000,2)
+30 END
+```
+
+For rich C99 or compact C89 output, select `--allow-crisplib-calendar
+--emit-c`. Add the CrispLib checkout and its `include` directory to the
+C include path and link `c/core/calendar.c`. Compact targets use the
+existing portable-integer profile. The native BBCSDL interpreter uses
+`bindings/basic/calendar-interpreter.bas` and its matching SYS shim.
+Set `CRISPLIB_CALENDAR_ROOT` when building the restricted Wasm interpreter
+to include the provider in the offline runtime and its MIT notice in the
+staged release. The default interpreter and compiled applications without a
+calendar call carry no calendar provider.

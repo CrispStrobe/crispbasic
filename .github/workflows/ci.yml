@@ -34,6 +34,16 @@ jobs:
       - run: node --test .github/tests/*.test.mjs
       - run: node .github/scripts/check-vendor-export.mjs
 
+      - name: Check out the Gregorian month-length provider and shared vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: f72563c9a8d66d3f0c22e3d3b934fd6f0d218aa3
+          path: checkouts/calendar
+          persist-credentials: false
+      - name: Execute Gregorian calendar vectors against both generated C dialects
+        run: python3 checkouts/calendar/tools/test-calendar-basic.py --basic .
+
       - name: Check out the qualified Base64 provider and vectors
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
