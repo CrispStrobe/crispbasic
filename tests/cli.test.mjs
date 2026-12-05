@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
-import {executable, nativeCliArgs} from './native-test-target.mjs';
+import {executable, nativeCliArgs, runner, target} from './native-test-target.mjs';
 
 const cli = fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url));
 const textLines = text => text.replace(/\r\n/g, '\n');
@@ -108,7 +108,12 @@ test('CLI output budget terminates excessive output with exit 125', async t => {
     assert.equal(Buffer.byteLength(parsed.text, 'latin1'), 64);
 });
 
-test('a broken output pipe stops the native process and preserves the caller directory', {timeout: 10000}, async t => {
+// The child emits over 200,000 bytes before the pipe closes. Emulating its writes
+// can take longer than the native readiness deadline on a loaded host.
+const pipeReadinessMs = runner && target.architecture !== process.arch ? 15000 : 3000;
+test('a broken output pipe stops the native process and preserves the caller directory', {
+    timeout: pipeReadinessMs + 7000
+}, async t => {
     const filename = await programFile(t, `SYS "getpid" TO pid%
 PRINT STR$(pid%)
 OSCLI "pwd"
@@ -124,7 +129,7 @@ UNTIL FALSE
     // Leave stdout unread: the CLI queues more than the pipe capacity, then
     // the native program enters its silent loop. Closing the downstream pipe
     // must clean up that process, not crash Node and abandon it.
-    const child = spawn(process.execPath, [cli, ...nativeCliArgs([filename, '--timeout', '5000'])], {
+    const child = spawn(process.execPath, [cli, ...nativeCliArgs([filename, '--timeout', String(pipeReadinessMs + 2000)])], {
         cwd: path.dirname(filename),
         stdio: ['pipe', 'pipe', 'pipe']
     });
@@ -161,7 +166,7 @@ UNTIL FALSE
     });
 
     let ready = false;
-    const deadline = Date.now() + 3000;
+    const deadline = Date.now() + pipeReadinessMs;
     while (Date.now() < deadline && !ready) {
         assert.equal(child.exitCode, null, `CLI exited before output was ready: ${stderr}`);
         if (nativePid && workspace) {
