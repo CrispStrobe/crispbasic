@@ -10,7 +10,9 @@ checkout of this repository without prior session context.
 The starting revision is `80d53fa` (main after #79 and #85). The IDE work
 continues beyond #84 on `ci/ide-qualification-20261204` (`500691d`). Its
 compiled SDLIDE and TouchIDE results supersede the older IDE refusal counts
-below for that branch. #86 owns the Calliope mini simulator source target.
+below for that branch. During qualification #86 merged the Calliope mini
+simulator source target into main (`607e95d`), incorporated here in
+`0d14537`. The IDE branch advanced separately to `b0529a4`.
 
 [PR #87](https://github.com/CrispStrobe/crispbasic/pull/87) addresses two
 independent cases from the [preserved Priority 14 inputs](https://github.com/CrispStrobe/crispbasic/tree/86822e0d2be32dda74daab8378a2682adf82d3da/validation/consuming-value-followthrough-20261203/residuals).
@@ -26,6 +28,8 @@ independent cases from the [preserved Priority 14 inputs](https://github.com/Cri
   Boundary tests cover finite results, printable infinity, and caught errors
   at the numbered evaluation line. The [numeric profiles](COMPILER.md#numeric-profiles)
   document the decimal limits and the x64 extended unary-minus restriction.
+  Independent executions also cover native ARM integer conversions in
+  QEMU Cortex-A53 and Cortex-A7 guests (41 transcript rows per target).
 
 ## Current Status — 2026-12-03
 

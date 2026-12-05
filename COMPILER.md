@@ -1187,6 +1187,14 @@ Binary64 can negate a stored infinity and print `-INF`. On x64 extended
 precision the interpreter can misinterpret the result as a string. Compiled
 unary minus on this value raises a source-line range error (20).
 
+Native ARM targets share the binary64 decimal limits above. Their subsequent
+integer conversions differ. On ARM64, `INT` and integer expression operands
+saturate to the signed 64-bit endpoints for positive and negative infinity.
+Explicit `%`, `%%`, `&` and `#` stores reject either with error 20. On
+ARMv7 a direct store of positive infinity produces `-1` in a `%` variable
+and `255` in an `&` variable. A store of negative infinity produces `1` in
+both. `%%` and `#` stores reject both signs on ARMv7.
+
 For Pico, the build selects the compiler's full double and `printf`
 implementations instead of the SDK's compact alternatives. For Uno, an original
 binary64 decimal formatter and GCC libf7 packing adapter preserve subnormals

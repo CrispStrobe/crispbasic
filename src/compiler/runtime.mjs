@@ -378,8 +378,7 @@ static int32_t cb_int32(long double value) {
 }
 static int64_t cb_int64(long double value) {
     long double r;
-    if(isinf(value))cb_fail("number too big for integer conversion");
-    if(!isfinite(value)) cb_fail("integer conversion overflow");
+    if(isnan(value))cb_fail("integer conversion overflow");
     r=truncl(value);
 #ifdef CB_NATIVE_AARCH64
     /* The qualified native AArch64 BBCSDL build saturates real-to-integer
@@ -401,8 +400,7 @@ static int64_t cb_armv7_assignment_integer(cb_value value) {
     long double real,magnitude;uint64_t bits;
     if(value.integer)return value.whole;
     real=truncl(cb_number(value));magnitude=real<0?-real:real;
-    if(isinf(magnitude))cb_fail("number too big for integer conversion");
-    if(!isfinite(magnitude))cb_fail("integer conversion overflow");
+    if(isnan(magnitude))cb_fail("integer conversion overflow");
     /* Match the native ARM EABI magnitude conversion without an undefined
      * out-of-range signed cast. Expression conversions still use cb_int64. */
     bits=magnitude>=18446744073709551616.0L?UINT64_MAX:(uint64_t)magnitude;
@@ -435,7 +433,12 @@ static void cb_set(cb_var *variable, cb_value value) {
              * bitwise conversion that silently wraps an out-of-range input. */
             value=cb_integer_value(variable->kind==5?(uint8_t)integer:integer);
         }
-        else if(variable->kind==4)value=cb_integer_value(cb_as_int64(value));
+        else if(variable->kind==4) {
+            /* An AArch64 expression saturates at the int64 bound, but a
+             * typed store rejects an infinite source on all profiles. */
+            if(isinf(value.number))cb_fail("number too big");
+            value=cb_integer_value(cb_as_int64(value));
+        }
         else if(variable->kind==3) {
             double stored=(double)value.number;uint64_t encoding;
             if(isinf(stored))cb_fail("number too big");
@@ -1572,7 +1575,14 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
         else if(!strcmp(name,"DEG"))n=x*(180/cb_pi);
         else cb_fail("unknown generated builtin");
         if(isinf(x)&&!isfinite(n)) {
-            if(!strcmp(name,"ABS")||!strcmp(name,"INT"))result=cb_real_value(n);
+            if(!strcmp(name,"ABS"))result=cb_real_value(n);
+            else if(!strcmp(name,"INT")) {
+#ifdef CB_NATIVE_AARCH64
+                result=cb_integer_value(cb_int64(n));
+#else
+                result=cb_real_value(n);
+#endif
+            }
             else if(!strcmp(name,"EXP"))cb_fail("Exponent range");
             else if(!strcmp(name,"LN")||!strcmp(name,"LOG"))cb_fail("Logarithm range");
             else cb_fail("number too big");

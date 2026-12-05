@@ -5,13 +5,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {workspace, build, execute} from './compiler-regression-helpers.mjs';
 import {decimalRangeCases, largeDecimalValSource} from './compiler-decimal-range-cases.mjs';
+import {infinityConsumerFixture} from './compiler-infinity-cases.mjs';
 
 export function registerCompilerNumericErrors({name, createSession, numericProfile, saturatingIntegerConversions = false, armv7Native = false}) {
     const binary64 = numericProfile === 'binary64' || saturatingIntegerConversions || armv7Native;
+    const nativeArm = saturatingIntegerConversions ? 'arm64' : armv7Native ? 'arm' : undefined;
     for (const [label, fixture] of [
         ['original 25-iteration VAL discrepancy', {source: largeDecimalValSource,
             output: binary64 ? '20:Number too big\r\ndone\r\n' : 'done\r\n'}],
-        ['decimal scaling and caught VAL overflow boundaries', decimalRangeCases(binary64)]
+        ['decimal scaling and caught VAL overflow boundaries', decimalRangeCases(binary64)],
+        ['infinite numeric-text consumers', infinityConsumerFixture(binary64, nativeArm)]
     ]) {
         test(`independent C99 / BBCSDL ${name}: ${label}`, async t => {
             const directory = await workspace(t);
