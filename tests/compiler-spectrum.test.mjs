@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -52,4 +53,6 @@ test('Spectrum ROM boots, wraps and scrolls text through the Z80 and ULA', {
         assert.deepEqual(Buffer.from(machine.mem.subarray(0x4000, 0x5800)), bitmap);
         assert.deepEqual(Buffer.from(machine.mem.subarray(0x5800, 0x5b00)), Buffer.alloc(768, 0x47));
     }
+    const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+    t.diagnostic(`ROM SHA-256 ${sha256(rom)}, final bitmap SHA-256 ${sha256(bitmap)}`);
 });
