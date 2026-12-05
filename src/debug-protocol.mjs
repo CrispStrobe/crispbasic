@@ -38,12 +38,16 @@ export function encodeDebugCommand(cmd, payload = {}) {
             typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES ||
             !/^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name))
             throw new TypeError('expected an ordinary BASIC array name and indices');
-        if (!Array.isArray(indices) || indices.length < 1 || indices.length > 32)
+        const rank = Array.isArray(indices) ? indices.length : 0;
+        if (!Number.isInteger(rank) || rank < 1 || rank > 32)
             throw new RangeError('array inspection requires 1 to 32 indices');
-        const subscripts = [...indices];
-        for (const index of subscripts)
+        const subscripts = [];
+        for (let axis = 0; axis < rank; axis++) {
+            const index = indices[axis];
             if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
                 throw new RangeError('array indices must be integers from 0 to 2147483647');
+            subscripts.push(index);
+        }
         const wire = JSON.stringify({cmd, name, indices: subscripts}) + '\n';
         // The validated grammar is ASCII, so string length is also the wire byte count.
         if (wire.length >= MAX_DEBUG_COMMAND_BYTES) throw new RangeError('array inspection exceeds debug command limit');

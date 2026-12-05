@@ -19,6 +19,10 @@ const entry = JSON.stringify({event: 'stopped', reason: 'entry', line: 1, basicL
 test('array element protocol preserves canonical requests and rejects invalid value packets', () => {
     assert.equal(encodeDebugCommand('inspectElement', {indices: [0, 2147483647], name: 'grid%%'}),
         '{"cmd":"inspectElement","name":"grid%%","indices":[0,2147483647]}\n');
+    const indices = [3];
+    indices[Symbol.iterator] = function* () {};
+    assert.equal(encodeDebugCommand('inspectElement', {name: 'a', indices}),
+        '{"cmd":"inspectElement","name":"a","indices":[3]}\n');
     for (const payload of [{name: 'a', indices: [0], extra: 1}, {name: 'a', indices: Array(2)},
         {name: 'a'.repeat(2030), indices: [0]}, {name: 'x\ny', indices: [0]}])
         assert.throws(() => encodeDebugCommand('inspectElement', payload));
