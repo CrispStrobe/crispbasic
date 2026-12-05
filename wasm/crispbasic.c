@@ -378,6 +378,9 @@ static int crisp_json_function(VAR *result)
 #include <crisp/calendar.h>
 
 int crisp_calendar_abi(void) { return 1; }
+#ifdef CL_CALENDAR_HAS_DATE_VALID
+int crisp_date_valid_abi(void) { return 1; }
+#endif
 
 static int calendar_arg(VAR value, int maximum)
 {

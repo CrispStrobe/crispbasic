@@ -72,6 +72,14 @@ export const calendarInputs = Object.freeze({
     "c/core/calendar.c": "9c2698572c84956ee21ddb02773c873ea2f58401bf067850ab8498cfa380b8fb",
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
+const calendarHeader = 'include/crisp/calendar.h';
+const dateValidationInputs = Object.freeze({
+    ...calendarInputs,
+    [calendarHeader]: '2da82c338470ca4976b30dbdad967ca30f12768597b90e9b179809f55be91b68',
+    'c/core/calendar.c': '1188facb3fbc446f1ab4491b18bc2b4f0cde34a18ff93d065be8f80d735cb178'
+});
+export const hasDateValidation = records =>
+    records.some(record => record.path === calendarHeader && record.sha256 === dateValidationInputs[calendarHeader]);
 export const calendarNotices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
 export const gcdInputs = Object.freeze({
     "include/crisp/gcd.h": "15565ec08a1d1e39cbf58d2344691fab0a36fc0fff33bacb5bcb33d41f4c71e3",
@@ -101,7 +109,11 @@ function buildInputs(directory, qualified, label) {
     });
 }
 
-export const calendarBuildInputs = directory => buildInputs(directory, calendarInputs, 'calendar');
+export function calendarBuildInputs(directory) {
+    const header = digest(readFileSync(join(directory, calendarHeader)));
+    const qualified = header === dateValidationInputs[calendarHeader] ? dateValidationInputs : calendarInputs;
+    return buildInputs(directory, qualified, 'calendar');
+}
 export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
 export const popcount16BuildInputs = directory => buildInputs(directory, popcount16Inputs, 'popcount16');
 export const isqrtBuildInputs = directory => buildInputs(directory, isqrtInputs, 'isqrt');
@@ -144,7 +156,9 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
         ...runtimeNotices(exports, receipt?.crisplibHexEncodeInputs, directory,
             hexEncodeInputs, hexEncodeNotices, 'crisp_hex_encode_abi', 'hexadecimal encoder'),
         ...runtimeNotices(exports, receipt?.crisplibCalendarInputs, directory,
-            calendarInputs, calendarNotices, 'crisp_calendar_abi', 'calendar'),
+            exports.some(entry => entry.kind === 'function' && entry.name === 'crisp_date_valid_abi')
+                ? dateValidationInputs : calendarInputs,
+            calendarNotices, 'crisp_calendar_abi', 'calendar'),
         ...runtimeNotices(exports, receipt?.crisplibPopcount16Inputs, directory,
             popcount16Inputs, popcount16Notices, 'crisp_popcount16_abi', 'popcount16'),
         ...runtimeNotices(exports, receipt?.crisplibIsqrtInputs, directory,

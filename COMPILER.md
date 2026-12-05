@@ -1877,7 +1877,7 @@ restricted interpreter, build with `CRISPLIB_HEX_ENCODE_ROOT=/path/to/CrispLib`
 and `npm run build:wasm`. CLEAR resets the staged bytes. The browser package and
 offline bundler verify the input hashes and include the CrispLib MIT notice.
 
-## Gregorian month lengths
+## Gregorian month lengths and date validation
 
 Use `FNcldatevalid(year,month,day)` with the same calendar option to test a full date.
 It returns the integer `1` for a valid date and `0` for invalid numeric inputs.
