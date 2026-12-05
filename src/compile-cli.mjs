@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
+  --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
   --allow-crisplib-crc16  Enable FNclcrc16 with --emit-c and a separately linked CrispLib provider
   --allow-file-io     Enable byte streams and binary file records for native C99
@@ -70,6 +71,7 @@ export async function runCompileCli(
                 'emit-c': {type: 'boolean'},
                 'emit-project': {type: 'boolean'},
                 'allow-file-io': {type: 'boolean'},
+                'allow-crisplib-sort': {type: 'boolean'},
                 'allow-crisplib-search': {type: 'boolean'},
                 'allow-crisplib-crc16': {type: 'boolean'},
                 cc: {type: 'string'},
@@ -93,7 +95,7 @@ export async function runCompileCli(
         }
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
-            for (const flag of ['allow-file-io', 'allow-native-graphics', 'allow-crisplib-crc16', 'allow-crisplib-search']) {
+            for (const flag of ['allow-file-io', 'allow-native-graphics', 'allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort']) {
                 if (values[flag]) throw new Error(`--${flag} requires compilation of a source file`);
             }
             const result = {schemaVersion: 1, targets: listCompilerTargets()};
@@ -101,7 +103,7 @@ export async function runCompileCli(
             return result;
         }
         if (positionals.length !== 1) throw new Error('Expected one .bas source file. Use compile --help.');
-        for (const flag of ['allow-crisplib-crc16', 'allow-crisplib-search']) {
+        for (const flag of ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort']) {
             if (values[flag] && !values['emit-c'])
                 throw new Error(`--${flag} requires --emit-c so the application can link its CrispLib provider`);
         }
@@ -144,6 +146,7 @@ export async function runCompileCli(
             );
         }
         const compiled = compileSource(source, {
+            allowCrispLibSort: values['allow-crisplib-sort'] ?? false,
             allowCrispLibSearch: values['allow-crisplib-search'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             filename,

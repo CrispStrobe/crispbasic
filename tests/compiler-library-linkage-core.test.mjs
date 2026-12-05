@@ -168,19 +168,22 @@ test('library collisions, line jumps and refusals inside linked code name the li
 
 test('linked BASIC libraries resolve opt-in CrispLib reporters in both parser passes', () => {
     const source = lines('INSTALL @lib$+"provider"', 'PRINT FNfromlib(7)', 'END');
-    const wrapper = 'DEF FNfromlib(n)=FNclcrc16(65535,FNclsearchmid(0,n))';
+    const wrapper = 'DEF FNfromlib(n)=FNclcrc16(65535,FNclsearchmid(FNclsortafter(n,0),n))';
     const options = {
-        allowCrispLibCRC16: true, allowCrispLibSearch: true,
+        allowCrispLibCRC16: true, allowCrispLibSearch: true, allowCrispLibSort: true,
         libraries: {'@lib$/provider.bbc': library('provider', [wrapper])}
     };
     const {c, metadata} = compileSource(source, options);
     assert.deepEqual(metadata.libraries[0].definitions, ['FNfromlib(']);
     assert.ok(c.includes('cl_basic_crc16('));
     assert.ok(c.includes('cl_basic_search_mid('));
+    assert.ok(c.includes('cl_basic_sort_after('));
 
-    options.libraries['@lib$/provider.bbc'] = library('provider', [wrapper, 'DEF FNclsearchmid(a,b)=a']);
-    assert.throws(() => compileSource(source, options), error =>
-        error.code === 'duplicate-definition' && error.filename === 'lib/provider.bbc' && error.line === 2);
+    for (const name of ['FNclsearchmid', 'FNclsortafter']) {
+        options.libraries['@lib$/provider.bbc'] = library('provider', [wrapper, `DEF ${name}(a,b)=a`]);
+        assert.throws(() => compileSource(source, options), error =>
+            error.code === 'duplicate-definition' && error.filename === 'lib/provider.bbc' && error.line === 2);
+    }
 });
 
 test('linkage is opt-in: without a library table INSTALL keeps its refusal and @ names are one name', () => {

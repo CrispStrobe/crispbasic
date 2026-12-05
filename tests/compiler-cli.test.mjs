@@ -162,8 +162,8 @@ test('CLI file-I/O flag is a bare boolean for compilation, not a discovery optio
 });
 
 test('CrispLib CLI flags require source emission and compose in native and compact C', async t => {
-    const dir = await workspace(t, 'PRINT FNclcrc16(65535,49),FNclsearchmid(0,7)\n');
-    const flags = ['--allow-crisplib-crc16', '--allow-crisplib-search'];
+    const dir = await workspace(t, 'PRINT FNclcrc16(65535,49),FNclsearchmid(0,7),FNclsortafter(32767,-32768)\n');
+    const flags = ['--allow-crisplib-crc16', '--allow-crisplib-search', '--allow-crisplib-sort'];
     for (const flag of flags) {
         const list = run(['--list-targets', flag, '--json'], dir);
         assert.equal(list.status, 1);
@@ -173,11 +173,12 @@ test('CrispLib CLI flags require source emission and compose in native and compa
         assert.ok(JSON.parse(build.stdout).error.message.includes(`${flag} requires --emit-c`));
     }
     assert.deepEqual(await readdir(dir), ['program.bas']);
-    for (const [target, crc, search] of [['native', 'rich', 'search-rich'], ['zx-spectrum-rom', 'arguments', 'search-arguments']]) {
+    for (const [target, crc, search, sort] of [['native', 'rich', 'search-rich', 'sort-rich'],
+        ['zx-spectrum-rom', 'arguments', 'search-arguments', 'sort-arguments']]) {
         const result = run(['program.bas', '--target', target, ...flags, '--emit-c', '--json'], dir);
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const output = await readFile(JSON.parse(result.stdout).c, 'utf8');
-        for (const header of [crc, search]) assert.ok(output.includes(`#include "bindings/basic/${header}.h"`));
+        for (const header of [crc, search, sort]) assert.ok(output.includes(`#include "bindings/basic/${header}.h"`));
     }
 });
 
