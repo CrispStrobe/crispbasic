@@ -1803,8 +1803,14 @@ continues to apply.
   let an editor or CLI user read consecutive cells at one stop. The page returns
   the first unread BASIC coordinate and retains exact values across row boundaries.
   The [debugger guide](docs/debug-protocol.md#array-pages) describes the cell and
-  byte limits. Discovering array names in scope, inspecting structure fields and
-  connecting these operations to the editor remain open.
+  byte limits.
+- **Native array-name discovery (SC06)** adds `session.listArrays()` and CLI
+  `arrays`. Both enumerate the currently dimensioned ordinary bindings in
+  case-sensitive ASCII order. Tests follow a formal parameter through nested
+  `LOCAL` bindings and check `PRIVATE` visibility at a caught error and after
+  return. The CLI can use a discovered name immediately with `dims` and `page`.
+  Inspecting structure fields and connecting these operations to the editor
+  remain open.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.

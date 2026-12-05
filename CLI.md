@@ -70,9 +70,10 @@ for an automated transcript. `--input FILE` supplies the BASIC program's
 input; stdin remains the debugger command channel. `--allow-file-io` retains
 the compiler's explicit native filesystem opt-in.
 
-At a stop, `dims grid%` shows the current array's inclusive upper bounds.
-For example, `DIM grid%(1,2)` means that indices run from 0 to 1 on the first
-axis and from 0 to 2 on the second. Use `print grid%(1,2)` to read that cell
+At a stop, `arrays` lists the dimensioned ordinary arrays in the current scope.
+If the list includes `grid%`, enter `dims grid%` to see its inclusive upper
+bounds. For `DIM grid%(1,2)`, indices run from 0 to 1 on the first axis and
+from 0 to 2 on the second. Use `print grid%(1,2)` to read that cell
 or `watch grid%(1,2)` to follow it at later stops. To browse the array, enter
 `page grid% 4`. It shows `(0,0)`, `(0,1)`, `(0,2)` and `(1,0)`, then prints
 `page grid%(1,1) 4` to continue from the next cell. Type suffixes and case
