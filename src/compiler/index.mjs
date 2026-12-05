@@ -3511,26 +3511,31 @@ const variableKind = (name) =>
 // A deferred DATA parse error has no result. Preserve earlier evaluation,
 // releasing each finished value before the inevitable error instead of
 // retaining a string in an abandoned C expression frame.
-function dataErrorOrder(node) {
+function dataErrorOrder(node, insideUnclosedArray = false) {
     if (node.kind === 'data-error') {
         const before = [];
         for (const expression of node.before) {
-            const value = dataErrorOrder(expression);
+            const value = dataErrorOrder(expression, insideUnclosedArray);
             if (value.kind === 'data-error') return {...value, before: [...before, ...value.before]};
             before.push(value);
         }
         return {...node, before};
     }
-    if (node.kind === 'variable' && node.indices)
-        return {...node, indices: node.indices.map(dataErrorOrder)};
+    if (node.kind === 'variable' && node.indices) {
+        // An empty subscript inside an already malformed DATA operand can
+        // only fail when evaluated. A string READ still takes the literal.
+        if (insideUnclosedArray && !node.indices.length)
+            return {kind: 'data-error', arrayLookup: node, before: [], message: 'Bad use of array', t: node.t};
+        return {...node, indices: node.indices.map(index => dataErrorOrder(index, insideUnclosedArray || node.dataMissingClose))};
+    }
     if (node.kind === 'unary') {
-        const value = dataErrorOrder(node.value);
+        const value = dataErrorOrder(node.value, insideUnclosedArray);
         return value.kind === 'data-error' ? value : {...node, value};
     }
     if (node.kind === 'binary') {
-        const left = dataErrorOrder(node.left);
+        const left = dataErrorOrder(node.left, insideUnclosedArray);
         if (left.kind === 'data-error') return left;
-        const right = dataErrorOrder(node.right);
+        const right = dataErrorOrder(node.right, insideUnclosedArray);
         if (right.kind === 'data-error') return {...right, before: [left, ...right.before]};
         return {...node, left, right};
     }
@@ -4021,6 +4026,7 @@ class Generator {
         switch (e.kind) {
             case 'data-error':
                 for (const expression of e.before) this.emit(`cb_release(${this.expression(expression)});`);
+                if (e.arrayLookup) this.checkArrayName(this.name(e.arrayLookup));
                 this.emit(`cb_fail(${cstring(e.message)});`);
                 return this.temp('cb_number_value(0)');
             case 'number': {
