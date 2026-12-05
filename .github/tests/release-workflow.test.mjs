@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {verifySDLInteractionCases} from '../scripts/verify-sdl-interaction-cases.mjs';
 
 const workflow = readFileSync(new URL('../workflows/ci.yml', import.meta.url), 'utf8');
 const releaseParts = workflow.split(/^  release:[ \t]*$/m);
@@ -424,9 +425,8 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /node --test tests\/sdl-graphics-cancellation\.test\.mjs/);
     assert.match(web, /CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts\/test-sdl-interaction-browser\.mjs/);
     assert.match(web, /CRISPBASIC_BROWSER=webkit node scripts\/test-sdl-interaction-browser\.mjs/);
-    assert.match(web, /assert\.equal\(interaction\.expectedTests, 14\)/);
-    assert.match(web, /assert\.equal\(interaction\.tests\.length, 14\)/);
-    assert.match(web, /interaction\.tests\.every\(test => test\.status === 'passed'\)/);
+    assert.match(web, /import \{verifySDLInteractionCases\} from '\.\/\.github\/scripts\/verify-sdl-interaction-cases\.mjs'/);
+    assert.match(web, /verifySDLInteractionCases\(interaction\)/);
     assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.queryCount, 44\)/);
     assert.match(web, /assert\.equal\(readback\.hostTextQueries\.queryCount, 44\)/);
     assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.application\.target, target\)/);
@@ -434,6 +434,20 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /assert\.equal\(interaction\.runtime\[key\], result\.runtime\[key\]/);
     assert.match(web, /\.build\/sdl-interaction-\*\.json/);
     assert.match(web, /\.build\/sdl-interactive-applications\//);
+});
+
+test('SDL interaction receipts distinguish missing, repeated and failed cases on each target', () => {
+    const receipt = JSON.parse(readFileSync(new URL(
+        '../../validation/ide-integrate-20261204/browser/sdl-interaction-chromium.json', import.meta.url)));
+    const {expectedTests, tests} = receipt;
+    verifySDLInteractionCases({expectedTests, tests: tests.toReversed()});
+    assert.throws(() => verifySDLInteractionCases({expectedTests: 14, tests}), /registered SDL interaction case count/);
+    assert.throws(() => verifySDLInteractionCases({expectedTests, tests: tests.slice(1)}), /exactly once/);
+    const duplicate = [...tests];
+    duplicate[0] = tests.find(test => test.name === 'wasm32-brickwright readback matches actual full SDL source');
+    assert.throws(() => verifySDLInteractionCases({expectedTests, tests: duplicate}), /exactly once/);
+    const failed = [{...tests[0], status: 'failed'}, ...tests.slice(1)];
+    assert.throws(() => verifySDLInteractionCases({expectedTests, tests: failed}), /wasm32-wasi readback/);
 });
 
 test('standalone Wasm handlers require portable and browser execution in the selected Emscripten gates', () => {
