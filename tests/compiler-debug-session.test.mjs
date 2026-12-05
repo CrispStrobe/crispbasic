@@ -374,6 +374,7 @@ test('array element watches read exact values and current LOCAL bindings without
         assert.equal((await debug.waitForStop()).basicLine, 50);
 
         const scalarSnapshot = await debug.inspect();
+        assert.deepEqual(await debug.listArrays(), ['Grid%%', '`ticks&', 'bytes$', 'edges%', 'grid%%', 'real#', 'wide']);
         assert.deepEqual(scalarSnapshot.find(v => v.name === 'Grid%%'),
             {name: 'Grid%%', kind: 'integer', value: '41'});
         for (const [name, indices, kind, value] of [
@@ -430,7 +431,8 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
     const maxRankBounds = [...Array(31).fill(0), 2];
     const source = [
         `10 DIM Grid%(1,2,0),grid%(0),deep%(${maxRankBounds.join(',')})`,
-        '20 Grid%=42:Grid%(1,2,0)=7',
+        '15 DIM bag{n%(3)},rows{(1) n%(3)}',
+        '20 scalar%=99:Grid%=42:Grid%(1,2,0)=7',
         '30 PROCouter(Grid%())',
         '40 PRINT ;Grid%;":";DIM(Grid%());":";Grid%(1,2,0)',
         '50 END',
@@ -454,6 +456,7 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
         const debug = session(t, executable);
         await debug.waitForStop();
         assert.equal(await debug.inspectArray('Grid%'), null);
+        assert.deepEqual(await debug.listArrays(), []);
 
         const stops = [
             // The formal keeps the global array while two LOCAL bindings replace Grid%.
@@ -467,6 +470,8 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
             assert.equal((await debug.waitForStop()).basicLine, line);
             assert.deepEqual(await debug.inspectArray('Grid%'), bounds, `Grid% at ${line}`);
             assert.deepEqual(await debug.inspectArray('alias%'), aliasBounds, `alias% at ${line}`);
+            const names = [...(bounds ? ['Grid%'] : []), ...(aliasBounds ? ['alias%'] : []), 'deep%', 'grid%'];
+            assert.deepEqual(await debug.listArrays(), names, `visible ordinary arrays at ${line}`);
             const tail = await debug.inspectArrayPage('Grid%', [1, 2, 0], 1);
             if (bounds === globalBounds) {
                 assert.deepEqual(tail.cells, [{indices: [1, 2, 0], value: {kind: 'integer', value: '7'}}]);
@@ -488,6 +493,53 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
         assert.deepEqual(done.stdout, direct);
         assert.equal(done.stderr.length, 0);
     }
+});
+
+test('array discovery follows PRIVATE bindings through a caught error and normal return', posix, async t => {
+    const source = [
+        '10 DIM global%(2)', '20 PROCrun', '30 PRINT ;DIM(global%(),1)', '40 END',
+        '100 DEF PROCrun', '110 PRIVATE global%(),stash$()', '120 DIM global%(0),stash$(1)',
+        '130 ON ERROR LOCAL GOTO 145', '140 ERROR 100,"handled"', '145 PRINT ;ERR', '150 ENDPROC'
+    ].join('\n') + '\n';
+    const {executable} = await build(t, source);
+    const debug = session(t, executable);
+    await debug.waitForStop();
+    debug.setBreakpoints([20, 120, 140, 145, 30], {lineKind: 'basic'});
+    for (const [line, names, bounds] of [
+        [20, ['global%'], [2]], [120, [], null],
+        [140, ['global%', 'stash$'], [0]], [145, ['global%', 'stash$'], [0]],
+        [30, ['global%'], [2]]
+    ]) {
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, line);
+        assert.deepEqual(await debug.listArrays(), names);
+        assert.deepEqual(await debug.inspectArray('global%'), bounds);
+    }
+    debug.continue();
+    const result = await debug.waitForExit();
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), '100\r\n2\r\n');
+});
+
+test('array discovery preserves all names up to the exact event byte limit', posix, async t => {
+    const longName = 'a'.repeat(2049) + '%';
+    const names = [longName, ...Array.from({length: 65}, (_, i) => 'row' + String(i).padStart(2, '0'))];
+    const declarations = names.slice().reverse().map(name => name + '(0)').join(',');
+    const {executable} = await build(t, `DIM ${declarations}\nEND\n`);
+    const eventBytes = Buffer.byteLength(JSON.stringify({event: 'arrays', names}));
+    const debug = session(t, executable, {maxEventBytes: eventBytes});
+    await debug.waitForStop();
+    await debug.step();
+    assert.deepEqual(await debug.listArrays(), names);
+    assert.throws(() => debug.inspectArray(longName), TypeError);
+    debug.continue();
+    assert.equal((await debug.waitForExit()).exitCode, 0);
+
+    const limited = session(t, executable, {maxEventBytes: eventBytes - 1});
+    await limited.waitForStop();
+    await limited.step();
+    await assert.rejects(limited.listArrays(), /Debug event exceeded/);
+    await assert.rejects(limited.waitForExit(), /Debug event exceeded/);
 });
 
 test('array pages traverse BASIC subscripts at one stop and resume at the first unread cell', posix, async t => {
@@ -560,6 +612,7 @@ test('array watches preserve BASIC string descriptors during raw-memory updates'
     debug.setBreakpoints([70, 90], {lineKind: 'basic'});
     debug.continue();
     assert.equal((await debug.waitForStop()).basicLine, 70);
+    assert.deepEqual(await debug.listArrays(), ['a$']);
     assert.deepEqual(await debug.inspectArray('a$'), [2]);
     assert.equal(await debug.inspectElement('a$', [0]), null);
     assert.deepEqual(await debug.inspectElement('a$', [1]), {kind: 'string', value: 'neighbour'});
@@ -678,6 +731,7 @@ test('compiled command parser refuses lookalikes, oversized and truncated JSON c
         '{"cmd":"setBasicBreakpoints","lines":[1e1]}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10],"kind":"basic"}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10]',
+        '{"cmd":"listArrays","name":"a%"}\n',
         '{"cmd":"inspectArray"}\n',
         '{"cmd":"inspectArray","name":""}\n',
         '{"cmd":"inspectArray","name":"a(0)"}\n',
