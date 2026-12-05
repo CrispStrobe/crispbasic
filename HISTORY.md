@@ -41,6 +41,11 @@ P13 established a read-only source debugger for opted-in native POSIX programs. 
 
 On 5 December #108 added ordinary array element inspection and watches. #110 exposed inclusive dimension bounds, and #111 added bounded cell pages with resumable indices. #113 added array discovery across dynamic bindings through `session.listArrays()` and the `arrays` command. #114 kept the outgoing command-size check ahead of name scanning. The scope and transport regressions cover both native numeric profiles, local and private bindings, cancellation, malformed replies and event byte limits. [#113](https://github.com/CrispStrobe/crispbasic/pull/113) · [#114](https://github.com/CrispStrobe/crispbasic/pull/114) · [Generated-program tests](tests/compiler-debug-session.test.mjs) · [Host tests](tests/compiler-debug-host.test.mjs)
 
+The native debugger can now print and watch a direct scalar structure field
+such as `rec.count%%`. Tests cover local shadowing and restoration, procedure
+parameters, digit-leading members, exact 64-bit integers and byte strings.
+[Session tests](tests/compiler-debug-session.test.mjs) · [CLI tests](tests/compiler-debug-cli.test.mjs) · [API contract](docs/debug-protocol.md#session-api-and-state)
+
 ## CrispLib providers
 
 The 5 December integrations connected opt-in providers to the rich and compact compilers and the documented interpreter routes. Early integrations covered CRC-16, signed search and sort, explicit-state PRNG, hex decoding, JSON tokenization and INI lookup. Subsequent PRs added signed Q8.8 multiplication (#102), Base64 decode/encode (#103/#104), CRC-8/SMBUS (#105), Gregorian month length (#106), GCD (#107), lowercase hexadecimal encoding (#109) and two-octet population count (#112). The compiler reference records each provider's entry points, bounds, error results and packaging flags. [Provider contracts](COMPILER.md#optional-crisplib-crc-16-library) · [Consumer replays](validation/crisplib-consumer-20261205/README.md) · [Combined sort replay](validation/crisplib-sort-20261205/README.md)

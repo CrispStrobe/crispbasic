@@ -50,8 +50,8 @@ BASIC numbers through the compiler's source map.
 | `arrays` | List the names of dimensioned ordinary arrays visible at this stop. |
 | `dims NAME` | Show the inclusive upper bound of each axis in the currently bound ordinary array. |
 | `page NAME [COUNT]`, `page NAME(i,j) [COUNT]` | Read consecutive cells starting at zero or the supplied indices. The prompt shows how to continue. |
-| `print NAME`, `print grid%(1,2)` | Read one scalar or one ordinary array element at this stop. |
-| `watch grid%(1,2)`, `unwatch [NAME]` | Display a scalar or element at subsequent stops. Remove one watch by its selector or clear them all. |
+| `print NAME`, `print grid%(1,2)`, `print rec.count%` | Read a scalar, an ordinary array element or a direct scalar structure field at this stop. |
+| `watch grid%(1,2)`, `watch rec.count%`, `unwatch [NAME]` | Display a scalar, element or field at subsequent stops. Remove one watch by its selector or clear them all. |
 | `where`, `list` | Show the current source location or nearby physical source lines. |
 | `quit`, `help` | Terminate the owned program or display command help. |
 
@@ -104,7 +104,8 @@ failure and exceptions all dispose the debug session and temporary files.
 
 Await `session.waitForStop()` for the initial `entry` event before issuing
 paused commands. `setBreakpoints(lines, options)`, `inspect()`, `listArrays()`, `inspectArray(name)`,
-`inspectElement(name, indices)`, `inspectArrayPage(name, startIndices, limit)`, `step()`, `next()`,
+`inspectElement(name, indices)`, `inspectArrayPage(name, startIndices, limit)`,
+`inspectField(name, field)`, `step()`, `next()`,
 `stepOut()` and `continue()` require a stopped session. A pending inspection
 must finish before another control command; duplicate inspections and duplicate
 stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
@@ -135,6 +136,22 @@ command is sent. A valid request returns `null` for an unknown or undimensioned
 array, a rank mismatch, an index outside the declared bounds, or a cell whose
 raw memory currently has no valid BASIC representation. Inspection leaves
 the cell, the program's error handler and its paused position intact.
+
+For a BASIC declaration such as `DIM rec{count%%,0$}`, use
+`await session.inspectField('rec', 'count%%')` or `print rec.0$`. Supply
+the case-sensitive structure name and the exact spelling of its immediate
+scalar member. The result is a `{kind, value}` object. For example, the
+integer 9007199254740993 arrives as `{kind: 'integer', value: '9007199254740993'}`.
+A procedure parameter exposes its current structure under the formal name.
+After `LOCAL rec{}`, a watch on `rec.count%%` reads as undefined until the
+procedure dimensions a local structure with that member. Returning restores
+the caller's binding.
+
+The API returns `null` for an absent binding or scalar field, a member
+available only as an array or nested structure, and structures backed by raw
+memory. Taking a member's address can create such a memory view. Reading the
+cached field could then report a value that predates a raw write. The CLI
+shows unavailable fields as `(undefined)` and records `null` in JSON.
 
 An editor can call `session.pause()` while the program is running. It sends
 one cooperative request and returns immediately. A running program that
@@ -230,8 +247,8 @@ program output; debug events never share it.
 
 Commands use the canonical JSON shape produced by `encodeDebugCommand`, with
 `cmd` first, followed by `lines` for breakpoints, `name` for array dimensions,
-or `name` and `indices` for an array element. Optional spaces/tabs around tokens
-are accepted, but unknown fields, reordered keys and escaped command names are
+`name` and `indices` for an array element, or `name` and `field` for a scalar
+structure field. Optional spaces/tabs around tokens are accepted, but unknown fields, reordered keys and escaped command names are
 outside v1. A command ends with LF and is shorter than 2,048 bytes. A partial
 command at EOF is rejected. Events are ASCII JSON lines, with BASIC byte
 strings escaped as needed. The controller validates every event before delivery.
@@ -251,6 +268,7 @@ strings escaped as needed. The controller validates every event before delivery.
 | `listArrays` | — | Returns the names of dimensioned ordinary array bindings at the stop. |
 | `inspectArray` | `name: string` | Reads the upper bounds of the currently bound ordinary array. |
 | `inspectElement` | `name: string`, `indices: number[]` | Reads one currently bound ordinary array cell. |
+| `inspectField` | `name: string`, `field: string` | Reads a direct scalar member of the currently bound structure. |
 | `terminate` | — | Requests cooperative termination; the controller supplies a bounded force-kill fallback. |
 
 `pause` and `terminate` are valid while running. Breakpoints apply to emitted statement
@@ -263,9 +281,9 @@ Both selectors compare the coordinates reported by these existing statement
 hooks; they do not add hooks, change stepping granularity or alter program
 control flow. A continued expression alone has no separate hook; a statement
 starting after a colon on a continuation record uses that record's BASIC
-number. Structure fields and caller-frame inspection remain open.
+number. Inspection uses the bindings at the current stop.
 
-`setBasicBreakpoints`, `pause`, `inspectElement`, `inspectArray` and `listArrays` are additive v1 commands. Use a controller
+`setBasicBreakpoints`, `pause`, `inspectElement`, `inspectArray`, `listArrays` and `inspectField` are additive v1 commands. Use a controller
 and debug executable that both support the command being sent. Earlier
 executables reject commands they do not recognize. Paging uses the existing
 `inspectArray` and `inspectElement` commands.
@@ -311,6 +329,13 @@ A single-element request returns an `arrayElement` event.
 ```
 
 An unavailable element yields `{"event":"arrayElement","value":null}`.
+
+Field inspection returns a `structField` event with the same value encoding.
+For an unavailable field the event contains `"value":null`.
+
+```json
+{"event":"structField","value":{"kind":"string","value":"\u0000\u00ff"}}
+```
 
 An array-dimensions request returns an `array` event with 1 to 32 JSON integer
 upper bounds in `0..2147483646`. An unavailable array has `"upperBounds":null`.

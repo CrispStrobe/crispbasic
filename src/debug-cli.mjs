@@ -28,7 +28,7 @@ function commandError(message) {
     return Object.assign(new Error(message), {code: 'debug-command'});
 }
 
-function validateArrayCommand(cmd, payload) {
+function validateInspectionCommand(cmd, payload) {
     try { encodeDebugCommand(cmd, payload); }
     catch (error) { throw commandError(error.message); }
 }
@@ -37,7 +37,7 @@ function parseArrayElement(selector) {
     const match = /^([^\s()]+)\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)$/.exec(selector);
     if (!match) throw commandError('Expected an array name and literal decimal indices, such as grid%(1,2)');
     const element = {name: match[1], indices: match[2].split(',').map(Number)};
-    validateArrayCommand('inspectElement', element);
+    validateInspectionCommand('inspectElement', element);
     return element;
 }
 
@@ -56,19 +56,29 @@ function parseCommand(raw, lineKind = 'physical') {
         if (count !== undefined && (!/^\d+$/.test(count) || !Number.isSafeInteger(limit) || limit < 1 || limit > MAX_DEBUG_PAGE_CELLS))
             throw commandError(`Page count must be an integer from 1 to ${MAX_DEBUG_PAGE_CELLS}`);
         const element = selector.includes('(') ? parseArrayElement(selector) : null;
-        if (!element) validateArrayCommand('inspectElement', {name: selector, indices: [0]});
+        if (!element) validateInspectionCommand('inspectElement', {name: selector, indices: [0]});
         return {verb, rest: [element?.name ?? selector], element, limit};
     }
-    if (['print', 'watch', 'unwatch'].includes(verb) && rest.some(word => /[()]/.test(word))) {
-        const element = parseArrayElement(rest.join(' '));
-        // Equivalent spellings share one watch slot and one transcript key.
-        return {verb, rest: [`${element.name}(${element.indices.join(',')})`], element};
+    if (['print', 'watch', 'unwatch'].includes(verb)) {
+        const selector = rest.join(' ');
+        if (selector.includes('.')) {
+            const parts = /^([^\s.]+)\.([^\s.]+)$/.exec(selector);
+            if (!parts) throw commandError('Expected a scalar structure field, such as record.count%');
+            const selection = {name: parts[1], field: parts[2]};
+            validateInspectionCommand('inspectField', selection);
+            return {verb, rest: [selector], selection};
+        }
+        if (/[()]/.test(selector)) {
+            const element = parseArrayElement(selector);
+            // Equivalent spellings share one watch slot and one transcript key.
+            return {verb, rest: [`${element.name}(${element.indices.join(',')})`], selection: element};
+        }
     }
     const required = ['break', 'print', 'watch', 'dims'].includes(verb);
     const optional = ['clear', 'unwatch'].includes(verb);
     if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
         throw commandError(`Invalid arguments for debug command "${name}"`);
-    if (verb === 'dims') validateArrayCommand('inspectArray', {name: rest[0]});
+    if (verb === 'dims') validateInspectionCommand('inspectArray', {name: rest[0]});
     const maxLine = lineKind === 'basic' ? SOURCE_LIMITS.maxBasicLine : MAX_DEBUG_LINE;
     if (['break', 'clear'].includes(verb) && rest.length &&
         (!/^[0-9]+$/.test(rest[0]) || !Number.isSafeInteger(Number(rest[0])) ||
@@ -100,7 +110,7 @@ Interactive commands:
   n, next             Step over PROC/FN calls
   o, out, stepout     Step out of the current PROC/FN
   v, vars, inspect    Inspect live defined scalar variables
-  p, print VAR        Print a scalar or one array element, e.g. grid%(1,2)
+  p, print VAR        Read a scalar, array element grid%(1,2), or field record.count%
   arrays              List dimensioned ordinary arrays visible at this stop
   dims NAME           Show the inclusive upper bound of each array dimension
   page NAME [COUNT]   Show up to COUNT cells (default ${DEFAULT_DEBUG_PAGE_CELLS}, maximum ${MAX_DEBUG_PAGE_CELLS})
@@ -266,14 +276,18 @@ export async function runDebugCli(
             entries.push(value);
         };
 
+        const readSelection = selection => selection.field === undefined
+            ? session.inspectElement(selection.name, selection.indices)
+            : session.inspectField(selection.name, selection.field);
+
         const emitWatches = async stop => {
             if (!watches.size) return;
             const entry = {line: stop.line, depth: stop.depth, values: Object.create(null)};
             chargeTranscript(Buffer.byteLength(JSON.stringify(entry)));
             let scalars, separatorBytes = 0;
-            for (const [name, element] of watches) {
+            for (const [name, selection] of watches) {
                 let hit;
-                if (element) hit = await session.inspectElement(element.name, element.indices);
+                if (selection) hit = await readSelection(selection);
                 else {
                     scalars ??= new Map((await session.inspect()).map(v => [v.name, v]));
                     hit = scalars.get(name);
@@ -332,9 +346,9 @@ export async function runDebugCli(
                 const rawCmd = await nextCommand();
                 if (rawCmd === null) break;
                 if (!rawCmd) continue;
-                let verb, rest, element, limit;
+                let verb, rest, element, selection, limit;
                 try {
-                    ({verb, rest, element, limit} = parseCommand(rawCmd, lineKind));
+                    ({verb, rest, element, selection, limit} = parseCommand(rawCmd, lineKind));
                     if (verb === 'break') {
                         const selected = new Set(breakpoints);
                         selected.add(Number(rest[0]));
@@ -381,8 +395,8 @@ export async function runDebugCli(
                 } else if (verb === 'p' || verb === 'print') {
                     const target = rest[0];
                     let hit;
-                    if (element) {
-                        const value = await session.inspectElement(element.name, element.indices);
+                    if (selection) {
+                        const value = await readSelection(selection);
                         hit = value && {name: target, ...value};
                     } else {
                         hit = (await session.inspect()).find(v => v.name === target);
@@ -423,7 +437,7 @@ export async function runDebugCli(
                     }
                 } else if (verb === 'w' || verb === 'watch') {
                     const target = rest[0];
-                    watches.set(target, element);
+                    watches.set(target, selection);
                     if (!json) writeOut(`Watching ${target}\n`);
                 } else if (verb === 'unwatch') {
                     if (rest[0]) watches.delete(rest[0]);

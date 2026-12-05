@@ -6325,19 +6325,26 @@ class Generator {
                     p.struct ? 'cb_struct *' : p.structArray ? 'cb_struct_array *' : p.array ? 'cb_array' : 'cb_value', ...(p.returnParameter ? [p.struct ? 'cb_struct_var *' : p.array ? 'cb_array *' : 'cb_var *'] : [])
                 ])].join(', ')});`
         );
+        let debugSetup = '';
         if (this.debug) {
             const entries = [...this.variables].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
             const arrayEntries = [...this.arrays.keys()].sort().map(name => `    {${cstring(name)}, &${this.arrays.get(name)}},`);
             declarations.push('static const cb_debug_entry cb_debug_vars[] = {', ...entries, '    {NULL, NULL}', '};',
                 'static const cb_debug_array_entry cb_debug_arrays[] = {', ...arrayEntries, '    {NULL, NULL}', '};');
+            if (this.parser.hasStructs) {
+                const structs = [...this.structs].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
+                declarations.push('static const cb_debug_struct_entry cb_debug_structs[] = {', ...structs, '    {NULL, NULL}', '};');
+                debugSetup = 'cb_dbg_structs = cb_debug_structs; ';
+            }
+            debugSetup += 'cb_debug_init(cb_debug_vars, cb_debug_arrays); ';
         }
         return [
             ...declarations,
             ...prototypes,
             ...this.lines,
             this.parser.hasHostValues
-                ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${this.debug ? 'cb_debug_init(cb_debug_vars, cb_debug_arrays); ' : ''}cb_program(); return 0; }`
-                : `int main(void) { cb_platform_init(); ${this.debug ? 'cb_debug_init(cb_debug_vars, cb_debug_arrays); ' : ''}cb_program(); return 0; }`,
+                ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${debugSetup}cb_program(); return 0; }`
+                : `int main(void) { cb_platform_init(); ${debugSetup}cb_program(); return 0; }`,
             ''
         ].join('\n');
     }

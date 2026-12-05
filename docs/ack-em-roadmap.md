@@ -560,7 +560,9 @@ cooperative pause at statement hooks, including during step-over and step-out.
 Brickwright can consume the returned physical line, BASIC line and call depth.
 At a stop its native controller can read an ordinary array's inclusive bounds
 by name, fetch one cell by literal subscripts or request a bounded page with
-an explicit continuation cursor. The session and CLI tests
+an explicit continuation cursor. It can also read one direct scalar structure
+field by name, including members of a local binding or procedure parameter.
+The session and CLI tests
 exercise exact values and dynamic binding changes in both native numeric profiles.
 Editor adoption, reset, and the EM, WASM and interpreter adapters remain open.
 

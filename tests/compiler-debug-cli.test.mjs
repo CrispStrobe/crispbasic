@@ -294,6 +294,33 @@ test('debug CLI prints and watches individual array elements alongside a scalar 
         ]);
     });
 
+test('debug CLI prints and watches structure fields at the current stop', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-field-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'field.bas'), [
+        'DIM rec{n%%,0$}', 'rec.n%%=9007199254740993', 'rec.0$=CHR$(0)+CHR$(255)',
+        'PRINT ;LEN(rec.0$)', 'END'
+    ].join('\n') + '\n');
+    const result = run(['field.bas', '--commands', [
+        'print rec.n%%', 'watch rec.n%%', 'step', 'step', 'unwatch rec.n%%', 'watch rec.0$', 'step',
+        'print rec.n%%', 'print rec.0$', 'print rec.unknown%', 'continue'
+    ].join(';'), '--json'], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    const zero = {kind: 'integer', value: '0'};
+    const wide = {kind: 'integer', value: '9007199254740993'};
+    const bytes = {kind: 'string', value: '\x00\xff'};
+    assert.equal(receipt.stdout, '2\r\n');
+    assert.deepEqual(receipt.stops.map(stop => stop.line), [1, 2, 3, 4]);
+    assert.deepEqual(receipt.watches.map(stop => stop.values), [
+        {'rec.n%%': zero}, {'rec.n%%': wide}, {'rec.0$': bytes}
+    ]);
+    assert.deepEqual(receipt.snapshots.map(({line, query, variable}) => [line, query, variable]), [
+        [1, 'rec.n%%', null], [4, 'rec.n%%', {name: 'rec.n%%', ...wide}],
+        [4, 'rec.0$', {name: 'rec.0$', ...bytes}], [4, 'rec.unknown%', null]
+    ]);
+});
+
 test('interactive array watches survive an invalid selector and display the updated element',
     {skip: isWindows}, async t => {
         const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-element-prompt-'));
@@ -444,6 +471,8 @@ test('debug CLI timeout closes an idle interactive prompt without another input 
 test('debug CLI refuses mistyped and malformed scripts before opening the source', {skip: isWindows}, () => {
     for (const commands of [
         'continuu;continue', 'break zero;continue', 'continue unexpected', 'watch',
+        'print .member', 'print rec.', 'watch rec.child.field%', 'unwatch rec.n%(0)', 'print rec.n%+1',
+        `watch rec.${'a'.repeat(2040)}`,
         'watch a(FNside)', 'print a(1+1)', 'unwatch a(-1)', 'print a()', 'print a%(0,)',
         'arrays a', 'dims', 'dims a b', 'dims grid()', 'dims fields.x', 'dims 8',
         'page', 'page a 0', 'page a 65', 'page a 1.5', 'page a 0x10', 'page a 1 2',

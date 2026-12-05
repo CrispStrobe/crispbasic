@@ -1,7 +1,7 @@
 # CrispBASIC work plan
 
 Start with **independent EM22 qualification** or **the first desktop package**. These can proceed independently.
-For debugger work, start with **native structure fields**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
+For debugger work, start with **source stepping on a second host**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Compact EM and compiler compatibility
 
@@ -26,7 +26,6 @@ For debugger work, start with **native structure fields**. See [HISTORY.md](HIST
 
 ## Debugger and graphics
 
-- [ ] **Read native structure fields (P13/SC06).** Add read-only access to one scalar field in the stopped-session API and CLI. Cover shadowed bindings, unknown fields, exact integers and byte strings. Confirm inspection preserves the stop and program output with `node --test tests/compiler-debug-*.test.mjs`. [Debugger contract](docs/debug-protocol.md)
 - [ ] **Port source stepping to one host.** Start with a WASM or interpreter stop, inspect and resume. Test BASIC source positions across a call, cancellation and a fresh run. Qualify Windows and EM transports separately. In Brickwright, verify stepping and reset from the Code tab. [SC06](docs/ack-em-roadmap.md#sc06)
 - [ ] **Qualify Windows compiled graphics (SC02).** Exercise draw/readback, input, cancellation and child cleanup on the Windows transport. For combined graphics and debugging, pause a drawing program, inspect it and resume the same graphics stream. [Graphics contract](GRAPHICS.md)
 
