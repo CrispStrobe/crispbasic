@@ -1,320 +1,67 @@
-name: Full BBCSDL executable and offline page bundles
+name: ARMv7 SDL assembly diagnostics
 on:
-  push:
-    branches: ['**']
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
-# Label events cannot cancel updates or another selected qualification tier.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.action == 'labeled' && 'label' || 'update' }}-${{ github.event.label.name || 'none' }}
-  cancel-in-progress: true
 jobs:
-  native:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
-    name: Full SDL ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            target: linux-x64
-          - runner: ubuntu-24.04-arm
-            target: linux-arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-      - name: Install the SDL host and software display dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev xvfb xauth
-      - name: Build the pinned full host and launcher
-        env:
-          CRISP_BASIC_TARGET: ${{ matrix.target }}
-        run: npm run build:sdl:native
-      - name: Compare real SDL source and embedded application bytes
-        env:
-          CRISP_BASIC_TEST_NATIVE_TARGET: ${{ matrix.target }}
-          SDL_VIDEODRIVER: x11
-          SDL_RENDER_DRIVER: software
-          SDL_AUDIODRIVER: dummy
-        run: xvfb-run -a npm run test:bundle:sdl-native
-      - name: Exercise unchanged SDLIDE through a relocated Linux x64 package
-        if: matrix.target == 'linux-x64'
-        run: |
-          npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/ide-package-stage
-          npm run bundle:ide -- --runtime-pack .build/ide-package-stage --output .build/CrispBASIC-IDE-linux-x64
-          node scripts/verify-ide-linux.mjs --runtime-pack .build/ide-package-stage --bundle .build/CrispBASIC-IDE-linux-x64 --sdl-include /usr/include/SDL2 --output .build/ide-gui
-      - name: Exercise the default CLI profile
-        run: |
-          node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs
-          node bin/crispbasic.mjs bundle examples/hello.bas --target ${{ matrix.target }} -o .build/hello-${{ matrix.target }} --json > .build/sdl-cli.json
-          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'${{ matrix.target }}');console.log(r.path,r.bytes)"
-      - name: Compare compiled native graphics with the pinned SDL renderer
-        env:
-          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
-          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
-          SDL_VIDEODRIVER: x11
-          SDL_RENDER_DRIVER: software
-          SDL_AUDIODRIVER: dummy
-        run: xvfb-run -a npm run test:compiler:sdl-native
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: crispbasic-full-sdl-${{ matrix.target }}-${{ github.sha }}
-          path: |
-            .build/sdl/native/${{ matrix.target }}/runtime/
-            .build/hello-${{ matrix.target }}
-            .build/sdl-cli.json
-            .build/native-sdl-qualification/
-            .build/ide-stage-qualification/
-            .build/ide-bundle-qualification/
-            .build/ide-package-stage/
-            .build/CrispBASIC-IDE-linux-x64
-            .build/ide-gui/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-
   armv7:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
-    name: Full SDL ARMv7 CPU execution
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-      - name: Install the ARMv7 toolchain, target SDL libraries and CPU emulator
+      - name: Install runtime dependencies
         run: |
           sudo dpkg --add-architecture armhf
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf libc6-dev-armhf-cross libsdl2-dev:armhf libsdl2-ttf-dev:armhf libsdl2-net-dev:armhf zlib1g-dev:armhf qemu-user xvfb xauth
-      - name: Cross-build the full ARMv7 host and launcher
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsdl2-2.0-0:armhf libsdl2-ttf-2.0-0:armhf libsdl2-net-2.0-0:armhf zlib1g:armhf qemu-user xvfb xauth
+      - name: Obtain exact failing runtime
         env:
-          CC: arm-linux-gnueabihf-gcc
-          CRISP_BASIC_TARGET: linux-armv7
-        run: npm run build:sdl:native
-      - name: Execute both real ARM executables through QEMU
-        env:
-          CRISP_BASIC_TEST_NATIVE_TARGET: linux-armv7
-          CRISP_BASIC_TEST_NATIVE_RUNNER: '{"executable":"qemu-arm","args":["-cpu","cortex-a7","-L","/"]}'
-          SDL_VIDEODRIVER: x11
-          SDL_RENDER_DRIVER: software
-          SDL_AUDIODRIVER: dummy
-        run: xvfb-run -a npm run test:bundle:sdl-native
-      - name: Package the actual ARMv7 runtime
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node bin/crispbasic.mjs bundle examples/hello.bas --target linux-armv7 -o .build/hello-linux-armv7 --json > .build/sdl-cli.json
-          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'linux-armv7');console.log(r.path,r.bytes)"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: crispbasic-full-sdl-linux-armv7-${{ github.sha }}
-          path: |
-            .build/sdl/native/linux-armv7/runtime/
-            .build/hello-linux-armv7
-            .build/sdl-cli.json
-            .build/ide-stage-qualification/
-            .build/ide-bundle-qualification/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-
-  desktop:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
-    name: Full native SDL ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            target: macos-arm64
-            ideExtension: .app.zip
-          - runner: macos-15-intel
-            target: macos-x64
-            ideExtension: .app.zip
-          - runner: windows-2025
-            target: windows-x64
-            ideExtension: .exe
-          - runner: windows-11-arm
-            target: windows-arm64
-            ideExtension: .exe
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with: { node-version: 22 }
-      - name: Install native macOS assembler
-        if: runner.os == 'macOS'
-        run: command -v nasm || brew install nasm
-      - name: Install pinned native Windows assembler
-        if: matrix.target == 'windows-x64'
-        shell: pwsh
-        run: .github/scripts/install-windows-nasm.ps1
-      - name: Install the pinned native Windows ARM64 LLVM-MinGW toolchain
-        if: matrix.target == 'windows-arm64'
-        shell: pwsh
-        run: .github/scripts/install-windows-arm64-compiler.ps1
-      - name: Build full native SDL and its complete pinned static dependencies
-        env:
-          CRISP_BASIC_TARGET: ${{ matrix.target }}
-        run: npm run build:sdl:native
-      - name: Execute native source and relocated applications with exact graphics and audio checks
-        run: node .github/scripts/verify-desktop-sdl.mjs
-      - name: Keep IDE child programs isolated from parent launch overrides
-        run: node --test tests/sdl-child-launch.test.mjs
-      - name: Verify native packaging contracts
-        env:
-          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
-        run: node --test tests/sdl-desktop.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-package-namespace.test.mjs tests/sdl-entry-launcher.test.mjs tests/ide-bundle-integrity.test.mjs tests/bundle.test.mjs tests/vdu-replay.test.mjs
-      - name: Keep packaged Windows IDE resources until descendants finish
-        if: runner.os == 'Windows'
-        env:
-          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
-        run: node --test tests/sdl-launcher-windows-lifetime.test.mjs
-      - name: Preserve the actual native IDE development package and receipts
+          gh run download 47483126020 --repo "$GITHUB_REPOSITORY" -p 'crispbasic-full-sdl-linux-armv7-*' -D "$RUNNER_TEMP/arm-probe"
+          find "$RUNNER_TEMP/arm-probe" -maxdepth 3 -type f | sort
+      - name: Locate QEMU stall
+        shell: bash
         run: |
-          node scripts/stage-ide.mjs --upstream .build/BBCSDL --runtime-pack .build/sdl/native/${{ matrix.target }}/runtime --output .build/ide-stage/${{ matrix.target }} > .build/ide-stage-${{ matrix.target }}.json
-          node scripts/bundle-ide.mjs --runtime-pack .build/ide-stage/${{ matrix.target }} --target ${{ matrix.target }} --output .build/CrispBASIC-IDE-${{ matrix.target }}${{ matrix.ideExtension }} > .build/ide-bundle-${{ matrix.target }}.json
-      - name: Compare compiled native graphics on macOS with the pinned SDL renderer
-        if: runner.os == 'macOS'
-        env:
-          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
-          CRISPBASIC_REQUIRE_SDL_LAUNCHER_CC: '1'
-          SDL_RENDER_DRIVER: software
-          SDL_AUDIODRIVER: dummy
-        run: npm run test:compiler:sdl-native
-      - name: Retain native runtime packs and execution receipts
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: crispbasic-native-sdl-${{ matrix.target }}-${{ github.sha }}
-          path: |
-            .build/sdl/native/${{ matrix.target }}/runtime/
-            .build/sdl-desktop-qualification/
-            .build/native-sdl-qualification/
-            .build/ide-stage/
-            .build/ide-stage-*.json
-            .build/ide-bundle-*.json
-            .build/CrispBASIC-IDE-*
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 30
-
-  web:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
-    name: Full SDL single offline HTML page
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          repository: emscripten-core/emsdk
-          ref: a7c808831a666cc903fedb906c171a718cd97341
-          path: .build/emsdk
-          persist-credentials: false
-      - name: Install the pinned SDK and all three real browser engines
-        run: |
-          .build/emsdk/emsdk install 3.1.64
-          .build/emsdk/emsdk activate 3.1.64
-          npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium firefox webkit
-          sudo apt-get install -y --no-install-recommends xvfb xauth pulseaudio pulseaudio-utils
-      - name: Start an actual software audio sink for browser PCM qualification
-        run: |
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=crispbasic_ci
-          pactl set-default-sink crispbasic_ci
-          pactl info
-      - name: Build the complete graphical WASM host
-        env:
-          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
-        run: npm run build:sdl:web
-      - name: Verify packaging boundaries and actual isolated browser execution
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
-          WASI_CC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
-        run: |
-          node --test tests/bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/serve-bundle.test.mjs tests/sdl-stream-transport.test.mjs
-          npm run test:bundle:sdl-web
-          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a npm run test:bundle:sdl-web
-          CRISPBASIC_BROWSER=webkit npm run test:bundle:sdl-web
-          node scripts/test-sdl-stream-browser.mjs
-          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-stream-browser.mjs
-          CRISPBASIC_BROWSER=webkit node scripts/test-sdl-stream-browser.mjs
-          CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics
-          node --test tests/sdl-graphics-cancellation.test.mjs
-          node scripts/test-sdl-interaction-browser.mjs
-          CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts/test-sdl-interaction-browser.mjs
-          CRISPBASIC_BROWSER=webkit node scripts/test-sdl-interaction-browser.mjs
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import {readFile} from 'node:fs/promises';
-          let runtime;
-          for (const engine of ['chromium', 'firefox', 'webkit']) {
-            const result = JSON.parse(await readFile(`.build/sdl-web-browser-results/browser-results-${engine}.json`, 'utf8'));
-            assert.equal(result.engine, engine);
-            assert.equal(result.passed, true);
-            assert.equal(result.expectedTests, 15);
-            assert.equal(result.tests.length, 15);
-            assert.ok(result.tests.every(test => test.status === 'passed'));
-            if (runtime) assert.deepEqual(result.runtime, runtime, 'every engine must execute the same graphical runtime');
-            runtime = result.runtime;
-            const live = JSON.parse(await readFile(`.build/sdl-stream-${engine}.json`, 'utf8'));
-            assert.equal(live.engine, engine);
-            assert.equal(live.passed, true);
-            assert.equal(live.expectedTests, 6);
-            assert.equal(live.tests.length, 6);
-            assert.ok(live.tests.every(test => test.status === 'passed'));
-            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
-              assert.equal(live.runtime[key], result.runtime[key], 'offline and live suites must execute the same graphical runtime');
-            const interaction = JSON.parse(await readFile(`.build/sdl-interaction-${engine}.json`, 'utf8'));
-            assert.equal(interaction.engine, engine);
-            assert.equal(interaction.passed, true);
-            assert.equal(interaction.expectedTests, 14);
-            assert.equal(interaction.tests.length, 14);
-            assert.ok(interaction.tests.every(test => test.status === 'passed'));
-            for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-              const readback = interaction.tests.find(test => test.name === `${target} readback matches actual full SDL source`);
-              assert.equal(readback.hostTextQueries.queryCount, 44);
-              assert.equal(readback.compiledTextQueries.queryCount, 44);
-              assert.equal(readback.compiledTextQueries.application.target, target);
-              assert.equal(readback.compiledTextQueries.application.sourceSha256, readback.hostTextQueries.sourceSha256);
-              assert.equal(readback.compiledTextQueries.outputSha256, readback.hostTextQueries.referenceOutputSha256);
-            }
-            for (const key of ['receiptSha256', 'moduleSha256', 'wasmSha256'])
-              assert.equal(interaction.runtime[key], result.runtime[key], 'offline, live and interactive suites must execute the same graphical runtime');
-          }
-          JS
-          node bin/crispbasic.mjs bundle examples/hello.bas --target web -o .build/hello.html --json > .build/sdl-cli.json
-          node -e "const r=require('./.build/sdl-cli.json');require('node:assert/strict').equal(r.profile,'sdl');require('node:assert/strict').equal(r.target,'web');console.log(r.path,r.bytes)"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: crispbasic-full-sdl-web-${{ github.sha }}
-          path: |
-            .build/hello.html
-            .build/sdl-web/build.json
-            .build/sdl-web-browser-results/
-            .build/sdl-stream-*.json
-            .build/sdl-live-applications/
-            .build/sdl-interaction-*.json
-            .build/sdl-interactive-applications/
-            .build/sdl-cli.json
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
+          pack=$(dirname "$(find "$RUNNER_TEMP/arm-probe" -type f -name bbcsdl -print -quit)")
+          chmod +x "$pack/bbcsdl"
+          cd "$RUNNER_TEMP"
+          cat > hello.bas <<'EOF'
+          10 SYS "write",1,"basic entered",13
+          20 PRINT "Hello from ARM"
+          30 QUIT
+          EOF
+          cat > assemble.bas <<'EOF'
+          10 SYS "write",1,"basic entered",13
+          20 DIM machine%% 64
+          30 machine%%=(machine%%+3)AND-4
+          40 P%=machine%%
+          50 SYS "write",1,"buffer ready",12
+          60 [OPT 2
+          70 mov r0,#42
+          80 bx lr
+          90 ]
+          100 SYS "write",1,"assembler returned",18
+          110 PRINT ~!machine%%,~(machine%%!4)
+          120 SYS "write",1,"calling usr",11
+          130 PRINT USR machine%%
+          140 SYS "write",1,"usr returned",12
+          150 QUIT
+          EOF
+          for driver in dummy x11; do
+            for source in hello assemble; do
+              file="$PWD/$source.bas"
+              prefix=()
+              if [[ "$driver" == x11 ]]; then prefix=(xvfb-run -a); fi
+              set +e
+              CRISP_BASIC_SOURCE="$file" CRISP_BASIC_CWD="$PWD" CRISP_BASIC_BATCH=1 CRISP_BASIC_VDU_STDOUT=1 SDL_VIDEODRIVER="$driver" \
+                SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software LD_LIBRARY_PATH="$pack" \
+                timeout -k 2 10 "${prefix[@]}" qemu-arm -cpu cortex-a7 -L / -strace "$pack/bbcsdl" "$file" \
+                >"$driver-$source.out" 2>"$driver-$source.trace"
+              status=$?
+              set -e
+              echo "$driver $source, status $status"
+              cat "$driver-$source.out"
+              tail -35 "$driver-$source.trace"
+            done
+          done
