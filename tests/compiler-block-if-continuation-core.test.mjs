@@ -54,7 +54,7 @@ for (const fixture of blockIfContinuationCases.filter(item => item.compact)) {
 
 test('all catalog targets preserve integer block conditions and nested physical skips', () => {
     const targets = listCompilerTargets();
-    assert.equal(targets.length, 36);
+    assert.equal(targets.length, 38);
     for (const target of targets) {
         for (const id of ['nested-0-0', 'continued-outer-1-1', 'loops']) {
             const fixture = blockIfContinuationCases.find(item => item.id === id);
