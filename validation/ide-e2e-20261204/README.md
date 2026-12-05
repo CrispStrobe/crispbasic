@@ -381,6 +381,18 @@ CRISPBASIC_IDE_ADDIN=1 node validation/ide-e2e-20261204/verify-in-process-ide.mj
   --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_ADDIN_RESULTS
 ```
 
+For a TouchIDE file-list tap, set `CRISPBASIC_IDE_TAP=1` with `--app`.
+The verifier supplies a press and release on `hello.bbc` through the
+renderer's BASIC `MOUSE` operation. It checks the resulting program bitmap
+and the original file bytes. This exercises TouchIDE's tap handling with
+synthetic pointer samples. Physical touch input needs a separate device
+check.
+
+```sh
+CRISPBASIC_IDE_TAP=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_TAP_RESULTS
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the

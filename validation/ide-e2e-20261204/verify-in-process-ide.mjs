@@ -12,7 +12,7 @@ import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs'
 import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, recoveryInput, recoveryRetry, recoverySetup,
     tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
-import {filesSetup, filesInput, filesPointer, filesProcedures} from './touchide-files-probe.mjs';
+import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
 
 const args = process.argv.slice(2);
@@ -35,6 +35,8 @@ if (packaged) {
     name = metadata.name;
 }
 const sdlide = name === 'SDLIDE';
+const tap = process.env.CRISPBASIC_IDE_TAP === '1';
+if (tap && (!packaged || sdlide)) throw new Error('Tap requires --app with the TouchIDE preview');
 const profile = sdlide && process.env.CRISPBASIC_IDE_PROFILE === '1';
 const recovery = process.env.CRISPBASIC_IDE_RECOVERY === '1';
 if (recovery && (!packaged || !sdlide)) throw new Error('Recovery requires --app with the SDLIDE preview');
@@ -47,7 +49,7 @@ const newFile = !sdlide && process.env.CRISPBASIC_IDE_NEW_FILE === '1';
 const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
-if ([recovery, chooser, addin, process.env.CRISPBASIC_IDE_EDIT === '1', newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
+if ([recovery, chooser, addin, tap, process.env.CRISPBASIC_IDE_EDIT === '1', newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
@@ -55,7 +57,7 @@ const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -199,6 +201,10 @@ try {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + debugSetup + '\nPROCbridge\n') + debugProcedures;
     }
     if (ui) instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tooltipMouse);
+    if (tap) {
+        instrumented = instrumented.replace('\nPROCbridge\n', '\ntapPolls%=0:tapY%=0\nPROCbridge\n')
+            .replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tapPointer);
+    }
     if (files) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + filesSetup + '\nPROCbridge\n')
             .replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', filesPointer) + filesProcedures;
@@ -321,6 +327,11 @@ PROCrespond`) + profiling;
             summary.savedEdit = true;
             summary.savedBytes = saved.length;
             summary.savedSha256 = createHash('sha256').update(saved).digest('hex');
+        }
+        if (tap) {
+            assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
+            summary.tappedFilename = 'hello.bbc';
+            await copyFile(join(directory, 'tap-target.bmp'), join(result, 'tap-target.bmp'));
         }
         if (chooser) {
             assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
