@@ -251,6 +251,46 @@ test('debug CLI supports watch, unwatch, print, and where commands', {skip: isWi
     assert.equal(receipt.snapshots[0].variable.value, '10');
 });
 
+test('debug CLI prints and watches individual array elements alongside a scalar of the same name',
+    {skip: isWindows}, async t => {
+        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-element-'));
+        t.after(() => rm(dir, {recursive: true, force: true}));
+        await writeFile(join(dir, 'grid.bas'), [
+            'grid%%=7',
+            'DIM grid%%(1,2),text$(0)',
+            'grid%%(1,2)=9007199254740993',
+            'text$(0)=CHR$(0)+CHR$(255)',
+            'PRINT ;grid%%',
+            'END'
+        ].join('\n') + '\n');
+        const commands = [
+            'print grid%%(1,2)', 'watch grid%%(1,02)', 'watch grid%%( 01, 2 )', 'watch grid%%',
+            'step', 'step', 'step', 'unwatch grid%%(001,02)', 'step',
+            'print grid%%(1,02)', 'print text$(0)', 'print Grid%%(1,2)', 'print grid%%(0,3)',
+            'print grid%%(0)', 'print grid%%', 'continue'
+        ];
+        const result = run(['grid.bas', '--commands', commands.join(';'), '--json'], dir);
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        const receipt = JSON.parse(result.stdout);
+        assert.equal(receipt.stdout, '7\r\n');
+        const integer = value => ({kind: 'integer', value});
+        const scalar = integer('7');
+        const wide = integer('9007199254740993');
+        assert.deepEqual(receipt.watches.map(w => w.values), [
+            {'grid%%(1,2)': null, 'grid%%': scalar},
+            {'grid%%(1,2)': integer('0'), 'grid%%': scalar},
+            {'grid%%(1,2)': wide, 'grid%%': scalar},
+            {'grid%%': scalar}
+        ]);
+        assert.deepEqual(receipt.snapshots.map(s => [s.query, s.variable]), [
+            ['grid%%(1,2)', null],
+            ['grid%%(1,2)', {name: 'grid%%(1,2)', ...wide}],
+            ['text$(0)', {name: 'text$(0)', kind: 'string', value: '\x00\xff'}],
+            ['Grid%%(1,2)', null], ['grid%%(0,3)', null], ['grid%%(0)', null],
+            ['grid%%', {name: 'grid%%', ...scalar}]
+        ]);
+    });
+
 test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
@@ -297,7 +337,12 @@ test('debug CLI timeout closes an idle interactive prompt without another input 
     });
 
 test('debug CLI refuses mistyped and malformed scripts before opening the source', {skip: isWindows}, () => {
-    for (const commands of ['continuu;continue', 'break zero;continue', 'continue unexpected', 'watch']) {
+    for (const commands of [
+        'continuu;continue', 'break zero;continue', 'continue unexpected', 'watch',
+        'watch a(FNside)', 'print a(1+1)', 'unwatch a(-1)', 'print a()', 'print a%(0,)',
+        'watch a(2147483648)', `watch a(${Array(33).fill(0).join(',')})`,
+        `watch ${'a'.repeat(2010)}(0)`
+    ]) {
         const result = run(['missing-source.bas', '--commands', commands, '--json'], process.cwd());
         assert.equal(result.status, 1, result.stdout || result.stderr);
         const receipt = JSON.parse(result.stdout);

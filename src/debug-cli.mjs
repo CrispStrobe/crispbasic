@@ -8,7 +8,7 @@ import {parseArgs} from 'node:util';
 import {CompileError, compileSource} from './compiler/index.mjs';
 import {buildCompiledC} from './compiler-targets.mjs';
 import {createCompiledDebugSession} from './compiled-debug-session.mjs';
-import {MAX_DEBUG_COMMAND_BYTES, MAX_DEBUG_LINE, validateBreakpoints} from './debug-protocol.mjs';
+import {encodeDebugCommand, MAX_DEBUG_COMMAND_BYTES, MAX_DEBUG_LINE, validateBreakpoints} from './debug-protocol.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
 import {SOURCE_LIMITS} from './source.mjs';
 
@@ -34,6 +34,15 @@ function parseCommand(raw, lineKind = 'physical') {
     const key = name.toLowerCase();
     if (!Object.hasOwn(COMMAND_NAMES, key)) throw commandError(`Unknown debug command "${name}"`);
     const verb = COMMAND_NAMES[key];
+    if (['print', 'watch', 'unwatch'].includes(verb) && rest.some(word => /[()]/.test(word))) {
+        const match = /^([^\s()]+)\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)$/.exec(rest.join(' '));
+        if (!match) throw commandError('Expected an array name and literal decimal indices, such as grid%(1,2)');
+        const element = {name: match[1], indices: match[2].split(',').map(Number)};
+        try { encodeDebugCommand('inspectElement', element); }
+        catch (error) { throw commandError(error.message); }
+        // Equivalent spellings share one watch slot and one transcript key.
+        return {verb, rest: [`${element.name}(${element.indices.join(',')})`], element};
+    }
     const required = ['break', 'print', 'watch'].includes(verb);
     const optional = ['clear', 'unwatch'].includes(verb);
     if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
@@ -69,7 +78,7 @@ Interactive commands:
   n, next             Step over PROC/FN calls
   o, out, stepout     Step out of the current PROC/FN
   v, vars, inspect    Inspect live defined scalar variables
-  p, print VAR        Print one scalar variable's current value
+  p, print VAR        Print a scalar or one array element, e.g. grid%(1,2)
   w, watch VAR        Auto-display VAR at every subsequent stop
   unwatch [VAR]       Remove one watch or all watches
   where, bt           Show current source file, line, call depth, and text
@@ -217,31 +226,43 @@ export async function runDebugCli(
         session = createCompiledDebugSession(exePath, {input: programInput, timeoutMs});
         const stops = [];
         const snapshots = [];
-        const watchNames = new Set();
+        const watches = new Map();
         const watchHistory = [];
         let transcriptBytes = 0;
-        const record = (entries, value) => {
-            const bytes = Buffer.byteLength(JSON.stringify(value));
+        const chargeTranscript = bytes => {
             if (bytes > MAX_TRANSCRIPT_BYTES - transcriptBytes)
                 throw Object.assign(new RangeError(`Debug transcript exceeded ${MAX_TRANSCRIPT_BYTES} bytes`),
                     {code: 'debug-transcript-limit'});
             transcriptBytes += bytes;
+        };
+        const record = (entries, value) => {
+            chargeTranscript(Buffer.byteLength(JSON.stringify(value)));
             entries.push(value);
         };
 
         const emitWatches = async stop => {
-            if (!watchNames.size) return;
-            const vars = await session.inspect();
-            const byName = new Map(vars.map(v => [v.name, v]));
+            if (!watches.size) return;
             const entry = {line: stop.line, depth: stop.depth, values: Object.create(null)};
-            for (const name of watchNames) {
-                const hit = byName.get(name);
-                entry.values[name] = hit ? {kind: hit.kind, value: hit.value} : null;
+            chargeTranscript(Buffer.byteLength(JSON.stringify(entry)));
+            let scalars, separatorBytes = 0;
+            for (const [name, element] of watches) {
+                let hit;
+                if (element) hit = await session.inspectElement(element.name, element.indices);
+                else {
+                    scalars ??= new Map((await session.inspect()).map(v => [v.name, v]));
+                    hit = scalars.get(name);
+                }
+                const value = hit ? {kind: hit.kind, value: hit.value} : null;
+                // Bound the combined entry as each separate response arrives.
+                chargeTranscript(separatorBytes + Buffer.byteLength(JSON.stringify(name)) + 1 +
+                    Buffer.byteLength(JSON.stringify(value)));
+                separatorBytes = 1;
+                entry.values[name] = value;
                 if (!json) {
                     writeOut(`  watch ${name} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
                 }
             }
-            record(watchHistory, entry);
+            watchHistory.push(entry);
         };
 
         let rl = null;
@@ -285,15 +306,15 @@ export async function runDebugCli(
                 const rawCmd = await nextCommand();
                 if (rawCmd === null) break;
                 if (!rawCmd) continue;
-                let verb, rest;
+                let verb, rest, element;
                 try {
-                    ({verb, rest} = parseCommand(rawCmd, lineKind));
+                    ({verb, rest, element} = parseCommand(rawCmd, lineKind));
                     if (verb === 'break') {
                         const selected = new Set(breakpoints);
                         selected.add(Number(rest[0]));
                         validateBreakpoints([...selected], breakpointOptions);
                     }
-                    if (verb === 'watch' && !watchNames.has(rest[0]) && watchNames.size >= MAX_WATCHES)
+                    if (verb === 'watch' && !watches.has(rest[0]) && watches.size >= MAX_WATCHES)
                         throw commandError(`At most ${MAX_WATCHES} variable watches are supported`);
                 }
                 catch (error) {
@@ -333,23 +354,24 @@ export async function runDebugCli(
                     }
                 } else if (verb === 'p' || verb === 'print') {
                     const target = rest[0];
-                    if (!target) {
-                        if (!json) writeOut('Usage: print <variable-name>\n');
-                        continue;
+                    let hit;
+                    if (element) {
+                        const value = await session.inspectElement(element.name, element.indices);
+                        hit = value && {name: target, ...value};
+                    } else {
+                        hit = (await session.inspect()).find(v => v.name === target);
                     }
-                    const vars = await session.inspect();
-                    const hit = vars.find(v => v.name === target);
                     record(snapshots, {line: currentStop.line, depth: currentStop.depth, query: target, variable: hit ?? null});
                     if (!json) {
                         writeOut(`  ${target} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
                     }
                 } else if (verb === 'w' || verb === 'watch') {
                     const target = rest[0];
-                    watchNames.add(target);
+                    watches.set(target, element);
                     if (!json) writeOut(`Watching ${target}\n`);
                 } else if (verb === 'unwatch') {
-                    if (rest[0]) watchNames.delete(rest[0]);
-                    else watchNames.clear();
+                    if (rest[0]) watches.delete(rest[0]);
+                    else watches.clear();
                     if (!json) writeOut('Watches updated\n');
                 } else if (verb === 'where' || verb === 'bt') {
                     const text = sourceLines[currentStop.line - 1] ?? '';
