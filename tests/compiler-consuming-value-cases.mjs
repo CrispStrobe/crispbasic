@@ -15,6 +15,7 @@ const repeated = (name, statement, helpers = [], setup = []) => ({
 export const consumingValueCases = [
     {
         name: 'COLOUR releases the original rejected string on each caught error',
+        compiledWasmId: 'consuming-colour',
         allocationProbe: true, allocationIterations: 25,
         source: lines('FOR i%=1 TO 25', 'PROCattempt', 'NEXT', 'PRINT "done"', 'END',
             'DEF PROCattempt', 'ON ERROR LOCAL ENDPROC', 'COLOUR STRING$(128,"x")', 'ENDPROC'),

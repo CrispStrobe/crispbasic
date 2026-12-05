@@ -13,6 +13,7 @@ import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
 import {consumingValueCases} from '../tests/compiler-consuming-value-cases.mjs';
+import {largeDecimalValSource} from '../tests/compiler-decimal-range-cases.mjs';
 import {BOARD_PROFILE_CASES, BOARD_PROFILE_EXPECTED_TEXT,
     boardProfileExample, boardProfileExpectedTrace} from '../tests/fixtures/board-profile-cases.mjs';
 
@@ -60,9 +61,12 @@ async function fixtures() {
     ].join('\n') + '\n', expected: latin1('6:130:Type mismatch\r\n6:20:Type mismatch\r\n')});
     if (options.errorTrapping) {
         const ownedValues = consumingValueCases.filter(fixture => fixture.compiledWasmId);
-        assert.equal(ownedValues.length, 4, 'all four preserved consuming-value counterexamples are required');
+        assert.deepEqual(ownedValues.map(fixture => fixture.compiledWasmId).sort(),
+            ['consuming-abs', 'consuming-assignment', 'consuming-chr', 'consuming-colour', 'consuming-unary']);
         common.push(...ownedValues.map(fixture => ({name: fixture.compiledWasmId,
             source: fixture.source, expected: latin1(fixture.output)})));
+        common.push({name: 'val-decimal-overflow', source: largeDecimalValSource,
+            expected: latin1('20:Number too big\r\ndone\r\n')});
     }
     return [
         ...common.flatMap(fixture => targets.map(target => ({id: `${target}-${fixture.name}`, target,
@@ -81,7 +85,7 @@ async function fixtures() {
 async function fingerprintSources() {
     const paths = ['browser.mjs', 'index.mjs', 'package.json', 'scripts/verify-compiled-wasm.mjs',
         'tests/fixtures/board-profile-cases.mjs', 'tests/fixtures/compiler-wasm-runner.mjs',
-        'tests/compiler-consuming-value-cases.mjs'];
+        'tests/compiler-consuming-value-cases.mjs', 'tests/compiler-decimal-range-cases.mjs'];
     async function walk(relative) {
         for (const entry of await readdir(path.join(root, relative), {withFileTypes: true})) {
             const name = relative + '/' + entry.name;
@@ -120,7 +124,7 @@ function checkResult(result, fixture, route) {
 
 const sourceInputs = await fingerprintSources();
 const expectedFixtures = await fixtures();
-assert.equal(expectedFixtures.length, options.errorTrapping ? 38 : 28,
+assert.equal(expectedFixtures.length, options.errorTrapping ? 42 : 28,
     'all existing applications and the explicitly requested error-handler programs are required');
 let manifest;
 if (options.reuse) {
