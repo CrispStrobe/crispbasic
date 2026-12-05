@@ -50,3 +50,13 @@ python3 "$V/replay.py" "$SDK" --cc clang --basic-native "$BASIC_NATIVE" --clang-
 | ACK CP/M startup source SHA-256 | `0da23993c34b526d7f9877652b0d30520f7cffc20ad0d7e98b97b12d89398178` |
 | Native interpreter SHA-256 | `eb76a36d31c852a089a3edb30e4e549293fae84c860cf8b3ab41567b6e447ba9` |
 | Stock interpreter Wasm / JS glue SHA-256 | `0a6a56cde38da0287d677aaa2f0beddc7c6cd938a5a56b34683b88f6e7e81031` / `66bc29cf09a830d0b2731243d3345c4ee10a4030a6c0167ae0581b27cace5f92` |
+
+## Two providers in one Spectrum ROM
+
+The real CLI emitted compact C for `zx-spectrum-rom` with both opt-ins. SDCC 4.2.0 #13081 compiled the SDK’s `c/core/crc16.c` and `c/core/search.c` as separate Z80 objects. The normal ROM builder linked them with the generated application and checked its reset vector, Intel HEX address range, RAM usage and 16 KiB image. The resulting SHA-256 was `073e53bdae4ad088de5a454d8cf56c510e3785ae91ded572daadc8ccc5d55e48`.
+
+The Z80 in [bw-board at b63701e5](https://github.com/CrispStrobe/bw-board/tree/b63701e58f47b949503a0779eb8453bab3262c91) booted the image from reset, wrote `10673 11 30 -1` to Spectrum video RAM and halted. The first value is the standard CRC of `123456789`. The SDK’s search routine returned index 1 / found 1 for a duplicated −3, then insertion index 3 / found 0 for an absent key. A seed of 65536 returned −1, exercising the signed32 BASIC to 16-bit target boundary. The replay compares eight ULA scanlines per result character against fixed glyphs.
+
+```sh
+SDCC=sdcc node "$V/spectrum.mjs" "$SDK" "$BW_BOARD"
+```
